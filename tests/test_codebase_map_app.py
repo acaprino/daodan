@@ -293,6 +293,28 @@ def test_a_saved_engine_comes_back_at_the_next_start_and_its_key_is_only_in_the_
     assert not [path for path in work.rglob("*") if path.is_file() and b"sk-secret" in path.read_bytes()]
 
 
+def test_app_propagates_configured_engine_to_detached_passes_without_persisting_keys(tmp_path, deposit, monkeypatch):
+    from daodan.core import delegated_tasks, mcp_service, resolve_edges
+    from daodan.core.delegated_tasks import module_commands
+
+    app = launcher.App(tmp_path / "work", environment={})
+    assert app._task_environment() == {}
+    app.configure({"engine": "remote", "base_url": "https://e.example/v1", "model": "m", "api_key": "sk-secret"})
+    task_env = app._task_environment()
+    assert "sk-secret" not in task_env["DAODAN_TASK"] and "sk-secret" not in task_env["DAODAN_UI_ENGINE"]
+    assert task_env["DAODAN_APP_API_KEY"] == "sk-secret" and module_commands.enabled(task_env)
+    built = delegated_tasks.engine_of(delegated_tasks.setting("commands", task_env), task_env)
+    assert isinstance(built, engines.MukadeRemote) and built.api_key == "sk-secret"
+    seen_env: dict = {}
+    monkeypatch.setattr(resolve_edges, "ensure_edges",
+                        lambda manifest, **kw: seen_env.update(kw) or {"state": "running", "action": "started"})
+    proj = tmp_path / "proj"
+    proj.mkdir()
+    svc = mcp_service.MapService(proj, task_environment=app._task_environment)
+    svc._engine({}, proj / "manifest.sqlite", repair=True)
+    assert seen_env["env"] == task_env
+
+
 def test_what_daodan_s_variables_of_the_environment_name_wins_over_what_was_saved(tmp_path):
     work = tmp_path / "work"
     launcher.App(work, environment={}).configure(
@@ -421,6 +443,76 @@ def test_a_setting_that_cannot_be_written_is_refused_and_changes_nothing(tmp_pat
     with pytest.raises(OSError):
         app.configure({"engine": "remote", "model": "m", "api_key": "sk-secret"})
     assert app.engine["engine"] is None and app.engine["api_key"] == "" and deposit.held == {}
+
+
+def test_multiple_named_ai_profiles_keep_isolated_keys_and_switch_cleanly(tmp_path, deposit, monkeypatch):
+    from daodan.core import delegated_tasks, ui_context
+
+    work = tmp_path / "work"
+    endpoints_dir = tmp_path / "mukade-data"
+    endpoints_dir.mkdir()
+    (endpoints_dir / "endpoints.json").write_text(
+        json.dumps({"endpoints": {"janura-fast": {"protocol": "openai-chat", "base_url": "https://llm.example/v1/", "model": "qwen3"}}}),
+        encoding="utf-8",
+    )
+    env = {"MUKADE_DATA_DIR": str(endpoints_dir), "DAODAN_WORK_DIR": str(work)}
+    app = launcher.App(work, environment=env)
+    app._harnesses = {
+        "available": True,
+        "vago": "/tools/vago",
+        "error": None,
+        "installations": [
+            {"target": "codex@native", "harness": "codex", "display": "Codex", "name": "codex@native", "kind": "system",
+             "bundled": False, "status": "ok", "active": True, "version": "0.1", "executable": str(tmp_path / "codex"),
+             "home": str(tmp_path), "selectable": True},
+        ],
+    }
+
+    first = app.configure({
+        "profile_id": "new",
+        "profile_label": "OpenAI Lavoro",
+        "engine": "remote",
+        "base_url": "https://api.openai.com/v1",
+        "model": "gpt-5.4",
+        "api_key": "sk-work",
+    })
+    assert first["active_profile"] == "openai-lavoro" and first["api_key"] == "set"
+
+    second = app.configure({
+        "profile_id": "new",
+        "profile_label": "OpenAI Personale",
+        "engine": "remote",
+        "base_url": "https://api.openai.com/v1",
+        "model": "gpt-5.4-mini",
+        "api_key": "sk-personal",
+    })
+    assert second["active_profile"] == "openai-personale" and second["api_key"] == "set"
+    profile_ids = [p["id"] for p in second["profiles"]]
+    assert {"openai-lavoro", "openai-personale", "mukade-janura-fast", "vago-codex-native"} <= set(profile_ids)
+
+    # Switching back to OpenAI Lavoro restores its isolated keyring secret without touching OpenAI Personale's key.
+    switched = app.configure({"select_profile": "openai-lavoro"})
+    assert switched["active_profile"] == "openai-lavoro"
+    assert app.engine["model"] == "gpt-5.4" and app.engine["api_key"] == "sk-work"
+
+    # DAODAN_PROFILE resolves both delegated_tasks and ui_context using the profile's keyring secret without leaking keys in JSON.
+    prof_env = {**env, "DAODAN_PROFILE": "openai-personale"}
+    raw = delegated_tasks.raw_setting("commands", prof_env)
+    assert raw is not None and "sk-personal" not in raw and "sk-work" not in raw
+    built = delegated_tasks.engine_of(json.loads(raw), prof_env)
+    assert isinstance(built, engines.MukadeRemote) and built.model == "gpt-5.4-mini" and built.api_key == "sk-personal"
+    assert ui_context._has_runtime(prof_env) is True
+    ui_built = ui_context._runtime_engine(prof_env)
+    assert isinstance(ui_built, engines.MukadeRemote) and ui_built.api_key == "sk-personal"
+
+    # Selecting a Vago or Mukade profile activates it cleanly; deleting a saved profile removes only its own secret.
+    codex_desc = app.configure({"select_profile": "vago-codex-native"})
+    assert codex_desc["active_profile"] == "vago-codex-native" and app.engine["engine"] == "codex"
+    after_del = app.configure({"delete_profile": "openai-personale"})
+    assert "openai-personale" not in {p["id"] for p in after_del["profiles"]}
+    assert ("daodan", "openai-api-key:openai-lavoro") in deposit.held
+    assert ("daodan", "openai-api-key:openai-personale") not in deposit.held
+    assert not [path for path in work.rglob("*") if path.is_file() and (b"sk-work" in path.read_bytes() or b"sk-personal" in path.read_bytes())]
 
 
 def test_a_probe_tries_the_setting_it_is_given_and_keeps_nothing(tmp_path, deposit):

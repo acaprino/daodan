@@ -15,7 +15,7 @@ import type { CommandDraft, EnvDraft } from './commands.ts';
 import { behind, joined, NO_DIALOGUE } from './dialogue.ts';
 import { groupKey, repliedWords, replyBody } from './egress.ts';
 import type { Reply } from './egress.ts';
-import { engineDestination, isAsking, isLocalHarness, needsEndpoint, NO_ENGINE } from './engine.ts';
+import { engineDestination, isAsking, isLocalHarness, needsEndpoint, NEW_PROFILE, NO_ENGINE, selectedAnalysisProfile } from './engine.ts';
 import { aroundOf, endName, graphKey, graphQuery, openWithout, rootOf, shownOpen, shownProfile } from './graph.ts';
 import type { Graph } from './graph.ts';
 import { firstStep, onPath, REPOSITORY, SHOWS_PREMAP } from './path.ts';
@@ -62,7 +62,7 @@ export function createModel(host: Host) {
     groupWanted: false,
     engineFromStep: false, planGraph: false, pathPage: null, symbols: null, source: null, findings: null, findingsError: '', security: null, securityError: '', problem: '',
     changes: null, changesError: '', changesLoading: false, changeBase: '', changeFile: '', changeReviewed: [], events: [],
-    engineDraft: null, engineSaid: '', engineSaidAt: 0, engineTone: '', engineBusy: [], harnesses: null, models: null, question: '', asked: [],
+    engineDraft: null, engineSaid: '', engineSaidAt: 0, engineTone: '', engineBusy: [], analysisProfile: '', harnesses: null, models: null, question: '', asked: [],
     hostsReplying: null, dialogue: NO_DIALOGUE, dialogueBusy: '', project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', recordKind: 'card', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
     commandPicks: {}, envDrafts: {}, memoryDraft: null,
   };
@@ -158,6 +158,10 @@ export function createModel(host: Host) {
     const patch: { -readonly [K in keyof Snapshot]?: Snapshot[K] } = { server: found, serverError: '' };
     let kept = now.kept, ready = false;
     if (now.engineDraft === null) patch.engineDraft = { ...found.engine, api_key: '' };
+    if (Array.isArray(found.engine?.profiles)) {
+      const nextProfile = selectedAnalysisProfile({ server: found, analysisProfile: now.analysisProfile });
+      if (nextProfile !== now.analysisProfile) patch.analysisProfile = nextProfile;
+    }
     if (kept.runId !== (c?.run_id ?? '')) Object.assign(patch, dropRun());
     const first = firstStep({ server: found });  // the first step of the plan, once the state has one
     if (c && kept.runId !== c.run_id) {  // what the browser kept belongs to another run
@@ -654,14 +658,20 @@ export function createModel(host: Host) {
     }
   }
 
-  // What an analysis that starts is told of its dynamic step: nothing, so it runs, or that the person turned it off.
+  // What an analysis that starts is told of its dynamic step and chosen AI profile.
   const dynamicOff = () => (now.kept.dynamicStep ? {} : { run_commands: 'none' });
+  const profileChoice = () => {
+    if (!Array.isArray(now.server?.engine?.profiles)) return {};
+    const profile = selectedAnalysisProfile(now);
+    return profile ? { profile } : {};
+  };
+  const pickAnalysisProfile = (analysisProfile: string) => set({ analysisProfile, selectError: '' });
   async function selectRepository(): Promise<void> {
     if (!accessible(now) || now.selecting) return;
     choosing = true;
     set({ selecting: true, selectError: '' });  // before the request: a second press asks nothing
     try {
-      const server = await post<AppState>('/api/app/select', { url: now.checkedUrl, branch: now.branch, ...dynamicOff() });
+      const server = await post<AppState>('/api/app/select', { url: now.checkedUrl, branch: now.branch, ...profileChoice(), ...dynamicOff() });
       set({ server, ...dropRun() });
     } catch (error) {
       set({ selecting: false, selectError: causeOf(error) });
@@ -813,19 +823,24 @@ export function createModel(host: Host) {
     const harnessExe = local ? (draft.harness_exe ?? '').trim() : '';
     const harnessRoot = local ? (draft.harness_root ?? '').trim() : '';
     const harnessTarget = local ? (draft.harness_target ?? '').trim() : '';
+    const endpointProfile = endpoint ? (draft.endpoint ?? '').trim() : '';
+    const profileId = draft.profile_id === NEW_PROFILE ? 'new' : (draft.profile_id ?? '').trim();
+    const profileLabel = (draft.profile_label ?? '').trim();
     return {
       engine,
-      ...(endpoint ? { base_url: (draft.base_url ?? '').trim() } : {}),
+      ...(profileId ? { profile_id: profileId } : {}),
+      ...(profileLabel || (saved?.profile_label && draft.profile_label !== undefined) ? { profile_label: profileLabel } : {}),
+      ...(endpoint ? (endpointProfile ? { endpoint: endpointProfile } : { base_url: (draft.base_url ?? '').trim() }) : {}),
       model: (draft.model ?? '').trim(),
-      ...(endpoint && protocol !== savedProtocol ? { protocol } : {}),
+      ...(endpoint && !endpointProfile && protocol !== savedProtocol ? { protocol } : {}),
       ...(effort || saved?.effort ? { effort } : {}),
       ...(harnessExe || saved?.harness_exe ? { harness_exe: harnessExe } : {}),
       ...(harnessRoot || saved?.harness_root ? { harness_root: harnessRoot } : {}),
       ...(harnessTarget || saved?.harness_target ? { harness_target: harnessTarget } : {}),
-      ...(key ? { api_key: key } : {}),
+      ...(key && !endpointProfile ? { api_key: key } : {}),
     };
   }
-  const MODEL_KEYS: readonly (keyof EngineDraft)[] = ['engine', 'base_url', 'protocol', 'api_key', 'harness_target', 'harness_exe', 'harness_root'];
+  const MODEL_KEYS: readonly (keyof EngineDraft)[] = ['engine', 'endpoint', 'base_url', 'protocol', 'api_key', 'harness_target', 'harness_exe', 'harness_root'];
   const editEngine = (patch: Partial<EngineDraft>) => {
     const resetsModels = MODEL_KEYS.some(field => field in patch);
     if (resetsModels) modelsAsked += 1;
@@ -835,7 +850,10 @@ export function createModel(host: Host) {
     });
   };
   // Before the first frame there is no state to put it in: the engine comes with the frame.
-  const withEngine = (engine: Engine): Partial<Snapshot> => (now.server ? { server: { ...now.server, engine } } : {});
+  const withEngine = (engine: Engine): Partial<Snapshot> => ({
+    ...(now.server ? { server: { ...now.server, engine } } : {}),
+    ...(engine.active_profile ? { analysisProfile: engine.active_profile } : Array.isArray(engine.profiles) && !engine.engine ? { analysisProfile: '' } : {}),
+  });
 
   // What the form asks, one of each at a time: a busy button's press, from the keyboard, does nothing. What came of it is said.
   async function engineWork(work: EngineWork, run: () => Promise<Partial<Snapshot>>): Promise<void> {
@@ -854,6 +872,59 @@ export function createModel(host: Host) {
         engineSaid: 'Motore salvato. Le modifiche successive sono ancora da salvare.', engineTone: '' };
     }
     return { ...withEngine(described), engineDraft: { ...described, api_key: '' }, engineSaid: 'Motore salvato.', engineTone: 'good' };
+  });
+  const startNewProfile = () => {
+    modelsAsked += 1;
+    set({
+      engineDraft: {
+        ...(now.server?.engine ?? {}),
+        profile_id: NEW_PROFILE,
+        profile_label: '',
+        engine: 'remote',
+        endpoint: '',
+        base_url: 'https://api.openai.com/v1',
+        protocol: 'openai-chat',
+        model: '',
+        effort: '',
+        harness_target: '',
+        harness_exe: '',
+        harness_root: '',
+        api_key: '',
+      },
+      models: null,
+      engineSaid: 'Nuovo profilo: scegli il motore, assegna un nome e premi Salva.',
+      engineTone: '',
+    });
+  };
+  const selectEngineProfile = (profileId: string) => {
+    if (profileId === NEW_PROFILE) {
+      startNewProfile();
+      return Promise.resolve();
+    }
+    return engineWork('profile', async () => {
+      modelsAsked += 1;
+      const described = await post<Engine>('/api/app/engine', { select_profile: profileId });
+      return {
+        ...withEngine(described),
+        models: null,
+        engineDraft: { ...described, api_key: '' },
+        engineSaid: `Profilo attivo: ${described.profile_label || profileId}.`,
+        engineTone: 'good',
+      };
+    });
+  };
+  const deleteEngineProfile = (profileId?: string) => engineWork('profile', async () => {
+    const target = profileId ?? now.engineDraft?.profile_id ?? now.server?.engine?.active_profile ?? '';
+    if (!target || target === NEW_PROFILE) return {};
+    modelsAsked += 1;
+    const described = await post<Engine>('/api/app/engine', { delete_profile: target });
+    return {
+      ...withEngine(described),
+      models: null,
+      engineDraft: { ...described, api_key: '' },
+      engineSaid: 'Profilo eliminato.',
+      engineTone: 'good',
+    };
   });
   const forgetKey = () => engineWork('forget', async () => {
     const described = await post<Engine>('/api/app/engine', { api_key: '' });
@@ -1085,7 +1156,7 @@ export function createModel(host: Host) {
   async function analyseAgain(): Promise<void> {
     if (now.retrying) return;
     set({ retrying: true });
-    try { await act('/api/app/retry', dynamicOff()); } finally { set({ retrying: false }); }
+    try { await act('/api/app/retry', { ...profileChoice(), ...dynamicOff() }); } finally { set({ retrying: false }); }
   }
   async function askSource(file: string): Promise<void> {
     const asked: Source = { file, loading: true };
@@ -1129,7 +1200,7 @@ export function createModel(host: Host) {
     keep: choose, navigate, chooseEngine, selectStage, setPlanGraph, togglePlanGraph,
     explorerUrl: () => `/?${new URLSearchParams({ token: host.token, run: ctx(now)?.run_id ?? '' })}`,
     markUrl: (mark: string | null | undefined) => markAddress('/api/app/mark', mark, host.token),
-    setRepositoryUrl, verifyRepositoryUrl, selectRepository, setBranch: (branch: string) => set({ branch }),
+    setRepositoryUrl, verifyRepositoryUrl, selectRepository, pickAnalysisProfile, setBranch: (branch: string) => set({ branch }),
     recheckSecurity: () => get<SecurityReport>('/api/app/security'),
     showCode, compareWith, retryChanges() { changesRun = ''; loadChanges(); },
     refreshProblems() { findingsPage.stale(); securityPage.stale(); loadViews(); },
@@ -1144,7 +1215,7 @@ export function createModel(host: Host) {
     loadSymbols, retrySymbols: askSymbols, loadSource, retrySource: askSource, readAt, openCode,
     openPaths, nextPaths, previousPaths, listPaths, retryPaths,
     analyseAgain, findLinks: () => act('/api/app/link'),
-    editEngine, saveEngine, probeEngine, forgetKey, loadHarnesses, loadModels, setQuestion: (question: string) => set({ question }), ask, stopAsk,
+    editEngine, saveEngine, startNewProfile, selectEngineProfile, deleteEngineProfile, probeEngine, forgetKey, loadHarnesses, loadModels, setQuestion: (question: string) => set({ question }), ask, stopAsk,
     replyHosts, tellExplorer,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
     pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, toggleCiStep, editMemory, runCommands,

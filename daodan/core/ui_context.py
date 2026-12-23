@@ -316,13 +316,15 @@ def packet_digest(
         return _inputs_digest(inventory_digest(store), store["root"], graph_data, stack_data, tech_data)
 
 
-def _has_runtime() -> bool:
-    from daodan.core import ui_runtime
+def _has_runtime(environment=os.environ) -> bool:
+    from daodan.core import engines, ui_runtime
 
     return (
-        bool(os.environ.get(ENV_ENGINE, "").strip())
-        or bool(os.environ.get(ui.ENV_URL, "").strip())
-        or ui_runtime.configured()
+        bool(environment.get(ENV_ENGINE, "").strip())
+        or bool(environment.get(ui.ENV_URL, "").strip())
+        or bool(environment.get(engines.PROFILE_ENV, "").strip())
+        or bool(environment.get("DAODAN_ENGINE", "").strip())
+        or (environment is os.environ and ui_runtime.configured())
     )
 
 
@@ -406,18 +408,18 @@ class _EngineUIModel:
         )
 
 
-def _runtime_engine() -> object | None:
-    """Resolve the Mukade-backed engine for Step 4 UI detection from DAODAN_UI_ENGINE, DAODAN_UI_MODEL_URL, or ui_runtime."""
+def _runtime_engine(environment=os.environ) -> object | None:
+    """Resolve the Mukade-backed engine for Step 4 UI detection from DAODAN_UI_ENGINE, DAODAN_UI_MODEL_URL, ui_runtime, DAODAN_PROFILE, or DAODAN_ENGINE."""
     from daodan.core import delegated_tasks, engines, ui_runtime
 
-    raw_engine = os.environ.get(ENV_ENGINE, "").strip()
+    raw_engine = environment.get(ENV_ENGINE, "").strip()
     if raw_engine:
         chosen = json.loads(raw_engine)
         if not isinstance(chosen, dict) or not isinstance(chosen.get("engine"), str):
             raise ValueError(f"{ENV_ENGINE} must be a JSON object naming an engine")
-        return delegated_tasks.engine_of(chosen)
+        return delegated_tasks.engine_of(chosen, environment)
 
-    env_model = ui.RemoteModel.from_env()
+    env_model = ui.RemoteModel.from_env() if environment is os.environ else None
     if env_model is not None:
         return engines.MukadeRemote(
             f"{env_model.endpoint}/v1",
@@ -427,7 +429,7 @@ def _runtime_engine() -> object | None:
             seconds=max(1, int(round(env_model.timeout))),
         )
 
-    if ui_runtime.configured():
+    if environment is os.environ and ui_runtime.configured():
         client = ui_runtime.model()
         if client is not None:
             return engines.MukadeRemote(
@@ -437,6 +439,11 @@ def _runtime_engine() -> object | None:
                 api_key=client.api_key,
                 seconds=max(1, int(round(client.timeout))),
             )
+
+    if environment.get(engines.PROFILE_ENV, "").strip() or environment.get("DAODAN_ENGINE", "").strip():
+        chosen = delegated_tasks.setting("ui", environment)
+        if chosen is not None:
+            return delegated_tasks.engine_of(chosen, environment)
     return None
 
 

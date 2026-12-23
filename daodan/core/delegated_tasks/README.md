@@ -37,9 +37,11 @@ A task module exposes `TASK` (a `Task`: `name`, `version`, `schema`, `asked`, `c
 ## Engines and settings
 
 A task's engine is a JSON object with an `engine` field, read from `DAODAN_TASK_<NAME>` (for example
-`DAODAN_TASK_COMMANDS`), else from `DAODAN_TASK`, which holds for every task. `DAODAN_BOX_<NAME>` and `DAODAN_BOX` are
-accepted as alternative names, in the order `DAODAN_TASK_<NAME>`, `DAODAN_BOX_<NAME>`, `DAODAN_TASK`, `DAODAN_BOX`.
-The setting never holds a key: `api_key_env` names the variable that does.
+`DAODAN_TASK_COMMANDS`), else from `DAODAN_TASK`, else from a named AI profile (`DAODAN_PROFILE` or `--profile`,
+resolved through `engines.profile_task_setting` against `settings.sqlite`, Mukade `endpoints.json` and Vago local
+harnesses), else from `DAODAN_ENGINE`. `DAODAN_BOX_<NAME>` and `DAODAN_BOX` are accepted as alternative names.
+The setting never holds a key: `api_key_env` names the variable that does, or `profile_id` selects the isolated keyring
+slot (`openai-api-key:<profile_id>`).
 
 ```sh
 # a remote or local API through Mukade
@@ -119,7 +121,7 @@ setting) it writes a stub and calls nothing; with no question it makes no call. 
   the technologies record's gaps on the module's files (a fragment aside), on its folders or a folder above them (the
   root `.` above every module, so a folder above two modules reaches both), and those of no place, which bear on every
   module and count one by one: no site there reads as no evidence. A service's image line is the pre-map's.
-- **Budget**: one call per module, `CALLS` (4) a snapshot, `CHARS` (12,000) characters a call with the longest
+- **Budget**: one call per module, `CALLS` (64) a snapshot, `CHARS` (12,000) characters a call with the longest
   instructions counted. Whole questions only, in rank order; a later question is still taken when an earlier one does
   not fit. What is left out is `box_stack_review_questions_skipped` and `box_stack_review_modules_skipped`. These
   budget gaps and `box_stack_review_stale` are the task's `settled` kinds: no new run removes them, so they do not make
@@ -228,15 +230,16 @@ input alone. `VERSION` is 10 and the record is `runnable-box.json`.
   names take).
 - **Where there is no judgement the module stays in** (`runnable.units`): every module when the record did not run,
   and each module without an answer. `runnable.registry` joins each row with the model's words by id.
-- **Who runs it**: a request, `daodan delegate runnable`, and `run_and_observe` through `module_commands.ensure` when
-  the `commands` setting selects the per-module planner, which plans only the units `runnable.units` keeps. When the
-  record exists and its state is `ran`, the envelope builder (`daodan/core/visual.py`) reads its classifications; an
-  unreadable record there is a gap.
+- **Who runs it**: `find_modules` (`FindModules.run`), `daodan delegate runnable`, and `run_and_observe` through
+  `module_commands.ensure` (which reuses the fresh Step 4 record without a second call), planning only the units
+  `runnable.units` keeps. When the record exists and its state is `ran`, `technologies.runtime_stack`,
+  `MapService.modules`, `app_view.premap` and the envelope builder (`daodan/core/visual.py`) overlay its
+  classifications and description (`provenance: "model"`); an unreadable record in `visual.py` is a gap.
 
 ## Commands
 
 ```sh
-daodan delegate <commands|runnable> SOURCE [--root DIR] [--engine JSON] [--input | --prompt]
+daodan delegate <commands|runnable|hosts|stack_review> SOURCE [--root DIR] [--engine JSON | --profile ID] [--input | --prompt]
 
 daodan delegate commands <manifest.sqlite>            # the record, asked of the set engine and written beside it
 daodan delegate commands <manifest.sqlite> --input    # the input, nothing asked
@@ -254,7 +257,7 @@ accepted as another name of the command, and `daodan.core.boxes` as another impo
 
 ## Other modules, tests and limits
 
-- The opt-in `commands` variant `module_commands` plans each unit selected by `runnable` and the system unit.
+- The default `commands` planner `module_commands` (active whenever an engine is configured, unless `variant: "commands"` is set) plans each unit selected by `runnable` and the system unit, and revises failed modules once from Kiri's masked failure report (`module_commands.revise`), keeping every item `proposto` for human confirmation.
   Version 11 distinguishes prerequisites, invocations and textual mentions. It links tests to matching CI steps,
   services and candidate runner configuration files. Optional guidance uses the remaining input budget: the method and the
   [planner cards](../../../docs/reference/planner-cards.md) of the unit's technologies, at most 2,000 characters.

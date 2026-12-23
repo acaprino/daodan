@@ -130,7 +130,7 @@ def _write(path: Path, value: dict) -> None:
 class MapService:
     """Reuse canonical helpers within one explicit, existing project directory."""
 
-    def __init__(self, project_root, store=None):
+    def __init__(self, project_root, store=None, *, task_environment=None):
         self.project_root = confinement.bind_project(project_root)
         self.store = None if store is None else snapshot.validate_store(store)
         self.root = self.project_root / (self.store or snapshot.CANONICAL_STORE)
@@ -138,6 +138,7 @@ class MapService:
         if self.store is not None:
             self._outputs.add(self.store.split("/")[0])
         self._binding_cache: dict[tuple, dict[Path, tuple[int, int, int]]] = {}
+        self._task_environment = task_environment
 
     @contextmanager
     def _operation(self, *, write=False):
@@ -404,7 +405,9 @@ class MapService:
                     "coverage": resolve_edges.edge_state(manifest).get("coverage")}
         if not repair:
             return resolve_edges.edge_state(manifest)
-        return resolve_edges.ensure_edges(manifest, run_commands=run_commands, again=again)
+        task_env = dict(self._task_environment()) if self._task_environment is not None else None
+        return resolve_edges.ensure_edges(manifest, run_commands=run_commands, again=again,
+                                          **({"env": task_env} if task_env else {}))
 
     def _update_state(self, run, updates, *, remove=()):
         # Workers write state.json outside the service lock. Re-read just
@@ -771,15 +774,37 @@ class MapService:
             state = module_graph.graph_state(manifest.path)
             summary = {"run_id": run_id, "graph_state": state["state"], "state": state}
             if state["state"] in ("fresh", "stale"):
+                from daodan.core.delegated_tasks import runnable
+                run_rec = runnable.recorded(manifest.path)
+                classified = ({one["id"]: one for one in (run_rec.get("output") or {}).get("modules") or ()
+                               if isinstance(one, dict) and one.get("id")}
+                              if run_rec.get("state") == "ran" else {})
                 graph = module_graph.load_graph(Path(state["graph"]))
+                mod_rows = []
+                for m in graph["modules"]:
+                    verdict = classified.get(m["id"]) or {}
+                    own_desc = m.get("description")
+                    ai_desc = verdict.get("description") if not own_desc and isinstance(verdict.get("description"), str) else None
+                    row = ({key: m.get(key) for key in ("id", "name", "aliases", "provenance", "nature", "kind",
+                                                        "description", "responsibility", "status", "paths",
+                                                        "excluded", "languages", "toolchains", "coverage")}
+                           | {"members": [x["id"] for x in m["members"]],
+                              "conflicts": len(m["conflicts"]), "gaps": len(m["gaps"])})
+                    if ai_desc:
+                        row["description"] = ai_desc
+                        row["description_provenance"] = "model"
+                    if verdict.get("category") is not None:
+                        row["module_category"] = verdict["category"]
+                    if verdict.get("kind") is not None:
+                        row["module_kind"] = verdict["kind"]
+                    if isinstance(verdict.get("surfaces"), list):
+                        row["surfaces"] = list(verdict["surfaces"])
+                    if isinstance(verdict.get("runnable"), bool):
+                        row["runnable"] = verdict["runnable"]
+                    mod_rows.append(row)
                 summary.update(
                     binding=graph["binding"], coverage=graph["coverage"], changes=graph.get("changes"),
-                    modules=[{key: m.get(key) for key in ("id", "name", "aliases", "provenance", "nature", "kind",
-                                                          "description", "responsibility", "status", "paths",
-                                                          "excluded", "languages", "toolchains", "coverage")}
-                             | {"members": [x["id"] for x in m["members"]],
-                                "conflicts": len(m["conflicts"]), "gaps": len(m["gaps"])}
-                             for m in graph["modules"]],
+                    modules=mod_rows,
                     edges=[{key: e[key] for key in ("kind", "source", "target", "status", "evidence_total")}
                            for e in graph["edges"]],
                     gaps=graph["gaps"], notes=graph["notes"])
@@ -808,6 +833,7 @@ class MapService:
                 return {"run_id": run_id, "schema": record["schema"], "technologies": record["technologies"],
                         "modules": record["modules"], "units": record["units"],
                         **({"host_review": record["host_review"]} if "host_review" in record else {}),
+                        **({"stack_review": record["stack_review"]} if "stack_review" in record else {}),
                         "configured_services": record["configured_services"]}
             key = module_graph.slug(module)
             found = next(

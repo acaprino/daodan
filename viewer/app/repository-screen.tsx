@@ -1,4 +1,5 @@
 // The repository: its address, whether it can be read, the branch to analyse and whether its analysis runs the project's commands; the project in use; and what the analysis may do.
+import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { useFocusKept } from '@acaprino/sigrid/shell';
 import { Badge, Button, Card, Cluster, Column, Grid, Icon, Input, Progress, Section, Select, Switch, Text } from '@acaprino/sigrid/primitives';
@@ -7,6 +8,7 @@ import { Listed } from '../src/listed.tsx';
 import { Failed } from '../src/states.tsx';
 import { MORE } from '../src/words.ts';
 import { waitingHosts } from './egress.ts';
+import { engineDestination, engineProfileOptions, selectedAnalysisProfile } from './engine.ts';
 import { useFrame } from './frame.tsx';
 import { permissions, planOf } from './plan.ts';
 import { FileAuthors, OpenProjectDrop } from './project-screen.tsx';
@@ -61,9 +63,20 @@ function Permissions() {
 
 export function RepositoryScreen({ path }: { path: ReactNode }) {
   const s = useModel();
+  const { go } = useFrame();
   const goOn = useGoOn();
+  const harnessesLoaded = useRef(false);
+  useEffect(() => {
+    if (!harnessesLoaded.current && !s.harnesses) {
+      harnessesLoaded.current = true;
+      void model.loadHarnesses();
+    }
+  }, [s.harnesses]);
   const c = ctx(s), repo = accessible(s), same = sameChoice(s), busy = isPreparing(s) || s.selecting;
   const feedback = accessFeedback(s.checked), work = preparation(s.server?.job);
+  const engine = s.server?.engine, profiles = engine?.profiles ?? [];
+  const chosenProfile = selectedAnalysisProfile(s);
+  const profileChoices = engineProfileOptions(profiles, false);
   // The field is there from the start: what follows it stays where it is when the branches come. Until then it shows the branch in use.
   const branches = repo?.branches ?? (same && c ? [{ name: c.branch, commit: c.commit }] : []);
   useFocusKept(repo !== null);  // «Cambia branch» goes once they are read
@@ -82,6 +95,30 @@ export function RepositoryScreen({ path }: { path: ReactNode }) {
                   <Select disabled={busy || !repo} value={repo ? s.branch : c?.branch ?? ''} placeholder="Prima verifica l’accesso" onValueChange={model.setBranch}
                     options={branches.map(b => ({ value: b.name, label: [b.name, short(b.commit), b.name === repo?.default && 'predefinito'].filter(Boolean).join(' · ') }))} />
                 </FormField>
+                {profileChoices.length > 0 ? <FormField label="Profilo IA"
+                  help="L’IA è attiva di default per consolidare moduli, comandi, collegamenti, flussi e schede. Scegli il profilo da usare per questa analisi.">
+                  <Column gap="sm">
+                    <Select disabled={busy} value={chosenProfile} placeholder="Scegli un profilo IA…"
+                      options={profileChoices} onValueChange={model.pickAnalysisProfile} />
+                    <Cluster>
+                      <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => go(model.chooseEngine)}>
+                        <Icon name="sliders" />Gestisci profili IA
+                      </Button>
+                    </Cluster>
+                  </Column>
+                </FormField> : engine?.engine ? <FormField label="Profilo IA" help="L’IA è attiva per questa analisi.">
+                  <Cluster>
+                    <Badge variant="secondary" tone="success">{engine.profile_label || engineDestination(engine)}</Badge>
+                    <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => go(model.chooseEngine)}>
+                      <Icon name="sliders" />Gestisci profili IA
+                    </Button>
+                  </Cluster>
+                </FormField> : <Note tone="warning" title="Configura un profilo IA per il primo avvio"
+                  actions={<Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => go(model.chooseEngine)}>
+                    <Icon name="ai" />Configura profilo IA
+                  </Button>}>
+                  <Text>Aggiungi Codex, Claude Code o uno o più endpoint OpenAI/API: Daodan userà il profilo scelto in ogni passo dell’analisi.</Text>
+                </Note>}
                 <SettingRow label="Esegui i test e le app del progetto"
                   description="Daodan registra le chiamate e preme i controlli delle app nel container. Disattiva questa opzione per limitarti alla mappa statica."
                   control={<Switch aria-label="Esegui i test e le app del progetto" disabled={busy} checked={s.kept.dynamicStep}

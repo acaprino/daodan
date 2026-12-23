@@ -1045,9 +1045,11 @@ def _memory_exhausted(stage, log: Path, start: int | None) -> bool:
         return False
 
 
-def _spawn_detached(command: list[str], log) -> subprocess.Popen:
-    options = {"stdin": subprocess.DEVNULL, "stdout": log, "stderr": log, "cwd": str(PACKAGE_ROOT),
-               "close_fds": True}
+def _spawn_detached(command: list[str], log, env: dict[str, str] | None = None) -> subprocess.Popen:
+    options: dict = {"stdin": subprocess.DEVNULL, "stdout": log, "stderr": log, "cwd": str(PACKAGE_ROOT),
+                     "close_fds": True}
+    if env:
+        options["env"] = {**os.environ, **env}
     if os.name != "nt":
         return subprocess.Popen(command, start_new_session=True, **options)
     # CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP: a console of its own, with no window. Under DETACHED_PROCESS the
@@ -1089,7 +1091,7 @@ def checked_run_commands(value: str | None) -> str | None:
 
 
 def ensure_edges(manifest: Path, *, check: bool = False, run_commands: str | None = None, again: bool = False,
-                 allow_all_hosts: bool = False) -> dict:
+                 allow_all_hosts: bool = False, env: dict[str, str] | None = None) -> dict:
     """Start the pass unless `check`, when some engine language is neither fresh nor settled.
 
     The pass is a detached child (`engine_command`) that runs one stage per engine
@@ -1143,7 +1145,7 @@ def ensure_edges(manifest: Path, *, check: bool = False, run_commands: str | Non
     with manifest.with_name(LOG_NAME).open("ab") as log:
         try:
             running_path.parent.mkdir(parents=True, exist_ok=True)  # before the pass: one started is one recorded
-            child = _spawn_detached(engine_command(manifest, report_path, run_commands, allow_all_hosts), log)
+            child = _spawn_detached(engine_command(manifest, report_path, run_commands, allow_all_hosts), log, env=env)
         except OSError as error:
             _write_report(report_path, {"pass": True, "manifest_digest": digest, "available": False,
                                         "languages": {language: {"state": "failed", "reason":

@@ -26,6 +26,7 @@ export function useGoOn(): () => void {
     const { off, busy, act } = footOf(model.snapshot());
     if (off || busy) return;
     if (act === 'graph') go(model.showFullGraph);
+    else if (act === 'engine') go(model.chooseEngine);
     else if (act === 'select') model.selectRepository();
     else if (act === 'verify') {
       model.verifyRepositoryUrl();

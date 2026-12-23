@@ -1260,11 +1260,11 @@ def test_setting_gated_planner_plans_runnable_units_and_system_unit_on_a_module_
 
     engine = FixtureEngine()
     env = {
-        "DAODAN_TASK_COMMANDS": json.dumps({"engine": "remote", "endpoint": "janura-bench",
-                                            "variant": module_commands.VARIANT}),
-        "DAODAN_TASK_RUNNABLE": json.dumps({"engine": "remote", "endpoint": "janura-bench"}),
+        "DAODAN_TASK": json.dumps({"engine": "remote", "endpoint": "janura-bench"}),
     }
-    assert not module_commands.enabled({}) and module_commands.enabled(env)
+    assert not module_commands.enabled({})
+    assert not module_commands.enabled({"DAODAN_TASK_COMMANDS": '{"engine":"codex","variant":"commands"}'})
+    assert module_commands.enabled({"DAODAN_ENGINE": "codex"}) and module_commands.enabled(env)
     monkeypatch.setattr(delegated_tasks, "engine_of", lambda _chosen, _env=None: engine)
     for key, val in env.items():
         monkeypatch.setenv(key, val)
@@ -1429,3 +1429,76 @@ def test_pilot_selects_only_offered_steps_and_keeps_the_defaults_of_each_suite(t
     assert [s["packages"] for s in seen["extra"][1]] == [["libpq-dev"]]
     assert seen["conventional"][0] == rust.ARGV
     assert [s["packages"] for s in seen["conventional"][1]] == [["libxcb1-dev"]]
+
+
+def test_revise_updates_plan_from_masked_kiri_failure_report_and_keeps_items_proposto(tmp_path, monkeypatch):
+    from daodan.core import dynamic, script_discovery
+    from daodan.core.delegated_tasks import runnable
+    from test_boxes import SECRET
+    from test_module_evidence import _snapshot
+
+    guide = "Start with:\n  npm run dev\nOr preview:\n  npx vite preview --port 4173\n"
+    manifest = _snapshot(tmp_path, {"apps/web/GUIDE.md": guide}, root=False)
+    record = commands._premap(manifest)
+
+    class RevisingEngine:
+        NAME = "revising"
+
+        def __init__(self):
+            self.prompts: list[str] = []
+
+        def run(self, task, say=lambda *a, **kw: None, cancelled=lambda: False):
+            prompt = task["prompt"]
+            self.prompts.append(prompt)
+            if task["schema"] == runnable.OUTPUT:
+                return {"state": "done", "session": None, "cause": None, "text": json.dumps({"modules": [
+                    {"unit": "api", "category": "module", "kind": "library", "surfaces": [],
+                     "runnable": False, "description": "Library."},
+                    {"unit": "web", "category": "module", "kind": "app", "surfaces": ["web"],
+                     "runnable": True, "description": "Web app."},
+                ]})}
+            if "\nUNIT: the whole system\n" in prompt:
+                return {"state": "done", "session": None, "cause": None, "text": json.dumps(_reply())}
+            if "READ:\n=== apps/web/GUIDE.md ===" not in prompt and "\nREPORT:" not in prompt:
+                return {"state": "done", "session": None, "cause": None,
+                        "text": json.dumps(answer(read=[{"path": "apps/web/GUIDE.md", "from": 1, "to": 4}]))}
+            if "\nREPORT:" in prompt:
+                fixed = _item(type="start", root="apps/web", argv=["npx", "vite", "preview", "--port", "4173"],
+                              surface="web", port=4173, rests_on=["apps/web/package.json:1"],
+                              why="dev server exited 2; use built preview")
+                return {"state": "done", "session": None, "cause": None, "text": json.dumps(_reply(fixed))}
+            first = _item(type="start", root="apps/web", argv=["npm", "run", "dev"],
+                          surface="web", port=5173, declared_in="apps/web/GUIDE.md:2", has="npm run dev")
+            return {"state": "done", "session": None, "cause": None, "text": json.dumps(_reply(first))}
+
+    engine = RevisingEngine()
+    env = {"DAODAN_ENGINE": "codex"}
+    monkeypatch.setattr(delegated_tasks, "engine_of", lambda _chosen, _env=None: engine)
+    for key, val in env.items():
+        monkeypatch.setenv(key, val)
+
+    initial = script_discovery.assist(manifest)
+    assert initial["state"] == "ran" and initial["version"] == module_commands.VERSION
+    out_dir = tmp_path / "kiri-app" / "out"
+    out_dir.mkdir(parents=True)
+    (out_dir / "app-0.log").write_text(f"token={SECRET}\nError: missing flag --port 4173\n", encoding="utf-8")
+    failed_seen = {
+        "state": "ran",
+        "apps": [{"root": "apps/web", "declared_in": "apps/web/package.json#scripts.start", "state": "not_started",
+                  "voices": [{"voice": "environment", "state": "passed"},
+                             {"voice": "start", "state": "failed", "exit_code": 2, "gap": "app_not_started"}]}],
+        "gaps": [{"kind": "app_not_started", "path": "apps/web/package.json#scripts.start",
+                  "detail": f"start failed with {SECRET}"}],
+    }
+    waiting_seen = {**failed_seen, "gaps": [*failed_seen["gaps"], {"kind": "approval_required", "detail": "host"}]}
+    before_calls = len(engine.prompts)
+    assert module_commands.revise(manifest, waiting_seen, out_dir.parent, environment=env, engine=engine) is None
+    assert len(engine.prompts) == before_calls
+
+    updated = module_commands.revise(manifest, failed_seen, out_dir.parent, environment=env, engine=engine)
+    assert updated is not None and updated["digest"] == initial["digest"]
+    assert SECRET not in engine.prompts[-1] and "\nSO FAR:" in engine.prompts[-1] and "\nREPORT:" in engine.prompts[-1]
+    assert module_commands.state(manifest, environment=env) == "fresh"
+    proposed = _proposto(script_discovery.proposed(manifest, record).get("starts"))
+    assert [one["argv"] for one in proposed] == [["npx", "vite", "preview", "--port", "4173"]]
+    assert not dynamic.preselected(proposed)

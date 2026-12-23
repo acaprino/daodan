@@ -25,6 +25,7 @@ import os
 import posixpath
 import re
 import shlex
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path, PurePosixPath
 
@@ -350,7 +351,8 @@ CONTROL = (
     "Do not repeat managed calls. [starts:N] marks a FOUND id, * a possible module match. Then description and "
     "script lines (+N omitted). call: gives the invocation, also: lists more nodes. A script file is one node: add "
     "words as args. VARS gives static definitions. "
-    "SKELETON lists entries. MANIFESTS lists build files. Check each test’s CI links and config? before adding services.\n"
+    "SKELETON lists entries. MANIFESTS lists build files. FILES lists other scripts, configs and container files. "
+    "Check each test’s CI links and config? before adding services.\n"
     "plan: ordered items, each with root (project-relative folder), action and exactly one source. "
     "For action choose only its type's fields. toolchain names tool@version for mise, packages names APT packages, "
     "restore names one of " + ", ".join(sorted(preparation.RESTORES)) + ", service names from SERVICES, env names "
@@ -367,7 +369,7 @@ CONTROL = (
     "3. rests_on: actual project paths, why: explain the inference. Never invent flags, scripts, packages, versions, "
     "ports or paths.\n"
     "set_aside: what you omitted and why, including a module with no start or tests.\n"
-    "read: if needed, request a listed PROSE, CI, MANIFESTS, NODES, config?, SOURCE or SKELETON file "
+    "read: if needed, request a listed PROSE, CI, MANIFESTS, FILES, NODES, config?, SOURCE or SKELETON file "
     "(200 source lines per file). Use null from and to for a whole file. If given READ and "
     "SO FAR, return the entire final plan with read empty."
 )
@@ -638,6 +640,38 @@ def _ci(record: dict, files, text, sizes: dict, room: int = CI_CHARS) -> dict:
             "whole": whole, "left": left, "unread": unread, "listed": listed}
 
 
+_SHARED_OPERATIONAL_DIRS = frozenset({
+    ".vscode", ".devcontainer", ".builds", ".circleci", ".buildkite", ".github", ".gitlab", "docker", "scripts", "bin",
+})
+
+
+def _operational_files(
+    owned: dict[str, int],
+    shared_root: dict[str, int],
+    above: list[str],
+    parsed_code: set[str],
+    covered: set[str],
+) -> dict[str, int]:
+    """Non-source operational files of the unit and shared repo-level operational folders (`.bat`, `.cmd`, `.ps1`,
+    extensionless scripts, `.vscode/launch.json` & `tasks.json`, `.devcontainer/*`, `Dockerfile*`, `*.service`,
+    `.builds/*.yml`, and other unparsed configs/scripts) not already shown in README, PROSE, CI, NODES or MANIFESTS."""
+    from daodan import secrets
+
+    above_set = set(above)
+    candidates: dict[str, int] = {}
+    for rel, size in shared_root.items():
+        folder = posixpath.dirname(rel) or "."
+        top = rel.split("/", 1)[0]
+        if folder in above_set or top in _SHARED_OPERATIONAL_DIRS:
+            candidates[rel] = size
+    candidates.update(owned)
+    return {
+        rel: candidates[rel]
+        for rel in sorted(candidates)
+        if rel not in parsed_code and rel not in covered and not secrets.is_env_file(rel)
+    }
+
+
 def _manifests(files: dict[str, int], known: set[str], shown: set[str]) -> dict[str, int]:
     """The unit's build files (`files`, path and size) that no shown node comes from: a manifest of a module of the
     graph (`known`) or a file the snapshot records as a build file by its name (`source_files.is_build_file`); the
@@ -858,6 +892,7 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
             modules[""] = SYSTEM_UNIT
         names = {**names, "": ""}  # `SYSTEM_UNIT`'s id
         sizes = {rel: size for held in index.values() for rel, size in held.items()}
+        parsed_code = {rel for rel, hdr in store.iter_file_headers_only() if hdr.get("language") is not None}
         documents: dict[str, list[str]] = {}
         for rel in sorted(filter(_prose, project.files)):
             documents.setdefault(posixpath.dirname(rel) or ".", []).append(rel)
@@ -931,12 +966,28 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
             above = [parent.as_posix() for parent in (*reversed(folder.parents), folder)]
             around = _around(above, documents, environment, sizes, project.text,
                              CALL_CHARS - len(text) - len(ci["text"]))
+            covered = {
+                *from_nodes,
+                *files,
+                *sources,
+                *around["whole"],
+                *around["listed"],
+                *ci["whole"],
+                *ci["listed"],
+            }
+            op_files = _operational_files(owned, index.get("", {}), above, parsed_code, covered)
+            shown_ops = dict(list(op_files.items())[:commands.FACT_ITEMS])
+            if shown_ops:
+                text += "\nFILES:" + "".join(f"\n {rel} {size}" for rel, size in shown_ops.items())
+                if len(op_files) > commands.FACT_ITEMS:
+                    text += f"\n +{len(op_files) - commands.FACT_ITEMS}"
             # what an answer may ask: a listed file or a command file in any lines, a file of the skeleton or one
             # that imports a desktop toolkit in few
             readable = {**{line: False for line in declared if line in project.files},
                         **{sign["path"]: False for sign in signs[:commands.HEAD_ITEMS]},
                         **{node["file"]: True for node in pool["nodes"]}, **{rel: True for rel in around["listed"]},
-                        **{rel: True for rel in built}, **{rel: True for rel in ci["listed"]},
+                        **{rel: True for rel in built}, **{rel: True for rel in shown_ops},
+                        **{rel: True for rel in ci["listed"]},
                         **dict.fromkeys([*configs, *sources], False)}
             shared = around["prefix"] + len(ci["text"])  # the root's README files, then the CI
             whole = around["text"][:around["prefix"]] + ci["text"] + around["text"][around["prefix"]:] + text
@@ -970,7 +1021,8 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
                         sign["path"] + (f":{sign['line']}" if sign["line"] else "")
                         for sign in signs[commands.HEAD_ITEMS:]],
                     f"past the {commands.FACT_ITEMS} files of a list": [*around["more"], *paths[commands.FACT_ITEMS:],
-                                                                         *list(files)[commands.FACT_ITEMS:]]}
+                                                                         *list(files)[commands.FACT_ITEMS:],
+                                                                         *list(op_files)[commands.FACT_ITEMS:]]}
             inputs[name] = {"module": {**module, "tools": tools}, "roots": sorted(roots), "found": candidates,
                             **({"skills": included} if included else {}),
                             "base": dict(planned[:commands.HEAD_ITEMS]),
@@ -1447,8 +1499,8 @@ BOX = TASK  # former Python API
 
 
 def enabled(environment=os.environ) -> bool:
-    """Whether the `commands` task setting selects the per-module planner (`variant: "module_commands"`): kept behind
-    its setting until F5 promotes it (`docs/plans/avvio-guidato-dal-modello.md`)."""
+    """Whether the `commands` task runs the per-module planner (`module_commands` + `runnable`): on by default
+    whenever an engine is configured for `commands`, unless `variant` explicitly selects legacy `"commands"`."""
     raw = delegated_tasks.raw_setting(commands.NAME, environment)
     if not raw:
         return False
@@ -1456,7 +1508,8 @@ def enabled(environment=os.environ) -> bool:
         chosen = json.loads(raw)
     except ValueError:
         return False
-    return isinstance(chosen, dict) and chosen.get("variant") == VARIANT
+    return (isinstance(chosen, dict) and isinstance(chosen.get("engine"), str)
+            and bool(chosen["engine"]) and chosen.get("variant") != commands.NAME)
 
 
 def path(manifest: Path) -> Path:
@@ -1530,3 +1583,86 @@ def ensure(manifest: Path, *, graph=None, premap_record=None, base=None, environ
                   entry_rows=entry_rows) as (given, checked):
         return delegated_tasks.ensure(TASK, path(manifest), sources(given), lambda: given, checked,
                                       environment=environment, engine=engine)
+
+
+def reports_of(seen: dict, folder: Path) -> dict[str, str]:
+    """Per-folder masked Kiri failure reports (`report`) from an `app.explore` outcome and its output `folder`."""
+    from daodan.core.dynamic import runner
+
+    folder = Path(folder)
+    gaps = seen.get("gaps") or ()
+
+    def log(number: int):
+        own_dir = folder / f"module-{number}"
+        base_dir, slot = (own_dir, 0) if own_dir.is_dir() else (folder, number)
+
+        def read(voice: str) -> str | None:
+            name = runner.voice_log(voice, slot)
+            if not name or not base_dir.is_dir():
+                return None
+            found = next(iter(sorted(base_dir.rglob(name))), None)
+            return runner.read_text(found) if found else None
+
+        return read
+
+    reports: dict[str, str] = {}
+    for number, entry in enumerate(seen.get("apps") or ()):
+        if said := report(entry, gaps, log(number)):
+            reports[commands._folder(entry.get("root") or ".")] = said["text"]
+    return reports
+
+
+def revise(manifest: Path, seen: dict, folder: Path, *, environment=os.environ, engine=None) -> dict | None:
+    """Ask one Kiri-guided revision on failed module folders and update `commands-box.json` when the plan moves.
+
+    Every revised item remains `proposto` and requires human selection/confirmation before execution. Returns the
+    saved record when at least one runnable item changed, else None.
+    """
+    from daodan.core import confinement
+    from daodan.core.delegated_tasks import runnable
+
+    if engine is None and not enabled(environment):
+        return None
+    manifest = Path(manifest).resolve()
+    current = recorded(manifest)
+    if current.get("state") != "ran":
+        return None
+    reports = reports_of(seen, folder)
+    if not reports:
+        return None
+    active = engine
+    if active is None:
+        try:
+            chosen = delegated_tasks.setting(commands.NAME, environment)
+            active = delegated_tasks.engine_of(chosen, environment) if chosen else None
+        except ValueError:
+            return None
+    if active is None:
+        return None
+    graph = commands._graph(manifest)
+    premap_record = commands._premap(manifest)
+    resolved_base = _base(manifest, premap_record, None)
+    kept = runnable.units(runnable.given(manifest, graph=graph, premap_record=premap_record),
+                          runnable.recorded(manifest))
+    with prepared(manifest, graph=graph, premap_record=premap_record, units=kept, include_system=True,
+                  base=resolved_base) as (given, checked):
+        ask_given = revised(given, current, reports)
+        if not ask_given.get("modules"):
+            return None
+        corrected = delegated_tasks.run(TASK, ask_given, active, checked)
+    updated = joined(current, corrected)
+    if updated is current:
+        return None
+    if "digest" in current:
+        updated = {**updated, "digest": current["digest"]}
+    target = path(manifest)
+    confinement.reject_link_chain(target)
+    descriptor, temporary = tempfile.mkstemp(prefix=f".{TASK.name}-", dir=target.parent)
+    try:
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(json.dumps(updated, indent=1, ensure_ascii=False, sort_keys=True).encode("utf-8"))
+        os.replace(temporary, target)
+    except BaseException:
+        Path(temporary).unlink(missing_ok=True)
+        raise
+    return updated

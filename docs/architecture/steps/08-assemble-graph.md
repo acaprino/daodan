@@ -18,7 +18,7 @@ out, the languages no analyzer lists, the calls between separately indexed langu
 |---|---|
 | **Step ID** | `assemble_graph` (`AssembleGraph` in `daodan/core/pipeline/__init__.py`) |
 | **Reads** | `snapshot`, `modules` (`modules.json`), `entry_points` (`entry-points.json`), `edges` (`engine-edges.sqlite`), `observed` (the result of Step 7), and `flow-rules.json` when it is beside the manifest |
-| **Writes** | The `imports` and `calls` edges of `modules.json` when no earlier reader wrote them (`modules.ensure_graph`); the links cache `flow-links.json` (`flows.cached_links`, schema `flows.LINKS_SCHEMA`); `gap` events; the event `graph.ready` or `graph.failed`. It has no record of its own ([Run independent checks within the selected analysis steps](../../adr/2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md)): `pipeline._run` writes its verdict into `engine-report.json` |
+| **Writes** | The `imports` and `calls` edges of `modules.json` when no earlier reader wrote them (`modules.ensure_graph`); during full passes (`fast_scan=False`) with an AI profile configured, `flow-rules.json`, `entry-reviews.sqlite`, `system-map.json`, `flow-cards.json` and `cards.sqlite` (`graph_consolidation`); the links cache `flow-links.json` (`flows.cached_links`, schema `flows.LINKS_SCHEMA`); `gap` events; the event `graph.ready` or `graph.failed`. It has no record of its own ([Run independent checks within the selected analysis steps](../../adr/2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md)): `pipeline._run` writes its verdict into `engine-report.json` |
 | **Executes project code** | Never (`EXECUTES = "no"`) |
 | **Failure** | Fatal at the step's boundary (`WITHOUT = None`). Inside it, one language's unreadable report and links that cannot be computed are gaps that stop no other report. A module graph that is not fresh is a gap too: the step goes on and ends with `graph.failed` |
 | **Freshness** | Always runs (`pipeline._fresh`): `pipeline.runtime()` reads the runtime gaps from the journal's last `graph.ready` or `graph.failed` |
@@ -70,7 +70,10 @@ included.
 3. **Report the seams.** The languages no analyzer lists, and the pairs of `AssembleGraph.APART` both present in
    the store: `java`/`kotlin`, `go`/`c`, `python`/`c`, `python`/`cpp`, `java`/`c`, `java`/`cpp`
    ([Report calls between separately indexed languages as `not-joined`](../../adr/2026-12-11-report-separately-indexed-language-pairs-as-not-joined.md)).
-4. **Count the routes** (`AssembleGraph.routes` → `flows.cached_links` → `flows.link_facts` on a cache miss):
+4. **Consolidate link rules and count the routes** (`graph_consolidation.consolidate_links` when `fast_scan=False` and
+   an AI profile is configured, followed by `AssembleGraph.routes` → `flows.cached_links` → `flows.link_facts` on a
+   cache miss; after `routes`, `consolidate_system_map` and `consolidate_cards` verify event paths, record
+   `system-map.json`, and write `flow-cards.json` and Meta-Code symbol cards in `cards.sqlite`):
    - **Offered:** the bound routes of Step 6 after `entry_points.one_entry`, the routes of the recorded rules, and
      a route only an API specification declares (`flows._spec_routes`). The same pass runs the host entry readers
      (see [06 · `find_entry_points`](06-find-entry-points.md#contract-departures)).

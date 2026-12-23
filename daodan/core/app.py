@@ -86,6 +86,7 @@ STALE_MAP = "the recorded map still has stale or incomplete records"  # `viewer/
 FINAL = ("fresh", "partial", "unavailable", "failed", "off")  # the pass's states that change no more by themselves
 LEVELS = view_cache.LEVELS
 TURN, RECHECK = 0.5, 1.5  # seconds between two reads of the stream, and between two reads of a running pass's state
+APP_API_KEY_ENV = "DAODAN_APP_API_KEY"  # child-process memory variable carrying the App's configured remote key
 
 
 def _cause(error: Exception) -> str:
@@ -204,7 +205,7 @@ class App:
                 confinement.reject_link_chain(checkout)
                 if not checkout.is_dir():
                     return
-                service = MapService(checkout.parent)
+                service = MapService(checkout.parent, task_environment=self._task_environment)
                 run = f"app-{commit[:12]}"
                 if not any(item.get("readable") and item["run_id"] == run for item in service.runs()["runs"]):
                     return
@@ -225,10 +226,20 @@ class App:
 
     def select(self, body: dict) -> dict:
         """Start preparing `branch` of the repository at `url`; the state says how it goes. Its analysis runs the
-        project's commands unless the person turned that off (`_off`)."""
+        project's commands unless the person turned that off (`_off`), and activates `profile` when named."""
         found, branch, off = repository.parse(body["url"]), body["branch"], _off(body)
         if not isinstance(branch, str):
             raise ValueError("the branch is a name")
+        asked_profile = body.get("profile")
+        if asked_profile is not None:
+            if not isinstance(asked_profile, str) or not asked_profile.strip():
+                raise ValueError("profile must be a non-empty profile id")
+        with self._lock:
+            if "running" in (self.asked["state"], self.linked["state"], self.mapped["state"]) \
+                    or self.job["state"] == "preparing":
+                raise ValueError("work is in progress: wait for it, or stop the app")
+        if asked_profile:
+            self.configure({"select_profile": asked_profile.strip()})
         with self._lock:
             if "running" in (self.asked["state"], self.linked["state"], self.mapped["state"]) \
                     or self.job["state"] == "preparing":
@@ -249,7 +260,7 @@ class App:
             with self._lock:
                 self.job = {"state": "preparing", "step": "snapshot", "detail": f"commit {checked['commit'][:12]}"}
             checkout = Path(checked["path"])
-            service = MapService(checkout.parent)  # the analysis beside the checkout, never inside the project
+            service = MapService(checkout.parent, task_environment=self._task_environment)  # the analysis beside the checkout, never inside the project
             run_id = f"app-{checked['commit'][:12]}"
             if run_id not in [run["run_id"] for run in service.runs()["runs"]]:
                 service.create_run(checkout.name, run_id, **(off or {}))
@@ -275,7 +286,13 @@ class App:
         runs."""
         service, run_id = self._active()
         how = _off(body) or {"run_commands": "chosen"}
+        asked_profile = body.get("profile")
+        if asked_profile is not None:
+            if not isinstance(asked_profile, str) or not asked_profile.strip():
+                raise ValueError("profile must be a non-empty profile id")
         self._idle("start it again when it ends")
+        if asked_profile:
+            self.configure({"select_profile": asked_profile.strip()})
         self._start(service.index(run_id, **how, again=True)["engine"])
         return self.state({})
 
@@ -320,6 +337,22 @@ class App:
             if linked["state"] == "done":
                 self.map({})
                 self._settled("mapped")
+                if service is not None and (service.root / "runs" / context["run_id"] / "state.json").is_file():
+                    from daodan.core import graph_consolidation
+                    from daodan.core.snapshot_store import resolve_run_snapshot
+                    run_dir = service.root / "runs" / context["run_id"]
+                    try:
+                        built_engine = engines.configured(self.engine, self.environment)
+                    except ValueError:
+                        built_engine = None
+                    if built_engine is not None:
+                        try:
+                            manifest_path = resolve_run_snapshot(
+                                run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8"))
+                            )
+                            graph_consolidation.consolidate_cards(manifest_path, engine=built_engine)
+                        except Exception:  # noqa: BLE001 - cards never block recording the project file
+                            pass
             else:
                 ended = {"state": linked["state"], "cause": f"the links are not found: {linked['cause']}"}
         except Exception as error:  # noqa: BLE001 - the page reads why the chain stopped
@@ -384,6 +417,7 @@ class App:
             recorded = dict(self.recorded)
             offered = dict(self.offered)
             engine = self.engine
+            harnesses = self._harnesses
         has_checkout = context is not None and bool(context.get("path"))
         mcp = _mcp_launch(context)
         project = str(Path(context["path"]).resolve()) if has_checkout else None
@@ -392,7 +426,13 @@ class App:
                 kept = commands.listed(db)
         else:
             kept = commands.listed(project) if project is not None else []
-        return {"job": job, "context": context, "engine": engines.described(engine, self.environment), "mcp": mcp,
+        profiles, active_profile = engines.catalog_profiles(
+            self.work, engine, self.environment, harnesses=harnesses,
+        )
+        described_engine = engines.described(
+            engine, self.environment, profiles=profiles, active_profile=active_profile,
+        )
+        return {"job": job, "context": context, "engine": described_engine, "mcp": mcp,
                 "mcp_ready": mcp_ready, "asked": asked, "links": linked, "mapped": mapped, "project": recorded,
                 "offer": offered,
                 "egress": egress.groups([project]) if project is not None else [],
@@ -1059,6 +1099,27 @@ class App:
         project_file.copy(source, target)
         return {"path": str(target.resolve())}
 
+    def _task_environment(self) -> dict[str, str]:
+        """Environment overrides for detached passes so delegated tasks and UI detection use the App's chosen engine."""
+        with self._lock:
+            chosen = dict(self.engine)
+        env: dict[str, str] = {}
+        for name in ("DAODAN_TOOLS_DIR", "MUKADE_DATA_DIR", "MUKADE_INTENT_DIR", "DAODAN_VAGO", "DAODAN_MUKADE"):
+            if self.environment.get(name):
+                env[name] = str(self.environment[name])
+        has_key = bool(chosen.get("api_key")) and not chosen.get("endpoint")
+        payload = engines.task_setting(chosen, api_key_env=APP_API_KEY_ENV if has_key else None)
+        if payload is None:
+            return env
+        raw = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+        if not (self.environment.get("DAODAN_TASK") or self.environment.get("DAODAN_BOX")):
+            env["DAODAN_TASK"] = raw
+        if not self.environment.get("DAODAN_UI_ENGINE"):
+            env["DAODAN_UI_ENGINE"] = raw
+        if has_key:
+            env[APP_API_KEY_ENV] = str(chosen["api_key"])
+        return env
+
     # -- the engine -----------------------------------------------------------------------------------------------
 
     def _chosen(self, body: dict) -> dict:
@@ -1119,25 +1180,151 @@ class App:
         return chosen
 
     def configure(self, body: dict) -> dict:
-        """Use the setting `body` asks for and keep it for the next start: the choice in the work folder, a key
-        given here in the system's deposit, an empty one forgotten there (also forgotten on base_url origin change)."""
+        """Use the setting `body` asks for and keep it for the next start: supports named profiles (`profile_id`,
+        `profile_label`, `select_profile`, `delete_profile`) alongside direct engine updates."""
         from daodan.core import network_guard
+        if "select_profile" in body and body["select_profile"] is not None:
+            wanted = body["select_profile"]
+            if not isinstance(wanted, str) or not wanted.strip():
+                raise ValueError("select_profile must be a non-empty profile id")
+            wanted = wanted.strip()
+            with self._lock:
+                harnesses = self._harnesses
+            if harnesses is None and wanted.startswith("vago-"):
+                harnesses = self.engine_harnesses({})
+            with self._saving:
+                resolved = engines.resolve_profile(wanted, self.work, self.environment, harnesses=harnesses)
+                if resolved is None:
+                    raise ValueError(f"unknown AI profile: {wanted!r}")
+                cause = engines.kept(
+                    resolved,
+                    self.work,
+                    None,
+                    profile_id=resolved["profile_id"],
+                    profile_label=resolved.get("profile_label"),
+                )
+                resolved["unread"] = None
+                if cause:
+                    resolved["unkept"] = cause
+                with self._lock:
+                    self.engine = resolved
+                    harnesses = self._harnesses
+                profiles, active_profile = engines.catalog_profiles(
+                    self.work, resolved, self.environment, harnesses=harnesses,
+                )
+                return engines.described(resolved, self.environment, profiles=profiles, active_profile=active_profile)
+
+        if "delete_profile" in body and body["delete_profile"] is not None:
+            del_id = engines.check_profile_id(body["delete_profile"])
+            with self._saving:
+                _, _, _, saved_list, _ = engines.read_saved_profiles(self.work)
+                remaining = [item for item in saved_list if item["id"] != del_id]
+                if remaining:
+                    nxt = remaining[0]
+                    key, unkept = (engines.deposit_key(nxt["id"])
+                                   if nxt["engine"] == "remote" and not nxt.get("endpoint") else (None, None))
+                    chosen = {
+                        **engines.setting(self.environment, {**nxt, **({"api_key": key} if key else {})}),
+                        "profile_id": nxt["id"],
+                        "profile_label": nxt["label"],
+                        "unread": None,
+                        "unkept": unkept,
+                    }
+                    cause = engines.kept(
+                        chosen, self.work, None,
+                        profile_id=nxt["id"], profile_label=nxt["label"], delete_profile=del_id,
+                    )
+                else:
+                    chosen = {**engines.setting(self.environment, {"engine": None}),
+                              "profile_id": None, "profile_label": "", "unread": None, "unkept": None}
+                    cause = engines.kept(chosen, self.work, None, delete_profile=del_id)
+                if cause:
+                    chosen["unkept"] = cause
+                with self._lock:
+                    self.engine = chosen
+                    harnesses = self._harnesses
+                profiles, active_profile = engines.catalog_profiles(
+                    self.work, chosen, self.environment, harnesses=harnesses,
+                )
+                return engines.described(chosen, self.environment, profiles=profiles, active_profile=active_profile)
+
         with self._saving:
-            origin_changed = (
-                "api_key" not in body
-                and "base_url" in body
-                and isinstance(body["base_url"], str)
-                and isinstance(self.engine.get("base_url"), str)
-                and network_guard.url_origin(body["base_url"]) != network_guard.url_origin(self.engine["base_url"])
-            )
-            chosen = self._chosen(body)
+            raw_pid = body.get("profile_id")
+            raw_label = body.get("profile_label")
+            if raw_label is not None and (not isinstance(raw_label, str) or "\x00" in raw_label):
+                raise ValueError("profile_label must be a string")
+            is_new_profile = raw_pid in ("new", "__new__")
+            current_pid = self.engine.get("profile_id") or engines.DEFAULT_PROFILE_ID
+            target_pid: str | None
+            if is_new_profile:
+                _, _, _, saved_list, _ = engines.read_saved_profiles(self.work)
+                existing_ids = {item["id"] for item in saved_list}
+                base_for_new = {**self.engine, "engine": None, "api_key": "", "profile_id": None, "profile_label": ""}
+                prev_engine = self.engine
+                self.engine = base_for_new
+                try:
+                    chosen = self._chosen(body)
+                finally:
+                    self.engine = prev_engine
+                seed = (raw_label or "").strip() or engines.default_profile_label(chosen)
+                target_pid = engines.slugify_profile_id(seed, existing_ids)
+                origin_changed = False
+            elif raw_pid is not None:
+                target_pid = engines.check_profile_id(raw_pid)
+                switching_saved = target_pid != current_pid
+                if switching_saved:
+                    existing = engines.resolve_profile(target_pid, self.work, self.environment, harnesses=self._harnesses)
+                    prev_engine = self.engine
+                    if existing is not None:
+                        self.engine = existing
+                    try:
+                        chosen = self._chosen(body)
+                    finally:
+                        self.engine = prev_engine
+                    origin_changed = False
+                else:
+                    origin_changed = (
+                        "api_key" not in body
+                        and "base_url" in body
+                        and isinstance(body["base_url"], str)
+                        and isinstance(self.engine.get("base_url"), str)
+                        and network_guard.url_origin(body["base_url"]) != network_guard.url_origin(self.engine["base_url"])
+                    )
+                    chosen = self._chosen(body)
+            else:
+                target_pid = current_pid
+                origin_changed = (
+                    "api_key" not in body
+                    and "base_url" in body
+                    and isinstance(body["base_url"], str)
+                    and isinstance(self.engine.get("base_url"), str)
+                    and network_guard.url_origin(body["base_url"]) != network_guard.url_origin(self.engine["base_url"])
+                )
+                chosen = self._chosen(body)
+
+            label_text = (raw_label.strip() if isinstance(raw_label, str)
+                          else (chosen.get("profile_label") or "") if target_pid == current_pid and not is_new_profile
+                          else "")
+            chosen["profile_id"] = target_pid if chosen.get("engine") else None
+            chosen["profile_label"] = (label_text or engines.default_profile_label(chosen)) if chosen.get("engine") else ""
             key_arg = (body["api_key"] or "") if "api_key" in body else ("" if origin_changed else None)
-            cause = engines.kept(chosen, self.work, key_arg)
+            cause = engines.kept(
+                chosen,
+                self.work,
+                key_arg,
+                profile_id=target_pid,
+                profile_label=chosen["profile_label"],
+            )
             chosen["unread"] = None  # the folder holds this setting now
             if "api_key" in body or origin_changed:
                 chosen["unkept"] = cause
-            self.engine = chosen
-        return engines.described(chosen, self.environment)
+            with self._lock:
+                self.engine = chosen
+                harnesses = self._harnesses
+            profiles, active_profile = engines.catalog_profiles(
+                self.work, chosen, self.environment, harnesses=harnesses,
+            )
+        return engines.described(chosen, self.environment, profiles=profiles, active_profile=active_profile)
 
     def probe(self, body: dict) -> dict:
         """Whether the engine of the setting `body` asks for answers; nothing of it is used or kept."""
@@ -1156,6 +1343,15 @@ class App:
         if found.get("error") is None:
             with self._lock:
                 self._harnesses = found
+                first_unconfigured = self.engine.get("engine") is None and not (self.work / engines.STORE).is_file()
+            if first_unconfigured:
+                profiles, _ = engines.catalog_profiles(self.work, self.engine, self.environment, harnesses=found)
+                if len(profiles) == 1:
+                    resolved = engines.resolve_profile(profiles[0]["id"], self.work, self.environment, harnesses=found)
+                    if resolved is not None:
+                        with self._lock:
+                            if self.engine.get("engine") is None:
+                                self.engine = resolved
         return found
 
     def engine_models(self, body: dict) -> dict:

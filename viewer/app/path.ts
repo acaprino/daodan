@@ -1,6 +1,7 @@
 // The path of the analysis: «Repository», the choice of the context, which is no step of the pipeline, and then the steps of the plan
 // in its order; and the foot of the step on the screen: the way back, and the one action that goes on. No list of steps is the app's.
 import { accessible, isPreparing, sameChoice } from './repository.ts';
+import { analysisProfileGate } from './engine.ts';
 import { planOf, planSteps, runningAnalysis } from './plan.ts';
 import type { PathStatus } from './plan.ts';
 import { ctx, isOpenedFile, slug } from './snapshot.ts';
@@ -29,12 +30,12 @@ export const firstStep = (s: Pick<Snapshot, 'server'>): string | null => planOf(
 // Whether the step is on the path: «Repository», or a step of the plan.
 export const onPath = (s: Pick<Snapshot, 'server'>, id: string) => id === REPOSITORY || (planOf(s)?.steps ?? []).some(step => step.id === id);
 
-// What the solid button does: the check of the address, the branch chosen, the graph, or the step it goes to.
-export type Act = 'verify' | 'select' | 'graph' | string;
+// What the solid button does: the check of the address, the AI engine setup, the branch chosen, the graph, or the step it goes to.
+export type Act = 'verify' | 'engine' | 'select' | 'graph' | string;
 // `busy`: its word while what it asked for is under way, empty otherwise; `note`, beside it: why it waits, or what comes after it.
 export type Foot = { back: string | null; label: string; act: Act; off: boolean; busy: string; note: string };
 
-export function footOf(s: Pick<Snapshot, 'kept' | 'server' | 'checked' | 'branch' | 'checking' | 'selecting'>): Foot {
+export function footOf(s: Pick<Snapshot, 'kept' | 'server' | 'checked' | 'branch' | 'checking' | 'selecting'> & Partial<Pick<Snapshot, 'analysisProfile'>>): Foot {
   const rows = pathRows(s), at = rows.findIndex(row => row.id === s.kept.analysisStage);
   const back = at > 0 ? rows[at - 1].id : null, next = at >= 0 ? rows[at + 1] : undefined;
   const foot = (act: Act, label: string, note: string, wait = ''): Foot =>
@@ -48,7 +49,12 @@ export function footOf(s: Pick<Snapshot, 'kept' | 'server' | 'checked' | 'branch
   if (isPreparing(s) || s.selecting) return foot('select', 'Avvia l’analisi', 'Preparazione in corso.', 'Preparazione…');
   if (s.checking) return foot('verify', 'Verifica accesso', 'Verifica in corso.', 'Verifica…');
   if (sameChoice(s)) return next ? foot(next.id, 'Continua', then) : foot(REPOSITORY, 'Continua', 'In attesa del piano dell’analisi.', 'off');
-  if (accessible(s)) return foot('select', 'Avvia l’analisi', then);
+  if (accessible(s)) {
+    const gate = analysisProfileGate(s);
+    if (gate === 'configure') return foot('engine', 'Configura profilo IA', 'Configura un profilo IA prima di avviare l’analisi.');
+    if (gate === 'choose') return foot('select', 'Avvia l’analisi', 'Scegli quale profilo IA usare per questa analisi.', 'off');
+    return foot('select', 'Avvia l’analisi', then);
+  }
   if (isOpenedFile(s) && !s.kept.repositoryUrl.trim()) return foot('graph', 'Apri il grafo', 'File .daodan aperto');
   if (!s.kept.repositoryUrl.trim()) return foot('verify', 'Verifica accesso', 'Scrivi l’URL della repository.', 'off');
   return foot('verify', 'Verifica accesso', 'Poi: il branch');

@@ -34,15 +34,23 @@ retried on the next analysis with a runner. Reading the existing map runs no bui
 |---|---|
 | **Step ID** | `find_modules` (`FindModules` in `daodan/core/pipeline/__init__.py`) |
 | **Reads** | `inventory`, `stack` (`stack.json`); the project's `codebase-modules.json` and the proposals ledger `proposals.json` beside the snapshot, when present |
-| **Writes** | `premap.json` (`daodan/premap/v1`), `modules.json` (`daodan/module-graph/v1`, initially `structure_only` without `imports` or `calls` edges) and its view `modules.md`, `technologies.json` (`daodan/technologies/v1`), `hosts-box.json`, `stack-review-box.json` and `ui.json` (`daodan/ui/v1`). Build tool runs leave records in `premap-runs/<tool>/`. |
+| **Writes** | `premap.json` (`daodan/premap/v1`), `modules.json` (`daodan/module-graph/v1`, initially `structure_only` without `imports` or `calls` edges) and its view `modules.md`, `technologies.json` (`daodan/technologies/v1`), `hosts-box.json`, `stack-review-box.json`, `runnable-box.json` and `ui.json` (`daodan/ui/v1`). Build tool runs leave records in `premap-runs/<tool>/`. |
 | **Executes project code** | Only in Daodan's container (`EXECUTES = "container"`, through `container_runner`). Host readers execute nothing ([ADR](../../adr/2026-12-11-run-project-code-only-in-daodans-container.md)) |
-| **Failure policy** | Fatal (`WITHOUT = None`) when the module structure, the pre-map or their sync cannot be built. A failure of `technologies.ensure` is logged with its remedy and the run goes on; a failure of `ui.json` is a warning |
-| **Freshness** | `FindModules.fresh` checks the module graph, the pre-map for the active runner, the matching pre-map digest, the technology record, both review records and the UI record. |
+| **Failure policy** | Fatal (`WITHOUT = None`) when the module structure, the pre-map or their sync cannot be built. A failure of `technologies.ensure` is logged with its remedy and the run goes on; a failure of `runnable` or `ui.json` is a non-blocking gap or warning |
+| **Freshness** | `FindModules.fresh` checks the module graph, the pre-map for the active runner, the matching pre-map digest, the technology record, `stack-review-box.json`, `runnable-box.json` and `ui.json`. |
 
-After host review, [stack review](../../specs/proposed/stack-review.md) records suggested corrections
-in `stack-review-box.json` beside the technology record. The suggestions do not overwrite
-`technologies.json`. Without an engine the task records a stub. See the [data model](../../concepts/data-model.md)
-for the records and their readers.
+After host review, [stack review](../../specs/proposed/stack-review.md) (`CALLS = 64`) records suggested corrections
+in `stack-review-box.json` and `runnable` classifies each module's category, kind, surfaces, `runnable` flag and
+description in `runnable-box.json`. Read-time views (`technologies.runtime_stack`, `MapService.modules`,
+`app_view.premap`, `visual.build_envelope`) consolidate `hosts`, `stack_review`, `runnable` and `ui.json` with
+`provenance: "model"` (`status: "inferred"` for suggested cataloged technologies) without overwriting raw
+`technologies.json` declarations read by Step 9 security. Without an engine each task records a stub.
+
+**Example.** `shop-api` configures Redis in two Python files without declaring a Redis client in `pyproject.toml`.
+`stack_review` suggests `redis` (`decision: "suggest"`), and `runnable` classifies `shop-api` as a runnable `service`.
+The map shows `shop-api` with its role and an `inferred` link to `Redis`, while `technologies.json` and Step 9
+dependency checks keep only the packages `pyproject.toml` and `uv.lock` actually declare. See the
+[data model](../../concepts/data-model.md) for the records and their readers.
 
 ### Pre-map ownership and recovery
 

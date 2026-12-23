@@ -50,12 +50,42 @@ async def _invoke(ctx: Context, operation, *args, **kwargs) -> dict:
     return await anyio.to_thread.run_sync(partial(secret_mask.tool_result, result))
 
 
+def _mcp_task_environment() -> dict[str, str]:
+    """Propagate configured AI profile (`DAODAN_PROFILE` / `DAODAN_ENGINE` / saved active profile) to detached MCP passes."""
+    import os
+    from daodan.core import engines, repository
+
+    env: dict[str, str] = {}
+    if os.environ.get("DAODAN_TASK") or os.environ.get("DAODAN_BOX"):
+        return env
+    if (os.environ.get(engines.PROFILE_ENV) or "").strip():
+        payload = engines.profile_task_setting(os.environ)
+        if payload:
+            raw = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+            env["DAODAN_TASK"] = raw
+            if not os.environ.get("DAODAN_UI_ENGINE"):
+                env["DAODAN_UI_ENGINE"] = raw
+        return env
+    if (os.environ.get("DAODAN_ENGINE") or "").strip():
+        return env
+    work = Path(os.environ[engines.WORK_ENV]) if os.environ.get(engines.WORK_ENV) else repository.default_work()
+    if (work / engines.STORE).is_file():
+        chosen = engines.recalled(work, os.environ)
+        payload = engines.task_setting(chosen)
+        if payload:
+            raw = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+            env["DAODAN_TASK"] = raw
+            if not os.environ.get("DAODAN_UI_ENGINE"):
+                env["DAODAN_UI_ENGINE"] = raw
+    return env
+
+
 def create_server(
     project: str | Path,
     store: str | None = None,
     allow_tools: set[str] | frozenset[str] | None = None,
 ) -> MCPServer:
-    service = MapService(project, store)
+    service = MapService(project, store, task_environment=_mcp_task_environment)
     server = MCPServer("codebase-map")
     read_only = ToolAnnotations(read_only_hint=True, open_world_hint=False)
     writes = ToolAnnotations(read_only_hint=False, open_world_hint=False)

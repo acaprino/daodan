@@ -78,6 +78,23 @@ test('the foot has the way back, one action, and why it waits or what comes afte
   assert.deepEqual(foot('repository', opened), [null, 'Apri il grafo', 'graph', '', 'File .daodan aperto']);
   assert.equal(foot('repository', opened, {}, 'https://github.com/demo/altro')[2], 'verify');
   assert.equal(pathRows(of(opened))[0].detail, 'shop.daodan');
+
+  // First use with zero AI profiles asks to configure an AI profile; multiple profiles ask which one to use until picked.
+  const unconfigured = { job: { state: 'idle' }, engine: { engine: null, engines: ['remote', 'codex'], profiles: [], active_profile: null } };
+  assert.deepEqual(foot('repository', unconfigured, { checked, branch: 'main' }, url), [
+    null, 'Configura profilo IA', 'engine', '', 'Configura un profilo IA prima di avviare l’analisi.',
+  ]);
+  const multiProfiles = [
+    { id: 'vago-codex', label: 'Codex', source: 'vago' as const, engine: 'codex' },
+    { id: 'vago-claude', label: 'Claude Code', source: 'vago' as const, engine: 'claude_code' },
+  ];
+  const unchosen = { job: { state: 'idle' }, engine: { engine: null, engines: ['codex', 'claude_code'], profiles: multiProfiles, active_profile: null } };
+  assert.deepEqual(foot('repository', unchosen, { checked, branch: 'main' }, url), [
+    null, 'Avvia l’analisi', 'select', 'off', 'Scegli quale profilo IA usare per questa analisi.',
+  ]);
+  assert.deepEqual(foot('repository', unchosen, { checked, branch: 'main', analysisProfile: 'vago-codex' }, url), [
+    null, 'Avvia l’analisi', 'select', '', 'Poi: i passi dell’analisi',
+  ]);
 });
 
 test('the step kept is an id of the plan, and the stages of before are not read', () => {

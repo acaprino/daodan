@@ -62,7 +62,7 @@ export type Symbols = {
 export type Source = { file: string; loading?: boolean; error?: string; text?: string; lines?: number };
 
 export type EngineDraft = Partial<Engine> & { api_key: string };
-export type EngineWork = 'save' | 'probe' | 'forget' | 'harnesses' | 'models';
+export type EngineWork = 'save' | 'probe' | 'forget' | 'harnesses' | 'models' | 'profile';
 export type Asked = { run: string; agent?: { id: string; name: string }; question: string; state: string; text: string; tools: string[]; cause: string | null; ms?: number };
 
 export type Snapshot = Readonly<{
@@ -91,6 +91,7 @@ export type Snapshot = Readonly<{
   codeAsked: number;  // counts the times a place in the code was asked: the same line asked again is brought back in sight
   events: readonly RunEvent[];
   engineDraft: EngineDraft | null; engineSaid: string; engineSaidAt: number; engineTone: '' | 'good' | 'bad'; engineBusy: readonly EngineWork[];
+  analysisProfile: string;
   harnesses: HarnessCatalog | null; models: ModelCatalog | null;
   question: string; asked: readonly Asked[];  // the questions on the run in view, oldest first
   dialogue: import('./dialogue.ts').Dialogue;  // the conversation of the UI exploration, as read so far

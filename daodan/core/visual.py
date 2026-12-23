@@ -260,6 +260,8 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
         kind = ref.split(":", 1)[0]
         verdict = classified.get(module["id"])
         classification = {}
+        own_desc = module.get("responsibility") or module.get("description") or ""
+        ai_desc = ""
         if verdict is not None:
             if verdict.get("category") is not None:
                 classification["module_category"] = verdict["category"]
@@ -269,10 +271,13 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
                 classification["surfaces"] = list(verdict["surfaces"])
             if isinstance(verdict.get("runnable"), bool):
                 classification["runnable"] = verdict["runnable"]
-            if classification:
-                # The module can be declared or built even when the model supplied its classification.
-                classification["field_provenance"] = {key: dict(judged_by) for key in classification}
-        entity(ref, kind, module["name"], description=module.get("responsibility") or module.get("description") or "",
+            if not own_desc and isinstance(verdict.get("description"), str) and verdict["description"].strip():
+                ai_desc = verdict["description"].strip()
+            prov_keys = [*classification, *(["description"] if ai_desc else [])]
+            if prov_keys:
+                # The module can be declared or built even when the model supplied its classification or description.
+                classification["field_provenance"] = {key: dict(judged_by) for key in prov_keys}
+        entity(ref, kind, module["name"], description=own_desc or ai_desc,
                provenance=module.get("provenance"), status=module.get("status"),
                version_producer=module_sources.get(module.get("provenance")),
                concrete=node_model.concrete(node_model.ENVELOPE_SPECIES[kind], module.get("nature")),
@@ -383,6 +388,60 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
             relation("uses", by_id[unit["id"]], f"technology:{ident}", counts={"uses": 1},
                      evidence=[{"path": site["path"], "line": site.get("line")}])
 
+    # Consolidate verified Step 4 `stack_review` proposals (`origin: "model"`, `status: "inferred"`):
+    # - `support` and `challenge` record per-module technology scope/review metadata;
+    # - `suggest` on a cataloged framework, tool or service adds an inferred node and `uses` edge with cited sites.
+    from daodan.core.delegated_tasks import stack_review as stack_review_task
+    stack_rev = stack_review_task.recorded(manifest)
+    if stack_rev and stack_rev.get("state") == "ran":
+        review_by = {
+            "origin": "model",
+            "producer": stack_review_task.NAME,
+            **({"version": str(stack_rev["version"])} if type(stack_rev.get("version")) in (int, str) else {}),
+            **({"model": stack_rev["model"]} if isinstance(stack_rev.get("model"), str) and stack_rev["model"] else {}),
+        }
+        reg_by_id = {entry["id"]: entry for entry in service_registry.load()["entries"]}
+        has_tech_group = bool(built)
+        for prop in (stack_rev.get("output") or {}).get("proposals") or ():
+            if not isinstance(prop, dict):
+                continue
+            mod_id, cand, decision = prop.get("module"), prop.get("candidate"), prop.get("decision")
+            if mod_id not in by_id or not isinstance(cand, str):
+                continue
+            mod_ent = entities[by_id[mod_id]]
+            cited_ev = [{"path": s["path"], "line": s.get("line")}
+                        for s in prop.get("cited") or () if isinstance(s, dict) and s.get("path")][:20]
+            if decision in ("support", "challenge"):
+                revs = mod_ent.setdefault("technology_reviews", {})
+                revs[cand] = {"decision": decision, "scope": prop.get("scope") or "unknown", "provenance": "model"}
+                fp = mod_ent.setdefault("field_provenance", {})
+                fp.setdefault("technology_reviews", dict(review_by))
+            elif decision == "suggest" and not prop.get("component") and cand in reg_by_id:
+                reg_item = reg_by_id[cand]
+                cat = reg_item.get("category")
+                if cat == "service":
+                    sref = f"external:{cand}"
+                    if sref not in entities:
+                        entity(sref, "external", reg_item["name"], location="external", node_type=reg_item.get("type"),
+                               site=reg_item.get("site"), mark=cand if cand in marked else None,
+                               provenance="model", version_producer=review_by, status="inferred",
+                               generators=["model"], evidence=cited_ev)
+                    relation("uses", by_id[mod_id], sref, "inferred", generators=["model"],
+                             counts={"uses": max(1, len(cited_ev))}, evidence=cited_ev)
+                elif cat in TECHNOLOGY_CATEGORIES:
+                    tref = f"technology:{cand}"
+                    if tref not in entities:
+                        entity(tref, "technology", reg_item["name"], location="external", node_type=reg_item.get("type"),
+                               provenance="model", status="inferred", version_producer=review_by,
+                               generators=["model"], mark=cand if cand in marked else None, evidence=cited_ev)
+                        memberships.append({"member": tref, "group": TECHNOLOGIES, "view": "logical"})
+                        if not has_tech_group:
+                            entity(TECHNOLOGIES, "group", "Tecnologie", location="internal",
+                                   description="Framework, librerie e strumenti dello stack")
+                            has_tech_group = True
+                    relation("uses", by_id[mod_id], tref, "inferred", generators=["model"],
+                             counts={"uses": max(1, len(cited_ev))}, evidence=cited_ev)
+
     # Memberships: a file belongs to every logical module that holds it; build and virtual units are physical groups.
     for module in graph.get("modules", []):
         ref = by_id[module["id"]]
@@ -460,7 +519,7 @@ def _index_languages(manifest, snapshot_stamp):
 def inputs_stamp(run_dir: Path) -> tuple:
     """The live graph depends on the same evidence and reader versions as its persisted links."""
     from daodan.core import flows
-    from daodan.core.delegated_tasks import runnable as runnable_task
+    from daodan.core.delegated_tasks import runnable as runnable_task, stack_review as stack_review_task
     from daodan.core.store_graph import source_stamp
     from daodan.core import technologies
     from daodan.core import ui_context
@@ -474,7 +533,9 @@ def inputs_stamp(run_dir: Path) -> tuple:
     stamp = [flows._links_key([], inputs, languages)]
     read = [run_dir / "state.json", manifest.with_suffix(".json"), technologies.path(manifest),
             ui_context.path(manifest), manifest.with_name("flow-rules.json"),
-            runnable_task.path(manifest), card_store.default_cards_path(manifest)]
+            manifest.with_name("system-map.json"), manifest.with_name("flow-cards.json"),
+            runnable_task.path(manifest), stack_review_task.path(manifest),
+            card_store.default_cards_path(manifest)]
     for path in read:
         for item in (path, path.with_name(path.name + "-wal")):  # a SQLite store writes its log first
             try:
@@ -655,6 +716,18 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
         reports.extend(links.get("passive", ()))
     for name in links["stores"]:
         ref(f"store:{name}")  # a store is a node of the map even when no flow reaches it
+    flow_cards_path = Path(manifest).with_name("flow-cards.json")
+    stored_flow_cards: dict[str, dict] = {}
+    file_hashes: dict[str, str | None] = {}
+    if flow_cards_path.is_file():
+        try:
+            raw_fc = json.loads(flow_cards_path.read_text(encoding="utf-8"))
+            if isinstance(raw_fc, dict) and isinstance(raw_fc.get("cards"), dict):
+                stored_flow_cards = raw_fc["cards"]
+                with open_snapshot(manifest) as fc_store:
+                    file_hashes = {rel: hdr.get("hash") for rel, hdr in fc_store.iter_file_headers_only()}
+        except (OSError, ValueError):
+            stored_flow_cards = {}
     out = []
     for entry in links["entries"]:
         if entry.get("passive"):
@@ -706,8 +779,28 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
         # A rule classifies the entry. Each step retains its own independent evidence and generators.
         source = entry.get("source")
         origin = {"modello": "model", "registro": "registry", "regola": "rule"}.get(source, source)
+        card_meta: dict[str, object] = {}
+        kept_fc = stored_flow_cards.get(f"from:{entry['symbol']}")
+        if isinstance(kept_fc, dict) and not edge_view.uncertainty(entry):
+            ev_hash = hashlib.sha256(json.dumps(flow, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+            fc_files = kept_fc.get("files") if isinstance(kept_fc.get("files"), dict) else {}
+            fc_fresh = kept_fc.get("evidence") == ev_hash and all(
+                file_hashes.get(rel) == digest for rel, digest in fc_files.items()
+            )
+            if fc_fresh and isinstance(kept_fc.get("name"), str) and kept_fc["name"].strip():
+                card_meta = {
+                    "name": kept_fc["name"].strip(),
+                    "description": str(kept_fc.get("text") or ""),
+                    "card_type": kept_fc.get("type"),
+                }
+        prov = {
+            **({"entry_kind": {"origin": origin, "producer": "entries"}} if origin else {}),
+            **({"name": {"origin": "model", "producer": "flow_cards"},
+                "description": {"origin": "model", "producer": "flow_cards"}} if card_meta else {}),
+        }
         out.append({"ref": f"flow:{flow_paths.entry_id(entry)}", "entry": ref(entry["symbol"]), "entry_kind": entry["kind"],
-                    **({"field_provenance": {"entry_kind": {"origin": origin, "producer": "entries"}}} if origin else {}),
+                    **({"field_provenance": prov} if prov else {}),
+                    **card_meta,
                     **{k: entry[k] for k in ("site", "column", "label", "event", "shape") if k in entry},
                     "complete": flow["complete"], "nodes": flow_nodes, "steps": steps,
                     **({"variants": variants} if variants else {}),

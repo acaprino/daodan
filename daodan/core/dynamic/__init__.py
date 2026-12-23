@@ -1961,6 +1961,16 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
         suites = [one for name, group in found.items() if name not in (APP, STAGES) for one in group]
         explored = _app(manifest, snapshot, bus, say, record, starts, reported_services,
                         choices=choices, checks=picked(suites, choices), work=work, graphs=graphs)
+        if explored.pop("revised", False):
+            updated_record = script_discovery.proposed(manifest, commands.merged(premap.current(manifest), project))
+            read_file = lambda rel: snapshot.source(snapshot.rel[rel]) if rel in snapshot.rel else ""  # noqa: E731
+            refreshed = {name: (offered(by_entry[node["adapter"]], updated_record, files, read_file)
+                                if (node := next((n for n in waiting if by_entry[n["adapter"]].NAME == name), None))
+                                else group)
+                         for name, group in found.items() if name not in (APP, STAGES)}
+            refreshed[APP] = offered(None, updated_record)
+            refreshed[STAGES] = stage_alternatives(updated_record)
+            _write_json_atomic(manifest.parent / RUNS / OFFERED, refreshed)
         startup = explored.pop("sites", None)
         if startup is not None:  # the app reader owns the recorder that produced these calls
             from .app import STARTUP_OBSERVER as module
@@ -2071,6 +2081,13 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
         cause = f"{type(error).__name__}: {error}"
         seen = {"state": "failed", "cause": cause, "remedy": "explore again", "apps": [], "kept": 0,
                 "gaps": [{"kind": "explore_failed", "detail": f"the app could not be explored: {cause}"}]}
+    revised = False
+    if seen.get("state") == "ran" and not seen.get("reused"):
+        from daodan.core.delegated_tasks import module_commands
+        try:
+            revised = module_commands.revise(manifest, seen, manifest.parent / RUNS / APP) is not None
+        except Exception as error:  # noqa: BLE001 - a revision proposal is optional and never fails observation
+            bus.emit("log", f"{APP}: command revision failed: {error}", step=STEP, analyzer=APP, level="warning")
     for gap in seen["gaps"]:
         if gap not in told:
             say(gap["detail"], gap, APP)
@@ -2102,7 +2119,8 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
                      "outcome": outcome, **({"probe": probe} if probe else {}), **({"tests": tests} if tests else {})})
     work.extend({"analyzer": APP, "root": root, "state": "not_started", "outcome": "none"} for root in sorted(roots))
     return {key: seen[key] for key in ("state", "cause", "remedy", "reused") if seen.get(key)} | (
-        {"sites": seen["sites"]} if isinstance(seen.get("sites"), list) else {}) | {  # even empty: it replaces
+        {"sites": seen["sites"]} if isinstance(seen.get("sites"), list) else {}) | (
+        {"revised": True} if revised else {}) | {  # even empty: it replaces
         "state": seen["state"], "apps": len(seen["apps"]), "kept": seen["kept"]}
 
 

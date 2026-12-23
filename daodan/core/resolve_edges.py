@@ -80,6 +80,8 @@ def _arguments(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--run-commands", choices=dynamic.RUN_COMMANDS, default=dynamic.DEFAULT,
                         help="with --pass, use saved choices or their preselection by default, "
                              "force preselection, or disable execution with none")
+    parser.add_argument("--profile", default=None,
+                        help="named AI profile from settings.sqlite or MUKADE_DATA_DIR/endpoints.json")
     parser.add_argument(engine_pass.ALLOW_ALL_HOSTS, dest="allow_all_hosts", action="store_true",
                         help="DANGEROUS: with --pass, answer every request for a public host \"allow once\" for this "
                              "one analysis, with no approval: the project's code reaches any public host. For corpora "
@@ -144,6 +146,16 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"error": str(error)}), file=sys.stderr)
         return 2
     if args.whole_pass:
+        if args.profile:
+            os.environ["DAODAN_PROFILE"] = args.profile
+        elif not (os.environ.get("DAODAN_TASK") or os.environ.get("DAODAN_BOX")
+                  or os.environ.get("DAODAN_PROFILE") or os.environ.get("DAODAN_ENGINE")):
+            from daodan.core import engines, repository
+            work = Path(os.environ[engines.WORK_ENV]) if os.environ.get(engines.WORK_ENV) else repository.default_work()
+            if (work / engines.STORE).is_file():
+                chosen = engines.recalled(work, os.environ)
+                if chosen.get("profile_id"):
+                    os.environ["DAODAN_PROFILE"] = str(chosen["profile_id"])
         # The detached pass runs every step: `recognize_stack`, `find_modules` and `find_entry_points` keep their records
         # while they are fresh, and run the model commands still unrun.
         from daodan.core import pipeline

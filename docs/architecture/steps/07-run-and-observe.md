@@ -100,8 +100,10 @@ can affect timed assertions. Daodan keeps the recorded calls and does not repeat
 ### The run
 
 1. **Discover commands** (`RunAndObserve.discover_commands` → `script_discovery.assist`). The `commands`
-   [delegated task](../../concepts/glossary.md) reads the static graph and confirms, corrects or proposes starts
-   and tests
+   [delegated task](../../concepts/glossary.md) (`module_commands` `VERSION = 16` by default whenever an AI profile is
+   configured, reusing `runnable-box.json` from Step 4 and exposing every non-source operational script, task file and
+   container/service configuration under `FILES:` for whole-file second-turn reading while withholding private `.env`
+   values) reads the static graph and confirms, corrects or proposes starts and tests
    ([AI touchpoints](../services/ai-touchpoints.md#command-discovery-task)). A failure here is a warning, never the
    step's.
 2. **Plan** (`dynamic.run`). The planner reads `premap.current(manifest)` even when no observer applies.
