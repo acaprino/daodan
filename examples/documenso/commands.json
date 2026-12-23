@@ -2793,7 +2793,7 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish.yml:70",
-      "has": "docker push --all-tags documenso/documenso-$BUILD_PLATFORM",
+      "has": "docker push --all-tags \"documenso/documenso-$BUILD_PLATFORM\"",
       "what": "Publishes on Docker Hub the image of one platform (amd64 or arm64) with the tags latest, commit and version.",
       "in_daodan": "not measured",
       "shell": true,
@@ -2827,7 +2827,7 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish.yml:75",
-      "has": "docker push --all-tags ghcr.io/documenso/documenso-$BUILD_PLATFORM",
+      "has": "docker push --all-tags \"ghcr.io/documenso/documenso-$BUILD_PLATFORM\"",
       "what": "Publishes on the GitHub Container Registry the image of one platform (amd64 or arm64) with the tags latest, commit and version.",
       "in_daodan": "not measured",
       "shell": true,
@@ -3835,6 +3835,109 @@
       "has": "scripts/copy-wellknown.cjs",
       "what": "Copies .well-known into the public files of the web app before each commit.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@documenso/prisma",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "prisma:studio"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:34",
+      "has": "\"prisma:studio\"",
+      "what": "Open Prisma Studio for the workspace database through the root environment wrapper.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "package.json:34"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "@documenso/prisma",
+      "root": "packages/prisma",
+      "argv": [
+        "npm",
+        "run",
+        "prisma:studio"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/prisma/package.json:18",
+      "has": "\"prisma:studio\"",
+      "what": "Open Prisma Studio for the workspace database from the Prisma package.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/prisma/package.json:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "precommit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:37",
+      "has": "\"precommit\"",
+      "what": "Install dependencies and stage package.json and package-lock.json before a commit.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "package.json:37"
+          },
+          {
+            "name": "git",
+            "at": "package.json:37"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "make:version"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:39",
+      "has": "\"make:version\"",
+      "what": "Invoke npm version for Remix and the workspace root with Git tagging disabled. Supply the intended version as an argument.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@documenso/remix"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "package.json:39"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -8190,6 +8293,125 @@
       "default_in": null,
       "set_in": [],
       "what": "Key that checks the calls of Inngest. No line of the repository reads it: the documentation asks for it, for the Inngest library."
+    },
+    {
+      "name": "NEXT_PUBLIC_AI_FEATURES_ENABLED",
+      "secret": false,
+      "units": [
+        "@documenso/lib"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "packages/lib/constants/app.ts:91"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by app.ts for runtime configuration."
+    },
+    {
+      "name": "NEXT_PUBLIC_DOCUMENT_CONVERSION_ENABLED",
+      "secret": false,
+      "units": [
+        "@documenso/lib"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "packages/lib/constants/document-conversion.ts:20"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by document-conversion.ts for runtime configuration."
+    },
+    {
+      "name": "NEXT_PUBLIC_GOOGLE_SSO_ENABLED",
+      "secret": false,
+      "units": [
+        "@documenso/lib"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "packages/lib/constants/embed-auth.ts:65"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by embed-auth.ts for runtime configuration."
+    },
+    {
+      "name": "NEXT_PUBLIC_MICROSOFT_SSO_ENABLED",
+      "secret": false,
+      "units": [
+        "@documenso/lib"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "packages/lib/constants/embed-auth.ts:66"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by embed-auth.ts for runtime configuration."
+    },
+    {
+      "name": "NEXT_PUBLIC_OIDC_PROVIDER_LABEL",
+      "secret": false,
+      "units": [
+        "@documenso/lib"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "packages/lib/constants/embed-auth.ts:68"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by embed-auth.ts for runtime configuration."
+    },
+    {
+      "name": "NEXT_PUBLIC_OIDC_SSO_ENABLED",
+      "secret": false,
+      "units": [
+        "@documenso/lib"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "packages/lib/constants/embed-auth.ts:67"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by embed-auth.ts for runtime configuration."
+    },
+    {
+      "name": "NEXT_PUBLIC_SIGNING_TRANSPORT_IS_CSC",
+      "secret": false,
+      "units": [
+        "@documenso/lib"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "packages/lib/constants/app.ts:119"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by app.ts for runtime configuration."
     }
   ],
   "logins": [
@@ -8211,8 +8433,7 @@
         "Envelope editing",
         "Document sending",
         "Document list",
-        "Team analytics view",
-        "tests of @documenso/app-tests"
+        "Team analytics view"
       ],
       "what": "Sign-in with e-mail and password as the seeded example user. With the second factor on, the same form also asks for a TOTP or backup code (packages/auth/server/routes/email-password.ts:142)."
     },
@@ -8269,9 +8490,7 @@
         "env": [],
         "at": "packages/prisma/seed/users.ts:25"
       },
-      "needed_for": [
-        "tests of @documenso/app-tests"
-      ],
+      "needed_for": [],
       "what": "The tests create a user with the seed helper and sign in through the API."
     },
     {
@@ -8546,7 +8765,7 @@
     {
       "class": "other_kind",
       "unit": "@documenso/root",
-      "what": "lint, lint:fix, lint:staged, format, commitlint, clean, dx:down, prisma:studio, with:env, precommit, make:version.",
+      "what": "lint, lint:fix, lint:staged, format, commitlint, clean, dx:down, with:env, precommit, make:version.",
       "why": "Lint, format, cleaning, an editor of the data, a helper that loads the environment and release steps."
     },
     {
@@ -8570,8 +8789,8 @@
     {
       "class": "other_kind",
       "unit": "@documenso/prisma",
-      "what": "format, clean, prisma:studio.",
-      "why": "Format, cleaning and an editor of the data."
+      "what": "format, clean.",
+      "why": "Formatting and cleanup are outside the lifecycle commands."
     },
     {
       "class": "other_kind",

@@ -1389,7 +1389,8 @@
       ],
       "used_by": [
         "packages/auth/server/config.ts::OidcAuthOptions",
-        "packages/auth/server/lib/utils/open-id.ts:19"
+        "packages/auth/server/lib/utils/open-id.ts:19",
+        "packages/auth/server/lib/utils/handle-oauth-callback-url.ts:256"
       ]
     },
     {
@@ -1433,7 +1434,10 @@
       ],
       "used_by": [
         "packages/ee/server-only/signing/csc/client/http.ts::cscJsonPost",
-        "packages/ee/server-only/signing/csc/client/oauth.ts::createCscOAuthClient"
+        "packages/ee/server-only/signing/csc/client/oauth.ts::createCscOAuthClient",
+        "packages/ee/server-only/signing/csc/client/credentials.ts:32",
+        "packages/ee/server-only/signing/csc/client/signatures.ts:57",
+        "packages/ee/server-only/signing/csc/client/info.ts:35"
       ]
     },
     {
@@ -12894,6 +12898,1415 @@
       ],
       "reads": [
         "packages/lib/utils/env.ts::env"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_DATABASE_REPLICA_URLS",
+      "declared_in": [],
+      "reads": [
+        "packages/prisma/index.ts:74"
+      ]
+    },
+    {
+      "key": "POSTGRES_URL",
+      "declared_in": [],
+      "reads": [
+        "packages/prisma/helper.ts:8"
+      ]
+    },
+    {
+      "key": "DATABASE_URL",
+      "declared_in": [],
+      "reads": [
+        "packages/prisma/helper.ts:13"
+      ]
+    },
+    {
+      "key": "DATABASE_URL_UNPOOLED",
+      "declared_in": [],
+      "reads": [
+        "packages/prisma/helper.ts:18"
+      ]
+    },
+    {
+      "key": "POSTGRES_PRISMA_URL",
+      "declared_in": [],
+      "reads": [
+        "packages/prisma/helper.ts:22"
+      ]
+    },
+    {
+      "key": "POSTGRES_URL_NON_POOLING",
+      "declared_in": [],
+      "reads": [
+        "packages/prisma/helper.ts:26"
+      ]
+    },
+    {
+      "key": "POSTGRES_USER",
+      "declared_in": [
+        "docker/development/compose.yml:15",
+        "docker/testing/compose.yml:7",
+        "docker/production/compose.yml:7"
+      ],
+      "reads": [
+        "docker/production/compose.yml:7"
+      ]
+    },
+    {
+      "key": "POSTGRES_PASSWORD",
+      "declared_in": [
+        "docker/development/compose.yml:16",
+        "docker/testing/compose.yml:8",
+        "docker/production/compose.yml:8"
+      ],
+      "reads": [
+        "docker/production/compose.yml:8"
+      ]
+    },
+    {
+      "key": "POSTGRES_DB",
+      "declared_in": [
+        "docker/development/compose.yml:17",
+        "docker/testing/compose.yml:9",
+        "docker/production/compose.yml:9"
+      ],
+      "reads": [
+        "docker/production/compose.yml:9"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_INTERNAL_WEBAPP_URL",
+      "declared_in": [
+        "docker/production/compose.yml:31",
+        "render.yaml:44"
+      ],
+      "reads": [
+        "packages/lib/constants/app.ts:60"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_BASE_PATH",
+      "declared_in": [
+        "docker/Dockerfile:59"
+      ],
+      "reads": [
+        "apps/remix/vite.config.ts:30"
+      ]
+    },
+    {
+      "key": "PORT",
+      "declared_in": [
+        "docker/production/compose.yml:24",
+        "render.yaml:15"
+      ],
+      "reads": [
+        "apps/remix/server/main.js:47"
+      ]
+    },
+    {
+      "key": "NODE_ENV",
+      "declared_in": [
+        "apps/remix/package.json:11",
+        "packages/app-tests/package.json:10"
+      ],
+      "reads": [
+        "apps/remix/server/router.ts:165"
+      ]
+    },
+    {
+      "key": "NODE_VERSION",
+      "declared_in": [
+        "render.yaml:12"
+      ],
+      "reads": [
+        "render.yaml:12"
+      ]
+    },
+    {
+      "key": "NEXTAUTH_URL",
+      "declared_in": [
+        "render.yaml:19"
+      ],
+      "reads": [
+        "render.yaml:19"
+      ]
+    },
+    {
+      "key": "CI",
+      "declared_in": [],
+      "reads": [
+        "packages/app-tests/playwright.config.ts:34"
+      ]
+    },
+    {
+      "key": "E2E_TEST_PATH",
+      "declared_in": [],
+      "reads": [
+        "packages/app-tests/package.json:10"
+      ]
+    },
+    {
+      "key": "E2E_PLAYWRIGHT_ARGS",
+      "declared_in": [
+        ".github/workflows/e2e-tests.yml:87"
+      ],
+      "reads": [
+        "packages/app-tests/package.json:10"
+      ]
+    },
+    {
+      "key": "NODE_OPTIONS",
+      "declared_in": [
+        "packages/app-tests/package.json:8",
+        "docker/Dockerfile:91"
+      ],
+      "reads": [
+        "packages/app-tests/package.json:8"
+      ]
+    },
+    {
+      "key": "HUSKY",
+      "declared_in": [
+        "docker/Dockerfile:45",
+        ".github/actions/node-install/action.yml:25"
+      ],
+      "reads": [
+        "docker/Dockerfile:45"
+      ]
+    },
+    {
+      "key": "DOCKER_OUTPUT",
+      "declared_in": [
+        "docker/Dockerfile:46"
+      ],
+      "reads": [
+        "docker/Dockerfile:46"
+      ]
+    },
+    {
+      "key": "NEXT_TELEMETRY_DISABLED",
+      "declared_in": [
+        "docker/Dockerfile:47"
+      ],
+      "reads": [
+        "docker/Dockerfile:47"
+      ]
+    },
+    {
+      "key": "DANGEROUS_BYPASS_RATE_LIMITS",
+      "declared_in": [
+        ".github/workflows/e2e-tests.yml:90"
+      ],
+      "reads": [
+        "packages/lib/server-only/rate-limit/rate-limit.ts:73"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_LOGGER_FILE_PATH",
+      "declared_in": [
+        "packages/app-tests/package.json:10"
+      ],
+      "reads": [
+        "packages/lib/utils/logger.ts:16"
+      ]
+    },
+    {
+      "key": "INTERNAL_FORCE_JSON_LOGGER",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/utils/logger.ts:9"
+      ]
+    },
+    {
+      "key": "NEXT_DEBUG",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/utils/debugger.ts:17"
+      ]
+    },
+    {
+      "key": "NEXT_DEBUG_AUTH",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/utils/debugger.ts:7"
+      ]
+    },
+    {
+      "key": "NEXT_DEBUG_JOB",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/utils/debugger.ts:8"
+      ]
+    },
+    {
+      "key": "NEXT_DEBUG_MIDDLEWARE",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/utils/debugger.ts:9"
+      ]
+    },
+    {
+      "key": "DEBUG_PDF_INSERT",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/server-only/pdf/insert-field-in-pdf-v1.ts:46"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_GOOGLE_CLIENT_ID",
+      "declared_in": [
+        "docker/production/compose.yml:28",
+        "render.yaml:98"
+      ],
+      "reads": [
+        "packages/auth/server/config.ts:26"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_GOOGLE_CLIENT_SECRET",
+      "declared_in": [
+        "docker/production/compose.yml:29",
+        "render.yaml:100"
+      ],
+      "reads": [
+        "packages/auth/server/config.ts:27"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_MICROSOFT_CLIENT_ID",
+      "declared_in": [],
+      "reads": [
+        "packages/auth/server/config.ts:36"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_MICROSOFT_CLIENT_SECRET",
+      "declared_in": [],
+      "reads": [
+        "packages/auth/server/config.ts:37"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_OIDC_WELL_KNOWN",
+      "declared_in": [],
+      "reads": [
+        "packages/auth/server/config.ts:49"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_OIDC_CLIENT_ID",
+      "declared_in": [],
+      "reads": [
+        "packages/auth/server/config.ts:46"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_OIDC_CLIENT_SECRET",
+      "declared_in": [],
+      "reads": [
+        "packages/auth/server/config.ts:47"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_OIDC_PROVIDER_LABEL",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/constants/auth.ts:20"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_OIDC_SKIP_VERIFY",
+      "declared_in": [],
+      "reads": [
+        "packages/auth/server/config.ts:50"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_OIDC_PROMPT",
+      "declared_in": [],
+      "reads": [
+        "packages/auth/server/lib/utils/handle-oauth-authorize-url.ts:70"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_DISABLE_SIGNUP",
+      "declared_in": [
+        "docker/production/compose.yml:61",
+        "render.yaml:156"
+      ],
+      "reads": [
+        "packages/lib/constants/auth.ts:166"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_DISABLE_EMAIL_PASSWORD_SIGNUP",
+      "declared_in": [
+        "docker/production/compose.yml:62",
+        "render.yaml:158"
+      ],
+      "reads": [
+        "packages/lib/constants/auth.ts:171"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_DISABLE_GOOGLE_SIGNUP",
+      "declared_in": [
+        "docker/production/compose.yml:63",
+        "render.yaml:160"
+      ],
+      "reads": [
+        "packages/lib/constants/auth.ts:172"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_DISABLE_MICROSOFT_SIGNUP",
+      "declared_in": [
+        "docker/production/compose.yml:64",
+        "render.yaml:162"
+      ],
+      "reads": [
+        "packages/lib/constants/auth.ts:173"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_DISABLE_OIDC_SIGNUP",
+      "declared_in": [
+        "docker/production/compose.yml:65",
+        "render.yaml:164"
+      ],
+      "reads": [
+        "packages/lib/constants/auth.ts:174"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_ALLOWED_SIGNUP_DOMAINS",
+      "declared_in": [
+        "docker/production/compose.yml:66"
+      ],
+      "reads": [
+        "packages/lib/constants/auth.ts:81"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_DISABLE_SIGNIN",
+      "declared_in": [
+        "docker/production/compose.yml:67",
+        "render.yaml:166"
+      ],
+      "reads": [
+        "packages/lib/constants/auth.ts:181"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_DISABLE_EMAIL_PASSWORD_SIGNIN",
+      "declared_in": [
+        "docker/production/compose.yml:68",
+        "render.yaml:168"
+      ],
+      "reads": [
+        "packages/lib/constants/auth.ts:194"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_DISABLE_GOOGLE_SIGNIN",
+      "declared_in": [
+        "docker/production/compose.yml:69",
+        "render.yaml:170"
+      ],
+      "reads": [
+        "packages/lib/constants/auth.ts:195"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_DISABLE_MICROSOFT_SIGNIN",
+      "declared_in": [
+        "docker/production/compose.yml:70",
+        "render.yaml:172"
+      ],
+      "reads": [
+        "packages/lib/constants/auth.ts:196"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_DISABLE_OIDC_SIGNIN",
+      "declared_in": [
+        "docker/production/compose.yml:71",
+        "render.yaml:174"
+      ],
+      "reads": [
+        "packages/lib/constants/auth.ts:197"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_DISABLE_OIDC_AUTO_REDIRECT",
+      "declared_in": [
+        "docker/production/compose.yml:72",
+        "render.yaml:176"
+      ],
+      "reads": [
+        "packages/lib/constants/auth.ts:28"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
+      "declared_in": [],
+      "reads": [
+        "apps/remix/app/components/forms/signin.tsx:98"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_TURNSTILE_SECRET_KEY",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/server-only/captcha/verify-captcha.ts:28"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_WEBHOOK_SSRF_BYPASS_HOSTS",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/server-only/webhooks/assert-webhook-url.ts:37"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SIGNING_PASSPHRASE",
+      "declared_in": [
+        "docker/production/compose.yml:74",
+        "render.yaml:106"
+      ],
+      "reads": [
+        "packages/signing/transports/local.ts:38"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH",
+      "declared_in": [
+        ".github/workflows/e2e-tests.yml:89",
+        "docker/production/compose.yml:73",
+        "docker/testing/compose.yml:50",
+        "render.yaml:108"
+      ],
+      "reads": [
+        "packages/signing/transports/local.ts:12"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS",
+      "declared_in": [
+        "render.yaml:110"
+      ],
+      "reads": [
+        "packages/signing/transports/local.ts:6"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SIGNING_GCLOUD_HSM_KEY_PATH",
+      "declared_in": [
+        "render.yaml:112"
+      ],
+      "reads": [
+        "packages/signing/transports/google-cloud.ts:47"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SIGNING_GCLOUD_HSM_PUBLIC_CRT_FILE_PATH",
+      "declared_in": [
+        "render.yaml:114"
+      ],
+      "reads": [
+        "packages/signing/transports/google-cloud.ts:20"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SIGNING_GCLOUD_HSM_PUBLIC_CRT_FILE_CONTENTS",
+      "declared_in": [
+        "render.yaml:116"
+      ],
+      "reads": [
+        "packages/signing/transports/google-cloud.ts:19"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SIGNING_GCLOUD_APPLICATION_CREDENTIALS_CONTENTS",
+      "declared_in": [
+        "render.yaml:118"
+      ],
+      "reads": [
+        "packages/signing/transports/google-cloud.ts:54"
+      ]
+    },
+    {
+      "key": "GOOGLE_APPLICATION_CREDENTIALS",
+      "declared_in": [],
+      "reads": [
+        "packages/signing/transports/google-cloud.ts:53"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SIGNING_GCLOUD_HSM_CERT_CHAIN_FILE_PATH",
+      "declared_in": [
+        "render.yaml:120"
+      ],
+      "reads": [
+        "packages/signing/transports/google-cloud.ts:8"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SIGNING_GCLOUD_HSM_CERT_CHAIN_CONTENTS",
+      "declared_in": [
+        "render.yaml:122"
+      ],
+      "reads": [
+        "packages/signing/transports/google-cloud.ts:7"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SIGNING_GCLOUD_HSM_SECRET_MANAGER_CERT_PATH",
+      "declared_in": [
+        "render.yaml:124"
+      ],
+      "reads": [
+        "packages/signing/transports/google-cloud.ts:31"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SIGNING_CSC_PROVIDER_BASE_URL",
+      "declared_in": [],
+      "reads": [
+        "packages/ee/server-only/signing/csc/transport.ts:109"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SIGNING_CSC_OAUTH_CLIENT_ID",
+      "declared_in": [],
+      "reads": [
+        "packages/ee/server-only/signing/csc/transport.ts:110"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SIGNING_CSC_OAUTH_CLIENT_SECRET",
+      "declared_in": [],
+      "reads": [
+        "packages/ee/server-only/signing/csc/transport.ts:111"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SIGNING_CSC_SIGNATURE_LEVEL",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/constants/app.ts:143"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY",
+      "declared_in": [
+        "render.yaml:126"
+      ],
+      "reads": [
+        "packages/lib/constants/app.ts:102"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SIGNING_REASON",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/constants/app.ts:103"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_SIGNING_CONTACT_INFO",
+      "declared_in": [
+        "render.yaml:128"
+      ],
+      "reads": [
+        "packages/lib/constants/app.ts:46"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_USE_LEGACY_SIGNING_SUBFILTER",
+      "declared_in": [
+        "render.yaml:130"
+      ],
+      "reads": [
+        "packages/lib/constants/app.ts:57"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_USE_PLAYWRIGHT_PDF",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/constants/app.ts:100"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_BROWSERLESS_URL",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/server-only/htmltopdf/get-certificate-pdf.ts:32"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_USE_INTERNAL_URL_BROWSERLESS",
+      "declared_in": [
+        "docker/production/compose.yml:75",
+        "render.yaml:178"
+      ],
+      "reads": [
+        "packages/lib/constants/app.ts:77"
+      ]
+    },
+    {
+      "key": "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/server-only/htmltopdf/get-certificate-pdf.ts:40"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_UPLOAD_ENDPOINT",
+      "declared_in": [
+        "docker/production/compose.yml:35",
+        "render.yaml:78"
+      ],
+      "reads": [
+        "packages/lib/universal/upload/providers/s3-provider.ts:17"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_UPLOAD_FORCE_PATH_STYLE",
+      "declared_in": [
+        "docker/production/compose.yml:36",
+        "render.yaml:80"
+      ],
+      "reads": [
+        "packages/lib/universal/upload/providers/s3-provider.ts:18"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_UPLOAD_REGION",
+      "declared_in": [
+        "docker/production/compose.yml:37",
+        "render.yaml:82"
+      ],
+      "reads": [
+        "packages/lib/universal/upload/providers/s3-provider.ts:19"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_UPLOAD_BUCKET",
+      "declared_in": [
+        "docker/production/compose.yml:38",
+        "render.yaml:84"
+      ],
+      "reads": [
+        "packages/lib/universal/upload/providers/s3-provider.ts:53"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_UPLOAD_ACCESS_KEY_ID",
+      "declared_in": [
+        "docker/production/compose.yml:39",
+        "render.yaml:86"
+      ],
+      "reads": [
+        "packages/lib/universal/upload/providers/s3-provider.ts:14"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_UPLOAD_SECRET_ACCESS_KEY",
+      "declared_in": [
+        "docker/production/compose.yml:40",
+        "render.yaml:88"
+      ],
+      "reads": [
+        "packages/lib/universal/upload/providers/s3-provider.ts:14"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_UPLOAD_DISTRIBUTION_DOMAIN",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/universal/upload/providers/s3-provider.ts:75"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_UPLOAD_DISTRIBUTION_KEY_ID",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/universal/upload/providers/s3-provider.ts:82"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_UPLOAD_DISTRIBUTION_KEY_CONTENTS",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/universal/upload/providers/s3-provider.ts:83"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_UPLOAD_AZURE_ACCOUNT_NAME",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/universal/upload/providers/azure-blob-provider.ts:21"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_UPLOAD_AZURE_ACCOUNT_KEY",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/universal/upload/providers/azure-blob-provider.ts:22"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_UPLOAD_AZURE_CONTAINER",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/universal/upload/providers/azure-blob-provider.ts:23"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_UPLOAD_AZURE_ENDPOINT",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/universal/upload/providers/azure-blob-provider.ts:27"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SMTP_HOST",
+      "declared_in": [
+        "docker/production/compose.yml:42",
+        "docker/testing/compose.yml:44",
+        "render.yaml:50"
+      ],
+      "reads": [
+        "packages/email/mailer.ts:94"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SMTP_PORT",
+      "declared_in": [
+        "docker/production/compose.yml:43",
+        "docker/testing/compose.yml:45",
+        "render.yaml:52"
+      ],
+      "reads": [
+        "packages/email/mailer.ts:95"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SMTP_USERNAME",
+      "declared_in": [
+        "docker/production/compose.yml:44",
+        "docker/testing/compose.yml:46",
+        "render.yaml:54"
+      ],
+      "reads": [
+        "packages/email/mailer.ts:98"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SMTP_PASSWORD",
+      "declared_in": [
+        "docker/production/compose.yml:45",
+        "docker/testing/compose.yml:47",
+        "render.yaml:56"
+      ],
+      "reads": [
+        "packages/email/mailer.ts:101"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SMTP_APIKEY_USER",
+      "declared_in": [
+        "docker/production/compose.yml:46",
+        "render.yaml:134"
+      ],
+      "reads": [
+        "packages/email/mailer.ts:87"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SMTP_APIKEY",
+      "declared_in": [
+        "docker/production/compose.yml:47",
+        "render.yaml:136"
+      ],
+      "reads": [
+        "packages/email/mailer.ts:88"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SMTP_SECURE",
+      "declared_in": [
+        "docker/production/compose.yml:48",
+        "render.yaml:138"
+      ],
+      "reads": [
+        "packages/email/mailer.ts:96"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SMTP_UNSAFE_IGNORE_TLS",
+      "declared_in": [
+        "docker/production/compose.yml:49"
+      ],
+      "reads": [
+        "packages/email/mailer.ts:97"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SMTP_FROM_NAME",
+      "declared_in": [
+        "docker/production/compose.yml:50",
+        "docker/testing/compose.yml:48",
+        "render.yaml:58"
+      ],
+      "reads": [
+        "packages/lib/constants/email.ts:4"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SMTP_FROM_ADDRESS",
+      "declared_in": [
+        "docker/production/compose.yml:51",
+        "docker/testing/compose.yml:49",
+        "render.yaml:60"
+      ],
+      "reads": [
+        "packages/lib/constants/email.ts:3"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SMTP_SERVICE",
+      "declared_in": [
+        "docker/production/compose.yml:52"
+      ],
+      "reads": [
+        "packages/email/mailer.ts:104"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_RESEND_API_KEY",
+      "declared_in": [
+        "docker/production/compose.yml:53",
+        "render.yaml:140"
+      ],
+      "reads": [
+        "packages/email/mailer.ts:66"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_MAILCHANNELS_API_KEY",
+      "declared_in": [
+        "docker/production/compose.yml:54",
+        "render.yaml:142"
+      ],
+      "reads": [
+        "packages/email/mailer.ts:59"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_MAILCHANNELS_ENDPOINT",
+      "declared_in": [
+        "docker/production/compose.yml:55",
+        "render.yaml:144"
+      ],
+      "reads": [
+        "packages/email/mailer.ts:60"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_MAILCHANNELS_DKIM_DOMAIN",
+      "declared_in": [
+        "docker/production/compose.yml:56",
+        "render.yaml:146"
+      ],
+      "reads": [
+        "packages/email/transports/mailchannels.ts:85"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_MAILCHANNELS_DKIM_SELECTOR",
+      "declared_in": [
+        "docker/production/compose.yml:57",
+        "render.yaml:148"
+      ],
+      "reads": [
+        "packages/email/transports/mailchannels.ts:86"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_MAILCHANNELS_DKIM_PRIVATE_KEY",
+      "declared_in": [
+        "docker/production/compose.yml:58",
+        "render.yaml:150"
+      ],
+      "reads": [
+        "packages/email/transports/mailchannels.ts:87"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_DOCUMENT_SIZE_UPLOAD_LIMIT",
+      "declared_in": [
+        "docker/production/compose.yml:59",
+        "render.yaml:152"
+      ],
+      "reads": [
+        "packages/lib/constants/app.ts:5"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_CONTENT_IMAGE_SIZE_UPLOAD_LIMIT",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/constants/envelope-content.ts:3"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SES_ACCESS_KEY_ID",
+      "declared_in": [],
+      "reads": [
+        "packages/ee/server-only/lib/create-email-domain.ts:14"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SES_SECRET_ACCESS_KEY",
+      "declared_in": [],
+      "reads": [
+        "packages/ee/server-only/lib/create-email-domain.ts:15"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SES_REGION",
+      "declared_in": [],
+      "reads": [
+        "packages/ee/server-only/lib/create-email-domain.ts:16"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_STRIPE_API_KEY",
+      "declared_in": [
+        "render.yaml:64"
+      ],
+      "reads": [
+        "packages/lib/server-only/stripe/index.ts:6"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_STRIPE_WEBHOOK_SECRET",
+      "declared_in": [
+        "render.yaml:66"
+      ],
+      "reads": [
+        "packages/ee/server-only/stripe/webhook/handler.ts:31"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_REDIS_URL",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/jobs/client/bullmq.ts:41"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_REDIS_PREFIX",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/jobs/client/bullmq.ts:47"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_BULLMQ_CONCURRENCY",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/jobs/client/bullmq.ts:58"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_INNGEST_APP_ID",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/jobs/client/inngest.ts:25"
+      ]
+    },
+    {
+      "key": "INNGEST_EVENT_KEY",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/jobs/client/inngest.ts:26"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_INNGEST_EVENT_KEY",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/jobs/client/inngest.ts:26"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_POSTHOG_KEY",
+      "declared_in": [
+        "docker/production/compose.yml:60",
+        "render.yaml:70"
+      ],
+      "reads": [
+        "packages/lib/constants/feature-flags.ts:5"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_TELEMETRY_KEY",
+      "declared_in": [
+        "docker/Dockerfile:63",
+        ".github/workflows/publish.yml:47",
+        "docker/build.sh:22",
+        "docker/buildx.sh:29",
+        "docker/buildx-and-push.sh:28"
+      ],
+      "reads": [
+        "packages/lib/server-only/telemetry/telemetry-client.ts:15"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_TELEMETRY_HOST",
+      "declared_in": [
+        "docker/Dockerfile:66",
+        ".github/workflows/publish.yml:48",
+        "docker/build.sh:23",
+        "docker/buildx.sh:30",
+        "docker/buildx-and-push.sh:29"
+      ],
+      "reads": [
+        "packages/lib/server-only/telemetry/telemetry-client.ts:16"
+      ]
+    },
+    {
+      "key": "DOCUMENSO_DISABLE_TELEMETRY",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/server-only/telemetry/telemetry-client.ts:17"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_DOCUMENSO_LICENSE_KEY",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/server-only/license/license-client.ts:18"
+      ]
+    },
+    {
+      "key": "INTERNAL_OVERRIDE_LICENSE_SERVER_URL",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/server-only/license/license-client.ts:19"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_SHOW_NEW_ACCOUNT_EMAIL_WARNING",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/utils/sender-trust.ts:21"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_IS_DOCUMENSO_CLOUD",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/constants/app.ts:70"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_SUPPORT_EMAIL",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/constants/app.ts:75"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_TERMS_OF_SERVICE_URL",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/constants/app.ts:49"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_PRIVACY_POLICY_URL",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/constants/app.ts:52"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_IMPRINT_URL",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/constants/app.ts:54"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_DELETED_SERVICE_ACCOUNT_EMAIL",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/server-only/user/service-accounts/deleted-account.ts:8"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_LEGACY_SERVICE_ACCOUNT_EMAIL",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/server-only/user/service-accounts/legacy-service-account.ts:8"
+      ]
+    },
+    {
+      "key": "GOOGLE_VERTEX_PROJECT_ID",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/server-only/ai/google.ts:6"
+      ]
+    },
+    {
+      "key": "GOOGLE_VERTEX_LOCATION",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/server-only/ai/google.ts:7"
+      ]
+    },
+    {
+      "key": "GOOGLE_VERTEX_API_KEY",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/server-only/ai/google.ts:8"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_PLAIN_API_KEY",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/plain/client.ts:5"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_DOCUMENT_CONVERSION_URL",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/constants/document-conversion.ts:30"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_DOCUMENT_CONVERSION_TIMEOUT_MS",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/constants/document-conversion.ts:58"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_DOCUMENT_CONVERSION_USERNAME",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/constants/document-conversion.ts:41"
+      ]
+    },
+    {
+      "key": "NEXT_PRIVATE_DOCUMENT_CONVERSION_PASSWORD",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/constants/document-conversion.ts:42"
+      ]
+    },
+    {
+      "key": "GOTENBERG_API_BASIC_AUTH_USERNAME",
+      "declared_in": [
+        "docker/development/compose.yml:50"
+      ],
+      "reads": [
+        "docker/development/compose.yml:50"
+      ]
+    },
+    {
+      "key": "GOTENBERG_API_BASIC_AUTH_PASSWORD",
+      "declared_in": [
+        "docker/development/compose.yml:51"
+      ],
+      "reads": [
+        "docker/development/compose.yml:51"
+      ]
+    },
+    {
+      "key": "PLATFORM",
+      "declared_in": [
+        "docker/buildx.sh:13",
+        "docker/buildx-and-push.sh:14"
+      ],
+      "reads": [
+        "docker/buildx.sh:12"
+      ]
+    },
+    {
+      "key": "DOCKER_REPOSITORY",
+      "declared_in": [],
+      "reads": [
+        "docker/build.sh:28"
+      ]
+    },
+    {
+      "key": "TAG",
+      "declared_in": [
+        "docker/Dockerfile.chromium:1"
+      ],
+      "reads": [
+        "docker/Dockerfile.chromium:1"
+      ]
+    },
+    {
+      "key": "BUILD_PLATFORM",
+      "declared_in": [
+        ".github/workflows/publish.yml:46"
+      ],
+      "reads": [
+        ".github/workflows/publish.yml:61"
+      ]
+    },
+    {
+      "key": "APP_VERSION",
+      "declared_in": [
+        ".github/workflows/publish.yml:49",
+        "docker/build.sh:12",
+        "docker/buildx.sh:17",
+        "docker/buildx-and-push.sh:17"
+      ],
+      "reads": [
+        ".github/workflows/publish.yml:51"
+      ]
+    },
+    {
+      "key": "CROWDIN_PROJECT_ID",
+      "declared_in": [
+        ".github/workflows/translations-pull.yml:53",
+        ".github/workflows/translations-force-pull.yml:49",
+        ".github/workflows/translations-upload.yml:95"
+      ],
+      "reads": [
+        ".github/workflows/translations-pull.yml:53"
+      ]
+    },
+    {
+      "key": "CROWDIN_PERSONAL_TOKEN",
+      "declared_in": [
+        ".github/workflows/translations-pull.yml:56",
+        ".github/workflows/translations-force-pull.yml:52",
+        ".github/workflows/translations-upload.yml:98"
+      ],
+      "reads": [
+        ".github/workflows/translations-pull.yml:56"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/translations-pull.yml:50",
+        ".github/workflows/translations-force-pull.yml:46",
+        ".github/workflows/translations-upload.yml:33",
+        ".github/workflows/semantic-pull-requests.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/translations-pull.yml:50"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "declared_in": [
+        ".github/workflows/publish.yml:34",
+        ".github/workflows/publish.yml:94"
+      ],
+      "reads": [
+        ".github/workflows/publish.yml:34"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/publish.yml:35",
+        ".github/workflows/publish.yml:95"
+      ],
+      "reads": [
+        ".github/workflows/publish.yml:35"
+      ]
+    },
+    {
+      "key": "GH_TOKEN",
+      "declared_in": [
+        ".github/workflows/publish.yml:42",
+        ".github/workflows/publish.yml:102",
+        ".github/workflows/deploy.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/publish.yml:42"
+      ]
+    },
+    {
+      "key": "GH_PAT",
+      "declared_in": [
+        ".github/workflows/translations-pull.yml:50",
+        ".github/workflows/translations-force-pull.yml:46"
+      ],
+      "reads": [
+        ".github/workflows/translations-pull.yml:50"
+      ]
+    },
+    {
+      "key": "INNGEST_SIGNING_KEY",
+      "declared_in": [],
+      "reads": [
+        "apps/docs/content/docs/self-hosting/configuration/background-jobs.mdx:45"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_AI_FEATURES_ENABLED",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/constants/app.ts:91"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_DOCUMENT_CONVERSION_ENABLED",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/constants/document-conversion.ts:20"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_GOOGLE_SSO_ENABLED",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/constants/embed-auth.ts:65"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_MICROSOFT_SSO_ENABLED",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/constants/embed-auth.ts:66"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_OIDC_PROVIDER_LABEL",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/constants/embed-auth.ts:68"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_OIDC_SSO_ENABLED",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/constants/embed-auth.ts:67"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_SIGNING_TRANSPORT_IS_CSC",
+      "declared_in": [],
+      "reads": [
+        "packages/lib/constants/app.ts:119"
       ]
     }
   ],

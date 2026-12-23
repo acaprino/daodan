@@ -4295,10 +4295,10 @@
         {
           "from": "Visitor",
           "to": "Sign up",
-          "data": "name, e-mail and password",
+          "data": "Open the account registration form.",
           "kind": "usa",
-          "cite": "apps/remix/app/routes/_unauthenticated+/signup.tsx:46",
-          "has": "SignUp"
+          "cite": "apps/remix/app/routes/_unauthenticated+/signup.tsx:56",
+          "has": "<SignUpForm"
         },
         {
           "from": "Sign up",
@@ -4480,10 +4480,10 @@
         {
           "from": "Sender",
           "to": "Sign in",
-          "data": "e-mail, password and second factor",
+          "data": "Open the sign-in form.",
           "kind": "usa",
-          "cite": "apps/remix/app/routes/_unauthenticated+/signin.tsx:78",
-          "has": "SignIn"
+          "cite": "apps/remix/app/routes/_unauthenticated+/signin.tsx:136",
+          "has": "<SignInForm"
         },
         {
           "from": "Sign in",

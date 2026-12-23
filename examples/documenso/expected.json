@@ -524,7 +524,10 @@
    "source_roots": [
     "."
    ],
-   "depends_on": []
+   "depends_on": [
+    "@documenso/prisma",
+    "@documenso/lib"
+   ]
   },
   {
    "name": "@documenso/docs",
@@ -544,7 +547,9 @@
    "source_roots": [
     "apps/openpage-api"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@documenso/prisma"
+   ]
   },
   {
    "name": "@documenso/remix",
@@ -554,7 +559,18 @@
    "source_roots": [
     "apps/remix"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@documenso/api",
+    "@documenso/assets",
+    "@documenso/auth",
+    "@documenso/ee",
+    "@documenso/lib",
+    "@documenso/prisma",
+    "@documenso/tailwind-config",
+    "@documenso/trpc",
+    "@documenso/ui",
+    "@documenso/email"
+   ]
   },
   {
    "name": "@documenso/api",
@@ -564,7 +580,13 @@
    "source_roots": [
     "packages/api"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@documenso/lib",
+    "@documenso/prisma",
+    "@documenso/ee",
+    "@documenso/remix",
+    "@documenso/trpc"
+   ]
   },
   {
    "name": "@documenso/app-tests",
@@ -574,7 +596,14 @@
    "source_roots": [
     "packages/app-tests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@documenso/lib",
+    "@documenso/prisma",
+    "@documenso/auth",
+    "@documenso/trpc",
+    "@documenso/ee",
+    "@documenso/ui"
+   ]
   },
   {
    "name": "@documenso/assets",
@@ -594,7 +623,11 @@
    "source_roots": [
     "packages/auth"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@documenso/lib",
+    "@documenso/prisma",
+    "@documenso/ee"
+   ]
   },
   {
    "name": "@documenso/ee",
@@ -604,7 +637,12 @@
    "source_roots": [
     "packages/ee"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@documenso/lib",
+    "@documenso/prisma",
+    "@documenso/auth",
+    "@documenso/email"
+   ]
   },
   {
    "name": "@documenso/email",
@@ -614,7 +652,11 @@
    "source_roots": [
     "packages/email"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@documenso/tailwind-config",
+    "@documenso/tsconfig",
+    "@documenso/lib"
+   ]
   },
   {
    "name": "@documenso/lib",
@@ -624,7 +666,17 @@
    "source_roots": [
     "packages/lib"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@documenso/assets",
+    "@documenso/email",
+    "@documenso/prisma",
+    "@documenso/signing",
+    "@documenso/auth",
+    "@documenso/ee",
+    "@documenso/trpc",
+    "@documenso/ui",
+    "@documenso/remix"
+   ]
   },
   {
    "name": "@documenso/prisma",
@@ -634,7 +686,11 @@
    "source_roots": [
     "packages/prisma"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@documenso/lib",
+    "@documenso/trpc",
+    "@documenso/app-tests"
+   ]
   },
   {
    "name": "@documenso/signing",
@@ -644,7 +700,10 @@
    "source_roots": [
     "packages/signing"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@documenso/tsconfig",
+    "@documenso/lib"
+   ]
   },
   {
    "name": "@documenso/tailwind-config",
@@ -664,7 +723,13 @@
    "source_roots": [
     "packages/trpc"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@documenso/lib",
+    "@documenso/prisma",
+    "@documenso/auth",
+    "@documenso/ee",
+    "@documenso/remix"
+   ]
   },
   {
    "name": "@documenso/tsconfig",
@@ -684,7 +749,13 @@
    "source_roots": [
     "packages/ui"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@documenso/tailwind-config",
+    "@documenso/tsconfig",
+    "@documenso/lib",
+    "@documenso/ee",
+    "@documenso/trpc"
+   ]
   }
  ],
  "workspace": {
