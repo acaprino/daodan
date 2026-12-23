@@ -2701,10 +2701,10 @@
     {
      "from": "E2E test server",
      "to": "Netlify GraphQL function",
-     "data": "the same test schema and execute function",
+     "data": "The function constructs the test schema and pairs it with createExecute on the following line.",
      "kind": "stessa informazione",
-     "cite": "functions/graphql.ts:12",
-     "has": "../packages/graphiql-e2e/test/schema.js"
+     "cite": "functions/graphql.ts:138",
+     "has": "schema: createSchema(graphql)"
     }
    ],
    "entries": [
