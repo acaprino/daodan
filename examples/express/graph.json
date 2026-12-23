@@ -2877,7 +2877,10 @@
         "examples/error-pages/index.js:11",
         "examples/cookies/index.js:13",
         "examples/error/index.js:10",
-        "examples/error-pages/index.js:24"
+        "examples/error-pages/index.js:24",
+        "test/app.js:76",
+        "test/app.js:92",
+        "test/app.js:108"
       ]
     },
     {
@@ -2965,6 +2968,16 @@
       ],
       "reads": [
         ".github/workflows/npm-publish.yml:78"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/npm-publish.yml:72"
+      ],
+      "reads": [
+        ".github/workflows/npm-publish.yml:72"
       ]
     }
   ],
