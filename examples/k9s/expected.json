@@ -91,6 +91,31 @@
       "tool": "go",
       "version": "1.26.10",
       "declared_in": "go.mod#go"
+    },
+    {
+      "tool": "go",
+      "version": "1.27.4",
+      "declared_in": "Dockerfile#L3"
+    },
+    {
+      "tool": "go",
+      "version": "1.23",
+      "declared_in": ".travis.yml#L4"
+    },
+    {
+      "tool": "kubectl",
+      "version": "v1.37.0",
+      "declared_in": "Dockerfile#L25"
+    },
+    {
+      "tool": "golangci-lint",
+      "version": "v2.13.2",
+      "declared_in": "Makefile#L28"
+    },
+    {
+      "tool": "golangci-lint",
+      "version": "v2.13",
+      "declared_in": ".github/workflows/lint.yml#L24"
     }
   ],
   "dependencies": [
@@ -401,7 +426,7 @@
     {
       "unit": "github.com/derailed/k9s",
       "name": "sigs.k8s.io/yaml",
-      "scope": "runtime",
+      "scope": "test",
       "declared": "v1.6.0",
       "resolved": "v1.6.0",
       "declared_in": "go.mod#require"
@@ -422,6 +447,16 @@
       "name": "Kubernetes client-go",
       "unit": "github.com/derailed/k9s",
       "evidence": "internal/client/client.go#L530"
+    },
+    {
+      "name": "Helm SDK",
+      "unit": "github.com/derailed/k9s",
+      "evidence": "internal/dao/helm_chart.go#L41"
+    },
+    {
+      "name": "Grype",
+      "unit": "github.com/derailed/k9s",
+      "evidence": "internal/vul/scanner.go#L94"
     }
   ],
   "services": [
@@ -429,6 +464,61 @@
       "name": "Kubernetes API server",
       "kind": "Kubernetes API",
       "evidence": "internal/client/client.go#L630"
+    },
+    {
+      "name": "GitHub",
+      "kind": "code hosting and releases",
+      "evidence": "internal/model/cluster_info.go#L24"
+    },
+    {
+      "name": "Grype vulnerability database",
+      "kind": "vulnerability data",
+      "evidence": "internal/vul/scanner.go#L94"
+    },
+    {
+      "name": "Container image registries",
+      "kind": "container registry",
+      "evidence": "internal/vul/scanner.go#L181"
+    },
+    {
+      "name": "Github Actions",
+      "kind": "CI",
+      "evidence": ".github/workflows/test.yml"
+    },
+    {
+      "name": "Dependabot",
+      "kind": "dependency updates",
+      "evidence": ".github/dependabot.yml"
+    },
+    {
+      "name": "Docker Hub",
+      "kind": "container registry",
+      "evidence": ".github/workflows/retag.yml#L28"
+    },
+    {
+      "name": "Homebrew tap repository",
+      "kind": "package registry",
+      "evidence": ".goreleaser.yml#L105"
+    },
+    {
+      "name": "Kubernetes release downloads",
+      "kind": "download host of the kubectl binary",
+      "evidence": "Dockerfile#L31"
+    },
+    {
+      "name": "kubectl",
+      "kind": "command line client run by the program",
+      "evidence": "internal/view/exec.go#L59"
+    },
+    {
+      "name": "Benchmarked service",
+      "kind": "HTTP service chosen by the person",
+      "evidence": "internal/perf/benchmark.go#L54"
+    },
+    {
+      "name": "Go module proxy",
+      "kind": "package registry",
+      "evidence": "Dockerfile#L12"
     }
   ],
   "needs": {
@@ -440,6 +530,10 @@
     "Read-only mode controls the K9s interface. Kubernetes applies the configured principal permissions on the server.",
     "The primary resource list uses the namespace-scoped informer cache. Some read paths, such as a cold-cache single resource lookup, use the dynamic API directly.",
     "Local make build defaults to execs/k9s. GoReleaser configures its own cross-platform builds, and the Dockerfile selects a separate Go builder image.",
-    "The context-switch test creates an in-process HTTP server and a temporary kubeconfig rather than requiring a live cluster."
+    "The context-switch test creates an in-process HTTP server and a temporary kubeconfig rather than requiring a live cluster.",
+    "K9s runs the kubectl command for shell, attach, copy, edit and manifests, and client-go for everything else. Without kubectl on the path those keys fail while the tables still work.",
+    "The files under plugins, skins and jumps are community samples. The program never reads them from the repository.",
+    "Snapcraft names v0.50.18 while the Makefile names v0.51.0. The snap recipe builds the tag of its own version.",
+    "ReplicaSet rollback is bound without the read-only check that the other keys that change workloads have."
   ]
 }

@@ -18,11 +18,26 @@
         "tcell",
         "kubernetes",
         "client-go",
+        "kubectl",
+        "helm",
+        "grype",
+        "syft",
+        "fsnotify",
+        "hey",
+        "gojsonschema",
+        "atotto-clipboard",
         "make",
-        "testify"
+        "docker",
+        "goreleaser",
+        "golangcilint",
+        "snapcraft",
+        "travisci",
+        "github.actions",
+        "testify",
+        "pegomock"
       ],
       "runnable": true,
-      "description": "K9s, a terminal interface in Go (tview and tcell) to navigate, observe and manage the resources of Kubernetes clusters.",
+      "description": "K9s, a terminal interface in Go (tview and tcell) to navigate, observe and manage the resources of Kubernetes clusters, with Helm, port-forwards, load tests and image scans.",
       "category": "module",
       "kind": "app",
       "surfaces": [
@@ -34,11 +49,65 @@
   "externals": [
     {
       "name": "Kubernetes API server",
+      "registry": "kubernetes",
       "type": "servizio o API",
       "used_by": [
         "internal/client/client.go:530",
+        "internal/client/client.go:331",
+        "internal/client/client.go:235",
         "internal/client/client.go:630",
-        "internal/watch/factory.go:299"
+        "internal/dao/registry.go:333",
+        "internal/client/client.go:189",
+        "internal/client/client.go:293",
+        "internal/client/metrics.go:177",
+        "internal/client/metrics.go:259",
+        "internal/watch/factory.go:299",
+        "internal/watch/factory.go:144",
+        "internal/dao/generic.go:60",
+        "internal/dao/generic.go:87",
+        "internal/dao/generic.go:139",
+        "internal/dao/table.go:85",
+        "internal/dao/describe.go:57",
+        "internal/dao/pod.go:403",
+        "internal/dao/pod.go:580",
+        "internal/dao/port_forwarder.go:210",
+        "internal/dao/scalable.go:53",
+        "internal/dao/scalable.go:59",
+        "internal/dao/dp.go:218",
+        "internal/dao/dp.go:438",
+        "internal/dao/dp.go:447",
+        "internal/dao/dp.go:456",
+        "internal/dao/rs.go:124",
+        "internal/dao/cronjob.go:96",
+        "internal/dao/cronjob.go:169",
+        "internal/dao/node.go:72",
+        "internal/dao/node.go:125",
+        "internal/view/exec.go:413",
+        "internal/view/exec.go:433",
+        "internal/dao/helm_chart.go:44",
+        "internal/dao/helm_chart.go:64",
+        "internal/dao/helm_chart.go:135",
+        "internal/dao/helm_history.go:46",
+        "internal/dao/helm_history.go:152"
+      ]
+    },
+    {
+      "name": "kubectl",
+      "type": "servizio o API",
+      "used_by": [
+        "internal/view/exec.go:59",
+        "internal/view/exec.go:256"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "used_by": [
+        "snap/snapcraft.yaml:24",
+        "internal/model/cluster_info.go:213",
+        ".github/workflows/stales-issues.yml:13",
+        ".github/workflows/stales-prs.yml:13"
       ]
     },
     {
@@ -47,7 +116,75 @@
       "type": "servizio o API",
       "used_by": [
         ".github/workflows/test.yml:1",
-        ".github/workflows/lint.yml:1"
+        ".github/workflows/lint.yml:1",
+        ".github/workflows/retag.yml:1",
+        ".github/workflows/stales-issues.yml:1",
+        ".github/workflows/stales-prs.yml:1"
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/dependabot.yml:4",
+        ".github/dependabot.yml:24",
+        ".github/dependabot.yml:32"
+      ]
+    },
+    {
+      "name": "Grype vulnerability database",
+      "type": "servizio o API",
+      "used_by": [
+        "internal/vul/scanner.go:94"
+      ]
+    },
+    {
+      "name": "Container image registries",
+      "type": "servizio o API",
+      "used_by": [
+        "internal/vul/scanner.go:181"
+      ]
+    },
+    {
+      "name": "Benchmarked service",
+      "type": "servizio o API",
+      "used_by": [
+        "internal/perf/benchmark.go:54",
+        "internal/perf/benchmark.go:117"
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "registry": "docker-hub",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/workflows/retag.yml:42",
+        ".github/workflows/retag.yml:59",
+        "Makefile:47"
+      ]
+    },
+    {
+      "name": "Homebrew tap repository",
+      "type": "servizio o API",
+      "used_by": [
+        ".goreleaser.yml:105"
+      ]
+    },
+    {
+      "name": "Kubernetes release downloads",
+      "type": "servizio o API",
+      "used_by": [
+        "Makefile:41",
+        "Dockerfile:31"
+      ]
+    },
+    {
+      "name": "Go module proxy",
+      "type": "servizio o API",
+      "used_by": [
+        "Dockerfile:12",
+        ".goreleaser.yml:7"
       ]
     }
   ],
@@ -64,30 +201,1354 @@
         "at": "cmd/root.go:83",
         "name": "Cobra terminal launch",
         "symbol": "cmd/root.go::run"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "Dockerfile:35",
+        "name": "Image entry point",
+        "what": "Runs /bin/k9s in an Alpine image that also holds kubectl."
       }
     ],
     "test": [
       {
         "module": "github.com/derailed/k9s",
-        "at": "cmd/root_test.go:13"
+        "at": "cmd/root_test.go:13",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Package cmd, 2 test files."
       },
       {
         "module": "github.com/derailed/k9s",
-        "at": "internal/client/switch_context_test.go:116"
+        "at": "internal/client/switch_context_test.go:116",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Package internal/client, 6 test files."
       },
       {
         "module": "github.com/derailed/k9s",
-        "at": "internal/watch/factory_test.go:29"
+        "at": "internal/color/colorize_test.go:13",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Package internal/color, 1 test file."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/config/alias_test.go:22",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Package internal/config, 19 test files."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/config/data/config_logo_test.go:13",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Package internal/config/data, 8 test files."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/config/json/validator_test.go:16",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Package internal/config/json, 1 test file."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/dao/alias_test.go:19",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Package internal/dao, 19 test files."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/health/check_test.go:14",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Package internal/health, 1 test file."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/helpers_test.go:13",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Package internal, 2 test files."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/model/cluster_info_test.go:18",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Package internal/model, 16 test files."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/model1/color_test.go:14",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Package internal/model1, 8 test files."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/port/ann_test.go:14",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Package internal/port, 5 test files."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/render/alias_test.go:17",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Package internal/render, 43 test files."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/tchart/component_int_test.go:11",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Package internal/tchart, 6 test files."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/ui/action_test.go:14",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Package internal/ui, 19 test files."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/ui/dialog/confirm_test.go:15",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Package internal/ui/dialog, 4 test files."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/actions_test.go:18",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Package internal/view, 42 test files."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/cmd/args_test.go:12",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Package internal/view/cmd, 3 test files."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/vul/scorer_test.go:12",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Package internal/vul, 3 test files."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/watch/factory_test.go:29",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Package internal/watch, 2 test files."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/xray/container_test.go:33",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Package internal/xray, 11 test files."
+      }
+    ],
+    "cli": [
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "cmd/root.go:42",
+        "command": "k9s",
+        "role": "open the terminal interface",
+        "handler": "cmd/root.go::run"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "cmd/version.go:17",
+        "command": "k9s version",
+        "role": "print version, commit and build date",
+        "handler": "cmd/version.go::printVersion"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "cmd/info.go:21",
+        "command": "k9s info",
+        "role": "print the paths of settings, logs and saved files",
+        "handler": "cmd/info.go::printInfo"
+      }
+    ],
+    "screen": [
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/browser.go:50",
+        "name": "Generic resource table",
+        "symbol": "internal/view/browser.go::NewBrowser",
+        "what": "Used for every resource type of the server without a view of its own, custom resources included."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/pod.go:51",
+        "name": "Pods",
+        "symbol": "internal/view/pod.go::NewPod"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/container.go:30",
+        "name": "Containers",
+        "symbol": "internal/view/container.go::NewContainer"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/svc.go:36",
+        "name": "Services",
+        "symbol": "internal/view/svc.go::NewService"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/dp.go:25",
+        "name": "Deployments",
+        "symbol": "internal/view/dp.go::NewDeploy"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/sts.go:21",
+        "name": "Stateful sets",
+        "symbol": "internal/view/sts.go::NewStatefulSet"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/ds.go:21",
+        "name": "Daemon sets",
+        "symbol": "internal/view/ds.go::NewDaemonSet"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/rs.go:22",
+        "name": "ReplicaSets",
+        "symbol": "internal/view/rs.go::NewReplicaSet"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/cronjob.go:38",
+        "name": "CronJobs",
+        "symbol": "internal/view/cronjob.go::NewCronJob"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/job.go:24",
+        "name": "Jobs",
+        "symbol": "internal/view/job.go::NewJob"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/workload.go:29",
+        "name": "Workloads",
+        "symbol": "internal/view/workload.go::NewWorkload"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/node.go:28",
+        "name": "Nodes",
+        "symbol": "internal/view/node.go::NewNode"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/ns.go:27",
+        "name": "Namespaces",
+        "symbol": "internal/view/ns.go::NewNamespace"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/event.go:20",
+        "name": "Events",
+        "symbol": "internal/view/event.go::NewEvent"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/secret.go:21",
+        "name": "Secrets",
+        "symbol": "internal/view/secret.go::NewSecret"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/cm.go:22",
+        "name": "Config maps",
+        "symbol": "internal/view/cm.go::NewConfigMap"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/sa.go:22",
+        "name": "Service accounts",
+        "symbol": "internal/view/sa.go::NewServiceAccount"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/pvc.go:18",
+        "name": "Persistent volume claims",
+        "symbol": "internal/view/pvc.go::NewPersistentVolumeClaim"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/priorityclass.go:18",
+        "name": "Priority classes",
+        "symbol": "internal/view/priorityclass.go::NewPriorityClass"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/crd.go:17",
+        "name": "Custom resource definitions",
+        "symbol": "internal/view/crd.go::NewCRD"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/user.go:21",
+        "name": "Users",
+        "symbol": "internal/view/user.go::NewUser"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/group.go:21",
+        "name": "Groups",
+        "symbol": "internal/view/group.go::NewGroup"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/rbac.go:21",
+        "name": "RBAC rules",
+        "symbol": "internal/view/rbac.go::NewRbac"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/policy.go:29",
+        "name": "Policy of a subject",
+        "symbol": "internal/view/policy.go::NewPolicy"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/context.go:32",
+        "name": "Contexts",
+        "symbol": "internal/view/context.go::NewContext"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/alias.go:23",
+        "name": "Aliases",
+        "symbol": "internal/view/alias.go::NewAlias"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/pf.go:32",
+        "name": "Port-forwards",
+        "symbol": "internal/view/pf.go::NewPortForward"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/benchmark.go:29",
+        "name": "Benchmarks",
+        "symbol": "internal/view/benchmark.go::NewBenchmark"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/screen_dump.go:24",
+        "name": "Screen dumps",
+        "symbol": "internal/view/screen_dump.go::NewScreenDump"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/reference.go:20",
+        "name": "Used by",
+        "symbol": "internal/view/reference.go::NewReference"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/helm_chart.go:21",
+        "name": "Helm releases",
+        "symbol": "internal/view/helm_chart.go::NewHelmChart"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/helm_history.go:28",
+        "name": "Helm history",
+        "symbol": "internal/view/helm_history.go::NewHistory"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/img_scan.go:31",
+        "name": "Image vulnerabilities",
+        "symbol": "internal/view/img_scan.go::NewImageScan"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/pulse.go:96",
+        "name": "Pulses",
+        "symbol": "internal/view/pulse.go::NewPulse"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/xray.go:51",
+        "name": "Xray",
+        "symbol": "internal/view/xray.go::NewXray"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/dir.go:37",
+        "name": "Local manifests",
+        "symbol": "internal/view/dir.go::NewDir"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/log.go:59",
+        "name": "Logs",
+        "symbol": "internal/view/log.go::NewLog"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/live_view.go:48",
+        "name": "Live text",
+        "symbol": "internal/view/live_view.go::NewLiveView"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/details.go:45",
+        "name": "Details",
+        "symbol": "internal/view/details.go::NewDetails"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/help.go:41",
+        "name": "Help",
+        "symbol": "internal/view/help.go::NewHelp"
+      }
+    ],
+    "action": [
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/ui/app.go:146",
+        "label": "Colon: Cmd",
+        "handler": "internal/ui/app.go::activateCmd",
+        "does": "opens the command prompt"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/ui/app.go:148",
+        "label": "CtrlP: Persist",
+        "handler": "internal/ui/app.go::saveCmd",
+        "does": "saves the settings of the active context"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/alias.go:53",
+        "label": "Enter: Goto",
+        "handler": "internal/view/alias.go::gotoCmd",
+        "does": "opens the resource type of the alias"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/app.go:258",
+        "label": "Help: Help",
+        "handler": "internal/view/app.go::helpCmd",
+        "does": "lists the keys of the view"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/app.go:259",
+        "label": "LeftBracket: Go Back",
+        "handler": "internal/view/app.go::previousCommand",
+        "does": "opens the previous view of the history"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/app.go:260",
+        "label": "RightBracket: Go Forward",
+        "handler": "internal/view/app.go::nextCommand",
+        "does": "opens the next view of the history"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/app.go:261",
+        "label": "Dash: Last View",
+        "handler": "internal/view/app.go::lastCommand",
+        "does": "returns to the last view"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/app.go:262",
+        "label": "CtrlA: Aliases",
+        "handler": "internal/view/app.go::aliasCmd",
+        "does": "lists the resource aliases"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/app.go:263",
+        "label": "Enter: Goto",
+        "handler": "internal/view/app.go::gotoCmd",
+        "does": "runs the command typed in the prompt"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/app.go:264",
+        "label": "CtrlC: Quit",
+        "handler": "internal/view/app.go::quitCmd",
+        "does": "ends the session, unless the settings disable the key"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/browser.go:659",
+        "label": "C: Copy",
+        "handler": "internal/view/helpers.go::cpCmd",
+        "does": "copies the text or the selected name to the clipboard"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/browser.go:660",
+        "label": "Enter: View",
+        "handler": "internal/view/browser.go::enterCmd",
+        "does": "opens the detail of the selected resource, or its custom jump"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/browser.go:661",
+        "label": "CtrlR: Refresh",
+        "handler": "internal/view/browser.go::refreshCmd",
+        "does": "reads the table again"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/browser.go:668",
+        "label": "E: Edit",
+        "handler": "internal/view/browser.go::editCmd",
+        "does": "edits the resource with kubectl, or the file with the editor"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/browser.go:675",
+        "label": "CtrlD: Delete",
+        "handler": "internal/view/browser.go::deleteCmd",
+        "does": "deletes the selected entries after a confirmation"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/browser.go:686",
+        "label": "Y: YAML",
+        "handler": "internal/view/browser.go::viewCmd",
+        "does": "shows the resource or file as YAML"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/browser.go:687",
+        "label": "D: Describe",
+        "handler": "internal/view/browser.go::describeCmd",
+        "does": "shows the description of the resource"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/browser.go:716",
+        "label": "N: Copy Namespace",
+        "handler": "internal/view/table.go::cpNsCmd",
+        "does": "copies the namespace of the row"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/browser.go:718",
+        "label": "W: Warp To Namespace",
+        "handler": "internal/view/browser.go::nsWarpCmd",
+        "does": "switches to the namespace of the row"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/browser.go:724",
+        "label": "0: all",
+        "handler": "internal/view/browser.go::switchNamespaceCmd",
+        "does": "shows all namespaces"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/browser.go:734",
+        "label": "1 to 9: favourite namespace",
+        "handler": "internal/view/browser.go::switchNamespaceCmd",
+        "does": "switches to the favourite namespace of the number"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/cm.go:34",
+        "label": "U: UsedBy",
+        "handler": "internal/view/cm.go::refCmd",
+        "does": "lists the objects that refer to the resource"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/container.go:66",
+        "label": "S: Shell",
+        "handler": "internal/view/container.go::shellCmd",
+        "does": "opens a shell in the container or on the node"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/container.go:73",
+        "label": "A: Attach",
+        "handler": "internal/view/container.go::attachCmd",
+        "does": "attaches the terminal to the container"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/container.go:91",
+        "label": "F: Show PortForward",
+        "handler": "internal/view/container.go::showPFCmd",
+        "does": "lists the port-forwards of the pod"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/container.go:92",
+        "label": "ShiftF: PortForward",
+        "handler": "internal/view/container.go::portFwdCmd",
+        "does": "opens a port-forward to the container"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/context.go:50",
+        "label": "R: Rename",
+        "handler": "internal/view/context.go::renameCmd",
+        "does": "renames the kubeconfig context"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/context.go:51",
+        "label": "CtrlD: Delete",
+        "handler": "internal/view/context.go::deleteCmd",
+        "does": "deletes the selected entries after a confirmation"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/cronjob.go:86",
+        "label": "T: Trigger",
+        "handler": "internal/view/cronjob.go::triggerCmd",
+        "does": "creates a Job from the CronJob after a confirmation"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/cronjob.go:87",
+        "label": "S: Suspend/Resume",
+        "handler": "internal/view/cronjob.go::toggleSuspendCmd",
+        "does": "suspends or resumes the CronJob after a confirmation"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/details.go:142",
+        "label": "CtrlS: Save",
+        "handler": "internal/view/details.go::saveCmd",
+        "does": "saves the content to a file"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/details.go:143",
+        "label": "C: Copy",
+        "handler": "internal/view/helpers.go::cpCmd",
+        "does": "copies the text or the selected name to the clipboard"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/dir.go:65",
+        "label": "A: Apply",
+        "handler": "internal/view/dir.go::applyCmd",
+        "does": "applies the manifest, folder or kustomization with kubectl"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/dir.go:69",
+        "label": "D: Delete",
+        "handler": "internal/view/dir.go::delCmd",
+        "does": "deletes the selected entries after a confirmation"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/dir.go:73",
+        "label": "E: Edit",
+        "handler": "internal/view/dir.go::editCmd",
+        "does": "edits the resource with kubectl, or the file with the editor"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/dir.go:88",
+        "label": "Y: YAML",
+        "handler": "internal/view/dir.go::viewCmd",
+        "does": "shows the resource or file as YAML"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/dir.go:89",
+        "label": "Enter: Goto",
+        "handler": "internal/view/dir.go::gotoCmd",
+        "does": "opens the selected folder"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/dp.go:48",
+        "label": "Z: ReplicaSets",
+        "handler": "internal/view/dp.go::replicaSetsCmd",
+        "does": "lists the ReplicaSets of the deployment"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/group.go:32",
+        "label": "Enter: Rules",
+        "handler": "internal/view/group.go::policyCmd",
+        "does": "shows the rules granted to the subject"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/helm_chart.go:43",
+        "label": "R: Releases",
+        "handler": "internal/view/helm_chart.go::historyCmd",
+        "does": "shows the revisions of the Helm release"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/helm_history.go:83",
+        "label": "R: RollBackTo...",
+        "handler": "internal/view/helm_history.go::rollbackCmd",
+        "does": "rolls the Helm release back after a confirmation"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/image_extender.go:64",
+        "label": "I: Set Image",
+        "handler": "internal/view/image_extender.go::setImageCmd",
+        "does": "changes the container images"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/live_view.go:150",
+        "label": "CtrlS: Save",
+        "handler": "internal/view/live_view.go::saveCmd",
+        "does": "saves the content to a file"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/live_view.go:151",
+        "label": "C: Copy",
+        "handler": "internal/view/helpers.go::cpCmd",
+        "does": "copies the text or the selected name to the clipboard"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/live_view.go:161",
+        "label": "E: Edit",
+        "handler": "internal/view/live_view.go::editCmd",
+        "does": "edits the resource with kubectl, or the file with the editor"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/live_view.go:167",
+        "label": "X: Toggle Decode",
+        "handler": "internal/view/live_view.go::toggleEncodedDecodedCmd",
+        "does": "shows the values of a secret decoded or encoded"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/log.go:267",
+        "label": "CtrlS: Save",
+        "handler": "internal/view/log.go::SaveCmd",
+        "does": "saves the content to a file"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/log.go:268",
+        "label": "C: Copy",
+        "handler": "internal/view/helpers.go::cpCmd",
+        "does": "copies the text or the selected name to the clipboard"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/logger.go:75",
+        "label": "CtrlS: Save",
+        "handler": "internal/view/logger.go::saveCmd",
+        "does": "saves the content to a file"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/logger.go:76",
+        "label": "C: Copy",
+        "handler": "internal/view/helpers.go::cpCmd",
+        "does": "copies the text or the selected name to the clipboard"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/logs_extender.go:36",
+        "label": "L: Logs",
+        "handler": "internal/view/logs_extender.go::logsCmd",
+        "does": "follows the logs"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/logs_extender.go:37",
+        "label": "P: Logs Previous",
+        "handler": "internal/view/logs_extender.go::logsCmd",
+        "does": "shows the logs of the previous container"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/node.go:45",
+        "label": "C: Cordon",
+        "handler": "internal/view/node.go::toggleCordonCmd",
+        "does": "excludes the node from scheduling"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/node.go:53",
+        "label": "U: Uncordon",
+        "handler": "internal/view/node.go::toggleCordonCmd",
+        "does": "returns the node to scheduling"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/node.go:61",
+        "label": "R: Drain",
+        "handler": "internal/view/node.go::drainCmd",
+        "does": "evicts the pods of the node"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/node.go:76",
+        "label": "S: Shell",
+        "handler": "internal/view/node.go::sshCmd",
+        "does": "opens a shell in the container or on the node"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/node.go:86",
+        "label": "Y: YAML",
+        "handler": "internal/view/node.go::yamlCmd",
+        "does": "shows the resource or file as YAML"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/ns.go:40",
+        "label": "U: Use",
+        "handler": "internal/view/ns.go::useNsCmd",
+        "does": "makes the namespace the active one"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/owner_extender.go:40",
+        "label": "ShiftJ: Jump Owner",
+        "handler": "internal/view/owner_extender.go::ownerCmd",
+        "does": "opens the owner of the resource"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/pf.go:56",
+        "label": "Enter: View Benchmarks",
+        "handler": "internal/view/pf.go::showBenchCmd",
+        "does": "lists the benchmark reports"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/pf.go:57",
+        "label": "B: Benchmark Run/Stop",
+        "handler": "internal/view/pf.go::toggleBenchCmd",
+        "does": "starts or cancels a load test on the port-forward"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/pf.go:58",
+        "label": "CtrlD: Delete",
+        "handler": "internal/view/pf.go::deleteCmd",
+        "does": "deletes the selected entries after a confirmation"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/pf_extender.go:42",
+        "label": "F: Show PortForward",
+        "handler": "internal/view/pf_extender.go::showPFCmd",
+        "does": "lists the port-forwards of the pod"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/pf_extender.go:43",
+        "label": "ShiftF: Port-Forward",
+        "handler": "internal/view/pf_extender.go::portFwdCmd",
+        "does": "opens a port-forward to a pod of the resource"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/pod.go:88",
+        "label": "CtrlK: Kill",
+        "handler": "internal/view/pod.go::killCmd",
+        "does": "deletes the selected pods without a confirmation"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/pod.go:95",
+        "label": "S: Shell",
+        "handler": "internal/view/pod.go::shellCmd",
+        "does": "opens a shell in the container or on the node"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/pod.go:102",
+        "label": "A: Attach",
+        "handler": "internal/view/pod.go::attachCmd",
+        "does": "attaches the terminal to the container"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/pod.go:109",
+        "label": "T: Transfer",
+        "handler": "internal/view/pod.go::transferCmd",
+        "does": "copies files to or from the pod with kubectl"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/pod.go:116",
+        "label": "Z: Sanitize",
+        "handler": "internal/view/pod.go::sanitizeCmd",
+        "does": "deletes the pods in an ended or stuck state after a confirmation"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/pod.go:132",
+        "label": "O: Show Node",
+        "handler": "internal/view/pod.go::showNode",
+        "does": "opens the node of the pod"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/priorityclass.go:28",
+        "label": "U: UsedBy",
+        "handler": "internal/view/priorityclass.go::refCmd",
+        "does": "lists the objects that refer to the resource"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/pulse.go:275",
+        "label": "Enter: Goto",
+        "handler": "internal/view/pulse.go::enterCmd",
+        "does": "opens the resources of the selected chart"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/pvc.go:29",
+        "label": "U: UsedBy",
+        "handler": "internal/view/pvc.go::refCmd",
+        "does": "lists the objects that refer to the resource"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/reference.go:45",
+        "label": "Enter: Goto",
+        "handler": "internal/view/reference.go::gotoCmd",
+        "does": "opens the object that holds the reference"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/restart_extender.go:37",
+        "label": "R: Restart",
+        "handler": "internal/view/restart_extender.go::restartCmd",
+        "does": "restarts the rollout after a confirmation"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/rs.go:38",
+        "label": "CtrlL: Rollback",
+        "handler": "internal/view/rs.go::rollbackCmd",
+        "does": "rolls the deployment back to the ReplicaSet after a confirmation"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/sa.go:34",
+        "label": "U: UsedBy",
+        "handler": "internal/view/sa.go::refCmd",
+        "does": "lists the objects that refer to the resource"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/sa.go:35",
+        "label": "Enter: Rules",
+        "handler": "internal/view/sa.go::policyCmd",
+        "does": "shows the rules granted to the subject"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/scale_extender.go:48",
+        "label": "S: Scale",
+        "handler": "internal/view/scale_extender.go::scaleCmd",
+        "does": "changes the number of replicas"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/secret.go:32",
+        "label": "X: Decode",
+        "handler": "internal/view/secret.go::decodeCmd",
+        "does": "shows the decoded values of the secret"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/secret.go:33",
+        "label": "U: UsedBy",
+        "handler": "internal/view/secret.go::refCmd",
+        "does": "lists the objects that refer to the resource"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/svc.go:54",
+        "label": "B: Bench Run/Stop",
+        "handler": "internal/view/svc.go::toggleBenchCmd",
+        "does": "starts or cancels a load test on the service"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/table.go:231",
+        "label": "CtrlS: Save",
+        "handler": "internal/view/table.go::saveCmd",
+        "does": "saves the content to a file"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/user.go:32",
+        "label": "Enter: Rules",
+        "handler": "internal/view/user.go::policyCmd",
+        "does": "shows the rules granted to the subject"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/value_extender.go:35",
+        "label": "V: Values",
+        "handler": "internal/view/value_extender.go::valuesCmd",
+        "does": "shows the values of the Helm release"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/value_extender.go:74",
+        "label": "V: Toggle All Values",
+        "handler": "internal/view/value_extender.go::toggleValuesCmd",
+        "does": "adds or hides the default values of the chart"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/vul_extender.go:31",
+        "label": "V: Show Vulnerabilities",
+        "handler": "internal/view/vul_extender.go::showVulCmd",
+        "does": "lists the vulnerabilities of the images"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/workload.go:42",
+        "label": "E: Edit",
+        "handler": "internal/view/workload.go::editCmd",
+        "does": "edits the resource with kubectl, or the file with the editor"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/workload.go:47",
+        "label": "CtrlD: Delete",
+        "handler": "internal/view/workload.go::deleteCmd",
+        "does": "deletes the selected entries after a confirmation"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/workload.go:64",
+        "label": "Y: YAML",
+        "handler": "internal/view/workload.go::yamlCmd",
+        "does": "shows the resource or file as YAML"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/workload.go:65",
+        "label": "D: Describe",
+        "handler": "internal/view/workload.go::describeCmd",
+        "does": "shows the description of the resource"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/xray.go:125",
+        "label": "E: Edit",
+        "handler": "internal/view/xray.go::editCmd",
+        "does": "edits the resource with kubectl, or the file with the editor"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/xray.go:132",
+        "label": "CtrlD: Delete",
+        "handler": "internal/view/xray.go::deleteCmd",
+        "does": "deletes the selected entries after a confirmation"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/xray.go:144",
+        "label": "Enter: Goto",
+        "handler": "internal/view/xray.go::gotoCmd",
+        "does": "opens the selected object of the tree"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/xray.go:193",
+        "label": "Y: YAML",
+        "handler": "internal/view/xray.go::viewCmd",
+        "does": "shows the resource or file as YAML"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/xray.go:194",
+        "label": "D: Describe",
+        "handler": "internal/view/xray.go::describeCmd",
+        "does": "shows the description of the resource"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/xray.go:204",
+        "label": "L: Logs",
+        "handler": "internal/view/xray.go::logsCmd",
+        "does": "follows the logs"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/xray.go:205",
+        "label": "P: Logs Previous",
+        "handler": "internal/view/xray.go::logsCmd",
+        "does": "shows the logs of the previous container"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/xray.go:208",
+        "label": "S: Shell",
+        "handler": "internal/view/xray.go::shellCmd",
+        "does": "opens a shell in the container or on the node"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/xray.go:216",
+        "label": "L: Logs",
+        "handler": "internal/view/xray.go::logsCmd",
+        "does": "follows the logs"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/xray.go:217",
+        "label": "P: Logs Previous",
+        "handler": "internal/view/xray.go::logsCmd",
+        "does": "shows the logs of the previous container"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/xray.go:221",
+        "label": "S: Shell",
+        "handler": "internal/view/xray.go::shellCmd",
+        "does": "opens a shell in the container or on the node"
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/xray.go:226",
+        "label": "A: Attach",
+        "handler": "internal/view/xray.go::attachCmd",
+        "does": "attaches the terminal to the container"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/app.go:380",
+        "symbol": "internal/view/app.go::clusterUpdater",
+        "what": "Checks the connection every 15 seconds, with a growing delay after a failure."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/model/table.go:211",
+        "symbol": "internal/model/table.go::updater",
+        "what": "Refreshes the active table at the configured rate."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/model/tree.go:174",
+        "what": "Refreshes the Xray tree at the configured rate."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/model/yaml.go:134",
+        "what": "Refreshes the YAML text while auto refresh is on."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/model/describe.go:125",
+        "what": "Refreshes the description while auto refresh is on."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/model/values.go:174",
+        "what": "Refreshes the Helm values while auto refresh is on."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/model/rev_values.go:146",
+        "what": "Refreshes the values of a Helm revision while auto refresh is on."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/model/log.go:302",
+        "what": "Flushes the buffered log lines to the view."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/model/pulse_health.go:89",
+        "what": "Counts the resource states every 10 seconds while Pulses is open."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/dao/recorder.go:164",
+        "what": "Records the cluster metrics every minute."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/dao/recorder.go:218",
+        "what": "Records the metrics of the pods of a namespace every minute."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": ".github/workflows/stales-issues.yml:4",
+        "what": "Closes inactive issues every day at 02:00 UTC."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": ".github/workflows/stales-prs.yml:4",
+        "what": "Closes inactive pull requests every day at 02:00 UTC."
+      }
+    ],
+    "event": [
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/ui/config.go:191",
+        "symbol": "internal/ui/config.go::ConfigWatcher",
+        "what": "Reloads the global or context settings when their file changes, only with the reactive setting on."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/ui/config.go:155",
+        "symbol": "internal/ui/config.go::SkinsDirWatcher",
+        "what": "Applies the active skin when its file changes, only with the reactive setting on."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/ui/config.go:63",
+        "symbol": "internal/ui/config.go::CustomViewsWatcher",
+        "what": "Reloads the custom columns, only with the reactive setting on."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/ui/config.go:109",
+        "symbol": "internal/ui/config.go::CustomJumpsWatcher",
+        "what": "Reloads the custom jumps, only with the reactive setting on."
+      }
+    ],
+    "signal": [
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/app.go:187",
+        "what": "SIGHUP ends the program at once, without the cleanup of a normal exit."
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": "internal/view/exec.go:197",
+        "what": "An interrupt or SIGTERM cancels the child process."
+      }
+    ],
+    "workflow": [
+      {
+        "module": "github.com/derailed/k9s",
+        "at": ".github/workflows/test.yml:1",
+        "name": "K9s Test",
+        "triggers": [
+          "push (master)",
+          "push (tags rc*, v*)",
+          "pull_request (master)",
+          "workflow_dispatch"
+        ]
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": ".github/workflows/lint.yml:1",
+        "name": "K9s Lint",
+        "triggers": [
+          "pull_request (master)"
+        ]
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": ".github/workflows/retag.yml:1",
+        "name": "Retag Docker image",
+        "triggers": [
+          "workflow_dispatch"
+        ]
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": ".github/workflows/stales-issues.yml:1",
+        "name": "Closeout Stale Issues",
+        "triggers": [
+          "schedule"
+        ]
+      },
+      {
+        "module": "github.com/derailed/k9s",
+        "at": ".github/workflows/stales-prs.yml:1",
+        "name": "Closeout Stale PRs",
+        "triggers": [
+          "schedule"
+        ]
       }
     ]
   },
   "routes": [],
   "external_calls": [
     {
+      "caller": "internal/client/client.go:331",
+      "to": "Kubernetes API server",
+      "kind": "client-go",
+      "operation": "Read the server version to check the connection"
+    },
+    {
+      "caller": "internal/client/client.go:235",
+      "to": "Kubernetes API server",
+      "kind": "client-go cached discovery",
+      "operation": "Read the server version for the header"
+    },
+    {
       "caller": "internal/client/client.go:630",
       "to": "Kubernetes API server",
       "kind": "Kubernetes discovery",
       "operation": "List server API groups"
+    },
+    {
+      "caller": "internal/dao/registry.go:333",
+      "to": "Kubernetes API server",
+      "kind": "Kubernetes discovery",
+      "operation": "List the preferred resource types"
+    },
+    {
+      "caller": "internal/client/client.go:189",
+      "to": "Kubernetes API server",
+      "kind": "client-go",
+      "operation": "Create a SelfSubjectAccessReview for a verb"
+    },
+    {
+      "caller": "internal/client/client.go:293",
+      "to": "Kubernetes API server",
+      "kind": "client-go",
+      "operation": "List the namespaces"
+    },
+    {
+      "caller": "internal/client/metrics.go:177",
+      "to": "Kubernetes API server",
+      "kind": "metrics client",
+      "operation": "List node metrics"
+    },
+    {
+      "caller": "internal/client/metrics.go:259",
+      "to": "Kubernetes API server",
+      "kind": "metrics client",
+      "operation": "List pod metrics"
     },
     {
       "caller": "internal/watch/factory.go:299",
@@ -96,10 +1557,244 @@
       "operation": "List and watch namespaced resources through the dynamic informer"
     },
     {
+      "caller": "internal/watch/factory.go:144",
+      "to": "Kubernetes API server",
+      "kind": "client-go dynamic client",
+      "operation": "Get one object while the informer cache is cold"
+    },
+    {
       "caller": "internal/dao/generic.go:60",
       "to": "Kubernetes API server",
       "kind": "client-go dynamic client",
       "operation": "List a collection in a selected namespace"
+    },
+    {
+      "caller": "internal/dao/generic.go:87",
+      "to": "Kubernetes API server",
+      "kind": "client-go dynamic client",
+      "operation": "Get one object"
+    },
+    {
+      "caller": "internal/dao/generic.go:139",
+      "to": "Kubernetes API server",
+      "kind": "client-go dynamic client",
+      "operation": "Delete one object"
+    },
+    {
+      "caller": "internal/dao/table.go:85",
+      "to": "Kubernetes API server",
+      "kind": "client-go REST client",
+      "operation": "Read a type as a server side table"
+    },
+    {
+      "caller": "internal/dao/describe.go:57",
+      "to": "Kubernetes API server",
+      "kind": "kubectl describe library",
+      "operation": "Read an object and its events"
+    },
+    {
+      "caller": "internal/dao/pod.go:403",
+      "to": "Kubernetes API server",
+      "kind": "client-go log stream",
+      "operation": "Follow the logs of a container"
+    },
+    {
+      "caller": "internal/dao/pod.go:580",
+      "to": "Kubernetes API server",
+      "kind": "client-go",
+      "operation": "Patch the images of a pod"
+    },
+    {
+      "caller": "internal/dao/port_forwarder.go:210",
+      "to": "Kubernetes API server",
+      "kind": "port-forward over WebSocket or SPDY",
+      "operation": "Open a tunnel to pod ports"
+    },
+    {
+      "caller": "internal/dao/scalable.go:53",
+      "to": "Kubernetes API server",
+      "kind": "scale client",
+      "operation": "Read the scale subresource"
+    },
+    {
+      "caller": "internal/dao/scalable.go:59",
+      "to": "Kubernetes API server",
+      "kind": "scale client",
+      "operation": "Update the replicas"
+    },
+    {
+      "caller": "internal/dao/dp.go:218",
+      "to": "Kubernetes API server",
+      "kind": "client-go",
+      "operation": "Patch the images of a deployment"
+    },
+    {
+      "caller": "internal/dao/dp.go:438",
+      "to": "Kubernetes API server",
+      "kind": "client-go",
+      "operation": "Patch a deployment to restart it"
+    },
+    {
+      "caller": "internal/dao/dp.go:447",
+      "to": "Kubernetes API server",
+      "kind": "client-go",
+      "operation": "Patch a daemon set to restart it"
+    },
+    {
+      "caller": "internal/dao/dp.go:456",
+      "to": "Kubernetes API server",
+      "kind": "client-go",
+      "operation": "Patch a stateful set to restart it"
+    },
+    {
+      "caller": "internal/dao/rs.go:124",
+      "to": "Kubernetes API server",
+      "kind": "kubectl polymorphic helpers",
+      "operation": "Roll a deployment back"
+    },
+    {
+      "caller": "internal/dao/cronjob.go:96",
+      "to": "Kubernetes API server",
+      "kind": "client-go",
+      "operation": "Create a Job from a CronJob"
+    },
+    {
+      "caller": "internal/dao/cronjob.go:169",
+      "to": "Kubernetes API server",
+      "kind": "client-go",
+      "operation": "Suspend or resume a CronJob"
+    },
+    {
+      "caller": "internal/dao/node.go:72",
+      "to": "Kubernetes API server",
+      "kind": "kubectl drain library",
+      "operation": "Cordon or uncordon a node"
+    },
+    {
+      "caller": "internal/dao/node.go:125",
+      "to": "Kubernetes API server",
+      "kind": "kubectl drain library",
+      "operation": "Evict or delete the pods of a node"
+    },
+    {
+      "caller": "internal/view/exec.go:413",
+      "to": "Kubernetes API server",
+      "kind": "client-go",
+      "operation": "Delete the node shell pod"
+    },
+    {
+      "caller": "internal/view/exec.go:433",
+      "to": "Kubernetes API server",
+      "kind": "client-go",
+      "operation": "Create the node shell pod"
+    },
+    {
+      "caller": "internal/dao/helm_chart.go:44",
+      "to": "Kubernetes API server",
+      "kind": "Helm SDK",
+      "operation": "List the releases of a namespace"
+    },
+    {
+      "caller": "internal/dao/helm_chart.go:64",
+      "to": "Kubernetes API server",
+      "kind": "Helm SDK",
+      "operation": "Read a release"
+    },
+    {
+      "caller": "internal/dao/helm_chart.go:135",
+      "to": "Kubernetes API server",
+      "kind": "Helm SDK",
+      "operation": "Uninstall a release"
+    },
+    {
+      "caller": "internal/dao/helm_history.go:46",
+      "to": "Kubernetes API server",
+      "kind": "Helm SDK",
+      "operation": "Read the revisions of a release"
+    },
+    {
+      "caller": "internal/dao/helm_history.go:152",
+      "to": "Kubernetes API server",
+      "kind": "Helm SDK",
+      "operation": "Roll a release back"
+    },
+    {
+      "caller": "internal/model/cluster_info.go:213",
+      "to": "GitHub",
+      "kind": "HTTPS GET",
+      "operation": "Read the latest release of derailed/k9s"
+    },
+    {
+      "caller": "internal/view/exec.go:59",
+      "to": "kubectl",
+      "kind": "child process",
+      "operation": "Edit, exec, attach and copy, attached to the terminal"
+    },
+    {
+      "caller": "internal/view/exec.go:256",
+      "to": "kubectl",
+      "kind": "child process",
+      "operation": "Apply and delete manifests, with the output collected"
+    },
+    {
+      "caller": "internal/vul/scanner.go:94",
+      "to": "Grype vulnerability database",
+      "kind": "Grype library",
+      "operation": "Load and update the database"
+    },
+    {
+      "caller": "internal/vul/scanner.go:181",
+      "to": "Container image registries",
+      "kind": "Syft library",
+      "operation": "Read the packages of an image"
+    },
+    {
+      "caller": "internal/perf/benchmark.go:117",
+      "to": "Benchmarked service",
+      "kind": "HTTP load test with hey",
+      "operation": "Send the configured requests"
+    },
+    {
+      "caller": ".github/workflows/retag.yml:59",
+      "to": "Docker Hub",
+      "kind": "docker buildx imagetools",
+      "operation": "Create a version tag from an existing image"
+    },
+    {
+      "caller": "Makefile:47",
+      "to": "Docker Hub",
+      "kind": "docker buildx",
+      "operation": "Push the version and latest images"
+    },
+    {
+      "caller": "Makefile:41",
+      "to": "Kubernetes release downloads",
+      "kind": "HTTPS GET with curl",
+      "operation": "Read the number of the stable kubectl version"
+    },
+    {
+      "caller": "Dockerfile:31",
+      "to": "Kubernetes release downloads",
+      "kind": "HTTPS GET with curl",
+      "operation": "Download kubectl for the target architecture"
+    },
+    {
+      "caller": ".goreleaser.yml:105",
+      "to": "Homebrew tap repository",
+      "kind": "GoReleaser",
+      "operation": "Commit the formula"
+    },
+    {
+      "caller": ".github/workflows/stales-issues.yml:13",
+      "to": "GitHub",
+      "kind": "GitHub Action",
+      "operation": "Mark and close inactive issues"
+    },
+    {
+      "caller": ".github/workflows/stales-prs.yml:13",
+      "to": "GitHub",
+      "kind": "GitHub Action",
+      "operation": "Mark and close inactive pull requests"
     }
   ],
   "stores": {
@@ -108,21 +1803,130 @@
       "declared_in": "internal/config/files.go:174",
       "reads": [
         "cmd/root.go:153",
-        "internal/config/data/dir.go:85"
+        "cmd/info.go:63",
+        "internal/config/config.go:277",
+        "internal/config/data/dir.go:85",
+        "internal/config/alias.go:153",
+        "internal/config/plugin.go:154",
+        "internal/config/hotkey.go:56",
+        "internal/config/jumps.go:63",
+        "internal/config/views.go:102",
+        "internal/config/styles.go:786",
+        "internal/config/benchmark.go:114"
       ],
       "writes": [
         "internal/config/config.go:324",
-        "internal/config/data/dir.go:78"
-      ]
+        "internal/config/data/dir.go:78",
+        "internal/config/files.go:264",
+        "internal/config/files.go:277",
+        "internal/config/files.go:290"
+      ],
+      "what": "Global file, one folder per cluster and context, aliases, hotkeys, plugins, views, jumps, skins and benchmark settings. The aliases, hotkeys and benchmark files are created from embedded templates when they are missing."
+    },
+    "Kubeconfig": {
+      "kind": "YAML file of the person",
+      "declared_in": "internal/client/config.go:100",
+      "reads": [
+        "internal/client/config.go:72",
+        "internal/client/config.go:225"
+      ],
+      "writes": [
+        "internal/client/config.go:246",
+        "internal/client/config.go:265"
+      ],
+      "what": "Written when a context is renamed or deleted. A switch changes only the session."
     },
     "Resource informer cache": {
       "kind": "client-go informer cache",
       "declared_in": "internal/watch/factory.go:299",
       "reads": [
         "internal/watch/factory.go:88",
-        "internal/watch/factory.go:90"
+        "internal/watch/factory.go:90",
+        "internal/watch/factory.go:126",
+        "internal/watch/factory.go:128"
       ],
-      "writes": []
+      "writes": [
+        "internal/watch/factory.go:280"
+      ],
+      "what": "In memory, filled by the informers that Start launches."
+    },
+    "Kubernetes discovery cache": {
+      "kind": "files under .kube/cache or KUBECACHEDIR",
+      "declared_in": "internal/client/client.go:503",
+      "reads": [
+        "internal/client/client.go:511"
+      ],
+      "writes": [
+        "internal/client/client.go:511"
+      ]
+    },
+    "Permission and version cache": {
+      "kind": "in-memory LRU cache with expiry",
+      "declared_in": "internal/client/client.go:70",
+      "reads": [
+        "internal/client/client.go:171",
+        "internal/client/client.go:225"
+      ],
+      "writes": [
+        "internal/client/client.go:213",
+        "internal/client/client.go:301"
+      ]
+    },
+    "Screen dumps": {
+      "kind": "CSV, YAML and log text files",
+      "declared_in": "internal/config/files.go:190",
+      "reads": [
+        "internal/dao/screen_dump.go:39"
+      ],
+      "writes": [
+        "internal/view/table_helper.go:58",
+        "internal/view/yaml.go:80",
+        "internal/view/log.go:445",
+        "internal/dao/screen_dump.go:29"
+      ]
+    },
+    "Benchmark reports": {
+      "kind": "text files",
+      "declared_in": "internal/config/files.go:195",
+      "reads": [
+        "internal/dao/benchmark.go:54",
+        "internal/render/benchmark.go:108",
+        "internal/view/benchmark.go:88"
+      ],
+      "writes": [
+        "internal/perf/benchmark.go:140",
+        "internal/dao/benchmark.go:34"
+      ]
+    },
+    "K9s log file": {
+      "kind": "text log",
+      "declared_in": "internal/config/files.go:110",
+      "reads": [],
+      "writes": [
+        "cmd/root.go:87"
+      ]
+    },
+    "Image scan results": {
+      "kind": "in-memory map",
+      "declared_in": "internal/vul/scanner.go:80",
+      "reads": [
+        "internal/dao/img_scan.go:55",
+        "internal/render/helpers.go:44"
+      ],
+      "writes": [
+        "internal/vul/scanner.go:80"
+      ]
+    },
+    "Metric series": {
+      "kind": "in-memory cache with expiry",
+      "declared_in": "internal/dao/recorder.go:200",
+      "reads": [
+        "internal/model/pulse.go:53"
+      ],
+      "writes": [
+        "internal/dao/recorder.go:200",
+        "internal/dao/recorder.go:264"
+      ]
     }
   },
   "config": [
@@ -149,12 +1953,168 @@
     {
       "name": "Release preparation hooks",
       "at": ".goreleaser.yml:5"
+    },
+    {
+      "name": "Kubernetes connection flags",
+      "at": "cmd/root.go:289"
+    },
+    {
+      "name": "Write mode flag",
+      "at": "cmd/root.go:275"
+    },
+    {
+      "name": "Screen dump folder flag",
+      "at": "cmd/root.go:281"
+    },
+    {
+      "name": "Starting command flag",
+      "at": "cmd/root.go:262"
+    },
+    {
+      "name": "Log folder override",
+      "at": "internal/config/files.go:93"
+    },
+    {
+      "name": "Skin override",
+      "at": "internal/ui/config.go:254"
+    },
+    {
+      "name": "Port-forward address override",
+      "at": "internal/config/k9s.go:463"
+    },
+    {
+      "name": "Node shell feature gate",
+      "at": "internal/config/data/helpers.go:17"
+    },
+    {
+      "name": "Node shell pod image and limits",
+      "at": "internal/config/shell_pod.go:10"
+    },
+    {
+      "name": "Image scan settings",
+      "at": "internal/config/scans.go:52"
+    },
+    {
+      "name": "Editor choice",
+      "at": "internal/view/exec.go:44"
+    },
+    {
+      "name": "Clipboard mode",
+      "at": "internal/view/clipboard.go:17"
+    },
+    {
+      "name": "OSC 52 size limit",
+      "at": "internal/view/clipboard.go:18"
+    },
+    {
+      "name": "Helm storage driver",
+      "at": "internal/dao/helm_chart.go:162"
+    },
+    {
+      "name": "API server timeout",
+      "at": "internal/config/k9s.go:42"
+    },
+    {
+      "name": "Proxy of a context",
+      "at": "internal/config/data/context.go:23"
+    },
+    {
+      "name": "Reactive file watching",
+      "at": "internal/config/types.go:35"
+    },
+    {
+      "name": "Live text auto refresh",
+      "at": "internal/config/k9s.go:38"
+    },
+    {
+      "name": "Table refresh rate",
+      "at": "internal/config/k9s.go:41"
+    },
+    {
+      "name": "Connection retries before exit",
+      "at": "internal/config/k9s.go:43"
+    },
+    {
+      "name": "Exit on Ctrl-C",
+      "at": "internal/config/k9s.go:45"
+    },
+    {
+      "name": "Check for a newer release",
+      "at": "internal/config/k9s.go:48"
+    },
+    {
+      "name": "Settings schema",
+      "at": "internal/config/json/validator.go:67"
+    },
+    {
+      "name": "Go toolchain",
+      "at": "go.mod:3"
+    },
+    {
+      "name": "Builder image",
+      "at": "Dockerfile:3"
+    },
+    {
+      "name": "kubectl version of the image",
+      "at": "Dockerfile:25"
+    },
+    {
+      "name": "Image name and platforms",
+      "at": "Makefile:10"
+    },
+    {
+      "name": "Linux packages",
+      "at": ".goreleaser.yml:115"
+    },
+    {
+      "name": "Homebrew formula",
+      "at": ".goreleaser.yml:101"
+    },
+    {
+      "name": "Snap recipe",
+      "at": "snap/snapcraft.yaml:1"
+    },
+    {
+      "name": "Dependency update rules",
+      "at": ".github/dependabot.yml:3"
+    },
+    {
+      "name": "Travis build",
+      "at": ".travis.yml:1"
+    },
+    {
+      "name": "Semaphore sample pipeline",
+      "at": ".semaphore/semaphore.yml:1"
     }
   ],
   "gaps": [
     {
       "what": "No inbound application HTTP routes",
-      "why": "The terminal program calls the external Kubernetes API, and selects views through local terminal actions."
+      "why": "K9s is a terminal program. The only local listeners are the ports of a port-forward (internal/dao/port_forwarder.go:210) and the probe that checks if a port is free (internal/port/tunnel.go:61)."
+    },
+    {
+      "what": "Resource types known only at run time",
+      "why": "The types come from the discovery answers of the server (internal/dao/registry.go:333), custom resources included. Those without a view use the generic table."
+    },
+    {
+      "what": "Credential plugins and identity providers",
+      "why": "main.go:11 links the client-go authentication plugins. Their hosts and commands are in the kubeconfig of the person."
+    },
+    {
+      "what": "Navigation keys are not listed as actions",
+      "why": "The keys that act on a resource, a file, a setting or a view are listed. 99 key registrations of internal/ui and internal/view are left out. They sort, filter, move, mark, search, redraw, go back, open the help, toggle a display option or choose the time range of the logs (internal/view/log.go:250). Two of them bind the keys that the person defines for hotkeys and plugins (internal/view/actions.go:95 and 166)."
+    },
+    {
+      "what": "Commands of the plugins folder",
+      "why": "The files under plugins, skins and jumps are samples to copy. The program reads only the configuration folders of the person (internal/config/plugin.go:126)."
+    },
+    {
+      "what": "Tests are listed by package",
+      "why": "The 221 test files are in 21 packages and one command runs them. Each entry names one test of its package."
+    },
+    {
+      "what": "CI files that build nothing current",
+      "why": ".semaphore/semaphore.yml only prints sample messages. .travis.yml still declares Go 1.23, older than the version of go.mod, and no file says whether the service is active."
     }
   ]
 }
