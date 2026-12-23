@@ -245,7 +245,9 @@
         "app/src/main/java/com/junkfood/seal/ui/page/settings/about/CreditsPage.kt::CreditsPage",
         "app/src/main/java/com/junkfood/seal/ui/page/settings/command/TemplateListPage.kt::TemplateListPage",
         "app/src/main/java/com/junkfood/seal/ui/page/settings/directory/DownloadDirectoryPreferences.kt::DownloadDirectoryPreferences",
-        "app/src/main/java/com/junkfood/seal/ui/component/Buttons.kt::LinkButton"
+        "app/src/main/java/com/junkfood/seal/ui/component/Buttons.kt::LinkButton",
+        ".github/workflows/android.yml",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/format/FormatSettingDialogs.kt"
       ]
     },
     {
@@ -299,7 +301,10 @@
         "app/src/main/java/com/junkfood/seal/ui/common/AsyncImageImpl.kt::AsyncImageImpl",
         "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/DownloadPageV2.kt::DownloadPageV2",
         "app/src/main/java/com/junkfood/seal/ui/page/videolist/VideoDetailDrawer.kt::VideoDetailDrawer",
-        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/FormatPage.kt::FormatPageImpl"
+        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/FormatPage.kt::FormatPageImpl",
+        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/VideoCardV2.kt",
+        "app/src/main/java/com/junkfood/seal/ui/component/VideoListItem.kt",
+        "app/src/main/java/com/junkfood/seal/ui/component/DownloadQueueItem.kt"
       ]
     },
     {
@@ -1196,6 +1201,46 @@
       ],
       "reads": [
         ".github/workflows/Issue-Handler.yaml:32"
+      ]
+    },
+    {
+      "key": "JAVA_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "gradlew:87"
+      ],
+      "reads": [
+        "gradlew:87"
+      ]
+    },
+    {
+      "key": "JAVA_OPTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "gradlew:183"
+      ],
+      "reads": [
+        "gradlew:183"
+      ]
+    },
+    {
+      "key": "GRADLE_OPTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "gradlew:183"
+      ],
+      "reads": [
+        "gradlew:183"
+      ]
+    },
+    {
+      "key": "GRADLE_CYGPATTERN",
+      "kind": "environment variable",
+      "declared_in": [
+        "gradlew:145"
+      ],
+      "reads": [
+        "gradlew:145"
       ]
     }
   ],

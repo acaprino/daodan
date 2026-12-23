@@ -1052,6 +1052,12 @@
       "unit": ":app",
       "what": "How a release reaches GitHub Releases and F-Droid",
       "why": "README.md:105 and :108 name them as the two sources of the app, but the only release workflow ends with a CI artifact (.github/workflows/android.yml:39), fastlane holds only store texts and images with no Fastfile, and no Gradle publication plugin is applied. Only the fdroid flavor (app/build.gradle.kts:131) points to the store."
+    },
+    {
+      "unit": ":app",
+      "class": "no_debug",
+      "what": "An explicit debugger launch or attach command.",
+      "why": "The review included app/build.gradle.kts, the tracked IDE configurations, scripts and workflow steps. No debugger profile or invocation was confirmed. The suggested command remains a proposal."
     }
   ]
 }
