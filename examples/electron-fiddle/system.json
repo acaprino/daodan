@@ -25,7 +25,10 @@
    "members": [
     "packages/app/src/main/index.ts",
     "packages/app/src/preload",
-    "packages/app/forge.config.ts"
+    "packages/app/forge.config.ts",
+    "packages/app/src/main/run/service.ts",
+    "packages/app/src/main/run/execute.ts",
+    "packages/app/src/main/run/process.ts"
    ],
    "what": "Electron app initializes the platform, settings and document windows.",
    "proof": [
@@ -762,6 +765,88 @@
     {
      "node": "Local application storage",
      "what": "Stored account credentials removed."
+    }
+   ]
+  },
+  {
+   "name": "Run a trusted fiddle with the selected Electron version",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Fiddle desktop app",
+    "Document service"
+   ],
+   "entries": [
+    {
+     "node": "Fiddle desktop app",
+     "kind": "comando",
+     "what": "Run the current fiddle in the desktop app."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Fiddle desktop app",
+     "to": "Document service",
+     "kind": "chiama",
+     "data": "Ask the document service whether this operation is trusted.",
+     "cite": "packages/app/src/main/run/service.ts:343",
+     "has": "documents.ensureTrusted("
+    },
+    {
+     "from": "Fiddle desktop app",
+     "to": "Fiddle desktop app",
+     "kind": "trasforma",
+     "data": "Refuse before launching anything when approval was denied.",
+     "cite": "packages/app/src/main/run/service.ts:347",
+     "has": "if (!trust.approved)"
+    },
+    {
+     "from": "Fiddle desktop app",
+     "to": "Fiddle desktop app",
+     "kind": "trasforma",
+     "data": "Resolve the requested version and create a run directory.",
+     "cite": "packages/app/src/main/run/service.ts:351",
+     "has": "this.#resolveElectron("
+    },
+    {
+     "from": "Fiddle desktop app",
+     "to": "Fiddle desktop app",
+     "kind": "trasforma",
+     "data": "Write the fiddle files to the temporary application directory.",
+     "cite": "packages/app/src/main/run/execute.ts:90",
+     "has": "await writeRunApp("
+    },
+    {
+     "from": "Fiddle desktop app",
+     "to": "Fiddle desktop app",
+     "kind": "trasforma",
+     "data": "Only when dependencies are present, install modules with the selected package manager.",
+     "cite": "packages/app/src/main/run/execute.ts:103",
+     "has": "await installModules("
+    },
+    {
+     "from": "Fiddle desktop app",
+     "to": "Fiddle desktop app",
+     "kind": "trasforma",
+     "data": "Start the resolved Electron executable.",
+     "cite": "packages/app/src/main/run/execute.ts:148",
+     "has": "spawnElectron("
+    },
+    {
+     "from": "Fiddle desktop app",
+     "to": "Fiddle desktop app",
+     "kind": "trasforma",
+     "data": "Wait for the child process to finish and flush output.",
+     "cite": "packages/app/src/main/run/execute.ts:179",
+     "has": "await exited"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Fiddle desktop app",
+     "what": "The log reports the exit code or signal, or a startup failure. A rejected document is not run."
     }
    ]
   }

@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 187 · aggiornato il 23/12/2026 alle 12:07, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 188 · aggiornato il 23/12/2026 alle 12:07, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63243 voci aggiunte, 16355 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63245 voci aggiunte, 16356 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -23,6 +23,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [koel](../../examples/koel/) | 476 | 75 | 7 | 91 → 91 | 41 → 74 | 1 → 2 | 54 → 56 | 23/12 12:07 |
 | [heroui](../../examples/heroui/) | 125 | 79 | 16 | 25 → 43 | 53 → 67 | 2 → 6 | 32 → 36 | 23/12 12:07 |
 | [halloy](../../examples/halloy/) | 26 | 2 | 0 | 23 → 23 | 38 → 38 | 6 → 6 | 16 → 16 | 23/12 12:07 |
+| [electron-fiddle](../../examples/electron-fiddle/) | 299 | 6 | 5 | 4 → 9 | 17 → 41 | 2 → 4 | 7 → 5 | 23/12 12:07 |
 | [documenso](../../examples/documenso/) | 648 | 138 | 20 | 95 → 126 | 107 → 135 | 11 → 23 | 63 → 69 | 23/12 12:07 |
 | [youtube-downloader](../../examples/youtube-downloader/) | 14 | 0 | 1 | 16 → 16 | 10 → 11 | 2 → 2 | 16 → 16 | 23/12 12:06 |
 | [wger](../../examples/wger/) | 99 | 9 | 0 | 86 → 89 | 52 → 52 | 3 → 3 | 50 → 51 | 23/12 12:06 |
@@ -61,7 +62,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [gin-vue-admin](../../examples/gin-vue-admin/) | 71 | 8 | 2 | 67 → 67 | 64 → 66 | 7 → 7 | 47 → 46 | 23/12 12:04 |
 | [eshop](../../examples/eshop/) | 24 | 9 | 2 | 39 → 40 | 62 → 64 | 2 → 2 | 76 → 76 | 23/12 12:04 |
 | [epic-stack](../../examples/epic-stack/) | 37 | 2 | 1 | 46 → 46 | 48 → 49 | 4 → 4 | 64 → 65 | 23/12 12:04 |
-| [electron-fiddle](../../examples/electron-fiddle/) | 297 | 5 | 5 | 4 → 8 | 17 → 41 | 2 → 4 | 7 → 5 | 23/12 12:04 |
 | [bruno](../../examples/bruno/) | 1168 | 138 | 13 | 10 → 33 | 94 → 207 | 0 → 6 | 16 → 22 | 23/12 12:04 |
 | [bluesky-social-app](../../examples/bluesky-social-app/) | 614 | 127 | 38 | 25 → 83 | 91 → 135 | 7 → 14 | 47 → 57 | 23/12 12:04 |
 | [atuin](../../examples/atuin/) | 392 | 85 | 20 | 68 → 75 | 90 → 126 | 6 → 15 | 43 → 46 | 23/12 12:04 |

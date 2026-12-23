@@ -879,6 +879,22 @@
         "packages/core/src/installer.ts:466",
         "packages/core/src/installer.ts:569"
       ]
+    },
+    "files/temporary-run-directory": {
+      "node_type": "filesystem",
+      "kind": "Per-run working directory. Startup cleanup removes stale entries.",
+      "declared_in": [
+        "packages/app/src/main/run/service.ts:353"
+      ],
+      "writes": [
+        "packages/app/src/main/run/service.ts:353",
+        "packages/app/src/main/run/execute.ts:90",
+        "packages/app/src/main/run/process.ts:74"
+      ],
+      "reads": [
+        "packages/app/src/main/run/process.ts:66",
+        "packages/app/src/main/run/process.ts:73"
+      ]
     }
   },
   "config": [
