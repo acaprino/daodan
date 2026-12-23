@@ -3,7 +3,7 @@
  "root": "tqdm",
  "scope": "sistema",
  "commit": "9cf5a12b1f955468a17f0ba3c59092b23e4258ac",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "tqdm",
@@ -11,11 +11,15 @@
    "members": [
     "."
    ],
-   "what": "Fast, extensible progress bar library and CLI for Python.",
+   "what": "Fast, extensible progress bar library and CLI for Python: one package with console, notebook, desktop and chat renderers of the same meter.",
    "proof": [
     {
-     "at": "tqdm/cli.py:309",
-     "has": "tqdm(stdin, **tqdm_args)"
+     "at": "pyproject.toml:17",
+     "has": "name = \"tqdm\""
+    },
+    {
+     "at": "pyproject.toml:20",
+     "has": "Fast, Extensible Progress Meter"
     }
    ]
   },
@@ -32,9 +36,25 @@
    "position": "external"
   },
   {
+   "name": "Maintainer",
+   "type": "attore",
+   "what": "Owner of the project: tags the versions, publishes the release drafts and, when the automation fails, publishes by hand.",
+   "proof": [
+    {
+     "at": "CONTRIBUTING.md:121",
+     "has": "project's maintainers"
+    },
+    {
+     "at": "CONTRIBUTING.md:343",
+     "has": "git push --tags"
+    }
+   ],
+   "position": "external"
+  },
+  {
    "name": "tqdm stream filter",
    "type": "applicazione",
-   "what": "Reads stdin and forwards it while consuming progress updates.",
+   "what": "Command tqdm, or python -m tqdm: copies stdin to stdout and counts items, bytes (--bytes) or numeric updates (--update, --update_to). --tee copies to stderr too, --null drops the payload, --manpath and --comppath install the man page and the bash completion.",
    "proof": [
     {
      "at": "tqdm/cli.py:309",
@@ -43,6 +63,10 @@
     {
      "at": "tqdm/cli.py:310",
      "has": "write(i)"
+    },
+    {
+     "at": "pyproject.toml:90",
+     "has": "tqdm = \"tqdm.cli:main\""
     }
    ],
    "members": [
@@ -54,11 +78,19 @@
   {
    "name": "Progress meter",
    "type": "funzionalità",
-   "what": "Wraps iteration, updates counts and renders at configured intervals.",
+   "what": "Wraps iteration, updates counts and renders at configured intervals. A lock shared by threads and processes keeps several bars apart.",
    "proof": [
     {
      "at": "tqdm/std.py:1203",
      "has": "def update(self, n=1)"
+    },
+    {
+     "at": "tqdm/std.py:1332",
+     "has": "def refresh(self, nolock=False, lock_args=None)"
+    },
+    {
+     "at": "tqdm/std.py:115",
+     "has": "def create_mp_lock(cls)"
     }
    ],
    "members": [
@@ -69,7 +101,7 @@
   {
    "name": "Terminal output",
    "type": "dispositivo",
-   "what": "Displays the progress report on stderr in the default pipeline mode.",
+   "what": "The console, or the file the caller chose, that receives the bar: stderr by default, for the library and for the command.",
    "proof": [
     {
      "at": "tqdm/cli.py:156",
@@ -78,6 +110,10 @@
     {
      "at": "tqdm/cli.py:224",
      "has": "{'file': fp}"
+    },
+    {
+     "at": "tqdm/std.py:969",
+     "has": "file = sys.stderr"
     }
    ],
    "position": "external"
@@ -136,12 +172,789 @@
     {
      "at": "tqdm/tk.py:88",
      "has": "ttk.Progressbar("
+    },
+    {
+     "at": "tqdm/tk.py:96",
+     "has": "text=\"Cancel\""
     }
    ],
    "members": [
     "tqdm/tk.py"
    ],
    "inside": "tqdm"
+  },
+  {
+   "name": "Rich progress display",
+   "type": "schermata",
+   "what": "The experimental renderer that draws the meter as a rich.progress task in the terminal, with its own fraction and rate columns.",
+   "proof": [
+    {
+     "at": "tqdm/rich.py:115",
+     "has": "self._prog = Progress("
+    }
+   ],
+   "members": [
+    "tqdm/rich.py"
+   ],
+   "inside": "tqdm"
+  },
+  {
+   "name": "Monitor thread",
+   "type": "lavoro a orario",
+   "what": "Daemon thread started with the first bar. It wakes every 10 seconds (monitor_interval) and redraws the bars that skip iterations between refreshes (miniters above 1) and whose last refresh is older than maxinterval.",
+   "proof": [
+    {
+     "at": "tqdm/_monitor.py:69",
+     "has": "self.was_killed.wait(self.sleep_interval)"
+    },
+    {
+     "at": "tqdm/std.py:363",
+     "has": "monitor_interval = 10"
+    }
+   ],
+   "members": [
+    "tqdm/_monitor.py"
+   ],
+   "inside": "tqdm"
+  },
+  {
+   "name": "Output error guard",
+   "type": "funzionalità",
+   "what": "Wraps the output file: an I/O error with errno 5 or a closed stream stops the refreshes of the bar instead of ending the program. Other errors are raised.",
+   "proof": [
+    {
+     "at": "tqdm/utils.py:166",
+     "has": "class DisableOnWriteError(ObjectWrapper)"
+    }
+   ],
+   "members": [
+    "tqdm/utils.py::DisableOnWriteError"
+   ],
+   "inside": "tqdm"
+  },
+  {
+   "name": "Environment overrides",
+   "type": "funzionalità",
+   "what": "The envwrap decorator: when the module is imported, variables TQDM_<PARAMETER> become the defaults of the bar's parameters, converted to their type. The separate envwrap package replaces it when it is installed.",
+   "proof": [
+    {
+     "at": "tqdm/utils.py:34",
+     "has": "def envwrap("
+    },
+    {
+     "at": "tqdm/utils.py:50",
+     "has": "os.environ.items()"
+    }
+   ],
+   "members": [
+    "tqdm/utils.py::envwrap"
+   ],
+   "inside": "tqdm"
+  },
+  {
+   "name": "Frontend selector",
+   "type": "funzionalità",
+   "what": "tqdm.auto and tqdm.autonotebook: take the notebook widget when an IPython kernel with ipywidgets runs, and the console meter otherwise. tqdm.auto adds the asynchronous methods.",
+   "proof": [
+    {
+     "at": "tqdm/autonotebook.py:14",
+     "has": "'ipykernel.zmqshell' in sys.modules"
+    },
+    {
+     "at": "tqdm/auto.py:27",
+     "has": "class tqdm(notebook_tqdm, asyncio_tqdm)"
+    }
+   ],
+   "members": [
+    "tqdm/auto.py",
+    "tqdm/autonotebook.py"
+   ],
+   "inside": "tqdm"
+  },
+  {
+   "name": "Asynchronous meter",
+   "type": "funzionalità",
+   "what": "Subclass of the meter for async for, asyncio.as_completed and asyncio.gather.",
+   "proof": [
+    {
+     "at": "tqdm/asyncio.py:19",
+     "has": "class tqdm_asyncio(std_tqdm)"
+    }
+   ],
+   "members": [
+    "tqdm/asyncio.py"
+   ],
+   "inside": "tqdm"
+  },
+  {
+   "name": "Parallel map",
+   "type": "funzionalità",
+   "what": "thread_map, process_map and interpreter_map: run a function over iterables in a pool of threads, processes or Python 3.14 interpreters, sharing the meter's write lock with the workers.",
+   "proof": [
+    {
+     "at": "tqdm/contrib/concurrent.py:107",
+     "has": "def _executor_map("
+    }
+   ],
+   "members": [
+    "tqdm/contrib/concurrent.py"
+   ],
+   "inside": "tqdm"
+  },
+  {
+   "name": "Iterator helpers",
+   "type": "funzionalità",
+   "what": "tenumerate, tzip, tmap and the itertools wrappers: standard iterators with a bar whose total is computed when the lengths are known.",
+   "proof": [
+    {
+     "at": "tqdm/contrib/__init__.py:50",
+     "has": "def tenumerate("
+    },
+    {
+     "at": "tqdm/contrib/itertools.py:24",
+     "has": "def product("
+    }
+   ],
+   "members": [
+    "tqdm/contrib/__init__.py::tenumerate",
+    "tqdm/contrib/__init__.py::tzip",
+    "tqdm/contrib/__init__.py::tmap",
+    "tqdm/contrib/itertools.py"
+   ],
+   "inside": "tqdm"
+  },
+  {
+   "name": "Output redirect",
+   "type": "funzionalità",
+   "what": "Sends console log records (logging_redirect_tqdm) and redirected prints (DummyTqdmFile) through tqdm.write, so they do not break the open bars.",
+   "proof": [
+    {
+     "at": "tqdm/contrib/logging.py:47",
+     "has": "def logging_redirect_tqdm("
+    },
+    {
+     "at": "tqdm/contrib/__init__.py:16",
+     "has": "class DummyTqdmFile(ObjectWrapper)"
+    }
+   ],
+   "members": [
+    "tqdm/contrib/logging.py",
+    "tqdm/contrib/__init__.py::DummyTqdmFile"
+   ],
+   "inside": "tqdm"
+  },
+  {
+   "name": "Stream byte counter",
+   "type": "funzionalità",
+   "what": "tqdm.wrapattr: wraps the read or write method of a file-like object and counts the bytes that pass.",
+   "proof": [
+    {
+     "at": "tqdm/std.py:1509",
+     "has": "def wrapattr("
+    },
+    {
+     "at": "tqdm/utils.py:209",
+     "has": "class CallbackIOWrapper(ObjectWrapper)"
+    }
+   ],
+   "members": [
+    "tqdm/utils.py::CallbackIOWrapper",
+    "tqdm/std.py::tqdm.wrapattr"
+   ],
+   "inside": "tqdm"
+  },
+  {
+   "name": "pandas integration",
+   "type": "funzionalità",
+   "what": "tqdm.pandas() adds progress_apply, progress_map and their variants to the DataFrame, Series, GroupBy and window classes of pandas.",
+   "proof": [
+    {
+     "at": "tqdm/std.py:774",
+     "has": "def pandas(cls, **tqdm_kwargs)"
+    },
+    {
+     "at": "tqdm/std.py:936",
+     "has": "DataFrame.progress_apply = inner_generator()"
+    }
+   ],
+   "members": [
+    "tqdm/std.py::tqdm.pandas",
+    "tqdm/_tqdm_pandas.py"
+   ],
+   "inside": "tqdm"
+  },
+  {
+   "name": "Dask callback",
+   "type": "funzionalità",
+   "what": "Dask scheduler callback that counts the finished tasks. Its display() method reads self.bar, which the class never sets (it sets self.pbar), so it fails.",
+   "proof": [
+    {
+     "at": "tqdm/dask.py:11",
+     "has": "class TqdmCallback(Callback)"
+    }
+   ],
+   "members": [
+    "tqdm/dask.py"
+   ],
+   "inside": "tqdm"
+  },
+  {
+   "name": "Keras callback",
+   "type": "funzionalità",
+   "what": "Keras training callback with a bar for the epochs and one for the batches. It imports keras, or tensorflow.keras when keras is absent.",
+   "proof": [
+    {
+     "at": "tqdm/keras.py:17",
+     "has": "class TqdmCallback(keras.callbacks.Callback)"
+    }
+   ],
+   "members": [
+    "tqdm/keras.py"
+   ],
+   "inside": "tqdm"
+  },
+  {
+   "name": "Background sender",
+   "type": "funzionalità",
+   "what": "One worker thread with one waiting task: a newer update replaces the waiting one, so a slow chat API never delays the loop.",
+   "proof": [
+    {
+     "at": "tqdm/contrib/utils_worker.py:13",
+     "has": "class MonoWorker"
+    }
+   ],
+   "members": [
+    "tqdm/contrib/utils_worker.py"
+   ],
+   "inside": "tqdm"
+  },
+  {
+   "name": "Slack reporter",
+   "type": "funzionalità",
+   "what": "A bar that also posts one Slack message and edits it. It refreshes at most every 1.5 seconds. When the message cannot be created it prints the error and sends no update.",
+   "proof": [
+    {
+     "at": "tqdm/contrib/slack.py:59",
+     "has": "class tqdm_slack(tqdm_auto)"
+    },
+    {
+     "at": "tqdm/contrib/slack.py:89",
+     "has": "max(1.5, kwargs.get('mininterval', 1.5))"
+    }
+   ],
+   "members": [
+    "tqdm/contrib/slack.py"
+   ],
+   "inside": "tqdm"
+  },
+  {
+   "name": "Telegram reporter",
+   "type": "funzionalità",
+   "what": "A bar that also sends one Telegram message and edits it. Creation is tried again at the next update when it fails, with a warning on status 429. The deletion request is built without the f prefix (line 83), so its address is a literal text and the message is not deleted. When the request gets no answer at all, line 49 reads a response that does not exist and raises instead.",
+   "proof": [
+    {
+     "at": "tqdm/contrib/telegram.py:91",
+     "has": "class tqdm_telegram(tqdm_auto)"
+    },
+    {
+     "at": "tqdm/contrib/telegram.py:83",
+     "has": "'{self.API}{self.token}/deleteMessage'"
+    }
+   ],
+   "members": [
+    "tqdm/contrib/telegram.py"
+   ],
+   "inside": "tqdm"
+  },
+  {
+   "name": "Discord reporter",
+   "type": "funzionalità",
+   "what": "A bar that also sends one Discord message, edits it, and deletes it when the bar closes with leave=False. Creation is tried again at the next update when it fails, with a warning on status 429. When the request gets no answer at all, line 52 reads a response that does not exist and raises instead.",
+   "proof": [
+    {
+     "at": "tqdm/contrib/discord.py:96",
+     "has": "class tqdm_discord(tqdm_auto)"
+    },
+    {
+     "at": "tqdm/contrib/discord.py:87",
+     "has": "self.session.delete"
+    }
+   ],
+   "members": [
+    "tqdm/contrib/discord.py"
+   ],
+   "inside": "tqdm"
+  },
+  {
+   "name": "Notifier selector",
+   "type": "funzionalità",
+   "what": "tqdm.contrib.bells: takes the Slack, Telegram or Discord bar, in this order, by the first pair of variables that is set, otherwise tqdm.auto, and registers the pandas methods.",
+   "proof": [
+    {
+     "at": "tqdm/contrib/bells.py:17",
+     "has": "getenv("
+    }
+   ],
+   "members": [
+    "tqdm/contrib/bells.py"
+   ],
+   "inside": "tqdm"
+  },
+  {
+   "name": "Documentation generators",
+   "type": "altro",
+   "what": "Scripts that write README.rst, the man page (through pandoc, skipped when pandoc is missing), the bash completion and snapcraft.yaml from the docstrings of the code.",
+   "proof": [
+    {
+     "at": ".meta/mkdocs.py:104",
+     "has": "'README.rst').write_text("
+    },
+    {
+     "at": ".meta/mkcompletion.py:59",
+     "has": "'completion.sh').write_text("
+    }
+   ],
+   "members": [
+    ".meta/mkdocs.py",
+    ".meta/mkcompletion.py",
+    ".meta/mksnap.py"
+   ],
+   "inside": "tqdm"
+  },
+  {
+   "name": "Generated documents",
+   "type": "filesystem",
+   "what": "README.rst, the man page tqdm.1 and the bash completion, generated and tracked. The last two are packaged with the library.",
+   "proof": [
+    {
+     "at": "Makefile:93",
+     "has": "tqdm/tqdm.1: .meta/.tqdm.1.md"
+    },
+    {
+     "at": "Makefile:96",
+     "has": "tqdm/completion.sh: .meta/mkcompletion.py"
+    }
+   ],
+   "members": [
+    "README.rst",
+    "tqdm/tqdm.1",
+    "tqdm/completion.sh"
+   ],
+   "inside": "tqdm"
+  },
+  {
+   "name": "Benchmark suite",
+   "type": "altro",
+   "what": "asv benchmarks that time the meter against an empty loop and against rich, progressbar2 and alive-progress.",
+   "proof": [
+    {
+     "at": "asv.conf.json:15",
+     "has": "\"benchmark_dir\": \"benchmarks\""
+    },
+    {
+     "at": "benchmarks/benchmarks.py:71",
+     "has": "def track_tqdm(method)"
+    }
+   ],
+   "members": [
+    "benchmarks"
+   ],
+   "inside": "tqdm"
+  },
+  {
+   "name": "Benchmark results",
+   "type": "filesystem",
+   "what": "The untracked folder .asv, where asv keeps the result of every measured commit. The CI restores it from the cache of the earlier runs.",
+   "proof": [
+    {
+     "at": "asv.conf.json:17",
+     "has": "\"results_dir\": \".asv/results\""
+    },
+    {
+     "at": ".github/workflows/check.yml:50",
+     "has": "path: .asv"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Example scripts",
+   "type": "altro",
+   "what": "Scripts that show the library: downloads with requests and urllib, 7-Zip extraction, parallel bars, coroutines, pandas and output redirection.",
+   "proof": [
+    {
+     "at": "examples/tqdm_requests.py:30",
+     "has": "requests.get(eg_link, stream=True)"
+    }
+   ],
+   "members": [
+    "examples"
+   ],
+   "inside": "tqdm"
+  },
+  {
+   "name": "Local file system",
+   "type": "filesystem",
+   "what": "Folder the user names for the man page, the completion or a downloaded file.",
+   "proof": [
+    {
+     "at": "tqdm/cli.py:273",
+     "has": "Path(manpath) / 'tqdm.1'"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Pandoc",
+   "type": "altro",
+   "what": "Local program that turns the generated Markdown into the man page. Without it the man page is left as it is.",
+   "proof": [
+    {
+     "at": ".meta/mkdocs.py:96",
+     "has": "'pandoc'"
+    },
+    {
+     "at": ".meta/mkdocs.py:98",
+     "has": "except FileNotFoundError"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "converter of the man page",
+   "mode": "local child process, Markdown on its input and roff on its output",
+   "evidence": [
+    ".meta/mkdocs.py:96"
+   ]
+  },
+  {
+   "name": "Slack",
+   "type": "servizio o API",
+   "what": "Channel where a bot posts and edits the message that shows the bar.",
+   "proof": [
+    {
+     "at": "tqdm/contrib/slack.py:34",
+     "has": "self.client.chat_postMessage("
+    }
+   ],
+   "position": "external",
+   "registry": "slack",
+   "family": "piattaforma di integrazione",
+   "role": "chat that shows the progress of a job",
+   "mode": "Web API calls through slack-sdk",
+   "evidence": [
+    "tqdm/contrib/slack.py:34"
+   ]
+  },
+  {
+   "name": "Telegram",
+   "type": "servizio o API",
+   "what": "Chat where a bot sends and edits the message that shows the bar.",
+   "proof": [
+    {
+     "at": "tqdm/contrib/telegram.py:26",
+     "has": "https://api.telegram.org/bot"
+    }
+   ],
+   "position": "external",
+   "registry": "telegram",
+   "family": "piattaforma di integrazione",
+   "role": "chat that shows the progress of a job",
+   "mode": "Bot API calls over HTTPS",
+   "evidence": [
+    "tqdm/contrib/telegram.py:26"
+   ]
+  },
+  {
+   "name": "Discord",
+   "type": "servizio o API",
+   "what": "Channel where a bot sends, edits and deletes the message that shows the bar.",
+   "proof": [
+    {
+     "at": "tqdm/contrib/discord.py:28",
+     "has": "https://discord.com/api/v10"
+    }
+   ],
+   "position": "external",
+   "registry": "discord",
+   "family": "piattaforma di integrazione",
+   "role": "chat that shows the progress of a job",
+   "mode": "REST API v10 calls over HTTPS",
+   "evidence": [
+    "tqdm/contrib/discord.py:28"
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "what": "Hosts the source, the pull requests, the tags, the releases, the wiki and the gh-pages branch.",
+   "proof": [
+    {
+     "at": "pyproject.toml:12",
+     "has": "https://github.com/tqdm/tqdm"
+    },
+    {
+     "at": ".github/workflows/test.yml:107",
+     "has": "gh release create"
+    }
+   ],
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "source repository, release host and wiki",
+   "mode": "git pushes, repository events and the gh command",
+   "evidence": [
+    "pyproject.toml:12",
+    ".github/workflows/test.yml:107"
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "what": "Runs the tests, the checks, the benchmarks, the release and the documentation update.",
+   "proof": [
+    {
+     "at": ".github/workflows/test.yml:35",
+     "has": "run: tox"
+    },
+    {
+     "at": ".github/workflows/check.yml:20",
+     "has": "run: tox"
+    }
+   ],
+   "position": "external",
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "continuous integration and release runner",
+   "mode": "workflows started by pushes, pull requests, comments, releases and a weekly schedule",
+   "evidence": [
+    ".github/workflows/test.yml:35",
+    ".github/workflows/check.yml:20"
+   ]
+  },
+  {
+   "name": "Github Pages",
+   "type": "servizio o API",
+   "what": "Serves the benchmark graphs from the gh-pages branch and the documentation site.",
+   "proof": [
+    {
+     "at": ".github/workflows/check.yml:62",
+     "has": "git push -f origin gh-pages:gh-pages"
+    },
+    {
+     "at": ".github/workflows/post-release.yml:41",
+     "has": "casperdcl/push-dir@v1"
+    }
+   ],
+   "position": "external",
+   "registry": "github.pages",
+   "family": "provider",
+   "role": "host of the benchmark graphs and of the documentation",
+   "mode": "pushes to a gh-pages branch",
+   "evidence": [
+    ".github/workflows/check.yml:62",
+    ".github/workflows/post-release.yml:41"
+   ]
+  },
+  {
+   "name": "PyPI",
+   "type": "servizio o API",
+   "what": "Python package index that receives the distributions of a tagged version.",
+   "proof": [
+    {
+     "at": ".github/workflows/test.yml:85",
+     "has": "casperdcl/deploy-pypi@v3"
+    },
+    {
+     "at": ".github/workflows/test.yml:71",
+     "has": "id-token: write"
+    }
+   ],
+   "position": "external",
+   "registry": "pypi",
+   "family": "provider",
+   "role": "registry of the Python package",
+   "mode": "signed upload from the release job, with the identity token of the job",
+   "evidence": [
+    ".github/workflows/test.yml:85"
+   ]
+  },
+  {
+   "name": "conda-forge",
+   "type": "servizio o API",
+   "what": "Conda channel of the published package. Its separate feedstock repository receives an automated pull request for each release.",
+   "proof": [
+    {
+     "at": "README.rst:110",
+     "has": "conda install -c conda-forge tqdm"
+    },
+    {
+     "at": "Makefile:142",
+     "has": "conda-forge/tqdm-feedstock"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "registry of the conda package",
+   "mode": "automated pull request in the feedstock, accepted by a maintainer",
+   "evidence": [
+    "README.rst:110",
+    "Makefile:142",
+    "CONTRIBUTING.md:362"
+   ]
+  },
+  {
+   "name": "Docker Hub",
+   "type": "servizio o API",
+   "what": "Registry of the tqdm/tqdm image.",
+   "proof": [
+    {
+     "at": ".github/workflows/test.yml:120",
+     "has": "elgohr/Publish-Docker-Github-Action@v5"
+    },
+    {
+     "at": "CONTRIBUTING.md:260",
+     "has": "hub.docker.com/r/tqdm/tqdm"
+    }
+   ],
+   "position": "external",
+   "registry": "docker-hub",
+   "family": "provider",
+   "role": "registry of the container image",
+   "mode": "image push from the release job",
+   "evidence": [
+    ".github/workflows/test.yml:120",
+    "CONTRIBUTING.md:260"
+   ]
+  },
+  {
+   "name": "GitHub Packages Docker registry",
+   "type": "servizio o API",
+   "what": "Second registry of the container image, at docker.pkg.github.com.",
+   "proof": [
+    {
+     "at": ".github/workflows/test.yml:134",
+     "has": "docker.pkg.github.com"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "registry of the container image",
+   "mode": "image push from the release job",
+   "evidence": [
+    ".github/workflows/test.yml:134"
+   ]
+  },
+  {
+   "name": "Snap Store",
+   "type": "servizio o API",
+   "what": "Store of the snap of the command, with the stable, candidate and edge channels.",
+   "proof": [
+    {
+     "at": ".github/workflows/test.yml:113",
+     "has": "snapcore/action-publish@v1"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "store of the snap package",
+   "mode": "upload from the release job",
+   "evidence": [
+    ".github/workflows/test.yml:113"
+   ]
+  },
+  {
+   "name": "Coveralls",
+   "type": "servizio o API",
+   "what": "Receives the coverage of every test environment.",
+   "proof": [
+    {
+     "at": "pyproject.toml:163",
+     "has": "-m coveralls"
+    },
+    {
+     "at": ".github/workflows/test.yml:58",
+     "has": "coveralls --finish"
+    }
+   ],
+   "position": "external",
+   "registry": "coveralls",
+   "family": "provider",
+   "role": "test coverage reports",
+   "mode": "upload from the tests with the coveralls client",
+   "evidence": [
+    "pyproject.toml:163",
+    ".github/workflows/test.yml:58"
+   ]
+  },
+  {
+   "name": "Codecov",
+   "type": "servizio o API",
+   "what": "Receives the coverage of every test environment and comments the difference.",
+   "proof": [
+    {
+     "at": "pyproject.toml:164",
+     "has": "-m codecov"
+    },
+    {
+     "at": ".github/codecov.yml:1",
+     "has": "comment:"
+    }
+   ],
+   "position": "external",
+   "registry": "codecov",
+   "family": "provider",
+   "role": "test coverage reports",
+   "mode": "upload from the tests with the codecov client",
+   "evidence": [
+    "pyproject.toml:164",
+    ".github/codecov.yml:1"
+   ]
+  },
+  {
+   "name": "Codacy",
+   "type": "servizio o API",
+   "what": "Receives the coverage of every test environment, in partial reports closed by the last CI job.",
+   "proof": [
+    {
+     "at": "pyproject.toml:165",
+     "has": "codacy report"
+    },
+    {
+     "at": ".github/workflows/test.yml:64",
+     "has": "bash codacy final"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "test coverage reports",
+   "mode": "upload with the reporter script downloaded from coverage.codacy.com",
+   "evidence": [
+    "pyproject.toml:165",
+    ".github/workflows/test.yml:64"
+   ]
+  },
+  {
+   "name": "Example file host",
+   "type": "servizio o API",
+   "what": "Default address the download examples fetch, cgi.cdcl.ml. Another address can be given with --url.",
+   "proof": [
+    {
+     "at": "examples/tqdm_requests.py:12",
+     "has": "https://cgi.cdcl.ml/matryoshka.zip"
+    },
+    {
+     "at": "examples/tqdm_wget.py:18",
+     "has": "https://cgi.cdcl.ml/matryoshka.zip"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "sample file of the download examples",
+   "mode": "HTTP GET",
+   "evidence": [
+    "examples/tqdm_requests.py:12",
+    "examples/tqdm_wget.py:18"
+   ]
   }
  ],
  "flows": [
@@ -188,9 +1001,9 @@
      "from": "Pipeline stdin and stdout",
      "to": "tqdm stream filter",
      "kind": "legge",
-     "data": "Read stdin from the pipeline",
-     "cite": "tqdm/cli.py:259",
-     "has": "getattr(sys.stdin, 'buffer', sys.stdin)"
+     "data": "Read the lines of stdin",
+     "cite": "tqdm/cli.py:309",
+     "has": "for i in tqdm(stdin"
     },
     {
      "from": "tqdm stream filter",
@@ -212,9 +1025,236 @@
      "from": "Progress meter",
      "to": "Terminal output",
      "kind": "scrive",
-     "data": "Send the progress bar to the stderr-backed file",
-     "cite": "tqdm/cli.py:224",
-     "has": "{'file': fp}"
+     "data": "Redraw the bar on the output stream",
+     "cite": "tqdm/std.py:450",
+     "has": "fp.write(str(s))"
+    }
+   ]
+  },
+  {
+   "name": "Count the bytes of a stream",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "tqdm stream filter",
+    "Pipeline stdin and stdout",
+    "Progress meter",
+    "Terminal output"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "Runs tqdm --bytes in a pipeline."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Pipeline stdin and stdout",
+     "what": "The next command receives the same bytes."
+    },
+    {
+     "node": "Terminal output",
+     "what": "Shows the bytes passed and their speed."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "tqdm stream filter",
+     "kind": "attiva",
+     "data": "Option --bytes",
+     "cite": "README.rst:36",
+     "has": "tqdm --bytes"
+    },
+    {
+     "from": "Pipeline stdin and stdout",
+     "to": "tqdm stream filter",
+     "kind": "legge",
+     "data": "Blocks of 256 bytes, or of buf_size",
+     "cite": "tqdm/cli.py:70",
+     "has": "fin.read(buf_size)"
+    },
+    {
+     "from": "tqdm stream filter",
+     "to": "Pipeline stdin and stdout",
+     "kind": "scrive",
+     "data": "The same block",
+     "cite": "tqdm/cli.py:77",
+     "has": "fp_write(tmp)"
+    },
+    {
+     "from": "tqdm stream filter",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "Length of the block",
+     "cite": "tqdm/cli.py:78",
+     "has": "callback(len(tmp))"
+    },
+    {
+     "from": "Progress meter",
+     "to": "Terminal output",
+     "kind": "scrive",
+     "data": "Redraw the bar on the output stream",
+     "cite": "tqdm/std.py:450",
+     "has": "fp.write(str(s))"
+    }
+   ]
+  },
+  {
+   "name": "Advance the bar with the numbers of a stream",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "tqdm stream filter",
+    "Pipeline stdin and stdout",
+    "Progress meter",
+    "Terminal output"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "Runs tqdm --update or --update_to on a stream of numbers."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal output",
+     "what": "Shows the sum of the numbers (--update) or the last one (--update_to)."
+    },
+    {
+     "node": "Pipeline stdin and stdout",
+     "what": "The next command receives the numbers unchanged."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "tqdm stream filter",
+     "kind": "attiva",
+     "data": "Option --update or --update_to",
+     "cite": "tqdm/cli.py:138",
+     "has": "will treat input as newly elapsed iterations"
+    },
+    {
+     "from": "Pipeline stdin and stdout",
+     "to": "tqdm stream filter",
+     "kind": "legge",
+     "data": "Lines that hold a number",
+     "cite": "tqdm/cli.py:305",
+     "has": "for i in stdin"
+    },
+    {
+     "from": "tqdm stream filter",
+     "to": "Pipeline stdin and stdout",
+     "kind": "scrive",
+     "data": "The same lines",
+     "cite": "tqdm/cli.py:306",
+     "has": "write(i)"
+    },
+    {
+     "from": "tqdm stream filter",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "Number read from the line",
+     "cite": "tqdm/cli.py:301",
+     "has": "t.update(literal_eval(i.decode()))"
+    },
+    {
+     "from": "Progress meter",
+     "to": "Terminal output",
+     "kind": "scrive",
+     "data": "Redraw the bar on the output stream",
+     "cite": "tqdm/std.py:450",
+     "has": "fp.write(str(s))"
+    }
+   ]
+  },
+  {
+   "name": "Copy the stream to stderr too",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "tqdm stream filter",
+    "Pipeline stdin and stdout",
+    "Progress meter",
+    "Terminal output"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "Runs tqdm --tee in a pipeline."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Pipeline stdin and stdout",
+     "what": "The next command receives every line."
+    },
+    {
+     "node": "Terminal output",
+     "what": "Shows every line above the bar."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "tqdm stream filter",
+     "kind": "attiva",
+     "data": "Option --tee",
+     "cite": "tqdm/cli.py:136",
+     "has": "passes `stdin` to both `stderr` and `stdout`"
+    },
+    {
+     "from": "Pipeline stdin and stdout",
+     "to": "tqdm stream filter",
+     "kind": "legge",
+     "data": "Lines of stdin",
+     "cite": "tqdm/cli.py:309",
+     "has": "for i in tqdm(stdin"
+    },
+    {
+     "from": "tqdm stream filter",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "Clear the bars around the copy, then redraw them",
+     "cite": "tqdm/cli.py:284",
+     "has": "tqdm.external_write_mode(file=fp)"
+    },
+    {
+     "from": "tqdm stream filter",
+     "to": "Terminal output",
+     "kind": "scrive",
+     "data": "Each line",
+     "cite": "tqdm/cli.py:285",
+     "has": "fp_write(x)"
+    },
+    {
+     "from": "tqdm stream filter",
+     "to": "Pipeline stdin and stdout",
+     "kind": "scrive",
+     "data": "The same line",
+     "cite": "tqdm/cli.py:286",
+     "has": "stdout_write(x)"
+    },
+    {
+     "from": "Progress meter",
+     "to": "Terminal output",
+     "kind": "scrive",
+     "data": "Redraw the bar on the output stream",
+     "cite": "tqdm/std.py:450",
+     "has": "fp.write(str(s))"
     }
    ]
   },
@@ -239,25 +1279,49 @@
    "effects": [
     {
      "node": "Notebook progress widget",
-     "what": "Shows a Jupyter progress widget."
+     "what": "Shows a Jupyter progress widget: green when it ends, red when the loop fails."
     }
    ],
    "arrows": [
     {
      "from": "Developer",
-     "to": "Progress meter",
+     "to": "Notebook progress widget",
      "kind": "attiva",
-     "data": "Wrap task iteration using the notebook subclass",
-     "cite": "tqdm/notebook.py:92",
-     "has": "class tqdm_notebook(std_tqdm)"
+     "data": "Wrap an iterable with tqdm.notebook in a cell",
+     "cite": "README.rst:1100",
+     "has": "tqdm(range(100), desc='2nd loop')"
+    },
+    {
+     "from": "Notebook progress widget",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "Count the iterations and decide when to refresh",
+     "cite": "tqdm/notebook.py:262",
+     "has": "super().update(n=n)"
     },
     {
      "from": "Progress meter",
      "to": "Notebook progress widget",
-     "kind": "scrive",
-     "data": "Refresh the widget with the current iteration count",
+     "kind": "chiama",
+     "data": "refresh() calls display(), which this subclass overrides",
+     "cite": "tqdm/std.py:1354",
+     "has": "self.display()"
+    },
+    {
+     "from": "Notebook progress widget",
+     "to": "Notebook progress widget",
+     "kind": "trasforma",
+     "data": "Set the value and the texts of the widget",
      "cite": "tqdm/notebook.py:159",
      "has": "pbar.value = self.n"
+    },
+    {
+     "from": "Notebook progress widget",
+     "to": "Notebook progress widget",
+     "kind": "trasforma",
+     "data": "Turn the bar red when the loop fails",
+     "cite": "tqdm/notebook.py:255",
+     "has": "self.disp(bar_style='danger')"
     }
    ]
   },
@@ -276,7 +1340,7 @@
     {
      "node": "Developer",
      "kind": "avvio di un processo",
-     "what": "The application instantiates the chosen GUI adapter."
+     "what": "A Python program iterates over tqdm.gui.tqdm or trange."
     }
    ],
    "effects": [
@@ -288,17 +1352,33 @@
    "arrows": [
     {
      "from": "Developer",
-     "to": "Progress meter",
+     "to": "Matplotlib progress window",
      "kind": "attiva",
-     "data": "Use this renderer's progress-meter subclass",
-     "cite": "tqdm/gui.py:24",
-     "has": "class tqdm_gui(std_tqdm)"
+     "data": "Iterate over the bar of tqdm.gui",
+     "cite": "tqdm/gui.py:6",
+     "has": "trange(10)"
+    },
+    {
+     "from": "Matplotlib progress window",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "Initialise the shared meter without its console printer",
+     "cite": "tqdm/gui.py:35",
+     "has": "super().__init__(*args, **kwargs)"
     },
     {
      "from": "Progress meter",
      "to": "Matplotlib progress window",
-     "kind": "scrive",
-     "data": "Update the optional GUI renderer",
+     "kind": "chiama",
+     "data": "refresh() calls display(), which this subclass overrides",
+     "cite": "tqdm/std.py:1354",
+     "has": "self.display()"
+    },
+    {
+     "from": "Matplotlib progress window",
+     "to": "Matplotlib progress window",
+     "kind": "trasforma",
+     "data": "Redraw the lines of the current and the average rate",
      "cite": "tqdm/gui.py:150",
      "has": "line1.set_data(xdata, ydata)"
     }
@@ -319,7 +1399,7 @@
     {
      "node": "Developer",
      "kind": "avvio di un processo",
-     "what": "The application instantiates the chosen GUI adapter."
+     "what": "A Python program iterates over tqdm.tk.tqdm or trange."
     }
    ],
    "effects": [
@@ -331,43 +1411,272 @@
    "arrows": [
     {
      "from": "Developer",
-     "to": "Progress meter",
+     "to": "Tk progress window",
      "kind": "attiva",
-     "data": "Use this renderer's progress-meter subclass",
-     "cite": "tqdm/tk.py:22",
-     "has": "class tqdm_tk(std_tqdm)"
+     "data": "Iterate over the bar of tqdm.tk",
+     "cite": "tqdm/tk.py:6",
+     "has": "trange(10)"
+    },
+    {
+     "from": "Tk progress window",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "Initialise the shared meter without its console printer",
+     "cite": "tqdm/tk.py:56",
+     "has": "super().__init__(*args, **kwargs)"
     },
     {
      "from": "Progress meter",
      "to": "Tk progress window",
-     "kind": "scrive",
-     "data": "Update the optional GUI renderer",
+     "kind": "chiama",
+     "data": "refresh() calls display(), which this subclass overrides",
+     "cite": "tqdm/std.py:1354",
+     "has": "self.display()"
+    },
+    {
+     "from": "Tk progress window",
+     "to": "Tk progress window",
+     "kind": "trasforma",
+     "data": "Move the ttk bar to the current count",
      "cite": "tqdm/tk.py:131",
      "has": "self._tk_n_var.set(self.n)"
     }
    ]
   },
   {
-   "name": "Run CLI tests",
-   "area": "esercizio",
+   "name": "Cancel a task from the Tk window",
+   "area": "funzioni principali",
    "types": [
-    "devops"
+    "funzionale"
    ],
    "nodes": [
     "Developer",
-    "tqdm stream filter"
+    "Tk progress window"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clicks Cancel, shown when the program gave a cancel_callback, or closes the window."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Developer",
+     "what": "The callback of the program runs."
+    },
+    {
+     "node": "Tk progress window",
+     "what": "The bar and its window close."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Tk progress window",
+     "kind": "attiva",
+     "data": "Click on Cancel",
+     "cite": "tqdm/tk.py:96",
+     "has": "command=self.cancel"
+    },
+    {
+     "from": "Tk progress window",
+     "to": "Developer",
+     "kind": "chiama",
+     "data": "cancel_callback of the calling program",
+     "cite": "tqdm/tk.py:159",
+     "has": "self._cancel_callback()"
+    },
+    {
+     "from": "Tk progress window",
+     "to": "Tk progress window",
+     "kind": "trasforma",
+     "data": "Close the bar and destroy the window",
+     "cite": "tqdm/tk.py:160",
+     "has": "self.close()"
+    }
+   ]
+  },
+  {
+   "name": "Show the progress of a loop",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Progress meter",
+    "Terminal output"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "avvio di un processo",
+     "what": "A Python program wraps an iterable with tqdm()."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal output",
+     "what": "Shows the current state of the bar."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Progress meter",
+     "kind": "attiva",
+     "data": "Wrap an iterable",
+     "cite": "README.rst:21",
+     "has": "tqdm(range(10000))"
+    },
+    {
+     "from": "Progress meter",
+     "to": "Terminal output",
+     "kind": "scrive",
+     "data": "Redraw the bar on the output stream",
+     "cite": "tqdm/std.py:450",
+     "has": "fp.write(str(s))"
+    }
+   ]
+  },
+  {
+   "name": "Refresh a stalled bar",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Progress meter",
+    "Monitor thread",
+    "Terminal output"
+   ],
+   "entries": [
+    {
+     "node": "Monitor thread",
+     "kind": "orario",
+     "what": "Wakes every 10 seconds after the first bar was created."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal output",
+     "what": "The late bar is redrawn."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Progress meter",
+     "to": "Monitor thread",
+     "kind": "attiva",
+     "data": "Start the thread with the first bar",
+     "cite": "tqdm/std.py:672",
+     "has": "TMonitor(cls, cls.monitor_interval)"
+    },
+    {
+     "from": "Progress meter",
+     "to": "Monitor thread",
+     "kind": "legge",
+     "data": "Copy of the open bars, under the lock",
+     "cite": "tqdm/_monitor.py:78",
+     "has": "instances = self.get_instances()"
+    },
+    {
+     "from": "Monitor thread",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "Set miniters to 1 and redraw a bar older than maxinterval",
+     "cite": "tqdm/_monitor.py:93",
+     "has": "instance.refresh(nolock=True)"
+    },
+    {
+     "from": "Progress meter",
+     "to": "Terminal output",
+     "kind": "scrive",
+     "data": "Redraw the bar on the output stream",
+     "cite": "tqdm/std.py:450",
+     "has": "fp.write(str(s))"
+    }
+   ]
+  },
+  {
+   "name": "Stop a bar whose output is closed",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Progress meter",
+    "Output error guard",
+    "Terminal output"
+   ],
+   "entries": [
+    {
+     "node": "Progress meter",
+     "kind": "avvio di un processo",
+     "what": "A bar opens its output file."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Progress meter",
+     "what": "The bar draws no more and the loop goes on."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Progress meter",
+     "to": "Output error guard",
+     "kind": "chiama",
+     "data": "Wrap the output file",
+     "cite": "tqdm/std.py:977",
+     "has": "DisableOnWriteError(file, tqdm_instance=self)"
+    },
+    {
+     "from": "Output error guard",
+     "to": "Terminal output",
+     "kind": "scrive",
+     "data": "Forward write and flush",
+     "cite": "tqdm/utils.py:179",
+     "has": "return func(*args, **kwargs)"
+    },
+    {
+     "from": "Output error guard",
+     "to": "Progress meter",
+     "kind": "scrive",
+     "data": "Set miniters to infinity after errno 5 or a closed stream",
+     "cite": "tqdm/utils.py:184",
+     "has": "tqdm_instance.miniters = float('inf')"
+    }
+   ]
+  },
+  {
+   "name": "Pass the stream through on an invalid option",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Developer",
+    "tqdm stream filter",
+    "Terminal output",
+    "Pipeline stdin and stdout"
    ],
    "entries": [
     {
      "node": "Developer",
      "kind": "comando",
-     "what": "Starts the test suite."
+     "what": "Runs tqdm in a pipeline with an unknown or wrong option."
     }
    ],
    "effects": [
     {
-     "node": "tqdm stream filter",
-     "what": "Exercises stream-filter and argument behavior."
+     "node": "Pipeline stdin and stdout",
+     "what": "The rest of the pipeline still receives the data."
+    },
+    {
+     "node": "Terminal output",
+     "what": "Shows the usage, then the exception ends the command."
     }
    ],
    "arrows": [
@@ -375,9 +1684,1937 @@
      "from": "Developer",
      "to": "tqdm stream filter",
      "kind": "attiva",
-     "data": "Run the repo's CLI pipeline test",
-     "cite": "tests/tests_main.py:20",
-     "has": "def test_pipes()"
+     "data": "Launch the command in a pipeline",
+     "cite": "README.rst:226",
+     "has": "python -m tqdm"
+    },
+    {
+     "from": "tqdm stream filter",
+     "to": "Terminal output",
+     "kind": "scrive",
+     "data": "Error and short usage",
+     "cite": "tqdm/cli.py:240",
+     "has": "Error:"
+    },
+    {
+     "from": "Pipeline stdin and stdout",
+     "to": "tqdm stream filter",
+     "kind": "legge",
+     "data": "Lines of stdin",
+     "cite": "tqdm/cli.py:242",
+     "has": "for i in stdin"
+    },
+    {
+     "from": "tqdm stream filter",
+     "to": "Pipeline stdin and stdout",
+     "kind": "scrive",
+     "data": "The same lines",
+     "cite": "tqdm/cli.py:243",
+     "has": "stdout_write(i)"
+    }
+   ]
+  },
+  {
+   "name": "Install the man page and the completion",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Developer",
+    "tqdm stream filter",
+    "Generated documents",
+    "Local file system"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "Runs tqdm with --manpath or --comppath."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local file system",
+     "what": "Holds tqdm.1 or tqdm_completion.sh."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "tqdm stream filter",
+     "kind": "attiva",
+     "data": "Folder given with --manpath or --comppath",
+     "cite": "tqdm/cli.py:272",
+     "has": "if manpath is not None"
+    },
+    {
+     "from": "Generated documents",
+     "to": "tqdm stream filter",
+     "kind": "legge",
+     "data": "Man page and completion packaged with the library",
+     "cite": "tqdm/cli.py:269",
+     "has": "resources.files('tqdm')"
+    },
+    {
+     "from": "tqdm stream filter",
+     "to": "Local file system",
+     "kind": "scrive",
+     "data": "Copy of the file",
+     "cite": "tqdm/cli.py:270",
+     "has": "dst.write_bytes("
+    }
+   ]
+  },
+  {
+   "name": "Display progress with Rich",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Rich progress display",
+    "Progress meter",
+    "Terminal output"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "avvio di un processo",
+     "what": "A Python program iterates over tqdm.rich.tqdm or trange."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal output",
+     "what": "Shows the current state of the bar."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Rich progress display",
+     "kind": "attiva",
+     "data": "Iterate over the bar of tqdm.rich",
+     "cite": "tqdm/rich.py:6",
+     "has": "trange(10)"
+    },
+    {
+     "from": "Rich progress display",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "Initialise the shared meter without its console printer",
+     "cite": "tqdm/rich.py:96",
+     "has": "super().__init__(*args, **kwargs)"
+    },
+    {
+     "from": "Progress meter",
+     "to": "Rich progress display",
+     "kind": "chiama",
+     "data": "refresh() calls display(), which this subclass overrides",
+     "cite": "tqdm/std.py:1354",
+     "has": "self.display()"
+    },
+    {
+     "from": "Rich progress display",
+     "to": "Terminal output",
+     "kind": "scrive",
+     "data": "Update the rich.progress task drawn in the terminal",
+     "cite": "tqdm/rich.py:132",
+     "has": "self._prog.update("
+    }
+   ]
+  },
+  {
+   "name": "Choose the frontend for the running environment",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Developer",
+    "Frontend selector",
+    "Notebook progress widget",
+    "Asynchronous meter",
+    "Progress meter"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "avvio di un processo",
+     "what": "A Python program or a notebook imports tqdm.auto."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Notebook progress widget",
+     "what": "Draws the bar in a notebook with ipywidgets."
+    },
+    {
+     "node": "Progress meter",
+     "what": "Draws the bar in every other console."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Frontend selector",
+     "kind": "attiva",
+     "data": "Import tqdm.auto",
+     "cite": "README.rst:1278",
+     "has": "from tqdm.auto import tqdm, trange"
+    },
+    {
+     "from": "Frontend selector",
+     "to": "Notebook progress widget",
+     "kind": "usa",
+     "data": "Notebook class, when an IPython kernel and ipywidgets are found",
+     "cite": "tqdm/autonotebook.py:33",
+     "has": "from .notebook import tqdm, trange"
+    },
+    {
+     "from": "Frontend selector",
+     "to": "Progress meter",
+     "kind": "usa",
+     "data": "Console class, after any failed check",
+     "cite": "tqdm/autonotebook.py:31",
+     "has": "from .std import tqdm, trange"
+    },
+    {
+     "from": "Frontend selector",
+     "to": "Asynchronous meter",
+     "kind": "usa",
+     "data": "Asynchronous class: alone in a console, merged with the widget in a notebook",
+     "cite": "tqdm/auto.py:23",
+     "has": "from .asyncio import tqdm as asyncio_tqdm"
+    }
+   ]
+  },
+  {
+   "name": "Track an asynchronous iteration",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Asynchronous meter",
+    "Progress meter",
+    "Terminal output"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "avvio di un processo",
+     "what": "A coroutine iterates with async for, tqdm.gather or tqdm.as_completed."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal output",
+     "what": "Shows the current state of the bar."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Asynchronous meter",
+     "kind": "attiva",
+     "data": "Iterate over an asynchronous bar",
+     "cite": "README.rst:1014",
+     "has": "async for i in tqdm(range(9))"
+    },
+    {
+     "from": "Asynchronous meter",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "One update for each awaited item",
+     "cite": "tqdm/asyncio.py:49",
+     "has": "self.update()"
+    },
+    {
+     "from": "Progress meter",
+     "to": "Terminal output",
+     "kind": "scrive",
+     "data": "Redraw the bar on the output stream",
+     "cite": "tqdm/std.py:450",
+     "has": "fp.write(str(s))"
+    }
+   ]
+  },
+  {
+   "name": "Map a function in parallel",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Parallel map",
+    "Progress meter",
+    "Terminal output"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "avvio di un processo",
+     "what": "A Python program calls thread_map, process_map or interpreter_map."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal output",
+     "what": "Shows the current state of the bar."
+    },
+    {
+     "node": "Parallel map",
+     "what": "Returns the ordered list of the results."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Parallel map",
+     "kind": "attiva",
+     "data": "Function and iterables",
+     "cite": "examples/parallel_bars.py:35",
+     "has": "thread_map("
+    },
+    {
+     "from": "Parallel map",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "Give the workers the write lock of the meter",
+     "cite": "tqdm/contrib/concurrent.py:149",
+     "has": "_initializer = tqdm_class.set_lock"
+    },
+    {
+     "from": "Parallel map",
+     "to": "Parallel map",
+     "kind": "trasforma",
+     "data": "Run the function in the pool and collect the results",
+     "cite": "tqdm/contrib/concurrent.py:163",
+     "has": "return list(ex.map("
+    },
+    {
+     "from": "Parallel map",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "One update for each finished task",
+     "cite": "tqdm/contrib/concurrent.py:160",
+     "has": "pbar.update()"
+    },
+    {
+     "from": "Progress meter",
+     "to": "Terminal output",
+     "kind": "scrive",
+     "data": "Redraw the bar on the output stream",
+     "cite": "tqdm/std.py:450",
+     "has": "fp.write(str(s))"
+    }
+   ]
+  },
+  {
+   "name": "Track a standard iterator",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Iterator helpers",
+    "Progress meter",
+    "Terminal output"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "avvio di un processo",
+     "what": "A Python program calls tenumerate, tzip, tmap or a tqdm.contrib.itertools function."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal output",
+     "what": "Shows the current state of the bar."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Iterator helpers",
+     "kind": "attiva",
+     "data": "Iterable to enumerate",
+     "cite": "examples/wrapping_generators.py:5",
+     "has": "tenumerate(range(int(1e6))"
+    },
+    {
+     "from": "Iterator helpers",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "Wrap the iterable with its computed total",
+     "cite": "tqdm/contrib/__init__.py:66",
+     "has": "tqdm_class(iterable, total=total, **tqdm_kwargs)"
+    },
+    {
+     "from": "Progress meter",
+     "to": "Terminal output",
+     "kind": "scrive",
+     "data": "Redraw the bar on the output stream",
+     "cite": "tqdm/std.py:450",
+     "has": "fp.write(str(s))"
+    }
+   ]
+  },
+  {
+   "name": "Write logs and prints around the bars",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Output redirect",
+    "Progress meter",
+    "Terminal output"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "avvio di un processo",
+     "what": "A Python program opens logging_redirect_tqdm or replaces stdout with DummyTqdmFile."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal output",
+     "what": "Shows the message above the bars, which are then redrawn."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Output redirect",
+     "kind": "attiva",
+     "data": "Redirect the console handlers of logging",
+     "cite": "README.rst:1363",
+     "has": "with logging_redirect_tqdm()"
+    },
+    {
+     "from": "Developer",
+     "to": "Output redirect",
+     "kind": "attiva",
+     "data": "Replace stdout and stderr",
+     "cite": "README.rst:1319",
+     "has": "map(DummyTqdmFile, orig_out_err)"
+    },
+    {
+     "from": "Output redirect",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "Formatted log record",
+     "cite": "tqdm/contrib/logging.py:27",
+     "has": "self.tqdm_class.write(msg"
+    },
+    {
+     "from": "Output redirect",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "Printed lines",
+     "cite": "tqdm/contrib/__init__.py:28",
+     "has": "tqdm.write("
+    },
+    {
+     "from": "Progress meter",
+     "to": "Terminal output",
+     "kind": "scrive",
+     "data": "Clear the bars, write the message, redraw the bars",
+     "cite": "tqdm/std.py:725",
+     "has": "fp.write(s)"
+    }
+   ]
+  },
+  {
+   "name": "Measure the bytes read or written",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Developer",
+    "Stream byte counter",
+    "Progress meter",
+    "Terminal output"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "avvio di un processo",
+     "what": "A Python program wraps a file with tqdm.wrapattr."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal output",
+     "what": "Shows the current state of the bar."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Stream byte counter",
+     "kind": "attiva",
+     "data": "File object and method name",
+     "cite": "README.rst:963",
+     "has": "tqdm.wrapattr("
+    },
+    {
+     "from": "Stream byte counter",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "Length of each block",
+     "cite": "tqdm/utils.py:228",
+     "has": "callback(len(data))"
+    },
+    {
+     "from": "Progress meter",
+     "to": "Terminal output",
+     "kind": "scrive",
+     "data": "Redraw the bar on the output stream",
+     "cite": "tqdm/std.py:450",
+     "has": "fp.write(str(s))"
+    }
+   ]
+  },
+  {
+   "name": "Override the bar defaults from the environment",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Developer",
+    "Environment overrides",
+    "Progress meter"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "Exports a TQDM_ variable before starting the program."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Progress meter",
+     "what": "New bars start from the overridden defaults."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Environment overrides",
+     "kind": "attiva",
+     "data": "Variables such as TQDM_MININTERVAL and TQDM_POSITION",
+     "cite": "README.rst:351",
+     "has": "export TQDM_MININTERVAL=5"
+    },
+    {
+     "from": "Environment overrides",
+     "to": "Environment overrides",
+     "kind": "trasforma",
+     "data": "Convert the text to the type of the parameter",
+     "cite": "tqdm/utils.py:69",
+     "has": "type(param.default)(overrides[k])"
+    },
+    {
+     "from": "Environment overrides",
+     "to": "Progress meter",
+     "kind": "trasferisce",
+     "data": "Defaults bound to the constructor",
+     "cite": "tqdm/std.py:958",
+     "has": "@envwrap(\"tqdm\", is_method=True"
+    }
+   ]
+  },
+  {
+   "name": "Track a pandas operation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "pandas integration",
+    "Progress meter",
+    "Terminal output"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "avvio di un processo",
+     "what": "A Python program calls tqdm.pandas() and then progress_apply or progress_map."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal output",
+     "what": "Shows the current state of the bar."
+    },
+    {
+     "node": "pandas integration",
+     "what": "Returns what the pandas method returns."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "pandas integration",
+     "kind": "attiva",
+     "data": "DataFrame and function",
+     "cite": "README.rst:1049",
+     "has": "df.progress_apply("
+    },
+    {
+     "from": "pandas integration",
+     "to": "pandas integration",
+     "kind": "trasforma",
+     "data": "Run the pandas method with the wrapped function",
+     "cite": "tqdm/std.py:923",
+     "has": "getattr(df, df_function)(wrapper, **kwargs)"
+    },
+    {
+     "from": "pandas integration",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "One update for each row, column or group",
+     "cite": "tqdm/std.py:917",
+     "has": "t.update("
+    },
+    {
+     "from": "Progress meter",
+     "to": "Terminal output",
+     "kind": "scrive",
+     "data": "Redraw the bar on the output stream",
+     "cite": "tqdm/std.py:450",
+     "has": "fp.write(str(s))"
+    }
+   ]
+  },
+  {
+   "name": "Track a Dask computation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Dask callback",
+    "Progress meter",
+    "Terminal output"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "avvio di un processo",
+     "what": "A Python program computes inside TqdmCallback."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal output",
+     "what": "Shows the current state of the bar."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Dask callback",
+     "kind": "attiva",
+     "data": "Register the callback for a computation",
+     "cite": "README.rst:1080",
+     "has": "with TqdmCallback(desc=\"compute\")"
+    },
+    {
+     "from": "Dask callback",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "One update for each finished task",
+     "cite": "tqdm/dask.py:33",
+     "has": "self.pbar.update()"
+    },
+    {
+     "from": "Progress meter",
+     "to": "Terminal output",
+     "kind": "scrive",
+     "data": "Redraw the bar on the output stream",
+     "cite": "tqdm/std.py:450",
+     "has": "fp.write(str(s))"
+    }
+   ]
+  },
+  {
+   "name": "Track a Keras training",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Keras callback",
+    "Progress meter",
+    "Terminal output"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "avvio di un processo",
+     "what": "A Python program passes TqdmCallback to model.fit."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal output",
+     "what": "Shows the current state of the bar."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Keras callback",
+     "kind": "attiva",
+     "data": "Callback of model.fit",
+     "cite": "README.rst:1069",
+     "has": "callbacks=[TqdmCallback()]"
+    },
+    {
+     "from": "Keras callback",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "Update of the epoch or batch bar, with the metrics as postfix",
+     "cite": "tqdm/keras.py:29",
+     "has": "bar.update(n)"
+    },
+    {
+     "from": "Progress meter",
+     "to": "Terminal output",
+     "kind": "scrive",
+     "data": "Redraw the bar on the output stream",
+     "cite": "tqdm/std.py:450",
+     "has": "fp.write(str(s))"
+    }
+   ]
+  },
+  {
+   "name": "Report progress to Slack",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Slack reporter",
+    "Slack",
+    "Progress meter",
+    "Background sender",
+    "Terminal output",
+    "Environment overrides"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "avvio di un processo",
+     "what": "A Python program iterates over tqdm.contrib.slack.tqdm with a bot token and its destination."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Slack",
+     "what": "The message follows the bar."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Slack reporter",
+     "kind": "attiva",
+     "data": "Iterable, bot token and destination",
+     "cite": "tqdm/contrib/slack.py:68",
+     "has": "tqdm(iterable"
+    },
+    {
+     "from": "Environment overrides",
+     "to": "Slack reporter",
+     "kind": "trasferisce",
+     "data": "Bot token and channel from TQDM_SLACK_ variables, when the caller gives none",
+     "cite": "tqdm/contrib/slack.py:71",
+     "has": "@envwrap(\"tqdm\", \"slack\""
+    },
+    {
+     "from": "Slack reporter",
+     "to": "Slack",
+     "kind": "invia",
+     "data": "First message, created before the loop starts",
+     "cite": "tqdm/contrib/slack.py:34",
+     "has": "self.client.chat_postMessage("
+    },
+    {
+     "from": "Slack reporter",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "Draw the usual bar as well",
+     "cite": "tqdm/contrib/slack.py:93",
+     "has": "super().display(**kwargs)"
+    },
+    {
+     "from": "Progress meter",
+     "to": "Slack reporter",
+     "kind": "chiama",
+     "data": "refresh() calls display(), which this subclass overrides",
+     "cite": "tqdm/std.py:1354",
+     "has": "self.display()"
+    },
+    {
+     "from": "Slack reporter",
+     "to": "Background sender",
+     "kind": "chiama",
+     "data": "Edit of the message with the new text",
+     "cite": "tqdm/contrib/slack.py:51",
+     "has": "self.submit(self.client.chat_update"
+    },
+    {
+     "from": "Background sender",
+     "to": "Slack",
+     "kind": "invia",
+     "data": "The latest edit, from the worker thread",
+     "cite": "tqdm/contrib/utils_worker.py:33",
+     "has": "self.pool.submit(func"
+    },
+    {
+     "from": "Slack reporter",
+     "to": "Terminal output",
+     "kind": "scrive",
+     "data": "Text of an API error",
+     "cite": "tqdm/contrib/slack.py:36",
+     "has": "tqdm_auto.write(str(e))"
+    }
+   ]
+  },
+  {
+   "name": "Report progress to Telegram",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Telegram reporter",
+    "Telegram",
+    "Progress meter",
+    "Background sender",
+    "Terminal output",
+    "Environment overrides"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "avvio di un processo",
+     "what": "A Python program iterates over tqdm.contrib.telegram.tqdm with a bot token and its destination."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Telegram",
+     "what": "The message follows the bar."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Telegram reporter",
+     "kind": "attiva",
+     "data": "Iterable, bot token and destination",
+     "cite": "tqdm/contrib/telegram.py:104",
+     "has": "tqdm(iterable"
+    },
+    {
+     "from": "Environment overrides",
+     "to": "Telegram reporter",
+     "kind": "trasferisce",
+     "data": "Bot token and chat from TQDM_TELEGRAM_ variables, when the caller gives none",
+     "cite": "tqdm/contrib/telegram.py:107",
+     "has": "@envwrap(\"tqdm\", \"telegram\""
+    },
+    {
+     "from": "Telegram reporter",
+     "to": "Telegram",
+     "kind": "invia",
+     "data": "First message, created before the loop starts",
+     "cite": "tqdm/contrib/telegram.py:42",
+     "has": "self.session.post("
+    },
+    {
+     "from": "Telegram",
+     "to": "Telegram reporter",
+     "kind": "legge",
+     "data": "Status of the answer: 429 gives a rate limit warning, and the next update tries the creation again",
+     "cite": "tqdm/contrib/telegram.py:49",
+     "has": "req.status_code == 429"
+    },
+    {
+     "from": "Telegram reporter",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "Draw the usual bar as well",
+     "cite": "tqdm/contrib/telegram.py:125",
+     "has": "super().display(**kwargs)"
+    },
+    {
+     "from": "Progress meter",
+     "to": "Telegram reporter",
+     "kind": "chiama",
+     "data": "refresh() calls display(), which this subclass overrides",
+     "cite": "tqdm/std.py:1354",
+     "has": "self.display()"
+    },
+    {
+     "from": "Telegram reporter",
+     "to": "Background sender",
+     "kind": "chiama",
+     "data": "Edit of the message with the new text",
+     "cite": "tqdm/contrib/telegram.py:70",
+     "has": "future = self.submit("
+    },
+    {
+     "from": "Background sender",
+     "to": "Telegram",
+     "kind": "invia",
+     "data": "The latest edit, from the worker thread",
+     "cite": "tqdm/contrib/utils_worker.py:33",
+     "has": "self.pool.submit(func"
+    },
+    {
+     "from": "Telegram reporter",
+     "to": "Terminal output",
+     "kind": "scrive",
+     "data": "Text of an API error",
+     "cite": "tqdm/contrib/telegram.py:53",
+     "has": "tqdm_auto.write(str(e))"
+    }
+   ]
+  },
+  {
+   "name": "Report progress to Discord",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Discord reporter",
+    "Discord",
+    "Progress meter",
+    "Background sender",
+    "Terminal output",
+    "Environment overrides"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "avvio di un processo",
+     "what": "A Python program iterates over tqdm.contrib.discord.tqdm with a bot token and its destination."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Discord",
+     "what": "The message follows the bar."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Discord reporter",
+     "kind": "attiva",
+     "data": "Iterable, bot token and destination",
+     "cite": "tqdm/contrib/discord.py:107",
+     "has": "tqdm(iterable"
+    },
+    {
+     "from": "Environment overrides",
+     "to": "Discord reporter",
+     "kind": "trasferisce",
+     "data": "Bot token and channel from TQDM_DISCORD_ variables, when the caller gives none",
+     "cite": "tqdm/contrib/discord.py:110",
+     "has": "@envwrap(\"tqdm\", \"discord\""
+    },
+    {
+     "from": "Discord reporter",
+     "to": "Discord",
+     "kind": "invia",
+     "data": "First message, created before the loop starts",
+     "cite": "tqdm/contrib/discord.py:45",
+     "has": "self.session.post("
+    },
+    {
+     "from": "Discord",
+     "to": "Discord reporter",
+     "kind": "legge",
+     "data": "Status of the answer: 429 gives a rate limit warning, and the next update tries the creation again",
+     "cite": "tqdm/contrib/discord.py:52",
+     "has": "req.status_code == 429"
+    },
+    {
+     "from": "Discord reporter",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "Draw the usual bar as well",
+     "cite": "tqdm/contrib/discord.py:128",
+     "has": "super().display(**kwargs)"
+    },
+    {
+     "from": "Progress meter",
+     "to": "Discord reporter",
+     "kind": "chiama",
+     "data": "refresh() calls display(), which this subclass overrides",
+     "cite": "tqdm/std.py:1354",
+     "has": "self.display()"
+    },
+    {
+     "from": "Discord reporter",
+     "to": "Background sender",
+     "kind": "chiama",
+     "data": "Edit of the message with the new text",
+     "cite": "tqdm/contrib/discord.py:73",
+     "has": "future = self.submit("
+    },
+    {
+     "from": "Background sender",
+     "to": "Discord",
+     "kind": "invia",
+     "data": "The latest edit, from the worker thread",
+     "cite": "tqdm/contrib/utils_worker.py:33",
+     "has": "self.pool.submit(func"
+    },
+    {
+     "from": "Discord reporter",
+     "to": "Background sender",
+     "kind": "chiama",
+     "data": "Deletion of the message, when a bar with leave=False closes",
+     "cite": "tqdm/contrib/discord.py:145",
+     "has": "self.dio.delete()"
+    },
+    {
+     "from": "Discord reporter",
+     "to": "Terminal output",
+     "kind": "scrive",
+     "data": "Text of an API error",
+     "cite": "tqdm/contrib/discord.py:56",
+     "has": "tqdm_auto.write(str(e))"
+    }
+   ]
+  },
+  {
+   "name": "Select the notifier from the environment",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Developer",
+    "Notifier selector",
+    "Slack reporter",
+    "Telegram reporter",
+    "Discord reporter",
+    "Frontend selector",
+    "pandas integration"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "avvio di un processo",
+     "what": "A Python program imports tqdm.contrib.bells."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Slack reporter",
+     "what": "Is used when its two variables are set."
+    },
+    {
+     "node": "Telegram reporter",
+     "what": "Is used when its two variables are set and Slack's are not."
+    },
+    {
+     "node": "Discord reporter",
+     "what": "Is used when only its two variables are set."
+    },
+    {
+     "node": "Frontend selector",
+     "what": "Is used when no pair is set."
+    },
+    {
+     "node": "pandas integration",
+     "what": "Its methods are registered."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Notifier selector",
+     "kind": "attiva",
+     "data": "Import the module with all optional features",
+     "cite": "README.rst:714",
+     "has": "tqdm.contrib.bells"
+    },
+    {
+     "from": "Notifier selector",
+     "to": "Slack reporter",
+     "kind": "usa",
+     "data": "Slack class",
+     "cite": "tqdm/contrib/bells.py:18",
+     "has": "from .slack import"
+    },
+    {
+     "from": "Notifier selector",
+     "to": "Telegram reporter",
+     "kind": "usa",
+     "data": "Telegram class",
+     "cite": "tqdm/contrib/bells.py:20",
+     "has": "from .telegram import"
+    },
+    {
+     "from": "Notifier selector",
+     "to": "Discord reporter",
+     "kind": "usa",
+     "data": "Discord class",
+     "cite": "tqdm/contrib/bells.py:22",
+     "has": "from .discord import"
+    },
+    {
+     "from": "Notifier selector",
+     "to": "Frontend selector",
+     "kind": "usa",
+     "data": "Default class",
+     "cite": "tqdm/contrib/bells.py:24",
+     "has": "from ..auto import"
+    },
+    {
+     "from": "Notifier selector",
+     "to": "pandas integration",
+     "kind": "chiama",
+     "data": "Register the pandas methods",
+     "cite": "tqdm/contrib/bells.py:28",
+     "has": "tqdm.pandas()"
+    }
+   ]
+  },
+  {
+   "name": "Download a file with a bar in the examples",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Developer",
+    "Example scripts",
+    "Example file host",
+    "Local file system",
+    "Progress meter",
+    "Terminal output"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "Runs examples/tqdm_requests.py or examples/tqdm_wget.py."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local file system",
+     "what": "Holds the file, /dev/null by default."
+    },
+    {
+     "node": "Terminal output",
+     "what": "Shows the bytes received."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Example scripts",
+     "kind": "attiva",
+     "data": "Address and output file",
+     "cite": "examples/tqdm_requests.py:5",
+     "has": "tqdm_requests.py [options]"
+    },
+    {
+     "from": "Example file host",
+     "to": "Example scripts",
+     "kind": "legge",
+     "data": "File in blocks",
+     "cite": "examples/tqdm_requests.py:30",
+     "has": "requests.get(eg_link, stream=True)"
+    },
+    {
+     "from": "Example scripts",
+     "to": "Local file system",
+     "kind": "scrive",
+     "data": "Each block",
+     "cite": "examples/tqdm_requests.py:38",
+     "has": "fout.write(chunk)"
+    },
+    {
+     "from": "Example scripts",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "Length of each block",
+     "cite": "examples/tqdm_requests.py:39",
+     "has": "pbar.update(len(chunk))"
+    },
+    {
+     "from": "Progress meter",
+     "to": "Terminal output",
+     "kind": "scrive",
+     "data": "Redraw the bar on the output stream",
+     "cite": "tqdm/std.py:450",
+     "has": "fp.write(str(s))"
+    }
+   ]
+  },
+  {
+   "name": "Generate the README, the man page and the completion",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Documentation generators",
+    "tqdm stream filter",
+    "Progress meter",
+    "Generated documents",
+    "Pandoc"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "Runs make testsetup, make build or the pre-commit hooks."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Generated documents",
+     "what": "Follow the docstrings of the code."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Documentation generators",
+     "kind": "attiva",
+     "data": "Regenerate the documents",
+     "cite": "CONTRIBUTING.md:148",
+     "has": "make testsetup"
+    },
+    {
+     "from": "Documentation generators",
+     "to": "tqdm stream filter",
+     "kind": "chiama",
+     "data": "Text of --help, for the man page",
+     "cite": ".meta/mkdocs.py:80",
+     "has": "tqdm.cli.main(argv=['--help'])"
+    },
+    {
+     "from": "tqdm stream filter",
+     "to": "Documentation generators",
+     "kind": "legge",
+     "data": "Documentation of the command options",
+     "cite": ".meta/mkdocs.py:58",
+     "has": "tqdm.cli.CLI_EXTRA_DOC"
+    },
+    {
+     "from": "Progress meter",
+     "to": "Documentation generators",
+     "kind": "legge",
+     "data": "Docstrings of the meter",
+     "cite": ".meta/mkdocs.py:52",
+     "has": "tqdm.tqdm.__doc__"
+    },
+    {
+     "from": "Documentation generators",
+     "to": "Generated documents",
+     "kind": "scrive",
+     "data": "README.rst",
+     "cite": ".meta/mkdocs.py:104",
+     "has": "write_text(README_rst"
+    },
+    {
+     "from": "Documentation generators",
+     "to": "Pandoc",
+     "kind": "chiama",
+     "data": "Markdown of the options, to be written as a man page",
+     "cite": ".meta/mkdocs.py:96",
+     "has": "subprocess.Popen(['pandoc'"
+    },
+    {
+     "from": "Documentation generators",
+     "to": "Generated documents",
+     "kind": "scrive",
+     "data": "Man page produced by pandoc",
+     "cite": ".meta/mkdocs.py:106",
+     "has": "write_bytes(MAN_1)"
+    },
+    {
+     "from": "Documentation generators",
+     "to": "Generated documents",
+     "kind": "scrive",
+     "data": "Bash completion",
+     "cite": ".meta/mkcompletion.py:59",
+     "has": "write_text("
+    }
+   ]
+  },
+  {
+   "name": "Test every change and send the coverage",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "GitHub",
+    "Github Actions",
+    "tqdm",
+    "Coveralls",
+    "Codecov",
+    "Codacy"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "evento del repository",
+     "what": "Pushes a commit or opens a pull request."
+    },
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "Every Saturday at 01:02 UTC."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "what": "The matrix of Python versions and systems passes or fails."
+    },
+    {
+     "node": "Coveralls",
+     "what": "Receives the coverage."
+    },
+    {
+     "node": "Codecov",
+     "what": "Receives the coverage."
+    },
+    {
+     "node": "Codacy",
+     "what": "Receives the coverage."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Commits",
+     "cite": "CONTRIBUTING.md:340",
+     "has": "git push"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Push or pull request",
+     "cite": ".github/workflows/test.yml:3",
+     "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "tqdm",
+     "kind": "attiva",
+     "data": "Run tox for the Python version of the job",
+     "cite": ".github/workflows/test.yml:35",
+     "has": "run: tox"
+    },
+    {
+     "from": "tqdm",
+     "to": "Github Actions",
+     "kind": "trasferisce",
+     "data": "Coverage report written by pytest",
+     "cite": "pyproject.toml:181",
+     "has": "--cov-report=xml"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Coveralls",
+     "kind": "trasferisce",
+     "data": "Coverage of the environment",
+     "cite": "pyproject.toml:163",
+     "has": "-m coveralls"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Codecov",
+     "kind": "trasferisce",
+     "data": "Coverage of the environment",
+     "cite": "pyproject.toml:164",
+     "has": "-m codecov"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Codacy",
+     "kind": "trasferisce",
+     "data": "Partial coverage report",
+     "cite": "pyproject.toml:165",
+     "has": "codacy report"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Coveralls",
+     "kind": "trasferisce",
+     "data": "End of the parallel report, after all the test jobs",
+     "cite": ".github/workflows/test.yml:58",
+     "has": "coveralls --finish"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Codacy",
+     "kind": "trasferisce",
+     "data": "End of the partial reports, after all the test jobs",
+     "cite": ".github/workflows/test.yml:64",
+     "has": "bash codacy final"
+    }
+   ]
+  },
+  {
+   "name": "Check the package and compare its speed",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "tqdm",
+    "Benchmark suite",
+    "Progress meter"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "A push or a pull request."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "what": "The job fails when the wheel reaches 100 kB or a benchmark changes by more than 1.8 times against master."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Push or pull request",
+     "cite": ".github/workflows/check.yml:3",
+     "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "tqdm",
+     "kind": "attiva",
+     "data": "Build, twine check and performance tests through tox",
+     "cite": ".github/workflows/check.yml:20",
+     "has": "run: tox"
+    },
+    {
+     "from": "tqdm",
+     "to": "Github Actions",
+     "kind": "trasferisce",
+     "data": "Size of the wheel",
+     "cite": ".github/workflows/check.yml:27",
+     "has": "du -sb dist/*.whl"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Benchmark suite",
+     "kind": "attiva",
+     "data": "Run the benchmarks of master and of the change",
+     "cite": ".github/workflows/check.yml:90",
+     "has": "asv continuous"
+    },
+    {
+     "from": "Benchmark suite",
+     "to": "Progress meter",
+     "kind": "chiama",
+     "data": "Time an empty loop",
+     "cite": "benchmarks/benchmarks.py:36",
+     "has": "self.run(tqdm)"
+    },
+    {
+     "from": "Benchmark suite",
+     "to": "Github Actions",
+     "kind": "trasferisce",
+     "data": "Changed results",
+     "cite": ".github/workflows/check.yml:91",
+     "has": "asv compare"
+    }
+   ]
+  },
+  {
+   "name": "Publish the benchmark history",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "Benchmark suite",
+    "Benchmark results",
+    "Github Pages"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "A tag is pushed."
+    },
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "Every Sunday at 01:36 UTC."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Pages",
+     "what": "Shows the performance graphs of every version."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Tag push or weekly schedule",
+     "cite": ".github/workflows/check.yml:31",
+     "has": "startsWith(github.ref, 'refs/tags')"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Benchmark results",
+     "kind": "scrive",
+     "data": "Results of the earlier runs, restored from the cache",
+     "cite": ".github/workflows/check.yml:48",
+     "has": "actions/cache@v6"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Benchmark suite",
+     "kind": "attiva",
+     "data": "Benchmark the commits from v3.2.0 that have no result",
+     "cite": ".github/workflows/check.yml:56",
+     "has": "asv run -j 8"
+    },
+    {
+     "from": "Benchmark suite",
+     "to": "Benchmark results",
+     "kind": "scrive",
+     "data": "Result of each measured commit",
+     "cite": "asv.conf.json:17",
+     "has": "\"results_dir\""
+    },
+    {
+     "from": "Benchmark results",
+     "to": "Benchmark suite",
+     "kind": "legge",
+     "data": "Stored results, for the pages",
+     "cite": ".github/workflows/check.yml:61",
+     "has": "asv gh-pages --no-push"
+    },
+    {
+     "from": "Benchmark suite",
+     "to": "Github Actions",
+     "kind": "trasferisce",
+     "data": "HTML pages of the results",
+     "cite": ".github/workflows/check.yml:61",
+     "has": "asv gh-pages --no-push"
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Force push of the gh-pages branch",
+     "cite": ".github/workflows/check.yml:62",
+     "has": "git push -f origin gh-pages:gh-pages"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Pages",
+     "kind": "trasferisce",
+     "data": "Site of the gh-pages branch",
+     "cite": "CONTRIBUTING.md:308",
+     "has": "[gh-pages project] which is built from the"
+    }
+   ]
+  },
+  {
+   "name": "Publish a tagged version",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "GitHub",
+    "Github Actions",
+    "tqdm",
+    "PyPI",
+    "Snap Store",
+    "Docker Hub",
+    "GitHub Packages Docker registry"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "A tag is pushed. A push to master or devel publishes only the images and the snap."
+    }
+   ],
+   "effects": [
+    {
+     "node": "PyPI",
+     "what": "Holds the new version."
+    },
+    {
+     "node": "GitHub",
+     "what": "Holds a draft release with the wheel."
+    },
+    {
+     "node": "Snap Store",
+     "what": "Holds the new snap."
+    },
+    {
+     "node": "Docker Hub",
+     "what": "Holds the new image."
+    },
+    {
+     "node": "GitHub Packages Docker registry",
+     "what": "Holds the new image."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Version tag",
+     "cite": "CONTRIBUTING.md:343",
+     "has": "git push --tags"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Tag push, after the tests pass",
+     "cite": ".github/workflows/test.yml:88",
+     "has": "startsWith(github.ref, 'refs/tags')"
+    },
+    {
+     "from": "Github Actions",
+     "to": "tqdm",
+     "kind": "attiva",
+     "data": "Build the distributions, the Dockerfile and snapcraft.yaml",
+     "cite": ".github/workflows/test.yml:82",
+     "has": "make build .dockerignore Dockerfile snapcraft.yaml"
+    },
+    {
+     "from": "tqdm",
+     "to": "Github Actions",
+     "kind": "trasferisce",
+     "data": "Distributions of dist/",
+     "cite": ".github/workflows/test.yml:107",
+     "has": "dist/${{ steps.dist.outputs.whl }}"
+    },
+    {
+     "from": "Github Actions",
+     "to": "PyPI",
+     "kind": "trasferisce",
+     "data": "Signed distributions",
+     "cite": ".github/workflows/test.yml:85",
+     "has": "casperdcl/deploy-pypi@v3"
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Draft release with the wheel, its signature and the change log",
+     "cite": ".github/workflows/test.yml:107",
+     "has": "gh release create"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Snap Store",
+     "kind": "trasferisce",
+     "data": "Snap, to the channels of the tag or branch",
+     "cite": ".github/workflows/test.yml:113",
+     "has": "snapcore/action-publish@v1"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Docker Hub",
+     "kind": "trasferisce",
+     "data": "Image",
+     "cite": ".github/workflows/test.yml:120",
+     "has": "elgohr/Publish-Docker-Github-Action@v5"
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub Packages Docker registry",
+     "kind": "trasferisce",
+     "data": "Image",
+     "cite": ".github/workflows/test.yml:134",
+     "has": "docker.pkg.github.com"
+    }
+   ]
+  },
+  {
+   "name": "Publish by hand when the automation fails",
+   "area": "esercizio",
+   "types": [
+    "devops",
+    "operativo"
+   ],
+   "nodes": [
+    "Maintainer",
+    "tqdm",
+    "PyPI",
+    "Docker Hub",
+    "Snap Store"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "comando",
+     "what": "Runs the make targets of CONTRIBUTING.md after a failure of the CI."
+    }
+   ],
+   "effects": [
+    {
+     "node": "PyPI",
+     "what": "Holds the new version."
+    },
+    {
+     "node": "Docker Hub",
+     "what": "Holds the image, tagged latest and with the version."
+    },
+    {
+     "node": "Snap Store",
+     "what": "Holds the snap in the stable channel."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "tqdm",
+     "kind": "attiva",
+     "data": "Build the distributions",
+     "cite": "CONTRIBUTING.md:238",
+     "has": "make build"
+    },
+    {
+     "from": "Maintainer",
+     "to": "tqdm",
+     "kind": "attiva",
+     "data": "Build the image",
+     "cite": "CONTRIBUTING.md:265",
+     "has": "make -B docker"
+    },
+    {
+     "from": "Maintainer",
+     "to": "tqdm",
+     "kind": "attiva",
+     "data": "Build the snap",
+     "cite": "CONTRIBUTING.md:275",
+     "has": "make snap"
+    },
+    {
+     "from": "Maintainer",
+     "to": "PyPI",
+     "kind": "trasferisce",
+     "data": "Distributions of dist/",
+     "cite": "Makefile:162",
+     "has": "twine upload dist/*"
+    },
+    {
+     "from": "Maintainer",
+     "to": "Docker Hub",
+     "kind": "trasferisce",
+     "data": "Image",
+     "cite": "CONTRIBUTING.md:267",
+     "has": "docker push tqdm/tqdm:latest"
+    },
+    {
+     "from": "Maintainer",
+     "to": "Snap Store",
+     "kind": "trasferisce",
+     "data": "Snap",
+     "cite": "CONTRIBUTING.md:277",
+     "has": "snapcraft push"
+    }
+   ]
+  },
+  {
+   "name": "Tag a version from a comment",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "GitHub",
+    "Github Actions"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "messaggio",
+     "what": "A maintainer comments /tag with a version and a commit on an issue or a pull request."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Holds the new tag, which starts the release."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Comment with the tag name and the commit",
+     "cite": "CONTRIBUTING.md:325",
+     "has": "/tag vM.m.p commit_hash"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "New comment",
+     "cite": ".github/workflows/comment-bot.yml:4",
+     "has": "issue_comment"
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Tag created by the comment bot action",
+     "cite": ".github/workflows/comment-bot.yml:15",
+     "has": "casperdcl/comment-bot@v1"
+    }
+   ]
+  },
+  {
+   "name": "Update the wiki, the website and the conda package after a release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "GitHub",
+    "Github Actions",
+    "Github Pages",
+    "conda-forge"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "A maintainer publishes the draft release."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The wiki lists the new release."
+    },
+    {
+     "node": "Github Pages",
+     "what": "The documentation site is rebuilt."
+    },
+    {
+     "node": "conda-forge",
+     "what": "The package follows the release once its automated pull request is accepted."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "GitHub",
+     "kind": "attiva",
+     "data": "Publish the draft release",
+     "cite": "CONTRIBUTING.md:357",
+     "has": "click publish"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Published release",
+     "cite": ".github/workflows/post-release.yml:3",
+     "has": "types: [published]"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "legge",
+     "data": "Checkouts of the wiki and of the documentation repository",
+     "cite": ".github/workflows/post-release.yml:19",
+     "has": "repository: ${{ github.repository }}.github.io"
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Release notes pushed to the wiki repository",
+     "cite": ".github/workflows/post-release.yml:38",
+     "has": "git push"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Github Pages",
+     "kind": "trasferisce",
+     "data": "Site built in the documentation repository",
+     "cite": ".github/workflows/post-release.yml:41",
+     "has": "casperdcl/push-dir@v1"
+    },
+    {
+     "from": "Maintainer",
+     "to": "conda-forge",
+     "kind": "attiva",
+     "data": "Accept the automated pull request of the feedstock",
+     "cite": "CONTRIBUTING.md:362",
+     "has": "accept the automated PR"
     }
    ]
   }
@@ -401,7 +3638,7 @@
   },
   {
    "name": "integrazioni esterne",
-   "present": false
+   "present": true
   },
   {
    "name": "comunicazioni",
@@ -425,8 +3662,12 @@
  ],
  "gaps": [
   {
-   "what": "Application server startup",
-   "why": "The project exposes a library, a command-line stream filter and optional notebook and desktop progress renderers."
+   "what": "Repository that receives the documentation site after a release.",
+   "why": "post-release.yml:41 gives casperdcl/push-dir a folder of the docs checkout and the branch gh-pages, with no repository. The action's code is outside this repository. CONTRIBUTING.md:311 says only that the site is built from the separate tqdm.github.io repository."
+  },
+  {
+   "what": "Effect of the envwrap package on the overrides from the environment.",
+   "why": "tqdm/utils.py:80 replaces the built-in envwrap with the one of the envwrap package, installed by the slack, telegram and discord extras. Line 37 says it adds configuration files. Its code and their paths are not in the repository."
   }
  ]
 }

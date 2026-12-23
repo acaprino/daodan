@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "karakeep",
   "commit": "c95ec8a7264289e7fd021a286f4ffb109bf689fd",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -124,7 +124,9 @@
       "declared_in": "package.json:15",
       "has": "seed:apply",
       "what": "Copy the committed seed snapshot (users test1, test2 and test3 with bookmarks) into the local data directory.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": "tools/seed-snapshot/README.md:35",
+      "note": "With no argument it takes the newest snapshot; --snapshot <archive> --force applies a given one (tools/seed-snapshot/README.md:36)."
     },
     {
       "kind": "prepares",
@@ -622,13 +624,12 @@
         "test"
       ],
       "runner": "vitest",
-      "scope": "unit",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:28",
       "has": "turbo test",
       "configured_in": "turbo.json",
-      "what": "Turborepo runs the test script of every workspace package that declares one.",
+      "what": "Turborepo runs the test script of every workspace package that declares one: the unit suites, the plugin suites that start Restate and Redis with docker compose, and the end-to-end suite, so it needs Docker too.",
       "in_daodan": "not measured",
       "targets": [
         "@karakeep/web",
@@ -641,7 +642,19 @@
         "@karakeep/shared",
         "@karakeep/shared-server",
         "@karakeep/trpc"
-      ]
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "package.json:41"
+          },
+          {
+            "name": "docker",
+            "at": "packages/e2e_tests/setup/startContainers.ts:58"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -879,7 +892,8 @@
         ]
       },
       "what": "Self-hosted stack: the published all-in-one image (web and workers under s6), the karakeep-chrome image and Meilisearch, configured from a .env file.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "An update of the release tag runs `docker compose up --pull always -d` (docs/docs/02-installation/01-docker.md:93)."
     },
     {
       "kind": "starts",
@@ -912,7 +926,8 @@
         ]
       },
       "what": "Development stack in containers: a prep service installs and migrates, then web (pnpm web) and workers (pnpm workers) run from the mounted source beside Chrome and Meilisearch.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "After a change of the Node dependencies or of the Dockerfile it is run again with --build (docs/docs/08-development/01-setup.md:215)."
     },
     {
       "kind": "starts",
@@ -927,7 +942,7 @@
       "declared_in": "package.json:8",
       "has": "turbo dev --parallel",
       "configured_in": "turbo.json",
-      "what": "Turborepo runs the dev script of every workspace package in parallel (web, extension, landing and others).",
+      "what": "Turborepo runs the dev script of the three packages that declare one, in parallel: web, browser extension and landing site.",
       "in_daodan": "not measured",
       "targets": [
         "@karakeep/web",
@@ -1359,7 +1374,8 @@
     },
     {
       "kind": "builds",
-      "unit": "@karakeep/root",
+      "unit": null,
+      "whole_system": true,
       "root": "kubernetes",
       "argv": [
         "make",
@@ -1382,7 +1398,8 @@
         ]
       },
       "what": "Render the Kubernetes manifests with kustomize build . into _manifest.yaml (Makefile:2, :11); make deploy then applies them.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "It is the default target: make alone runs it (kubernetes/Makefile:8)."
     },
     {
       "kind": "builds",
@@ -1523,7 +1540,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "builds",
+      "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
@@ -1553,7 +1570,7 @@
       "env": {
         "ARCH": "amd64"
       },
-      "note": "Written as a usage comment of the bake file; CI runs the same bake file through docker/bake-action (.github/workflows/docker.yml:44-51), not these words."
+      "note": "Written as a usage comment of the bake file; CI runs the same bake file through docker/bake-action (.github/workflows/docker.yml:44-51), not these words. The push needs a login to ghcr.io, which the usage line does not name."
     },
     {
       "kind": "builds",
@@ -1595,7 +1612,37 @@
       "configured_in": "apps/mobile/eas.json",
       "what": "Local EAS build of the Android app bundle for the Play Store release.",
       "in_daodan": "not measured",
-      "shell": true
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "eas",
+            "at": ".github/workflows/android.yml:31"
+          },
+          {
+            "name": "JDK 17",
+            "at": ".github/workflows/android.yml:20"
+          },
+          {
+            "name": "Android SDK",
+            "at": ".github/workflows/android.yml:26"
+          }
+        ],
+        "env": [
+          {
+            "name": "EXPO_TOKEN",
+            "at": ".github/workflows/android.yml:36"
+          },
+          {
+            "name": "SENTRY_AUTH_TOKEN",
+            "at": ".github/workflows/android.yml:43"
+          },
+          {
+            "name": "EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY",
+            "at": ".github/workflows/android.yml:44"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1618,7 +1665,33 @@
       "configured_in": "apps/mobile/eas.json",
       "what": "Local EAS build of the iOS app for the App Store release.",
       "in_daodan": "not measured",
-      "shell": true
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "eas",
+            "at": ".github/workflows/ios.yml:20"
+          },
+          {
+            "name": "Xcode",
+            "at": ".github/workflows/ios.yml:10"
+          }
+        ],
+        "env": [
+          {
+            "name": "EXPO_TOKEN",
+            "at": ".github/workflows/ios.yml:25"
+          },
+          {
+            "name": "SENTRY_AUTH_TOKEN",
+            "at": ".github/workflows/ios.yml:32"
+          },
+          {
+            "name": "EXPO_PUBLIC_REVENUECAT_IOS_API_KEY",
+            "at": ".github/workflows/ios.yml:33"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -2003,7 +2076,8 @@
       "has": "expo prebuild --no-install --clean",
       "what": "Regenerate the native Android and iOS projects of the development variant from scratch.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": "docs/docs/08-development/01-setup.md:143"
     },
     {
       "kind": "starts",
@@ -2269,7 +2343,7 @@
     {
       "kind": "prepares",
       "unit": "@karakeep/root",
-      "root": "docker",
+      "root": ".",
       "argv": [
         "pnpm",
         "install",
@@ -2286,7 +2360,7 @@
     {
       "kind": "builds",
       "unit": "@karakeep/db",
-      "root": "docker",
+      "root": "packages/db",
       "argv": [
         "pnpm",
         "exec",
@@ -2312,7 +2386,7 @@
     {
       "kind": "builds",
       "unit": "@karakeep/web",
-      "root": "docker",
+      "root": "apps/web",
       "argv": [
         "pnpm",
         "exec",
@@ -2332,7 +2406,7 @@
     {
       "kind": "builds",
       "unit": "@karakeep/workers",
-      "root": "docker",
+      "root": ".",
       "argv": [
         "pnpm",
         "deploy",
@@ -2359,7 +2433,7 @@
       "unit": null,
       "whole_system": true,
       "interface": "Web app",
-      "root": "docker",
+      "root": ".",
       "argv": [
         "/init"
       ],
@@ -2378,7 +2452,7 @@
       "kind": "starts",
       "unit": "@karakeep/web",
       "interface": "Web app",
-      "root": "docker/root/etc/s6-overlay/s6-rc.d/svc-web",
+      "root": "apps/web",
       "argv": [
         "/etc/s6-overlay/scripts/drop-privileges",
         "node",
@@ -2390,8 +2464,8 @@
       "surface": "web",
       "port": 3000,
       "port_in": "docker/Dockerfile:129",
-      "note": "Runs in /app/apps/web of the image (run:4): the Next.js standalone server.",
-      "what": "Start the production web server under s6, as the unprivileged user.",
+      "note": "Runs in /app/apps/web of the image (run:4): the Next.js standalone server. drop-privileges keeps the user of the container and drops the Linux capabilities the process does not need (docker/root/etc/s6-overlay/scripts/drop-privileges:2-14).",
+      "what": "Start the production web server under s6.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
     },
@@ -2399,7 +2473,7 @@
       "kind": "starts",
       "unit": "@karakeep/workers",
       "interface": "Background workers",
-      "root": "docker/root/etc/s6-overlay/s6-rc.d/svc-workers",
+      "root": "apps/workers",
       "argv": [
         "/etc/s6-overlay/scripts/drop-privileges",
         "node",
@@ -2408,15 +2482,15 @@
       "source": "project",
       "declared_in": "docker/root/etc/s6-overlay/s6-rc.d/svc-workers/run:5",
       "has": "drop-privileges node dist/index.js",
-      "note": "Runs in /app/apps/workers of the image (run:4).",
-      "what": "Start the built workers under s6, as the unprivileged user.",
+      "note": "Runs in /app/apps/workers of the image (run:4). drop-privileges keeps the user of the container and drops the Linux capabilities the process does not need (docker/root/etc/s6-overlay/scripts/drop-privileges:2-14).",
+      "what": "Start the built workers under s6.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
     },
     {
       "kind": "prepares",
       "unit": "@karakeep/db",
-      "root": "docker/root/etc/s6-overlay/s6-rc.d/init-db-migration",
+      "root": "packages/db",
       "argv": [
         "/etc/s6-overlay/scripts/drop-privileges",
         "node",
@@ -2434,7 +2508,7 @@
       "kind": "starts",
       "unit": "@karakeep/cli",
       "interface": "CLI",
-      "root": "docker",
+      "root": "apps/cli",
       "argv": [
         "node",
         "index.mjs"
@@ -2451,7 +2525,7 @@
       "kind": "starts",
       "unit": "@karakeep/mcp",
       "interface": "MCP server",
-      "root": "docker",
+      "root": "apps/mcp",
       "argv": [
         "node",
         "index.js"
@@ -2468,7 +2542,7 @@
       "kind": "starts",
       "unit": "@karakeep/web",
       "interface": "Web app",
-      "root": "docker",
+      "root": ".",
       "argv": [
         "pnpm",
         "web"
@@ -2500,7 +2574,7 @@
       "kind": "starts",
       "unit": "@karakeep/workers",
       "interface": "Background workers",
-      "root": "docker",
+      "root": ".",
       "argv": [
         "pnpm",
         "workers"
@@ -2528,7 +2602,7 @@
     {
       "kind": "prepares",
       "unit": "@karakeep/db",
-      "root": "docker",
+      "root": ".",
       "argv": [
         "/bin/sh",
         "-c",
@@ -2595,7 +2669,12 @@
       "has": "\"db:generate\"",
       "what": "Root wrapper that runs drizzle-kit generate in packages/db.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "AGENTS.md:69",
+        "docs/docs/08-development/03-database.md:5"
+      ],
+      "note": "The pages give it with --name description_of_schema_change."
     },
     {
       "kind": "prepares",
@@ -2628,8 +2707,19 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/cli.yml:35",
       "has": "pnpm publish --access public --no-git-checks",
-      "what": "Publish the cli package.",
-      "in_daodan": "not measured"
+      "what": "Publish @karakeep/cli to npm as the stable release, when a cli/v* tag is pushed (cli.yml:34). It authenticates to npm with the OIDC token of the job (cli.yml:9), not with a stored key.",
+      "in_daodan": "not measured",
+      "configured_in": "apps/cli/package.json",
+      "before": [
+        {
+          "root": "apps/cli",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/cli.yml:30"
+        }
+      ]
     },
     {
       "kind": "deploys",
@@ -2648,8 +2738,19 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/cli.yml:40",
       "has": "pnpm publish --access public --no-git-checks --tag canary",
-      "what": "Publish the cli package with the canary tag.",
-      "in_daodan": "not measured"
+      "what": "Publish @karakeep/cli to npm with the canary tag, when the workflow is started by hand (cli.yml:39); the version is set to 0.0.0-canary first (cli.yml:26). It authenticates to npm with the OIDC token of the job (cli.yml:9), not with a stored key.",
+      "in_daodan": "not measured",
+      "configured_in": "apps/cli/package.json",
+      "before": [
+        {
+          "root": "apps/cli",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/cli.yml:30"
+        }
+      ]
     },
     {
       "kind": "deploys",
@@ -2666,8 +2767,19 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/mcp.yml:27",
       "has": "pnpm publish --access public --no-git-checks",
-      "what": "Publish the mcp package.",
-      "in_daodan": "not measured"
+      "what": "Publish @karakeep/mcp to npm when an mcp/v* tag is pushed (mcp.yml:6). It authenticates to npm with the OIDC token of the job (mcp.yml:9), not with a stored key.",
+      "in_daodan": "not measured",
+      "configured_in": "apps/mcp/package.json",
+      "before": [
+        {
+          "root": "apps/mcp",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/mcp.yml:24"
+        }
+      ]
     },
     {
       "kind": "deploys",
@@ -2684,8 +2796,19 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/sdk.yml:27",
       "has": "pnpm publish --access public --no-git-checks",
-      "what": "Publish the sdk package.",
-      "in_daodan": "not measured"
+      "what": "Publish @karakeep/sdk to npm when an sdk/v* tag is pushed (sdk.yml:6). It authenticates to npm with the OIDC token of the job (sdk.yml:9), not with a stored key.",
+      "in_daodan": "not measured",
+      "configured_in": "packages/sdk/package.json",
+      "before": [
+        {
+          "root": "packages/sdk",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/sdk.yml:24"
+        }
+      ]
     },
     {
       "kind": "deploys",
@@ -2706,8 +2829,38 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/android.yml:54",
       "has": "eas submit --platform android --profile production --path ${{ github.workspace }}/app-release.aab --non-interactive",
-      "what": "Submit the Android build to internal testing.",
-      "in_daodan": "not measured"
+      "what": "Send the Android bundle to the internal testing track of Google Play, when an android/v* tag is pushed (android.yml:6).",
+      "in_daodan": "not measured",
+      "configured_in": "apps/mobile/eas.json",
+      "needs": {
+        "tools": [
+          {
+            "name": "eas",
+            "at": ".github/workflows/android.yml:31"
+          }
+        ],
+        "env": [
+          {
+            "name": "EXPO_TOKEN",
+            "at": ".github/workflows/android.yml:36"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "apps/mobile",
+          "argv": [
+            "eas",
+            "build",
+            "--platform",
+            "android",
+            "--local",
+            "--output",
+            "${{ github.workspace }}/app-release.aab"
+          ],
+          "declared_in": ".github/workflows/android.yml:40"
+        }
+      ]
     },
     {
       "kind": "deploys",
@@ -2728,8 +2881,39 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ios.yml:43",
       "has": "eas submit --platform ios --profile production --path ${{ github.workspace }}/app-release.ipa --non-interactive",
-      "what": "Submit the iOS build to TestFlight.",
-      "in_daodan": "not measured"
+      "what": "Send the iOS build to TestFlight on App Store Connect, when an ios/v* tag is pushed (ios.yml:6).",
+      "in_daodan": "not measured",
+      "configured_in": "apps/mobile/eas.json",
+      "needs": {
+        "tools": [
+          {
+            "name": "eas",
+            "at": ".github/workflows/ios.yml:20"
+          }
+        ],
+        "env": [
+          {
+            "name": "EXPO_TOKEN",
+            "at": ".github/workflows/ios.yml:25"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "apps/mobile",
+          "argv": [
+            "eas",
+            "build",
+            "--platform",
+            "ios",
+            "--local",
+            "--non-interactive",
+            "--output",
+            "${{ github.workspace }}/app-release.ipa"
+          ],
+          "declared_in": ".github/workflows/ios.yml:29"
+        }
+      ]
     },
     {
       "kind": "deploys",
@@ -2745,7 +2929,24 @@
       "declared_in": "kubernetes/Makefile:17",
       "has": "deploy: $(OUTPUT_FILE)",
       "what": "Apply the generated manifest to the selected Kubernetes cluster.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "kubectl",
+            "at": "kubernetes/Makefile:18"
+          },
+          {
+            "name": "kustomize",
+            "at": "kubernetes/Makefile:5"
+          },
+          {
+            "name": "make",
+            "at": "kubernetes/Makefile:17"
+          }
+        ]
+      },
+      "note": "An update runs `make clean deploy` after KARAKEEP_VERSION changes (docs/docs/02-installation/04-kubernetes.md:102)."
     },
     {
       "kind": "deploys",
@@ -2761,7 +2962,20 @@
       "declared_in": "docs/package.json:10",
       "has": "docusaurus deploy",
       "what": "Publish documentation with Docusaurus.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GIT_USER",
+            "at": "docs/README.md:38"
+          },
+          {
+            "name": "USE_SSH",
+            "at": "docs/README.md:32"
+          }
+        ]
+      },
+      "note": "docs/README.md:32 and :38 give it with either USE_SSH or GIT_USER, written with yarn."
     },
     {
       "kind": "starts",
@@ -2820,8 +3034,35 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/chrome.yml:124",
       "has": "docker/build-push-action@v5.4.0",
-      "what": "Build and push the container image.",
-      "in_daodan": "not measured"
+      "what": "Build the Chrome image and push it to GHCR once per architecture (amd64, arm64) under its version tag, only when the workflow is started by hand on main of the upstream repository (chrome.yml:76-79) and that tag is not published yet (chrome.yml:114-121).",
+      "in_daodan": "not measured",
+      "configured_in": "docker/chrome/Dockerfile",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/chrome.yml:105"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/chrome.yml:112"
+          },
+          {
+            "name": "IMAGE",
+            "at": ".github/workflows/chrome.yml:135"
+          },
+          {
+            "name": "GOOGLE_CHROME_VERSION",
+            "at": ".github/workflows/chrome.yml:135"
+          },
+          {
+            "name": "IMAGE_REVISION",
+            "at": ".github/workflows/chrome.yml:135"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -2839,7 +3080,1231 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/docker.yml:44",
       "has": "docker/bake-action@v6.9.0",
-      "what": "Build and push the image using Bake.",
+      "what": "Build the aio, web, workers, cli and mcp images with Bake and push them to GHCR, once per architecture: latest tags on a push to main, release tags when a release is created (docker.yml:2-8).",
+      "in_daodan": "not measured",
+      "configured_in": "docker/docker-bake.hcl",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/docker.yml:30"
+          }
+        ],
+        "env": [
+          {
+            "name": "GHCR_GITHUB_PAT",
+            "at": ".github/workflows/docker.yml:37"
+          },
+          {
+            "name": "ARCH",
+            "at": ".github/workflows/docker.yml:46"
+          },
+          {
+            "name": "RELEASE",
+            "at": ".github/workflows/docker.yml:47"
+          },
+          {
+            "name": "SERVER_VERSION",
+            "at": ".github/workflows/docker.yml:48"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@karakeep/root",
+      "root": ".",
+      "argv": [
+        "husky"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "\"prepare\": \"husky\"",
+      "what": "Install the git hooks; pnpm runs it after an install.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@karakeep/db",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "db:studio"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:14",
+      "has": "--filter @karakeep/db studio",
+      "also_in": "docs/docs/08-development/03-database.md:10",
+      "needs": {
+        "env": [
+          {
+            "name": "DATA_DIR",
+            "at": "packages/shared/config.ts:196"
+          }
+        ]
+      },
+      "what": "Open Drizzle Studio on the database from the repository root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@karakeep/db",
+      "root": "packages/db",
+      "argv": [
+        "pnpm",
+        "run",
+        "studio"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/db/package.json:12",
+      "has": "drizzle-kit studio",
+      "needs": {
+        "env": [
+          {
+            "name": "DATA_DIR",
+            "at": "packages/shared/config.ts:196"
+          }
+        ]
+      },
+      "what": "Open Drizzle Studio on the database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@karakeep/seed-snapshot",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "seed:snapshot"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:16",
+      "has": "run snapshot",
+      "also_in": "tools/seed-snapshot/README.md:15",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "tools/seed-snapshot/src/index.ts:389"
+          }
+        ]
+      },
+      "what": "Build the working tree, seed a temporary stack and record a new seed snapshot of its data.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@karakeep/seed-snapshot",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "seed:snapshot",
+        "--release",
+        "0.34.1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/seed-snapshot/README.md:12",
+      "has": "pnpm seed:snapshot --release 0.34.1",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "tools/seed-snapshot/src/index.ts:382"
+          }
+        ]
+      },
+      "what": "Record a seed snapshot from a released image instead of the working tree.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@karakeep/seed-snapshot",
+      "root": "tools/seed-snapshot",
+      "argv": [
+        "pnpm",
+        "run",
+        "snapshot"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/seed-snapshot/package.json:9",
+      "has": "node --import tsx src/index.ts",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "tools/seed-snapshot/src/index.ts:389"
+          }
+        ]
+      },
+      "what": "Record a seed snapshot from the package folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@karakeep/seed-snapshot",
+      "root": "tools/seed-snapshot",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "--build",
+        "-d"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/seed-snapshot/src/index.ts:389",
+      "has": "docker compose up ${upArgs} -d",
+      "inside": "tools/seed-snapshot/src/index.ts",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "tools/seed-snapshot/src/index.ts:389"
+          }
+        ],
+        "env": [
+          {
+            "name": "SEED_SNAPSHOT_DATA_DIR",
+            "at": "tools/seed-snapshot/docker-compose.yml:21"
+          },
+          {
+            "name": "SEED_SNAPSHOT_IMAGE",
+            "at": "tools/seed-snapshot/docker-compose.yml:4"
+          },
+          {
+            "name": "KARAKEEP_PORT",
+            "at": "tools/seed-snapshot/docker-compose.yml:11"
+          }
+        ],
+        "services": [
+          {
+            "name": "Meilisearch",
+            "at": "tools/seed-snapshot/docker-compose.yml:23"
+          },
+          {
+            "name": "Headless Chrome",
+            "at": "tools/seed-snapshot/docker-compose.yml:28"
+          }
+        ]
+      },
+      "note": "--build becomes --no-build for a released image and nothing when the build is skipped (index.ts:377-386). A released image is pulled first with docker pull (index.ts:382).",
+      "what": "Start the temporary stack the snapshot is seeded in.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@karakeep/docs",
+      "root": "docs",
+      "argv": [
+        "pnpm",
+        "run",
+        "gen-api"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/package.json:16",
+      "has": "docusaurus gen-api-docs all",
+      "what": "Regenerate the API reference pages of the documentation from the OpenAPI spec.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "bash",
+        "karakeep-linux.sh",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/02-installation/06-debuntu.md:33",
+      "has": "bash karakeep-linux.sh install",
+      "from_docs": true,
+      "configured_in": "karakeep-linux.sh",
+      "note": "Changes the machine it runs on: it needs root (karakeep-linux.sh:529), apt and systemd.",
+      "what": "Install Karakeep, Meilisearch and Chromium on Debian or Ubuntu as systemd services: it downloads a release, builds it and migrates the database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "bash",
+        "karakeep-linux.sh",
+        "update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/02-installation/06-debuntu.md:47",
+      "has": "bash karakeep-linux.sh update",
+      "from_docs": true,
+      "configured_in": "karakeep-linux.sh",
+      "note": "Changes the machine it runs on: it needs root (karakeep-linux.sh:529), apt and systemd.",
+      "what": "Update an installation made by the script to the latest release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "bash",
+        "karakeep-linux.sh",
+        "migrate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/06-administration/08-hoarder-to-karakeep-migration.md:25",
+      "has": "bash karakeep-linux.sh migrate",
+      "from_docs": true,
+      "configured_in": "karakeep-linux.sh",
+      "note": "Changes the machine it runs on: it needs root (karakeep-linux.sh:529), apt and systemd.",
+      "what": "Turn a Hoarder installation made by the script into a Karakeep one, then update it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@karakeep/workers",
+      "root": "apps/workers",
+      "argv": [
+        "/usr/bin/node",
+        "dist/index.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "karakeep-linux.sh:351",
+      "has": "ExecStart=/usr/bin/node dist/index.js",
+      "interface": "Background workers",
+      "inside": "karakeep-linux.sh",
+      "note": "Reads the environment file the script writes (karakeep-linux.sh:349).",
+      "what": "Systemd service of the workers in the Debian and Ubuntu installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@karakeep/web",
+      "root": "apps/web",
+      "argv": [
+        "/usr/bin/pnpm",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "karakeep-linux.sh:373",
+      "has": "ExecStart=/usr/bin/pnpm start",
+      "interface": "Web app",
+      "surface": "web",
+      "port": 3000,
+      "port_in": "packages/shared/config.ts:20",
+      "inside": "karakeep-linux.sh",
+      "note": "Reads the environment file the script writes (karakeep-linux.sh:371).",
+      "what": "Systemd service of the web server in the Debian and Ubuntu installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "--restart",
+        "unless-stopped",
+        "-v",
+        "data:/data",
+        "-p",
+        "3000:3000",
+        "-e",
+        "DATA_DIR=/data",
+        "-e",
+        "NEXTAUTH_SECRET=$NEXTAUTH_SECRET",
+        "ghcr.io/karakeep-app/karakeep:release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/02-installation/07-minimal-install.md:38",
+      "has": "docker run -d",
+      "from_docs": true,
+      "interface": "Web app",
+      "surface": "web",
+      "port": 3000,
+      "port_in": "docs/docs/02-installation/07-minimal-install.md:41",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/docs/02-installation/07-minimal-install.md:38"
+          }
+        ],
+        "env": [
+          {
+            "name": "NEXTAUTH_SECRET",
+            "at": "docs/docs/02-installation/07-minimal-install.md:43"
+          },
+          {
+            "name": "DATA_DIR",
+            "at": "docs/docs/02-installation/07-minimal-install.md:42"
+          }
+        ]
+      },
+      "note": "The page writes a sample secret in the command; it is replaced here by its variable.",
+      "what": "Run only the published all-in-one image, without Meilisearch and Chrome.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@karakeep/cli",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "@karakeep/cli"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/05-integrations/02-command-line.md:13",
+      "has": "npm install -g @karakeep/cli",
+      "from_docs": true,
+      "what": "Install the published command line tool.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@karakeep/cli",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "ghcr.io/karakeep-app/karakeep-cli:release",
+        "--help"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/05-integrations/02-command-line.md:20",
+      "has": "docker run --rm ghcr.io/karakeep-app/karakeep-cli:release --help",
+      "from_docs": true,
+      "interface": "CLI",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/docs/05-integrations/02-command-line.md:20"
+          }
+        ]
+      },
+      "what": "Run the published CLI image and print its help.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@karakeep/cli",
+      "root": ".",
+      "argv": [
+        "karakeep"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/05-integrations/02-command-line.md:26",
+      "has": "karakeep",
+      "from_docs": true,
+      "interface": "CLI",
+      "configured_in": "apps/cli/package.json",
+      "needs": {
+        "env": [
+          {
+            "name": "KARAKEEP_API_KEY",
+            "at": "apps/cli/src/index.ts:64"
+          },
+          {
+            "name": "KARAKEEP_SERVER_ADDR",
+            "at": "apps/cli/src/index.ts:71"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "-g",
+            "@karakeep/cli"
+          ],
+          "declared_in": "docs/docs/05-integrations/02-command-line.md:13"
+        }
+      ],
+      "what": "Run the installed command line tool against a server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@karakeep/cli",
+      "root": ".",
+      "argv": [
+        "karakeep",
+        "auth",
+        "init"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/05-integrations/02-command-line.md:132",
+      "has": "karakeep auth init",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "-g",
+            "@karakeep/cli"
+          ],
+          "declared_in": "docs/docs/05-integrations/02-command-line.md:13"
+        }
+      ],
+      "what": "Write the CLI configuration file with the server address and an API key, asked interactively.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@karakeep/mcp",
+      "root": ".",
+      "argv": [
+        "npx",
+        "@karakeep/mcp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mcp/README.md:54",
+      "has": "@karakeep/mcp",
+      "from_docs": true,
+      "interface": "MCP server",
+      "also_in": "docs/docs/05-integrations/03-mcp.md:41",
+      "needs": {
+        "env": [
+          {
+            "name": "KARAKEEP_API_ADDR",
+            "at": "apps/mcp/src/shared.ts:14"
+          },
+          {
+            "name": "KARAKEEP_API_KEY",
+            "at": "apps/mcp/src/shared.ts:15"
+          }
+        ]
+      },
+      "what": "Command an AI client runs to start the published MCP server over standard input and output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@karakeep/mcp",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-e",
+        "KARAKEEP_API_ADDR=$KARAKEEP_API_ADDR",
+        "-e",
+        "KARAKEEP_API_KEY=$KARAKEEP_API_KEY",
+        "ghcr.io/karakeep-app/karakeep-mcp:latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/05-integrations/03-mcp.md:65",
+      "has": "ghcr.io/karakeep-app/karakeep-mcp:latest",
+      "from_docs": true,
+      "interface": "MCP server",
+      "also_in": "apps/mcp/README.md:81",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/docs/05-integrations/03-mcp.md:58"
+          }
+        ],
+        "env": [
+          {
+            "name": "KARAKEEP_API_ADDR",
+            "at": "apps/mcp/src/shared.ts:14"
+          },
+          {
+            "name": "KARAKEEP_API_KEY",
+            "at": "apps/mcp/src/shared.ts:15"
+          }
+        ]
+      },
+      "note": "The page writes a sample address and key; they are replaced here by their variables. The pages do not pass -i, which a server on standard input needs in Docker: not run.",
+      "what": "Command an AI client runs to start the MCP server from its published image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-p",
+        "7700:7700",
+        "getmeili/meilisearch:v1.55.0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/08-development/01-setup.md:99",
+      "has": "docker run -p 7700:7700 getmeili/meilisearch:v1.55.0",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/docs/08-development/01-setup.md:99"
+          }
+        ]
+      },
+      "what": "Start Meilisearch for local development.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "-p",
+        "7700:7700",
+        "--name",
+        "karakeep-meilisearch",
+        "getmeili/meilisearch:v1.55.0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "start-dev.sh:28",
+      "has": "docker run -d -p 7700:7700 --name karakeep-meilisearch",
+      "inside": "start-dev.sh",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "start-dev.sh:28"
+          }
+        ]
+      },
+      "what": "Start Meilisearch when port 7700 is free.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "--init",
+        "-p",
+        "127.0.0.1:9222:9222",
+        "--name",
+        "karakeep-chrome",
+        "ghcr.io/karakeep-app/karakeep-chrome:release",
+        "--disable-gpu",
+        "--disable-dev-shm-usage",
+        "--hide-scrollbars",
+        "--disable-blink-features=AutomationControlled",
+        "--window-size=1440,900"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "start-dev.sh:36",
+      "has": "docker run -d --init",
+      "inside": "start-dev.sh",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "start-dev.sh:36"
+          }
+        ]
+      },
+      "what": "Start headless Chrome for the crawler when port 9222 is free.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@karakeep/root",
+      "root": ".",
+      "argv": [
+        "corepack",
+        "enable"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/08-development/01-setup.md:56",
+      "has": "corepack enable",
+      "from_docs": true,
+      "what": "Make the pinned pnpm available through Corepack.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "/usr/local/bin/chrome-entrypoint.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/chrome/Dockerfile:65",
+      "has": "ENTRYPOINT [\"/usr/local/bin/chrome-entrypoint.sh\"]",
+      "interface": "Headless Chrome",
+      "port": 9222,
+      "port_in": "docker/chrome/Dockerfile:64",
+      "note": "The script is docker/chrome/entrypoint.sh, copied into the image (Dockerfile:56).",
+      "what": "Start headless Chrome with its debugging port in the karakeep-chrome image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/chrome.yml:62",
+      "has": "docker/build-push-action@v5.4.0",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v5.4.0",
+        "job": "build",
+        "step": 3
+      },
+      "configured_in": "docker/chrome/Dockerfile",
+      "what": "Build the Chrome image for each platform and load it locally (line 70): a check, nothing is published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "--tag",
+        "$VERSION_TAG",
+        "--tag",
+        "$LATEST_TAG",
+        "--tag",
+        "$RELEASE_TAG",
+        "$VERSION_TAG-amd64",
+        "$VERSION_TAG-arm64"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/chrome.yml:167",
+      "has": "docker buildx imagetools create",
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "VERSION_TAG",
+            "at": ".github/workflows/chrome.yml:165"
+          },
+          {
+            "name": "LATEST_TAG",
+            "at": ".github/workflows/chrome.yml:163"
+          },
+          {
+            "name": "RELEASE_TAG",
+            "at": ".github/workflows/chrome.yml:164"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/chrome.yml:159"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/chrome.yml:152"
+          }
+        ]
+      },
+      "what": "Join the two architectures of the Chrome image under its version, latest and release tags on GHCR; same conditions as the push of the images (chrome.yml:139-142).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "-t",
+        "${tag}",
+        "${tag}-amd64",
+        "${tag}-arm64"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker.yml:102",
+      "has": "docker buildx imagetools create",
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "TAGS_LATEST",
+            "at": ".github/workflows/docker.yml:93"
+          },
+          {
+            "name": "TAGS_RELEASE",
+            "at": ".github/workflows/docker.yml:94"
+          },
+          {
+            "name": "GHCR_GITHUB_PAT",
+            "at": ".github/workflows/docker.yml:89"
+          },
+          {
+            "name": "IS_PUSH",
+            "at": ".github/workflows/docker.yml:96"
+          },
+          {
+            "name": "IS_RELEASE",
+            "at": ".github/workflows/docker.yml:95"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/docker.yml:82"
+          }
+        ]
+      },
+      "note": "tag is the argument of create_manifest, called for each entry of TAGS_LATEST or TAGS_RELEASE.",
+      "what": "Publish the multi-architecture manifests of the aio, web, workers, cli and mcp images, once per tag.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "monolith",
+        "--version",
+        "${MONOLITH_VERSION}",
+        "--locked"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:17",
+      "has": "cargo install monolith",
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "MONOLITH_VERSION",
+            "at": "docker/Dockerfile:10"
+          }
+        ]
+      },
+      "what": "Compile the monolith page archiver in the first stage of the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "corepack@0.36.0",
+        "&&",
+        "corepack",
+        "enable",
+        "pnpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:28",
+      "has": "npm install -g corepack@0.36.0 && corepack enable pnpm",
+      "shell": true,
+      "what": "Install the pinned Corepack and enable pnpm in the build stage of the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@karakeep/workers",
+      "root": "apps/workers",
+      "argv": [
+        "pnpm",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:100",
+      "has": "cd apps/workers && pnpm build",
+      "what": "Bundle the workers in its stage of the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@karakeep/cli",
+      "root": "apps/cli",
+      "argv": [
+        "pnpm",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:106",
+      "has": "cd apps/cli && pnpm build",
+      "what": "Bundle the CLI in its stage of the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@karakeep/mcp",
+      "root": "apps/mcp",
+      "argv": [
+        "pnpm",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:111",
+      "has": "cd apps/mcp && pnpm build",
+      "what": "Bundle the MCP server in its stage of the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@karakeep/workers",
+      "root": "apps/workers",
+      "argv": [
+        "node",
+        "dist/index.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/e2e_tests/docker-compose.yml:64",
+      "has": "entrypoint: [\"node\", \"dist/index.js\"]",
+      "interface": "Remote sandbox HTTP server",
+      "port": 4000,
+      "port_in": "packages/e2e_tests/docker-compose.yml:70",
+      "needs": {
+        "env": [
+          {
+            "name": "SANDBOX_REMOTE_SERVER_ENABLED",
+            "at": "packages/e2e_tests/docker-compose.yml:67"
+          },
+          {
+            "name": "SANDBOX_REMOTE_TOKEN",
+            "at": "packages/e2e_tests/docker-compose.yml:68"
+          }
+        ]
+      },
+      "what": "Run the workers bundle as the remote sandbox server of the end-to-end stack.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@karakeep/e2e_tests",
+      "root": "packages/e2e_tests/setup",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "--build",
+        "-d",
+        "--wait",
+        "--wait-timeout",
+        "60"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/e2e_tests/setup/startContainers.ts:58",
+      "has": "docker compose up ${buildArg} -d --wait --wait-timeout 60",
+      "inside": "packages/e2e_tests/setup/startContainers.ts",
+      "configured_in": "packages/e2e_tests/docker-compose.yml",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "packages/e2e_tests/setup/startContainers.ts:58"
+          }
+        ]
+      },
+      "note": "E2E_TEST_NO_BUILD leaves out --build (startContainers.ts:53).",
+      "what": "Global setup of the end-to-end suite: start its stack.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@karakeep/benchmarks",
+      "root": "packages/benchmarks",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "--build",
+        "-d",
+        "--wait",
+        "--wait-timeout",
+        "60"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/benchmarks/src/startContainers.ts:72",
+      "has": "docker compose up ${buildArg} -d --wait --wait-timeout 60",
+      "inside": "packages/benchmarks/src/startContainers.ts",
+      "configured_in": "packages/benchmarks/docker-compose.yml",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "packages/benchmarks/src/startContainers.ts:72"
+          }
+        ]
+      },
+      "note": "BENCH_NO_BUILD leaves out --build (startContainers.ts:67-69).",
+      "what": "Start the stack the benchmarks measure.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@karakeep/plugins",
+      "root": "packages/plugins/queue-restate/src/tests",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "-d"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/plugins/queue-restate/src/tests/setup/startContainers.ts:55",
+      "has": "docker compose up -d",
+      "inside": "packages/plugins/queue-restate/src/tests/setup/startContainers.ts",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "packages/plugins/queue-restate/src/tests/setup/startContainers.ts:55"
+          }
+        ]
+      },
+      "what": "Global setup of the Restate queue tests: start Restate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@karakeep/plugins",
+      "root": "packages/plugins/ratelimit-redis/src/tests",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "-d"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/plugins/ratelimit-redis/src/tests/setup/startContainers.ts:47",
+      "has": "docker compose up -d",
+      "inside": "packages/plugins/ratelimit-redis/src/tests/setup/startContainers.ts",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "packages/plugins/ratelimit-redis/src/tests/setup/startContainers.ts:47"
+          }
+        ]
+      },
+      "what": "Global setup of the Redis rate limit tests: start Redis.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@karakeep/compare-models",
+      "root": "tools/compare-models",
+      "argv": [
+        "node",
+        "dist/index.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/compare-models/README.md:102",
+      "has": "node dist/index.js",
+      "from_docs": true,
+      "before": [
+        {
+          "root": "tools/compare-models",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": "tools/compare-models/README.md:96"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "KARAKEEP_API_KEY",
+            "at": "tools/compare-models/src/config.ts:5"
+          },
+          {
+            "name": "KARAKEEP_SERVER_ADDR",
+            "at": "tools/compare-models/src/config.ts:6"
+          },
+          {
+            "name": "MODEL1_NAME",
+            "at": "tools/compare-models/src/config.ts:7"
+          },
+          {
+            "name": "OPENAI_API_KEY",
+            "at": "tools/compare-models/src/config.ts:9"
+          }
+        ]
+      },
+      "what": "Run the built model comparison tool.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@karakeep/cli",
+      "root": "apps/cli",
+      "argv": [
+        "npm",
+        "version",
+        "0.0.0-canary.${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}",
+        "--no-git-tag-version"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cli.yml:26",
+      "has": "npm version",
+      "shell": true,
+      "what": "Set the canary version before the build, only on a manual run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@karakeep/root",
+      "root": ".",
+      "argv": [
+        "gh",
+        "extension",
+        "install",
+        "github/gh-actions-lock",
+        "--pin",
+        "v0.4.0"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:29",
+      "has": "gh extension install github/gh-actions-lock --pin v0.4.0",
+      "needs": {
+        "tools": [
+          {
+            "name": "gh",
+            "at": ".github/workflows/ci.yml:29"
+          }
+        ],
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/ci.yml:22"
+          }
+        ]
+      },
+      "what": "Install the GitHub CLI extension that verifies actions.lock.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "@karakeep/workers",
+      "root": "apps/workers",
+      "argv": [
+        "tsx",
+        "scripts/crawlAdhoc.ts",
+        "--url",
+        "https://example.com",
+        "--repeats",
+        "3",
+        "--arm",
+        "baseline",
+        "--out",
+        "results.jsonl"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/workers/scripts/crawlAdhoc.ts:35",
+      "has": "tsx scripts/crawlAdhoc.ts",
+      "needs": {
+        "services": [
+          {
+            "name": "Headless Chrome",
+            "at": "apps/workers/scripts/crawlAdhoc.ts:34"
+          }
+        ],
+        "env": [
+          {
+            "name": "BROWSER_WEB_URL",
+            "at": "apps/workers/scripts/crawlAdhoc.ts:34"
+          }
+        ]
+      },
+      "note": "A usage comment of the script (lines 33-37), which calls itself meant for manual debugging (lines 16-17).",
+      "what": "Drive the browser fetch of the crawler on one address, without the queue or the real database, to debug it by hand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@karakeep/sdk",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "@karakeep/sdk"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/sdk/README.md:8",
+      "has": "npm install @karakeep/sdk",
+      "from_docs": true,
+      "what": "Install the published TypeScript client of the API in a project that uses it.",
       "in_daodan": "not measured"
     }
   ],
@@ -2857,12 +4322,6 @@
       "units": [
         "@karakeep/shared",
         "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/api",
-        "@karakeep/db",
-        "@karakeep/plugins",
-        "@karakeep/shared-server",
-        "@karakeep/trpc",
         "@karakeep/root"
       ],
       "used_for": [
@@ -2873,6 +4332,11 @@
           "where": "dockerfile",
           "how": "literal",
           "at": "docker/Dockerfile:127"
+        },
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "scripts/dev-worktree.sh:108"
         }
       ],
       "what": "Port the web server listens on (3000 by default and in the image)."
@@ -2888,9 +4352,16 @@
         "@karakeep/workers"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:69"
+        }
+      ],
       "what": "Host the workers' metrics server listens on (127.0.0.1 by default)."
     },
     {
@@ -2908,9 +4379,16 @@
         "@karakeep/root"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:70"
+        }
+      ],
       "what": "Port of the workers' Prometheus /metrics server; 0 by default, meaning a random free port."
     },
     {
@@ -2952,20 +4430,13 @@
       "read_in": "packages/shared/config.ts:41",
       "default_in": "packages/shared/config.ts:41",
       "units": [
-        "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/api",
-        "@karakeep/db",
-        "@karakeep/plugins",
-        "@karakeep/shared-server",
-        "@karakeep/trpc"
+        "@karakeep/shared"
       ],
       "used_for": [
         "starts"
       ],
       "set_in": [],
-      "what": "Base URL of the API, mapped to apiUrl (config.ts:376); http://localhost:3000 by default."
+      "what": "Base URL of the API, mapped to apiUrl (config.ts:376); http://localhost:3000 by default. No code reads the resulting value (apiUrl, config.ts:376)."
     },
     {
       "name": "NEXTAUTH_URL",
@@ -3018,6 +4489,26 @@
           "where": "compose",
           "how": "literal",
           "at": "tools/seed-snapshot/docker-compose.yml:15"
+        },
+        {
+          "where": "compose",
+          "how": "reference",
+          "at": "docker/docker-compose.dev.yml:78"
+        },
+        {
+          "where": "compose",
+          "how": "reference",
+          "at": "docker/docker-compose.dev.yml:99"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "karakeep-linux.sh:259"
+        },
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "scripts/dev-worktree.sh:122"
         }
       ],
       "what": "Public address of the server, used for email links, the OAuth callback and secure cookies (http://localhost:3000 by default)."
@@ -3101,6 +4592,11 @@
           "where": "compose",
           "how": "reference",
           "at": "docker/docker-compose.dev.yml:100"
+        },
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "karakeep-linux.sh:258"
         }
       ],
       "what": "Random string that signs authentication cookies and tokens; the signing secret throws when it is unset (config.ts:380-383), so sign-in and asset URLs need it. dev-worktree.sh generates one into .env."
@@ -3113,8 +4609,7 @@
       "default_in": "packages/shared/config.ts:50",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/trpc"
+        "@karakeep/web"
       ],
       "used_for": [
         "starts"
@@ -3130,8 +4625,7 @@
       "default_in": "packages/shared/config.ts:57",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/trpc"
+        "@karakeep/web"
       ],
       "used_for": [
         "starts"
@@ -3164,8 +4658,7 @@
       "default_in": "packages/shared/config.ts:59",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/trpc"
+        "@karakeep/web"
       ],
       "used_for": [
         "starts"
@@ -3181,8 +4674,7 @@
       "default_in": "packages/shared/config.ts:60",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/trpc"
+        "@karakeep/web"
       ],
       "used_for": [
         "starts"
@@ -3198,8 +4690,7 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/trpc"
+        "@karakeep/web"
       ],
       "used_for": [
         "starts"
@@ -3216,8 +4707,7 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/trpc"
+        "@karakeep/web"
       ],
       "used_for": [
         "starts"
@@ -3234,8 +4724,7 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/trpc"
+        "@karakeep/web"
       ],
       "used_for": [
         "starts"
@@ -3252,8 +4741,7 @@
       "default_in": "packages/shared/config.ts:64",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/trpc"
+        "@karakeep/web"
       ],
       "used_for": [
         "starts"
@@ -3270,8 +4758,7 @@
       "default_in": "packages/shared/config.ts:67",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/trpc"
+        "@karakeep/web"
       ],
       "used_for": [
         "starts"
@@ -3288,8 +4775,7 @@
       "default_in": "packages/shared/config.ts:68",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/trpc"
+        "@karakeep/web"
       ],
       "used_for": [
         "starts"
@@ -3324,7 +4810,6 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/trpc"
       ],
       "used_for": [
@@ -3347,7 +4832,6 @@
         "@karakeep/shared",
         "@karakeep/web",
         "@karakeep/workers",
-        "@karakeep/plugins",
         "@karakeep/trpc",
         "@karakeep/compare-models"
       ],
@@ -3366,6 +4850,11 @@
           "where": "template",
           "how": "literal",
           "at": "tools/compare-models/.env.example:18"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/pullfrog.yml:36"
         }
       ],
       "what": "OpenAI (or compatible) API key for automatic tagging and summaries; required by the compare-models tool."
@@ -3381,9 +4870,7 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/workers",
-        "@karakeep/plugins",
         "@karakeep/trpc",
         "@karakeep/compare-models"
       ],
@@ -3396,6 +4883,11 @@
           "where": "template",
           "how": "literal",
           "at": "tools/compare-models/.env.example:19"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:37"
         }
       ],
       "what": "Base URL of an OpenAI-compatible API other than OpenAI's."
@@ -3408,7 +4900,6 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/workers",
         "@karakeep/trpc"
       ],
@@ -3426,7 +4917,6 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/workers",
         "@karakeep/trpc"
       ],
@@ -3447,7 +4937,6 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/workers",
         "@karakeep/trpc",
         "@karakeep/compare-models"
@@ -3466,7 +4955,6 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/workers",
         "@karakeep/trpc"
       ],
@@ -3484,7 +4972,6 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/workers",
         "@karakeep/trpc"
       ],
@@ -3504,7 +4991,6 @@
         "@karakeep/shared",
         "@karakeep/web",
         "@karakeep/workers",
-        "@karakeep/plugins",
         "@karakeep/trpc"
       ],
       "used_for": [
@@ -3522,7 +5008,6 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/workers",
         "@karakeep/trpc"
       ],
@@ -3540,14 +5025,13 @@
       "read_in": "packages/shared/config.ts:84",
       "default_in": "packages/shared/config.ts:84",
       "units": [
-        "@karakeep/shared",
-        "@karakeep/web"
+        "@karakeep/shared"
       ],
       "used_for": [
         "starts"
       ],
       "set_in": [],
-      "what": "Turns the AI chat feature on (false by default)."
+      "what": "Meant to turn the AI chat on (false by default). It is passed on to the client configuration (config.ts:751), where no screen reads it."
     },
     {
       "name": "CHAT_MODEL",
@@ -3556,16 +5040,13 @@
       "read_in": "packages/shared/config.ts:85",
       "default_in": null,
       "units": [
-        "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/shared"
       ],
       "used_for": [
         "starts"
       ],
       "set_in": [],
-      "what": "Model used by the AI chat."
+      "what": "Model used by the AI chat. No code reads the resulting value (chatModel, config.ts:437)."
     },
     {
       "name": "SEMANTIC_SEARCH_ENABLED",
@@ -3592,9 +5073,7 @@
       "default_in": "packages/shared/config.ts:87",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -3610,7 +5089,6 @@
       "default_in": "packages/shared/config.ts:88",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/workers",
         "@karakeep/trpc"
       ],
@@ -3628,7 +5106,6 @@
       "default_in": "packages/shared/config.ts:89",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/workers",
         "@karakeep/trpc"
       ],
@@ -3646,7 +5123,6 @@
       "default_in": "packages/shared/config.ts:90",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/workers",
         "@karakeep/trpc"
       ],
@@ -3665,13 +5141,19 @@
       "units": [
         "@karakeep/shared",
         "@karakeep/workers",
-        "@karakeep/plugins",
         "@karakeep/trpc"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:39"
+        }
+      ],
       "what": "Whether embeddings and vector indexing run; on by default only with plain OpenAI settings."
     },
     {
@@ -3683,7 +5165,6 @@
       "units": [
         "@karakeep/shared",
         "@karakeep/workers",
-        "@karakeep/plugins",
         "@karakeep/trpc"
       ],
       "used_for": [
@@ -3701,7 +5182,6 @@
       "units": [
         "@karakeep/shared",
         "@karakeep/workers",
-        "@karakeep/plugins",
         "@karakeep/trpc"
       ],
       "used_for": [
@@ -3719,7 +5199,6 @@
       "units": [
         "@karakeep/shared",
         "@karakeep/workers",
-        "@karakeep/plugins",
         "@karakeep/trpc"
       ],
       "used_for": [
@@ -3737,7 +5216,6 @@
       "units": [
         "@karakeep/shared",
         "@karakeep/workers",
-        "@karakeep/plugins",
         "@karakeep/trpc"
       ],
       "used_for": [
@@ -3754,14 +5232,19 @@
       "default_in": "packages/shared/config.ts:100",
       "units": [
         "@karakeep/shared",
-        "@karakeep/workers",
-        "@karakeep/plugins",
-        "@karakeep/trpc"
+        "@karakeep/plugins"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:38"
+        }
+      ],
       "what": "Embedding vector size expected by the vector store (1536 by default)."
     },
     {
@@ -3772,9 +5255,7 @@
       "default_in": "packages/shared/config.ts:101",
       "units": [
         "@karakeep/shared",
-        "@karakeep/workers",
-        "@karakeep/plugins",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -3790,9 +5271,7 @@
       "default_in": "packages/shared/config.ts:102",
       "units": [
         "@karakeep/shared",
-        "@karakeep/workers",
-        "@karakeep/plugins",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -3809,8 +5288,7 @@
       "units": [
         "@karakeep/shared",
         "@karakeep/workers",
-        "@karakeep/plugins",
-        "@karakeep/trpc"
+        "@karakeep/plugins"
       ],
       "used_for": [
         "starts"
@@ -3829,7 +5307,6 @@
       "default_in": "packages/shared/config.ts:104",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/workers",
         "@karakeep/trpc",
         "@karakeep/compare-models"
@@ -3857,7 +5334,6 @@
       "default_in": "packages/shared/config.ts:105",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/workers",
         "@karakeep/trpc",
         "@karakeep/compare-models"
@@ -3885,7 +5361,6 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/workers",
         "@karakeep/trpc",
         "@karakeep/compare-models"
@@ -3910,7 +5385,6 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/workers",
         "@karakeep/trpc"
       ],
@@ -3928,7 +5402,6 @@
       "default_in": "packages/shared/config.ts:110",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/workers",
         "@karakeep/trpc"
       ],
@@ -3947,8 +5420,7 @@
       "units": [
         "@karakeep/shared",
         "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -3965,13 +5437,19 @@
       "units": [
         "@karakeep/shared",
         "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:40"
+        }
+      ],
       "what": "Whether automatic AI summaries run."
     },
     {
@@ -4045,16 +5523,13 @@
       "read_in": "packages/shared/config.ts:120",
       "default_in": "packages/shared/config.ts:120",
       "units": [
-        "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/shared"
       ],
       "used_for": [
         "starts"
       ],
       "set_in": [],
-      "what": "Mapped to crawler.headlessBrowser (config.ts:489); true by default."
+      "what": "Mapped to crawler.headlessBrowser (config.ts:489); true by default. No code reads the resulting value (headlessBrowser, config.ts:489)."
     },
     {
       "name": "BROWSER_WEB_URL",
@@ -4064,12 +5539,13 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/workers",
         "@karakeep/trpc"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests",
+        "debug"
       ],
       "set_in": [
         {
@@ -4081,6 +5557,46 @@
           "where": "deployment",
           "how": "literal",
           "at": "kubernetes/web-deployment.yaml:24"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "docker/docker-compose.build.yml:12"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/benchmarks/docker-compose.yml:16"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:30"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:72"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "tools/seed-snapshot/docker-compose.yml:18"
+        },
+        {
+          "where": "compose",
+          "how": "reference",
+          "at": "docker/docker-compose.dev.yml:20"
+        },
+        {
+          "where": "compose",
+          "how": "reference",
+          "at": "docker/docker-compose.dev.yml:77"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "karakeep-linux.sh:263"
         }
       ],
       "what": "HTTP debugging address of the Chrome instance the crawler resolves its websocket from."
@@ -4093,7 +5609,6 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/workers",
         "@karakeep/trpc"
       ],
@@ -4111,9 +5626,7 @@
       "default_in": "packages/shared/config.ts:123",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4129,9 +5642,7 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4147,9 +5658,7 @@
       "default_in": "packages/shared/config.ts:125",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4165,9 +5674,7 @@
       "default_in": "packages/shared/config.ts:126",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4183,9 +5690,7 @@
       "default_in": "packages/shared/config.ts:127",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4201,9 +5706,7 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4219,14 +5722,39 @@
       "default_in": "packages/shared/config.ts:142",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/benchmarks/docker-compose.yml:17"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:31"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:53"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:73"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "tools/seed-snapshot/docker-compose.yml:19"
+        }
+      ],
       "what": "Concurrent crawl jobs."
     },
     {
@@ -4237,9 +5765,7 @@
       "default_in": "packages/shared/config.ts:143",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4255,8 +5781,7 @@
       "default_in": "packages/shared/config.ts:144",
       "units": [
         "@karakeep/shared",
-        "@karakeep/workers",
-        "@karakeep/plugins"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4289,8 +5814,7 @@
       "default_in": "packages/shared/config.ts:146",
       "units": [
         "@karakeep/shared",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4370,9 +5894,7 @@
       "default_in": "packages/shared/config.ts:151",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4388,9 +5910,7 @@
       "default_in": "packages/shared/config.ts:152",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4406,9 +5926,7 @@
       "default_in": "packages/shared/config.ts:153",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4424,14 +5942,24 @@
       "default_in": "packages/shared/config.ts:154",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:33"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:75"
+        }
+      ],
       "what": "Store a PDF snapshot of crawled pages as an asset."
     },
     {
@@ -4442,9 +5970,7 @@
       "default_in": "packages/shared/config.ts:155",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4460,9 +5986,7 @@
       "default_in": "packages/shared/config.ts:156",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4483,9 +6007,21 @@
         "@karakeep/trpc"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:34"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:54"
+        }
+      ],
       "what": "Download videos of crawled pages with yt-dlp."
     },
     {
@@ -4496,14 +6032,24 @@
       "default_in": "packages/shared/config.ts:158",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:35"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:76"
+        }
+      ],
       "what": "Largest downloaded video; -1 disables the limit."
     },
     {
@@ -4514,9 +6060,7 @@
       "default_in": "packages/shared/config.ts:159",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4550,9 +6094,7 @@
       "default_in": "packages/shared/config.ts:161",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4568,9 +6110,7 @@
       "default_in": "packages/shared/config.ts:162",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4586,9 +6126,7 @@
       "default_in": "packages/shared/config.ts:165",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4604,9 +6142,7 @@
       "default_in": "packages/shared/config.ts:167",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4622,9 +6158,7 @@
       "default_in": "packages/shared/config.ts:170",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4640,9 +6174,7 @@
       "default_in": "packages/shared/config.ts:172",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4658,9 +6190,7 @@
       "default_in": "packages/shared/config.ts:173",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4676,9 +6206,7 @@
       "default_in": "packages/shared/config.ts:174",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4694,9 +6222,7 @@
       "default_in": "packages/shared/config.ts:175",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4712,9 +6238,7 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4730,9 +6254,7 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4748,9 +6270,7 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -4772,7 +6292,13 @@
         "starts",
         "tests"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:67"
+        }
+      ],
       "what": "Run the workers' remote sandbox HTTP server (parsing done for another instance)."
     },
     {
@@ -4789,7 +6315,13 @@
         "starts",
         "tests"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:55"
+        }
+      ],
       "what": "URL of a remote sandbox server that parses pages for these workers."
     },
     {
@@ -4839,15 +6371,25 @@
       "name": "NO_COLOR",
       "secret": false,
       "required": false,
-      "read_in": "packages/shared/config.ts:191",
+      "read_in": [
+        "packages/shared/config.ts:191",
+        "karakeep-linux.sh:81"
+      ],
       "default_in": null,
       "units": [
-        "@karakeep/shared"
+        "@karakeep/shared",
+        "@karakeep/root"
       ],
       "used_for": [
         "starts"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "karakeep-linux.sh:153"
+        }
+      ],
       "what": "Any non-empty value disables coloured logs."
     },
     {
@@ -4858,13 +6400,15 @@
       "default_in": "packages/shared/config.ts:192",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web"
+        "@karakeep/web",
+        "@karakeep/api",
+        "@karakeep/trpc"
       ],
       "used_for": [
         "starts"
       ],
       "set_in": [],
-      "what": "Runs the instance as a read-only demo."
+      "what": "Runs the instance as a read-only demo: changes are refused through getReadOnlyModeError (packages/shared/readOnlyMode.ts:9)."
     },
     {
       "name": "DEMO_MODE_EMAIL",
@@ -4907,13 +6451,15 @@
       "units": [
         "@karakeep/shared",
         "@karakeep/web",
+        "@karakeep/api",
+        "@karakeep/trpc",
         "@karakeep/db"
       ],
       "used_for": [
         "starts"
       ],
       "set_in": [],
-      "what": "Flag for running the instance in a degraded mode."
+      "what": "Runs the instance read-only: the database is opened read-only (packages/db/drizzle.ts:16) and changes are refused (packages/shared/readOnlyMode.ts:12)."
     },
     {
       "name": "DATA_DIR",
@@ -4929,7 +6475,8 @@
       ],
       "used_for": [
         "starts",
-        "prepares"
+        "prepares",
+        "tests"
       ],
       "set_in": [
         {
@@ -4961,6 +6508,61 @@
           "where": "script",
           "how": "variable",
           "at": "scripts/dev-worktree.sh:47"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "docker/docker-compose.build.yml:13"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/benchmarks/docker-compose.yml:11"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:24"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:49"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:71"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "tools/seed-snapshot/docker-compose.yml:13"
+        },
+        {
+          "where": "compose",
+          "how": "reference",
+          "at": "docker/docker-compose.dev.yml:75"
+        },
+        {
+          "where": "compose",
+          "how": "reference",
+          "at": "docker/docker-compose.dev.yml:97"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "karakeep-linux.sh:170"
+        },
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "karakeep-linux.sh:260"
+        },
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "apps/workers/scripts/crawlAdhoc.ts:44"
         }
       ],
       "what": "Persistent data directory holding the SQLite database and, unless ASSETS_DIR is set, the assets; workers/scripts/crawlAdhoc.ts points it at a scratch directory (lines 42-45)."
@@ -4979,7 +6581,13 @@
       "used_for": [
         "starts"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "apps/workers/scripts/crawlAdhoc.ts:45"
+        }
+      ],
       "what": "Directory for crawled assets; DATA_DIR/assets when unset."
     },
     {
@@ -5007,9 +6615,7 @@
       "default_in": "packages/shared/config.ts:199",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -5043,8 +6649,7 @@
       "default_in": "packages/shared/config.ts:201",
       "units": [
         "@karakeep/shared",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -5060,8 +6665,7 @@
       "default_in": "packages/shared/config.ts:202",
       "units": [
         "@karakeep/shared",
-        "@karakeep/workers",
-        "@karakeep/trpc"
+        "@karakeep/workers"
       ],
       "used_for": [
         "starts"
@@ -5093,7 +6697,6 @@
       "default_in": "packages/shared/config.ts:204",
       "units": [
         "@karakeep/shared",
-        "@karakeep/workers",
         "@karakeep/trpc"
       ],
       "used_for": [
@@ -5177,6 +6780,21 @@
           "where": "ci",
           "how": "reference",
           "at": ".github/workflows/docker.yml:48"
+        },
+        {
+          "where": "dockerfile",
+          "how": "variable",
+          "at": "docker/Dockerfile:125"
+        },
+        {
+          "where": "dockerfile",
+          "how": "variable",
+          "at": "docker/Dockerfile:283"
+        },
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "karakeep-linux.sh:257"
         }
       ],
       "what": "Version baked into the image at build time (a build-only flag)."
@@ -5220,14 +6838,7 @@
       "read_in": "packages/shared/config.ts:216",
       "default_in": "packages/shared/config.ts:216",
       "units": [
-        "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/workers",
-        "@karakeep/api",
-        "@karakeep/db",
-        "@karakeep/plugins",
-        "@karakeep/shared-server",
-        "@karakeep/trpc"
+        "@karakeep/shared"
       ],
       "used_for": [
         "starts"
@@ -5244,7 +6855,7 @@
           "at": "docker/Dockerfile:267"
         }
       ],
-      "what": "Marks the old setup with separate web and workers containers; the web and workers image stages set it."
+      "what": "Marks the old setup with separate web and workers containers; the web and workers image stages set it. No code reads the resulting value (usingLegacySeparateContainers, config.ts:567)."
     },
     {
       "name": "PROMETHEUS_AUTH_TOKEN",
@@ -5289,7 +6900,6 @@
       "default_in": "packages/shared/config.ts:223",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/trpc"
       ],
       "used_for": [
@@ -5307,7 +6917,6 @@
       "default_in": "packages/shared/config.ts:224",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/trpc"
       ],
       "used_for": [
@@ -5325,7 +6934,6 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/trpc"
       ],
       "used_for": [
@@ -5343,7 +6951,6 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/trpc"
       ],
       "used_for": [
@@ -5361,7 +6968,6 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/trpc"
       ],
       "used_for": [
@@ -5609,7 +7215,6 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/trpc"
       ],
       "used_for": [
@@ -5627,7 +7232,6 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/trpc"
       ],
       "used_for": [
@@ -5645,7 +7249,6 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/trpc"
       ],
       "used_for": [
@@ -5717,7 +7320,6 @@
       "default_in": "packages/shared/config.ts:289",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/trpc"
       ],
       "used_for": [
@@ -5735,7 +7337,6 @@
       "default_in": "packages/shared/config.ts:293",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/trpc"
       ],
       "used_for": [
@@ -5753,8 +7354,7 @@
       "default_in": "packages/shared/config.ts:298",
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
-        "@karakeep/trpc"
+        "@karakeep/web"
       ],
       "used_for": [
         "starts"
@@ -5805,7 +7405,6 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/trpc"
       ],
       "used_for": [
@@ -5822,7 +7421,6 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/trpc"
       ],
       "used_for": [
@@ -5839,7 +7437,6 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/trpc"
       ],
       "used_for": [
@@ -5856,7 +7453,6 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/web",
         "@karakeep/trpc"
       ],
       "used_for": [
@@ -5927,7 +7523,23 @@
         "starts",
         "tests"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/benchmarks/docker-compose.yml:18"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:32"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:74"
+        }
+      ],
       "what": "Hostnames allowed even though they resolve to private, loopback or link-local addresses."
     },
     {
@@ -5942,9 +7554,21 @@
         "@karakeep/plugins"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:25"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:50"
+        }
+      ],
       "what": "Enable SQLite WAL mode."
     },
     {
@@ -5974,9 +7598,7 @@
       "default_in": null,
       "units": [
         "@karakeep/shared",
-        "@karakeep/api",
-        "@karakeep/shared-server",
-        "@karakeep/trpc"
+        "@karakeep/shared-server"
       ],
       "used_for": [
         "starts"
@@ -5994,8 +7616,7 @@
       "units": [
         "@karakeep/shared",
         "@karakeep/api",
-        "@karakeep/shared-server",
-        "@karakeep/trpc"
+        "@karakeep/shared-server"
       ],
       "used_for": [
         "starts"
@@ -6012,9 +7633,7 @@
       "default_in": "packages/shared/config.ts:359",
       "units": [
         "@karakeep/shared",
-        "@karakeep/api",
-        "@karakeep/shared-server",
-        "@karakeep/trpc"
+        "@karakeep/shared-server"
       ],
       "used_for": [
         "starts"
@@ -6108,6 +7727,41 @@
           "where": "deployment",
           "how": "literal",
           "at": "kubernetes/web-deployment.yaml:22"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "docker/docker-compose.build.yml:11"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/benchmarks/docker-compose.yml:15"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:29"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "tools/seed-snapshot/docker-compose.yml:17"
+        },
+        {
+          "where": "compose",
+          "how": "reference",
+          "at": "docker/docker-compose.dev.yml:76"
+        },
+        {
+          "where": "compose",
+          "how": "reference",
+          "at": "docker/docker-compose.dev.yml:98"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "karakeep-linux.sh:261"
         }
       ],
       "what": "Meilisearch address; search is disabled when unset."
@@ -6174,6 +7828,11 @@
           "where": "compose",
           "how": "literal",
           "at": "tools/seed-snapshot/docker-compose.yml:27"
+        },
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "karakeep-linux.sh:262"
         }
       ],
       "what": "Master key of Meilisearch, shared by the server and the Meilisearch container (which reads the same .env in docker/docker-compose.yml:35-36)."
@@ -6258,7 +7917,13 @@
         "tests"
       ],
       "feature": "Restate queue",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "packages/plugins/queue-restate/src/tests/setup/startContainers.ts:73"
+        }
+      ],
       "what": "Port the Restate services listen on; setting it selects the Restate queue instead of the SQLite one (queue-restate/index.ts:12)."
     },
     {
@@ -6275,7 +7940,13 @@
         "tests"
       ],
       "feature": "Restate queue",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "packages/plugins/queue-restate/src/tests/setup/startContainers.ts:71"
+        }
+      ],
       "what": "Restate ingress URL the queue client calls (src/index.ts:136); http://localhost:8080 by default."
     },
     {
@@ -6291,7 +7962,13 @@
         "tests"
       ],
       "feature": "Restate queue",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "packages/plugins/queue-restate/src/tests/setup/startContainers.ts:72"
+        }
+      ],
       "what": "Restate admin URL (http://localhost:9070 by default); outside env.ts only the plugin tests use it."
     },
     {
@@ -6417,10 +8094,18 @@
       "name": "NODE_ENV",
       "secret": false,
       "required": false,
-      "read_in": "packages/trpc/index.ts:85",
+      "read_in": [
+        "packages/trpc/index.ts:85",
+        "apps/web/lib/providers.tsx:77",
+        "packages/api/middlewares/trpcAdapter.ts:22",
+        "apps/browser-extension/src/Layout.tsx:42"
+      ],
       "default_in": null,
       "units": [
-        "@karakeep/trpc"
+        "@karakeep/trpc",
+        "@karakeep/web",
+        "@karakeep/api",
+        "@karakeep/browser-extension"
       ],
       "used_for": [
         "starts"
@@ -6430,9 +8115,14 @@
           "where": "dockerfile",
           "how": "literal",
           "at": "docker/Dockerfile:211"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "karakeep-linux.sh:256"
         }
       ],
-      "what": "Node environment, set in the image."
+      "what": "Node environment, set in the image: production hides error details of the APIs and turns off development aids."
     },
     {
       "name": "ARCH",
@@ -6521,6 +8211,26 @@
           "where": "script",
           "how": "literal",
           "at": "apps/mobile/package.json:12"
+        },
+        {
+          "where": "deployment",
+          "how": "literal",
+          "at": "apps/mobile/eas.json:11"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "apps/mobile/package.json:7"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "apps/mobile/package.json:10"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "apps/mobile/package.json:13"
         }
       ],
       "what": "development marks the development build of the mobile app in app.config.js."
@@ -6742,7 +8452,7 @@
         "tests"
       ],
       "set_in": [],
-      "what": "timeMs of the benchmark config (index.ts:32, 1000 by default)."
+      "what": "Time spent on each benchmark case, in milliseconds (1000 by default)."
     },
     {
       "name": "BENCH_WARMUP_MS",
@@ -6757,7 +8467,7 @@
         "tests"
       ],
       "set_in": [],
-      "what": "warmupMs of the benchmark config (index.ts:33, 300 by default)."
+      "what": "Warm-up time of each benchmark case, in milliseconds (300 by default)."
     },
     {
       "name": "BENCH_NO_BUILD",
@@ -6817,7 +8527,7 @@
         "prepares"
       ],
       "set_in": [],
-      "what": "Millisecond timeout read at index.ts:331 (120000 by default); its use was not traced."
+      "what": "How long the seed-snapshot tool waits for the stack to answer /api/health (tools/seed-snapshot/src/index.ts:325-333)."
     },
     {
       "name": "SEED_SNAPSHOT_NO_BUILD",
@@ -6862,7 +8572,7 @@
         "prepares"
       ],
       "set_in": [],
-      "what": "Millisecond timeout read at index.ts:782 (180000 by default); its use was not traced."
+      "what": "How long the seed-snapshot tool waits for the crawls of the seeded bookmarks to end (tools/seed-snapshot/src/index.ts:781-782)."
     },
     {
       "name": "SEED_SNAPSHOT_IMPORT_TIMEOUT_MS",
@@ -6877,7 +8587,7 @@
         "prepares"
       ],
       "set_in": [],
-      "what": "Millisecond timeout read at index.ts:1050 (120000 by default); its use was not traced."
+      "what": "How long the seed-snapshot tool waits for the import session to finish (tools/seed-snapshot/src/index.ts:1049-1050)."
     },
     {
       "name": "SEED_SNAPSHOT_SETTLE_MS",
@@ -6892,7 +8602,7 @@
         "prepares"
       ],
       "set_in": [],
-      "what": "Millisecond delay read at index.ts:1152 (15000 by default); its use was not traced."
+      "what": "Pause that lets the background queues drain before the data folder is archived (tools/seed-snapshot/src/index.ts:1150-1152)."
     },
     {
       "name": "KARAKEEP_ADHOC_USE_REAL_DB",
@@ -7199,7 +8909,9 @@
       ],
       "default_in": "packages/e2e_tests/docker-compose.yml:22",
       "units": [
-        "@karakeep/benchmarks"
+        "@karakeep/benchmarks",
+        "@karakeep/e2e_tests",
+        "@karakeep/seed-snapshot"
       ],
       "used_for": [
         "tests"
@@ -7214,6 +8926,21 @@
           "where": "script",
           "how": "variable",
           "at": "packages/benchmarks/src/startContainers.ts:83"
+        },
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "packages/benchmarks/src/startContainers.ts:75"
+        },
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "packages/e2e_tests/setup/startContainers.ts:63"
+        },
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "tools/seed-snapshot/src/index.ts:372"
         }
       ],
       "what": "Host port of the Karakeep container in the e2e, benchmark and seed-snapshot stacks (3000 by default in compose); the benchmark tRPC client stops when it is unset (trpc.ts:9)."
@@ -7224,11 +8951,19 @@
       "required": false,
       "read_in": "packages/e2e_tests/docker-compose.yml:47",
       "default_in": "packages/e2e_tests/docker-compose.yml:47",
-      "units": [],
+      "units": [
+        "@karakeep/e2e_tests"
+      ],
       "used_for": [
         "tests"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "packages/e2e_tests/setup/startContainers.ts:64"
+        }
+      ],
       "what": "Host port of the second Karakeep container of the e2e stack (3001 by default)."
     },
     {
@@ -7237,7 +8972,9 @@
       "required": false,
       "read_in": "packages/e2e_tests/docker-compose.yml:92",
       "default_in": "packages/e2e_tests/docker-compose.yml:92",
-      "units": [],
+      "units": [
+        "@karakeep/e2e_tests"
+      ],
       "used_for": [
         "tests"
       ],
@@ -7246,6 +8983,11 @@
           "where": "script",
           "how": "variable",
           "at": "packages/e2e_tests/setup/startContainers.ts:87"
+        },
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "packages/e2e_tests/setup/startContainers.ts:66"
         }
       ],
       "what": "Host port of Meilisearch in the e2e stack (7700 by default)."
@@ -7256,7 +8998,9 @@
       "required": false,
       "read_in": "packages/e2e_tests/docker-compose.yml:141",
       "default_in": "packages/e2e_tests/docker-compose.yml:141",
-      "units": [],
+      "units": [
+        "@karakeep/e2e_tests"
+      ],
       "used_for": [
         "tests"
       ],
@@ -7265,6 +9009,11 @@
           "where": "script",
           "how": "variable",
           "at": "packages/e2e_tests/setup/startContainers.ts:86"
+        },
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "packages/e2e_tests/setup/startContainers.ts:65"
         }
       ],
       "what": "Host port of the mock AI server in the e2e stack (4010 by default)."
@@ -7278,7 +9027,9 @@
         ".github/workflows/ci.yml:144"
       ],
       "default_in": "packages/e2e_tests/docker-compose.yml:97",
-      "units": [],
+      "units": [
+        "@karakeep/e2e_tests"
+      ],
       "used_for": [
         "tests",
         "prepares",
@@ -7299,11 +9050,19 @@
       "required": false,
       "read_in": "tools/seed-snapshot/docker-compose.yml:4",
       "default_in": "tools/seed-snapshot/docker-compose.yml:4",
-      "units": [],
+      "units": [
+        "@karakeep/seed-snapshot"
+      ],
       "used_for": [
         "prepares"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "tools/seed-snapshot/src/index.ts:374"
+        }
+      ],
       "what": "Image of the Karakeep container in the seed-snapshot stack (a locally built image by default)."
     },
     {
@@ -7325,11 +9084,19 @@
       "required": false,
       "read_in": "packages/plugins/queue-restate/src/tests/docker-compose.yml:5",
       "default_in": "packages/plugins/queue-restate/src/tests/docker-compose.yml:5",
-      "units": [],
+      "units": [
+        "@karakeep/plugins"
+      ],
       "used_for": [
         "tests"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "packages/plugins/queue-restate/src/tests/setup/startContainers.ts:60"
+        }
+      ],
       "what": "Host port of the Restate ingress in the queue-restate test stack (8080 by default)."
     },
     {
@@ -7338,11 +9105,19 @@
       "required": false,
       "read_in": "packages/plugins/queue-restate/src/tests/docker-compose.yml:6",
       "default_in": "packages/plugins/queue-restate/src/tests/docker-compose.yml:6",
-      "units": [],
+      "units": [
+        "@karakeep/plugins"
+      ],
       "used_for": [
         "tests"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "packages/plugins/queue-restate/src/tests/setup/startContainers.ts:61"
+        }
+      ],
       "what": "Host port of the Restate admin API in the queue-restate test stack (9070 by default)."
     },
     {
@@ -7351,11 +9126,19 @@
       "required": false,
       "read_in": "packages/plugins/ratelimit-redis/src/tests/docker-compose.yml:5",
       "default_in": "packages/plugins/ratelimit-redis/src/tests/docker-compose.yml:5",
-      "units": [],
+      "units": [
+        "@karakeep/plugins"
+      ],
       "used_for": [
         "tests"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "packages/plugins/ratelimit-redis/src/tests/setup/startContainers.ts:52"
+        }
+      ],
       "what": "Host port of Redis in the ratelimit-redis test stack (6379 by default)."
     },
     {
@@ -7471,13 +9254,15 @@
     {
       "name": "GOOGLE_CHROME_VERSION",
       "secret": false,
-      "required": true,
+      "required": false,
       "read_in": [
-        ".github/workflows/chrome.yml:135"
+        ".github/workflows/chrome.yml:135",
+        "docker/chrome/Dockerfile:7"
       ],
-      "default_in": null,
+      "default_in": "docker/chrome/Dockerfile:7",
       "units": [],
       "used_for": [
+        "builds",
         "release"
       ],
       "set_in": [
@@ -7485,6 +9270,16 @@
           "where": "ci",
           "how": "literal",
           "at": ".github/workflows/chrome.yml:23"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/chrome.yml:67"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/chrome.yml:129"
         }
       ],
       "what": "Chrome version baked into the karakeep-chrome image and used in its tags."
@@ -7844,9 +9639,817 @@
           "where": "ci",
           "how": "literal",
           "at": "tooling/github/setup/action.yml:18"
+        },
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": "docker/Dockerfile:60"
+        },
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": "docker/Dockerfile.dev:14"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "karakeep-linux.sh:227"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "karakeep-linux.sh:442"
         }
       ],
       "what": "Step env of pnpm install in the CI setup action: Playwright skips its browser download (the e2e job installs chromium at ci.yml:192)."
+    },
+    {
+      "name": "pnpm_config_verify_deps_before_run",
+      "secret": false,
+      "required": false,
+      "read_in": "docker/Dockerfile:67",
+      "default_in": null,
+      "units": [
+        "@karakeep/root"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": "docker/Dockerfile:67"
+        }
+      ],
+      "what": "Read by pnpm: with error, pnpm run and pnpm exec stop the image build when node_modules does not match the workspace, instead of installing again (docker/Dockerfile:63-66)."
+    },
+    {
+      "name": "SEED_SNAPSHOT_DATA_DIR",
+      "secret": false,
+      "required": true,
+      "read_in": "tools/seed-snapshot/docker-compose.yml:21",
+      "default_in": null,
+      "units": [
+        "@karakeep/seed-snapshot"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "tools/seed-snapshot/src/index.ts:373"
+        }
+      ],
+      "what": "Folder of the host mounted as /data in the seed-snapshot stack; compose stops without it."
+    },
+    {
+      "name": "MEILI_NO_ANALYTICS",
+      "secret": false,
+      "required": false,
+      "read_in": "docker/docker-compose.yml:38",
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "docker/docker-compose.yml:38"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "docker/docker-compose.dev.yml:60"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "docker/docker-compose.build.yml:28"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/benchmarks/docker-compose.yml:23"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:94"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "tools/seed-snapshot/docker-compose.yml:26"
+        },
+        {
+          "where": "deployment",
+          "how": "literal",
+          "at": "kubernetes/meilisearch-deployment.yaml:19"
+        }
+      ],
+      "what": "Turns off the usage data of Meilisearch; the Meilisearch image reads it, not this repository."
+    },
+    {
+      "name": "MEILI_UPGRADE_DB",
+      "secret": false,
+      "required": false,
+      "read_in": "docs/docs/06-administration/10-meilisearch-upgrade.md:43",
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "docs/docs/06-administration/10-meilisearch-upgrade.md:43"
+        },
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "docs/docs/06-administration/10-meilisearch-upgrade.md:60"
+        }
+      ],
+      "what": "Lets Meilisearch migrate its database after an image change; the Meilisearch image reads it, and the guide removes it afterwards."
+    },
+    {
+      "name": "HOSTNAME",
+      "secret": false,
+      "required": false,
+      "read_in": "docker/Dockerfile:128",
+      "default_in": null,
+      "units": [
+        "@karakeep/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": "docker/Dockerfile:128"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "docker/docker-compose.dev.yml:28"
+        }
+      ],
+      "what": "Address the Next.js server listens on in the image and in the dev stack; Next.js reads it."
+    },
+    {
+      "name": "CHOKIDAR_USEPOLLING",
+      "secret": false,
+      "required": false,
+      "read_in": "docker/docker-compose.dev.yml:32",
+      "default_in": null,
+      "units": [
+        "@karakeep/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "docker/docker-compose.dev.yml:32"
+        }
+      ],
+      "what": "Makes the file watcher poll in the dev stack; the watcher library reads it."
+    },
+    {
+      "name": "GARAGE_DEFAULT_ACCESS_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        "packages/benchmarks/docker-compose.yml:47",
+        "packages/e2e_tests/docker-compose.yml:125"
+      ],
+      "default_in": null,
+      "units": [
+        "@karakeep/benchmarks",
+        "@karakeep/e2e_tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/benchmarks/docker-compose.yml:47"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:125"
+        }
+      ],
+      "what": "Access key the Garage S3 container creates in the benchmark and end-to-end stacks; Garage reads it."
+    },
+    {
+      "name": "GARAGE_DEFAULT_SECRET_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        "packages/benchmarks/docker-compose.yml:48",
+        "packages/e2e_tests/docker-compose.yml:126"
+      ],
+      "default_in": null,
+      "units": [
+        "@karakeep/benchmarks",
+        "@karakeep/e2e_tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/benchmarks/docker-compose.yml:48"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:126"
+        }
+      ],
+      "what": "Secret key the Garage S3 container creates in the benchmark and end-to-end stacks; Garage reads it."
+    },
+    {
+      "name": "GARAGE_DEFAULT_BUCKET",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "packages/benchmarks/docker-compose.yml:49",
+        "packages/e2e_tests/docker-compose.yml:127"
+      ],
+      "default_in": null,
+      "units": [
+        "@karakeep/benchmarks",
+        "@karakeep/e2e_tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/benchmarks/docker-compose.yml:49"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "packages/e2e_tests/docker-compose.yml:127"
+        }
+      ],
+      "what": "Bucket the Garage S3 container creates in the benchmark and end-to-end stacks; Garage reads it."
+    },
+    {
+      "name": "NEXT_TELEMETRY_DISABLED",
+      "secret": false,
+      "required": false,
+      "read_in": "docker/Dockerfile:59",
+      "default_in": null,
+      "units": [
+        "@karakeep/web"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": "docker/Dockerfile:59"
+        },
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": "docker/Dockerfile:212"
+        },
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": "docker/Dockerfile.dev:13"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "karakeep-linux.sh:226"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "karakeep-linux.sh:441"
+        }
+      ],
+      "what": "Turns off the usage data of Next.js; Next.js reads it."
+    },
+    {
+      "name": "CI",
+      "secret": false,
+      "required": false,
+      "read_in": "docker/Dockerfile:101",
+      "default_in": null,
+      "units": [
+        "@karakeep/workers"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": "docker/Dockerfile:101"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "karakeep-linux.sh:228"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "karakeep-linux.sh:443"
+        }
+      ],
+      "what": "Tells pnpm and the build tools that no person answers their questions."
+    },
+    {
+      "name": "PNPM_HOME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "docker/Dockerfile:24",
+        "docker/Dockerfile.dev:5"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": "docker/Dockerfile:23"
+        },
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": "docker/Dockerfile.dev:4"
+        }
+      ],
+      "what": "Folder of the pnpm programs in the image, added to PATH."
+    },
+    {
+      "name": "SENTRY_DISABLE_AUTO_UPLOAD",
+      "secret": false,
+      "required": false,
+      "read_in": "apps/mobile/package.json:10",
+      "default_in": null,
+      "units": [
+        "@karakeep/mobile"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "apps/mobile/package.json:10"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "apps/mobile/package.json:11"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "apps/mobile/package.json:13"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "apps/mobile/package.json:14"
+        }
+      ],
+      "what": "Skips the upload of source maps to Sentry in local release builds; the Sentry build plugin reads it."
+    },
+    {
+      "name": "GIT_USER",
+      "secret": false,
+      "required": false,
+      "read_in": "docs/README.md:38",
+      "default_in": null,
+      "units": [
+        "@karakeep/docs"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "docs/README.md:38"
+        }
+      ],
+      "what": "GitHub user that `docusaurus deploy` pushes the documentation with; Docusaurus reads it."
+    },
+    {
+      "name": "USE_SSH",
+      "secret": false,
+      "required": false,
+      "read_in": "docs/README.md:32",
+      "default_in": null,
+      "units": [
+        "@karakeep/docs"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "docs/README.md:32"
+        }
+      ],
+      "what": "Makes `docusaurus deploy` push over SSH; Docusaurus reads it."
+    },
+    {
+      "name": "NODE_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": "docker/Dockerfile:20",
+      "default_in": "docker/Dockerfile:3",
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [],
+      "what": "Build argument: Node.js version of the base images."
+    },
+    {
+      "name": "MONOLITH_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": "docker/Dockerfile:17",
+      "default_in": "docker/Dockerfile:10",
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [],
+      "what": "Build argument: version of the monolith archiver compiled in the image."
+    },
+    {
+      "name": "S6_OVERLAY_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": "docker/Dockerfile:157",
+      "default_in": "docker/Dockerfile:138",
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [],
+      "what": "Build argument: version of the s6-overlay supervisor; its checksums are pinned beside it."
+    },
+    {
+      "name": "YTDLP_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": "docker/Dockerfile:193",
+      "default_in": "docker/Dockerfile:184",
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [],
+      "what": "Build argument: version of yt-dlp downloaded into the image; its checksums are pinned beside it."
+    },
+    {
+      "name": "DEBIAN_DIGEST",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "docker/chrome/Dockerfile:9",
+        "docker/chrome/Dockerfile:15",
+        "docker/chrome/Dockerfile:31"
+      ],
+      "default_in": "docker/chrome/Dockerfile:6",
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [],
+      "what": "Build argument: digest of the Debian base image of karakeep-chrome."
+    },
+    {
+      "name": "BUILD_REVISION",
+      "secret": false,
+      "required": false,
+      "read_in": "docker/chrome/Dockerfile:28",
+      "default_in": "docker/chrome/Dockerfile:22",
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/chrome.yml:65"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/chrome.yml:127"
+        }
+      ],
+      "what": "Build argument: commit written in the labels of the karakeep-chrome image."
+    },
+    {
+      "name": "BUILD_CREATED",
+      "secret": false,
+      "required": false,
+      "read_in": "docker/chrome/Dockerfile:29",
+      "default_in": "docker/chrome/Dockerfile:23",
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/chrome.yml:66"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/chrome.yml:128"
+        }
+      ],
+      "what": "Build argument: date written in the labels of the karakeep-chrome image."
+    },
+    {
+      "name": "TARGETARCH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "docker/Dockerfile:152",
+        "docker/Dockerfile:188",
+        "docker/chrome/Dockerfile:17",
+        "docker/chrome/Dockerfile:42"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [],
+      "what": "Architecture of the image being built, supplied by BuildKit."
+    },
+    {
+      "name": "TMPDIR",
+      "secret": false,
+      "required": false,
+      "read_in": "scripts/dev-worktree.sh:26",
+      "default_in": "scripts/dev-worktree.sh:26",
+      "units": [
+        "@karakeep/root"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Folder that holds the logs of pnpm dev:worktree (/tmp by default)."
+    },
+    {
+      "name": "ANTHROPIC_API_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/pullfrog.yml:34",
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/pullfrog.yml:34"
+        }
+      ],
+      "what": "Provider key the Pullfrog agent action can use; the workflow asks for at least one of them (pullfrog.yml:33)."
+    },
+    {
+      "name": "CLAUDE_CODE_OAUTH_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/pullfrog.yml:35",
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/pullfrog.yml:35"
+        }
+      ],
+      "what": "Provider key the Pullfrog agent action can use; the workflow asks for at least one of them (pullfrog.yml:33)."
+    },
+    {
+      "name": "GOOGLE_GENERATIVE_AI_API_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/pullfrog.yml:38",
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/pullfrog.yml:38"
+        }
+      ],
+      "what": "Provider key the Pullfrog agent action can use; the workflow asks for at least one of them (pullfrog.yml:33)."
+    },
+    {
+      "name": "GEMINI_API_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/pullfrog.yml:39",
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/pullfrog.yml:39"
+        }
+      ],
+      "what": "Provider key the Pullfrog agent action can use; the workflow asks for at least one of them (pullfrog.yml:33)."
+    },
+    {
+      "name": "XAI_API_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/pullfrog.yml:40",
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/pullfrog.yml:40"
+        }
+      ],
+      "what": "Provider key the Pullfrog agent action can use; the workflow asks for at least one of them (pullfrog.yml:33)."
+    },
+    {
+      "name": "DEEPSEEK_API_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/pullfrog.yml:41",
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/pullfrog.yml:41"
+        }
+      ],
+      "what": "Provider key the Pullfrog agent action can use; the workflow asks for at least one of them (pullfrog.yml:33)."
+    },
+    {
+      "name": "MOONSHOT_API_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/pullfrog.yml:42",
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/pullfrog.yml:42"
+        }
+      ],
+      "what": "Provider key the Pullfrog agent action can use; the workflow asks for at least one of them (pullfrog.yml:33)."
+    },
+    {
+      "name": "KIMI_API_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/pullfrog.yml:43",
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/pullfrog.yml:43"
+        }
+      ],
+      "what": "Provider key the Pullfrog agent action can use; the workflow asks for at least one of them (pullfrog.yml:33)."
+    },
+    {
+      "name": "META_MODEL_API_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/pullfrog.yml:44",
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/pullfrog.yml:44"
+        }
+      ],
+      "what": "Provider key the Pullfrog agent action can use; the workflow asks for at least one of them (pullfrog.yml:33)."
+    },
+    {
+      "name": "OPENROUTER_API_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/pullfrog.yml:45",
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/pullfrog.yml:45"
+        }
+      ],
+      "what": "Provider key the Pullfrog agent action can use; the workflow asks for at least one of them (pullfrog.yml:33)."
+    },
+    {
+      "name": "AI_GATEWAY_API_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/pullfrog.yml:46",
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/pullfrog.yml:46"
+        }
+      ],
+      "what": "Provider key the Pullfrog agent action can use; the workflow asks for at least one of them (pullfrog.yml:33)."
+    },
+    {
+      "name": "OPENCODE_API_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/pullfrog.yml:47",
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/pullfrog.yml:47"
+        }
+      ],
+      "what": "Provider key the Pullfrog agent action can use; the workflow asks for at least one of them (pullfrog.yml:33)."
     }
   ],
   "logins": [
@@ -7866,7 +10469,12 @@
         "Account registration and email verification",
         "Sign-in via credentials or OIDC",
         "Bookmark creation from web, extension, mobile, and CLI",
-        "Admin user management, maintenance tasks, and update check"
+        "User and quota administration",
+        "Administrative maintenance task",
+        "Bulk reprocessing of every bookmark",
+        "Diagnosis and reprocessing of one bookmark",
+        "Service connection and queue check",
+        "New release notice"
       ],
       "what": "Email and password sign-in through better-auth (betterAuth at apps/web/server/auth.ts:421); sign-up can be disabled (auth.ts:454) and the first registered user becomes admin (auth.ts:550)."
     },
@@ -7885,7 +10493,8 @@
       },
       "needed_for": [
         "Sign-in via credentials or OIDC",
-        "starts of the whole system"
+        "starts of the whole system",
+        "Development worktree start with the seed snapshot"
       ],
       "what": "The same form with the seed-snapshot users (test1@example.com admin, test2, test3) that pnpm dev:worktree applies; their password is a literal in the seed tool (see the secret_in_source gap)."
     },
@@ -7982,7 +10591,11 @@
       },
       "needed_for": [
         "API key exchange and bearer authentication",
-        "Bookmark creation from web, extension, mobile, and CLI"
+        "Bookmark creation from web, extension, mobile, and CLI",
+        "CLI server and API key setup",
+        "Account dump to a local archive with the CLI",
+        "Data migration between two servers with the CLI",
+        "Account data wipe with the CLI"
       ],
       "what": "The CLI sends the user's API key as a Bearer token to the server's tRPC API.",
       "checked_at": "apps/web/server/api/client.ts:18"
@@ -8039,7 +10652,7 @@
         "at": "packages/shared/config.ts:219"
       },
       "needed_for": [
-        "Runtime metrics, tracing, error reporting, and sandbox offloading"
+        "Prometheus metrics scraping"
       ],
       "what": "GET /api/metrics requires the PROMETHEUS_AUTH_TOKEN bearer token."
     },
@@ -8057,7 +10670,7 @@
         "at": "packages/shared/config.ts:219"
       },
       "needed_for": [
-        "Runtime metrics, tracing, error reporting, and sandbox offloading"
+        "Prometheus metrics scraping"
       ],
       "what": "The workers' /metrics endpoint requires the same Prometheus bearer token."
     },
@@ -8075,7 +10688,7 @@
         "at": "packages/shared/config.ts:181"
       },
       "needed_for": [
-        "Runtime metrics, tracing, error reporting, and sandbox offloading"
+        "Untrusted content processing in the remote sandbox"
       ],
       "what": "The remote sandbox server accepts only requests carrying the shared SANDBOX_REMOTE_TOKEN as a bearer token (the client sends it at workers/sandbox/client.ts:48)."
     },
@@ -8152,6 +10765,59 @@
         "Mobile offline reading synchronization"
       ],
       "what": "Sign the mobile app in by pasting an API key made in the web app's settings; the server validates it."
+    },
+    {
+      "interface": "Sign-in and registration screens",
+      "unit": "@karakeep/web",
+      "method": "form",
+      "at": "apps/web/components/signin/SignInForm.tsx:40",
+      "has": "serverConfig.demoMode",
+      "account": {
+        "from": "external",
+        "env": [
+          "DEMO_MODE_EMAIL",
+          "DEMO_MODE_PASSWORD"
+        ],
+        "at": "packages/shared/config.ts:193"
+      },
+      "needed_for": [
+        "Sign-in via credentials or OIDC"
+      ],
+      "what": "In demo mode the sign-in page shows the email and password of the demo account, which the operator creates and gives in DEMO_MODE_*."
+    },
+    {
+      "interface": "REST API v1",
+      "unit": "@karakeep/api",
+      "method": "token",
+      "at": "packages/api/routes/rss.ts:17",
+      "has": "token: z.string()",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "packages/api/routes/rss.ts:35"
+      },
+      "what": "GET /lists/:listId of the RSS routes takes the RSS token of the list in the query, or none when the list is public (packages/trpc/models/lists.ts:170-175).",
+      "needed_for": [
+        "Public list page and list RSS feed"
+      ]
+    },
+    {
+      "interface": "Health, version, metrics and public routes",
+      "unit": "@karakeep/api",
+      "method": "token",
+      "at": "packages/api/routes/public/assets.ts:27",
+      "has": "verifySignedToken",
+      "account": {
+        "from": "none",
+        "env": [
+          "NEXTAUTH_SECRET"
+        ],
+        "at": "packages/api/routes/public/assets.ts:29"
+      },
+      "what": "A public asset is served only with a short-lived token the server signed for that asset, with its signing secret.",
+      "needed_for": [
+        "Public asset download with a signed link"
+      ]
     }
   ],
   "gaps": [
@@ -8170,20 +10836,14 @@
     {
       "class": "secret_in_source",
       "unit": "@karakeep/seed-snapshot",
-      "what": "tools/seed-snapshot/src/index.ts:29 holds the seed users' password, and scripts/dev-worktree.sh:162 prints it after start; tools/seed-snapshot/docker-compose.yml lines 14, 16 and 27 hold literal secrets.",
+      "what": "tools/seed-snapshot/src/index.ts:29 holds the seed users' password, and scripts/dev-worktree.sh:162 prints it after start; index.ts:1100 holds the token of a sample webhook; tools/seed-snapshot/docker-compose.yml lines 14, 16 and 27 hold literal secrets.",
       "why": "Development seed credentials in tracked source."
     },
     {
       "class": "secret_in_source",
       "unit": "@karakeep/benchmarks",
-      "what": "packages/benchmarks/docker-compose.yml lines 12, 14, 24, 47 and 48 hold literal secrets (auth secret, Meilisearch key, Garage S3 keys).",
-      "why": "Benchmark-only values written in the compose file."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "@karakeep/root",
-      "what": "Templates hold placeholder values on secret lines: .env.sample:3, docker/.env.sample:4 and :6, kubernetes/.secrets_sample:2-4, tools/compare-models/.env.example:2 and :18.",
-      "why": "A literal is written on the line; whether each is only a placeholder was not established."
+      "what": "packages/benchmarks/docker-compose.yml lines 12, 14, 24, 47 and 48 hold literal secrets (auth secret, Meilisearch key, Garage S3 keys), packages/benchmarks/src/seed.ts:66 the password of the benchmark user, and docker/garage/garage.toml:9 the RPC secret of the Garage container this stack and the end-to-end stack share.",
+      "why": "Benchmark and test values written in tracked files; secrets.json lists each line."
     },
     {
       "class": "environment_file",
@@ -8194,8 +10854,8 @@
     {
       "class": "other_kind",
       "unit": "@karakeep/root",
-      "what": "Lint, format and typecheck: pnpm lint && pnpm exec sherif (.github/workflows/ci.yml:45), pnpm format (:58), pnpm typecheck (:71), and pnpm preflight (package.json:30).",
-      "why": "Static checks, not tests, starts, builds or preparation."
+      "what": "Lint, format, typecheck and lockfile checks: pnpm lint && pnpm exec sherif (.github/workflows/ci.yml:45), pnpm format (:58), pnpm typecheck (:71), gh actions-lock --verify (:32), pnpm preflight (package.json:30) and the three lines of .husky/pre-commit; their fixing forms lint:fix, format:fix and preflight:fix (package.json:25-31) and clean, clean:workspaces (:9-10); every package repeats lint, format and typecheck scripts of its own, which turbo runs.",
+      "why": "Static checks and cleaning, not tests, starts, builds or preparation."
     },
     {
       "class": "other_kind",
@@ -8205,15 +10865,9 @@
     },
     {
       "class": "other_kind",
-      "unit": null,
-      "what": "The Chrome image step (.github/workflows/chrome.yml:62) loads a local image at line 70.",
-      "why": "This step alone is not evidence of publication."
-    },
-    {
-      "class": "other_kind",
       "unit": "@karakeep/benchmarks",
-      "what": "pnpm bench (packages/benchmarks/package.json:8) and pnpm seed:snapshot (package.json:16) start their own docker compose stacks to measure performance or record a new seed snapshot.",
-      "why": "Benchmark and snapshot recording, not tests of behaviour."
+      "what": "pnpm --filter @karakeep/benchmarks bench (packages/benchmarks/README.md:8, script at packages/benchmarks/package.json:8) starts its own docker compose stack and measures the main APIs.",
+      "why": "A performance measure, not a test of behaviour: none of the kinds covers it."
     },
     {
       "class": "no_tests",
@@ -8324,27 +10978,15 @@
       "why": "STRIPE_*, REVENUECAT_*, OAUTH_* and the release workflows use those services."
     },
     {
-      "class": "outside_repository",
-      "unit": null,
-      "what": "Variables set in the repository but read only by outside tools: PUPPETEER_SKIP_DOWNLOAD and PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD (tooling/github/setup/action.yml:17-18), MEILI_NO_ANALYTICS (docker/docker-compose.yml:38), SENTRY_AUTH_TOKEN and EAS_SKIP_AUTO_FINGERPRINT (.github/workflows/android.yml:42-43), GH_TOKEN (.github/workflows/ci.yml:22), SENTRY_DISABLE_AUTO_UPLOAD (apps/mobile/package.json:10).",
-      "why": "Their readers are npm packages, Next.js, Meilisearch, Sentry, EAS or gh, not code of this repository; they are left out of environment."
-    },
-    {
       "class": "not_established",
       "unit": null,
-      "what": "NEXTAUTH_URL_INTERNAL (docker/Dockerfile:213) and NEXT_PUBLIC_SECRET (kubernetes/.secrets_sample:4) have no reader in the repository. CLI_VERSION (apps/cli/src/index.ts:76) is defined by the bundler (apps/cli/vite.config.mts:34), and DEV, EXPO_OS and NEXT_RUNTIME are set by Astro, Expo and Next.js; Dockerfile build arguments (NODE_VERSION, MONOLITH_VERSION, YTDLP_*, S6_OVERLAY_*, GOOGLE_CHROME_VERSION, DEBIAN_DIGEST, BUILD_REVISION) are build-time values, and the shell scripts' own locals are not variables an operator sets. None of these is listed in environment.",
-      "why": "git grep finds only the setting lines, or a reader whose value a tool sets."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@karakeep/db",
-      "what": "pnpm db:studio (package.json:14, drizzle-kit studio at packages/db/package.json:12) opens Drizzle Studio.",
-      "why": "A tool for browsing the database, not needed to test, start or build."
+      "what": "NEXTAUTH_URL_INTERNAL (docker/Dockerfile:213) and NEXT_PUBLIC_SECRET (kubernetes/.secrets_sample:4) are set and nothing in the repository reads them; they are not listed in environment.",
+      "why": "git grep finds only the setting lines. NEXTAUTH_URL_INTERNAL was read by NextAuth, which the code no longer uses. The names a tool fills in by itself (CLI_VERSION from apps/cli/vite.config.mts:34, DEV, EXPO_OS, NEXT_RUNTIME, npm_package_version, GITHUB_RUN_ID and GITHUB_RUN_ATTEMPT of cli.yml:26, PATH and HOME), the checksum arguments of the Dockerfiles and the locals of the shell scripts are no operator settings either."
     },
     {
       "class": "other_kind",
       "unit": "@karakeep/docs",
-      "what": "Docusaurus swizzle, clear, write-translations, write-heading-ids and gen-api (docs/package.json:9-16).",
+      "what": "The docusaurus, swizzle, clear, write-translations and write-heading-ids scripts of the documentation (docs/package.json:6, :9, :11, :13, :14).",
       "why": "Authoring and cleaning documentation."
     },
     {
@@ -8374,8 +11016,50 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "pullfrog.yml:28-47 runs the Pullfrog AI agent action on workflow_dispatch with 13 provider keys from secrets (ANTHROPIC_API_KEY, CLAUDE_CODE_OAUTH_TOKEN, OPENAI_API_KEY, GOOGLE_GENERATIVE_AI_API_KEY, GEMINI_API_KEY, XAI_API_KEY, DEEPSEEK_API_KEY, MOONSHOT_API_KEY, KIMI_API_KEY, META_MODEL_API_KEY, OPENROUTER_API_KEY, AI_GATEWAY_API_KEY, OPENCODE_API_KEY, lines 34-47); the Bedrock, Vertex, Azure and OpenAI-compatible keys (50-80) are commented out.",
-      "why": "An AI agent run, not a test, start, build, preparation, debug or release; its keys have no command to be used for."
+      "what": ".github/workflows/pullfrog.yml:28-47 runs the Pullfrog AI agent action by hand. Its 13 active provider keys are in environment; the Bedrock, Vertex, Azure and OpenAI-compatible keys (lines 50-80) are commented out.",
+      "why": "An AI agent run, not a test, start, build, preparation, debug or release."
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "Maintenance commands of the guides: docker compose logs and down (docs/docs/08-development/01-setup.md:212, :215, :234), docker compose pull chrome and up -d chrome (docs/docs/06-administration/09-chrome-image-migration.md:41-42), docker compose up -d meilisearch (docs/docs/06-administration/10-meilisearch-upgrade.md:46), kubectl set env (:60, :66), kubectl patch and create secret (docs/docs/02-installation/04-kubernetes.md:72, :82), make clean (kubernetes/Makefile:21), karakeep migrate between two servers (docs/docs/06-administration/06-server-migration.md:36), npx skills add for an AI assistant (docs/docs/05-integrations/07-agentic-skills.md:16) and the i18n.mjs report and apply commands that fill translations (.agents/skills/fill-translations/SKILL.md:31, :54).",
+      "why": "They stop, inspect or adjust a running installation, copy its data or keep its texts; the commands that start or deploy it have their entries."
+    },
+    {
+      "class": "other_kind",
+      "unit": "@karakeep/sdk",
+      "what": "pnpm run run (packages/sdk/package.json:36) loads src/index.ts, which only exports the client.",
+      "why": "It starts nothing: the module has no code that runs."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "docker/docker-compose.build.yml builds the all-in-one image and starts it with Chrome and Meilisearch, and no script, workflow or page names a command for it.",
+      "why": "git grep finds no reference to the file; a command would be a guess."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "@karakeep/browser-extension",
+      "what": "The publication of the extension in the browser stores.",
+      "why": ".github/workflows/extension.yml:30-40 only uploads the two archives as artifacts of the run."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "The publication of the marketing site and of the documentation site.",
+      "why": "No workflow deploys apps/landing or docs. The deploy script of the documentation (docs/package.json:10) is the only declaration."
+    },
+    {
+      "class": "not_established",
+      "unit": "@karakeep/plugins",
+      "what": "The plugin tests do not run in continuous integration.",
+      "why": "Their step is commented out (.github/workflows/ci.yml:186-188) and gives no reason."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "Installations the guides describe with files kept elsewhere: the Arch Linux package and its karakeep.target (docs/docs/02-installation/03-archlinux.md:14, :39), the Helm charts (charts/README.md:1), Unraid (02-unraid.md:17), TrueNAS (08-truenas.md:7), Karakeep Cloud (09-cloud-hosting.md:7), PikaPods (10-pikapods.md:11) and Hostinger (11-hostinger.md:11).",
+      "why": "Packages, charts and templates live in other repositories or services: this one holds only the page that names them."
     }
   ]
 }

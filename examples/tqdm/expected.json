@@ -80,16 +80,124 @@
       "resolved": null,
       "scope": "optional",
       "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "tqdm",
+      "name": "requests",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "tqdm",
+      "name": "envwrap",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "tqdm",
+      "name": "slack-sdk",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml"
     }
   ],
-  "frameworks": [],
-  "services": [],
+  "frameworks": [
+    {
+      "name": "pytest",
+      "unit": "tqdm",
+      "evidence": "pyproject.toml#L113"
+    },
+    {
+      "name": "Tkinter",
+      "unit": "tqdm",
+      "evidence": "tqdm/tk.py#L11"
+    },
+    {
+      "name": "ipywidgets",
+      "unit": "tqdm",
+      "evidence": "pyproject.toml#L87"
+    }
+  ],
+  "services": [
+    {
+      "name": "Slack",
+      "kind": "api",
+      "evidence": "tqdm/contrib/slack.py#L34"
+    },
+    {
+      "name": "Telegram",
+      "kind": "api",
+      "evidence": "tqdm/contrib/telegram.py#L26"
+    },
+    {
+      "name": "Discord",
+      "kind": "api",
+      "evidence": "tqdm/contrib/discord.py#L28"
+    },
+    {
+      "name": "Github Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/test.yml#L35"
+    },
+    {
+      "name": "GitHub",
+      "kind": "code-hosting",
+      "evidence": ".github/workflows/test.yml#L107"
+    },
+    {
+      "name": "Github Pages",
+      "kind": "hosting",
+      "evidence": ".github/workflows/check.yml#L62"
+    },
+    {
+      "name": "PyPI",
+      "kind": "registry",
+      "evidence": ".github/workflows/test.yml#L85"
+    },
+    {
+      "name": "Docker Hub",
+      "kind": "registry",
+      "evidence": ".github/workflows/test.yml#L120"
+    },
+    {
+      "name": "GitHub Packages Docker registry",
+      "kind": "registry",
+      "evidence": ".github/workflows/test.yml#L134"
+    },
+    {
+      "name": "Snap Store",
+      "kind": "distribution",
+      "evidence": ".github/workflows/test.yml#L113"
+    },
+    {
+      "name": "Coveralls",
+      "kind": "coverage",
+      "evidence": "pyproject.toml#L163"
+    },
+    {
+      "name": "Codecov",
+      "kind": "coverage",
+      "evidence": "pyproject.toml#L164"
+    },
+    {
+      "name": "Codacy",
+      "kind": "coverage",
+      "evidence": "pyproject.toml#L165"
+    }
+  ],
   "needs": {
     "container": false,
     "reason": "The declared workflows use the native package toolchain."
   },
   "traps": [
     "The CLI copies data from stdin to stdout and prints progress to stderr.",
-    "The notebook backend needs ipywidgets and an initialized notebook frontend."
+    "The notebook backend needs ipywidgets and an initialized notebook frontend.",
+    "The Dockerfile and snapcraft.yaml are not in the repository: make writes them (Makefile:108 and .meta/mksnap.py) before the image and the snap are built.",
+    "The Telegram reporter never deletes its message: tqdm/contrib/telegram.py:83 lacks the f prefix."
   ]
 }

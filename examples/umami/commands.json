@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "umami",
   "commit": "b18d5144dfe7342edeeca6f61d13ba3baabed9ad",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -67,7 +67,8 @@
         ]
       },
       "in_daodan": "not measured",
-      "what": "Runs the unit tests in continuous integration."
+      "what": "Runs the unit tests in continuous integration.",
+      "note": "The job runs only in the repository umami-software/umami (.github/workflows/ci.yml:15)."
     },
     {
       "kind": "tests",
@@ -106,7 +107,8 @@
       "targets": [
         "@umami/api-client",
         "@umami/mcp"
-      ]
+      ],
+      "note": "The job runs only in the repository umami-software/umami (.github/workflows/ci.yml:15)."
     },
     {
       "kind": "tests",
@@ -150,8 +152,17 @@
       "grade": "dichiarato",
       "declared_in": "package.json:58",
       "has": "test:watch",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm generate:db:client",
+            "at": "package.json:39"
+          }
+        ]
+      },
       "in_daodan": "not measured",
-      "what": "Runs the unit tests and watches the files."
+      "what": "Runs the unit tests and watches the files.",
+      "note": "The script pretest runs before test only, so the Prisma client must have been generated."
     },
     {
       "kind": "tests",
@@ -308,6 +319,12 @@
             "name": "docker compose",
             "at": "scripts/test-api.ts:320"
           }
+        ],
+        "files": [
+          {
+            "name": "docker-compose.test.yml",
+            "at": "scripts/test-api.ts:24"
+          }
         ]
       },
       "in_daodan": "not measured",
@@ -323,6 +340,8 @@
       ],
       "runner": "playwright",
       "scope": "integration",
+      "port": 3100,
+      "port_in": "scripts/test-api.ts:31",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:63",
@@ -355,6 +374,8 @@
       ],
       "runner": "playwright",
       "scope": "integration",
+      "port": 3100,
+      "port_in": "scripts/test-api.ts:31",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:64",
@@ -364,6 +385,12 @@
           {
             "name": "docker compose",
             "at": "scripts/test-api.ts:320"
+          }
+        ],
+        "files": [
+          {
+            "name": "docker-compose.test.yml",
+            "at": "scripts/test-api.ts:24"
           }
         ]
       },
@@ -382,6 +409,8 @@
       ],
       "runner": "playwright",
       "scope": "integration",
+      "port": 3100,
+      "port_in": "tests/api/paths.ts:8",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:65",
@@ -408,12 +437,28 @@
       ],
       "runner": "playwright",
       "scope": "integration",
+      "port": 3100,
+      "port_in": "scripts/test-api.ts:31",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:68",
       "has": "--coverage-report",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": "scripts/test-api.ts:320"
+          }
+        ],
+        "files": [
+          {
+            "name": "docker-compose.test.yml",
+            "at": "scripts/test-api.ts:24"
+          }
+        ]
+      },
       "in_daodan": "not measured",
-      "what": "The API tests, printing the endpoint coverage without failing on it."
+      "what": "The API tests on the same disposable stack, printing the endpoint coverage without failing on it."
     },
     {
       "kind": "tests",
@@ -503,7 +548,8 @@
         ]
       },
       "in_daodan": "not measured",
-      "what": "Starts the development server of the whole app."
+      "what": "Starts the development server of the whole app.",
+      "note": "The start needs neither geo/ nor public/script.js: the geolocation file is opened only for a visitor address that is not local (src/lib/detect.ts:91), and the script is asked only by the test console or with UMAMI_SELF_TRACK."
     },
     {
       "kind": "starts",
@@ -562,6 +608,9 @@
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:19",
+      "also_in": [
+        "README.md:67"
+      ],
       "has": "next start",
       "needs": {
         "services": [
@@ -632,6 +681,9 @@
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:23",
+      "also_in": [
+        "README.md:72"
+      ],
       "has": "start-env.js",
       "needs": {
         "commands": [
@@ -672,8 +724,33 @@
       "grade": "dichiarato",
       "declared_in": "package.json:21",
       "has": "start:docker",
+      "needs": {
+        "services": [
+          {
+            "name": "PostgreSQL",
+            "at": "scripts/check-db.js:47"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "scripts/check-db.js:16"
+          },
+          {
+            "name": "APP_SECRET",
+            "at": "src/lib/app-secret.ts:2"
+          }
+        ],
+        "commands": [
+          {
+            "name": "pnpm build:docker",
+            "at": "package.json:20"
+          }
+        ]
+      },
       "in_daodan": "not measured",
-      "what": "Checks and migrates the database, updates the tracker and starts the stand-alone server."
+      "what": "Checks and migrates the database, updates the tracker and starts the stand-alone server.",
+      "note": "The image does not use it: its package.json is empty (Dockerfile:69) and its command is scripts/start-docker.sh."
     },
     {
       "kind": "starts",
@@ -711,6 +788,24 @@
       "grade": "dichiarato",
       "declared_in": "package.json:24",
       "has": "node server.js",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm build:docker",
+            "at": "package.json:20"
+          }
+        ],
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "src/lib/prisma.ts:869"
+          },
+          {
+            "name": "APP_SECRET",
+            "at": "src/lib/app-secret.ts:2"
+          }
+        ]
+      },
       "in_daodan": "not measured",
       "what": "Starts the stand-alone server of the build output.",
       "note": "server.js is not in the repository; the container build copies it from .next/standalone."
@@ -812,7 +907,55 @@
       },
       "in_daodan": "not measured",
       "what": "Starts the released image with PostgreSQL.",
-      "note": "The placeholder of APP_SECRET is refused by the server at start, so it must be replaced."
+      "note": "Compose stops when APP_SECRET is not set (docker-compose.yml:10). The two-factor key it writes is a placeholder, which the server treats as not configured."
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "--force-recreate",
+        "-d"
+      ],
+      "ports": [
+        {
+          "service": "umami",
+          "port": 3000,
+          "port_in": "docker-compose.yml:6"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:108",
+      "has": "docker compose up --force-recreate -d",
+      "from_docs": true,
+      "configured_in": "docker-compose.yml:3",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": "README.md:108"
+          }
+        ],
+        "commands": [
+          {
+            "name": "docker compose pull",
+            "at": "README.md:107"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_SECRET",
+            "at": "docker-compose.yml:10"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Starts the stack again on the images just pulled."
     },
     {
       "kind": "starts",
@@ -843,10 +986,17 @@
             "name": ".env made from env.sample",
             "at": "podman/README.md:6"
           }
+        ],
+        "tools": [
+          {
+            "name": "podman-compose",
+            "at": "podman/README.md:8"
+          }
         ]
       },
       "in_daodan": "not measured",
-      "what": "Starts the released image with PostgreSQL under Podman."
+      "what": "Starts the released image with PostgreSQL under Podman.",
+      "note": "The template holds the placeholder of APP_SECRET that the server refuses at start (src/lib/app-secret.ts:4), so it must be replaced."
     },
     {
       "kind": "starts",
@@ -871,8 +1021,58 @@
       "grade": "dichiarato",
       "declared_in": "podman/umami.service:9",
       "has": "up -d",
+      "needs": {
+        "files": [
+          {
+            "name": "the .env of the EnvironmentFile line",
+            "at": "podman/umami.service:8"
+          }
+        ]
+      },
       "in_daodan": "not measured",
-      "what": "The same stack started by a system service."
+      "what": "The same stack started by a systemd unit, which the project installs for the current user."
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": "podman",
+      "argv": [
+        "./install-systemd-user-service"
+      ],
+      "ports": [
+        {
+          "service": "umami",
+          "port": 3000,
+          "port_in": "podman/podman-compose.yml:8"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "podman/README.md:34",
+      "has": "./install-systemd-user-service",
+      "from_docs": true,
+      "configured_in": "podman/install-systemd-user-service:10",
+      "needs": {
+        "tools": [
+          {
+            "name": "systemd",
+            "at": "podman/install-systemd-user-service:8"
+          },
+          {
+            "name": "podman-compose",
+            "at": "podman/umami.service:9"
+          }
+        ],
+        "files": [
+          {
+            "name": "umami.service with its two paths edited",
+            "at": "podman/README.md:18"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Installs the systemd unit for the current user, enables it and starts the stack."
     },
     {
       "kind": "starts",
@@ -901,10 +1101,62 @@
             "name": "docker compose",
             "at": "scripts/test-api.ts:320"
           }
+        ],
+        "files": [
+          {
+            "name": "docker-compose.test.yml",
+            "at": "scripts/test-api.ts:24"
+          }
         ]
       },
       "in_daodan": "not measured",
       "what": "Builds the image and starts the disposable test stack, and leaves it running."
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "docker-compose.test.yml",
+        "-p",
+        "umami-api-test",
+        "--profile",
+        "postgres",
+        "up",
+        "-d",
+        "--wait",
+        "--wait-timeout",
+        "300",
+        "--build"
+      ],
+      "ports": [
+        {
+          "service": "umami",
+          "port": 3100,
+          "port_in": "docker-compose.test.yml:24"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/test-api.ts:312",
+      "has": "'up', '-d', '--wait'",
+      "configured_in": "docker-compose.test.yml:19",
+      "inside": "scripts/test-api.ts",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": "scripts/test-api.ts:320"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "The command inside the test script: it builds the image from this source and waits for the stack to be healthy.",
+      "note": "With --e2e the project is umami-e2e-test and the port 3200, with --clickhouse the profile is clickhouse, and --no-build leaves the last word out."
     },
     {
       "kind": "starts",
@@ -951,6 +1203,9 @@
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/mcp/README.md:82",
+      "also_in": [
+        "packages/mcp/README.md:106"
+      ],
       "has": "@umami/mcp",
       "from_docs": true,
       "configured_in": "packages/mcp/package.json:11",
@@ -967,7 +1222,7 @@
         ]
       },
       "in_daodan": "not measured",
-      "what": "Starts the published MCP server from an assistant's configuration."
+      "what": "Starts the published MCP server from an assistant's configuration, against a self-hosted server or, with UMAMI_API_KEY alone, against Umami Cloud."
     },
     {
       "kind": "builds",
@@ -1008,7 +1263,8 @@
         ]
       },
       "in_daodan": "not measured",
-      "what": "Builds everything in continuous integration."
+      "what": "Builds everything in continuous integration.",
+      "note": "The job runs only in the repository umami-software/umami (.github/workflows/ci.yml:15)."
     },
     {
       "kind": "builds",
@@ -1022,12 +1278,23 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:36",
       "has": "build:packages",
-      "in_daodan": "not measured",
-      "what": "Builds the two packages in continuous integration.",
       "targets": [
         "@umami/api-client",
         "@umami/mcp"
-      ]
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/ci.yml:31"
+        }
+      ],
+      "in_daodan": "not measured",
+      "what": "Builds the two packages in continuous integration.",
+      "note": "The job runs only in the repository umami-software/umami (.github/workflows/ci.yml:15)."
     },
     {
       "kind": "builds",
@@ -1048,6 +1315,11 @@
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:18",
+      "also_in": [
+        "README.md:59",
+        "README.md:101",
+        "CONTRIBUTING.md:26"
+      ],
       "has": "check:env build:db check:db",
       "needs": {
         "services": [
@@ -1298,9 +1570,15 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:31",
+      "also_in": [
+        "README.md:38",
+        "CONTRIBUTING.md:25",
+        "README.md:100"
+      ],
       "has": "pnpm install",
       "in_daodan": "not measured",
-      "what": "Installs the workspace's dependencies."
+      "what": "Installs the workspace's dependencies.",
+      "note": "The job runs only in the repository umami-software/umami (.github/workflows/ci.yml:15)."
     },
     {
       "kind": "prepares",
@@ -1351,6 +1629,124 @@
       "unit": "umami",
       "root": ".",
       "argv": [
+        "apk",
+        "add",
+        "--no-cache",
+        "libc6-compat"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:11",
+      "has": "apk add --no-cache libc6-compat",
+      "also_in": [
+        "Dockerfile:65"
+      ],
+      "in_daodan": "not measured",
+      "what": "Installs the C library compatibility package in the dependency stage of the image; the last stage adds curl for the health checks."
+    },
+    {
+      "kind": "prepares",
+      "unit": "umami",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "pnpm@${PNPM_VERSION}"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:18",
+      "has": "npm install -g pnpm@${PNPM_VERSION}",
+      "also_in": [
+        "Dockerfile:29",
+        "Dockerfile:66"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PNPM_VERSION",
+            "at": "Dockerfile:8"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Installs pnpm in the stages of the image."
+    },
+    {
+      "kind": "prepares",
+      "unit": "umami",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "add",
+        "npm-run-all",
+        "dotenv",
+        "chalk",
+        "semver",
+        "prisma@${PRISMA_VERSION}",
+        "@prisma/client@${PRISMA_VERSION}",
+        "@prisma/adapter-pg@${PRISMA_VERSION}"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:78",
+      "has": "pnpm add npm-run-all dotenv chalk semver",
+      "needs": {
+        "env": [
+          {
+            "name": "PRISMA_VERSION",
+            "at": "Dockerfile:53"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Installs in the last stage of the image what the start scripts need, outside the lockfile."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "pull",
+        "docker.umami.is/umami-software/umami:latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:83",
+      "has": "docker pull docker.umami.is/umami-software/umami:latest",
+      "from_docs": true,
+      "in_daodan": "not measured",
+      "what": "Downloads the released image."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "pull"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:107",
+      "has": "docker compose pull",
+      "from_docs": true,
+      "configured_in": "docker-compose.yml:3",
+      "in_daodan": "not measured",
+      "what": "Downloads the newest images of the stack before an update."
+    },
+    {
+      "kind": "prepares",
+      "unit": "umami",
+      "root": ".",
+      "argv": [
         "pnpm",
         "openapi:generate"
       ],
@@ -1359,7 +1755,8 @@
       "declared_in": ".github/workflows/ci.yml:33",
       "has": "openapi:generate",
       "in_daodan": "not measured",
-      "what": "Generates the OpenAPI document in continuous integration."
+      "what": "Generates the OpenAPI document in continuous integration.",
+      "note": "The job runs only in the repository umami-software/umami (.github/workflows/ci.yml:15)."
     },
     {
       "kind": "prepares",
@@ -1792,6 +2189,7 @@
         "package.json:17"
       ],
       "why": "Nothing declares a debug command; the server is a Node.js program started by next dev and Node.js reads its inspector flag from NODE_OPTIONS.",
+      "note": "The queries go to the debug library: LOG_QUERY with DEBUG=umami:prisma shows them without an inspector.",
       "in_daodan": "not measured",
       "what": "Starts the development server with the Node.js inspector."
     },
@@ -1840,8 +2238,21 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/cd-cloud.yml:21",
       "has": "mr-smithers-excellent/docker-build-push@v6",
-      "what": "Build and publish the Docker image.",
-      "in_daodan": "not measured"
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_USERNAME",
+            "at": ".github/workflows/cd-cloud.yml:28"
+          },
+          {
+            "name": "DOCKER_PASSWORD",
+            "at": ".github/workflows/cd-cloud.yml:29"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Builds the Docker image and pushes it to Docker Hub as umamisoftware/umami, with the tag cloud-latest and one with a random hash, on a push to the branches analytics and cloud.",
+      "note": "The build argument DATABASE_TYPE it passes is declared by no ARG line of the Dockerfile. The job is named build, push and deploy, and no step deploys."
     },
     {
       "kind": "deploys",
@@ -1859,8 +2270,16 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/cd.yml:109",
       "has": "docker/build-push-action@v5",
-      "what": "Build and push the container image.",
-      "in_daodan": "not measured"
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/cd.yml:41"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Builds the container image for amd64 and arm64 and pushes it to the GitHub Container Registry, on a version tag or by hand."
     },
     {
       "kind": "deploys",
@@ -1879,8 +2298,20 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/cd.yml:120",
       "has": "docker/build-push-action@v5",
-      "what": "Build and push the container image.",
-      "in_daodan": "not measured"
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_USERNAME",
+            "at": ".github/workflows/cd.yml:48"
+          },
+          {
+            "name": "DOCKER_PASSWORD",
+            "at": ".github/workflows/cd.yml:49"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Builds the same image and pushes it to Docker Hub as umamisoftware/umami, only in the repository umami-software/umami."
     }
   ],
   "environment": [
@@ -1984,11 +2415,6 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "ci",
-          "at": ".github/workflows/cd-cloud.yml:26",
-          "how": "literal"
-        },
-        {
           "where": "compose",
           "at": "podman/podman-compose.yml:11",
           "how": "reference"
@@ -1999,7 +2425,7 @@
           "how": "literal"
         }
       ],
-      "what": "Where set, the build does not ask for DATABASE_URL."
+      "what": "Where set, the build does not ask for DATABASE_URL; no other line reads it, and the build argument of that name in .github/workflows/cd-cloud.yml:26 reaches no ARG line of the Dockerfile."
     },
     {
       "name": "APP_SECRET",
@@ -2008,7 +2434,8 @@
         "umami"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/lib/app-secret.ts:2",
       "required": true,
@@ -2022,7 +2449,7 @@
         {
           "where": "compose",
           "at": "docker-compose.yml:10",
-          "how": "literal"
+          "how": "reference"
         },
         {
           "where": "compose",
@@ -2059,7 +2486,8 @@
         "umami"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/lib/two-factor/crypto.ts:12",
       "required": false,
@@ -2086,7 +2514,9 @@
         "umami"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "builds",
+        "tests"
       ],
       "read_in": "src/lib/clickhouse.ts:41",
       "required": false,
@@ -2108,7 +2538,8 @@
         "umami"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "builds"
       ],
       "read_in": "src/lib/redis.ts:109",
       "required": false,
@@ -2470,7 +2901,7 @@
       ],
       "read_in": "src/lib/ip.ts:73",
       "required": false,
-      "default_in": null,
+      "default_in": "src/lib/ip.ts:73",
       "set_in": [],
       "what": "The proxies whose headers are believed."
     },
@@ -2505,7 +2936,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker/proxy.ts:78",
+      "read_in": [
+        "src/app/login/page.tsx:7",
+        "docker/proxy.ts:78"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -2743,13 +3177,41 @@
         "umami"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "debug"
       ],
-      "read_in": "src/lib/prisma.ts:734",
+      "read_in": [
+        "src/lib/prisma.ts:734",
+        "src/lib/prisma.ts:883",
+        "src/lib/clickhouse.ts:715"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Writes the queries to the log."
+      "what": "Passes the queries to the debug log, which prints them where DEBUG selects umami:prisma or umami:clickhouse."
+    },
+    {
+      "name": "DEBUG",
+      "secret": false,
+      "units": [
+        "umami"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "src/lib/auth.ts:28",
+        "src/lib/prisma.ts:15",
+        "src/lib/clickhouse.ts:32",
+        "src/lib/kafka.ts:7",
+        "src/lib/redis.ts:4",
+        "src/app/mcp/route.ts:12"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The debug library reads it to choose which umami: namespaces it prints; the lines cited create them."
     },
     {
       "name": "MCP_ENABLED",
@@ -2955,7 +3417,8 @@
       "secret": false,
       "units": [],
       "used_for": [
-        "starts"
+        "starts",
+        "debug"
       ],
       "read_in": "Dockerfile:57",
       "required": false,
@@ -2968,6 +3431,45 @@
         }
       ],
       "what": "Options of Node.js in the container."
+    },
+    {
+      "name": "NODE_IMAGE_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "Dockerfile:7",
+      "required": false,
+      "default_in": "Dockerfile:1",
+      "set_in": [],
+      "what": "Build argument: the tag of the Node.js image of every stage."
+    },
+    {
+      "name": "PNPM_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "Dockerfile:18",
+      "required": false,
+      "default_in": "Dockerfile:2",
+      "set_in": [],
+      "what": "Build argument: the version of pnpm the image installs."
+    },
+    {
+      "name": "PRISMA_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "Dockerfile:79",
+      "required": false,
+      "default_in": "Dockerfile:4",
+      "set_in": [],
+      "what": "Build argument: the version of Prisma the last stage installs."
     },
     {
       "name": "VERCEL",
@@ -3158,6 +3660,21 @@
       "what": "Changes retries, workers and reports of the tests."
     },
     {
+      "name": "TZ",
+      "secret": false,
+      "units": [
+        "umami"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "src/app/(main)/websites/[websiteId]/(reports)/retention/Retention.test.tsx:40",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The time zone of the process, which one unit test changes and restores."
+    },
+    {
       "name": "PLAYWRIGHT_BASE_URL",
       "secret": false,
       "units": [
@@ -3273,9 +3790,9 @@
       "default_in": "scripts/test-api.ts:31",
       "set_in": [
         {
-          "where": "compose",
-          "at": "docker-compose.test.yml:24",
-          "how": "literal"
+          "where": "script",
+          "at": "scripts/test-api.ts:33",
+          "how": "reference"
         }
       ],
       "what": "The port of the test stack."
@@ -3340,7 +3857,7 @@
       ],
       "read_in": "tests/api/coverage/reporter.ts:20",
       "required": false,
-      "default_in": null,
+      "default_in": "tests/api/coverage/reporter.ts:20",
       "set_in": [
         {
           "where": "script",
@@ -3403,6 +3920,11 @@
           "how": "literal"
         },
         {
+          "where": "compose",
+          "at": "podman/podman-compose.yml:28",
+          "how": "reference"
+        },
+        {
           "where": "template",
           "at": "podman/env.sample:19",
           "how": "literal"
@@ -3431,6 +3953,11 @@
           "where": "compose",
           "at": "docker-compose.test.yml:48",
           "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "podman/podman-compose.yml:29",
+          "how": "reference"
         },
         {
           "where": "template",
@@ -3584,7 +4111,7 @@
         "starts"
       ],
       "read_in": "packages/mcp/src/stdio.ts:29",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -3593,7 +4120,7 @@
           "how": "literal"
         }
       ],
-      "what": "The API key or sign-in token of a self-hosted server; either it or UMAMI_API_KEY is needed."
+      "what": "The API key or sign-in token of a self-hosted server. The server stops when both this and UMAMI_API_KEY are missing (packages/mcp/src/stdio.ts:32): one of the two is needed."
     },
     {
       "name": "UMAMI_API_KEY",
@@ -3610,11 +4137,11 @@
       "set_in": [
         {
           "where": "docs",
-          "at": "packages/mcp/README.md:99",
+          "at": "packages/mcp/README.md:107",
           "how": "literal"
         }
       ],
-      "what": "The API key of the hosted service."
+      "what": "The API key of the hosted service, in place of UMAMI_API_TOKEN: one of the two is needed."
     },
     {
       "name": "DOCKER_USERNAME",
@@ -3686,7 +4213,92 @@
           "how": "secret"
         }
       ],
-      "what": "The token the workflow pushes images with."
+      "what": "The token the workflows push images to the GitHub Container Registry and close stale issues with."
+    },
+    {
+      "name": "GITLEAKS_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/gitleaks.yml:32",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/gitleaks.yml:25",
+          "how": "literal"
+        }
+      ],
+      "what": "The version of the secret scanner the workflow downloads."
+    },
+    {
+      "name": "GITLEAKS_SHA256",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/gitleaks.yml:34",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/gitleaks.yml:26",
+          "how": "literal"
+        }
+      ],
+      "what": "The public checksum the downloaded scanner is compared with."
+    },
+    {
+      "name": "BASE_SHA",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/gitleaks.yml:45",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/gitleaks.yml:40",
+          "how": "variable"
+        }
+      ],
+      "what": "The commit the secret scan starts from."
+    },
+    {
+      "name": "HEAD_SHA",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/gitleaks.yml:50",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/gitleaks.yml:41",
+          "how": "variable"
+        }
+      ],
+      "what": "The commit the secret scan ends at."
+    },
+    {
+      "name": "DEFAULT_BRANCH",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/gitleaks.yml:46",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/gitleaks.yml:42",
+          "how": "variable"
+        }
+      ],
+      "what": "The branch a new branch is compared with in the secret scan."
     }
   ],
   "logins": [
@@ -3761,7 +4373,7 @@
       "account": {
         "from": "fixture",
         "env": [],
-        "at": "tests/api/seed/setup.ts:22"
+        "at": "tests/api/seed/setup.ts:200"
       },
       "needed_for": [
         "integration tests of umami",
@@ -3848,7 +4460,7 @@
       "method": "token",
       "at": "src/app/api/share/[slug]/route.ts:167",
       "has": "SHARE_TOKEN_TYPE",
-      "checked_at": "src/lib/auth.ts:207",
+      "checked_at": "src/lib/auth.ts:208",
       "account": {
         "from": "none",
         "env": [],
@@ -3924,13 +4536,13 @@
       "class": "no_ui_tests",
       "unit": "umami",
       "what": "No browser test opens the share pages.",
-      "why": "The eight specs of tests/e2e cover login, websites, users, teams, boards and a session dialog; shares are tested through the API only."
+      "why": "The eight specs of tests/e2e cover login, websites, users, teams, boards and a session dialog; shares are tested through the API (tests/api/shares.spec.ts) and by a component test (src/app/share/[slug]/[[...path]]/SharePage.test.tsx)."
     },
     {
       "class": "other_kind",
       "unit": "umami",
-      "what": "lint, lint:i18n, format, check, check:tracker, check:messages, openapi:check, check:api:client, postbuild and test:api:down; the release workflows cd.yml and cd-cloud.yml; gitleaks.",
-      "why": "They lint, check, format, report a build, stop a stack, release or scan."
+      "what": "lint, lint:i18n, format, check, check:tracker, check:messages, openapi:check, check:api:client, postbuild, test:api:down, podman-compose down and playwright show-report; the workflows gitleaks.yml and stale-issues.yml.",
+      "why": "They lint, check, format, report a build, stop a stack, show a report, scan for secrets or close issues."
     },
     {
       "class": "other_kind",
@@ -3945,36 +4557,6 @@
       "why": "It checks types."
     },
     {
-      "class": "secret_in_source",
-      "unit": "umami",
-      "what": "docker-compose.yml:8 and :28 write a database address and password; :10 and :12 hold placeholders.",
-      "why": "The deployable stack has a fixed database password."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "umami",
-      "what": "docker-compose.test.yml:34, :35, :36, :49, :75, :91 and :103 write addresses, passwords, the application secret and the two-factor key of the test stack.",
-      "why": "The stack is disposable and holds its own credentials."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "umami",
-      "what": ".github/workflows/ci.yml:9 and :10 and Dockerfile:40 write a secret and dummy database addresses.",
-      "why": "The build only needs the variables to be set."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "umami",
-      "what": "prisma/migrations/01_init/migration.sql:199 writes the hash of the first administrator's password and README.md:62 the password; tests/e2e/helpers.ts:10 and :14 and tests/api/helpers/constants.ts:11 write passwords of the tests.",
-      "why": "The first account and the tests' accounts have fixed passwords."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "umami",
-      "what": "podman/env.sample:5, :11 and :21 write sample credentials.",
-      "why": "It is a template to be edited."
-    },
-    {
       "class": "external_account_required",
       "unit": "umami",
       "what": "The screens Searches and Ads, the billing and the cloud sign-in need an account of Umami Cloud.",
@@ -3983,8 +4565,8 @@
     {
       "class": "outside_repository",
       "unit": "umami",
-      "what": "The runner blacksmith-4vcpu-ubuntu-2404, the third-party actions and the image a compose file pulls.",
-      "why": "They live outside the checkout; docker-compose.yml and podman-compose.yml run a released image, not this source."
+      "what": "The runner blacksmith-4vcpu-ubuntu-2404, the third-party actions and the released images that docker-compose.yml and podman/podman-compose.yml pull.",
+      "why": "They live outside the checkout: those two files run a released image, not this source. Only docker-compose.test.yml builds the image from the source."
     },
     {
       "class": "outside_repository",
@@ -3995,20 +4577,26 @@
     {
       "class": "not_established",
       "unit": "umami",
-      "what": "The build arguments of the image (NODE_IMAGE_VERSION, PNPM_VERSION, PRISMA_VERSION), the variables of the gitleaks workflow and DEBUG of the debug library are not listed in environment.",
-      "why": "The first are arguments and not variables, the second only serve a scan, and the third is read inside a dependency."
+      "what": "How a deployed database gets the SQL files of db/clickhouse/migrations and db/postgresql/data-migrations.",
+      "why": "No script of package.json, workflow, container file or document runs or names them (searched for clickhouse/migrations and data-migrations); only docker-compose.test.yml:85 loads db/clickhouse/schema.sql, in a new container."
     },
     {
-      "class": "not_established",
+      "class": "outside_repository",
       "unit": "umami",
-      "what": "Whether the development server needs geo/ or public/script.js.",
-      "why": "The geolocation file is opened only for an address that is not local, and the script is asked only by a page that tracks."
+      "what": "How @umami/mcp, @umami/api-client and @umami/components are published to npm.",
+      "why": "packages/mcp/package.json:24 sets public access, the documents install the packages from npm and scripts/bump-components.js:39 reads the published version, but no script, workflow or document runs npm publish or pnpm publish (searched the whole checkout)."
     },
     {
-      "class": "not_established",
+      "class": "outside_repository",
       "unit": "umami",
-      "what": "How the ClickHouse schema is brought up to date outside the test stack.",
-      "why": "db/clickhouse/migrations holds SQL files that no command of the project runs."
+      "what": "The deployments to Vercel, Netlify and Heroku.",
+      "why": "vercel.json declares an install command, netlify.toml a plugin and app.json an add-on and a generated secret; no file declares a deploy command, so the platform starts the deployment by its own integration."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "umami",
+      "what": "What runs the images tagged cloud-latest.",
+      "why": ".github/workflows/cd-cloud.yml ends with the push to Docker Hub and no file of the checkout names that tag again."
     }
   ]
 }

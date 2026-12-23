@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "gh-dash",
   "commit": "38fca36ba753805ad2df3598e68ea5f0790425b7",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -89,18 +89,7 @@
             "at": "docs/src/content/docs/getting-started/index.mdx:12"
           }
         ]
-      },
-      "before": [
-        {
-          "argv": [
-            "go",
-            "mod",
-            "download"
-          ],
-          "root": ".",
-          "declared_in": ".github/workflows/test.yaml:23"
-        }
-      ]
+      }
     },
     {
       "kind": "prepares",
@@ -154,7 +143,41 @@
       },
       "also_in": [
         "devbox.json:21",
-        "devbox.json:22"
+        "devbox.json:22",
+        "CONTRIBUTING.md:56",
+        ".envrc:6"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "docs",
+      "root": "docs",
+      "argv": [
+        "devbox",
+        "shell"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "docs/devbox.json:7",
+      "has": "\"nodejs\": \"22.14.0\"",
+      "what": "Opens the development shell of the docs, with Node.js 22.14.0 and pnpm through corepack.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Devbox",
+            "at": "docs/src/content/docs/contributing/index.mdx:39"
+          }
+        ],
+        "env": [
+          {
+            "name": "DEVBOX_COREPACK_ENABLED",
+            "at": "docs/devbox.json:4"
+          }
+        ]
+      },
+      "also_in": [
+        "docs/.envrc:6"
       ]
     },
     {
@@ -208,7 +231,9 @@
         ]
       },
       "also_in": [
-        "Taskfile.yaml:154"
+        "Taskfile.yaml:154",
+        "docs/Dockerfile:10",
+        "docs/Dockerfile:13"
       ]
     },
     {
@@ -573,7 +598,8 @@
       },
       "interactive": true,
       "also_in": [
-        "docs/src/content/docs/contributing/index.mdx:95"
+        "docs/src/content/docs/contributing/index.mdx:95",
+        "CONTRIBUTING.md:93"
       ]
     },
     {
@@ -674,7 +700,10 @@
           }
         ]
       },
-      "interactive": true
+      "interactive": true,
+      "also_in": [
+        "CONTRIBUTING.md:92"
+      ]
     },
     {
       "kind": "debug",
@@ -726,7 +755,7 @@
       "grade": "dichiarato",
       "declared_in": "Taskfile.yaml:98",
       "has": "dlv debug --headless --api-version=2",
-      "what": "Starts the local Go debugger through the documented Delve task.",
+      "what": "Builds the dashboard and starts it under the Delve debugger, headless, waiting for a client on 127.0.0.1:43000.",
       "in_daodan": "not measured",
       "surface": "tui",
       "interface": "Terminal dashboard",
@@ -789,7 +818,8 @@
       "also_in": [
         "Taskfile.yaml:158",
         "docs/package.json:6",
-        "docs/package.json:7"
+        "docs/package.json:7",
+        "CONTRIBUTING.md:121"
       ]
     },
     {
@@ -824,11 +854,18 @@
             "name": "pnpm 10.14.0",
             "at": "docs/package.json:31"
           }
+        ],
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": "docs/Dockerfile:14"
+          }
         ]
       },
       "also_in": [
         "Taskfile.yaml:165",
-        "docs/package.json:8"
+        "docs/package.json:8",
+        "docs/Dockerfile:14"
       ]
     },
     {
@@ -912,6 +949,17 @@
       "also_in": [
         "docs/Dockerfile:20",
         "docs/Dockerfile:22"
+      ],
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "root": "docs",
+          "declared_in": "docs/Dockerfile:14"
+        }
       ]
     },
     {
@@ -923,11 +971,13 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-docs.yaml:16",
       "has": "uses: withastro/action@v5",
-      "what": "Builds the Astro documentation package and uploads the site output through the CI action.",
+      "what": "Builds the Astro documentation package and uploads the site output as a CI artifact. The workflow has no deploy step.",
       "in_daodan": "not measured",
       "launcher": {
-        "type": "Github Actions step",
-        "action": "withastro/action@v5",
+        "tool": "github-actions",
+        "type": "withastro/action@v5",
+        "job": "build",
+        "step": 2,
         "path": "./docs"
       },
       "interface": "Documentation site",
@@ -941,34 +991,7 @@
       }
     },
     {
-      "kind": "builds",
-      "unit": "docs",
-      "root": ".",
-      "argv": [],
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/publish-docs.yaml:24",
-      "has": "uses: docker/build-push-action@v4",
-      "what": "Builds the documentation container from its separate Dockerfile. The workflow publishes on repository pushes.",
-      "in_daodan": "not measured",
-      "launcher": {
-        "type": "Github Actions step",
-        "action": "docker/build-push-action@v4",
-        "context": "docs",
-        "platform": "linux/amd64"
-      },
-      "interface": "Documentation site",
-      "needs": {
-        "tools": [
-          {
-            "name": "Docker Buildx",
-            "at": ".github/workflows/publish-docs.yaml:24"
-          }
-        ]
-      }
-    },
-    {
-      "kind": "builds",
+      "kind": "deploys",
       "unit": "github.com/dlvhdr/gh-dash/v4",
       "root": ".",
       "argv": [],
@@ -976,11 +999,13 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/go-release.yml:25",
       "has": "uses: goreleaser/goreleaser-action@v6",
-      "what": "Builds platform binaries and prepares a draft release using GoReleaser.",
+      "what": "Builds the binaries of a pushed tag with GoReleaser, and uploads them to a GitHub release that stays a draft until someone publishes it. The configuration enables announcements on Bluesky and Discord.",
       "in_daodan": "not measured",
       "launcher": {
-        "type": "Github Actions step",
-        "action": "goreleaser/goreleaser-action@v6",
+        "tool": "github-actions",
+        "type": "goreleaser/goreleaser-action@v6",
+        "job": "goreleaser",
+        "step": 3,
         "args": "release --clean --draft"
       },
       "interface": "Terminal dashboard",
@@ -996,7 +1021,9 @@
         }
       ],
       "also_in": [
-        ".github/workflows/go-release.yml:29"
+        ".github/workflows/go-release.yml:29",
+        ".goreleaser.yaml:88",
+        ".goreleaser.yaml:93"
       ],
       "needs": {
         "tools": [
@@ -1009,6 +1036,18 @@
           {
             "name": "GITHUB_TOKEN",
             "at": ".github/workflows/go-release.yml:31"
+          },
+          {
+            "name": "DISCORD_WEBHOOK_ID",
+            "at": ".github/workflows/go-release.yml:32"
+          },
+          {
+            "name": "DISCORD_WEBHOOK_TOKEN",
+            "at": ".github/workflows/go-release.yml:33"
+          },
+          {
+            "name": "BLUESKY_APP_PASSWORD",
+            "at": ".github/workflows/go-release.yml:34"
           }
         ]
       }
@@ -1172,6 +1211,9 @@
           ],
           "declared_in": "Taskfile.yaml:152"
         }
+      ],
+      "also_in": [
+        "CONTRIBUTING.md:119"
       ]
     },
     {
@@ -1233,21 +1275,290 @@
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "docs",
       "root": ".",
       "argv": [],
       "launcher": {
         "tool": "github-actions",
         "type": "docker/build-push-action@v4",
         "job": "build-and-push-dockerfile-image",
-        "step": 3
+        "step": 3,
+        "context": "docs",
+        "platform": "linux/amd64"
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish-docs.yaml:24",
       "has": "docker/build-push-action@v4",
-      "what": "Build and push the container image when the workflow enables publishing.",
+      "what": "Builds the documentation image from docs/Dockerfile and pushes dlvhdr/gh-dash-docs:latest to Docker Hub, at each push to main that changes docs/.",
+      "interface": "Documentation site",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker Buildx",
+            "at": ".github/workflows/publish-docs.yaml:24"
+          }
+        ],
+        "services": [
+          {
+            "name": "Docker Hub",
+            "at": ".github/workflows/publish-docs.yaml:18"
+          }
+        ],
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/publish-docs.yaml:20"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/publish-docs.yaml:21"
+          },
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/publish-docs.yaml:28"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/workflows/publish-docs.yaml:30",
+        ".github/workflows/publish-docs.yaml:33"
+      ],
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/dlvhdr/gh-dash/v4",
+      "root": ".",
+      "argv": [
+        "gh",
+        "extension",
+        "upgrade",
+        "dlvhdr/gh-dash"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/content/docs/getting-started/updating.mdx:13",
+      "has": "gh extension upgrade dlvhdr/gh-dash",
+      "what": "Updates the installed extension to the latest release.",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "GitHub CLI",
+            "at": "docs/src/content/docs/getting-started/index.mdx:12"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "gh",
+            "extension",
+            "install",
+            "dlvhdr/gh-dash"
+          ],
+          "root": ".",
+          "declared_in": "docs/src/content/docs/getting-started/index.mdx:20"
+        }
+      ],
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/dlvhdr/gh-dash/v4",
+      "root": ".",
+      "argv": [
+        "task",
+        "uninstall"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:18",
+      "has": "uninstall:",
+      "what": "Removes the installed dash extension. The two install tasks run it first.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go Task",
+            "at": "devbox.json:14"
+          },
+          {
+            "name": "GitHub CLI",
+            "at": "docs/src/content/docs/getting-started/index.mdx:12"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/dlvhdr/gh-dash/v4",
+      "root": ".",
+      "argv": [
+        "direnv",
+        "allow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:66",
+      "has": "direnv allow",
+      "what": "Optional: lets direnv open the devbox shell in this folder.",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "direnv",
+            "at": "CONTRIBUTING.md:62"
+          },
+          {
+            "name": "Devbox",
+            "at": "CONTRIBUTING.md:50"
+          }
+        ]
+      },
+      "also_in": [
+        "docs/src/content/docs/contributing/index.mdx:68",
+        ".envrc:6"
+      ],
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/dlvhdr/gh-dash/v4",
+      "root": ".",
+      "argv": [
+        "gh",
+        "dash",
+        "--config",
+        "path/to/configuration/file.yml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/content/docs/getting-started/usage.mdx:40",
+      "has": "gh dash --config path/to/configuration/file.yml",
+      "what": "Starts the dashboard with a given configuration file merged over the global one.",
+      "from_docs": true,
+      "surface": "tui",
+      "interface": "Terminal dashboard",
+      "needs": {
+        "tools": [
+          {
+            "name": "GitHub CLI",
+            "at": "docs/src/content/docs/getting-started/index.mdx:12"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "internal/data/user.go:8"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "gh",
+            "extension",
+            "install",
+            "dlvhdr/gh-dash"
+          ],
+          "root": ".",
+          "declared_in": "docs/src/content/docs/getting-started/index.mdx:20"
+        }
+      ],
+      "interactive": true,
+      "also_in": [
+        "cmd/root.go:66"
+      ],
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/dlvhdr/gh-dash/v4",
+      "root": ".",
+      "argv": [
+        "gh",
+        "dash",
+        "sponsors"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/sponsors.go:18",
+      "has": "\"sponsors\"",
+      "what": "Prints the current sponsors of the project and ends.",
+      "needs": {
+        "tools": [
+          {
+            "name": "GitHub CLI",
+            "at": "docs/src/content/docs/getting-started/index.mdx:12"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "internal/data/commonapi.go:76"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "gh",
+            "extension",
+            "install",
+            "dlvhdr/gh-dash"
+          ],
+          "root": ".",
+          "declared_in": "docs/src/content/docs/getting-started/index.mdx:20"
+        }
+      ],
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/dlvhdr/gh-dash/v4",
+      "root": ".",
+      "argv": [
+        "gh",
+        "dash",
+        "--cpuprofile",
+        "<file>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/root.go:176",
+      "has": "\"cpuprofile\"",
+      "what": "Starts the dashboard and writes a CPU profile to the given file when it ends.",
+      "surface": "tui",
+      "interface": "Terminal dashboard",
+      "needs": {
+        "tools": [
+          {
+            "name": "GitHub CLI",
+            "at": "docs/src/content/docs/getting-started/index.mdx:12"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "internal/data/user.go:8"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "gh",
+            "extension",
+            "install",
+            "dlvhdr/gh-dash"
+          ],
+          "root": ".",
+          "declared_in": "docs/src/content/docs/getting-started/index.mdx:20"
+        }
+      ],
+      "interactive": true,
       "in_daodan": "not measured"
     }
   ],
@@ -1262,7 +1573,8 @@
       ],
       "used_for": [
         "starts",
-        "debug"
+        "debug",
+        "tests"
       ],
       "secret": false,
       "required": false,
@@ -1278,7 +1590,8 @@
       ],
       "used_for": [
         "starts",
-        "debug"
+        "debug",
+        "tests"
       ],
       "secret": false,
       "required": false,
@@ -1293,7 +1606,8 @@
         "github.com/dlvhdr/gh-dash/v4"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "debug"
       ],
       "secret": false,
       "required": false,
@@ -1306,7 +1620,7 @@
         "internal/data/prapi.go:545"
       ],
       "default_in": "cmd/root.go:106",
-      "what": "Selects the dashboard debug log level.",
+      "what": "Selects the level of debug.log. With debug, the GraphQL client also logs its HTTP traffic.",
       "units": [
         "github.com/dlvhdr/gh-dash/v4"
       ],
@@ -1320,6 +1634,21 @@
           "where": "script",
           "how": "literal",
           "at": "Taskfile.yaml:42"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "Taskfile.yaml:52"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "Taskfile.yaml:62"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "Taskfile.yaml:73"
         }
       ]
     },
@@ -1347,13 +1676,14 @@
     {
       "name": "SHELL",
       "read_in": "internal/shell/shell.go:21",
-      "default_in": null,
-      "what": "Selects the platform shell for configured commands on Unix hosts.",
+      "default_in": "internal/shell/shell.go:31",
+      "what": "Shell that runs the custom keybinding commands on every platform. Without it, COMSPEC on Windows and sh elsewhere.",
       "units": [
         "github.com/dlvhdr/gh-dash/v4"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "secret": false,
       "required": false,
@@ -1362,13 +1692,14 @@
     {
       "name": "COMSPEC",
       "read_in": "internal/shell/shell.go:25",
-      "default_in": null,
-      "what": "Selects the platform command interpreter for configured commands on Windows.",
+      "default_in": "internal/shell/shell.go:27",
+      "what": "Command interpreter for the custom keybinding commands on Windows when SHELL is not set.",
       "units": [
         "github.com/dlvhdr/gh-dash/v4"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "secret": false,
       "required": false,
@@ -1378,7 +1709,7 @@
       "name": "HOST",
       "read_in": "docs/Dockerfile:20",
       "default_in": "docs/Dockerfile:20",
-      "what": "Sets the packaged documentation server bind address.",
+      "what": "Bind address of the packaged documentation server. The Node adapter of Astro reads it, outside the checkout.",
       "units": [
         "docs"
       ],
@@ -1399,7 +1730,7 @@
       "name": "PORT",
       "read_in": "docs/Dockerfile:21",
       "default_in": "docs/Dockerfile:21",
-      "what": "Sets the packaged documentation server port.",
+      "what": "Port of the packaged documentation server. The Node adapter of Astro reads it, outside the checkout.",
       "units": [
         "docs"
       ],
@@ -1418,14 +1749,18 @@
     },
     {
       "name": "GITHUB_TOKEN",
-      "read_in": ".github/workflows/go-release.yml:31",
+      "read_in": [
+        ".github/workflows/go-release.yml:31",
+        ".github/workflows/sponsors.yml:28",
+        ".github/workflows/sponsors.yml:25",
+        ".github/workflows/octoguide.yml:8"
+      ],
       "default_in": null,
-      "what": "The CI release job uses its GitHub credential to create the draft release.",
+      "what": "Credential of GitHub for the CI: GoReleaser creates the draft release with it, the sponsors job reads the sponsors, and the setup and OctoGuide actions call the API.",
       "units": [
         "github.com/dlvhdr/gh-dash/v4"
       ],
       "used_for": [
-        "builds",
         "release"
       ],
       "secret": true,
@@ -1435,6 +1770,489 @@
           "where": "ci",
           "how": "secret",
           "at": ".github/workflows/go-release.yml:31"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/sponsors.yml:25"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/sponsors.yml:28"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/octoguide.yml:8"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/octoguide.yml:23"
+        }
+      ]
+    },
+    {
+      "name": "GH_TOKEN",
+      "read_in": [
+        "docs/src/data/latestVersion.ts:1",
+        "docs/src/data/sponsors.ts:1",
+        "docs/src/data/sponsorshipGoal.ts:1",
+        "docs/src/data/stars.ts:1"
+      ],
+      "default_in": null,
+      "what": "Bearer token of the GitHub API for the live numbers of the site. Without a valid one the site shows fixed values, or no sponsors.",
+      "units": [
+        "docs"
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "release"
+      ],
+      "secret": true,
+      "required": false,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "how": "secret",
+          "at": "docs/Dockerfile:14"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/publish-docs.yaml:28"
+        }
+      ]
+    },
+    {
+      "name": "DISCORD_WEBHOOK_ID",
+      "read_in": ".github/workflows/go-release.yml:32",
+      "default_in": null,
+      "what": "Identifier of the Discord webhook that announces a release.",
+      "units": [
+        "github.com/dlvhdr/gh-dash/v4"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "secret": true,
+      "required": true,
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/go-release.yml:32"
+        }
+      ]
+    },
+    {
+      "name": "DISCORD_WEBHOOK_TOKEN",
+      "read_in": ".github/workflows/go-release.yml:33",
+      "default_in": null,
+      "what": "Token of the Discord webhook that announces a release.",
+      "units": [
+        "github.com/dlvhdr/gh-dash/v4"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "secret": true,
+      "required": true,
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/go-release.yml:33"
+        }
+      ]
+    },
+    {
+      "name": "BLUESKY_APP_PASSWORD",
+      "read_in": ".github/workflows/go-release.yml:34",
+      "default_in": null,
+      "what": "App password of the Bluesky account that announces a release.",
+      "units": [
+        "github.com/dlvhdr/gh-dash/v4"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "secret": true,
+      "required": true,
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/go-release.yml:34"
+        }
+      ]
+    },
+    {
+      "name": "DOCKERHUB_USERNAME",
+      "read_in": ".github/workflows/publish-docs.yaml:20",
+      "default_in": null,
+      "what": "Account of Docker Hub that pushes the documentation image.",
+      "units": [
+        "docs"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "secret": true,
+      "required": true,
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/publish-docs.yaml:20"
+        }
+      ]
+    },
+    {
+      "name": "DOCKERHUB_TOKEN",
+      "read_in": ".github/workflows/publish-docs.yaml:21",
+      "default_in": null,
+      "what": "Token of Docker Hub that pushes the documentation image.",
+      "units": [
+        "docs"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "secret": true,
+      "required": true,
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/publish-docs.yaml:21"
+        }
+      ]
+    },
+    {
+      "name": "SPONSORS_TOKEN",
+      "read_in": [
+        ".github/workflows/sponsors.yml:16",
+        ".github/workflows/sponsors.yml:28"
+      ],
+      "default_in": null,
+      "what": "Token of the daily sponsors job: it checks out and pushes main, and is handed to the task as GITHUB_TOKEN.",
+      "units": [
+        "github.com/dlvhdr/gh-dash/v4"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "secret": true,
+      "required": true,
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/sponsors.yml:16"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/sponsors.yml:28"
+        }
+      ]
+    },
+    {
+      "name": "FF_REPO_VIEW",
+      "read_in": [
+        "internal/config/feature_flags.go:10",
+        "internal/config/parser.go:892",
+        "internal/tui/ui.go:162",
+        "internal/tui/ui.go:1580"
+      ],
+      "default_in": "internal/config/feature_flags.go:10",
+      "what": "Feature flag, on when the variable exists: enables the repository view.",
+      "units": [
+        "github.com/dlvhdr/gh-dash/v4"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "secret": false,
+      "required": false,
+      "set_in": []
+    },
+    {
+      "name": "FF_MOCK_DATA",
+      "read_in": [
+        "internal/config/feature_flags.go:10",
+        "internal/data/prapi.go:536"
+      ],
+      "default_in": "internal/config/feature_flags.go:10",
+      "what": "Feature flag, on when the variable exists: the pull request client talks to a mock server at localhost:3000 and does not check its certificate.",
+      "units": [
+        "github.com/dlvhdr/gh-dash/v4"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "secret": false,
+      "required": false,
+      "set_in": []
+    },
+    {
+      "name": "GH_PAGER",
+      "read_in": "internal/config/utils.go:23",
+      "default_in": "internal/config/utils.go:12",
+      "what": "Pager of gh pr diff. The dashboard sets it for the child process from the configuration, less by default.",
+      "units": [
+        "github.com/dlvhdr/gh-dash/v4"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "secret": false,
+      "required": false,
+      "set_in": []
+    },
+    {
+      "name": "LESS",
+      "read_in": "internal/config/utils.go:21",
+      "default_in": null,
+      "what": "Options of the less pager. The dashboard sets them for the child process of the diff.",
+      "units": [
+        "github.com/dlvhdr/gh-dash/v4"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "secret": false,
+      "required": false,
+      "set_in": []
+    },
+    {
+      "name": "GH_REPO",
+      "read_in": [
+        "cmd/root.go:285",
+        "docs/src/content/docs/configuration/searching.mdx:68"
+      ],
+      "default_in": null,
+      "what": "Repository that go-gh takes as the current one, before the remotes of the folder. Smart filtering adds it to the searches.",
+      "units": [
+        "github.com/dlvhdr/gh-dash/v4"
+      ],
+      "used_for": [
+        "starts",
+        "debug",
+        "tests"
+      ],
+      "secret": false,
+      "required": false,
+      "set_in": []
+    },
+    {
+      "name": "DEBUG",
+      "read_in": "Taskfile.yaml:43",
+      "default_in": null,
+      "what": "Set by the debug and profile tasks. The code that read it is commented out (internal/tui/ui_test.go:74), so it has no effect at this commit.",
+      "units": [
+        "github.com/dlvhdr/gh-dash/v4"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "secret": false,
+      "required": false,
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "Taskfile.yaml:43"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "Taskfile.yaml:53"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "Taskfile.yaml:63"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "Taskfile.yaml:74"
+        }
+      ]
+    },
+    {
+      "name": "CGO_ENABLED",
+      "read_in": ".goreleaser.yaml:17",
+      "default_in": null,
+      "what": "Turns cgo off in the release build.",
+      "units": [
+        "github.com/dlvhdr/gh-dash/v4"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "secret": false,
+      "required": false,
+      "set_in": [
+        {
+          "where": "deployment",
+          "how": "literal",
+          "at": ".goreleaser.yaml:17"
+        }
+      ]
+    },
+    {
+      "name": "GOPROXY",
+      "read_in": ".goreleaser.yaml:10",
+      "default_in": null,
+      "what": "Module proxy of the release build.",
+      "units": [
+        "github.com/dlvhdr/gh-dash/v4"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "secret": false,
+      "required": false,
+      "set_in": [
+        {
+          "where": "deployment",
+          "how": "literal",
+          "at": ".goreleaser.yaml:10"
+        }
+      ]
+    },
+    {
+      "name": "GOSUMDB",
+      "read_in": ".goreleaser.yaml:11",
+      "default_in": null,
+      "what": "Checksum database of the release build.",
+      "units": [
+        "github.com/dlvhdr/gh-dash/v4"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "secret": false,
+      "required": false,
+      "set_in": [
+        {
+          "where": "deployment",
+          "how": "literal",
+          "at": ".goreleaser.yaml:11"
+        }
+      ]
+    },
+    {
+      "name": "GOPRIVATE",
+      "read_in": ".goreleaser.yaml:12",
+      "default_in": null,
+      "what": "Modules that the release build takes without the proxy: the project itself.",
+      "units": [
+        "github.com/dlvhdr/gh-dash/v4"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "secret": false,
+      "required": false,
+      "set_in": [
+        {
+          "where": "deployment",
+          "how": "literal",
+          "at": ".goreleaser.yaml:12"
+        }
+      ]
+    },
+    {
+      "name": "GOPATH",
+      "read_in": "devbox.json:4",
+      "default_in": null,
+      "what": "Go folder of the devbox shell, inside .devbox.",
+      "units": [
+        "github.com/dlvhdr/gh-dash/v4"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "secret": false,
+      "required": false,
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "devbox.json:4"
+        }
+      ]
+    },
+    {
+      "name": "GOBIN",
+      "read_in": [
+        "devbox.json:5",
+        "devbox.json:21"
+      ],
+      "default_in": null,
+      "what": "Folder where the devbox shell installs prism and gotip.",
+      "units": [
+        "github.com/dlvhdr/gh-dash/v4"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "secret": false,
+      "required": false,
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "devbox.json:5"
+        }
+      ]
+    },
+    {
+      "name": "DEVBOX_COREPACK_ENABLED",
+      "read_in": "docs/devbox.json:4",
+      "default_in": null,
+      "what": "Makes the devbox shell of the docs provide pnpm through corepack.",
+      "units": [
+        "docs"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "secret": false,
+      "required": false,
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "docs/devbox.json:4"
+        }
+      ]
+    },
+    {
+      "name": "PNPM_HOME",
+      "read_in": "docs/Dockerfile:2",
+      "default_in": null,
+      "what": "Folder of pnpm in the documentation image.",
+      "units": [
+        "docs"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "secret": false,
+      "required": false,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": "docs/Dockerfile:2"
         }
       ]
     }
@@ -1451,6 +2269,18 @@
       "at": "internal/data/user.go:8",
       "has": "gh.DefaultGraphQLClient()",
       "what": "Authenticated dashboard operations use the existing GitHub CLI credentials for the selected host."
+    },
+    {
+      "unit": "docs",
+      "interface": "Documentation site",
+      "external": "GitHub",
+      "method": "token",
+      "account": {
+        "from": "external"
+      },
+      "at": "docs/src/data/stars.ts:7",
+      "has": "Authorization: `bearer",
+      "what": "The server of the site calls the GitHub API with the token of GH_TOKEN. Visitors do not sign in."
     }
   ],
   "gaps": [
@@ -1463,8 +2293,38 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "Formatting, lint, release maintenance and sponsor updates are represented separately from everyday startup.",
-      "why": "Taskfile.yaml and CI declare these helpers and optional publishing credentials."
+      "what": "Lint, format, repository automation and generated content have no command kind.",
+      "why": "Lint: task lint and lint:fix (Taskfile.yaml:111, 118) which clear GOEXPERIMENT (Taskfile.yaml:113, 120), and the golangci-lint action (.github/workflows/lint.yml:18). Format and font checks: task fmt, check-nerd-font and fix-nerd-font (Taskfile.yaml:140, 145, 150). Generated content: task docs-sponsors (Taskfile.yaml:177), run and committed to main every day by .github/workflows/sponsors.yml:26. Automation: the OctoGuide bot (.github/workflows/octoguide.yml:6). Generic launcher: pnpm astro (docs/package.json:10)."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "github.com/dlvhdr/gh-dash/v4",
+      "what": "No test drives the running terminal interface.",
+      "why": "The teatest cases that opened the whole program are commented out (internal/tui/ui_test.go:39-152). The live tests call the models and their views directly."
+    },
+    {
+      "class": "no_tests",
+      "unit": "docs",
+      "what": "The documentation package declares no tests.",
+      "why": "docs/package.json has only dev, start, build, preview and astro, and no test file or runner is tracked under docs/. The build checks the internal links through an Astro integration (docs/astro.config.mjs:16)."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "docs",
+      "what": "The port of the production preview is not declared.",
+      "why": "docs/README.mdx:39 and Taskfile.yaml:171 give no port, and docs/astro.config.mjs sets none. The value is the default of Astro or of its Node adapter."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "github.com/dlvhdr/gh-dash/v4",
+      "what": "A start that shows data needs a signed-in GitHub account.",
+      "why": "internal/data/user.go:8 takes the credentials of gh. The mock server that FF_MOCK_DATA expects at localhost:3000 (internal/data/prapi.go:537) is not in the checkout."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "Whether GoReleaser announces while the release is a draft.",
+      "why": "The workflow passes --draft (.github/workflows/go-release.yml:29) and .goreleaser.yaml:87-97 enables two announcements. The behaviour belongs to GoReleaser and needs a run."
     }
   ]
 }

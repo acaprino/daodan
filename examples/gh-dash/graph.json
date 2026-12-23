@@ -22,6 +22,21 @@
           "tool": "go",
           "version": "1.27.0",
           "declared_in": "devbox.json:11"
+        },
+        {
+          "tool": "go",
+          "version": ">=1.21.0",
+          "declared_in": ".github/workflows/go-release.yml:22"
+        },
+        {
+          "tool": "go",
+          "version": "1.26",
+          "declared_in": ".github/workflows/sponsors.yml:20"
+        },
+        {
+          "tool": "go",
+          "version": "stable",
+          "declared_in": ".github/workflows/lint.yml:16"
         }
       ],
       "technologies": [
@@ -31,7 +46,18 @@
         "Lip Gloss",
         "Glamour",
         "go-gh",
-        "testify"
+        "testify",
+        "fang",
+        "githubv4",
+        "git-module",
+        "koanf",
+        "validator",
+        "bubblezone",
+        "beeep",
+        "goreleaser",
+        "golangcilint",
+        "Go Task",
+        "Devbox"
       ],
       "runnable": true,
       "description": "Bubble Tea terminal dashboard, also a gh extension, that lists and acts on GitHub pull requests, issues and notifications.",
@@ -51,7 +77,8 @@
         "javascript",
         "typescript",
         "mdx",
-        "css"
+        "css",
+        "astro"
       ],
       "toolchains": [
         {
@@ -63,6 +90,11 @@
           "tool": "node",
           "version": "20",
           "declared_in": "docs/Dockerfile:1"
+        },
+        {
+          "tool": "node",
+          "version": "22.14.0",
+          "declared_in": "docs/devbox.json:7"
         }
       ],
       "technologies": [
@@ -72,16 +104,33 @@
         "Tailwind CSS",
         "Docker",
         "eslint",
-        "prettier"
+        "prettier",
+        "sharp",
+        "Devbox"
       ],
       "runnable": false,
-      "description": "Astro Starlight documentation site of gh-dash, with its own Docker image.",
+      "description": "Astro Starlight documentation site of gh-dash, with its own Docker image. The Node server also renders islands with live data of the GitHub API and serves the JSON Schema of the configuration.",
       "category": "support",
       "kind": "docs",
       "surfaces": []
     }
   ],
-  "module_edges": [],
+  "module_edges": [
+    {
+      "from": "docs",
+      "to": "github.com/dlvhdr/gh-dash/v4",
+      "kind": "docs",
+      "at": "docs/src/content/docs/getting-started/index.mdx:70",
+      "via": "the site documents how to install, use and configure the dashboard"
+    },
+    {
+      "from": "github.com/dlvhdr/gh-dash/v4",
+      "to": "docs",
+      "kind": "config",
+      "at": ".gh-dash.yml:1",
+      "via": "the repository's own dashboard configuration names the JSON Schema that the docs module serves at /schema.json"
+    }
+  ],
   "externals": [
     {
       "name": "GitHub",
@@ -91,7 +140,15 @@
       "used_by": [
         "internal/data/prapi.go:580",
         "internal/data/issueapi.go:168",
-        "internal/data/notificationapi.go:152"
+        "internal/data/notificationapi.go:152",
+        "internal/data/user.go:18",
+        "internal/data/userapi.go:75",
+        "internal/data/commonapi.go:33",
+        "docs/src/data/latestVersion.ts:11",
+        "docs/src/data/sponsors.ts:40",
+        "docs/src/data/sponsorshipGoal.ts:6",
+        "docs/src/data/stars.ts:4",
+        ".github/workflows/go-release.yml:31"
       ]
     },
     {
@@ -100,7 +157,91 @@
       "type": "servizio o API",
       "declared_in": ".github/workflows/test.yaml:25",
       "used_by": [
-        ".github/workflows/test.yaml"
+        ".github/workflows/test.yaml",
+        ".github/workflows/build.yaml",
+        ".github/workflows/lint.yml",
+        ".github/workflows/build-docs.yaml",
+        ".github/workflows/publish-docs.yaml",
+        ".github/workflows/go-release.yml",
+        ".github/workflows/sponsors.yml",
+        ".github/workflows/octoguide.yml"
+      ]
+    },
+    {
+      "name": "GitHub CLI",
+      "type": "servizio o API",
+      "declared_in": "internal/tui/components/tasks/pr.go:65",
+      "used_by": [
+        "internal/data/labelapi.go:34",
+        "internal/tui/common/diff.go:15",
+        "internal/tui/components/issueview/checkout.go:46",
+        "internal/tui/components/notificationssection/commands.go:289",
+        "internal/tui/components/prssection/checkout.go:43",
+        "internal/tui/components/prssection/watchChecks.go:38",
+        "internal/tui/components/prview/label.go:59",
+        "internal/tui/components/tasks/pr.go:65",
+        "internal/tui/components/tasks/pr.go:169",
+        "internal/tui/components/tasks/pr.go:210",
+        "internal/tui/components/tasks/pr.go:433",
+        "internal/tui/components/tasks/pr.go:448",
+        "internal/tui/components/tasks/pr.go:478"
+      ]
+    },
+    {
+      "name": "Git CLI",
+      "type": "servizio o API",
+      "declared_in": "internal/git/git.go:185",
+      "used_by": [
+        "internal/git/git.go:38",
+        "internal/git/git.go:63",
+        "internal/git/git.go:155",
+        "internal/git/git.go:185",
+        "internal/git/git.go:195",
+        "internal/tui/components/reposection/commands.go:49",
+        "internal/tui/components/reposection/commands.go:56",
+        "internal/tui/components/reposection/commands.go:110",
+        "internal/tui/components/reposection/commands.go:117",
+        "internal/tui/components/reposection/commands.go:155",
+        "internal/tui/components/reposection/commands.go:402",
+        "internal/tui/components/reposection/commands.go:432"
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "registry": "docker-hub",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/publish-docs.yaml:18",
+      "used_by": [
+        ".github/workflows/publish-docs.yaml:33",
+        "docs/Dockerfile:1"
+      ]
+    },
+    {
+      "name": "Discord",
+      "registry": "discord",
+      "type": "servizio o API",
+      "declared_in": ".goreleaser.yaml:93",
+      "used_by": [
+        ".github/workflows/go-release.yml:32",
+        ".github/workflows/go-release.yml:33"
+      ]
+    },
+    {
+      "name": "Bluesky",
+      "registry": "bluesky",
+      "type": "servizio o API",
+      "declared_in": ".goreleaser.yaml:88",
+      "used_by": [
+        ".github/workflows/go-release.yml:34"
+      ]
+    },
+    {
+      "name": "Go module proxy",
+      "type": "servizio o API",
+      "declared_in": ".goreleaser.yaml:10",
+      "used_by": [
+        ".goreleaser.yaml:8",
+        ".goreleaser.yaml:11"
       ]
     }
   ],
@@ -122,6 +263,11 @@
         "module": "docs",
         "at": "docs/astro.config.mjs:13",
         "what": "Astro documentation site configuration."
+      },
+      {
+        "module": "docs",
+        "at": "docs/Dockerfile:23",
+        "what": "Starts the Node server that the Astro build writes to dist/server/entry.mjs."
       }
     ],
     "route": [
@@ -131,6 +277,111 @@
         "literal": "\"getting-started\"",
         "at": "docs/astro.config.mjs:56",
         "what": "File-based Starlight installation page."
+      },
+      {
+        "module": "docs",
+        "path": "/robots.txt",
+        "literal": "GET",
+        "at": "docs/src/pages/robots.txt.ts:10",
+        "what": "Robots file that names the sitemap."
+      },
+      {
+        "module": "docs",
+        "path": "/schema.json",
+        "literal": "GET",
+        "at": "docs/src/pages/schema.json.ts:1",
+        "what": "JSON Schema of the dashboard configuration."
+      },
+      {
+        "module": "docs",
+        "path": "/schema/defaults.json",
+        "literal": "GET",
+        "at": "docs/src/pages/schema/defaults.json.ts:1",
+        "what": "Part of the JSON Schema of the dashboard configuration."
+      },
+      {
+        "module": "docs",
+        "path": "/schema/definitions/grow.json",
+        "literal": "GET",
+        "at": "docs/src/pages/schema/definitions/grow.json.ts:1",
+        "what": "Part of the JSON Schema of the dashboard configuration."
+      },
+      {
+        "module": "docs",
+        "path": "/schema/definitions/hexcolor.json",
+        "literal": "GET",
+        "at": "docs/src/pages/schema/definitions/hexcolor.json.ts:1",
+        "what": "Part of the JSON Schema of the dashboard configuration."
+      },
+      {
+        "module": "docs",
+        "path": "/schema/issue-section.json",
+        "literal": "GET",
+        "at": "docs/src/pages/schema/issue-section.json.ts:1",
+        "what": "Part of the JSON Schema of the dashboard configuration."
+      },
+      {
+        "module": "docs",
+        "path": "/schema/keybindings/completions.json",
+        "literal": "GET",
+        "at": "docs/src/pages/schema/keybindings/completions.json.ts:1",
+        "what": "Part of the JSON Schema of the dashboard configuration."
+      },
+      {
+        "module": "docs",
+        "path": "/schema/keybindings/entry.json",
+        "literal": "GET",
+        "at": "docs/src/pages/schema/keybindings/entry.json.ts:1",
+        "what": "Part of the JSON Schema of the dashboard configuration."
+      },
+      {
+        "module": "docs",
+        "path": "/schema/keybindings/issues.json",
+        "literal": "GET",
+        "at": "docs/src/pages/schema/keybindings/issues.json.ts:1",
+        "what": "Part of the JSON Schema of the dashboard configuration."
+      },
+      {
+        "module": "docs",
+        "path": "/schema/keybindings/prs.json",
+        "literal": "GET",
+        "at": "docs/src/pages/schema/keybindings/prs.json.ts:1",
+        "what": "Part of the JSON Schema of the dashboard configuration."
+      },
+      {
+        "module": "docs",
+        "path": "/schema/layout/issue.json",
+        "literal": "GET",
+        "at": "docs/src/pages/schema/layout/issue.json.ts:1",
+        "what": "Part of the JSON Schema of the dashboard configuration."
+      },
+      {
+        "module": "docs",
+        "path": "/schema/layout/options.json",
+        "literal": "GET",
+        "at": "docs/src/pages/schema/layout/options.json.ts:1",
+        "what": "Part of the JSON Schema of the dashboard configuration."
+      },
+      {
+        "module": "docs",
+        "path": "/schema/layout/pr.json",
+        "literal": "GET",
+        "at": "docs/src/pages/schema/layout/pr.json.ts:1",
+        "what": "Part of the JSON Schema of the dashboard configuration."
+      },
+      {
+        "module": "docs",
+        "path": "/schema/pr-section.json",
+        "literal": "GET",
+        "at": "docs/src/pages/schema/pr-section.json.ts:2",
+        "what": "Part of the JSON Schema of the dashboard configuration."
+      },
+      {
+        "module": "docs",
+        "path": "/schema/theme.json",
+        "literal": "GET",
+        "at": "docs/src/pages/schema/theme.json.ts:2",
+        "what": "Part of the JSON Schema of the dashboard configuration."
       }
     ],
     "scheduled": [
@@ -139,6 +390,29 @@
         "symbol": "internal/tui/ui.go::doRefreshAtInterval",
         "at": "internal/tui/ui.go:1769",
         "what": "Refresh tick when a nonzero refetch interval is configured."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "symbol": "internal/tui/ui.go::doUpdateFooterAtInterval",
+        "at": "internal/tui/ui.go:1784",
+        "what": "Footer update every 10 seconds."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "symbol": "internal/tui/components/reposection/commands.go::tickRefreshBranchesCmd",
+        "at": "internal/tui/components/reposection/commands.go:351",
+        "what": "Reads the local branches again at repo.branchesRefetchIntervalSeconds, in the repository view."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "symbol": "internal/tui/components/reposection/commands.go::tickFetchPrsCmd",
+        "at": "internal/tui/components/reposection/commands.go:360",
+        "what": "Fetches the git remotes at repo.prsRefetchIntervalSeconds, in the repository view. The handler runs git fetch; it does not query the pull requests again."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": ".github/workflows/sponsors.yml:5",
+        "what": "Daily CI job, at 08:00 UTC, that rewrites the sponsors list of README.md."
       }
     ],
     "debug": [
@@ -162,6 +436,317 @@
         "runner": "go test",
         "scope": "unit",
         "what": "Terminal UI model tests."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/data/bookmarks_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "1 test function of data (bookmarks)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/data/donestore_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "1 test function of data (donestore)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/data/notificationapi_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "2 test functions of data (notificationapi)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/data/prapi_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "3 test functions of data (prapi)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/shell/shell_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "4 test functions of shell (shell)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/common/diff_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "1 test function of tui/common (diff)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/common/issuetype_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "3 test functions of tui/common (issuetype)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/common/labels_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "5 test functions of tui/common (labels)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/common/pills_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "1 test function of tui/common (pills)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/common/repopath_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "1 test function of tui/common (repopath)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/branch/data_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "4 test functions of tui/components/branch (data)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/branchsidebar/branchsidebar_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "5 test functions of tui/components/branchsidebar (branchsidebar)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/carousel/carousel_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "5 test functions of tui/components/carousel (carousel)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/cmpcontroller/controller_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "16 test functions of tui/components/cmpcontroller (controller)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/fuzzyselect/source_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "6 test functions of tui/components/fuzzyselect (source)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/issuerow/issuerow_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "4 test functions of tui/components/issuerow (issuerow)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/issueview/action_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "12 test functions of tui/components/issueview (action)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/issueview/issueview_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "2 test functions of tui/components/issueview (issueview)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/issueview/pills_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "4 test functions of tui/components/issueview (pills)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/listviewport/listviewport_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "4 test functions of tui/components/listviewport (listviewport)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/notificationrow/data_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "11 test functions of tui/components/notificationrow (data)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/notificationrow/notificationrow_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "5 test functions of tui/components/notificationrow (notificationrow)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/notificationssection/commands_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "4 test functions of tui/components/notificationssection (commands)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/notificationssection/filters_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "7 test functions of tui/components/notificationssection (filters)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/notificationview/notificationview_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "18 test functions of tui/components/notificationview (notificationview)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/prrow/prrow_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "5 test functions of tui/components/prrow (prrow)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/prssection/prssection_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "7 test functions of tui/components/prssection (prssection)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/prview/action_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "12 test functions of tui/components/prview (action)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/prview/checks_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "12 test functions of tui/components/prview (checks)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/prview/pills_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "4 test functions of tui/components/prview (pills)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/prview/reviewers_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "4 test functions of tui/components/prview (reviewers)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/section/section_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "9 test functions of tui/components/section (section)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/tasks/issue_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "14 test functions of tui/components/tasks (issue)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/components/tasks/pr_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "6 test functions of tui/components/tasks (pr)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/keys/keys_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "9 test functions of tui/keys (keys)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/markdown/markdownRenderer_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "2 test functions of tui/markdown (markdownRenderer)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/tui/theme/theme_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "1 test function of tui/theme (theme)."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "at": "internal/utils/utils_test.go",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "4 test functions of utils (utils)."
+      }
+    ],
+    "cli": [
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "command": "gh dash",
+        "role": "open the terminal dashboard",
+        "handler": "cmd/root.go::Execute",
+        "at": "cmd/root.go:46"
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "command": "gh dash sponsors",
+        "role": "print the current sponsors of the project",
+        "at": "cmd/sponsors.go:18"
+      }
+    ],
+    "screen": [
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "name": "Notifications",
+        "at": "internal/config/parser.go:76",
+        "rendered_by": "internal/tui/components/notificationssection/notificationssection.go",
+        "what": "Notification sections of the account."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "name": "Pull requests",
+        "at": "internal/config/parser.go:77",
+        "rendered_by": "internal/tui/components/prssection/prssection.go",
+        "what": "Pull request sections of the configuration."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "name": "Issues",
+        "at": "internal/config/parser.go:78",
+        "rendered_by": "internal/tui/components/issuessection/issuessection.go",
+        "what": "Issue sections of the configuration."
+      },
+      {
+        "module": "github.com/dlvhdr/gh-dash/v4",
+        "name": "Repository",
+        "at": "internal/config/parser.go:79",
+        "rendered_by": "internal/tui/components/reposection/reposection.go",
+        "what": "Local branches with their pull requests, reachable only with FF_REPO_VIEW."
       }
     ]
   },
@@ -172,6 +757,384 @@
       "caller": "docs/astro.config.mjs:56",
       "handler": "docs/src/content/docs/getting-started/index.mdx",
       "what": "Documentation page generated from Starlight content."
+    },
+    {
+      "method": "GET",
+      "path": "/companions/enhance/dash-integration/",
+      "caller": "docs/astro.config.mjs:102",
+      "handler": "docs/src/content/docs/companions/enhance/dash-integration.mdx",
+      "what": "Documentation page «DASH Integration»."
+    },
+    {
+      "method": "GET",
+      "path": "/companions/enhance/getting-started/",
+      "caller": "docs/astro.config.mjs:99",
+      "handler": "docs/src/content/docs/companions/enhance/getting-started.mdx",
+      "what": "Documentation page «Installation»."
+    },
+    {
+      "method": "GET",
+      "path": "/companions/enhance/",
+      "handler": "docs/src/content/docs/companions/enhance/index.mdx",
+      "what": "Documentation page «ENHANCE»."
+    },
+    {
+      "method": "GET",
+      "path": "/companions/enhance/keybindings/",
+      "caller": "docs/astro.config.mjs:101",
+      "handler": "docs/src/content/docs/companions/enhance/keybindings.mdx",
+      "what": "Documentation page «Keybindings»."
+    },
+    {
+      "method": "GET",
+      "path": "/companions/enhance/theme/",
+      "caller": "docs/astro.config.mjs:103",
+      "handler": "docs/src/content/docs/companions/enhance/theme.mdx",
+      "what": "Documentation page «Theming»."
+    },
+    {
+      "method": "GET",
+      "path": "/companions/enhance/usage/",
+      "caller": "docs/astro.config.mjs:100",
+      "handler": "docs/src/content/docs/companions/enhance/usage.mdx",
+      "what": "Documentation page «Usage»."
+    },
+    {
+      "method": "GET",
+      "path": "/companions/",
+      "handler": "docs/src/content/docs/companions/index.mdx",
+      "what": "Documentation page «Companion Apps»."
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/defaults/",
+      "caller": "docs/astro.config.mjs:72",
+      "handler": "docs/src/content/docs/configuration/defaults.mdx",
+      "what": "Documentation page «Defaults»."
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/examples/",
+      "caller": "docs/astro.config.mjs:81",
+      "handler": "docs/src/content/docs/configuration/examples.mdx",
+      "what": "Documentation page «Examples»."
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/",
+      "caller": "docs/astro.config.mjs:70",
+      "handler": "docs/src/content/docs/configuration/index.mdx",
+      "what": "Documentation page «How to Configure»."
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/issue-section/",
+      "caller": "docs/astro.config.mjs:75",
+      "handler": "docs/src/content/docs/configuration/issue-section.mdx",
+      "what": "Documentation page «Issue Sections»."
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/keybindings/",
+      "caller": "docs/astro.config.mjs:78",
+      "handler": "docs/src/content/docs/configuration/keybindings/index.mdx",
+      "what": "Documentation page «Custom Keybindings»."
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/keybindings/issues/",
+      "handler": "docs/src/content/docs/configuration/keybindings/issues.mdx",
+      "what": "Documentation page «Issues»."
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/keybindings/prs/",
+      "handler": "docs/src/content/docs/configuration/keybindings/prs.mdx",
+      "what": "Documentation page «PRs»."
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/layout/issue/",
+      "caller": "docs/astro.config.mjs:87",
+      "handler": "docs/src/content/docs/configuration/layout/issue.mdx",
+      "what": "Documentation page «Issue Layout»."
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/layout/options/",
+      "caller": "docs/astro.config.mjs:85",
+      "handler": "docs/src/content/docs/configuration/layout/options.mdx",
+      "what": "Documentation page «Valid Options»."
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/layout/pr/",
+      "caller": "docs/astro.config.mjs:86",
+      "handler": "docs/src/content/docs/configuration/layout/pr.mdx",
+      "what": "Documentation page «PR Layout»."
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/notification-section/",
+      "caller": "docs/astro.config.mjs:76",
+      "handler": "docs/src/content/docs/configuration/notification-section.mdx",
+      "what": "Documentation page «Notification Sections»."
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/pr-section/",
+      "caller": "docs/astro.config.mjs:74",
+      "handler": "docs/src/content/docs/configuration/pr-section.mdx",
+      "what": "Documentation page «PR Sections»."
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/repo-paths/",
+      "caller": "docs/astro.config.mjs:77",
+      "handler": "docs/src/content/docs/configuration/repo-paths.mdx",
+      "what": "Documentation page «Repo Paths»."
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/reusing/",
+      "caller": "docs/astro.config.mjs:80",
+      "handler": "docs/src/content/docs/configuration/reusing.mdx",
+      "what": "Documentation page «Reusing Settings»."
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/schema/",
+      "caller": "docs/astro.config.mjs:71",
+      "handler": "docs/src/content/docs/configuration/schema.mdx",
+      "what": "Documentation page «Schema»."
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/searching/",
+      "caller": "docs/astro.config.mjs:73",
+      "handler": "docs/src/content/docs/configuration/searching.mdx",
+      "what": "Documentation page «Searching»."
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/theme/",
+      "caller": "docs/astro.config.mjs:79",
+      "handler": "docs/src/content/docs/configuration/theme.mdx",
+      "what": "Documentation page «Theme»."
+    },
+    {
+      "method": "GET",
+      "path": "/contributing/",
+      "caller": "docs/astro.config.mjs:112",
+      "handler": "docs/src/content/docs/contributing/index.mdx",
+      "what": "Documentation page «Contributing»."
+    },
+    {
+      "method": "GET",
+      "path": "/donating/",
+      "caller": "docs/astro.config.mjs:113",
+      "handler": "docs/src/content/docs/donating/index.mdx",
+      "what": "Documentation page «Donating ❤️»."
+    },
+    {
+      "method": "GET",
+      "path": "/getting-started/keybindings/completions/",
+      "caller": "docs/astro.config.mjs:64",
+      "handler": "docs/src/content/docs/getting-started/keybindings/completions.mdx",
+      "what": "Documentation page «Completions»."
+    },
+    {
+      "method": "GET",
+      "path": "/getting-started/keybindings/global/",
+      "caller": "docs/astro.config.mjs:64",
+      "handler": "docs/src/content/docs/getting-started/keybindings/global.mdx",
+      "what": "Documentation page «Global»."
+    },
+    {
+      "method": "GET",
+      "path": "/getting-started/keybindings/",
+      "caller": "docs/astro.config.mjs:64",
+      "handler": "docs/src/content/docs/getting-started/keybindings/index.mdx",
+      "what": "Documentation page «Overview»."
+    },
+    {
+      "method": "GET",
+      "path": "/getting-started/keybindings/navigation/",
+      "caller": "docs/astro.config.mjs:64",
+      "handler": "docs/src/content/docs/getting-started/keybindings/navigation.mdx",
+      "what": "Documentation page «Navigation»."
+    },
+    {
+      "method": "GET",
+      "path": "/getting-started/keybindings/preview/",
+      "caller": "docs/astro.config.mjs:64",
+      "handler": "docs/src/content/docs/getting-started/keybindings/preview.mdx",
+      "what": "Documentation page «Preview Pane»."
+    },
+    {
+      "method": "GET",
+      "path": "/getting-started/keybindings/selected-issue/",
+      "caller": "docs/astro.config.mjs:64",
+      "handler": "docs/src/content/docs/getting-started/keybindings/selected-issue.mdx",
+      "what": "Documentation page «Selected Issue»."
+    },
+    {
+      "method": "GET",
+      "path": "/getting-started/keybindings/selected-item/",
+      "caller": "docs/astro.config.mjs:64",
+      "handler": "docs/src/content/docs/getting-started/keybindings/selected-item.mdx",
+      "what": "Documentation page «Selected Item»."
+    },
+    {
+      "method": "GET",
+      "path": "/getting-started/keybindings/selected-notification/",
+      "caller": "docs/astro.config.mjs:64",
+      "handler": "docs/src/content/docs/getting-started/keybindings/selected-notification.mdx",
+      "what": "Documentation page «Selected Notification»."
+    },
+    {
+      "method": "GET",
+      "path": "/getting-started/keybindings/selected-pr/",
+      "caller": "docs/astro.config.mjs:64",
+      "handler": "docs/src/content/docs/getting-started/keybindings/selected-pr.mdx",
+      "what": "Documentation page «Selected PR»."
+    },
+    {
+      "method": "GET",
+      "path": "/getting-started/updating/",
+      "caller": "docs/astro.config.mjs:58",
+      "handler": "docs/src/content/docs/getting-started/updating.mdx",
+      "what": "Documentation page «Updating»."
+    },
+    {
+      "method": "GET",
+      "path": "/getting-started/usage/",
+      "caller": "docs/astro.config.mjs:57",
+      "handler": "docs/src/content/docs/getting-started/usage.mdx",
+      "what": "Documentation page «Usage»."
+    },
+    {
+      "method": "GET",
+      "path": "/insiders/",
+      "caller": "docs/astro.config.mjs:110",
+      "handler": "docs/src/content/docs/insiders/index.mdx",
+      "what": "Documentation page «Join Insiders»."
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "caller": "docs/src/components/Header.astro:19",
+      "handler": "docs/src/pages/index.astro",
+      "what": "Landing page of gh-dash."
+    },
+    {
+      "method": "GET",
+      "path": "/enhance/",
+      "caller": "docs/src/components/FeatureCard.astro:10",
+      "handler": "docs/src/pages/enhance.astro",
+      "what": "Landing page of the companion gh-enhance."
+    },
+    {
+      "method": "GET",
+      "path": "/robots.txt",
+      "handler": "docs/src/pages/robots.txt.ts:10",
+      "what": "Robots file that names the sitemap."
+    },
+    {
+      "method": "GET",
+      "path": "/schema.json",
+      "caller": ".gh-dash.yml:1",
+      "handler": "docs/src/pages/schema.json.ts:1",
+      "what": "JSON Schema of the dashboard configuration."
+    },
+    {
+      "method": "GET",
+      "path": "/schema/defaults.json",
+      "caller": "docs/src/pages/schema.json.ts:64",
+      "handler": "docs/src/pages/schema/defaults.json.ts:1",
+      "what": "Part of the JSON Schema of the dashboard configuration."
+    },
+    {
+      "method": "GET",
+      "path": "/schema/definitions/grow.json",
+      "handler": "docs/src/pages/schema/definitions/grow.json.ts:1",
+      "what": "Part of the JSON Schema of the dashboard configuration. No other schema of the site refers to it."
+    },
+    {
+      "method": "GET",
+      "path": "/schema/definitions/hexcolor.json",
+      "handler": "docs/src/pages/schema/definitions/hexcolor.json.ts:1",
+      "what": "Part of the JSON Schema of the dashboard configuration. No other schema of the site refers to it."
+    },
+    {
+      "method": "GET",
+      "path": "/schema/issue-section.json",
+      "caller": "docs/src/pages/schema.json.ts:46",
+      "handler": "docs/src/pages/schema/issue-section.json.ts:1",
+      "what": "Part of the JSON Schema of the dashboard configuration."
+    },
+    {
+      "method": "GET",
+      "path": "/schema/keybindings/completions.json",
+      "caller": "docs/src/pages/schema.json.ts:106",
+      "handler": "docs/src/pages/schema/keybindings/completions.json.ts:1",
+      "what": "Part of the JSON Schema of the dashboard configuration."
+    },
+    {
+      "method": "GET",
+      "path": "/schema/keybindings/entry.json",
+      "caller": "docs/src/pages/schema/keybindings/prs.json.ts:10",
+      "handler": "docs/src/pages/schema/keybindings/entry.json.ts:1",
+      "what": "Part of the JSON Schema of the dashboard configuration."
+    },
+    {
+      "method": "GET",
+      "path": "/schema/keybindings/issues.json",
+      "caller": "docs/src/pages/schema.json.ts:103",
+      "handler": "docs/src/pages/schema/keybindings/issues.json.ts:1",
+      "what": "Part of the JSON Schema of the dashboard configuration."
+    },
+    {
+      "method": "GET",
+      "path": "/schema/keybindings/prs.json",
+      "caller": "docs/src/pages/schema.json.ts:100",
+      "handler": "docs/src/pages/schema/keybindings/prs.json.ts:1",
+      "what": "Part of the JSON Schema of the dashboard configuration."
+    },
+    {
+      "method": "GET",
+      "path": "/schema/layout/issue.json",
+      "caller": "docs/src/pages/schema/defaults.json.ts:31",
+      "handler": "docs/src/pages/schema/layout/issue.json.ts:1",
+      "what": "Part of the JSON Schema of the dashboard configuration."
+    },
+    {
+      "method": "GET",
+      "path": "/schema/layout/options.json",
+      "caller": "docs/src/pages/schema/layout/pr.json.ts:43",
+      "handler": "docs/src/pages/schema/layout/options.json.ts:1",
+      "what": "Part of the JSON Schema of the dashboard configuration."
+    },
+    {
+      "method": "GET",
+      "path": "/schema/layout/pr.json",
+      "caller": "docs/src/pages/schema/defaults.json.ts:28",
+      "handler": "docs/src/pages/schema/layout/pr.json.ts:1",
+      "what": "Part of the JSON Schema of the dashboard configuration."
+    },
+    {
+      "method": "GET",
+      "path": "/schema/pr-section.json",
+      "caller": "docs/src/pages/schema.json.ts:24",
+      "handler": "docs/src/pages/schema/pr-section.json.ts:2",
+      "what": "Part of the JSON Schema of the dashboard configuration."
+    },
+    {
+      "method": "GET",
+      "path": "/schema/theme.json",
+      "caller": "docs/src/pages/schema.json.ts:144",
+      "handler": "docs/src/pages/schema/theme.json.ts:2",
+      "what": "Part of the JSON Schema of the dashboard configuration."
     }
   ],
   "external_calls": [
@@ -206,6 +1169,274 @@
       "method": "DELETE",
       "path": "/notifications/threads/{threadId}",
       "what": "Marks a user-selected notification thread as done."
+    },
+    {
+      "caller": "internal/data/prapi.go:620",
+      "to": "GitHub",
+      "kind": "GraphQL",
+      "operation": "FetchPullRequest",
+      "what": "Loads the details of one pull request by URL."
+    },
+    {
+      "caller": "internal/data/issueapi.go:215",
+      "to": "GitHub",
+      "kind": "GraphQL",
+      "operation": "FetchIssue",
+      "what": "Loads the details of one issue by URL."
+    },
+    {
+      "caller": "internal/data/user.go:18",
+      "to": "GitHub",
+      "kind": "GraphQL",
+      "operation": "UserCurrent",
+      "what": "Reads the login of the signed-in user."
+    },
+    {
+      "caller": "internal/data/userapi.go:75",
+      "to": "GitHub",
+      "kind": "GraphQL",
+      "operation": "GetMentionableUsers",
+      "what": "Loads up to 100 users that can be mentioned in a repository."
+    },
+    {
+      "caller": "internal/data/commonapi.go:76",
+      "to": "GitHub",
+      "kind": "GraphQL",
+      "operation": "Sponsors",
+      "what": "Lists the sponsors of the project's author."
+    },
+    {
+      "caller": "internal/data/notificationapi.go:178",
+      "to": "GitHub",
+      "method": "GET",
+      "path": "/repos/{repo}/notifications",
+      "what": "Fetches the notifications of each repository of the filter."
+    },
+    {
+      "caller": "internal/data/notificationapi.go:256",
+      "to": "GitHub",
+      "method": "GET",
+      "path": "/notifications/threads/{threadId}",
+      "what": "Fetches one bookmarked or just read notification missing from the list."
+    },
+    {
+      "caller": "internal/data/notificationapi.go:293",
+      "to": "GitHub",
+      "method": "PATCH",
+      "path": "/notifications/threads/{threadId}",
+      "what": "Marks a notification thread as read."
+    },
+    {
+      "caller": "internal/data/notificationapi.go:312",
+      "to": "GitHub",
+      "method": "DELETE",
+      "path": "/notifications/threads/{threadId}/subscription",
+      "what": "Unsubscribes from a notification thread."
+    },
+    {
+      "caller": "internal/data/notificationapi.go:330",
+      "to": "GitHub",
+      "method": "PUT",
+      "path": "/notifications",
+      "what": "Marks all notifications as read."
+    },
+    {
+      "caller": "internal/data/notificationapi.go:381",
+      "to": "GitHub",
+      "method": "GET",
+      "path": "{latest comment URL}",
+      "what": "Reads the author of the latest comment of a notification."
+    },
+    {
+      "caller": "internal/data/notificationapi.go:442",
+      "to": "GitHub",
+      "method": "GET",
+      "path": "/repos/{repo}/actions/runs",
+      "what": "Finds the workflow run closest in time to a check suite notification."
+    },
+    {
+      "caller": "internal/data/labelapi.go:34",
+      "to": "GitHub CLI",
+      "command": "gh label list",
+      "what": "Loads the labels of a repository, kept in memory."
+    },
+    {
+      "caller": "internal/tui/components/tasks/pr.go:65",
+      "to": "GitHub CLI",
+      "command": "gh pr view --web | reopen | close | ready | update-branch | edit | comment | review --approve; gh issue close | reopen | edit | comment",
+      "what": "Runs the non interactive actions on pull requests and issues."
+    },
+    {
+      "caller": "internal/tui/components/tasks/pr.go:169",
+      "to": "GitHub CLI",
+      "command": "gh pr merge",
+      "what": "Merges a pull request with the terminal given to gh."
+    },
+    {
+      "caller": "internal/tui/components/tasks/pr.go:210",
+      "to": "GitHub CLI",
+      "command": "gh pr create",
+      "what": "Creates a pull request for a branch, from the repository view."
+    },
+    {
+      "caller": "internal/tui/components/tasks/pr.go:433",
+      "to": "GitHub CLI",
+      "command": "gh pr view --json headRefOid",
+      "what": "Reads the head commit of a pull request."
+    },
+    {
+      "caller": "internal/tui/components/tasks/pr.go:448",
+      "to": "GitHub CLI",
+      "command": "gh api repos/{repo}/actions/runs",
+      "what": "Finds the workflow runs that wait for approval."
+    },
+    {
+      "caller": "internal/tui/components/tasks/pr.go:478",
+      "to": "GitHub CLI",
+      "command": "gh api -X POST repos/{repo}/actions/runs/{runId}/approve",
+      "what": "Approves one waiting workflow run."
+    },
+    {
+      "caller": "internal/tui/components/prview/label.go:59",
+      "to": "GitHub CLI",
+      "command": "gh pr edit",
+      "what": "Adds and removes the labels of a pull request."
+    },
+    {
+      "caller": "internal/tui/components/prssection/checkout.go:43",
+      "to": "GitHub CLI",
+      "command": "gh pr checkout",
+      "what": "Checks a pull request out in the local path of its repository."
+    },
+    {
+      "caller": "internal/tui/components/notificationssection/commands.go:289",
+      "to": "GitHub CLI",
+      "command": "gh pr checkout",
+      "what": "Checks out the pull request of a notification."
+    },
+    {
+      "caller": "internal/tui/components/issueview/checkout.go:46",
+      "to": "GitHub CLI",
+      "command": "gh issue develop --checkout",
+      "what": "Creates and checks out the branch of an issue."
+    },
+    {
+      "caller": "internal/tui/components/prssection/watchChecks.go:38",
+      "to": "GitHub CLI",
+      "command": "gh pr checks --watch --fail-fast",
+      "what": "Waits for the checks of a pull request."
+    },
+    {
+      "caller": "internal/tui/common/diff.go:15",
+      "to": "GitHub CLI",
+      "command": "gh pr diff",
+      "what": "Shows the diff of a pull request in the configured pager."
+    },
+    {
+      "caller": "internal/git/git.go:185",
+      "to": "Git CLI",
+      "command": "git fetch --all",
+      "what": "Fetches the remotes of the current repository."
+    },
+    {
+      "caller": "internal/tui/components/reposection/commands.go:49",
+      "to": "Git CLI",
+      "command": "git pull --ff-only",
+      "what": "Fast-forwards the branch that is checked out."
+    },
+    {
+      "caller": "internal/tui/components/reposection/commands.go:56",
+      "to": "Git CLI",
+      "command": "git fetch origin branch:branch",
+      "what": "Fast-forwards another branch."
+    },
+    {
+      "caller": "internal/tui/components/reposection/commands.go:110",
+      "to": "Git CLI",
+      "command": "git push --set-upstream",
+      "what": "Pushes a branch that has no upstream yet."
+    },
+    {
+      "caller": "internal/tui/components/reposection/commands.go:117",
+      "to": "Git CLI",
+      "command": "git push",
+      "what": "Pushes a branch, with --force on request."
+    },
+    {
+      "caller": "internal/tui/components/reposection/commands.go:155",
+      "to": "Git CLI",
+      "command": "git checkout",
+      "what": "Checks out a branch."
+    },
+    {
+      "caller": "internal/tui/components/reposection/commands.go:402",
+      "to": "Git CLI",
+      "command": "git branch -D",
+      "what": "Deletes a local branch."
+    },
+    {
+      "caller": "internal/tui/components/reposection/commands.go:432",
+      "to": "Git CLI",
+      "command": "git checkout -b",
+      "what": "Creates a branch from the current head."
+    },
+    {
+      "caller": "docs/src/data/latestVersion.ts:11",
+      "to": "GitHub",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/releases/latest",
+      "what": "Reads the latest release shown on the landing pages."
+    },
+    {
+      "caller": "docs/src/data/stars.ts:4",
+      "to": "GitHub",
+      "method": "GET",
+      "path": "/repos/dlvhdr/gh-dash",
+      "what": "Reads the number of stars shown in the header."
+    },
+    {
+      "caller": "docs/src/data/sponsorshipGoal.ts:6",
+      "to": "GitHub",
+      "kind": "GraphQL",
+      "what": "Reads the estimated monthly sponsorship income."
+    },
+    {
+      "caller": "docs/src/data/sponsors.ts:40",
+      "to": "GitHub",
+      "kind": "GraphQL",
+      "what": "Lists the sponsorship tiers."
+    },
+    {
+      "caller": "docs/src/data/sponsors.ts:88",
+      "to": "GitHub",
+      "kind": "GraphQL",
+      "what": "Lists the sponsors of each monthly tier."
+    },
+    {
+      "caller": "docs/src/content/docs/donating/index.mdx:31",
+      "to": "GitHub",
+      "kind": "iframe",
+      "what": "Embeds the GitHub Sponsors card. The page of the insiders does the same."
+    },
+    {
+      "caller": ".github/workflows/publish-docs.yaml:24",
+      "to": "Docker Hub",
+      "what": "Pushes the image dlvhdr/gh-dash-docs:latest."
+    },
+    {
+      "caller": ".goreleaser.yaml:88",
+      "to": "Bluesky",
+      "what": "Announces a release."
+    },
+    {
+      "caller": ".goreleaser.yaml:93",
+      "to": "Discord",
+      "what": "Announces a release through a webhook."
+    },
+    {
+      "caller": ".goreleaser.yaml:10",
+      "to": "Go module proxy",
+      "what": "Serves the modules of the release build."
     }
   ],
   "stores": {
@@ -213,7 +1444,8 @@
       "kind": "yaml",
       "declared_in": "internal/config/parser.go:606",
       "reads": [
-        "internal/config/parser.go:739"
+        "internal/config/parser.go:739",
+        "internal/config/parser.go:641"
       ],
       "writes": [
         "internal/config/parser.go:566"
@@ -242,9 +1474,43 @@
     "debug.log": {
       "kind": "log",
       "declared_in": "cmd/root.go:193",
+      "reads": [
+        "Taskfile.yaml:105"
+      ],
+      "writes": [
+        "cmd/root.go:193",
+        "Taskfile.yaml:45"
+      ]
+    },
+    "CPU profile file": {
+      "kind": "file",
+      "declared_in": "cmd/root.go:176",
       "reads": [],
       "writes": [
-        "cmd/root.go:193"
+        "cmd/root.go:252"
+      ]
+    },
+    "Local git repositories": {
+      "kind": "git",
+      "declared_in": "internal/tui/common/repopath.go:25",
+      "reads": [
+        "internal/git/git.go:69",
+        "internal/git/git.go:90"
+      ],
+      "writes": [
+        "internal/tui/components/prssection/checkout.go:43",
+        "internal/tui/components/reposection/commands.go:155",
+        "internal/tui/components/reposection/commands.go:402"
+      ]
+    },
+    "Docs theme preference": {
+      "kind": "localStorage",
+      "declared_in": "docs/src/components/ThemeSelect.astro:51",
+      "reads": [
+        "docs/src/components/ThemeSelect.astro:51"
+      ],
+      "writes": [
+        "docs/src/components/ThemeSelect.astro:57"
       ]
     }
   },
@@ -268,6 +1534,34 @@
     {
       "at": "docs/Dockerfile:22",
       "what": "The standalone documentation container exposes port 4321."
+    },
+    {
+      "at": "internal/config/parser.go:636",
+      "what": "Without the flag and the variable, .gh-dash.yml or .gh-dash.yaml of the current repository overrides the global file."
+    },
+    {
+      "at": "internal/config/feature_flags.go:5",
+      "what": "FF_REPO_VIEW, set to anything, enables the repository view of local branches."
+    },
+    {
+      "at": "internal/config/feature_flags.go:7",
+      "what": "FF_MOCK_DATA, set to anything, sends the GraphQL queries to a mock server at localhost:3000 without checking its certificate."
+    },
+    {
+      "at": "internal/config/utils.go:23",
+      "what": "The configured diff pager is given to gh through GH_PAGER."
+    },
+    {
+      "at": "docs/astro.config.mjs:14",
+      "what": "Public address of the documentation site."
+    },
+    {
+      "at": ".goreleaser.yaml:20",
+      "what": "Release targets: Android, FreeBSD, Linux, Windows and macOS."
+    },
+    {
+      "at": "cmd/root.go:285",
+      "what": "The repository of the folder, or GH_REPO when it is set, is added to the searches without a repo filter while smart filtering is on."
     }
   ],
   "gaps": [
@@ -276,12 +1570,20 @@
       "why": "Queries and credentials come from local configuration and the GitHub CLI client."
     },
     {
-      "what": "The docs route list is representative.",
-      "why": "Astro generates Starlight paths from the content files; the dashboard itself has no application HTTP router."
+      "what": "The server island endpoints of the docs are not listed as routes.",
+      "why": "Astro generates them at build time from the 7 uses of server:defer, for StargazersCount, ReleaseVersionButton, Sponsorship, SponsorsTiers and FeatureSponsorshipGoal. No file of the checkout holds their paths. The sitemap and the 404 page are generated in the same way."
     },
     {
       "what": "Optional Go profiler handlers are defined by the standard library.",
       "why": "The source declares the loopback listener and imports net/http/pprof; the handlers are supplied by Go."
+    },
+    {
+      "what": "Where the site gh-dash.dev is hosted is not declared.",
+      "why": "publish-docs.yaml ends with the image on Docker Hub. No workflow, manifest or document of the checkout names the host that pulls it."
+    },
+    {
+      "what": "Whether released binaries report their version is not settled.",
+      "why": "The linker flags at .goreleaser.yaml:35-38 set variables of github.com/dlvhdr/gh-dash/cmd, while go.mod:1 names the module with the suffix /v4. Only a build tells which value the binary prints."
     }
   ]
 }

@@ -111,6 +111,26 @@
       "tool": "node",
       "version": "20",
       "declared_in": "docs/Dockerfile#FROM"
+    },
+    {
+      "tool": "node",
+      "version": "22.14.0",
+      "declared_in": "docs/devbox.json#packages.nodejs"
+    },
+    {
+      "tool": "go",
+      "version": ">=1.21.0",
+      "declared_in": ".github/workflows/go-release.yml#go-version"
+    },
+    {
+      "tool": "go",
+      "version": "1.26",
+      "declared_in": ".github/workflows/sponsors.yml#go-version"
+    },
+    {
+      "tool": "go",
+      "version": "stable",
+      "declared_in": ".github/workflows/lint.yml#go-version"
     }
   ],
   "dependencies": [
@@ -491,18 +511,36 @@
       "name": "GitHub",
       "kind": "api",
       "evidence": "internal/data/prapi.go#L580"
+    },
+    {
+      "name": "Docker Hub",
+      "kind": "registry",
+      "evidence": ".github/workflows/publish-docs.yaml#L18"
+    },
+    {
+      "name": "Discord",
+      "kind": "notification",
+      "evidence": ".goreleaser.yaml#L93"
+    },
+    {
+      "name": "Bluesky",
+      "kind": "notification",
+      "evidence": ".goreleaser.yaml#L88"
     }
   ],
   "needs": {
     "container": false,
-    "reason": "Both build units are statically readable. The docs also declare a separate Docker deployment."
+    "reason": "Both build units are statically readable. The docs also declare a separate Docker image."
   },
   "traps": [
     "The root is a Go module and docs is a nested independent pnpm package with its own scripts and lockfile, not a member of a workspace.",
-    "The Go toolchain requested by go.mod is 1.27.1; the development environment file names 1.27.0 and CI uses go-version-file.",
+    "The Go toolchain requested by go.mod is 1.27.1 and the development environment file names 1.27.0. In CI only the build and test workflows read the version from go.mod: the release asks for >=1.21.0, the sponsors job for 1.26 and the lint job for the stable one.",
     "The documented gh extension start depends on an installed GitHub CLI extension and an authenticated GitHub account; source development can run as a Go binary.",
     "The dashboard merges the global YAML with a selected local configuration. The runtime lookup checks --config, then GH_DASH_CONFIG, then repository config.",
     "Go deps in the manifest already name versions; go.sum provides checksums rather than an independently observed selected module graph.",
-    "The documentation Docker image starts the Astro Node entry and exposes 4321. It is not the dashboard process."
+    "The documentation Docker image starts the Astro Node entry and exposes 4321. It is not the dashboard process.",
+    "The dashboard reaches GitHub in two ways: in process through go-gh and by running the gh program. A map that sees only the HTTP client misses merge, close, comment, checkout and the other actions.",
+    "The teatest cases of internal/tui/ui_test.go and internal/tui/components/tabs/tabs_test.go are commented out: their mock server and their reads of DEBUG are not live code.",
+    "FF_REPO_VIEW hides the repository view, with its git push, pull and branch commands, in a default start."
   ]
 }
