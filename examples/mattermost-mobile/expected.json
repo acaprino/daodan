@@ -167,7 +167,8 @@
     "@mattermost/calls-native",
     "@mattermost/rnshare",
     "@mattermost/rnutils",
-    "@mattermost/secure-pdf-viewer"
+    "@mattermost/secure-pdf-viewer",
+    "mattermost-hardware-keyboard"
    ]
   },
   {

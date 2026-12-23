@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 238 · aggiornato il 23/12/2026 alle 12:24, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 238 · aggiornato il 23/12/2026 alle 12:26, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -20,6 +20,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [mattermost-mobile](../../examples/mattermost-mobile/) | 675 | 270 | 62 | 91 → 139 | 104 → 152 | 5 → 14 | 59 → 70 | 23/12 12:26 |
 | [otel-demo](../../examples/otel-demo/) | 302 | 323 | 24 | 36 → 46 | 153 → 224 | 3 → 8 | 71 → 74 | 23/12 12:24 |
 | [kotaemon](../../examples/kotaemon/) | 588 | 42 | 11 | 4 → 46 | 18 → 81 | 2 → 5 | 6 → 24 | 23/12 12:24 |
 | [clash-verge-rev](../../examples/clash-verge-rev/) | 581 | 124 | 16 | 8 → 49 | 37 → 63 | 7 → 14 | 13 → 20 | 23/12 12:24 |
@@ -62,7 +63,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [navidrome](../../examples/navidrome/) | 997 | 157 | 21 | 29 → 111 | 87 → 152 | 2 → 6 | 24 → 34 | 23/12 12:13 |
 | [microbin](../../examples/microbin/) | 62 | 87 | 6 | 26 → 31 | 13 → 18 | 2 → 2 | 22 → 33 | 23/12 12:13 |
 | [memos](../../examples/memos/) | 445 | 87 | 22 | 51 → 126 | 34 → 70 | 3 → 8 | 45 → 47 | 23/12 12:13 |
-| [mattermost-mobile](../../examples/mattermost-mobile/) | 675 | 270 | 62 | 91 → 139 | 104 → 152 | 5 → 14 | 59 → 70 | 23/12 12:13 |
 | [mantine](../../examples/mantine/) | 321 | 134 | 69 | 10 → 35 | 61 → 79 | 15 → 22 | 4 → 22 | 23/12 12:13 |
 | [locust](../../examples/locust/) | 359 | 57 | 22 | 21 → 43 | 61 → 139 | 3 → 11 | 14 → 18 | 23/12 12:13 |
 | [localsend](../../examples/localsend/) | 201 | 37 | 28 | 54 → 74 | 102 → 137 | 17 → 20 | 66 → 68 | 23/12 12:13 |
