@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 219 · aggiornato il 23/12/2026 alle 12:11, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 220 · aggiornato il 23/12/2026 alle 12:11, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63368 voci aggiunte, 16480 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63371 voci aggiunte, 16519 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [wger](../../examples/wger/) | 102 | 48 | 0 | 86 → 89 | 52 → 52 | 3 → 3 | 50 → 51 | 23/12 12:11 |
 | [spring-boot-admin](../../examples/spring-boot-admin/) | 85 | 9 | 1 | 20 → 20 | 67 → 67 | 10 → 10 | 13 → 13 | 23/12 12:11 |
 | [screentogif](../../examples/screentogif/) | 54 | 28 | 10 | 21 → 24 | 13 → 23 | 0 → 0 | 27 → 29 | 23/12 12:11 |
 | [openfga](../../examples/openfga/) | 234 | 8 | 1 | 26 → 27 | 38 → 38 | 4 → 4 | 22 → 22 | 23/12 12:11 |
@@ -69,7 +70,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [electron-fiddle](../../examples/electron-fiddle/) | 299 | 6 | 5 | 4 → 9 | 17 → 41 | 2 → 4 | 7 → 5 | 23/12 12:07 |
 | [documenso](../../examples/documenso/) | 648 | 138 | 20 | 95 → 126 | 107 → 135 | 11 → 23 | 63 → 69 | 23/12 12:07 |
 | [youtube-downloader](../../examples/youtube-downloader/) | 14 | 0 | 1 | 16 → 16 | 10 → 11 | 2 → 2 | 16 → 16 | 23/12 12:06 |
-| [wger](../../examples/wger/) | 99 | 9 | 0 | 86 → 89 | 52 → 52 | 3 → 3 | 50 → 51 | 23/12 12:06 |
 | [saaskit-deno](../../examples/saaskit-deno/) | 7 | 4 | 0 | 25 → 26 | 18 → 18 | 1 → 1 | 24 → 25 | 23/12 12:06 |
 | [requests](../../examples/requests/) | 96 | 5 | 3 | 3 → 6 | 9 → 43 | 3 → 3 | 3 → 3 | 23/12 12:06 |
 | [nicegui-fastapi-template](../../examples/nicegui-fastapi-template/) | 14 | 9 | 0 | 9 → 10 | 6 → 6 | 0 → 0 | 4 → 5 | 23/12 12:06 |

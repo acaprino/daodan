@@ -8481,12 +8481,47 @@
     "wger/gym/views/gym.py::reset_user_password",
     "wger/core/views/user.py::delete",
     "wger/core/management/commands/delete-temp-users.py",
-    "wger/tasks.py::load_admin_fixture"
+    "wger/tasks.py::load_admin_fixture",
+    "wger/core/management/commands/dummy-generator-users.py:88"
    ],
    "reads": [
     "wger/core/views/user.py::UserListView",
     "wger/software/views.py::fetch_github_stats",
-    "wger/core/backends.py::AuthProxyUserBackend.authenticate"
+    "wger/core/backends.py::AuthProxyUserBackend.authenticate",
+    "wger/core/management/commands/add-user-rest.py:29",
+    "wger/core/management/commands/update-user-cache.py:40",
+    "wger/core/validators.py:27",
+    "wger/exercises/views/history.py:229",
+    "wger/exercises/views/history.py:156",
+    "wger/gym/management/commands/gym-user-config.py:40",
+    "wger/gym/managers.py:39",
+    "wger/gym/managers.py:54",
+    "wger/gym/views/admin_notes.py:74",
+    "wger/gym/views/admin_notes.py:113",
+    "wger/gym/views/document.py:74",
+    "wger/gym/views/document.py:113",
+    "wger/manager/management/commands/dummy-generator-routines.py:76",
+    "wger/manager/management/commands/dummy-generator-workout-diary.py:57",
+    "wger/measurements/management/commands/dummy-generator-body-weight.py:65",
+    "wger/measurements/management/commands/dummy-generator-health-measurements.py:170",
+    "wger/measurements/management/commands/dummy-generator-measurement-categories.py:74",
+    "wger/measurements/management/commands/dummy-generator-measurements.py:69",
+    "wger/nutrition/management/commands/dummy-generator-nutrition.py:86",
+    "wger/tasks.py:290",
+    "wger/tasks.py:245",
+    "wger/tasks.py:111",
+    "wger/tasks.py:264",
+    "wger/trophies/management/commands/evaluate_trophies.py:87",
+    "wger/trophies/management/commands/recalculate_statistics.py:86",
+    "wger/trophies/management/commands/recalculate_statistics.py:113",
+    "wger/trophies/services/trophy.py:321",
+    "wger/trophies/services/trophy.py:325",
+    "wger/trophies/signals.py:67",
+    "wger/trophies/tasks.py:76",
+    "wger/trophies/tasks.py:128",
+    "wger/trophies/tasks.py:55",
+    "wger/trophies/tasks.py:110",
+    "wger/utils/username.py:38"
    ]
   },
   "database/core_userprofile": {
@@ -8508,7 +8543,14 @@
    "reads": [
     "wger/manager/management/commands/email-reminders.py",
     "wger/weight/management/commands/email-weight-reminder.py",
-    "wger/gym/views/export.py::users"
+    "wger/gym/views/export.py::users",
+    "wger/config/models/gym_config.py:76",
+    "wger/config/models/gym_config.py:73",
+    "wger/core/account_adapter.py:97",
+    "wger/core/management/commands/delete-temp-users.py:34",
+    "wger/core/management/commands/list-users-api.py:17",
+    "wger/core/management/commands/list-users-api.py:20",
+    "wger/manager/signals.py:127"
    ]
   },
   "database/core_usercache": {
@@ -8541,7 +8583,16 @@
    "reads": [
     "wger/core/api/views.py::LanguageViewSet",
     "wger/core/views/languages.py::LanguageListView",
-    "wger/utils/language.py"
+    "wger/utils/language.py",
+    "wger/core/api/serializers.py:139",
+    "wger/core/api/serializers.py:158",
+    "wger/exercises/management/commands/exercises-health-check.py:89",
+    "wger/exercises/sync.py:171",
+    "wger/nutrition/management/commands/import-off-products.py:153",
+    "wger/nutrition/management/commands/import-usda-products.py:65",
+    "wger/utils/pdf.py:60",
+    "wger/utils/pdf.py:64",
+    "wger/utils/validators.py:14"
    ]
   },
   "database/core_license": {
@@ -8559,7 +8610,10 @@
    ],
    "reads": [
     "wger/core/api/views.py::LicenseViewSet",
-    "wger/core/views/license.py::LicenseListView"
+    "wger/core/views/license.py::LicenseListView",
+    "wger/exercises/api/serializers.py:719",
+    "wger/exercises/api/serializers.py:749",
+    "wger/exercises/sync.py:196"
    ]
   },
   "database/core_longlivedsession": {
@@ -8575,7 +8629,8 @@
     "wger/core/tasks.py::flush_expired_long_lived_sessions_task"
    ],
    "reads": [
-    "wger/utils/headless_long_lived.py::list_long_lived_sessions"
+    "wger/utils/headless_long_lived.py::list_long_lived_sessions",
+    "wger/core/tasks.py:79"
    ]
   },
   "database/core_repetitionunit": {
@@ -8592,7 +8647,8 @@
    ],
    "reads": [
     "wger/core/api/views.py::RepetitionUnitViewSet",
-    "wger/core/views/repetition_units.py::UnitListView"
+    "wger/core/views/repetition_units.py::UnitListView",
+    "wger/core/management/commands/extract-i18n.py:58"
    ]
   },
   "database/core_weightunit": {
@@ -8609,7 +8665,8 @@
    ],
    "reads": [
     "wger/core/api/views.py::RoutineWeightUnitViewSet",
-    "wger/core/views/weight_units.py::UnitListView"
+    "wger/core/views/weight_units.py::UnitListView",
+    "wger/core/management/commands/extract-i18n.py:59"
    ]
   },
   "database/authtoken_token": {
@@ -8624,7 +8681,9 @@
    ],
    "reads": [
     "wger/utils/timezone_auth.py::TimezoneTokenAuthentication",
-    "wger/core/views/user.py::api_key"
+    "wger/core/views/user.py::api_key",
+    "wger/core/views/oidc.py:123",
+    "wger/utils/api_token.py:42"
    ]
   },
   "database/allauth OpenID Connect token": {
@@ -8671,7 +8730,8 @@
    ],
    "reads": [
     "wger/utils/headless_long_lived.py::list_long_lived_sessions",
-    "wger/core/middleware.py::TrainerLoginMiddleware"
+    "wger/core/middleware.py::TrainerLoginMiddleware",
+    "wger/core/tasks.py:80"
    ]
   },
   "database/config_gymconfig": {
@@ -8706,7 +8766,26 @@
    "reads": [
     "wger/exercises/api/views.py::ExerciseInfoViewset",
     "wger/exercises/cache.py::cache_api_exercises",
-    "wger/software/views.py::fetch_github_stats"
+    "wger/software/views.py::fetch_github_stats",
+    "wger/exercises/api/serializers.py:448",
+    "wger/exercises/api/serializers.py:488",
+    "wger/exercises/api/serializers.py:759",
+    "wger/exercises/management/commands/change-exercise-author.py:69",
+    "wger/exercises/management/commands/exercises-health-check.py:91",
+    "wger/exercises/management/commands/exercises-health-check.py:138",
+    "wger/exercises/management/commands/exercises-health-check.py:125",
+    "wger/exercises/management/commands/warmup-exercise-api-cache.py:49",
+    "wger/exercises/models/base.py:246",
+    "wger/exercises/models/base.py:325",
+    "wger/exercises/sync.py:90",
+    "wger/exercises/sync.py:395",
+    "wger/exercises/sync.py:442",
+    "wger/exercises/sync.py:317",
+    "wger/exercises/sync.py:322",
+    "wger/manager/helpers.py:102",
+    "wger/manager/management/commands/dummy-generator-routines.py:79",
+    "wger/measurements/dynamic/types.py:316",
+    "wger/measurements/dynamic/types.py:258"
    ]
   },
   "database/exercises_translation": {
@@ -8722,7 +8801,18 @@
    ],
    "reads": [
     "wger/exercises/api/views.py::ExerciseTranslationViewSet",
-    "wger/exercises/sitemap.py::ExercisesSitemap"
+    "wger/exercises/sitemap.py::ExercisesSitemap",
+    "wger/core/management/commands/extract-i18n-flutter-exercises.py:45",
+    "wger/exercises/api/filtersets.py:124",
+    "wger/exercises/api/filtersets.py:110",
+    "wger/exercises/api/serializers.py:119",
+    "wger/exercises/api/serializers.py:531",
+    "wger/exercises/management/commands/change-exercise-author.py:78",
+    "wger/exercises/management/commands/submitted-exercises.py:32",
+    "wger/exercises/models/base.py:393",
+    "wger/exercises/models/base.py:396",
+    "wger/exercises/sync.py:112",
+    "wger/exercises/sync.py:346"
    ]
   },
   "database/exercises_alias": {
@@ -8733,10 +8823,13 @@
    ],
    "writes": [
     "wger/exercises/api/views.py::ExerciseAliasViewSet",
-    "wger/exercises/sync.py::sync_exercises"
+    "wger/exercises/sync.py::sync_exercises",
+    "wger/exercises/api/serializers.py:651"
    ],
    "reads": [
-    "wger/exercises/api/views.py::ExerciseAliasViewSet"
+    "wger/exercises/api/views.py::ExerciseAliasViewSet",
+    "wger/exercises/sync.py:142",
+    "wger/exercises/sync.py:140"
    ]
   },
   "database/exercises_exercisecomment": {
@@ -8747,10 +8840,12 @@
    ],
    "writes": [
     "wger/exercises/api/views.py::ExerciseCommentViewSet",
-    "wger/exercises/sync.py::sync_exercises"
+    "wger/exercises/sync.py::sync_exercises",
+    "wger/exercises/api/serializers.py:655"
    ],
    "reads": [
-    "wger/exercises/api/views.py::ExerciseCommentViewSet"
+    "wger/exercises/api/views.py::ExerciseCommentViewSet",
+    "wger/exercises/sync.py:131"
    ]
   },
   "database/exercises_exerciseimage": {
@@ -8764,7 +8859,19 @@
     "wger/exercises/sync.py::download_exercise_images"
    ],
    "reads": [
-    "wger/exercises/api/views.py::ExerciseImageViewSet"
+    "wger/exercises/api/views.py::ExerciseImageViewSet",
+    "wger/exercises/models/base.py:374",
+    "wger/exercises/models/base.py:369",
+    "wger/exercises/models/image.py:160",
+    "wger/exercises/models/image.py:193",
+    "wger/exercises/models/image.py:187",
+    "wger/exercises/models/image.py:164",
+    "wger/exercises/models/image.py:165",
+    "wger/exercises/models/image.py:188",
+    "wger/exercises/signals.py:59",
+    "wger/exercises/sync.py:385",
+    "wger/exercises/sync.py:401",
+    "wger/exercises/sync.py:354"
    ]
   },
   "database/exercises_exercisevideo": {
@@ -8778,7 +8885,12 @@
     "wger/exercises/sync.py::download_exercise_videos"
    ],
    "reads": [
-    "wger/exercises/api/views.py::ExerciseVideoViewSet"
+    "wger/exercises/api/views.py::ExerciseVideoViewSet",
+    "wger/exercises/models/base.py:375",
+    "wger/exercises/models/base.py:372",
+    "wger/exercises/signals.py:94",
+    "wger/exercises/sync.py:448",
+    "wger/exercises/sync.py:362"
    ]
   },
   "database/exercises_exercisecategory": {
@@ -8796,7 +8908,10 @@
    ],
    "reads": [
     "wger/exercises/api/views.py::ExerciseCategoryViewSet",
-    "wger/exercises/views/categories.py::ExerciseCategoryListView"
+    "wger/exercises/views/categories.py::ExerciseCategoryListView",
+    "wger/core/management/commands/extract-i18n.py:55",
+    "wger/exercises/api/serializers.py:728",
+    "wger/exercises/sync.py:221"
    ]
   },
   "database/exercises_muscle": {
@@ -8814,7 +8929,13 @@
    ],
    "reads": [
     "wger/exercises/api/views.py::MuscleViewSet",
-    "wger/exercises/views/muscles.py::MuscleAdminListView"
+    "wger/exercises/views/muscles.py::MuscleAdminListView",
+    "wger/core/management/commands/extract-i18n.py:57",
+    "wger/exercises/api/serializers.py:730",
+    "wger/exercises/api/serializers.py:736",
+    "wger/exercises/sync.py:250",
+    "wger/exercises/sync.py:87",
+    "wger/exercises/sync.py:88"
    ]
   },
   "database/exercises_equipment": {
@@ -8832,7 +8953,11 @@
    ],
    "reads": [
     "wger/exercises/api/views.py::EquipmentViewSet",
-    "wger/exercises/views/equipment.py::EquipmentListView"
+    "wger/exercises/views/equipment.py::EquipmentListView",
+    "wger/core/management/commands/extract-i18n.py:56",
+    "wger/exercises/api/serializers.py:742",
+    "wger/exercises/sync.py:281",
+    "wger/exercises/sync.py:86"
    ]
   },
   "database/exercises_deletionlog": {
@@ -8848,7 +8973,11 @@
     "wger/exercises/signals.py::add_deletion_log_video"
    ],
    "reads": [
-    "wger/exercises/api/views.py::DeletionLogViewSet"
+    "wger/exercises/api/views.py::DeletionLogViewSet",
+    "wger/exercises/models/base.py:334",
+    "wger/exercises/signals.py:106",
+    "wger/exercises/signals.py:117",
+    "wger/exercises/signals.py:125"
    ]
   },
   "database/manager_routine": {
@@ -8870,7 +8999,13 @@
     "wger/manager/views/pdf.py::workout_log",
     "wger/manager/views/pdf.py::workout_view",
     "wger/manager/views/ical.py::export",
-    "wger/manager/management/commands/email-reminders.py"
+    "wger/manager/management/commands/email-reminders.py",
+    "wger/core/views/user.py:645",
+    "wger/exercises/models/base.py:364",
+    "wger/manager/management/commands/dummy-generator-workout-diary.py:64",
+    "wger/manager/management/commands/reset-routine-cache.py:31",
+    "wger/manager/management/commands/reset-routine-cache.py:36",
+    "wger/manager/signals.py:138"
    ]
   },
   "database/manager_day": {
@@ -8884,7 +9019,8 @@
     "wger/manager/views/routine.py::copy_routine"
    ],
    "reads": [
-    "wger/manager/api/views.py::RoutineDayViewSet"
+    "wger/manager/api/views.py::RoutineDayViewSet",
+    "wger/manager/models/routine.py:207"
    ]
   },
   "database/manager_slot": {
@@ -8898,7 +9034,8 @@
     "wger/manager/views/routine.py::copy_routine"
    ],
    "reads": [
-    "wger/manager/api/views.py::SlotViewSet"
+    "wger/manager/api/views.py::SlotViewSet",
+    "wger/manager/models/routine.py:211"
    ]
   },
   "database/manager_slotentry": {
@@ -8913,7 +9050,11 @@
     "wger/exercises/models/base.py::Exercise.delete"
    ],
    "reads": [
-    "wger/manager/api/views.py::SlotEntryViewSet"
+    "wger/manager/api/views.py::SlotEntryViewSet",
+    "wger/exercises/models/base.py:361",
+    "wger/exercises/models/base.py:352",
+    "wger/exercises/sync.py:327",
+    "wger/manager/models/routine.py:214"
    ]
   },
   "database/manager progression settings": {
@@ -8939,12 +9080,19 @@
    "writes": [
     "wger/manager/api/views.py::WorkoutSessionViewSet",
     "wger/manager/powersync.py::WorkoutSessionHandler",
-    "wger/manager/management/commands/dummy-generator-workout-diary.py"
+    "wger/manager/management/commands/dummy-generator-workout-diary.py",
+    "wger/manager/models/log.py:311"
    ],
    "reads": [
     "wger/manager/api/views.py::WorkoutSessionViewSet",
     "wger/trophies/services/statistics.py::UserStatisticsService",
-    "wger/gym/helpers.py::get_user_last_activity"
+    "wger/gym/helpers.py::get_user_last_activity",
+    "wger/core/views/user.py:664",
+    "wger/manager/api/serializers.py:493",
+    "wger/manager/management/commands/dummy-generator-workout-diary.py:114",
+    "wger/manager/models/log.py:286",
+    "wger/manager/models/log.py:295",
+    "wger/trophies/checkers/date_based.py:81"
    ]
   },
   "database/manager_workoutlog": {
@@ -8963,7 +9111,12 @@
     "wger/manager/api/views.py::WorkoutLogViewSet",
     "wger/trophies/services/statistics.py::UserStatisticsService",
     "wger/gym/helpers.py::get_user_last_activity",
-    "wger/measurements/dynamic/types.py::OneRepMax"
+    "wger/measurements/dynamic/types.py::OneRepMax",
+    "wger/core/views/user.py:647",
+    "wger/exercises/models/base.py:362",
+    "wger/exercises/models/base.py:357",
+    "wger/exercises/sync.py:328",
+    "wger/manager/models/routine.py:230"
    ]
   },
   "database/nutrition_nutritionplan": {
@@ -8980,7 +9133,9 @@
    ],
    "reads": [
     "wger/nutrition/api/views.py::NutritionPlanInfoViewSet",
-    "wger/nutrition/views/plan.py::export_pdf"
+    "wger/nutrition/views/plan.py::export_pdf",
+    "wger/core/views/user.py:661",
+    "wger/nutrition/api/serializers.py:288"
    ]
   },
   "database/nutrition_meal": {
@@ -8995,7 +9150,8 @@
     "wger/nutrition/views/plan.py::copy"
    ],
    "reads": [
-    "wger/nutrition/api/views.py::MealViewSet"
+    "wger/nutrition/api/views.py::MealViewSet",
+    "wger/nutrition/api/serializers.py:217"
    ]
   },
   "database/nutrition_mealitem": {
@@ -9021,7 +9177,8 @@
    ],
    "writes": [
     "wger/nutrition/api/views.py::LogItemViewSet",
-    "wger/nutrition/powersync.py::LogItemHandler"
+    "wger/nutrition/powersync.py::LogItemHandler",
+    "wger/nutrition/management/commands/dummy-generator-nutrition.py:152"
    ],
    "reads": [
     "wger/nutrition/api/views.py::LogItemViewSet"
@@ -9048,7 +9205,13 @@
     "wger/nutrition/api/views.py::IngredientSyncViewSet",
     "wger/nutrition/views/ingredient.py::IngredientListView",
     "wger/nutrition/views/ingredient.py::view",
-    "wger/nutrition/sync.py::export_ingredient_dump"
+    "wger/nutrition/sync.py::export_ingredient_dump",
+    "wger/nutrition/forms.py:231",
+    "wger/nutrition/management/commands/dummy-generator-nutrition.py:88",
+    "wger/nutrition/management/commands/find-deleted-off-products.py:103",
+    "wger/nutrition/management/products.py:127",
+    "wger/nutrition/sitemap.py:29",
+    "wger/software/views.py:50"
    ]
   },
   "database/nutrition_ingredientweightunit": {
@@ -9065,7 +9228,11 @@
     "wger/nutrition/views/unit_ingredient.py::WeightUnitIngredientDeleteView"
    ],
    "reads": [
-    "wger/nutrition/api/views.py::IngredientWeightUnitViewSet"
+    "wger/nutrition/api/views.py::IngredientWeightUnitViewSet",
+    "wger/nutrition/forms.py:279",
+    "wger/nutrition/forms.py:96",
+    "wger/nutrition/models/ingredient.py:487",
+    "wger/nutrition/sync.py:124"
    ]
   },
   "database/nutrition_image": {
@@ -9092,11 +9259,22 @@
    "writes": [
     "wger/measurements/api/views.py::CategoryViewSet",
     "wger/measurements/powersync.py::CategoryHandler",
-    "wger/measurements/models/category.py::Category.get_or_create_body_weight"
+    "wger/measurements/models/category.py::Category.get_or_create_body_weight",
+    "wger/measurements/management/commands/dummy-generator-health-measurements.py:272"
    ],
    "reads": [
     "wger/measurements/api/views.py::CategoryViewSet",
-    "wger/measurements/tasks.py::reconcile_all_dynamic_categories_task"
+    "wger/measurements/tasks.py::reconcile_all_dynamic_categories_task",
+    "wger/measurements/api/serializers.py:297",
+    "wger/measurements/api/serializers.py:403",
+    "wger/measurements/dynamic/engine.py:101",
+    "wger/measurements/dynamic/types.py:160",
+    "wger/measurements/dynamic/validation.py:116",
+    "wger/measurements/management/commands/dummy-generator-health-measurements.py:272",
+    "wger/measurements/management/commands/dummy-generator-measurements.py:78",
+    "wger/measurements/management/commands/dummy-generator-measurements.py:76",
+    "wger/measurements/models/category.py:305",
+    "wger/measurements/signals.py:78"
    ]
   },
   "database/measurements_measurement": {
@@ -9111,13 +9289,21 @@
     "wger/weight/views.py::WeightCsvImportFormPreview",
     "wger/measurements/powersync.py::MeasurementHandler",
     "wger/measurements/dynamic/engine.py::reconcile",
-    "wger/core/models/profile.py::UserProfile.user_bodyweight"
+    "wger/core/models/profile.py::UserProfile.user_bodyweight",
+    "wger/measurements/management/commands/dummy-generator-body-weight.py:92",
+    "wger/measurements/management/commands/dummy-generator-health-measurements.py:197",
+    "wger/measurements/management/commands/dummy-generator-measurements.py:99"
    ],
    "reads": [
     "wger/measurements/api/views.py::MeasurementViewSet",
     "wger/weight/api/views.py::WeightEntryViewSet",
     "wger/weight/views.py::export_csv",
-    "wger/weight/management/commands/email-weight-reminder.py"
+    "wger/weight/management/commands/email-weight-reminder.py",
+    "wger/measurements/dynamic/engine.py:59",
+    "wger/measurements/dynamic/engine.py:75",
+    "wger/measurements/dynamic/types.py:174",
+    "wger/measurements/management/commands/dummy-generator-body-weight.py:78",
+    "wger/measurements/management/commands/dummy-generator-measurements.py:88"
    ]
   },
   "database/gallery_image": {
@@ -9148,11 +9334,13 @@
     "wger/gym/views/gym.py::GymAddView",
     "wger/gym/views/gym.py::GymUpdateView",
     "wger/gym/views/gym.py::GymDeleteView",
-    "wger/tasks.py::load_fixtures"
+    "wger/tasks.py::load_fixtures",
+    "wger/gym/management/commands/dummy-generator-gyms.py:117"
    ],
    "reads": [
     "wger/gym/views/gym.py::GymListView",
-    "wger/gym/management/commands/inactive-members.py"
+    "wger/gym/management/commands/inactive-members.py",
+    "wger/core/management/commands/dummy-generator-users.py:72"
    ]
   },
   "database/gym_gymconfig": {
@@ -9195,7 +9383,8 @@
     "wger/core/account_adapter.py::WgerAccountAdapter.save_user"
    ],
    "reads": [
-    "wger/gym/management/commands/inactive-members.py"
+    "wger/gym/management/commands/inactive-members.py",
+    "wger/core/account_adapter.py:83"
    ]
   },
   "database/gym_contract": {
@@ -9315,7 +9504,12 @@
    "reads": [
     "wger/trophies/api/views.py::TrophyViewSet",
     "wger/trophies/views.py::TrophiesOverview",
-    "wger/trophies/services/trophy.py::TrophyService"
+    "wger/trophies/services/trophy.py::TrophyService",
+    "wger/core/management/commands/extract-i18n.py:63",
+    "wger/core/management/commands/extract-i18n.py:64",
+    "wger/trophies/checkers/personal_record.py:71",
+    "wger/trophies/management/commands/evaluate_trophies.py:115",
+    "wger/trophies/signals.py:98"
    ]
   },
   "database/trophies_usertrophy": {
@@ -9329,7 +9523,10 @@
    ],
    "reads": [
     "wger/trophies/api/views.py::UserTrophyViewSet",
-    "wger/trophies/services/trophy.py::TrophyService.evaluate_trophy"
+    "wger/trophies/services/trophy.py::TrophyService.evaluate_trophy",
+    "wger/trophies/checkers/personal_record.py:76",
+    "wger/trophies/models/user_trophy.py:102",
+    "wger/trophies/signals.py:101"
    ]
   },
   "database/trophies_userstatistics": {
@@ -9339,11 +9536,14 @@
     "wger/trophies/models/user_statistics.py:22"
    ],
    "writes": [
-    "wger/trophies/services/statistics.py::UserStatisticsService"
+    "wger/trophies/services/statistics.py::UserStatisticsService",
+    "wger/trophies/checkers/base.py:67"
    ],
    "reads": [
     "wger/trophies/api/views.py::UserStatisticsViewSet",
-    "wger/trophies/checkers"
+    "wger/trophies/checkers",
+    "wger/trophies/checkers/base.py:67",
+    "wger/trophies/services/statistics.py:62"
    ]
   },
   "cache/exercise API": {
@@ -10528,7 +10728,9 @@
    "key": "GITHUB_TOKEN",
    "declared_in": [],
    "reads": [
-    "extras/authors/generate_authors_api.py:57"
+    "extras/authors/generate_authors_api.py:57",
+    ".github/workflows/ci.yml:76",
+    ".github/workflows/linter.yml:39"
    ]
   },
   {
@@ -10537,7 +10739,8 @@
     ".mcp.json"
    ],
    "reads": [
-    ".mcp.json"
+    ".mcp.json",
+    ".mcp.json:11"
    ]
   },
   {
@@ -10680,6 +10883,40 @@
    ],
    "reads": [
     "wger/core/tests/base_testcase.py:161"
+   ]
+  },
+  {
+   "key": "REGISTRY_IMAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker.yml:11"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:74",
+    ".github/workflows/docker.yml:111",
+    ".github/workflows/docker.yml:165",
+    ".github/workflows/docker.yml:177",
+    ".github/workflows/docker.yml:181"
+   ]
+  },
+  {
+   "key": "PLATFORM_PAIR",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker.yml:43"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:130"
+   ]
+  },
+  {
+   "key": "PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "extras/docker/production/Dockerfile:79"
+   ],
+   "reads": [
+    "extras/docker/production/Dockerfile:79"
    ]
   }
  ],
