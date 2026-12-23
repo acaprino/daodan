@@ -3,7 +3,7 @@
   "root": "devtoys",
   "scope": "sistema",
   "commit": "2dbbc8aa594978d11165a0e8112243c96a277dbc",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "DevToys",
@@ -186,8 +186,8 @@
           "has": "SDK for developing extensions for DevToys"
         },
         {
-          "at": "src/app/dev/DevToys.Api/Tool/GUI/IGuiTool.cs:1",
-          "has": "namespace DevToys.Api;"
+          "at": "src/app/dev/DevToys.Api/Tool/GUI/IGuiTool.cs:45",
+          "has": "interface IGuiTool"
         }
       ]
     },
@@ -615,12 +615,12 @@
       "what": "Thirteen MEF-exported IDataTypeDetector implementations classifying clipboard/input data as text, JSON, JSON array, XML, XSD, Base64 text/image, GZip, Date, Image, or files.",
       "proof": [
         {
-          "at": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/JsonDataTypeDetector.cs:1",
-          "has": "using"
+          "at": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/JsonDataTypeDetector.cs:7",
+          "has": "[Export(typeof(IDataTypeDetector))]"
         },
         {
-          "at": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/TextDataTypeDetector.cs:1",
-          "has": "namespace"
+          "at": "src/app/dev/DevToys.Blazor/BuiltInDataTypeDetectors/TextDataTypeDetector.cs:3",
+          "has": "[Export(typeof(IDataTypeDetector))]"
         }
       ]
     },
@@ -880,8 +880,8 @@
       "what": "Cross-platform OS helpers launching external URLs, folders, and child app windows (UseShellExecute/xdg-open/open), managing temp files, and forwarding .NET hot-reload notifications.",
       "proof": [
         {
-          "at": "src/app/dev/DevToys.Core/OSHelper.cs:53",
-          "has": "Process.Start(new ProcessStartInfo"
+          "at": "src/app/dev/DevToys.Core/OSHelper.cs:45",
+          "has": "Process.Start(startInfo);"
         },
         {
           "at": "src/app/dev/DevToys.Core/FileHelper.cs:12",
@@ -1190,7 +1190,7 @@
           "has": "Target GenerateSdkNuGet"
         }
       ],
-      "what": "Repository maintainer running NUKE targets to compile, test, pack the DevToys.Api SDK, and publish desktop and CLI binaries."
+      "what": "Repository maintainer running NUKE targets to compile, test, pack the DevToys.Api SDK and write the desktop and CLI packages, and pushing the Chocolatey package by hand."
     },
     {
       "name": "Windows PC",
@@ -1263,8 +1263,8 @@
       ],
       "proof": [
         {
-          "at": "src/app/dev/platforms/desktop/DevToys.Windows/Core/Clipboard.cs:28",
-          "has": "GetClipboardDataAsync()"
+          "at": "src/app/dev/platforms/desktop/DevToys.Windows/Core/Clipboard.cs:42",
+          "has": "System.Windows.Clipboard.GetText();"
         }
       ],
       "what": "Native operating system clipboard read on window activation for Smart Detection and written when copying values."
@@ -1292,10 +1292,13 @@
       "registry": "github",
       "family": "provider",
       "role": "application release update feed and source repository",
-      "mode": "HTTPS JSON API calls and browser links",
+      "mode": "HTTPS JSON API calls, release downloads, issue labels and browser links",
       "evidence": [
         "src/app/dev/DevToys.Core/AppHelper.cs:90",
-        "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs:238"
+        "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs:238",
+        "chocolatey/DevToys/update.ps1:6",
+        "chocolatey/DevToys/tools/chocolateyinstall.ps1:32",
+        ".github/workflows/issue_labeler.yml:31"
       ],
       "proof": [
         {
@@ -1303,7 +1306,7 @@
           "has": "https://api.github.com/repos/DevToys-app/DevToys/releases"
         }
       ],
-      "what": "GitHub REST API checked for new DevToys releases and GitHub repository pages opened in the system browser."
+      "what": "GitHub REST API checked for new DevToys releases, GitHub pages opened in the system browser, release assets used by the Chocolatey package and issues labelled by a workflow."
     },
     {
       "name": "NuGet",
@@ -1311,11 +1314,12 @@
       "position": "external",
       "registry": "nuget",
       "family": "piattaforma di integrazione",
-      "role": "extension package registry and version update feed",
-      "mode": "HTTPS flat-container JSON API requests and browser links",
+      "role": "package feed of the build, extension registry and version update feed",
+      "mode": "dotnet restore, HTTPS flat-container JSON API requests and browser links",
       "evidence": [
         "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionInstallationManager.cs:162",
-        "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionsManagerGuiTool.cs:143"
+        "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionsManagerGuiTool.cs:143",
+        "nuget.config:9"
       ],
       "proof": [
         {
@@ -1323,7 +1327,7 @@
           "has": "https://api.nuget.org/v3-flatcontainer/{0}/index.json"
         }
       ],
-      "what": "NuGet.org flat-container API queried for newer extension versions and NuGet gallery pages opened to browse or download DevToys extensions."
+      "what": "NuGet.org feed the build restores from, flat-container API queried for newer extension versions and gallery pages opened to browse or download DevToys extensions."
     },
     {
       "name": "npm",
@@ -1354,7 +1358,7 @@
       "role": "community localization management platform",
       "mode": "automated resx synchronization and browser link",
       "evidence": [
-        "crowdin.yml:1",
+        "crowdin.yml:2",
         "src/app/dev/DevToys.Blazor/BuiltInTools/Settings/SettingsGuiTool.cs:311"
       ],
       "proof": [
@@ -1384,6 +1388,44 @@
         }
       ],
       "what": "GitHub Actions hosted runners executing ./build.cmd RunTests across Windows, Ubuntu, and macOS on pull requests and labeling newly opened issues."
+    },
+    {
+      "name": "Chocolatey",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "community repository of the Windows package devtoys",
+      "mode": "manual choco push and choco install",
+      "evidence": [
+        "chocolatey/README.md:18",
+        "chocolatey/DevToys/devtoys.nuspec:4"
+      ],
+      "proof": [
+        {
+          "at": "chocolatey/README.md:18",
+          "has": "push.chocolatey.org"
+        }
+      ],
+      "what": "Chocolatey community repository that receives the devtoys package. The package in this repository installs the older DevToys 1.0.9.0."
+    },
+    {
+      "name": ".NET download site",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "source of the .NET SDK install script",
+      "mode": "HTTPS script download during bootstrap",
+      "evidence": [
+        "tools/Install-DotNet.sh:20",
+        "tools/Install-DotNet.ps1:24"
+      ],
+      "proof": [
+        {
+          "at": "tools/Install-DotNet.sh:20",
+          "has": "https://dot.net/v1/dotnet-install.sh"
+        }
+      ],
+      "what": "Microsoft site dot.net that serves the dotnet-install script, used when no matching .NET SDK is installed."
     },
     {
       "name": "DevToys.Tools extensions",
@@ -1727,8 +1769,8 @@
           "to": "MEF plugin composer",
           "data": "external MEF plugin assemblies from EXTRAPLUGIN",
           "kind": "legge",
-          "cite": "src/app/dev/DevToys.Core/Mef/MefComposer.cs:169",
-          "has": "Directory.Exists(_extraPlugin)"
+          "cite": "src/app/dev/DevToys.Core/Mef/MefComposer.cs:171",
+          "has": "yield return _extraPlugin;"
         },
         {
           "from": "Installed plugins directory",
@@ -1804,7 +1846,10 @@
         "Tool group gallery",
         "Main window coordinator",
         "Active tool host page",
-        "Monaco editor and Blazor JS bridge"
+        "Monaco editor and Blazor JS bridge",
+        "Main workspace shell",
+        "GUI tool registry and search",
+        "Settings provider"
       ],
       "arrows": [
         {
@@ -1825,11 +1870,43 @@
         },
         {
           "from": "Main window coordinator",
+          "to": "Main workspace shell",
+          "data": "selected menu item change",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs:111",
+          "has": "ViewModel_SelectedMenuItemChanged"
+        },
+        {
+          "from": "Main workspace shell",
           "to": "Active tool host page",
-          "data": "selected GuiToolViewItem and UIToolView tree",
+          "data": "selected GuiToolViewItem",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/Index.razor:216",
+          "has": "GuiToolViewItem=\"@guiToolViewItem\""
+        },
+        {
+          "from": "Active tool host page",
+          "to": "Main window coordinator",
+          "data": "tool to load and its UIToolView",
           "kind": "chiama",
           "cite": "src/app/dev/DevToys.Blazor/Pages/SubPages/ToolPage.razor.cs:48",
           "has": "ViewModel.Load(GuiToolViewItem);"
+        },
+        {
+          "from": "Main window coordinator",
+          "to": "GUI tool registry and search",
+          "data": "tool opened now, as the most recent one",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Business/ViewModels/ToolPageViewModel.cs:53",
+          "has": "_guiToolProvider.SetMostRecentUsedTool("
+        },
+        {
+          "from": "GUI tool registry and search",
+          "to": "Settings provider",
+          "data": "internal names of the three most recent tools",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Core/Tools/GuiToolProvider.cs:150",
+          "has": "SetSetting(PredefinedSettings.RecentTool1"
         },
         {
           "from": "Active tool host page",
@@ -1852,6 +1929,11 @@
           "node": "Monaco editor and Blazor JS bridge",
           "kind": "shown value",
           "what": "Tool UI rendered and focused with interactive Monaco editors"
+        },
+        {
+          "node": "Settings provider",
+          "kind": "state change",
+          "what": "Opened tool recorded as the most recently used one"
         }
       ]
     },
@@ -1898,8 +1980,8 @@
           "to": "Main window coordinator",
           "data": "ranked GuiToolViewItem search results",
           "kind": "trasferisce",
-          "cite": "src/app/dev/DevToys.Core/Tools/GuiToolProvider.cs:332",
-          "has": "public void SearchTools(string searchQuery"
+          "cite": "src/app/dev/DevToys.Core/Tools/GuiToolProvider.cs:379",
+          "has": ".AddRange("
         },
         {
           "from": "Main window coordinator",
@@ -1940,13 +2022,57 @@
         "Main window coordinator",
         "Smart Detection engine",
         "Built-in data type detectors",
-        "Active tool host page"
+        "Active tool host page",
+        "macOS computer",
+        "macOS platform services",
+        "Linux desktop",
+        "Linux platform services"
       ],
       "arrows": [
         {
           "from": "Windows PC",
+          "to": "Windows platform services",
+          "data": "window activation event of the operating system",
+          "kind": "attiva",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/WindowService.cs:140",
+          "has": "WindowActivated?.Invoke(this, EventArgs.Empty);"
+        },
+        {
+          "from": "Windows platform services",
           "to": "Main workspace shell",
-          "data": "window activation event",
+          "data": "WindowActivated event",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs:134",
+          "has": "WindowService_WindowActivated"
+        },
+        {
+          "from": "macOS computer",
+          "to": "macOS platform services",
+          "data": "window activation event of the operating system",
+          "kind": "attiva",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Core/WindowService.cs:62",
+          "has": "WindowActivated?.Invoke(this, EventArgs.Empty);"
+        },
+        {
+          "from": "macOS platform services",
+          "to": "Main workspace shell",
+          "data": "WindowActivated event",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs:134",
+          "has": "WindowService_WindowActivated"
+        },
+        {
+          "from": "Linux desktop",
+          "to": "Linux platform services",
+          "data": "window activation event of the operating system",
+          "kind": "attiva",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Linux/Core/WindowService.cs:52",
+          "has": "WindowActivated?.Invoke(this, EventArgs.Empty);"
+        },
+        {
+          "from": "Linux platform services",
+          "to": "Main workspace shell",
+          "data": "WindowActivated event",
           "kind": "attiva",
           "cite": "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs:134",
           "has": "WindowService_WindowActivated"
@@ -1964,11 +2090,43 @@
           "to": "Windows platform services",
           "data": "raw clipboard text, image, or file paths",
           "kind": "legge",
-          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/Clipboard.cs:28",
-          "has": "GetClipboardDataAsync()"
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/Clipboard.cs:42",
+          "has": "System.Windows.Clipboard.GetText();"
+        },
+        {
+          "from": "OS clipboard",
+          "to": "macOS platform services",
+          "data": "raw pasteboard text, image, or file URLs",
+          "kind": "legge",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Core/Clipboard.cs:63",
+          "has": "pasteboard.ReadObjectsForClasses("
+        },
+        {
+          "from": "OS clipboard",
+          "to": "Linux platform services",
+          "data": "raw GDK clipboard text, image, or file paths",
+          "kind": "legge",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Linux/Core/Clipboard.cs:92",
+          "has": "clipboard.ReadTextAsync()"
         },
         {
           "from": "Windows platform services",
+          "to": "Main window coordinator",
+          "data": "clipboard payload object",
+          "kind": "trasferisce",
+          "cite": "src/app/dev/DevToys.Business/ViewModels/MainWindowViewModel.cs:229",
+          "has": "_clipboard.GetClipboardDataAsync()"
+        },
+        {
+          "from": "macOS platform services",
+          "to": "Main window coordinator",
+          "data": "clipboard payload object",
+          "kind": "trasferisce",
+          "cite": "src/app/dev/DevToys.Business/ViewModels/MainWindowViewModel.cs:229",
+          "has": "_clipboard.GetClipboardDataAsync()"
+        },
+        {
+          "from": "Linux platform services",
           "to": "Main window coordinator",
           "data": "clipboard payload object",
           "kind": "trasferisce",
@@ -2014,6 +2172,14 @@
           "kind": "trasferisce",
           "cite": "src/app/dev/DevToys.Business/ViewModels/MainWindowViewModel.cs:271",
           "has": "PassSmartDetectedData("
+        },
+        {
+          "from": "Main workspace shell",
+          "to": "Main window coordinator",
+          "data": "Smart Detection request at the first render when no start dialog was shown",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs:290",
+          "has": "ViewModel.RunSmartDetectionAsync("
         }
       ],
       "entries": [
@@ -2021,6 +2187,16 @@
           "node": "Windows PC",
           "kind": "evento del sistema operativo",
           "what": "DevToys desktop window gains focus"
+        },
+        {
+          "node": "macOS computer",
+          "kind": "evento del sistema operativo",
+          "what": "DevToys window becomes the main window"
+        },
+        {
+          "node": "Linux desktop",
+          "kind": "evento del sistema operativo",
+          "what": "DevToys GTK window becomes active"
         },
         {
           "node": "OS clipboard",
@@ -2151,7 +2327,11 @@
         "Tool group gallery",
         "Main window coordinator",
         "OS shell launcher and file helper",
-        "Windows WPF window and WebView2 host"
+        "Windows WPF window and WebView2 host",
+        "Main workspace shell",
+        "Windows taskbar jump list",
+        "macOS AppKit window and WKWebView host",
+        "Linux GTK4 window and WebKitGTK host"
       ],
       "arrows": [
         {
@@ -2183,8 +2363,8 @@
           "to": "Windows WPF window and WebView2 host",
           "data": "new DevToys process started with --tool argument",
           "kind": "attiva",
-          "cite": "src/app/dev/DevToys.Core/OSHelper.cs:53",
-          "has": "Process.Start(new ProcessStartInfo"
+          "cite": "src/app/dev/DevToys.Core/OSHelper.cs:45",
+          "has": "Process.Start(startInfo);"
         },
         {
           "from": "Windows WPF window and WebView2 host",
@@ -2193,6 +2373,62 @@
           "kind": "chiama",
           "cite": "src/app/dev/platforms/desktop/DevToys.Windows/MainWindow.xaml.cs:203",
           "has": "CommandLineLauncherService>().HandleCommandLineArguments();"
+        },
+        {
+          "from": "Developer",
+          "to": "Main workspace shell",
+          "data": "Open in new window in the context menu of the navigation bar",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs:215",
+          "has": "OnOpenInNewWindowContextMenuItemClick()"
+        },
+        {
+          "from": "Main workspace shell",
+          "to": "Main window coordinator",
+          "data": "internal tool component name",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs:217",
+          "has": "CommandLineLauncherService.LaunchTool("
+        },
+        {
+          "from": "Windows taskbar jump list",
+          "to": "Windows WPF window and WebView2 host",
+          "data": "app started by a favourite of the taskbar with the --tool argument",
+          "kind": "attiva",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/TaskbarJumpListService.cs:72",
+          "has": "CommandLineLauncherService.ToolArgument"
+        },
+        {
+          "from": "OS shell launcher and file helper",
+          "to": "macOS AppKit window and WKWebView host",
+          "data": "new DevToys process started with --tool argument",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Core/OSHelper.cs:45",
+          "has": "Process.Start(startInfo);"
+        },
+        {
+          "from": "macOS AppKit window and WKWebView host",
+          "to": "Main window coordinator",
+          "data": "command-line arguments read when the web view is ready",
+          "kind": "chiama",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Views/MainWindow.cs:248",
+          "has": "_commandLineLauncherService.HandleCommandLineArguments();"
+        },
+        {
+          "from": "OS shell launcher and file helper",
+          "to": "Linux GTK4 window and WebKitGTK host",
+          "data": "new DevToys process started with --tool argument",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Core/OSHelper.cs:45",
+          "has": "Process.Start(startInfo);"
+        },
+        {
+          "from": "Linux GTK4 window and WebKitGTK host",
+          "to": "Main window coordinator",
+          "data": "command-line arguments read when the web view is ready",
+          "kind": "chiama",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Linux/MainWindow.cs:88",
+          "has": "_commandLineLauncherService.HandleCommandLineArguments();"
         }
       ],
       "entries": [
@@ -2220,11 +2456,12 @@
         "Developer",
         "Developer workstation terminal",
         "CLI command dispatcher",
-        "Installed plugins directory",
         "MEF plugin composer",
         "DevToys.Tools extensions",
         "CLI storage services",
-        "Temporary workspace files"
+        "Temporary workspace files",
+        "Diagnostic file logger",
+        "Application log files"
       ],
       "arrows": [
         {
@@ -2244,28 +2481,28 @@
           "has": "Console.In.ReadToEndAsync"
         },
         {
-          "from": "Installed plugins directory",
+          "from": "DevToys.Tools extensions",
           "to": "MEF plugin composer",
-          "data": "CLI plugin assemblies from Plugins folder",
+          "data": "plugin assemblies from the Plugins folder beside the executable and from EXTRAPLUGIN",
           "kind": "legge",
-          "cite": "src/app/dev/platforms/desktop/DevToys.CLI/Program.cs:81",
-          "has": "Path.Combine(AppContext.BaseDirectory, \"Plugins\")"
+          "cite": "src/app/dev/DevToys.Core/Mef/MefComposer.cs:125",
+          "has": "new RecursiveDirectoryCatalog(pluginFolder)"
         },
         {
           "from": "CLI command dispatcher",
           "to": "MEF plugin composer",
-          "data": "MEF composition request for ICommandLineTool parts",
+          "data": "CLI assembly and Plugins folder path for the MEF composition",
           "kind": "chiama",
-          "cite": "src/app/dev/platforms/desktop/DevToys.CLI/Program.cs:86",
-          "has": "ImportMany<ICommandLineTool, CommandLineToolMetadata>()"
+          "cite": "src/app/dev/platforms/desktop/DevToys.CLI/Program.cs:74",
+          "has": "new MefComposer("
         },
         {
           "from": "MEF plugin composer",
           "to": "CLI command dispatcher",
           "data": "discovered ICommandLineTool plugins and metadata",
           "kind": "trasferisce",
-          "cite": "src/app/dev/platforms/desktop/DevToys.CLI/Program.cs:93",
-          "has": "CreateCommandForTool(commandLineTool)"
+          "cite": "src/app/dev/platforms/desktop/DevToys.CLI/Program.cs:86",
+          "has": "ImportMany<ICommandLineTool, CommandLineToolMetadata>()"
         },
         {
           "from": "CLI command dispatcher",
@@ -2277,16 +2514,32 @@
         },
         {
           "from": "CLI command dispatcher",
-          "to": "CLI storage services",
-          "data": "CLI log and temp directory access",
+          "to": "Diagnostic file logger",
+          "data": "log entries of the CLI process",
           "kind": "chiama",
           "cite": "src/app/dev/platforms/desktop/DevToys.CLI/Program.cs:28",
-          "has": "AddFile(new FileStorage())"
+          "has": ".AddFile(new FileStorage())"
+        },
+        {
+          "from": "Diagnostic file logger",
+          "to": "CLI storage services",
+          "data": "log file to open for writing",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Core/Logging/FileLoggerProvider.cs:28",
+          "has": "OpenWriteFile("
         },
         {
           "from": "CLI storage services",
+          "to": "Application log files",
+          "data": "log file created in the CLI data folder",
+          "kind": "scrive",
+          "cite": "src/app/dev/platforms/desktop/DevToys.CLI/Core/FileStorage/FileStorage.cs:61",
+          "has": "File.OpenWrite(relativeOrAbsoluteFilePath)"
+        },
+        {
+          "from": "CLI command dispatcher",
           "to": "Temporary workspace files",
-          "data": "temp file cleanup before and after CLI execution",
+          "data": "temporary files deleted before and after the command",
           "kind": "scrive",
           "cite": "src/app/dev/platforms/desktop/DevToys.CLI/Program.cs:129",
           "has": "FileHelper.ClearTempFiles(Constants.AppTempFolder);"
@@ -2299,9 +2552,9 @@
           "what": "Invokes DevToys.CLI with a plugin command and options"
         },
         {
-          "node": "Installed plugins directory",
+          "node": "DevToys.Tools extensions",
           "kind": "cambio di un dato",
-          "what": "Installed CLI plugin DLLs discovered at runtime"
+          "what": "CLI plugin assemblies present in the Plugins folder beside the executable or in the EXTRAPLUGIN folder"
         }
       ],
       "effects": [
@@ -2314,6 +2567,11 @@
           "node": "Temporary workspace files",
           "kind": "state change",
           "what": "CLI temporary directory cleaned up on exit"
+        },
+        {
+          "node": "Application log files",
+          "kind": "state change",
+          "what": "CLI session log written in the CLI data folder"
         }
       ]
     },
@@ -2451,8 +2709,8 @@
           "to": "macOS platform services",
           "data": "setting key/value for macOS defaults backend",
           "kind": "chiama",
-          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Core/SettingsStorage.cs:39",
-          "has": "public void WriteSetting"
+          "cite": "src/app/dev/DevToys.Core/Settings/SettingsProvider.cs:88",
+          "has": "_settingsStorage.WriteSetting("
         },
         {
           "from": "macOS platform services",
@@ -2467,8 +2725,8 @@
           "to": "Linux platform services",
           "data": "setting key/value for Linux INI backend",
           "kind": "chiama",
-          "cite": "src/app/dev/platforms/desktop/DevToys.Linux/Core/SettingsStorage.cs:42",
-          "has": "public void WriteSetting"
+          "cite": "src/app/dev/DevToys.Core/Settings/SettingsProvider.cs:88",
+          "has": "_settingsStorage.WriteSetting("
         },
         {
           "from": "Linux platform services",
@@ -2518,7 +2776,9 @@
         "User settings store",
         "Windows platform services",
         "Settings provider",
-        "Windows WPF window and WebView2 host"
+        "Windows WPF window and WebView2 host",
+        "macOS platform services",
+        "macOS AppKit window and WKWebView host"
       ],
       "arrows": [
         {
@@ -2568,6 +2828,54 @@
           "kind": "scrive",
           "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/SettingsStorage.cs:84",
           "has": "OpenWriteFile(SettingsFileName"
+        },
+        {
+          "from": "User settings store",
+          "to": "macOS platform services",
+          "data": "saved window bounds and zoom state",
+          "kind": "legge",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Core/SettingsStorage.cs:34",
+          "has": "userDefaults.StringForKey(settingName)"
+        },
+        {
+          "from": "macOS platform services",
+          "to": "Settings provider",
+          "data": "serialized rectangle and boolean strings",
+          "kind": "trasferisce",
+          "cite": "src/app/dev/DevToys.Core/Settings/SettingsProvider.cs:25",
+          "has": "_settingsStorage.TryReadSetting("
+        },
+        {
+          "from": "Settings provider",
+          "to": "macOS AppKit window and WKWebView host",
+          "data": "window rectangle and zoom state",
+          "kind": "trasferisce",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Views/MainWindow.cs:179",
+          "has": "PredefinedSettings.MainWindowBounds"
+        },
+        {
+          "from": "macOS AppKit window and WKWebView host",
+          "to": "Settings provider",
+          "data": "current window bounds on window close",
+          "kind": "chiama",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Views/MainWindow.cs:220",
+          "has": "_settingsProvider.SetSetting("
+        },
+        {
+          "from": "Settings provider",
+          "to": "macOS platform services",
+          "data": "serialized rectangle bounds",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Core/Settings/SettingsProvider.cs:88",
+          "has": "_settingsStorage.WriteSetting("
+        },
+        {
+          "from": "macOS platform services",
+          "to": "User settings store",
+          "data": "updated window geometry in the macOS defaults",
+          "kind": "scrive",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Core/SettingsStorage.cs:55",
+          "has": "userDefaults.SetString("
         }
       ],
       "entries": [
@@ -2598,7 +2906,9 @@
         "User filesystem",
         "Extension installation manager",
         "Installed plugins directory",
-        "NuGet"
+        "NuGet",
+        "macOS platform services",
+        "Linux platform services"
       ],
       "arrows": [
         {
@@ -2628,10 +2938,10 @@
         {
           "from": "User filesystem",
           "to": "Windows platform services",
-          "data": "selected .nupkg archive stream",
+          "data": "selected .nupkg archive",
           "kind": "legge",
-          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/FileStorage.cs:120",
-          "has": "PickOpenFilesAsync(params string[] fileTypes)"
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/FileStorage.cs:144",
+          "has": "SandboxedFileReader.FromFileInfo(new FileInfo(fileNames[i]))"
         },
         {
           "from": "Windows platform services",
@@ -2656,6 +2966,54 @@
           "kind": "scrive",
           "cite": "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionInstallationManager.cs:126",
           "has": "reader.ExtractFile(packagedFile"
+        },
+        {
+          "from": "Extensions Manager screen",
+          "to": "macOS platform services",
+          "data": "native .nupkg file picker request",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionsManagerGuiTool.cs:155",
+          "has": "_fileStorage.PickOpenFilesAsync(\"nupkg\")"
+        },
+        {
+          "from": "User filesystem",
+          "to": "macOS platform services",
+          "data": "selected .nupkg archive",
+          "kind": "legge",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Core/FileStorage.cs:182",
+          "has": "SandboxedFileReader.FromFileInfo(fileInfo)"
+        },
+        {
+          "from": "macOS platform services",
+          "to": "Extensions Manager screen",
+          "data": "SandboxedFileReader handles for chosen .nupkg files",
+          "kind": "trasferisce",
+          "cite": "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionsManagerGuiTool.cs:155",
+          "has": "SandboxedFileReader[] nugetPackages"
+        },
+        {
+          "from": "Extensions Manager screen",
+          "to": "Linux platform services",
+          "data": "native .nupkg file picker request",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionsManagerGuiTool.cs:155",
+          "has": "_fileStorage.PickOpenFilesAsync(\"nupkg\")"
+        },
+        {
+          "from": "User filesystem",
+          "to": "Linux platform services",
+          "data": "selected .nupkg archive",
+          "kind": "legge",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Linux/Core/FileStorage.cs:239",
+          "has": "SandboxedFileReader.FromFileInfo(new FileInfo(filePath))"
+        },
+        {
+          "from": "Linux platform services",
+          "to": "Extensions Manager screen",
+          "data": "SandboxedFileReader handles for chosen .nupkg files",
+          "kind": "trasferisce",
+          "cite": "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionsManagerGuiTool.cs:155",
+          "has": "SandboxedFileReader[] nugetPackages"
         }
       ],
       "entries": [
@@ -2767,7 +3125,10 @@
         "GitHub",
         "Installed plugins directory",
         "Extension installation manager",
-        "NuGet"
+        "NuGet",
+        "Developer",
+        "OS shell launcher and file helper",
+        "Extensions Manager screen"
       ],
       "arrows": [
         {
@@ -2775,8 +3136,8 @@
           "to": "Main window coordinator",
           "data": "startup update-check invocation when CheckForUpdate is enabled",
           "kind": "chiama",
-          "cite": "src/app/dev/DevToys.Business/ViewModels/MainWindowViewModel.cs:184",
-          "has": "CheckForUpdateAsync().ForgetSafely();"
+          "cite": "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs:95",
+          "has": "ViewModel.Startup();"
         },
         {
           "from": "Main window coordinator",
@@ -2831,8 +3192,72 @@
           "to": "NuGet",
           "data": "HTTPS GET /v3-flatcontainer/{id}/index.json",
           "kind": "chiama",
-          "cite": "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionInstallationManager.cs:162",
-          "has": "https://api.nuget.org/v3-flatcontainer/{0}/index.json"
+          "cite": "src/app/dev/DevToys.Core/Web/WebClientService.cs:22",
+          "has": "_httpClient.GetStringAsync(uri, cancellationToken)"
+        },
+        {
+          "from": "Developer",
+          "to": "Main workspace shell",
+          "data": "click on the Update available button",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs:236",
+          "has": "OnUpdateAvailableButtonClick()"
+        },
+        {
+          "from": "Main workspace shell",
+          "to": "OS shell launcher and file helper",
+          "data": "URL of the DevToys releases page",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs:238",
+          "has": "OSHelper.OpenFileInShell("
+        },
+        {
+          "from": "OS shell launcher and file helper",
+          "to": "GitHub",
+          "data": "releases page opened in the system browser",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Core/OSHelper.cs:45",
+          "has": "Process.Start(startInfo);"
+        },
+        {
+          "from": "Developer",
+          "to": "Main workspace shell",
+          "data": "click on the badge of the extension updates",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs:241",
+          "has": "OnUpdateAvailableForExtensionButtonClick()"
+        },
+        {
+          "from": "Main workspace shell",
+          "to": "Main window coordinator",
+          "data": "Extensions Manager selected as the open tool",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs:245",
+          "has": "ViewModel.SelectedMenuItem ="
+        },
+        {
+          "from": "Extensions Manager screen",
+          "to": "Extension installation manager",
+          "data": "update check of each listed extension",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionsManagerGuiTool.cs:258",
+          "has": "ExtensionInstallationManager.CheckForUpdateAsync("
+        },
+        {
+          "from": "Extensions Manager screen",
+          "to": "OS shell launcher and file helper",
+          "data": "NuGet page of an extension that has an update",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionsManagerGuiTool.cs:189",
+          "has": "OSHelper.OpenFileInShell("
+        },
+        {
+          "from": "OS shell launcher and file helper",
+          "to": "NuGet",
+          "data": "package page opened in the system browser",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Core/OSHelper.cs:45",
+          "has": "Process.Start(startInfo);"
         }
       ],
       "entries": [
@@ -2845,6 +3270,11 @@
           "node": "Installed plugins directory",
           "kind": "cambio di un dato",
           "what": "Installed .nuspec manifests enumerated for version comparison"
+        },
+        {
+          "node": "Developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "Clicks Update available in the navigation bar"
         }
       ],
       "effects": [
@@ -2873,7 +3303,9 @@
         "Application log files",
         "Developer",
         "Settings screen",
-        "OS shell launcher and file helper"
+        "OS shell launcher and file helper",
+        "macOS AppKit window and WKWebView host",
+        "Linux GTK4 window and WebKitGTK host"
       ],
       "arrows": [
         {
@@ -2913,8 +3345,24 @@
           "to": "Application log files",
           "data": "OS file manager launch on Logs directory",
           "kind": "usa",
-          "cite": "src/app/dev/DevToys.Core/OSHelper.cs:53",
-          "has": "Process.Start(new ProcessStartInfo"
+          "cite": "src/app/dev/DevToys.Core/OSHelper.cs:45",
+          "has": "Process.Start(startInfo);"
+        },
+        {
+          "from": "macOS AppKit window and WKWebView host",
+          "to": "Diagnostic file logger",
+          "data": "structured ILogger entries from startup and runtime",
+          "kind": "chiama",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/AppDelegate.cs:124",
+          "has": "builder.AddFile(new FileStorage());"
+        },
+        {
+          "from": "Linux GTK4 window and WebKitGTK host",
+          "to": "Diagnostic file logger",
+          "data": "structured ILogger entries from startup and runtime",
+          "kind": "chiama",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Linux/LinuxProgram.cs:115",
+          "has": "builder.AddFile(new FileStorage());"
         }
       ],
       "entries": [
@@ -2927,6 +3375,16 @@
           "node": "Developer",
           "kind": "controllo dell'interfaccia",
           "what": "Clicks Open logs in Settings"
+        },
+        {
+          "node": "macOS AppKit window and WKWebView host",
+          "kind": "avvio di un processo",
+          "what": "Host registers FileLoggerProvider during service initialization"
+        },
+        {
+          "node": "Linux GTK4 window and WebKitGTK host",
+          "kind": "avvio di un processo",
+          "what": "Host registers FileLoggerProvider during service initialization"
         }
       ],
       "effects": [
@@ -2948,7 +3406,9 @@
         "Bootstrap and Monaco restore scripts",
         "npm",
         "Frontend Gulp and TypeScript pipeline",
-        "Blazor WebView UI"
+        "Blazor WebView UI",
+        ".NET download site",
+        "NuGet"
       ],
       "arrows": [
         {
@@ -2998,6 +3458,22 @@
           "kind": "scrive",
           "cite": "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj:139",
           "has": "gulp devtoysJavaScript"
+        },
+        {
+          "from": "Bootstrap and Monaco restore scripts",
+          "to": ".NET download site",
+          "data": "dotnet-install script when no matching .NET SDK is present",
+          "kind": "chiama",
+          "cite": "tools/Install-DotNet.sh:42",
+          "has": "curl -Lsfo"
+        },
+        {
+          "from": "Bootstrap and Monaco restore scripts",
+          "to": "NuGet",
+          "data": "NuGet packages of the solution",
+          "kind": "chiama",
+          "cite": "init.sh:34",
+          "has": "restore -p:RestoreNpm=true"
         }
       ],
       "entries": [
@@ -3017,24 +3493,36 @@
           "node": "Blazor WebView UI",
           "kind": "state change",
           "what": "Monaco files and generated devtoys.g.js / devtoys.g.css written into wwwroot"
+        },
+        {
+          "node": ".NET download site",
+          "kind": "external message",
+          "what": "dotnet-install script downloaded, then the SDK version of global.json installed under .nuke/temp"
+        },
+        {
+          "node": "NuGet",
+          "kind": "external message",
+          "what": "Solution packages restored from api.nuget.org"
         }
       ]
     },
     {
-      "name": "Cross-platform CI build, Roslyn codegen, testing, and SDK publishing",
+      "name": "Pull request build and unit tests on Windows, Ubuntu and macOS",
       "area": "esercizio",
       "types": [
         "devops"
       ],
       "nodes": [
         "Github Actions",
-        "Maintainer",
         "CI workflows and Chocolatey packaging",
         "NUKE build orchestrator",
         "Resx culture source generator",
         "Localization resources",
         "Unit test suite",
-        "Extension SDK"
+        "Bootstrap and Monaco restore scripts",
+        "Windows desktop shell",
+        "macOS desktop shell",
+        "Linux desktop shell"
       ],
       "arrows": [
         {
@@ -3052,14 +3540,6 @@
           "kind": "chiama",
           "cite": "build.ps1:27",
           "has": "run --project $BuildProjectFile"
-        },
-        {
-          "from": "Maintainer",
-          "to": "NUKE build orchestrator",
-          "data": "PublishApp and GenerateSdkNuGet target invocation",
-          "kind": "attiva",
-          "cite": "src/build/Build.cs:146",
-          "has": "Target PublishApp"
         },
         {
           "from": "NUKE build orchestrator",
@@ -3087,11 +3567,35 @@
         },
         {
           "from": "NUKE build orchestrator",
-          "to": "Extension SDK",
-          "data": "dotnet pack of DevToys.Api NuGet SDK package",
+          "to": "Bootstrap and Monaco restore scripts",
+          "data": "init script run by the Restore target, init.ps1 on Windows and init.sh elsewhere",
           "kind": "chiama",
-          "cite": "src/build/Build.cs:136",
-          "has": "DotNetPack("
+          "cite": "src/build/Restore/RestoreTask.cs:39",
+          "has": "init.sh"
+        },
+        {
+          "from": "NUKE build orchestrator",
+          "to": "Windows desktop shell",
+          "data": "dotnet build of the Windows solution on the Windows runner",
+          "kind": "chiama",
+          "cite": "src/build/Build.cs:108",
+          "has": "DotNetBuild("
+        },
+        {
+          "from": "NUKE build orchestrator",
+          "to": "macOS desktop shell",
+          "data": "dotnet build of the macOS solution on the macOS runner",
+          "kind": "chiama",
+          "cite": "src/build/Build.cs:108",
+          "has": "DotNetBuild("
+        },
+        {
+          "from": "NUKE build orchestrator",
+          "to": "Linux desktop shell",
+          "data": "dotnet build of the Linux solution on the Ubuntu runner",
+          "kind": "chiama",
+          "cite": "src/build/Build.cs:108",
+          "has": "DotNetBuild("
         }
       ],
       "entries": [
@@ -3099,11 +3603,6 @@
           "node": "Github Actions",
           "kind": "evento del repository",
           "what": "Pull request targeting main triggers ci.yml across 3 OS runners"
-        },
-        {
-          "node": "Maintainer",
-          "kind": "comando",
-          "what": "Runs NUKE PublishApp or GenerateSdkNuGet target"
         }
       ],
       "effects": [
@@ -3115,12 +3614,1830 @@
         {
           "node": "Unit test suite",
           "kind": "shown value",
-          "what": "xUnit test suite passes across Windows, Linux, and macOS"
+          "what": "xUnit test suite run on Windows, Linux, and macOS, with its result on the pull request job"
+        }
+      ]
+    },
+    {
+      "name": "Release packages of the SDK, desktop apps and CLI built with NUKE",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Maintainer",
+        "NUKE build orchestrator",
+        "Extension SDK",
+        "Windows desktop shell",
+        "macOS desktop shell",
+        "Linux desktop shell",
+        "CLI application",
+        "Core runtime engine",
+        "Bootstrap and Monaco restore scripts",
+        "Resx culture source generator"
+      ],
+      "arrows": [
+        {
+          "from": "Maintainer",
+          "to": "NUKE build orchestrator",
+          "data": "PublishApp target invocation",
+          "kind": "attiva",
+          "cite": "src/build/Build.cs:146",
+          "has": "Target PublishApp"
         },
+        {
+          "from": "NUKE build orchestrator",
+          "to": "Extension SDK",
+          "data": "SDK version of tools/app-version-number.txt written in DevToys.Api.csproj, in the Release configuration",
+          "kind": "scrive",
+          "cite": "src/build/AppVersion/ProjectUpdater.cs:29",
+          "has": "File.WriteAllLines("
+        },
+        {
+          "from": "NUKE build orchestrator",
+          "to": "Extension SDK",
+          "data": "dotnet pack of the DevToys.Api NuGet package",
+          "kind": "chiama",
+          "cite": "src/build/Build.cs:136",
+          "has": "DotNetPack("
+        },
+        {
+          "from": "NUKE build orchestrator",
+          "to": "Windows desktop shell",
+          "data": "dotnet publish of the Windows app, installed and portable",
+          "kind": "chiama",
+          "cite": "src/build/Build.cs:174",
+          "has": "DotNetPublish("
+        },
+        {
+          "from": "NUKE build orchestrator",
+          "to": "macOS desktop shell",
+          "data": "dotnet build of the macOS app with CreatePackage",
+          "kind": "chiama",
+          "cite": "src/build/Build.cs:199",
+          "has": "DotNetBuild("
+        },
+        {
+          "from": "NUKE build orchestrator",
+          "to": "Linux desktop shell",
+          "data": "dotnet publish of the Linux app",
+          "kind": "chiama",
+          "cite": "src/build/Build.cs:224",
+          "has": "DotNetPublish("
+        },
+        {
+          "from": "NUKE build orchestrator",
+          "to": "CLI application",
+          "data": "dotnet publish of the command line app",
+          "kind": "chiama",
+          "cite": "src/build/Build.cs:249",
+          "has": "DotNetPublish("
+        },
+        {
+          "from": "NUKE build orchestrator",
+          "to": "Core runtime engine",
+          "data": "app and SDK versions written in SharedAssemblyVersion.cs, in the Release configuration",
+          "kind": "scrive",
+          "cite": "src/build/AppVersion/CSharpUpdater.cs:31",
+          "has": "File.WriteAllLines("
+        },
+        {
+          "from": "NUKE build orchestrator",
+          "to": "Bootstrap and Monaco restore scripts",
+          "data": "init script run by the Restore target",
+          "kind": "chiama",
+          "cite": "src/build/Restore/RestoreTask.cs:39",
+          "has": "init.sh"
+        },
+        {
+          "from": "NUKE build orchestrator",
+          "to": "Resx culture source generator",
+          "data": "dotnet build of the generator before the packages",
+          "kind": "chiama",
+          "cite": "src/build/Build.cs:76",
+          "has": "DotNetBuild("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Maintainer",
+          "kind": "comando",
+          "what": "Runs the NUKE target PublishApp or GenerateSdkNuGet"
+        }
+      ],
+      "effects": [
         {
           "node": "Extension SDK",
           "kind": "state change",
-          "what": "DevToys.Api NuGet SDK package emitted under publish/Sdk"
+          "what": "DevToys.Api NuGet package written under publish/Sdk"
+        },
+        {
+          "node": "Windows desktop shell",
+          "kind": "state change",
+          "what": "Windows app written under publish/ when the target runs on Windows"
+        },
+        {
+          "node": "macOS desktop shell",
+          "kind": "state change",
+          "what": "macOS installer package written under publish/ when the target runs on macOS"
+        },
+        {
+          "node": "Linux desktop shell",
+          "kind": "state change",
+          "what": "Linux app written under publish/ when the target runs on Linux"
+        },
+        {
+          "node": "CLI application",
+          "kind": "state change",
+          "what": "CLI written under publish/ on every system"
+        }
+      ]
+    },
+    {
+      "name": "Chocolatey package update and push",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Maintainer",
+        "CI workflows and Chocolatey packaging",
+        "GitHub",
+        "Chocolatey"
+      ],
+      "arrows": [
+        {
+          "from": "Maintainer",
+          "to": "CI workflows and Chocolatey packaging",
+          "data": "update.ps1 run with the Automatic Package Updater module",
+          "kind": "attiva",
+          "cite": "chocolatey/DevToys/update.ps1:24",
+          "has": "update -ChecksumFor 64"
+        },
+        {
+          "from": "CI workflows and Chocolatey packaging",
+          "to": "GitHub",
+          "data": "releases page of veler/DevToys",
+          "kind": "chiama",
+          "cite": "chocolatey/DevToys/update.ps1:6",
+          "has": "Invoke-WebRequest -Uri $releases"
+        },
+        {
+          "from": "CI workflows and Chocolatey packaging",
+          "to": "CI workflows and Chocolatey packaging",
+          "data": "download URL and checksum rewritten in chocolateyinstall.ps1",
+          "kind": "trasforma",
+          "cite": "chocolatey/DevToys/update.ps1:18",
+          "has": "(^[$]url64"
+        },
+        {
+          "from": "Maintainer",
+          "to": "Chocolatey",
+          "data": "choco push of the generated .nupkg",
+          "kind": "invia",
+          "cite": "chocolatey/README.md:18",
+          "has": "choco push"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Maintainer",
+          "kind": "comando",
+          "what": "Runs update.ps1, then pushes the package by hand"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Chocolatey",
+          "kind": "external message",
+          "what": "New version of the devtoys package submitted to the community repository"
+        }
+      ]
+    },
+    {
+      "name": "DevToys 1.0.9.0 install through Chocolatey",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Chocolatey",
+        "CI workflows and Chocolatey packaging",
+        "GitHub",
+        "Windows PC"
+      ],
+      "arrows": [
+        {
+          "from": "Chocolatey",
+          "to": "CI workflows and Chocolatey packaging",
+          "data": "install script of the devtoys package run by the choco client",
+          "kind": "attiva",
+          "cite": "chocolatey/DevToys/tools/chocolateyinstall.ps1:20",
+          "has": "$env:ChocolateyPackageName"
+        },
+        {
+          "from": "CI workflows and Chocolatey packaging",
+          "to": "GitHub",
+          "data": ".Msixbundle release asset v1.0.9.0",
+          "kind": "chiama",
+          "cite": "chocolatey/DevToys/tools/chocolateyinstall.ps1:32",
+          "has": "Get-ChocolateyWebFile @PackageArgs"
+        },
+        {
+          "from": "CI workflows and Chocolatey packaging",
+          "to": "Windows PC",
+          "data": "downloaded app package",
+          "kind": "scrive",
+          "cite": "chocolatey/DevToys/tools/chocolateyinstall.ps1:45",
+          "has": "Add-AppxPackage -Path"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Chocolatey",
+          "kind": "comando",
+          "what": "The devtoys package is installed on a Windows computer"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Windows PC",
+          "kind": "state change",
+          "what": "DevToys 1.0.9.0 installed as an MSIX app"
+        }
+      ]
+    },
+    {
+      "name": "Bug report labelling on GitHub",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "GitHub",
+        "CI workflows and Chocolatey packaging",
+        "Github Actions"
+      ],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "CI workflows and Chocolatey packaging",
+          "data": "issue opened event",
+          "kind": "attiva",
+          "cite": ".github/workflows/issue_labeler.yml:4",
+          "has": "types: [opened]"
+        },
+        {
+          "from": "CI workflows and Chocolatey packaging",
+          "to": "Github Actions",
+          "data": "labelling job on a hosted runner",
+          "kind": "usa",
+          "cite": ".github/workflows/issue_labeler.yml:11",
+          "has": "runs-on: ubuntu-latest"
+        },
+        {
+          "from": "CI workflows and Chocolatey packaging",
+          "to": "GitHub",
+          "data": "platform and app kind labels taken from the issue form",
+          "kind": "chiama",
+          "cite": ".github/workflows/issue_labeler.yml:31",
+          "has": "advanced-issue-labeler"
+        }
+      ],
+      "entries": [
+        {
+          "node": "GitHub",
+          "kind": "evento del repository",
+          "what": "A new issue is opened"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "kind": "state change",
+          "what": "Labels added to the bug report"
+        }
+      ]
+    },
+    {
+      "name": "Crowdin translation synchronisation",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Localization resources",
+        "Crowdin",
+        "GitHub"
+      ],
+      "arrows": [
+        {
+          "from": "Localization resources",
+          "to": "Crowdin",
+          "data": "source .resx string tables",
+          "kind": "legge",
+          "cite": "crowdin.yml:2",
+          "has": "/src/**/*.resx"
+        },
+        {
+          "from": "Crowdin",
+          "to": "Localization resources",
+          "data": "translated .resx files, one for each locale",
+          "kind": "scrive",
+          "cite": "crowdin.yml:8",
+          "has": "translation:"
+        },
+        {
+          "from": "Crowdin",
+          "to": "GitHub",
+          "data": "pull request with finished translations",
+          "kind": "chiama",
+          "cite": "CONTRIBUTING.md:163",
+          "has": "synchronized with our GitHub repository"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Crowdin",
+          "kind": "cambio di un dato",
+          "what": "A contributor finishes a translation on Crowdin"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "kind": "external message",
+          "what": "Pull request opened with the translations"
+        },
+        {
+          "node": "Localization resources",
+          "kind": "state change",
+          "what": "Locale .resx files updated"
+        }
+      ]
+    },
+    {
+      "name": "Tool text input loaded from the clipboard or a file",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "Active tool host page",
+        "Windows platform services",
+        "macOS platform services",
+        "Linux platform services",
+        "OS clipboard",
+        "User filesystem",
+        "DevToys.Tools extensions"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Active tool host page",
+          "data": "click on Paste or Load a file in a text input",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:198",
+          "has": "OnLoadFileButtonClickAsync()"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "Windows platform services",
+          "data": "clipboard text request",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:182",
+          "has": "_clipboard.GetClipboardTextAsync()"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "macOS platform services",
+          "data": "clipboard text request",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:182",
+          "has": "_clipboard.GetClipboardTextAsync()"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "Linux platform services",
+          "data": "clipboard text request",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:182",
+          "has": "_clipboard.GetClipboardTextAsync()"
+        },
+        {
+          "from": "OS clipboard",
+          "to": "Windows platform services",
+          "data": "clipboard text",
+          "kind": "legge",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/Clipboard.cs:68",
+          "has": "System.Windows.Clipboard.GetText();"
+        },
+        {
+          "from": "OS clipboard",
+          "to": "macOS platform services",
+          "data": "pasteboard text",
+          "kind": "legge",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Core/Clipboard.cs:63",
+          "has": "pasteboard.ReadObjectsForClasses("
+        },
+        {
+          "from": "OS clipboard",
+          "to": "Linux platform services",
+          "data": "GDK clipboard text",
+          "kind": "legge",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Linux/Core/Clipboard.cs:92",
+          "has": "clipboard.ReadTextAsync()"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "Windows platform services",
+          "data": "file picker request",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:203",
+          "has": "_fileStorage.PickOpenFileAsync(fileTypes)"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "macOS platform services",
+          "data": "file picker request",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:203",
+          "has": "_fileStorage.PickOpenFileAsync(fileTypes)"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "Linux platform services",
+          "data": "file picker request",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:203",
+          "has": "_fileStorage.PickOpenFileAsync(fileTypes)"
+        },
+        {
+          "from": "User filesystem",
+          "to": "Windows platform services",
+          "data": "file chosen in the Windows dialog",
+          "kind": "legge",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/FileStorage.cs:113",
+          "has": "new FileInfo(openFileDialog.FileName)"
+        },
+        {
+          "from": "User filesystem",
+          "to": "macOS platform services",
+          "data": "file chosen in the macOS panel",
+          "kind": "legge",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Core/FileStorage.cs:134",
+          "has": "SandboxedFileReader.FromFileInfo(fileInfo)"
+        },
+        {
+          "from": "User filesystem",
+          "to": "Linux platform services",
+          "data": "file chosen in the GTK dialog",
+          "kind": "legge",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Linux/Core/FileStorage.cs:239",
+          "has": "SandboxedFileReader.FromFileInfo(new FileInfo(filePath))"
+        },
+        {
+          "from": "User filesystem",
+          "to": "Active tool host page",
+          "data": "content of the chosen file",
+          "kind": "legge",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:296",
+          "has": "reader.ReadToEndAsync()"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "DevToys.Tools extensions",
+          "data": "new input text of the tool",
+          "kind": "trasferisce",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:300",
+          "has": "UITextInput.Text(text);"
+        },
+        {
+          "from": "User filesystem",
+          "to": "Active tool host page",
+          "data": "content of a file dropped on the text input",
+          "kind": "legge",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:160",
+          "has": "args.File.OpenReadStream("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "Clicks Paste or Load a file on the text input of a tool, or drops a file on it"
+        }
+      ],
+      "effects": [
+        {
+          "node": "DevToys.Tools extensions",
+          "kind": "state change",
+          "what": "The tool receives the new input text"
+        }
+      ]
+    },
+    {
+      "name": "Tool text output saved to a file or copied",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "Active tool host page",
+        "Windows platform services",
+        "macOS platform services",
+        "Linux platform services",
+        "User filesystem",
+        "OS clipboard"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Active tool host page",
+          "data": "click on Save as or Copy in a text box",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:222",
+          "has": "OnSaveAsButtonClickAsync()"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "Windows platform services",
+          "data": "save dialog request",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:229",
+          "has": "_fileStorage.PickSaveFileAsync("
+        },
+        {
+          "from": "Active tool host page",
+          "to": "macOS platform services",
+          "data": "save dialog request",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:229",
+          "has": "_fileStorage.PickSaveFileAsync("
+        },
+        {
+          "from": "Active tool host page",
+          "to": "Linux platform services",
+          "data": "save dialog request",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:229",
+          "has": "_fileStorage.PickSaveFileAsync("
+        },
+        {
+          "from": "Active tool host page",
+          "to": "User filesystem",
+          "data": "text of the tool written in the chosen file",
+          "kind": "scrive",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:239",
+          "has": "writer.Write(text);"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "Windows platform services",
+          "data": "text to put on the clipboard",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:277",
+          "has": "_clipboard.SetClipboardTextAsync("
+        },
+        {
+          "from": "Active tool host page",
+          "to": "macOS platform services",
+          "data": "text to put on the clipboard",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:277",
+          "has": "_clipboard.SetClipboardTextAsync("
+        },
+        {
+          "from": "Active tool host page",
+          "to": "Linux platform services",
+          "data": "text to put on the clipboard",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:277",
+          "has": "_clipboard.SetClipboardTextAsync("
+        },
+        {
+          "from": "Windows platform services",
+          "to": "OS clipboard",
+          "data": "copied text",
+          "kind": "scrive",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/Clipboard.cs:157",
+          "has": "System.Windows.Clipboard.SetText(data);"
+        },
+        {
+          "from": "macOS platform services",
+          "to": "OS clipboard",
+          "data": "copied text",
+          "kind": "scrive",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Core/Clipboard.cs:182",
+          "has": "pasteboard.WriteObjects("
+        },
+        {
+          "from": "Linux platform services",
+          "to": "OS clipboard",
+          "data": "copied text",
+          "kind": "scrive",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Linux/Core/Clipboard.cs:220",
+          "has": "clipboard.SetText("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "Clicks Save as or Copy on a text box of a tool"
+        }
+      ],
+      "effects": [
+        {
+          "node": "User filesystem",
+          "kind": "state change",
+          "what": "Text saved in the chosen file"
+        },
+        {
+          "node": "OS clipboard",
+          "kind": "state change",
+          "what": "Text placed on the clipboard"
+        }
+      ]
+    },
+    {
+      "name": "Files, folder or clipboard image selected as tool input",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "Active tool host page",
+        "Windows platform services",
+        "macOS platform services",
+        "Linux platform services",
+        "User filesystem",
+        "Temporary workspace files",
+        "DevToys.Tools extensions"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Active tool host page",
+          "data": "click on browse files, browse folder or paste",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UIFileSelectorPresenter.razor.cs:113",
+          "has": "OnBrowseFoldersButtonClickAsync()"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "Windows platform services",
+          "data": "files picker request",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UIFileSelectorPresenter.razor.cs:90",
+          "has": "_fileStorage.PickOpenFilesAsync(fileTypes)"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "macOS platform services",
+          "data": "files picker request",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UIFileSelectorPresenter.razor.cs:90",
+          "has": "_fileStorage.PickOpenFilesAsync(fileTypes)"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "Linux platform services",
+          "data": "files picker request",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UIFileSelectorPresenter.razor.cs:90",
+          "has": "_fileStorage.PickOpenFilesAsync(fileTypes)"
+        },
+        {
+          "from": "User filesystem",
+          "to": "Active tool host page",
+          "data": "files of the chosen folder and its subfolders",
+          "kind": "legge",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UIFileSelectorPresenter.razor.cs:122",
+          "has": "Directory.GetFiles(selectedFolder"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "Windows platform services",
+          "data": "clipboard image request",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UIFileSelectorPresenter.razor.cs:162",
+          "has": "_clipboard.GetClipboardImageAsync()"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "macOS platform services",
+          "data": "clipboard image request",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UIFileSelectorPresenter.razor.cs:162",
+          "has": "_clipboard.GetClipboardImageAsync()"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "Linux platform services",
+          "data": "clipboard image request",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UIFileSelectorPresenter.razor.cs:162",
+          "has": "_clipboard.GetClipboardImageAsync()"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "Temporary workspace files",
+          "data": "pasted image saved as a temporary PNG file",
+          "kind": "scrive",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UIFileSelectorPresenter.razor.cs:170",
+          "has": "image.SaveAsPngAsync(fileStream)"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "DevToys.Tools extensions",
+          "data": "selected files",
+          "kind": "trasferisce",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UIFileSelectorPresenter.razor.cs:107",
+          "has": "UIFileSelector.WithFiles(pickedFiles);"
+        },
+        {
+          "from": "User filesystem",
+          "to": "Active tool host page",
+          "data": "files dropped on the file selector",
+          "kind": "legge",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UIFileSelectorPresenter.razor.cs:73",
+          "has": "args.GetMultipleFiles("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "Chooses or drops files, chooses a folder, or pastes files or an image, in the file selector of a tool"
+        }
+      ],
+      "effects": [
+        {
+          "node": "DevToys.Tools extensions",
+          "kind": "state change",
+          "what": "The tool receives the selected files"
+        },
+        {
+          "node": "Temporary workspace files",
+          "kind": "state change",
+          "what": "A pasted image is kept in a temporary file"
+        }
+      ]
+    },
+    {
+      "name": "Image result opened, copied or saved",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "Active tool host page",
+        "Temporary workspace files",
+        "OS shell launcher and file helper",
+        "Windows platform services",
+        "macOS platform services",
+        "Linux platform services",
+        "OS clipboard",
+        "User filesystem"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Active tool host page",
+          "data": "click on view, copy or save image",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UIImageViewerPresenter.razor.cs:63",
+          "has": "OnViewImageButtonClickAsync()"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "Temporary workspace files",
+          "data": "image saved as a temporary file",
+          "kind": "scrive",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UIImageViewerPresenter.razor.cs:77",
+          "has": "image.SaveAsync(tempFile.FullName)"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "OS shell launcher and file helper",
+          "data": "path of the temporary image",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UIImageViewerPresenter.razor.cs:78",
+          "has": "OSHelper.OpenFileInShell(tempFile.FullName);"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "Windows platform services",
+          "data": "image to put on the clipboard",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UIImageViewerPresenter.razor.cs:102",
+          "has": "_clipboard.SetClipboardImageAsync(image)"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "macOS platform services",
+          "data": "image to put on the clipboard",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UIImageViewerPresenter.razor.cs:102",
+          "has": "_clipboard.SetClipboardImageAsync(image)"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "Linux platform services",
+          "data": "image to put on the clipboard",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UIImageViewerPresenter.razor.cs:102",
+          "has": "_clipboard.SetClipboardImageAsync(image)"
+        },
+        {
+          "from": "Windows platform services",
+          "to": "OS clipboard",
+          "data": "copied image",
+          "kind": "scrive",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/Clipboard.cs:192",
+          "has": "System.Windows.Clipboard.SetDataObject("
+        },
+        {
+          "from": "macOS platform services",
+          "to": "OS clipboard",
+          "data": "copied image",
+          "kind": "scrive",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Core/Clipboard.cs:142",
+          "has": "pasteboard.WriteObjects("
+        },
+        {
+          "from": "Linux platform services",
+          "to": "OS clipboard",
+          "data": "copied image",
+          "kind": "scrive",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Linux/Core/Clipboard.cs:172",
+          "has": "clipboard.SetTexture(texture);"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "User filesystem",
+          "data": "image written in the file chosen by the person",
+          "kind": "scrive",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UIImageViewerPresenter.razor.cs:162",
+          "has": "image.SaveAsync(pickedFile"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "Clicks view, copy or save on an image of a tool"
+        }
+      ],
+      "effects": [
+        {
+          "node": "OS shell launcher and file helper",
+          "kind": "shown value",
+          "what": "Image opened in the default viewer of the system"
+        },
+        {
+          "node": "OS clipboard",
+          "kind": "state change",
+          "what": "Image placed on the clipboard"
+        },
+        {
+          "node": "User filesystem",
+          "kind": "state change",
+          "what": "Image saved in the chosen file"
+        }
+      ]
+    },
+    {
+      "name": "Next tool suggested from the output of a tool",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "DevToys.Tools extensions",
+        "Active tool host page",
+        "Smart Detection engine",
+        "Built-in data type detectors",
+        "Developer",
+        "Main window coordinator"
+      ],
+      "arrows": [
+        {
+          "from": "DevToys.Tools extensions",
+          "to": "Active tool host page",
+          "data": "new text of a read-only output",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:358",
+          "has": "SmartDetectToolsAsync(UITextInput.Text"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "Smart Detection engine",
+          "data": "output text for a non-strict detection",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:371",
+          "has": "_smartDetectionService.DetectAsync(text, strict: false"
+        },
+        {
+          "from": "Smart Detection engine",
+          "to": "Built-in data type detectors",
+          "data": "text to classify",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Core/Tools/SmartDetectionService.cs:172",
+          "has": "detector.TryDetectDataAsync("
+        },
+        {
+          "from": "Built-in data type detectors",
+          "to": "Smart Detection engine",
+          "data": "detected data type and parsed value",
+          "kind": "trasferisce",
+          "cite": "src/app/dev/DevToys.Core/Tools/SmartDetectionService.cs:178",
+          "has": "return await detectionTask"
+        },
+        {
+          "from": "Smart Detection engine",
+          "to": "Active tool host page",
+          "data": "tools that accept the output",
+          "kind": "trasferisce",
+          "cite": "src/app/dev/DevToys.Core/Tools/SmartDetectionService.cs:100",
+          "has": "return detectedTools;"
+        },
+        {
+          "from": "Developer",
+          "to": "Active tool host page",
+          "data": "choice of a suggested tool",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:419",
+          "has": "SmartDetectionMenuItem_Click("
+        },
+        {
+          "from": "Active tool host page",
+          "to": "Main window coordinator",
+          "data": "chosen tool with the detected data",
+          "kind": "invia",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:423",
+          "has": "new ChangeSelectedMenuItemMessage("
+        },
+        {
+          "from": "Main window coordinator",
+          "to": "DevToys.Tools extensions",
+          "data": "detected data passed to the chosen tool",
+          "kind": "trasferisce",
+          "cite": "src/app/dev/DevToys.Business/ViewModels/MainWindowViewModel.cs:369",
+          "has": "PassSmartDetectedData("
+        }
+      ],
+      "entries": [
+        {
+          "node": "DevToys.Tools extensions",
+          "kind": "cambio di un dato",
+          "what": "A tool writes text in a read-only output"
+        },
+        {
+          "node": "Developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "Picks a tool in the suggestions of the output"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Active tool host page",
+          "kind": "shown value",
+          "what": "Suggested tools listed beside the output"
+        },
+        {
+          "node": "DevToys.Tools extensions",
+          "kind": "state change",
+          "what": "The chosen tool opens with the output as its input"
+        }
+      ]
+    },
+    {
+      "name": "Editor completion and semantic colours from an extension",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Active tool host page",
+        "Monaco editor and Blazor JS bridge",
+        "Developer",
+        "DevToys.Tools extensions"
+      ],
+      "arrows": [
+        {
+          "from": "Active tool host page",
+          "to": "Monaco editor and Blazor JS bridge",
+          "data": "language name of a multi-line input",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UIMultiLineTextInputPresenter.razor.cs:73",
+          "has": "MonacoLanguageService.RegisterLanguageAsync("
+        },
+        {
+          "from": "Developer",
+          "to": "Monaco editor and Blazor JS bridge",
+          "data": "typing in the Monaco editor",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Assets/javascript/monacoEditorLanguage.ts:48",
+          "has": "GetAutoCompletionItemsAsync"
+        },
+        {
+          "from": "Monaco editor and Blazor JS bridge",
+          "to": "DevToys.Tools extensions",
+          "data": "editor text and span for the completion items",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Core/Services/MonacoLanguageService.cs:70",
+          "has": "languageService.Value.GetAutoCompletionItemsAsync("
+        },
+        {
+          "from": "DevToys.Tools extensions",
+          "to": "Monaco editor and Blazor JS bridge",
+          "data": "completion items",
+          "kind": "trasferisce",
+          "cite": "src/app/dev/DevToys.Blazor/Core/Services/MonacoLanguageService.cs:81",
+          "has": "await completionItemsTask"
+        },
+        {
+          "from": "Monaco editor and Blazor JS bridge",
+          "to": "DevToys.Tools extensions",
+          "data": "editor text for the semantic tokens",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Core/Services/MonacoLanguageService.cs:160",
+          "has": "languageService.Value.GetSemanticTokensAsync("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "Types in an editor whose language has an ILanguageService exported by an extension"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Monaco editor and Blazor JS bridge",
+          "kind": "shown value",
+          "what": "Completion list and semantic colours shown in the editor"
+        }
+      ]
+    },
+    {
+      "name": "Extension fonts loaded at startup",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Main workspace shell",
+        "Blazor UI component library and services",
+        "DevToys.Tools extensions",
+        "Monaco editor and Blazor JS bridge"
+      ],
+      "arrows": [
+        {
+          "from": "Main workspace shell",
+          "to": "Blazor UI component library and services",
+          "data": "request to import the fonts",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/MainLayout.razor.cs:50",
+          "has": "FontService.ImportThirdPartyFontsAsync()"
+        },
+        {
+          "from": "Blazor UI component library and services",
+          "to": "DevToys.Tools extensions",
+          "data": "font definitions request to each resource assembly",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Core/Services/FontService.cs:85",
+          "has": "GetFontDefinitionsAsync()"
+        },
+        {
+          "from": "DevToys.Tools extensions",
+          "to": "Blazor UI component library and services",
+          "data": "font families and their streams",
+          "kind": "trasferisce",
+          "cite": "src/app/dev/DevToys.Blazor/Core/Services/FontService.cs:73",
+          "has": "await task"
+        },
+        {
+          "from": "Blazor UI component library and services",
+          "to": "Monaco editor and Blazor JS bridge",
+          "data": "CSS with the fonts embedded as base64",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Core/Services/FontService.cs:55",
+          "has": "devtoys.DOM.addFontToDocument"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Main workspace shell",
+          "kind": "avvio di un processo",
+          "what": "The main layout is initialised"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Monaco editor and Blazor JS bridge",
+          "kind": "state change",
+          "what": "Font faces added to the page"
+        }
+      ]
+    },
+    {
+      "name": "Text typed in a tool and result shown",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "Monaco editor and Blazor JS bridge",
+        "Active tool host page",
+        "DevToys.Tools extensions"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Monaco editor and Blazor JS bridge",
+          "data": "typing in the multi-line editor of a tool",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Assets/javascript/monacoEditor.ts:584",
+          "has": "editor.onDidChangeModelContent(listener);"
+        },
+        {
+          "from": "Monaco editor and Blazor JS bridge",
+          "to": "Active tool host page",
+          "data": "content change event sent to the .NET side",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Assets/javascript/monacoEditor.ts:543",
+          "has": "invokeMethodAsync(\"EventCallbackAsync\""
+        },
+        {
+          "from": "Active tool host page",
+          "to": "DevToys.Tools extensions",
+          "data": "whole text of the editor set on the input of the tool",
+          "kind": "trasferisce",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UIMultiLineTextInputPresenter.razor.cs:130",
+          "has": "UIMultiLineTextInput.Text(documentText);"
+        },
+        {
+          "from": "DevToys.Tools extensions",
+          "to": "Active tool host page",
+          "data": "text the tool writes in one of its text boxes",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UIMultiLineTextInputPresenter.razor.cs:55",
+          "has": "UIMultiLineTextInput_TextChanged("
+        },
+        {
+          "from": "Active tool host page",
+          "to": "Monaco editor and Blazor JS bridge",
+          "data": "text to show in the editor",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UIMultiLineTextInputPresenter.razor.cs:62",
+          "has": "_monacoEditor.SetValueAsync("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "Types in the text input of a tool"
+        }
+      ],
+      "effects": [
+        {
+          "node": "DevToys.Tools extensions",
+          "kind": "state change",
+          "what": "The tool receives the typed text"
+        },
+        {
+          "node": "Monaco editor and Blazor JS bridge",
+          "kind": "shown value",
+          "what": "Text written by the tool shown in the editor"
+        }
+      ]
+    },
+    {
+      "name": "Application theme and compact mode applied to the window",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Windows PC",
+        "Windows platform services",
+        "macOS computer",
+        "macOS platform services",
+        "Linux desktop",
+        "Linux platform services",
+        "Settings provider",
+        "Windows WPF window and WebView2 host",
+        "Main workspace shell",
+        "Monaco editor and Blazor JS bridge"
+      ],
+      "arrows": [
+        {
+          "from": "Windows PC",
+          "to": "Windows platform services",
+          "data": "change of the user preferences of Windows",
+          "kind": "attiva",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/ThemeListener.cs:111",
+          "has": "SystemEventsUserPreferenceChanged("
+        },
+        {
+          "from": "Windows PC",
+          "to": "Windows platform services",
+          "data": "AppsUseLightTheme value of the registry",
+          "kind": "legge",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/ThemeListener.cs:148",
+          "has": "Registry.CurrentUser.OpenSubKey("
+        },
+        {
+          "from": "macOS computer",
+          "to": "macOS platform services",
+          "data": "change of the effective appearance of the system",
+          "kind": "attiva",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Core/ThemeListener.cs:200",
+          "has": "SystemThemeChanged?.Invoke("
+        },
+        {
+          "from": "Linux desktop",
+          "to": "Linux platform services",
+          "data": "change of the GTK settings",
+          "kind": "attiva",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Linux/Core/ThemeListener.cs:112",
+          "has": "System_RequestedThemeChanged("
+        },
+        {
+          "from": "Settings provider",
+          "to": "Windows platform services",
+          "data": "change of the Theme or CompactMode setting",
+          "kind": "attiva",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/ThemeListener.cs:93",
+          "has": "SettingsProvider_SettingChanged("
+        },
+        {
+          "from": "Settings provider",
+          "to": "macOS platform services",
+          "data": "change of the Theme or CompactMode setting",
+          "kind": "attiva",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Core/ThemeListener.cs:104",
+          "has": "SettingsProvider_SettingChanged("
+        },
+        {
+          "from": "Settings provider",
+          "to": "Linux platform services",
+          "data": "change of the Theme or CompactMode setting",
+          "kind": "attiva",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Linux/Core/ThemeListener.cs:98",
+          "has": "SettingsProvider_SettingChanged("
+        },
+        {
+          "from": "Windows platform services",
+          "to": "Windows WPF window and WebView2 host",
+          "data": "theme to apply to the frame of the window",
+          "kind": "attiva",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Controls/MicaWindowWithOverlay.xaml.cs:294",
+          "has": "OnAppThemeChanged("
+        },
+        {
+          "from": "Windows platform services",
+          "to": "Main workspace shell",
+          "data": "ThemeChanged event",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/MainLayout.razor.cs:66",
+          "has": "ThemeListener_ThemeChanged("
+        },
+        {
+          "from": "macOS platform services",
+          "to": "Main workspace shell",
+          "data": "ThemeChanged event",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/MainLayout.razor.cs:66",
+          "has": "ThemeListener_ThemeChanged("
+        },
+        {
+          "from": "Linux platform services",
+          "to": "Main workspace shell",
+          "data": "ThemeChanged event",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/MainLayout.razor.cs:66",
+          "has": "ThemeListener_ThemeChanged("
+        },
+        {
+          "from": "Windows platform services",
+          "to": "Monaco editor and Blazor JS bridge",
+          "data": "ThemeChanged event",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Components/Text/MonacoEditor/MonacoEditor.razor.cs:172",
+          "has": "ThemeListener_ThemeChanged("
+        },
+        {
+          "from": "macOS platform services",
+          "to": "Monaco editor and Blazor JS bridge",
+          "data": "ThemeChanged event",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Components/Text/MonacoEditor/MonacoEditor.razor.cs:172",
+          "has": "ThemeListener_ThemeChanged("
+        },
+        {
+          "from": "Linux platform services",
+          "to": "Monaco editor and Blazor JS bridge",
+          "data": "ThemeChanged event",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Components/Text/MonacoEditor/MonacoEditor.razor.cs:172",
+          "has": "ThemeListener_ThemeChanged("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Windows PC",
+          "kind": "evento del sistema operativo",
+          "what": "The person changes the light or dark mode of Windows"
+        },
+        {
+          "node": "macOS computer",
+          "kind": "evento del sistema operativo",
+          "what": "The appearance of macOS changes"
+        },
+        {
+          "node": "Linux desktop",
+          "kind": "evento del sistema operativo",
+          "what": "The GTK theme settings change"
+        },
+        {
+          "node": "Settings provider",
+          "kind": "cambio di un dato",
+          "what": "Theme or compact mode changed in Settings"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Main workspace shell",
+          "kind": "shown value",
+          "what": "Page drawn with the light or dark theme of the platform and the compact spacing"
+        },
+        {
+          "node": "Monaco editor and Blazor JS bridge",
+          "kind": "shown value",
+          "what": "Editor colours changed with the theme"
+        }
+      ]
+    },
+    {
+      "name": "Compact overlay window for the open tool",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "Main workspace shell",
+        "Windows platform services",
+        "macOS platform services",
+        "Windows WPF window and WebView2 host",
+        "macOS AppKit window and WKWebView host"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Main workspace shell",
+          "data": "click on the compact overlay button of the title bar",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/Index.razor:110",
+          "has": "OnToggleCompactOverlayModeButtonClick"
+        },
+        {
+          "from": "Main workspace shell",
+          "to": "Windows platform services",
+          "data": "compact overlay mode turned on or off",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs:165",
+          "has": "WindowService.IsCompactOverlayMode ="
+        },
+        {
+          "from": "Main workspace shell",
+          "to": "macOS platform services",
+          "data": "compact overlay mode turned on or off",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs:165",
+          "has": "WindowService.IsCompactOverlayMode ="
+        },
+        {
+          "from": "Windows platform services",
+          "to": "Windows WPF window and WebView2 host",
+          "data": "small window kept on top, or the earlier size and position",
+          "kind": "chiama",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/WindowService.cs:78",
+          "has": "_window.Topmost = true;"
+        },
+        {
+          "from": "macOS platform services",
+          "to": "macOS AppKit window and WKWebView host",
+          "data": "small floating window, or the earlier size and position",
+          "kind": "chiama",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Core/WindowService.cs:103",
+          "has": "NSWindowLevel.Floating"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "Clicks the compact overlay button while a tool is open. Linux does not offer it"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Windows WPF window and WebView2 host",
+          "kind": "state change",
+          "what": "Window made small and kept on top, or restored"
+        },
+        {
+          "node": "macOS AppKit window and WKWebView host",
+          "kind": "state change",
+          "what": "Window made small and floating, or restored"
+        }
+      ]
+    },
+    {
+      "name": "Windows efficiency mode when no DevToys window has the focus",
+      "area": "funzioni principali",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Windows WPF window and WebView2 host",
+        "Windows platform services",
+        "Windows PC"
+      ],
+      "arrows": [
+        {
+          "from": "Windows WPF window and WebView2 host",
+          "to": "Windows platform services",
+          "data": "loaded window to watch",
+          "kind": "chiama",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Controls/MicaWindowWithOverlay.xaml.cs:163",
+          "has": "_efficiencyModeService.RegisterWindow(this);"
+        },
+        {
+          "from": "Windows WPF window and WebView2 host",
+          "to": "Windows platform services",
+          "data": "focus lost by the window",
+          "kind": "attiva",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/EfficiencyModeService.cs:53",
+          "has": "Window_LostFocus("
+        },
+        {
+          "from": "Windows WPF window and WebView2 host",
+          "to": "Windows platform services",
+          "data": "focus taken by the window",
+          "kind": "attiva",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/EfficiencyModeService.cs:60",
+          "has": "Window_GotFocus("
+        },
+        {
+          "from": "Windows platform services",
+          "to": "Windows PC",
+          "data": "priority class of the process, idle or normal",
+          "kind": "scrive",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/EfficiencyModeService.cs:102",
+          "has": "SetProcessPriorityClass("
+        },
+        {
+          "from": "Windows platform services",
+          "to": "Windows PC",
+          "data": "power throttling state of the process",
+          "kind": "scrive",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/EfficiencyModeService.cs:148",
+          "has": "PInvoke.SetProcessInformation("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Windows WPF window and WebView2 host",
+          "kind": "evento del sistema operativo",
+          "what": "The window gains or loses the focus on Windows 10 1709 or later"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Windows PC",
+          "kind": "state change",
+          "what": "Priority and power throttling of the DevToys process changed"
+        }
+      ]
+    },
+    {
+      "name": "Tools disposed and navigation bar state saved when the window closes",
+      "area": "funzioni principali",
+      "types": [
+        "operativo",
+        "dati"
+      ],
+      "nodes": [
+        "Developer",
+        "Windows WPF window and WebView2 host",
+        "macOS AppKit window and WKWebView host",
+        "Linux GTK4 window and WebKitGTK host",
+        "GUI tool registry and search",
+        "DevToys.Tools extensions",
+        "Temporary workspace files",
+        "Windows platform services",
+        "macOS platform services",
+        "Linux platform services",
+        "Main workspace shell",
+        "Settings provider"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Windows WPF window and WebView2 host",
+          "data": "close of the window",
+          "kind": "attiva",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/MainWindow.xaml.cs:108",
+          "has": "MainWindow_Closing("
+        },
+        {
+          "from": "Developer",
+          "to": "macOS AppKit window and WKWebView host",
+          "data": "close of the window or Quit in the menu",
+          "kind": "attiva",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Views/MainWindow.cs:54",
+          "has": "OnWillClose("
+        },
+        {
+          "from": "Developer",
+          "to": "Linux GTK4 window and WebKitGTK host",
+          "data": "close of the window and shutdown of the GTK application",
+          "kind": "attiva",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Linux/LinuxProgram.cs:87",
+          "has": "OnApplicationShutdown("
+        },
+        {
+          "from": "Windows WPF window and WebView2 host",
+          "to": "GUI tool registry and search",
+          "data": "request to dispose the tools",
+          "kind": "chiama",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/MainWindow.xaml.cs:113",
+          "has": "DisposeTools();"
+        },
+        {
+          "from": "macOS AppKit window and WKWebView host",
+          "to": "GUI tool registry and search",
+          "data": "request to dispose the tools",
+          "kind": "chiama",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Views/MainWindow.cs:61",
+          "has": "DisposeTools();"
+        },
+        {
+          "from": "Linux GTK4 window and WebKitGTK host",
+          "to": "GUI tool registry and search",
+          "data": "request to dispose the tools",
+          "kind": "chiama",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Linux/LinuxProgram.cs:92",
+          "has": "DisposeTools();"
+        },
+        {
+          "from": "GUI tool registry and search",
+          "to": "DevToys.Tools extensions",
+          "data": "dispose of each tool instance",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Core/Tools/GuiToolProvider.cs:409",
+          "has": "AllTools[i].Dispose();"
+        },
+        {
+          "from": "Windows WPF window and WebView2 host",
+          "to": "Temporary workspace files",
+          "data": "deletion of the temporary files",
+          "kind": "scrive",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/MainWindow.xaml.cs:116",
+          "has": "FileHelper.ClearTempFiles(Constants.AppTempFolder);"
+        },
+        {
+          "from": "macOS AppKit window and WKWebView host",
+          "to": "Temporary workspace files",
+          "data": "deletion of the temporary files",
+          "kind": "scrive",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Views/MainWindow.cs:64",
+          "has": "FileHelper.ClearTempFiles(Constants.AppTempFolder);"
+        },
+        {
+          "from": "Linux GTK4 window and WebKitGTK host",
+          "to": "Temporary workspace files",
+          "data": "deletion of the temporary files",
+          "kind": "scrive",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Linux/LinuxProgram.cs:95",
+          "has": "FileHelper.ClearTempFiles(Constants.AppTempFolder);"
+        },
+        {
+          "from": "Windows WPF window and WebView2 host",
+          "to": "Windows platform services",
+          "data": "closing event of the window",
+          "kind": "attiva",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/WindowService.cs:158",
+          "has": "Window_Closing("
+        },
+        {
+          "from": "macOS AppKit window and WKWebView host",
+          "to": "macOS platform services",
+          "data": "closing event of the window",
+          "kind": "attiva",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Core/WindowService.cs:70",
+          "has": "OnWindowClosing("
+        },
+        {
+          "from": "Linux GTK4 window and WebKitGTK host",
+          "to": "Linux platform services",
+          "data": "close request of the window",
+          "kind": "attiva",
+          "cite": "src/app/dev/platforms/desktop/DevToys.Linux/Core/WindowService.cs:74",
+          "has": "Window_OnCloseRequest("
+        },
+        {
+          "from": "Windows platform services",
+          "to": "Main workspace shell",
+          "data": "WindowClosing event",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs:153",
+          "has": "WindowService_WindowClosing("
+        },
+        {
+          "from": "macOS platform services",
+          "to": "Main workspace shell",
+          "data": "WindowClosing event",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs:153",
+          "has": "WindowService_WindowClosing("
+        },
+        {
+          "from": "Linux platform services",
+          "to": "Main workspace shell",
+          "data": "WindowClosing event",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs:153",
+          "has": "WindowService_WindowClosing("
+        },
+        {
+          "from": "Main workspace shell",
+          "to": "Settings provider",
+          "data": "open or collapsed state of the navigation bar",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/Index.razor.cs:155",
+          "has": "SettingsProvider.SetSetting(UserPreferredNavBarState"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "Closes the window or quits the app"
+        }
+      ],
+      "effects": [
+        {
+          "node": "DevToys.Tools extensions",
+          "kind": "state change",
+          "what": "Disposable tools disposed"
+        },
+        {
+          "node": "Temporary workspace files",
+          "kind": "state change",
+          "what": "Temporary files deleted"
+        },
+        {
+          "node": "Settings provider",
+          "kind": "state change",
+          "what": "State of the navigation bar saved for the next start"
+        }
+      ]
+    },
+    {
+      "name": "Cut, copy, paste and select all from the macOS menu bar",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "macOS AppKit window and WKWebView host",
+        "macOS platform services",
+        "OS clipboard",
+        "Monaco editor and Blazor JS bridge"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "macOS AppKit window and WKWebView host",
+          "data": "choice in the Edit menu or its shortcut",
+          "kind": "attiva",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Views/AppMenuBar.cs:66",
+          "has": "OnPaste("
+        },
+        {
+          "from": "macOS AppKit window and WKWebView host",
+          "to": "macOS platform services",
+          "data": "clipboard text request for Paste",
+          "kind": "chiama",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Views/MainWindow.cs:108",
+          "has": "_clipboard.GetClipboardTextAsync()"
+        },
+        {
+          "from": "OS clipboard",
+          "to": "macOS platform services",
+          "data": "pasteboard text",
+          "kind": "legge",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Core/Clipboard.cs:63",
+          "has": "pasteboard.ReadObjectsForClasses("
+        },
+        {
+          "from": "macOS AppKit window and WKWebView host",
+          "to": "Monaco editor and Blazor JS bridge",
+          "data": "text to paste in the focused element of the page",
+          "kind": "chiama",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Views/MainWindow.cs:116",
+          "has": "EvaluateJavaScriptAsync(script)"
+        },
+        {
+          "from": "macOS AppKit window and WKWebView host",
+          "to": "Monaco editor and Blazor JS bridge",
+          "data": "cut, copy or select all in the focused element of the page",
+          "kind": "chiama",
+          "cite": "src/app/dev/platforms/desktop/DevToys.MacOS/Views/MainWindow.cs:101",
+          "has": "copyFromCurrentFocusedElement()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "Uses the Edit menu of DevToys on macOS"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Monaco editor and Blazor JS bridge",
+          "kind": "state change",
+          "what": "Focused element of the page edited, or its text copied"
+        }
+      ]
+    },
+    {
+      "name": "Tool view rebuilt after a hot reload",
+      "area": "amministrazione",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Extension author",
+        "Active tool host page",
+        "Main window coordinator",
+        "DevToys.Tools extensions"
+      ],
+      "arrows": [
+        {
+          "from": "Extension author",
+          "to": "Active tool host page",
+          "data": "click on Hot reload, shown only when a debugger is attached",
+          "kind": "attiva",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/SubPages/ToolPage.razor:82",
+          "has": "OnHotReloadButtonClick"
+        },
+        {
+          "from": "Active tool host page",
+          "to": "Main window coordinator",
+          "data": "request to rebuild the view, from the button or from an applied hot reload",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Blazor/Pages/SubPages/ToolPage.razor.cs:131",
+          "has": "ViewModel.RebuildViewCommand.Execute(null);"
+        },
+        {
+          "from": "Main window coordinator",
+          "to": "DevToys.Tools extensions",
+          "data": "new view of the tool",
+          "kind": "chiama",
+          "cite": "src/app/dev/DevToys.Business/ViewModels/ToolPageViewModel.cs:79",
+          "has": "ToolInstance.RebuildView();"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Extension author",
+          "kind": "controllo dell'interfaccia",
+          "what": "Clicks Hot reload, or applies a code change, while debugging a tool"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Active tool host page",
+          "kind": "shown value",
+          "what": "Tool drawn again with the changed code"
         }
       ]
     }
@@ -3244,8 +5561,16 @@
       "why": "DevToys 2.0 hosts tools as external MEF plugins distributed in the separate DevToys-app/DevToys.Tools repository and on NuGet.org; only Settings and Extensions Manager are exported built-in GUI tools here."
     },
     {
-      "what": "External browser hyperlinks opened from Settings, Extensions Manager, and ToolGroup (GitHub issues, X/Twitter profiles, devtoys.app/doc) are not modeled as individual API integration nodes.",
-      "why": "They are fire-and-forget OSHelper.OpenFileInShell URL launches without API communication or data exchange."
+      "what": "Browser links that only open a page are not flows of their own: X (Twitter) profiles, devtoys.app/doc, and the GitHub pages opened from Settings, Extensions Manager and the tool gallery.",
+      "why": "They are OSHelper.OpenFileInShell launches of a fixed URL and exchange no data. The page launches with an effect in a feature (releases, NuGet search, Crowdin project) are in the flows."
+    },
+    {
+      "what": "Three internal nodes stand in no flow: DevToys, Local application storage and Build and CI pipeline.",
+      "why": "They are containers. Their behaviour is in the flows of the parts inside them, which are nodes of their own."
+    },
+    {
+      "what": "The flows of favourites and first start show only the Windows settings backend.",
+      "why": "The calls reach every platform through ISettingsStorage (src/app/dev/DevToys.Core/Settings/SettingsProvider.cs:88). The macOS and Linux backends are drawn once, in the preference configuration flow."
     }
   ]
 }

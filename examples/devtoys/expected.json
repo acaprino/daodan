@@ -1632,12 +1632,22 @@
     {
       "name": "Crowdin",
       "kind": "localization",
-      "evidence": "crowdin.yml#L1"
+      "evidence": "crowdin.yml#L2"
     },
     {
       "name": "GitHub Actions",
       "kind": "ci",
       "evidence": ".github/workflows/ci.yml#L11"
+    },
+    {
+      "name": "Chocolatey",
+      "kind": "registry",
+      "evidence": "chocolatey/README.md#L18"
+    },
+    {
+      "name": ".NET download site",
+      "kind": "download",
+      "evidence": "tools/Install-DotNet.sh#L20"
     }
   ],
   "connections": [
@@ -1719,7 +1729,7 @@
     "No packages.lock.json or package-lock.json exists; Monaco Editor 0.39.0 is downloaded as an npm tarball outside npm install via tools/Restore-MonacoEditor.{ps1,sh}.",
     ".vscode/launch.json, .vscode/tasks.json, and src/app/dev/DevToys.Blazor/tsconfig.json use JSON with comments and trailing commas.",
     "SupportDevelopmentGuidTools.cs has its [Export(typeof(IGuiTool))] attribute commented out; concrete developer utility tools live in the external DevToys-app/DevToys.Tools repository and are loaded at runtime via MEF.",
-    "DevToys.MacOS.csproj contains commented-out Apple signing PropertyGroups (lines 39-59) with literal signing identity references."
+    "DevToys.MacOS.csproj contains commented-out Apple signing PropertyGroups (lines 39-59) with example names of signing identities."
   ],
   "cases": [
     "shared-root",
