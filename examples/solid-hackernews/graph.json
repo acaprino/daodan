@@ -205,21 +205,33 @@
         "symbol": "src/pages/[...stories].data.js::getStories",
         "at": "src/pages/[...stories].data.js:12",
         "route": "/*stories",
-        "cache_key": "stories"
+        "cache_key": "stories",
+        "used_by": [
+          "src/routes.js:29",
+          "src/pages/[...stories].jsx:8"
+        ]
       },
       {
         "module": "solid-hackernews",
         "symbol": "src/pages/stories/[id].data.js::getStory",
         "at": "src/pages/stories/[id].data.js:4",
         "route": "/stories/:id",
-        "cache_key": "story"
+        "cache_key": "story",
+        "used_by": [
+          "src/routes.js:24",
+          "src/pages/stories/[id].jsx:6"
+        ]
       },
       {
         "module": "solid-hackernews",
         "symbol": "src/pages/users/[id].data.js::getUser",
         "at": "src/pages/users/[id].data.js:4",
         "route": "/users/:id",
-        "cache_key": "user"
+        "cache_key": "user",
+        "used_by": [
+          "src/routes.js:19",
+          "src/pages/users/[id].jsx:5"
+        ]
       }
     ],
     "action": [
@@ -305,7 +317,7 @@
         "label": "{story.title}",
         "in": "src/pages/stories/[id].jsx",
         "at": "src/pages/stories/[id].jsx:11",
-        "does": "opens external story URL in a new tab"
+        "does": "opens the story URL in a new tab (an external article, or a relative item?id=<id> address for a self-post)"
       },
       {
         "label": "{story.user}",
@@ -449,6 +461,14 @@
       "kind": "story comments or discuss link"
     },
     {
+      "caller": "src/pages/stories/[id].jsx:11",
+      "module": "solid-hackernews",
+      "method": "GET",
+      "path": "/stories/:id",
+      "handler": "src/pages/stories/[id].jsx::Story",
+      "kind": "title link of a self-post whose url is item?id=<id>, resolved by the browser to /stories/item?id=<id>"
+    },
+    {
       "caller": "src/components/story.jsx:22",
       "module": "solid-hackernews",
       "method": "GET",
@@ -511,6 +531,30 @@
       "path": "/*",
       "handler": "index.js::handleEvent",
       "kind": "entry module script tag in generated index.html"
+    },
+    {
+      "caller": "public/manifest.webmanifest:6",
+      "module": "solid-hackernews",
+      "method": "GET",
+      "path": "/*",
+      "handler": "index.js::handleEvent",
+      "kind": "192x192 icon of the web manifest"
+    },
+    {
+      "caller": "public/manifest.webmanifest:11",
+      "module": "solid-hackernews",
+      "method": "GET",
+      "path": "/*",
+      "handler": "index.js::handleEvent",
+      "kind": "512x512 icon of the web manifest"
+    },
+    {
+      "caller": "public/manifest.webmanifest:16",
+      "module": "solid-hackernews",
+      "method": "GET",
+      "path": "/*",
+      "handler": "index.js::handleEvent",
+      "kind": "start_url /solid-hackernews/ of the installed web app"
     }
   ],
   "external_calls": [
@@ -592,7 +636,7 @@
     },
     "files/public": {
       "node_type": "filesystem",
-      "kind": "static asset and Rollup build output directory (also uploaded as Cloudflare Workers Sites KV bucket)",
+      "kind": "static asset and Rollup build output directory; Wrangler uploads it to the Workers Sites KV namespace that index.js reads at the edge",
       "declared_in": [
         "rollup.config.js:35",
         "wrangler.toml:8"
@@ -601,7 +645,7 @@
         "rollup.config.js"
       ],
       "reads": [
-        "index.js::handleEvent",
+        "wrangler.toml:8",
         "package.json:8",
         "package.json:10"
       ]
@@ -617,6 +661,18 @@
       ],
       "reads": [
         "public/sw.js"
+      ]
+    },
+    "kv/__STATIC_CONTENT": {
+      "node_type": "database",
+      "kind": "Cloudflare Workers KV namespace of Workers Sites assets, bound by [site] and read by getAssetFromKV under its default binding name",
+      "declared_in": [
+        "wrangler.toml:7",
+        "wrangler.toml:8"
+      ],
+      "writes": [],
+      "reads": [
+        "index.js:8"
       ]
     }
   },
@@ -655,6 +711,24 @@
       "reads": []
     },
     {
+      "key": "type",
+      "kind": "project type field in wrangler.toml",
+      "value": "javascript",
+      "declared_in": [
+        "wrangler.toml:2"
+      ],
+      "reads": []
+    },
+    {
+      "key": "workers_dev",
+      "kind": "publication on the workers.dev subdomain in wrangler.toml",
+      "value": "true",
+      "declared_in": [
+        "wrangler.toml:3"
+      ],
+      "reads": []
+    },
+    {
       "key": "main",
       "kind": "Cloudflare Workers entry script in wrangler.toml",
       "value": "index.js",
@@ -684,32 +758,28 @@
   ],
   "gaps": [
     {
-      "what": "src/components/story.jsx:8 links self-posts (stories without an external URL or starting with item?id=) to /item/${props.story.id}, which is not declared in src/routes.js (the story detail route is /stories/:id) and falls into the /*stories catch-all",
+      "what": "src/components/story.jsx:8 links self-posts (stories without an external URL or starting with item?id=) to /item/${props.story.id}, which is not declared in src/routes.js (the story detail route is /stories/:id) and falls into the /*stories catch-all; the feed type is then 'item/<id>', which mapStories (src/pages/[...stories].data.js:4-10) does not hold, so the request path becomes undefined?page=1",
       "class": "note"
     },
     {
-      "what": "src/lib/api.js:6 dispatches between hacker-news.firebaseio.com and node-hnapi.herokuapp.com dynamically via path.startsWith('user') and template literals",
-      "class": "dynamic_url"
+      "what": "src/pages/stories/[id].jsx:11 uses the story url as it is. For a self-post whose url starts with item?id= (the case src/components/story.jsx:7 tests) the address is relative: from /stories/<id> it opens /stories/item?id=<id>, which matches /stories/:id with the id 'item' and requests item/item instead of the post",
+      "class": "note"
     },
     {
       "what": "public/sw.js registers fetch and activate handlers for Cache Storage 'solid-hn', but registration is commented out in src/index.jsx:15-20 and Workbox generation is commented out in rollup.config.js:71-74",
       "class": "no_caller_in_repository"
     },
     {
-      "what": "public/404.html is a vendored GitHub Pages SPA redirect script and worker/script.js is a stale pre-bundled webpack worker from an older Wrangler v1 setup; neither is called by index.js or wrangler.toml",
+      "what": "public/404.html is a vendored GitHub Pages SPA redirect script and worker/script.js is a minified webpack bundle of the same asset handler as index.js; neither is called by index.js or named by wrangler.toml",
       "class": "no_caller_in_repository"
     },
     {
-      "what": "public/manifest.webmanifest:16 declares start_url '/solid-hackernews/', whereas rollup.config.js:11 sets publicPath to '' and wrangler.toml serves the SPA at the root",
+      "what": "public/manifest.webmanifest:16 declares start_url '/solid-hackernews/', whereas rollup.config.js:11 sets publicPath to '' and wrangler.toml serves the SPA at the root; opened there, the installed app falls into the /*stories catch-all with the feed type 'solid-hackernews', which mapStories does not hold, and requests undefined?page=1",
       "class": "note"
     },
     {
-      "what": "rollup.config.js:8-9 imports url and requires ./package.json without using them, and public/index.html is generated only during Rollup builds (ignored by .gitignore:1)",
-      "class": "note"
-    },
-    {
-      "what": "package.json:11 sets the test script to the literal string 'test' with no test runner or test files in the repository",
-      "class": "note"
+      "what": "whether the declared build succeeds on a clean install. rollup.config.js:61 names two Babel plugins that package.json does not declare: @babel/plugin-proposal-optional-chaining, which pnpm-lock.yaml never lists, and @babel/syntax-dynamic-import, locked only as a dependency of @open-wc/building-utils (pnpm-lock.yaml:622). rollup.config.js:9 calls require() in a package whose type is module (package.json:6). Only an install and a build show whether Rollup stops on them.",
+      "class": "undeclared_dependency"
     },
     {
       "what": "rendering real story feeds, discussions, and user profiles requires outbound HTTPS access to node-hnapi.herokuapp.com and hacker-news.firebaseio.com",

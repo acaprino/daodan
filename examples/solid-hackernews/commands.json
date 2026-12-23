@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "solid-hackernews",
   "commit": "68add8ebaf1398baa9a072c7c62e6ac3ad02e665",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -35,7 +35,37 @@
         ]
       },
       "what": "Installs the JavaScript dependencies locked in pnpm-lock.yaml.",
-      "note": "README.md:10 mentions npm install, while the repository commits pnpm-lock.yaml.",
+      "note": "No packageManager field names pnpm: the committed lockfile does. README.md:10 documents npm install, listed on its own.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "solid-hackernews",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:10",
+      "has": "npm install",
+      "needs": {
+        "files": [
+          {
+            "name": "package.json",
+            "at": "package.json:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "npm",
+            "at": "README.md:10"
+          }
+        ]
+      },
+      "what": "Installs the dependencies as the README documents.",
+      "note": "npm does not read pnpm-lock.yaml and no package-lock.json is committed, so the ranges of package.json are resolved at install time. rollup-plugin-terser 7.0.2 asks for rollup ^2.0.0 as a peer while package.json:41 pins 4.7.0: npm may refuse the install.",
       "in_daodan": "not measured"
     },
     {
@@ -88,49 +118,6 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "builds",
-      "unit": "solid-hackernews",
-      "root": ".",
-      "argv": [
-        "rollup",
-        "-w",
-        "-c"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "package.json:8",
-      "has": "rollup -w -c",
-      "inside": "package.json",
-      "configured_in": "rollup.config.js:31",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "pnpm",
-            "install"
-          ],
-          "declared_in": "pnpm-lock.yaml:1"
-        }
-      ],
-      "needs": {
-        "files": [
-          {
-            "name": "rollup.config.js",
-            "at": "rollup.config.js:1"
-          }
-        ],
-        "commands": [
-          {
-            "name": "pnpm install",
-            "at": "pnpm-lock.yaml:1"
-          }
-        ]
-      },
-      "what": "Builds the development ESM bundle and public/index.html in watch mode.",
-      "note": "Second half of the start script in package.json:8; runs without --environment production, enabling the solid-js dev alias and skipping Terser.",
-      "in_daodan": "not measured"
-    },
-    {
       "kind": "starts",
       "unit": "solid-hackernews",
       "interface": "Web app",
@@ -174,8 +161,11 @@
         ]
       },
       "what": "Serves public/ on port 3000 with SPA fallback while watching and rebuilding the SolidJS bundle with Rollup.",
-      "note": "Declared as the start script in package.json (run via pnpm start). Uses POSIX backgrounding (&). README.md:12 says http://localhost:5000/ while package.json:8 binds -l 3000.",
-      "in_daodan": "not measured"
+      "note": "Declared as the start script in package.json (run via pnpm start or, in README.md:12, npm run start). Uses POSIX backgrounding (&): serve and Rollup run together, and Rollup builds without production, so with the solid-js development alias and without Terser. README.md:12 says http://localhost:5000/ while package.json:8 binds -l 3000.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:12"
+      ]
     },
     {
       "kind": "starts",
@@ -294,6 +284,67 @@
       "what": "Runs the Cloudflare Worker (index.js) and its public/ static site bucket locally with Wrangler.",
       "note": "Wrangler CLI convention for a project declaring wrangler.toml and wrangler in package.json:45; no port is declared in wrangler.toml.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "solid-hackernews",
+      "root": ".",
+      "argv": [
+        "wrangler",
+        "deploy"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "wrangler.toml:3",
+      "has": "workers_dev = true",
+      "configured_in": "wrangler.toml:1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": "pnpm-lock.yaml:1"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "rollup",
+            "-c",
+            "--environment",
+            "production"
+          ],
+          "declared_in": "package.json:9"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "wrangler.toml",
+            "at": "wrangler.toml:1"
+          },
+          {
+            "name": "index.js",
+            "at": "wrangler.toml:4"
+          }
+        ],
+        "tools": [
+          {
+            "name": "wrangler",
+            "at": "package.json:45"
+          }
+        ],
+        "commands": [
+          {
+            "name": "rollup -c --environment production",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "what": "Publishes the Worker hackernews-csr with the files of public/ on the workers.dev subdomain.",
+      "note": "Wrangler CLI convention: wrangler.toml declares the Worker, its entry and the site bucket, and wrangler is in package.json:45. No script, CI workflow or document writes the command. wrangler.toml has no [build], so the bundle must be built first.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -354,7 +405,7 @@
       "class": "no_tests",
       "unit": "solid-hackernews",
       "what": "the package has no test files or test runner",
-      "why": "package.json:11 sets \"test\": \"test\" (a placeholder pointing at the POSIX test builtin) and no test suite exists in the repository"
+      "why": "package.json:11 sets \"test\": \"test\", the POSIX test builtin with no argument, which checks nothing and returns a failure; no test file or test runner exists in the repository"
     },
     {
       "class": "no_ui_tests",
@@ -366,13 +417,13 @@
       "class": "no_debug",
       "unit": "solid-hackernews",
       "what": "no debug command is declared or proposed",
-      "why": "no debugger configuration exists, and application logic executes in the browser or Cloudflare Workers edge runtime rather than a Node.js application server"
+      "why": "the 33 tracked files hold no .vscode, .idea or .run configuration, no inspector flag and no debug script; the application logic runs in the browser or in the Cloudflare Workers runtime"
     },
     {
       "class": "no_login",
       "unit": null,
       "what": "the system has no login or authentication",
-      "why": "Solid Hacker News is a read-only public Hacker News viewer with no user accounts or credentials"
+      "why": "src/lib/api.js:8 calls the two public APIs with no credential, index.js answers every request with no check, and src/routes.js has no account screen"
     },
     {
       "class": "port_not_declared",
@@ -381,22 +432,22 @@
       "why": "wrangler.toml sets no [dev] port, so Wrangler falls back to its own default"
     },
     {
-      "class": "not_established",
-      "unit": "solid-hackernews",
-      "what": "Deployment of the Cloudflare worker.",
-      "why": "wrangler.toml and package.json:45 indicate Wrangler, but the reviewed files do not establish a deployment command."
-    },
-    {
       "class": "external_account_required",
       "unit": "solid-hackernews",
       "what": "Cloudflare account for publishing the worker.",
-      "why": "publishing hackernews-csr (wrangler.toml:1) requires authenticating with a Cloudflare account outside the repository; local serve/rollup and wrangler dev do not"
+      "why": "publishing hackernews-csr (wrangler.toml:1) requires authenticating with a Cloudflare account outside the repository; local serve/rollup and wrangler dev do not. No account_id is in wrangler.toml, and no file names the token or account variables Wrangler takes"
     },
     {
       "class": "not_established",
       "unit": "solid-hackernews",
-      "what": "discrepancy between README.md and package.json/pnpm-lock.yaml",
-      "why": "README.md:10-12 documents npm install and http://localhost:5000/, whereas the checkout commits pnpm-lock.yaml and package.json:8-10 passes -l 3000 to serve"
+      "what": "whether the declared build and start succeed on a clean install",
+      "why": "rollup.config.js:61 names two Babel plugins that package.json does not declare: @babel/plugin-proposal-optional-chaining, which pnpm-lock.yaml never lists, and @babel/syntax-dynamic-import, locked only as a dependency of @open-wc/building-utils (pnpm-lock.yaml:622). rollup.config.js:9 calls require() in a package whose type is module (package.json:6). rollup-plugin-terser 7.0.2 asks for rollup ^2.0.0 as a peer (pnpm-lock.yaml:2181) while package.json:41 pins rollup 4.7.0, which npm may refuse at install. Only an install and a build show whether they stop."
+    },
+    {
+      "class": "not_established",
+      "unit": "solid-hackernews",
+      "what": "Node.js and pnpm versions of the project",
+      "why": "package.json has no engines or packageManager field and there is no .nvmrc, .node-version or CI; only the lockfile format 6.0 (pnpm-lock.yaml:1) and the engines of the locked packages (wrangler 3.19.0 asks for Node 16.17 or later) bound them"
     }
   ]
 }

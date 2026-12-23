@@ -3,7 +3,7 @@
   "root": "solid-hackernews",
   "scope": "sistema",
   "commit": "68add8ebaf1398baa9a072c7c62e6ac3ad02e665",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Solid Hacker News",
@@ -60,7 +60,7 @@
         "GET /*",
         "HEAD /*"
       ],
-      "what": "The Cloudflare Worker serving static assets from the public/ bucket and falling back to index.html for client-side SPA routes.",
+      "what": "The Cloudflare Worker that serves the static assets of public/ from the Workers Sites KV namespace and falls back to index.html for client-side SPA routes.",
       "proof": [
         {
           "at": "index.js:3",
@@ -113,12 +113,33 @@
       ]
     },
     {
+      "name": "Workers Sites KV namespace",
+      "type": "database",
+      "inside": "Solid Hacker News",
+      "members": [
+        "store:kv/__STATIC_CONTENT"
+      ],
+      "on": [
+        "Cloudflare Workers"
+      ],
+      "what": "The Workers KV namespace that holds the uploaded files of public/ and that the edge worker reads for every request.",
+      "proof": [
+        {
+          "at": "wrangler.toml:8",
+          "has": "bucket = \"./public\""
+        },
+        {
+          "at": "index.js:8",
+          "has": "getAssetFromKV"
+        }
+      ]
+    },
+    {
       "name": "Navigation bar",
       "type": "funzionalità",
       "inside": "Web app",
       "members": [
-        "src/components/nav.jsx",
-        "src/routes.js"
+        "src/components/nav.jsx"
       ],
       "on": [
         "Browser"
@@ -428,6 +449,14 @@
           "has": "getStories(type(), page())"
         },
         {
+          "from": "Stories feed",
+          "to": "Client router cache",
+          "data": "feed type and page number lookup from the route load function (src/routes.js:29)",
+          "kind": "chiama",
+          "cite": "src/pages/[...stories].data.js:18",
+          "has": "getStories(params.stories || \"top\""
+        },
+        {
           "from": "Client router cache",
           "to": "Hacker News API client",
           "data": "mapped feed endpoint and page query string",
@@ -440,16 +469,24 @@
           "to": "node-hnapi",
           "data": "HTTPS GET request for paginated story feed",
           "kind": "chiama",
-          "cite": "src/lib/api.js:1",
-          "has": "https://node-hnapi.herokuapp.com/"
+          "cite": "src/lib/api.js:8",
+          "has": "fetch(url)"
         },
         {
           "from": "node-hnapi",
-          "to": "Client router cache",
+          "to": "Hacker News API client",
           "data": "JSON array of story summaries",
           "kind": "trasferisce",
           "cite": "src/lib/api.js:8",
           "has": "fetch(url).then((r) => r.json())"
+        },
+        {
+          "from": "Hacker News API client",
+          "to": "Client router cache",
+          "data": "parsed story list",
+          "kind": "scrive",
+          "cite": "src/pages/[...stories].data.js:12",
+          "has": "export const getStories = cache("
         },
         {
           "from": "Client router cache",
@@ -533,6 +570,14 @@
           "has": "getStory(props.params.id)"
         },
         {
+          "from": "Story discussion",
+          "to": "Client router cache",
+          "data": "story item id lookup from the route load function (src/routes.js:24)",
+          "kind": "chiama",
+          "cite": "src/pages/stories/[id].data.js:6",
+          "has": "getStory(params.id)"
+        },
+        {
           "from": "Client router cache",
           "to": "Hacker News API client",
           "data": "item/{id} path",
@@ -545,16 +590,24 @@
           "to": "node-hnapi",
           "data": "HTTPS GET request for story detail and comment tree",
           "kind": "chiama",
-          "cite": "src/lib/api.js:1",
-          "has": "https://node-hnapi.herokuapp.com/"
+          "cite": "src/lib/api.js:8",
+          "has": "fetch(url)"
         },
         {
           "from": "node-hnapi",
-          "to": "Client router cache",
+          "to": "Hacker News API client",
           "data": "JSON story record with nested comments array",
           "kind": "trasferisce",
           "cite": "src/lib/api.js:8",
           "has": "fetch(url).then((r) => r.json())"
+        },
+        {
+          "from": "Hacker News API client",
+          "to": "Client router cache",
+          "data": "parsed story with its comment tree",
+          "kind": "scrive",
+          "cite": "src/pages/stories/[id].data.js:4",
+          "has": "export const getStory = cache("
         },
         {
           "from": "Client router cache",
@@ -698,6 +751,14 @@
           "has": "getUser(props.params.id)"
         },
         {
+          "from": "User profile",
+          "to": "Client router cache",
+          "data": "username lookup from the route load function (src/routes.js:19)",
+          "kind": "chiama",
+          "cite": "src/pages/users/[id].data.js:6",
+          "has": "getUser(params.id)"
+        },
+        {
           "from": "Client router cache",
           "to": "Hacker News API client",
           "data": "user/{id} path",
@@ -710,16 +771,24 @@
           "to": "Hacker News Firebase API",
           "data": "HTTPS GET request for v0/user/{id}.json",
           "kind": "chiama",
-          "cite": "src/lib/api.js:3",
-          "has": "https://hacker-news.firebaseio.com/v0/"
+          "cite": "src/lib/api.js:8",
+          "has": "fetch(url)"
         },
         {
           "from": "Hacker News Firebase API",
-          "to": "Client router cache",
+          "to": "Hacker News API client",
           "data": "JSON user profile record (id, created, karma, about)",
           "kind": "trasferisce",
           "cite": "src/lib/api.js:8",
           "has": "fetch(url).then((r) => r.json())"
+        },
+        {
+          "from": "Hacker News API client",
+          "to": "Client router cache",
+          "data": "parsed user profile",
+          "kind": "scrive",
+          "cite": "src/pages/users/[id].data.js:4",
+          "has": "export const getUser = cache("
         },
         {
           "from": "Client router cache",
@@ -769,75 +838,6 @@
       ]
     },
     {
-      "name": "Dual-API request routing",
-      "area": "integrazioni esterne",
-      "types": [
-        "tecnico"
-      ],
-      "nodes": [
-        "Client router cache",
-        "Hacker News API client",
-        "node-hnapi",
-        "Hacker News Firebase API"
-      ],
-      "arrows": [
-        {
-          "from": "Client router cache",
-          "to": "Hacker News API client",
-          "data": "resource path (feed query, item/{id}, or user/{id})",
-          "kind": "chiama",
-          "cite": "src/lib/api.js:5",
-          "has": "export default function fetchAPI(path)"
-        },
-        {
-          "from": "Hacker News API client",
-          "to": "Hacker News Firebase API",
-          "data": "HTTPS GET when path starts with user",
-          "kind": "chiama",
-          "cite": "src/lib/api.js:6",
-          "has": "path.startsWith(\"user\")"
-        },
-        {
-          "from": "Hacker News API client",
-          "to": "node-hnapi",
-          "data": "HTTPS GET for story lists and item detail requests",
-          "kind": "chiama",
-          "cite": "src/lib/api.js:1",
-          "has": "https://node-hnapi.herokuapp.com/"
-        },
-        {
-          "from": "Hacker News Firebase API",
-          "to": "Client router cache",
-          "data": "parsed JSON user payload",
-          "kind": "trasferisce",
-          "cite": "src/lib/api.js:8",
-          "has": "fetch(url).then((r) => r.json())"
-        },
-        {
-          "from": "node-hnapi",
-          "to": "Client router cache",
-          "data": "parsed JSON stories array or item payload",
-          "kind": "trasferisce",
-          "cite": "src/lib/api.js:8",
-          "has": "fetch(url).then((r) => r.json())"
-        }
-      ],
-      "entries": [
-        {
-          "node": "Client router cache",
-          "kind": "comando",
-          "what": "route loader invocation of getStories, getStory, or getUser"
-        }
-      ],
-      "effects": [
-        {
-          "node": "Client router cache",
-          "kind": "state change",
-          "what": "fetched JSON response stored in the @solidjs/router cache"
-        }
-      ]
-    },
-    {
       "name": "SPA delivery at the edge",
       "area": "esercizio",
       "types": [
@@ -846,8 +846,8 @@
       "nodes": [
         "Browser",
         "Cloudflare Workers",
+        "Workers Sites KV namespace",
         "Edge asset worker",
-        "Static bundle directory",
         "Web app"
       ],
       "arrows": [
@@ -856,8 +856,8 @@
           "to": "Cloudflare Workers",
           "data": "HTTP GET or HEAD request for a page path or static asset",
           "kind": "chiama",
-          "cite": "wrangler.toml:1",
-          "has": "name = \"hackernews-csr\""
+          "cite": "package.json:27",
+          "has": "https://hackernews-csr.ryansolid.workers.dev/"
         },
         {
           "from": "Cloudflare Workers",
@@ -868,9 +868,9 @@
           "has": "addEventListener(\"fetch\""
         },
         {
-          "from": "Static bundle directory",
+          "from": "Workers Sites KV namespace",
           "to": "Edge asset worker",
-          "data": "static asset or index.html SPA fallback from Workers Sites KV",
+          "data": "static asset, or index.html for an SPA path",
           "kind": "legge",
           "cite": "index.js:8",
           "has": "getAssetFromKV(event, { mapRequestToAsset: serveSinglePageApp })"
@@ -908,6 +908,89 @@
       ]
     },
     {
+      "name": "Local serving with rebuild on change",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Build pipeline",
+        "Web app",
+        "Static bundle directory",
+        "Browser"
+      ],
+      "entries": [
+        {
+          "node": "Build pipeline",
+          "kind": "comando",
+          "what": "pnpm start (serve public -l 3000 -s & rollup -w -c)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Static bundle directory",
+          "kind": "state change",
+          "what": "development bundle and index.html rewritten at every source change"
+        },
+        {
+          "node": "Browser",
+          "kind": "shown value",
+          "what": "the app served on port 3000 with SPA fallback"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Build pipeline",
+          "data": "start command with Rollup in watch mode",
+          "kind": "attiva",
+          "cite": "package.json:8",
+          "has": "rollup -w -c"
+        },
+        {
+          "from": "Web app",
+          "to": "Build pipeline",
+          "data": "SolidJS JSX and JS modules starting at src/index.jsx",
+          "kind": "legge",
+          "cite": "rollup.config.js:33",
+          "has": "input: \"src/index.jsx\""
+        },
+        {
+          "from": "Build pipeline",
+          "to": "Static bundle directory",
+          "data": "removal of the files generated by an earlier build, keeping the tracked assets",
+          "kind": "scrive",
+          "cite": "rollup.config.js:40",
+          "has": "del({"
+        },
+        {
+          "from": "Build pipeline",
+          "to": "Build pipeline",
+          "data": "JSX compiled by Babel against the development build of solid-js",
+          "kind": "trasforma",
+          "cite": "rollup.config.js:55",
+          "has": "solid-js/dist/dev.js"
+        },
+        {
+          "from": "Build pipeline",
+          "to": "Static bundle directory",
+          "data": "unminified ESM chunks and generated index.html",
+          "kind": "scrive",
+          "cite": "rollup.config.js:35",
+          "has": "dir: \"public\""
+        },
+        {
+          "from": "Static bundle directory",
+          "to": "Browser",
+          "data": "files of public/ over HTTP on port 3000, index.html for unknown paths",
+          "kind": "legge",
+          "cite": "package.json:8",
+          "has": "serve public -l 3000 -s"
+        }
+      ]
+    },
+    {
       "name": "Production bundle build",
       "area": "esercizio",
       "types": [
@@ -935,6 +1018,22 @@
           "kind": "legge",
           "cite": "rollup.config.js:33",
           "has": "input: \"src/index.jsx\""
+        },
+        {
+          "from": "Build pipeline",
+          "to": "Static bundle directory",
+          "data": "removal of the files generated by an earlier build, keeping the tracked assets",
+          "kind": "scrive",
+          "cite": "rollup.config.js:40",
+          "has": "del({"
+        },
+        {
+          "from": "Build pipeline",
+          "to": "Build pipeline",
+          "data": "JSX compiled by Babel with the Solid preset, then minified by Terser",
+          "kind": "trasforma",
+          "cite": "rollup.config.js:76",
+          "has": "terser({"
         },
         {
           "from": "Build pipeline",
@@ -970,6 +1069,7 @@
         "Developer",
         "Edge asset worker",
         "Static bundle directory",
+        "Workers Sites KV namespace",
         "Cloudflare Workers"
       ],
       "arrows": [
@@ -991,8 +1091,16 @@
         },
         {
           "from": "Edge asset worker",
+          "to": "Workers Sites KV namespace",
+          "data": "files of ./public uploaded as the Workers Site",
+          "kind": "scrive",
+          "cite": "wrangler.toml:7",
+          "has": "[site]"
+        },
+        {
+          "from": "Edge asset worker",
           "to": "Cloudflare Workers",
-          "data": "worker entry index.js and ./public static site bucket published to workers.dev",
+          "data": "worker entry index.js published as hackernews-csr on workers.dev",
           "kind": "trasferisce",
           "cite": "wrangler.toml:4",
           "has": "main = \"index.js\""
@@ -1009,7 +1117,12 @@
         {
           "node": "Cloudflare Workers",
           "kind": "state change",
-          "what": "hackernews-csr worker script and public/ KV asset bucket deployed"
+          "what": "hackernews-csr worker script deployed"
+        },
+        {
+          "node": "Workers Sites KV namespace",
+          "kind": "state change",
+          "what": "files of public/ stored for the edge worker"
         }
       ]
     }
@@ -1058,7 +1171,7 @@
   "gaps": [
     {
       "what": "worker/script.js has no runtime node of its own.",
-      "why": "It is a stale pre-bundled webpack worker artifact from an older Wrangler v1 setup; wrangler.toml:4 now sets main = 'index.js'."
+      "why": "It is a minified webpack bundle of the same asset handler; wrangler.toml:4 sets main = 'index.js' and nothing in the repository loads worker/script.js."
     },
     {
       "what": "public/404.html is not part of any active flow.",
@@ -1074,15 +1187,23 @@
     },
     {
       "what": "Internal self-post title links in src/components/story.jsx:8 do not reach Story discussion.",
-      "why": "src/components/story.jsx:8 links to /item/${props.story.id}, which is not registered in src/routes.js (the story route is /stories/:id) and instead falls into the /*stories catch-all."
+      "why": "src/components/story.jsx:8 links to /item/${props.story.id}, which is not registered in src/routes.js (the story route is /stories/:id) and instead falls into the /*stories catch-all, where mapStories has no entry for the type 'item/<id>' and the request path becomes undefined?page=1."
     },
     {
-      "what": "README.md, .gitignore, and .prettierrc have no node of their own.",
-      "why": "Documentation and repository/formatter configuration files."
+      "what": "The title link of a self-post in Story discussion does not reach the post.",
+      "why": "src/pages/stories/[id].jsx:11 uses the url of the story as it is; when it starts with item?id= (the case src/components/story.jsx:7 tests) the browser resolves it to /stories/item?id=<id>, which matches /stories/:id with the id 'item'."
     },
     {
       "what": "The npm package registry is not modeled as an external node.",
       "why": "pnpm-lock.yaml uses default npm registry resolution and no custom registry URL is declared in the repository."
+    },
+    {
+      "what": "No failure, retry or fallback flow for the API requests and the asset lookup.",
+      "why": "src/lib/api.js:8 parses the response without checking its status and src/ has no catch, ErrorBoundary or timeout; index.js:8 lets the errors of getAssetFromKV go up. What the person then sees needs a run."
+    },
+    {
+      "what": "Whether an unknown user reaches the heading User not found.",
+      "why": "src/pages/users/[id].jsx:8-9 shows it only when the answer is an object with an error field; an empty answer shows nothing. The answer of the Firebase API for an unknown user is not in the repository."
     }
   ]
 }
