@@ -948,7 +948,10 @@
         "ios/Gekidou/Sources/Gekidou/Networking/Network+Thread.swift",
         "ios/Gekidou/Sources/Gekidou/Networking/Network+Users.swift",
         "ios/Gekidou/Sources/Gekidou/Networking/ShareExtension+Post.swift",
-        "ios/Mattermost/Extensions/RNNotificationEventHandler+HandleReplyAction.m"
+        "ios/Mattermost/Extensions/RNNotificationEventHandler+HandleReplyAction.m",
+        "android/app/src/main/java/com/mattermost/helpers/push_notification/Post.kt:42",
+        "android/app/src/main/java/com/mattermost/helpers/push_notification/User.kt:14",
+        "ios/Gekidou/Sources/Gekidou/PushNotification/PushNotification.swift:101"
       ]
     },
     {
@@ -6883,13 +6886,15 @@
       "caller": "android/app/src/main/java/com/mattermost/helpers/push_notification/Post.kt:35",
       "to": "Mattermost Server",
       "method": "GET",
-      "path": "/api/v4/posts/{rootId}/thread"
+      "path": "/api/v4/posts/{rootId}/thread",
+      "at": "android/app/src/main/java/com/mattermost/helpers/push_notification/Post.kt:42"
     },
     {
       "caller": "android/app/src/main/java/com/mattermost/helpers/push_notification/Post.kt:39",
       "to": "Mattermost Server",
       "method": "GET",
-      "path": "/api/v4/channels/{channelId}/posts"
+      "path": "/api/v4/channels/{channelId}/posts",
+      "at": "android/app/src/main/java/com/mattermost/helpers/push_notification/Post.kt:42"
     },
     {
       "caller": "android/app/src/main/java/com/mattermost/helpers/push_notification/Team.kt:16",
@@ -6913,13 +6918,15 @@
       "caller": "android/app/src/main/java/com/mattermost/helpers/push_notification/User.kt:11",
       "to": "Mattermost Server",
       "method": "POST",
-      "path": "/api/v4/users/ids"
+      "path": "/api/v4/users/ids",
+      "at": "android/app/src/main/java/com/mattermost/helpers/push_notification/User.kt:14"
     },
     {
       "caller": "android/app/src/main/java/com/mattermost/helpers/push_notification/User.kt:24",
       "to": "Mattermost Server",
       "method": "POST",
-      "path": "/api/v4/users/usernames"
+      "path": "/api/v4/users/usernames",
+      "at": "android/app/src/main/java/com/mattermost/helpers/push_notification/User.kt:27"
     },
     {
       "caller": "android/app/src/main/java/com/mattermost/rnbeta/NotificationReplyBroadcastReceiver.java:82",
@@ -7033,7 +7040,8 @@
       "caller": "ios/Gekidou/Sources/Gekidou/PushNotification/PushNotification.swift:95",
       "to": "Mattermost Server",
       "method": "POST",
-      "path": "/api/v4/notifications/ack"
+      "path": "/api/v4/notifications/ack",
+      "at": "ios/Gekidou/Sources/Gekidou/PushNotification/PushNotification.swift:101"
     },
     {
       "caller": "ios/Mattermost/Extensions/RNNotificationEventHandler+HandleReplyAction.m:125",

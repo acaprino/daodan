@@ -12631,7 +12631,7 @@
       ],
       "read_in": ".github/actions/prepare-node-deps/action.yaml:44",
       "required": true,
-      "default_in": ".github/actions/prepare-node-deps/action.yaml:41",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -13604,10 +13604,10 @@
         "at": "detox/e2e/support/server_api/user.ts:33"
       },
       "needed_for": [
-        "tests of mattermost-mobile-e2e",
         "Sign-in with user and password"
       ],
-      "what": "User and password, with a user that the Detox tests create through the administrator."
+      "what": "User and password, with a user that the Detox tests create through the administrator.",
+      "note": "Command context · tests of mattermost-mobile-e2e."
     },
     {
       "interface": "Log In to Your Account",
@@ -13627,10 +13627,10 @@
         "documented_in": "detox/maestro/README.md:160"
       },
       "needed_for": [
-        "tests of mattermost-mobile-maestro",
         "Sign-in with user and password"
       ],
-      "what": "User and password, with the user that the Maestro seed creates."
+      "what": "User and password, with the user that the Maestro seed creates.",
+      "note": "Command context · tests of mattermost-mobile-maestro."
     },
     {
       "interface": "Server provisioner",
@@ -13650,10 +13650,10 @@
         "user": "sysadmin"
       },
       "needed_for": [
-        "tests of mattermost-mobile-e2e",
-        "prepares of mattermost-mobile-e2e"
+        "Detox run"
       ],
-      "what": "The administrator of the Mattermost Server signs in through the REST API, never through the app: the suites, the provisioning and the seed use it to create the rest."
+      "what": "The administrator of the Mattermost Server signs in through the REST API, never through the app: the suites, the provisioning and the seed use it to create the rest.",
+      "note": "Command context · tests of mattermost-mobile-e2e, prepares of mattermost-mobile-e2e."
     },
     {
       "interface": "Multi-factor authentication",
