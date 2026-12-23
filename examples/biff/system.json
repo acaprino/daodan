@@ -3267,6 +3267,14 @@
         },
         {
           "from": "Server provisioning & deployment",
+          "to": "Server provisioning & deployment",
+          "kind": "trasforma",
+          "data": "Reject a dirty local working tree before building or transferring files.",
+          "cite": "libs/tasks/src/com/biffweb/tasks/impl/deploy.clj:115",
+          "has": "ensure-clean-worktree!"
+        },
+        {
+          "from": "Server provisioning & deployment",
           "to": "Development & quality tasks",
           "data": "css --minify compilation before deploy",
           "kind": "chiama",
@@ -3304,6 +3312,38 @@
           "kind": "scrive",
           "cite": "libs/tasks/resources/com/biffweb/tasks/server-setup.sh:126",
           "has": "reverse_proxy localhost:$PORT"
+        },
+        {
+          "from": "Server provisioning & deployment",
+          "to": "Remote production server",
+          "kind": "chiama",
+          "data": "Check out the pushed branch on the remote host.",
+          "cite": "libs/tasks/src/com/biffweb/tasks/impl/deploy.clj:120",
+          "has": "checkout-remote-branch!"
+        },
+        {
+          "from": "Server provisioning & deployment",
+          "to": "Remote production server",
+          "kind": "chiama",
+          "data": "Transfer additional deployment files.",
+          "cite": "libs/tasks/src/com/biffweb/tasks/impl/deploy.clj:121",
+          "has": "push-deploy-files!"
+        },
+        {
+          "from": "Server provisioning & deployment",
+          "to": "Remote production server",
+          "kind": "chiama",
+          "data": "With --soft, evaluate the files without the production restart.",
+          "cite": "libs/tasks/src/com/biffweb/tasks/impl/deploy.clj:123",
+          "has": "soft-deploy!"
+        },
+        {
+          "from": "Server provisioning & deployment",
+          "to": "Remote production server",
+          "kind": "chiama",
+          "data": "Otherwise run the production restart task.",
+          "cite": "libs/tasks/src/com/biffweb/tasks/impl/deploy.clj:124",
+          "has": "\"prod-restart\""
         }
       ],
       "entries": [
