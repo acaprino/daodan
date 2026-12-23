@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63377 voci aggiunte, 16587 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63377 voci aggiunte, 16588 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [jhipster-sample](../../examples/jhipster-sample/) | 235 | 50 | 18 | 51 → 67 | 71 → 83 | 0 → 0 | 46 → 43 | 23/12 12:13 |
 | [jellyfin-ios](../../examples/jellyfin-ios/) | 73 | 22 | 14 | 38 → 41 | 22 → 27 | 1 → 2 | 45 → 46 | 23/12 12:13 |
 | [jellyfin](../../examples/jellyfin/) | 249 | 212 | 23 | 91 → 138 | 63 → 68 | 2 → 5 | 42 → 53 | 23/12 12:13 |
 | [jasontaylor-cleanarchitecture](../../examples/jasontaylor-cleanarchitecture/) | 97 | 72 | 31 | 40 → 41 | 56 → 66 | 1 → 1 | 75 → 67 | 23/12 12:13 |
@@ -151,7 +152,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [navidrome](../../examples/navidrome/) | 997 | 157 | 21 | 29 → 111 | 87 → 152 | 2 → 6 | 24 → 34 | 23/12 12:01 |
 | [lively](../../examples/lively/) | 339 | 134 | 13 | 8 → 53 | 16 → 49 | 0 → 0 | 19 → 28 | 23/12 12:01 |
 | [litestar-fullstack](../../examples/litestar-fullstack/) | 405 | 131 | 30 | 24 → 56 | 75 → 98 | 4 → 8 | 22 → 29 | 23/12 12:01 |
-| [jhipster-sample](../../examples/jhipster-sample/) | 235 | 49 | 18 | 51 → 67 | 71 → 83 | 0 → 0 | 46 → 43 | 23/12 12:01 |
 | [fyne-lib](../../examples/fyne-lib/) | 361 | 34 | 6 | 4 → 46 | 15 → 39 | 0 → 0 | 4 → 19 | 23/12 12:01 |
 | [ctk-theme-builder](../../examples/ctk-theme-builder/) | 90 | 55 | 8 | 26 → 47 | 27 → 45 | 2 → 2 | 23 → 25 | 23/12 12:01 |
 | [tiny-rdm](../../examples/tiny-rdm/) | 210 | 65 | 19 | 29 → 57 | 28 → 46 | 6 → 6 | 29 → 30 | 23/12 12:00 |

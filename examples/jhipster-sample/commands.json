@@ -3735,7 +3735,6 @@
       },
       "role": "ROLE_ADMIN",
       "needed_for": [
-        "tests of jhipster-sample-application (Cypress)",
         "Sign-in",
         "User list",
         "User view",
@@ -3754,7 +3753,7 @@
         "H2 console opening"
       ],
       "what": "The Sign in form with the administrator account Liquibase loads at start from the initial data.",
-      "note": "the account and its two roles are rows of the initial data (liquibase/data/user.csv:2, user_authority.csv:2 and :3); cypress.config.ts:14 and the message of the start page (global.json:55) name it too"
+      "note": "the account and its two roles are rows of the initial data (liquibase/data/user.csv:2, user_authority.csv:2 and :3); cypress.config.ts:14 and the message of the start page (global.json:55) name it too Command context · tests of jhipster-sample-application (Cypress)."
     },
     {
       "interface": "Web app",
@@ -3775,7 +3774,6 @@
       },
       "role": "ROLE_USER",
       "needed_for": [
-        "tests of jhipster-sample-application (Cypress)",
         "Sign-in",
         "Automatic sign-in at start",
         "Sign-out",
@@ -3795,7 +3793,7 @@
         "Operation deletion"
       ],
       "what": "The same form with the user account of the initial data.",
-      "note": "the account is a row of the initial data (liquibase/data/user.csv:3); cypress.config.ts:16 names it too"
+      "note": "the account is a row of the initial data (liquibase/data/user.csv:3); cypress.config.ts:16 names it too Command context · tests of jhipster-sample-application (Cypress)."
     },
     {
       "interface": "Web app",
@@ -3830,12 +3828,11 @@
         "at": "src/main/resources/config/liquibase/changelog/00000000000000_initial_schema.xml:88"
       },
       "needed_for": [
-        "tests of io.github.jhipster.sample:jhipster-sample-application (Gatling)",
-        "tests of jhipster-sample-application (Cypress, cy.login)",
         "Token check on every request",
         "Load tests of the API"
       ],
-      "what": "A client of the API asks POST /api/authenticate for a JWT with the credentials of an account and sends it as Bearer on every request."
+      "what": "A client of the API asks POST /api/authenticate for a JWT with the credentials of an account and sends it as Bearer on every request.",
+      "note": "Command context · tests of io.github.jhipster.sample:jhipster-sample-application (Gatling), tests of jhipster-sample-application (Cypress, cy.login)."
     },
     {
       "interface": "H2 console",
