@@ -5,7 +5,7 @@
       "cache": ["~/.cache/daodan/grammars"],
       "prepare": [
         "cd viewer && npm ci",
-        "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest tree-sitter-python==0.25.0 -r daodan/core/requirements.txt"
+        "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest \"keyring>=25\" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt"
       ],
       "checks": [
         "cd viewer && npm run typecheck",
