@@ -117,7 +117,8 @@
         "src/layouts/Layout.astro:46",
         "src/styles/theme.css:10",
         "src/pages/og.png.ts:9",
-        "src/pages/posts/[...slug]/index.png.ts:31"
+        "src/pages/posts/[...slug]/index.png.ts:31",
+        "astro.config.ts"
       ],
       "note": "the only binding is the font provider of the Astro configuration; the four users read the font Astro prepared (the Font component, the CSS variable, fontData), none of them names Google"
     },
@@ -1573,6 +1574,29 @@
       "reads": [
         "src/utils/postFilter.ts:25",
         "src/pages/search.astro:67"
+      ]
+    },
+    {
+      "key": "BASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/pages/index.astro:42"
+      ],
+      "reads": [
+        "src/pages/index.astro:42",
+        "src/pages/index.astro:133",
+        "src/utils/withBase.ts:1"
+      ]
+    },
+    {
+      "key": "DEV",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/pages/search.astro:67"
+      ],
+      "reads": [
+        "src/pages/search.astro:67",
+        "src/utils/postFilter.ts:25"
       ]
     }
   ],

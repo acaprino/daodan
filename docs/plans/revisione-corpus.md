@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 195 di 238** · in corso 43 · da iniziare 0 · terzo passaggio fatto su 105 · aggiornato il 23/12/2026 alle 11:57, ora italiana
+**Chiusi 195 di 238** · in corso 43 · da iniziare 0 · terzo passaggio fatto su 106 · aggiornato il 23/12/2026 alle 11:57, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 56630 voci aggiunte, 15643 corrette e 4036 rimosse. Una voce sostituita con una più precisa conta
+In tutto 56632 voci aggiunte, 15643 corrette e 4036 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -36,6 +36,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [customtkinter-lib](../../examples/customtkinter-lib/) | 216 | 27 | 27 | 9 → 32 | 11 → 47 | 1 → 1 | 9 → 11 | 23/12 11:57 |
 | [cjson](../../examples/cjson/) | 187 | 62 | 43 | 20 → 32 | 29 → 41 | 0 → 0 | 18 → 21 | 23/12 11:57 |
 | [bubbletea-lib](../../examples/bubbletea-lib/) | 174 | 27 | 17 | 8 → 31 | 14 → 32 | 1 → 2 | 10 → 20 | 23/12 11:57 |
+| [astro-paper](../../examples/astro-paper/) | 60 | 33 | 8 | 24 → 31 | 14 → 16 | 0 → 0 | 40 → 42 | 23/12 11:57 |
 | [reflex-chat](../../examples/reflex-chat/) | 4 | 2 | 0 | 5 → 5 | 7 → 7 | 0 → 0 | 18 → 19 | 23/12 11:56 |
 | [python-semver](../../examples/python-semver/) | 10 | 7 | 0 | 13 → 13 | 26 → 27 | 2 → 2 | 26 → 26 | 23/12 11:56 |
 | [memos](../../examples/memos/) | 445 | 86 | 22 | 51 → 126 | 34 → 70 | 3 → 8 | 45 → 47 | 23/12 11:56 |
@@ -205,7 +206,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [mattermost-mobile](../../examples/mattermost-mobile/) | 438 | 251 | 62 | 91 → 139 | 104 → 152 | 5 → 14 | 59 → 70 | 23/12 10:43 |
 | [ctk-theme-builder](../../examples/ctk-theme-builder/) | 88 | 55 | 8 | 26 → 47 | 27 → 45 | 2 → 2 | 23 → 25 | 23/12 10:43 |
 | [leptos-start-axum](../../examples/leptos-start-axum/) | 21 | 20 | 8 | 10 → 12 | 13 → 13 | 0 → 0 | 18 → 21 | 23/12 10:42 |
-| [astro-paper](../../examples/astro-paper/) | 58 | 33 | 8 | 24 → 31 | 14 → 16 | 0 → 0 | 40 → 42 | 23/12 10:41 |
 | [plausible](../../examples/plausible/) | 294 | 145 | 27 | 131 → 147 | 101 → 135 | 4 → 6 | 49 → 46 | 23/12 10:38 |
 | [anything-llm](../../examples/anything-llm/) | 539 | 281 | 36 | 18 → 120 | 55 → 92 | 3 → 13 | 30 → 38 | 23/12 10:37 |
 | [bookstack](../../examples/bookstack/) | 323 | 136 | 52 | 86 → 115 | 57 → 82 | 0 → 0 | 49 → 52 | 23/12 10:36 |
