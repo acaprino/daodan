@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63455 voci aggiunte, 16855 corrette e 4237 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63455 voci aggiunte, 16859 corrette e 4237 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [rn-template-obytes](../../examples/rn-template-obytes/) | 147 | 76 | 23 | 18 → 30 | 46 → 55 | 1 → 3 | 17 → 29 | 23/12 12:32 |
 | [fyne-lib](../../examples/fyne-lib/) | 371 | 34 | 6 | 4 → 48 | 15 → 39 | 0 → 0 | 4 → 19 | 23/12 12:32 |
 | [anything-llm](../../examples/anything-llm/) | 859 | 296 | 36 | 18 → 122 | 55 → 92 | 3 → 13 | 30 → 38 | 23/12 12:32 |
 | [uptime-kuma](../../examples/uptime-kuma/) | 690 | 169 | 17 | 23 → 52 | 58 → 96 | 11 → 17 | 13 → 18 | 23/12 12:31 |
@@ -194,7 +195,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [streamlit-llm-examples](../../examples/streamlit-llm-examples/) | 26 | 26 | 10 | 10 → 12 | 8 → 9 | 0 → 0 | 21 → 25 | 23/12 12:02 |
 | [spotify-player](../../examples/spotify-player/) | 180 | 62 | 14 | 16 → 36 | 34 → 49 | 3 → 4 | 22 → 19 | 23/12 12:02 |
 | [semver](../../examples/semver/) | 31 | 27 | 15 | 12 → 19 | 14 → 18 | 0 → 0 | 24 → 18 | 23/12 12:02 |
-| [rn-template-obytes](../../examples/rn-template-obytes/) | 147 | 72 | 23 | 18 → 30 | 46 → 55 | 1 → 3 | 17 → 29 | 23/12 12:02 |
 | [nx-examples](../../examples/nx-examples/) | 78 | 60 | 21 | 11 → 14 | 40 → 43 | 3 → 3 | 18 → 33 | 23/12 12:02 |
 | [normcap](../../examples/normcap/) | 396 | 37 | 10 | 4 → 31 | 15 → 86 | 5 → 10 | 4 → 17 | 23/12 12:02 |
 | [lipgloss-lib](../../examples/lipgloss-lib/) | 241 | 24 | 8 | 3 → 24 | 6 → 47 | 1 → 1 | 3 → 21 | 23/12 12:02 |

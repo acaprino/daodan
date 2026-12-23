@@ -1454,6 +1454,30 @@
           "kind": "chiama",
           "cite": "src/app/(app)/_layout.tsx:25",
           "has": "<Tabs.Screen"
+        },
+        {
+          "from": "Auth state store",
+          "to": "Auth state store",
+          "kind": "trasforma",
+          "cite": "src/features/auth/use-auth-store.tsx:30",
+          "has": "get().signIn(",
+          "data": "Restore the session when saved authentication data is available."
+        },
+        {
+          "from": "Auth state store",
+          "to": "Auth state store",
+          "kind": "trasforma",
+          "cite": "src/features/auth/use-auth-store.tsx:33",
+          "has": "get().signOut()",
+          "data": "Sign out when no saved authentication data is available."
+        },
+        {
+          "from": "Auth state store",
+          "to": "Auth state store",
+          "kind": "trasforma",
+          "cite": "src/features/auth/use-auth-store.tsx:38",
+          "has": "console.error(e)",
+          "data": "Log an exception while restoring the session. This catch does not itself call sign-out."
         }
       ],
       "entries": [
@@ -1803,6 +1827,14 @@
           "kind": "chiama",
           "cite": "src/features/feed/api.ts:31",
           "has": ".get(`posts/${variables.id}`)"
+        },
+        {
+          "from": "Post detail screen",
+          "to": "Posts API client",
+          "kind": "chiama",
+          "cite": "src/features/feed/post-detail-screen.tsx:15",
+          "has": "usePost(",
+          "data": "Request the post for the route ID. Show a spinner while loading, an error on failure and the title and body on success."
         }
       ],
       "entries": [
@@ -1844,8 +1876,8 @@
           "to": "App shell and route guard",
           "data": "tap on Create header link",
           "kind": "attiva",
-          "cite": "src/app/(app)/_layout.tsx:59",
-          "has": "<Link href=\"/feed/add-post\" asChild>"
+          "cite": "src/app/(app)/_layout.tsx:61",
+          "has": "Create"
         },
         {
           "from": "App shell and route guard",
@@ -1873,11 +1905,67 @@
         },
         {
           "from": "Posts API client",
+          "to": "Posts API client",
+          "kind": "trasforma",
+          "data": "Use POST and pass the mutation variables as request data.",
+          "cite": "src/features/feed/api.ts:43",
+          "has": "method:"
+        },
+        {
+          "from": "Posts API client",
           "to": "Posts REST API",
-          "data": "POST /posts/add JSON payload",
+          "data": "Target the posts/add endpoint.",
           "kind": "chiama",
           "cite": "src/features/feed/api.ts:42",
           "has": "url: 'posts/add',"
+        },
+        {
+          "from": "Posts REST API",
+          "to": "Posts API client",
+          "kind": "legge",
+          "data": "Return the response body on success.",
+          "cite": "src/features/feed/api.ts:45",
+          "has": "response.data"
+        },
+        {
+          "from": "Posts API client",
+          "to": "Add post screen",
+          "kind": "invia",
+          "data": "Run the success callback when the mutation resolves.",
+          "cite": "src/features/feed/add-post-screen.tsx:39",
+          "has": "onSuccess:"
+        },
+        {
+          "from": "Add post screen",
+          "to": "Add post screen",
+          "kind": "trasforma",
+          "data": "Show the success notice without invalidating the feed.",
+          "cite": "src/features/feed/add-post-screen.tsx:40",
+          "has": "showMessage("
+        },
+        {
+          "from": "Posts API client",
+          "to": "Add post screen",
+          "kind": "invia",
+          "data": "Run the error callback when the mutation fails.",
+          "cite": "src/features/feed/add-post-screen.tsx:47",
+          "has": "onError:"
+        },
+        {
+          "from": "Add post screen",
+          "to": "Add post screen",
+          "kind": "trasforma",
+          "data": "Display the failure message.",
+          "cite": "src/features/feed/add-post-screen.tsx:48",
+          "has": "showErrorMessage("
+        },
+        {
+          "from": "Add post screen",
+          "to": "Posts API client",
+          "kind": "chiama",
+          "cite": "src/features/feed/add-post-screen.tsx:37",
+          "has": "userId: 1",
+          "data": "Submit the entered fields with a fixed user ID. Display a success message or an error without automatically refreshing the list."
         }
       ],
       "entries": [
@@ -1901,7 +1989,7 @@
         {
           "node": "Add post screen",
           "kind": "shown value",
-          "what": "Flash message Post added successfully, or Error adding post when the request fails; the feed is not refreshed"
+          "what": "Show a success or error notice. Success does not refresh the feed."
         }
       ]
     },
@@ -1973,15 +2061,15 @@
         {
           "from": "Mobile user",
           "to": "Not found screen",
-          "data": "navigation to unmatched URL and tap on home link",
+          "data": "An unmatched URL reaches the catch-all page by Expo Router file convention.",
           "kind": "attiva",
-          "cite": "src/app/[...messing].tsx:14",
-          "has": "<Link href=\"/\" className=\"mt-4\">"
+          "cite": "src/app/[...messing].tsx:5",
+          "has": "export default function NotFoundScreen()"
         },
         {
           "from": "Not found screen",
           "to": "App shell and route guard",
-          "data": "route transition back to /",
+          "data": "Tap the home link to navigate to /.",
           "kind": "chiama",
           "cite": "src/app/[...messing].tsx:14",
           "has": "<Link href=\"/\" className=\"mt-4\">"
@@ -1998,7 +2086,7 @@
         {
           "node": "App shell and route guard",
           "kind": "shown value",
-          "what": "User returned to the root app layout"
+          "what": "The missing-route page offers a link back to the root. Returning requires a tap."
         }
       ]
     },
@@ -2152,6 +2240,14 @@
         },
         {
           "from": "Project initializer",
+          "to": "Project initializer",
+          "kind": "trasforma",
+          "data": "Require a project name. Otherwise show usage and exit with status 1.",
+          "cite": "cli/index.js:13",
+          "has": "if (!projectName)"
+        },
+        {
+          "from": "Project initializer",
           "to": "Template release cloner",
           "data": "cloneLastTemplateRelease(projectName) call",
           "kind": "chiama",
@@ -2161,7 +2257,7 @@
         {
           "from": "Template release cloner",
           "to": "GitHub",
-          "data": "GET of the latest release, then git clone of its tag",
+          "data": "Request metadata for the latest template release.",
           "kind": "chiama",
           "cite": "cli/clone-repo.js:6",
           "has": "const repoData = await fetch("
@@ -2176,19 +2272,43 @@
         },
         {
           "from": "Template release cloner",
-          "to": "Scaffolded project workspace",
-          "data": "shallow-cloned starter repository tree",
-          "kind": "scrive",
+          "to": "Template release cloner",
+          "kind": "trasforma",
+          "data": "Prepare the clone command at the selected revision.",
           "cite": "cli/clone-repo.js:25",
-          "has": "const cloneStarter = `git clone -b ${latest_release}"
+          "has": "git clone -b"
+        },
+        {
+          "from": "Template release cloner",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Run the clone against the template repository.",
+          "cite": "cli/clone-repo.js:26",
+          "has": "await runCommand(cloneStarter"
+        },
+        {
+          "from": "Template release cloner",
+          "to": "Scaffolded project workspace",
+          "data": "Run the shallow clone command for the selected tag or fallback branch.",
+          "kind": "scrive",
+          "cite": "cli/clone-repo.js:26",
+          "has": "await runCommand(cloneStarter"
         },
         {
           "from": "Project initializer",
           "to": "Scaffolded project workspace",
-          "data": "removal of the template-only files and a new git repository",
+          "data": "Remove template-only files from the cloned project.",
           "kind": "scrive",
           "cite": "cli/setup-project.js:31",
           "has": "fs.removeSync("
+        },
+        {
+          "from": "Project initializer",
+          "to": "Scaffolded project workspace",
+          "kind": "scrive",
+          "data": "Initialize a new Git repository in the project.",
+          "cite": "cli/setup-project.js:7",
+          "has": "git init"
         },
         {
           "from": "Project initializer",
@@ -2246,10 +2366,18 @@
         {
           "from": "Developer",
           "to": "Static site configuration",
-          "data": "astro dev or astro build invocation",
+          "data": "Run astro build for static output.",
           "kind": "attiva",
           "cite": "docs/package.json:8",
           "has": "\"build\": \"astro build\""
+        },
+        {
+          "from": "Developer",
+          "to": "Static site configuration",
+          "kind": "attiva",
+          "data": "Alternatively run the development server for live previews.",
+          "cite": "docs/package.json:6",
+          "has": "astro dev"
         },
         {
           "from": "Static site configuration",
@@ -2258,6 +2386,14 @@
           "kind": "chiama",
           "cite": "docs/astro.config.mjs:11",
           "has": "starlight({"
+        },
+        {
+          "from": "Static site configuration",
+          "to": "Static site configuration",
+          "kind": "trasforma",
+          "data": "Register the Starlight plugin for llms.txt.",
+          "cite": "docs/astro.config.mjs:13",
+          "has": "starlightLlmsTxt()"
         },
         {
           "from": "Mobile and web app",
@@ -2279,7 +2415,7 @@
         {
           "node": "Documentation guide pages",
           "kind": "shown value",
-          "what": "Static HTML guides and llms.txt rendered with live code snippets from root"
+          "what": "Guides include code from the app. A build writes static pages and llms.txt, while dev serves a preview."
         }
       ]
     },
@@ -3217,10 +3353,26 @@
         {
           "from": "Developer",
           "to": "Environment configuration",
-          "data": "environment name and STRICT_ENV_VALIDATION=1",
+          "data": "Development prebuild with strict validation enabled.",
           "kind": "attiva",
           "cite": "package.json:22",
           "has": "STRICT_ENV_VALIDATION=1 pnpm run prebuild"
+        },
+        {
+          "from": "Developer",
+          "to": "Environment configuration",
+          "kind": "attiva",
+          "data": "Production prebuild with strict validation enabled.",
+          "cite": "package.json:26",
+          "has": "prebuild:production"
+        },
+        {
+          "from": "Developer",
+          "to": "Environment configuration",
+          "kind": "attiva",
+          "data": "Preview prebuild with strict validation enabled.",
+          "cite": "package.json:21",
+          "has": "prebuild:preview"
         },
         {
           "from": "Environment configuration",
@@ -3232,8 +3384,24 @@
         },
         {
           "from": "Environment configuration",
+          "to": "Environment configuration",
+          "kind": "trasforma",
+          "data": "On failure in strict mode, report the invalid fields before throwing.",
+          "cite": "env.ts:74",
+          "has": "if (STRICT_ENV_VALIDATION)"
+        },
+        {
+          "from": "Environment configuration",
+          "to": "Environment configuration",
+          "kind": "trasforma",
+          "data": "Stop on invalid input before native project generation.",
+          "cite": "env.ts:76",
+          "has": "throw new Error("
+        },
+        {
+          "from": "Environment configuration",
           "to": "Generated native projects",
-          "data": "identifiers, icons, fonts and plugins of the Expo configuration",
+          "data": "Generate native projects from Expo configuration only after successful validation.",
           "kind": "scrive",
           "cite": "package.json:13",
           "has": "\"prebuild\": \"pnpm expo prebuild\","

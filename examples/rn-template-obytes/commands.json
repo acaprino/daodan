@@ -765,10 +765,17 @@
             "name": "EXPO_PUBLIC_API_URL",
             "at": "src/lib/api/client.tsx:5"
           }
+        ],
+        "commands": [
+          {
+            "name": "pnpm install --frozen-lockfile",
+            "at": ".github/actions/setup-node-pnpm-install/action.yml:28"
+          }
         ]
       },
       "what": "Compiles and launches the native iOS app in the preview environment.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Requires a React Native development environment for iOS as described in docs/src/content/docs/getting-started/create-new-app.md:15."
     },
     {
       "kind": "starts",
@@ -1268,7 +1275,15 @@
       "has": "\"test:ci\": \"pnpm run test --coverage\",",
       "configured_in": "jest.config.js:1",
       "what": "Runs the Jest unit test suite and writes coverage and JUnit reports.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm install --frozen-lockfile",
+            "at": ".github/actions/setup-node-pnpm-install/action.yml:28"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -1471,6 +1486,32 @@
         {
           "root": ".",
           "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/actions/setup-node-pnpm-install/action.yml:28"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "prebuild:${{ inputs.APP_ENV }}"
+          ],
+          "declared_in": ".github/actions/setup-jdk-generate-apk/action.yml:39"
+        },
+        {
+          "root": "android",
+          "argv": [
+            "chmod",
+            "+x",
+            "./gradlew"
+          ],
+          "declared_in": ".github/actions/setup-jdk-generate-apk/action.yml:41"
+        },
+        {
+          "root": "android",
+          "argv": [
             "./gradlew",
             "assembleRelease",
             "--no-daemon"
@@ -1490,8 +1531,9 @@
           }
         ]
       },
-      "what": "Uploads the release APK and the .maestro flows to Maestro Cloud and runs them there.",
-      "in_daodan": "not measured"
+      "what": "The Maestro Cloud action is configured to run the .maestro flows against the release APK if the build succeeds.",
+      "in_daodan": "not measured",
+      "note": "The workflow supplies staging at .github/workflows/e2e-android-maestro.yml:38. No prebuild:staging script exists in package.json. The subsequent steps in the generated android directory and the upload depend on that missing step."
     },
     {
       "kind": "prepares",
@@ -1681,7 +1723,15 @@
       "in_daodan": "not measured",
       "also_in": [
         "docs/README.md:44"
-      ]
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "npm install",
+            "at": "docs/README.md:42"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -1747,10 +1797,17 @@
             "name": "GH_TOKEN",
             "at": ".github/workflows/new-app-version.yml:53"
           }
+        ],
+        "tools": [
+          {
+            "name": "git",
+            "at": ".github/workflows/new-app-version.yml:57"
+          }
         ]
       },
       "what": "Raises the version by the chosen step in CI and pushes the commit and the tag.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Before installing dependencies the workflow configures the Git commit identity via user.email and user.name at lines 57 and 58."
     },
     {
       "kind": "deploys",
@@ -1830,6 +1887,36 @@
           "where": "deployment",
           "at": "eas.json:62",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:21",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:23",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:24",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:26",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:27",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:28",
+          "how": "literal"
         }
       ],
       "what": "Active Expo application environment (development, preview, or production) selecting bundle ID, Android package, URL scheme, and app icon badge."
@@ -1849,8 +1936,8 @@
         "env.ts:57",
         "src/lib/api/client.tsx:5"
       ],
-      "required": true,
-      "default_in": null,
+      "required": false,
+      "default_in": "env.ts:57",
       "set_in": [
         {
           "where": "env file",
@@ -1858,7 +1945,7 @@
           "how": "literal"
         }
       ],
-      "what": "Base URL of the posts API for the Axios client. Without it env.ts:57 uses an empty string, which the strict check refuses."
+      "what": "The posts client uses this base URL. It falls back to an empty string. A valid URL is required for strict validation and for remote requests."
     },
     {
       "name": "EXPO_PUBLIC_ASSOCIATED_DOMAIN",
@@ -2192,7 +2279,7 @@
         ".maestro/auth/login-with-validation.yaml:21"
       ],
       "required": false,
-      "default_in": ".maestro/utils/login.yaml:3",
+      "default_in": null,
       "set_in": [
         {
           "where": "script",
@@ -2226,7 +2313,7 @@
         ".maestro/auth/login-with-validation.yaml:27"
       ],
       "required": false,
-      "default_in": ".maestro/utils/login.yaml:4",
+      "default_in": null,
       "set_in": [
         {
           "where": "script",
