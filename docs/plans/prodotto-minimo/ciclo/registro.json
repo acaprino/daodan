@@ -3210,6 +3210,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Controllo di W3 ripetuto su 2ca5cc511. Superati tutti i 64 casi dei 52 test senza esclusioni. La seconda variante di uv protegge l’impostazione dell’applicazione. I risultati automatici sui cinque progetti restano distinti."
+    },
+    {
+     "giro": 103,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Su Paperless il ripristino di Python rende eseguibili i 31 test Playwright. Il registratore altera una funzione che passa nel browser. Il prototipo per pagina raccoglie dati su Paperless e Full Stack FastAPI. Un test instabile e la copertura parziale restano aperti. Nessun cambio alle scelte del prodotto."
     }
    ]
   },
@@ -7521,6 +7527,17 @@
    "n": 102,
    "data": "2026-12-23",
    "testa": "5c6dd3170a656f88b03634ac068e393f6f27ba80",
+   "eseguite": [
+    "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 103,
+   "data": "2026-12-23",
+   "testa": "6bfb70a254db94c5016e6498161465c69ade0600",
    "eseguite": [
     "D07.4"
    ],

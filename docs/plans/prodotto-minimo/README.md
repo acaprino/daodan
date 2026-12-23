@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**23 dicembre 2026 · giro 102.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**23 dicembre 2026 · giro 103.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -112,6 +112,9 @@ Il conflitto è risolto su Mealie e nella prova controllata su Paperless.
 Nella [prova sui servizi](../../../benchmarks/module-runtime/README.md#visiting-a-service-during-a-selected-launch)
 la copia di Mealie per i test occupa la porta 9000 prima che parta quella scelta.
 Su Paperless il server per il browser risponde con `uv` diretto, mentre passando da npm manca `uv`.
+Preparando anche Python, la [suite del browser](../../../benchmarks/module-runtime/README.md#running-the-selected-playwright-command-in-kiri)
+supera 31 test senza registrazione. Il registratore fa fallire una funzione inviata alla pagina.
+Due prototipi recuperano il caso. Resta da separare il loro costo dall’effetto sulle interazioni.
 Con il [registratore configurato solo da Cargo](../../../benchmarks/module-runtime/README.md#what-recording-changes-in-cargo-tests)
 Bottom passa da 2 a 68 test superati su 68 e assert_cmd da 5 a 6 su 6. LLDAP risponde con HTTP 200
 in una prova separata con valori temporanei. Due test del server scadono ancora sotto registrazione.

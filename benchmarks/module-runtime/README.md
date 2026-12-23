@@ -2012,3 +2012,91 @@ modal run tests/modal_engine_pytest.py \
   --command 'python -B benchmarks/module-runtime/selected_command.py paperless-ngx app 26 --execute' \
   --fetch receipt.json
 ```
+
+### Running the selected Playwright command in Kiri
+
+**Example.** Cedar's test sends a function to the browser to inspect a receipt.
+That function can use the page's document. It cannot use a recorder installed
+only in the Node process that sent it. A recorder that breaks the test changes
+the behaviour being measured.
+
+**Protocol on 23 December 2026.** Keep the [two declared servers](#visiting-a-service-during-a-selected-launch),
+checkout and arguments fixed. [Paperless 17](../../examples/paperless-ngx/commands.json)
+runs `pnpm exec playwright test` from `src-ui`. Use the selected command path in
+the engine at `2ca5cc511`. Cap the suite itself at 600 seconds in a new Kiri
+copy per visit. Count passing tests from the Playwright report. Count
+recorded call sites separately. A site can belong to setup code. It does not
+establish that a browser test ran.
+
+| Preparation and recording | Total seconds | Playwright result | Recorded sites |
+| --- | ---: | --- | ---: |
+| [Default preparation](https://modal.com/apps/alfio-caprino/main/ap-gS05ImFIGfZPC7YBx4P8zn) | 231.9 | `webServer` could not find uv. No browser test started. | Unmeasured |
+| [Add the locked Python environment](https://modal.com/apps/alfio-caprino/main/ap-1YrMQHylkN92yLopAHbk42) | 375.4 | 30 passed, one failed at `page.evaluate` | 652 |
+| [Same setup without the Node call recorder](https://modal.com/apps/alfio-caprino/main/ap-SvWWWfdbMarLLF76yBrioI) | 301.5 | 31 passed | 0 |
+| [Same setup with a fallback at each call](https://modal.com/apps/alfio-caprino/main/ap-UNBynreuIMfrnKoJuwfCVm) | 216.9 | 31 passed | 668 |
+| [Forward in the main browser document](https://modal.com/apps/alfio-caprino/main/ap-biSoiKe2gPTy0i8xbP5seN) | 337.4 | 30 passed, one flaky, exit 0 | 668 |
+
+**What changed.** For all four supplemental visits, add [uv from the existing installer](../../daodan/core/preparation/python.py)
+and a locked root restore after Node preparation. Supply `UV_PROJECT_ENVIRONMENT`
+for that root to the selected suite. The project's `--no-sync` launch can now
+use the prepared interpreter. Keep the commands in the checkout unchanged.
+
+The failed test [passes a function to the page](https://github.com/paperless-ngx/paperless-ngx/blob/c3fa454ffad47388277823f90ea48e1abd17b7a0/src-ui/e2e/document-detail/document-detail.spec.ts#L115).
+[Playwright executes it in a separate environment](https://playwright.dev/docs/evaluating#different-environments).
+The [Node recorder](../../daodan/core/dynamic/javascript_record.js) had added a
+call to `globalThis.__dynM` inside it. The browser reported that this was
+not a function. The runner's `tests_failed` label was the same for both the
+missing server and the failing test. Those outcomes require different fixes.
+
+**Cost of the first prototype.** The private Babel trial used an identity
+function when `__dynC` was missing. For `__dynM` it read the property once
+and used `Reflect.apply` with its receiver. A [Kiri check](https://modal.com/apps/alfio-caprino/main/ap-ypKBi45KuM7vwUKR8CnSwn)
+sent a function with a getter, a direct call and a constructor into a fresh
+Node context. It returned 20 and the expected evaluation order, 1, 2, 3.
+The original raised a TypeError there. Each logged seven calls in the original
+context. With Babel 7.29.7, excluding source maps, 500 direct calls grew from
+25,440 to 35,940 bytes. For 500 method calls the size rose from 28,940 to
+101,940 bytes. Reject the per-call expansion. The measurements describe generated code size.
+
+**Browser control.** The script path for explicit arguments currently loads
+the call recorder alone. The package script path also loads the
+[Playwright reader](../../daodan/core/dynamic/playwright_controls.cjs).
+In a private control attach that reader to the selected script and install
+the two forwarding functions once per main document using the existing
+context initialization script. Leave any existing hooks intact. These
+functions forward arguments in the browser without generating call evidence.
+The original callback error was absent. A different test, bulk edit,
+passed only on retry. Its first check of a visible element failed. The
+reader captured 74 distinct control, event and state combinations across
+45 documents. It reported 2,763 pending combinations and an unfinished
+document, so coverage was partial. The earlier four visits yielded no
+browser documents. Neither the totals of 668 sites nor the shorter elapsed
+time in any single run establish stable call identities or a speedup.
+
+**Other checkouts.** [GeoLibre 32](https://modal.com/apps/alfio-caprino/main/ap-6d7QojSKsQKRgkwsbCaSs3)
+failed to locate the Playwright executable in 469.3 s including preparation.
+[Full Stack FastAPI 14](https://modal.com/apps/alfio-caprino/main/ap-wtv9Ig1cqp9bpPcq5tPx3E)
+took 476.8 s. Authentication setup timed out waiting for a URL. Playwright
+reported one failure and 61 tests that did not run. The observer reported
+`tests_not_started` and no documents. With the [browser control](https://modal.com/apps/alfio-caprino/main/ap-IotgCT0ITVGv25bcggOzqe)
+and the original environment, the same setup timed out again. The 251.8 s
+visit captured three observed combinations across three documents, 36
+pending and zero call sites.
+Neither of these projects establishes a second occurrence of the Paperless callback error.
+Keep the prototypes outside the product and the automatic pilot unchanged.
+
+**Next comparison.** Isolate the preload from the forwarding functions on
+both projects. Keep the prepared environment fixed within each pair.
+Check for differences in test identity, retries, unfinished documents and
+lost call sites. Require a second independent callback failure before
+changing the recorder. For runner outcome reporting, prefer Playwright's
+own test results over a guess based on whether Node recorded a call.
+
+The following command reproduces the unmodified baseline. The other
+rows describe instrumented comparisons in disposable benchmark processes.
+
+```sh
+modal run tests/modal_engine_pytest.py \
+  --command 'python -B benchmarks/module-runtime/selected_command.py paperless-ngx dynamic-record-javascript 17 --execute --test-seconds 600' \
+  --fetch receipt.json
+```

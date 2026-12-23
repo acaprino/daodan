@@ -3218,6 +3218,19 @@ dopo la modifica del ripristino Python. Passano 41 casi fuori da Kiri e 23 in Ki
 Il caso in più verifica che l’applicazione conservi la sua impostazione per uv. Restano da raggiungere
 gli obiettivi del pilota sui cinque progetti prima di aprire D28.3.
 
+**Esempio.** Un test di Cedar manda una funzione al browser per leggere uno scontrino.
+La pagina può leggere lo scontrino, ma non ha le funzioni che Daodan ha caricato nel processo di test.
+Se la registrazione aggiunge una chiamata a quelle funzioni, il test si ferma per colpa della misura.
+
+**Controllo del 23 dicembre, giro 103.** Nella [prova Playwright](../../../benchmarks/module-runtime/README.md#running-the-selected-playwright-command-in-kiri)
+di Paperless l’ambiente Python nella visita di Node sblocca l’avvio. Senza registrazione passano 31 test.
+Con il registratore ne fallisce uno. Il primo prototipo recupera tutti i test, ma il codice generato per
+500 chiamate a metodi cresce da 28.940 a 101.940 byte. Il secondo agisce una volta per pagina.
+Passano 30 test subito e uno dopo una ripetizione. La misura delle interazioni resta parziale.
+Su Full Stack FastAPI compaiono tre osservazioni, anche se la preparazione dell’accesso scade.
+Prima di modificare il prodotto occorre provare separatamente il lettore della pagina e la correzione
+per le funzioni trasferite al browser. I totali del pilota restano invariati.
+
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
 
 **File da avere davanti** (esistono su `develop`):
