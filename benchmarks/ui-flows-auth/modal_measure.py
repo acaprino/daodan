@@ -10,7 +10,7 @@ gives back one row per project: the counts of `observed-controls.json` (`presses
 
     modal run benchmarks/ui-flows-auth/modal_measure.py
     modal run benchmarks/ui-flows-auth/modal_measure.py --only astro-paper,healthchecks --parallel 2
-    modal run benchmarks/ui-flows-auth/modal_measure.py --layout   # the trial of `layout.md`: the UI projects, twice
+    modal run benchmarks/ui-flows-auth/modal_measure.py --layout   # the trial of `layout.md`: its projects, twice
 
 Each run costs a VM per project (4 CPU, 16 GiB, at most two hours). Standard library plus modal.
 """
@@ -57,6 +57,16 @@ CASES = {
     "full-stack-fastapi": {"ui": False, "expected": ["login_not_passed"], "app": "frontend"},
     "umami": {"ui": False, "expected": ["secret_not_given"]},
     "auth0-go": {"ui": False, "expected": ["secret_not_given"]},
+    # For the trial of `layout.md` alone, never in the measure of this file: the first eight that `layout_corpus.py`
+    # gives, written on 23 December 2026 before any of them was run.
+    "fastapi-forge": {"ui": False, "layout": True, "expected": []},
+    "hexapod-simulator": {"ui": False, "layout": True, "expected": []},
+    "streamlit-uber-pickups": {"ui": False, "layout": True, "expected": []},
+    "leptos-start-axum": {"ui": False, "layout": True, "expected": []},
+    "tilt-example-microservices": {"ui": False, "layout": True, "expected": []},
+    "kotaemon": {"ui": False, "layout": True, "expected": []},
+    "radix-themes": {"ui": False, "layout": True, "expected": []},
+    "zustand": {"ui": False, "layout": True, "expected": []},
 }
 
 # README «Decision rule»: change both places together.
@@ -344,7 +354,8 @@ if modal is not None and __name__ != "__main__":
 
     @app.local_entrypoint()
     def main(only: str = "", parallel: int = 4, out: str = "", layout: bool = False):
-        names = [name for name in only.split(",") if name] or [name for name in CASES if CASES[name]["ui"] or not layout]
+        names = [name for name in only.split(",") if name] or [
+            name for name, case in CASES.items() if (case["ui"] or "layout" in case if layout else "layout" not in case)]
         if unknown := sorted(set(names) - set(CASES)):
             raise SystemExit(f"not in the benchmark's projects: {', '.join(unknown)}")
         path = Path(out) if out else HERE / "layout.json" if layout else OUT
