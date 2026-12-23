@@ -1393,6 +1393,43 @@
     {
       "name": "Editor opened by the suspendTerminal example",
       "at": "examples/suspend-terminal/suspend-terminal.tsx:50"
+    },
+    {
+      "key": "DEV",
+      "kind": "environment variable",
+      "declared_in": [
+        "readme.md:3078",
+        "test/devtools.tsx:61",
+        "test/exit.tsx:156"
+      ],
+      "reads": [
+        "src/reconciler.ts:39",
+        "src/reconciler.ts:196",
+        "src/ink.tsx:700"
+      ]
+    },
+    {
+      "key": "INK_SCREEN_READER",
+      "kind": "environment variable",
+      "declared_in": [
+        "readme.md:3097",
+        "test/screen-reader.tsx:124",
+        "test/screen-reader.tsx:139",
+        "test/screen-reader.tsx:634"
+      ],
+      "reads": [
+        "src/ink.tsx:578"
+      ]
+    },
+    {
+      "key": "EDITOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "test/render.tsx:608"
+      ],
+      "reads": [
+        "examples/suspend-terminal/suspend-terminal.tsx:50"
+      ]
     }
   ],
   "gaps": [
