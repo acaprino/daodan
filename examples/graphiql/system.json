@@ -1568,9 +1568,18 @@
     "Execution store",
     "Transport",
     "GraphQL API",
-    "Response pane"
+    "Response pane",
+    "Editor store"
    ],
    "arrows": [
+    {
+     "from": "Editor workspace",
+     "to": "Editor store",
+     "kind": "chiama",
+     "data": "New document text of the active editor tab",
+     "cite": "packages/graphiql-react/src/components/operation-editor.tsx:342",
+     "has": "updateActiveTabValues({"
+    },
     {
      "from": "GraphQL developer",
      "to": "Editor workspace",
@@ -1681,6 +1690,14 @@
      "kind": "chiama",
      "cite": "packages/graphiql-toolkit/src/create-fetcher/lib.ts:194",
      "has": "await httpFetch(url, {"
+    },
+    {
+     "from": "Schema store",
+     "to": "Transport",
+     "kind": "chiama",
+     "data": "Retry without subscriptionType if the first response is not an object containing data.",
+     "cite": "packages/graphiql-react/src/stores/schema.ts:159",
+     "has": "result = await doIntrospection("
     },
     {
      "from": "Schema store",
@@ -4509,10 +4526,10 @@
     {
      "from": "GraphQL developer",
      "to": "Collections",
-     "data": "rename or deletion of a collection",
+     "data": "Rename the selected collection using a trimmed, nonempty name.",
      "kind": "attiva",
-     "cite": "packages/graphiql-plugin-collections/src/components/collections-panel.tsx:291",
-     "has": "actions.renameCollection"
+     "cite": "packages/graphiql-plugin-collections/src/components/collection-row.tsx:87",
+     "has": "onRename(collection.id, renameValue.trim())"
     },
     {
      "from": "Collections",
@@ -5668,6 +5685,82 @@
      "what": "each component in its states"
     }
    ]
+  },
+  {
+   "name": "Request transformation by transport hooks",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "GraphQL developer",
+    "Editor workspace",
+    "Execution store",
+    "Transport"
+   ],
+   "entries": [
+    {
+     "node": "GraphQL developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Run an operation with a hook-enabled transport."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GraphQL developer",
+     "to": "Editor workspace",
+     "data": "click on Run or Ctrl-Enter",
+     "kind": "attiva",
+     "cite": "packages/graphiql-react/src/components/execute-button/index.tsx:138",
+     "has": "onClick={isRunning ? onStop : onRun}"
+    },
+    {
+     "from": "Editor workspace",
+     "to": "Execution store",
+     "data": "run of the active operation",
+     "kind": "chiama",
+     "cite": "packages/graphiql-react/src/components/execute-button/index.tsx:38",
+     "has": "onRun={run}"
+    },
+    {
+     "from": "Execution store",
+     "to": "Transport",
+     "data": "query, variables, operation name and headers",
+     "kind": "chiama",
+     "cite": "packages/graphiql-react/src/stores/execution.ts:522",
+     "has": "transport.send({"
+    },
+    {
+     "from": "Transport",
+     "to": "Transport",
+     "kind": "trasforma",
+     "data": "Apply each before-send hook to the output of the previous hook.",
+     "cite": "packages/graphiql-react/src/transport-hooks.ts:169",
+     "has": "latestReq = await cb(latestReq)"
+    },
+    {
+     "from": "Transport",
+     "to": "Transport",
+     "kind": "trasforma",
+     "data": "Skip dispatch if the consumer disposed the iterator while waiting for a hook.",
+     "cite": "packages/graphiql-react/src/transport-hooks.ts:175",
+     "has": "if (done)"
+    },
+    {
+     "from": "Transport",
+     "to": "Transport",
+     "kind": "chiama",
+     "data": "Send the resulting request to the underlying transport.",
+     "cite": "packages/graphiql-react/src/transport-hooks.ts:179",
+     "has": "transport.send(latestReq)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Transport",
+     "what": "The transport dispatches the transformed request unless disposed before the send."
+    }
+   ]
   }
  ],
  "areas": [
@@ -5880,7 +5973,7 @@
   },
   {
    "what": "The settings of the Netlify sites are not established: the build contexts, and how the second site, monaco-graphql.netlify.com, is built.",
-   "why": "packages/graphiql/README.md:37 and :43 say that the demo follows the main branch and that each pull request gets a preview, but netlify.toml gives only one build command and one publish folder; monaco-graphql.netlify.com is named only in packages/monaco-graphql/README.md:14 and examples/monaco-graphql-webpack/README.md:3."
+   "why": "packages/graphiql/README.md:38 and :43 say that the demo follows the main branch and that each pull request gets a preview, but netlify.toml gives only one build command and one publish folder; monaco-graphql.netlify.com is named only in packages/monaco-graphql/README.md:14 and examples/monaco-graphql-webpack/README.md:3."
   }
  ]
 }

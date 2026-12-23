@@ -2128,7 +2128,7 @@
       "used_by": [
         ".github/dependabot.yml:3"
       ],
-      "note": "monthly npm version updates, minor and patch releases grouped in one pull request"
+      "note": "monthly npm version updates, minor and patch releases grouped in one pull request except for the packages listed under exclude-patterns for the non-major group (.github/dependabot.yml:14)."
     },
     {
       "name": "Image hosts",
@@ -3594,7 +3594,9 @@
       "declared_in": [
         "netlify.toml:8"
       ],
-      "reads": [],
+      "reads": [
+        "netlify.toml:8"
+      ],
       "note": "read by Netlify's build image"
     },
     {
@@ -3653,6 +3655,40 @@
         "scripts/prepublish.sh:12"
       ],
       "note": "prepublishOnly stops outside a CI environment; GitHub Actions sets it"
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:77",
+        ".github/workflows/update-cdn-example.yml:44"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:77",
+        ".github/workflows/update-cdn-example.yml:44"
+      ]
+    },
+    {
+      "key": "OPEN_VSX_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:127"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:127"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:66"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:66",
+        ".github/workflows/update-cdn-example.yml:35",
+        ".github/workflows/update-cdn-example.yml:37"
+      ]
     }
   ],
   "gaps": [
@@ -3665,7 +3701,7 @@
       "class": "configured_endpoint"
     },
     {
-      "what": "the LSP messages are joined to their caller by vscode-languageclient: no line of the project names each method, the pairing rests on the capabilities the server declares (packages/graphql-language-service-server/src/MessageProcessor.ts:166). $/cancelRequest and workspace/didChangeConfiguration have no caller: the client options (packages/vscode-graphql/src/extension.ts:73) name no configurationSection",
+      "what": "the LSP messages are joined to their caller by vscode-languageclient: no line of the project names each method, the pairing rests on the capabilities the server declares (packages/graphql-language-service-server/src/MessageProcessor.ts:166). $/cancelRequest has an empty handler (startServer.ts:248) and can be sent by the language client. workspace/didChangeConfiguration has no established caller: the client options (packages/vscode-graphql/src/extension.ts:73) name no configurationSection",
       "class": "library_protocol"
     },
     {

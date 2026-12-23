@@ -885,7 +885,9 @@
    "source_roots": [
     "examples/cm6-graphql-legacy-parcel/src"
    ],
-   "depends_on": [],
+   "depends_on": [
+    "codemirror-graphql"
+   ],
    "config": {
     "tsconfig": [
      "examples/cm6-graphql-legacy-parcel/tsconfig.json"
@@ -903,7 +905,9 @@
    "source_roots": [
     "examples/cm6-graphql-parcel/src"
    ],
-   "depends_on": [],
+   "depends_on": [
+    "cm6-graphql"
+   ],
    "config": {
     "tsconfig": [
      "examples/cm6-graphql-parcel/tsconfig.json"
@@ -936,7 +940,10 @@
    "source_roots": [
     "examples/graphiql-nextjs/src"
    ],
-   "depends_on": [],
+   "depends_on": [
+    "graphiql",
+    "@graphiql/toolkit"
+   ],
    "config": {
     "tsconfig": [
      "examples/graphiql-nextjs/tsconfig.json"
