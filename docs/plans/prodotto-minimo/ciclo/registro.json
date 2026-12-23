@@ -4428,9 +4428,9 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": null,
+   "nota": "Tre confronti di D19.2 sulla revisione 703b03b39, in corso. La proiezione conserva il numero della ripetizione, limita i dati HTTP e conta i caratteri del modulo per giro inclusi i tentativi ripetuti. Nessuna decisione prima degli esiti.",
    "criteri": [
     {
      "testo": "La decisione cita le mediane delle ripetizioni e le regressioni per progetto",
@@ -4448,8 +4448,21 @@
      "prova": null
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/module-runtime/pilot_evidence.py",
+    "benchmarks/module-runtime/summarize.py",
+    "tests/test_module_runtime_report.py",
+    "https://modal.com/apps/alfio-caprino/main/ap-xEllrTsdByyWsvwi8MsJB1"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 86,
+     "data": "2026-12-23",
+     "stato": "in-corso",
+     "riga": "Tre confronti di D19.2 sulla revisione 703b03b39, in corso. La proiezione conserva il numero della ripetizione, limita i dati HTTP e conta i caratteri del modulo per giro inclusi i tentativi ripetuti. Nessuna decisione prima degli esiti."
+    }
+   ]
   },
   {
    "codice": "D20.3",
@@ -7093,6 +7106,17 @@
    "eseguite": [
     "D12.2",
     "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 86,
+   "data": "2026-12-23",
+   "testa": "c06c1dd495a4e0a70ca5d0b73db25606dcf36b80",
+   "eseguite": [
+    "D19.3"
    ],
    "chiuse": [],
    "riparazione": false,

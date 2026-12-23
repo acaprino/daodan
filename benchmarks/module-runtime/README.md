@@ -877,6 +877,17 @@ visible. Never treat missing data as zero. Require three comparable repetitions 
 objectives in any of them to consider extending the pilot. Leave the extended thresholds separate.
 No replacement trials or larger-cap pilot.
 
+**Example.** Cedar sends 30 characters twice and a follow-up of 50 for the same module.
+That round costs 110 characters. A project-wide selection adds to the total, while a missing
+module or round leaves the peak unknown.
+
+The [evidence reader](pilot_evidence.py) keeps the repetition number and each request batch's
+`peak_module_chars`. It uses the [corpus report's](summarize.py) accounting for retries and
+follow-ups, with the historical round-one default confined to the corpus report. Count the first
+batch once and add only correction batches. A connection probe contributes its path and status.
+Review the projected paths before publication. The [report checks on 23 December](https://modal.com/apps/alfio-caprino/main/ap-xEllrTsdByyWsvwi8MsJB1)
+passed 38 cases, including a missing round, missing module and invalid retry count.
+
 ### Janura output limits on two planning requests
 
 On 22 December 2026, the [comparison at `1a74db846`](https://modal.com/apps/alfio-caprino/main/ap-4Mg65KmJTnSKJX2AZg4bAF)

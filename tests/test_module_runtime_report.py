@@ -171,7 +171,7 @@ def test_pilot_keeps_initial_and_final_observations_and_meters_an_unchanged_repl
     public = PILOT["project"]("example", "revision", result, assisted=True)
     assert "private" not in json.dumps(public)
     plan = public["planner"]
-    assert plan["usage"] == {"calls": 2, "answered": 1, "sent_chars": 190}
+    assert plan["usage"] == {"calls": 2, "answered": 1, "sent_chars": 190, "peak_module_chars": None}
     first, corrected, unchanged = plan["rounds"]
     assert first["apps"][0]["state"] == "not_started" and "usage" not in first
     assert corrected["apps"] == public["apps"] == [after]
@@ -179,6 +179,28 @@ def test_pilot_keeps_initial_and_final_observations_and_meters_an_unchanged_repl
     before["state"] = "ready"
     with pytest.raises(ValueError, match="failed or missing check"):
         PILOT["project"]("example", "revision", result, assisted=True)
+
+
+def test_pilot_counts_followups_and_retries_in_the_same_module_round_and_keeps_private_fields_out():
+    calls = [{"task": "runnable", "sent_chars": 200, "answered": True},
+             {"module": "private", "round": 1, "sent_chars": 30, "answered": True, "attempts": 2},
+             {"module": "private", "round": 1, "sent_chars": 50, "answered": False},
+             {"module": "private", "round": 2, "sent_chars": 100, "answered": True},
+             {"module": "other", "round": 1, "sent_chars": 70, "answered": True}]
+    data = {"discovery": {"gateway": {"profile": "janura-bench", "calls": calls}},
+            "state": "ran", "goals": {}, "apps": [{"probe": {"status": 200, "path": "/", "body": "private"}}]}
+    public = PILOT["project"]("example", "revision", data, assisted=True)
+    assert public["planner"]["usage"] == {"calls": 5, "answered": 4, "sent_chars": 480, "peak_module_chars": 110}
+    assert public["apps"] == [{"probe": {"status": 200, "path": "/"}}]
+    assert "private" not in json.dumps(public)
+    del calls[3]["round"]
+    assert PILOT["usage"](data["discovery"])["peak_module_chars"] is None
+    calls[3]["round"] = 2
+    del calls[3]["module"]
+    assert PILOT["usage"](data["discovery"])["peak_module_chars"] is None
+    calls[1]["attempts"] = False
+    with pytest.raises(ValueError, match="invalid planner call measurements"):
+        PILOT["usage"](data["discovery"])
 
 
 def test_pilot_separates_a_failed_reader_from_an_empty_response_and_rejects_mixed_groups(tmp_path):

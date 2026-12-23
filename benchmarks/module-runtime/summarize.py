@@ -10,6 +10,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pilot_evidence import module_inputs  # noqa: E402
 from plan import catalogue  # noqa: E402
 
 PLANNER_BUDGET = 135_000  # Decision rule M, per module and round
@@ -20,16 +21,9 @@ def _planner_peak(name: str, model: dict) -> int:
     calls = (model.get("gateway") or {}).get("calls")
     if calls is None and model.get("state") == "ran":
         raise ValueError(f"{name}: no planner call measurements")
-    totals = Counter()
-    for call in calls or ():
-        if call.get("task") == "runnable":  # one selection across the project before planning
-            continue
-        module, turn = call.get("module"), call.get("round", 1)
-        chars, attempts = call.get("sent_chars"), call.get("attempts", 1)
-        if (not isinstance(module, str) or type(turn) is not int or turn < 1 or type(chars) is not int
-                or chars < 0 or type(attempts) is not int or attempts < 1):
-            raise ValueError(f"{name}: invalid planner call measurements")
-        totals[module, turn] += chars * attempts
+    totals = module_inputs(calls or (), default_round=1)  # earlier single-round reports omitted the number
+    if totals is None:
+        raise ValueError(f"{name}: invalid planner call measurements")
     for (module, turn), total in totals.items():
         if total > PLANNER_BUDGET:
             raise ValueError(f"{name}: module {module!r}, round {turn}: {total} characters exceed {PLANNER_BUDGET}")

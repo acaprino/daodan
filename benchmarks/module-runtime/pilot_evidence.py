@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import csv
 import json
 from pathlib import Path
@@ -19,8 +20,10 @@ def fields(item, *keys):
 def launches(case, row):
     apps = []
     for app in row.get("apps", []):
-        receipt = fields(app, "root", "declared_in", "state", "probe", "port", "seconds", "stopped",
+        receipt = fields(app, "root", "declared_in", "state", "port", "seconds", "stopped",
                          "read", "controls", "explored", "versions", "exit")
+        if app.get("probe"):
+            receipt["probe"] = fields(app["probe"], "path", "status")
         if "tests" in app:
             receipt["tests"] = [fields(t, "path", "state", "exit", "seconds") for t in app["tests"]]
         if "voices" in app:
@@ -33,6 +36,26 @@ def launches(case, row):
     return apps
 
 
+def sent_characters(call):
+    chars, attempts = call.get("sent_chars"), call.get("attempts", 1)
+    if type(chars) is not int or chars < 0 or type(attempts) is not int or attempts < 1:
+        raise ValueError("invalid planner call measurements")
+    return chars * attempts
+
+
+def module_inputs(calls, *, default_round=None):
+    """Group follow-ups and retries together. Selection belongs to the project as a whole."""
+    totals = Counter()
+    for call in calls:
+        if call.get("task") == "runnable":
+            continue
+        module, turn = call.get("module"), call.get("round", default_round)
+        if not isinstance(module, str) or type(turn) is not int or turn < 1:
+            return None
+        totals[module, turn] += sent_characters(call)
+    return totals
+
+
 def usage(source):
     """Include selection, extra reading and retries. A missing meter is unknown."""
     gateway = source.get("gateway") or {}
@@ -41,8 +64,10 @@ def usage(source):
     if gateway["profile"] != JANURA["endpoint"]:
         raise ValueError("unexpected planner endpoint")
     calls = gateway["calls"]
+    totals = module_inputs(calls)
     return {"calls": len(calls), "answered": sum(call["answered"] for call in calls),
-            "sent_chars": sum(call["sent_chars"] * call.get("attempts", 1) for call in calls)}
+            "sent_chars": sum(map(sent_characters, calls)),
+            "peak_module_chars": max(totals.values()) if totals else None}
 
 
 def planner(case, row):
@@ -101,7 +126,7 @@ def evidence(paths, *, assisted=False):
         for case, row in data["projects"].items():
             if case in rows or row["commit"] != pins[case]:
                 raise ValueError(f"{case}: duplicate result or different pin")
-            rows[case] = project(case, revision, row, assisted=assisted)
+            rows[case] = {**project(case, revision, row, assisted=assisted), "repetition": data["repetition"]}
     if rows.keys() != pins.keys():
         raise ValueError(f"missing cases: {sorted(pins.keys() - rows.keys())}")
     return [rows[case] for case in sorted(rows)]

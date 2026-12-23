@@ -4525,6 +4525,7 @@ Il [protocollo di D19.3](../../../benchmarks/module-runtime/README.md#d193--repe
 | Sblocca | Nessuna |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
+| Stato al 23 dicembre | In corso. Le tre ripetizioni di D19.2 usano la stessa revisione. Il [conteggio per modulo e giro](../../../benchmarks/module-runtime/README.md#d193--repeating-the-paired-pilot) tiene separate le richieste di correzione e le esecuzioni effettive. |
 | Nel foglio Jira | Sì: livello 5, priorità High |
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.

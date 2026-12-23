@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**23 dicembre 2026 · giro 85.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**23 dicembre 2026 · giro 86.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -129,7 +129,9 @@ impediscono di promuoverlo.
 **23 dicembre.** Con [l’ordine invertito](../../../benchmarks/module-runtime/README.md#reversing-the-order-on-2223-december-2026)
 il limite doppio restituisce otto comandi. Cinque erano già selezionati, due erano alternative note
 e uno aggiunge una variante di avvio di NormCap. Nessun nuovo avvio verificato. Nel controllo
-su Koa si perde una suite. Il limite resta a 16.384 token. Per D19.3 servono le ripetizioni con avvii e suite.
+su Koa si perde una suite. Il limite resta a 16.384 token. D19.3 ripete avvii e suite sulla revisione
+`703b03b39`. Le [ricevute](../../../benchmarks/module-runtime/README.md#d193--repeating-the-paired-pilot)
+distinguono le ripetizioni e il massimo di caratteri per modulo, compresi i tentativi ripetuti.
 
 Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo sulle tecnologie già supportate
 (W0–W5), le altre 50 vengono dopo (W6–W11).
