@@ -6603,6 +6603,120 @@
         }
       ],
       "what": "Cache folder of syft; empty turns the cache off"
+    },
+    {
+      "name": "GITHUB_REF_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build-next.yml:64",
+        ".github/workflows/build-next.yml:68",
+        ".github/workflows/build-next.yml:69"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_REF_NAME provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/build-next.yml:65",
+        ".github/workflows/build-next.yml:66",
+        ".github/workflows/build-next.yml:68",
+        ".github/workflows/build-next.yml:69",
+        ".github/workflows/ci.yml:178",
+        ".github/workflows/ci.yml:179",
+        ".github/workflows/ci.yml:332"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/ci.yml:77",
+        ".github/workflows/ci.yml:82",
+        ".github/workflows/ci.yml:85",
+        ".github/workflows/ci.yml:317",
+        ".github/workflows/ci.yml:318",
+        ".github/workflows/ci.yml:319",
+        ".github/workflows/crowdin-download.yml:89",
+        ".github/workflows/release.yml:77",
+        ".github/workflows/release.yml:78",
+        ".github/workflows/release.yml:99",
+        ".github/workflows/release.yml:100",
+        ".github/workflows/release.yml:170"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/ci.yml:110",
+        ".github/workflows/crowdin-download.yml:82",
+        ".github/workflows/crowdin-download.yml:86",
+        ".github/workflows/release.yml:73",
+        ".github/workflows/release.yml:79",
+        ".github/workflows/release.yml:94",
+        ".github/workflows/release.yml:101",
+        ".github/workflows/release.yml:300"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to write the job summary on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_REF",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/crowdin-download.yml:34",
+        ".github/workflows/release.yml:47"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_REF provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/release.yml:127",
+        ".github/workflows/release.yml:128",
+        ".github/workflows/release.yml:212",
+        ".github/workflows/release.yml:213",
+        ".github/workflows/release.yml:332",
+        ".github/workflows/release.yml:335",
+        ".github/workflows/release.yml:358",
+        ".github/workflows/release.yml:360"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the temporary directory of the runner on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [

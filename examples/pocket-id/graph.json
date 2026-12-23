@@ -411,7 +411,8 @@
     ".github/workflows/crowdin-upload.yml:30"
    ],
    "used_by": [
-    ".github/workflows/crowdin-download.yml:46"
+    ".github/workflows/crowdin-download.yml:46",
+    ".github/workflows/crowdin-upload.yml"
    ]
   },
   {
@@ -4178,7 +4179,8 @@
     ".env.example:4"
    ],
    "reads": [
-    "backend/internal/common/env_config.go:227"
+    "backend/internal/common/env_config.go:227",
+    "packages/tests/playwright.config.ts:33"
    ]
   },
   {
@@ -4270,7 +4272,8 @@
     "backend/internal/common/env_config.go:103"
    ],
    "reads": [
-    "backend/internal/common/env_config.go:227"
+    "backend/internal/common/env_config.go:227",
+    "frontend/vite.config.ts:47"
    ]
   },
   {
@@ -4770,7 +4773,8 @@
     "frontend/src/lib/services/api-service.ts:17"
    ],
    "reads": [
-    "frontend/src/lib/services/api-service.ts:17"
+    "frontend/src/lib/services/api-service.ts:17",
+    "frontend/vite.config.ts:52"
    ]
   },
   {
@@ -4826,6 +4830,599 @@
    ],
    "reads": [
     "backend/internal/utils/systemd/sdnotify.go:12"
+   ]
+  },
+  {
+   "key": "BUILD_OUTPUT_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:23"
+   ],
+   "reads": [
+    "frontend/vite.config.ts:29"
+   ]
+  },
+  {
+   "key": "E2E_SHARD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:479",
+    ".github/workflows/ci.yml:613"
+   ],
+   "reads": [
+    "packages/tests/playwright.config.ts:8",
+    "packages/tests/utils/fs.util.ts:5"
+   ]
+  },
+  {
+   "key": "SCIM_SERVICE_PROVIDER_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:480",
+    ".github/workflows/ci.yml:614"
+   ],
+   "reads": [
+    "packages/tests/utils/cleanup.util.ts:24",
+    "packages/tests/specs/scim.spec.ts:104",
+    "packages/tests/specs/scim.spec.ts:187"
+   ]
+  },
+  {
+   "key": "APP_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:443",
+    ".github/workflows/ci.yml:613"
+   ],
+   "reads": [
+    "packages/tests/setup/docker-compose.yml:22"
+   ]
+  },
+  {
+   "key": "SCIM_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:443",
+    ".github/workflows/ci.yml:613"
+   ],
+   "reads": [
+    "packages/tests/setup/docker-compose.yml:16"
+   ]
+  },
+  {
+   "key": "POCKET_ID_TEST_POSTGRES_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:178",
+    "AGENTS.md:23"
+   ],
+   "reads": [
+    "backend/internal/utils/testing/database.go:132"
+   ]
+  },
+  {
+   "key": "POCKET_ID_TEST_POSTGRES_REQUIRED",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:179"
+   ],
+   "reads": [
+    "backend/internal/utils/testing/database.go:134"
+   ]
+  },
+  {
+   "key": "BUILD_TAGS",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/tests/setup/docker-compose.yml:41"
+   ],
+   "reads": [
+    "docker/Dockerfile:44"
+   ]
+  },
+  {
+   "key": "FRANCIS_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:336"
+   ],
+   "reads": [
+    "packages/tests/setup/docker-compose-francis.yml:15"
+   ]
+  },
+  {
+   "key": "SCIM_SERVICE_PROVIDER_URL_INTERNAL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:480",
+    ".github/workflows/ci.yml:614"
+   ],
+   "reads": [
+    "packages/tests/specs/scim.spec.ts:19",
+    "packages/tests/specs/scim.spec.ts:104"
+   ]
+  },
+  {
+   "key": "E2E_KUBERNETES_NAMESPACE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:613"
+   ],
+   "reads": [
+    "packages/tests/specs/cli.spec.ts:17"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:259",
+    ".github/workflows/build-next.yml:79",
+    ".github/workflows/release.yml:121",
+    ".github/workflows/release.yml:244",
+    ".github/workflows/release.yml:355",
+    ".github/workflows/build-next.yml:54"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:259",
+    ".github/workflows/build-next.yml:79",
+    ".github/workflows/release.yml:121",
+    ".github/workflows/release.yml:244",
+    ".github/workflows/release.yml:355",
+    ".github/workflows/build-next.yml:54"
+   ]
+  },
+  {
+   "key": "GORELEASER_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:260",
+    ".github/workflows/build-next.yml:82"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:260",
+    ".github/workflows/build-next.yml:82"
+   ]
+  },
+  {
+   "key": "MACOS_SIGN_P12",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:261",
+    ".github/workflows/build-next.yml:83"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:261",
+    ".github/workflows/build-next.yml:83"
+   ]
+  },
+  {
+   "key": "MACOS_SIGN_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:262",
+    ".github/workflows/build-next.yml:84"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:262",
+    ".github/workflows/build-next.yml:84"
+   ]
+  },
+  {
+   "key": "MACOS_NOTARY_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:263",
+    ".github/workflows/build-next.yml:85"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:263",
+    ".github/workflows/build-next.yml:85"
+   ]
+  },
+  {
+   "key": "MACOS_NOTARY_KEY_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:264",
+    ".github/workflows/build-next.yml:86"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:264",
+    ".github/workflows/build-next.yml:86"
+   ]
+  },
+  {
+   "key": "MACOS_NOTARY_ISSUER_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:265",
+    ".github/workflows/build-next.yml:87"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:265",
+    ".github/workflows/build-next.yml:87"
+   ]
+  },
+  {
+   "key": "DISCORD_WEBHOOK_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:266"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:266"
+   ]
+  },
+  {
+   "key": "DISCORD_WEBHOOK_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:267"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:267"
+   ]
+  },
+  {
+   "key": "DOCKERHUB_USERNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:249",
+    ".github/workflows/build-next.yml:59"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:249",
+    ".github/workflows/build-next.yml:59"
+   ]
+  },
+  {
+   "key": "DOCKERHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:250",
+    ".github/workflows/build-next.yml:60"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:250",
+    ".github/workflows/build-next.yml:60"
+   ]
+  },
+  {
+   "key": "CROWDIN_PERSONAL_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/crowdin-upload.yml:39",
+    ".github/workflows/crowdin-download.yml:56",
+    ".github/workflows/release.yml:32"
+   ],
+   "reads": [
+    ".github/workflows/crowdin-upload.yml:39",
+    ".github/workflows/crowdin-download.yml:56",
+    ".github/workflows/release.yml:32"
+   ]
+  },
+  {
+   "key": "BOT_APP_PRIVATE_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:139",
+    ".github/workflows/crowdin-download.yml:63",
+    ".github/workflows/pr-quality.yml:18",
+    ".github/workflows/release.yml:33"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:139",
+    ".github/workflows/release.yml:198",
+    ".github/workflows/release.yml:290",
+    ".github/workflows/crowdin-download.yml:63",
+    ".github/workflows/pr-quality.yml:18",
+    ".github/workflows/release.yml:33"
+   ]
+  },
+  {
+   "key": "APP_SLUG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/crowdin-download.yml:70",
+    ".github/workflows/release.yml:150"
+   ],
+   "reads": [
+    ".github/workflows/crowdin-download.yml:73",
+    ".github/workflows/release.yml:153"
+   ]
+  },
+  {
+   "key": "BUMP",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:68"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:70"
+   ]
+  },
+  {
+   "key": "VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:118",
+    ".github/workflows/release.yml:146"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:123",
+    ".github/workflows/release.yml:125"
+   ]
+  },
+  {
+   "key": "UI_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:119"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:126",
+    ".github/workflows/release.yml:127"
+   ]
+  },
+  {
+   "key": "RELEASE_TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:120",
+    ".github/workflows/release.yml:147",
+    ".github/workflows/release.yml:184",
+    ".github/workflows/release.yml:297"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:131",
+    ".github/workflows/release.yml:161",
+    ".github/workflows/release.yml:206",
+    ".github/workflows/release.yml:300"
+   ]
+  },
+  {
+   "key": "UI_TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:148"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:163",
+    ".github/workflows/release.yml:164"
+   ]
+  },
+  {
+   "key": "GH_REPO",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:296"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:300"
+   ]
+  },
+  {
+   "key": "OWNER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:356"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:360"
+   ]
+  },
+  {
+   "key": "REPO",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:37"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:48",
+    ".github/workflows/ci.yml:52"
+   ]
+  },
+  {
+   "key": "EVENT_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:38"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:46",
+    ".github/workflows/ci.yml:80"
+   ]
+  },
+  {
+   "key": "PR_NUMBER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:39"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:48"
+   ]
+  },
+  {
+   "key": "BEFORE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:40"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:52"
+   ]
+  },
+  {
+   "key": "SHA",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:41"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:52"
+   ]
+  },
+  {
+   "key": "LOCALE_FILES",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:96"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:99"
+   ]
+  },
+  {
+   "key": "E2E_SHARDS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:276",
+    ".github/workflows/ci.yml:542"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:441",
+    ".github/workflows/ci.yml:477",
+    ".github/workflows/ci.yml:481"
+   ]
+  },
+  {
+   "key": "DOCKER_COMPOSE_FILE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:332"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:343",
+    ".github/workflows/ci.yml:444"
+   ]
+  },
+  {
+   "key": "RESULTS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:673"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:677"
+   ]
+  },
+  {
+   "key": "CI",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:10",
+    ".oss-scanner/Dockerfile:11"
+   ],
+   "reads": [
+    "packages/tests/playwright.config.ts:25",
+    "packages/tests/playwright.config.ts:26"
+   ]
+  },
+  {
+   "key": "SKIP_LDAP_TESTS",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/tests/specs/ldap.spec.ts:8"
+   ],
+   "reads": [
+    "packages/tests/specs/ldap.spec.ts:8",
+    "packages/tests/utils/cleanup.util.ts:6"
+   ]
+  },
+  {
+   "key": "GITHUB_REF_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-next.yml:64"
+   ],
+   "reads": [
+    ".github/workflows/build-next.yml:64",
+    ".github/workflows/build-next.yml:68",
+    ".github/workflows/build-next.yml:69"
+   ]
+  },
+  {
+   "key": "GITHUB_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-next.yml:65"
+   ],
+   "reads": [
+    ".github/workflows/build-next.yml:65",
+    ".github/workflows/build-next.yml:66",
+    ".github/workflows/build-next.yml:68",
+    ".github/workflows/build-next.yml:69",
+    ".github/workflows/ci.yml:178",
+    ".github/workflows/ci.yml:179",
+    ".github/workflows/ci.yml:332"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:77"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:77",
+    ".github/workflows/ci.yml:82",
+    ".github/workflows/ci.yml:85",
+    ".github/workflows/ci.yml:317",
+    ".github/workflows/ci.yml:318",
+    ".github/workflows/ci.yml:319",
+    ".github/workflows/crowdin-download.yml:89",
+    ".github/workflows/release.yml:77",
+    ".github/workflows/release.yml:78",
+    ".github/workflows/release.yml:99",
+    ".github/workflows/release.yml:100",
+    ".github/workflows/release.yml:170"
+   ]
+  },
+  {
+   "key": "GITHUB_STEP_SUMMARY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:110"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:110",
+    ".github/workflows/crowdin-download.yml:82",
+    ".github/workflows/crowdin-download.yml:86",
+    ".github/workflows/release.yml:73",
+    ".github/workflows/release.yml:79",
+    ".github/workflows/release.yml:94",
+    ".github/workflows/release.yml:101",
+    ".github/workflows/release.yml:300"
+   ]
+  },
+  {
+   "key": "GITHUB_REF",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/crowdin-download.yml:34"
+   ],
+   "reads": [
+    ".github/workflows/crowdin-download.yml:34",
+    ".github/workflows/release.yml:47"
+   ]
+  },
+  {
+   "key": "RUNNER_TEMP",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:127"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:127",
+    ".github/workflows/release.yml:128",
+    ".github/workflows/release.yml:212",
+    ".github/workflows/release.yml:213",
+    ".github/workflows/release.yml:332",
+    ".github/workflows/release.yml:335",
+    ".github/workflows/release.yml:358",
+    ".github/workflows/release.yml:360"
    ]
   }
  ],
