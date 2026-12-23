@@ -3882,11 +3882,6 @@
       "what": "traces, metrics and logs, when OTEL_EXPORTER_OTLP_ENDPOINT is set"
     },
     {
-      "caller": "src/ClientApp/MauiProgram.cs:50",
-      "to": "Google Maps",
-      "what": "the map control of the MAP tab, on every target but Windows"
-    },
-    {
       "caller": "src/eShop.AppHost/AppHost.cs:7",
       "to": "azure.containerapps",
       "what": "the publish and deploy target of the application model"

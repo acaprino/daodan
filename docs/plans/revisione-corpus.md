@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63378 voci aggiunte, 16807 corrette e 4227 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63379 voci aggiunte, 16808 corrette e 4228 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [eshop](../../examples/eshop/) | 26 | 12 | 3 | 39 → 40 | 62 → 64 | 2 → 2 | 76 → 77 | 23/12 12:21 |
 | [bruno](../../examples/bruno/) | 1169 | 137 | 14 | 10 → 33 | 94 → 207 | 0 → 6 | 16 → 22 | 23/12 12:21 |
 | [yazi](../../examples/yazi/) | 270 | 319 | 38 | 14 → 56 | 40 → 58 | 7 → 11 | 38 → 43 | 23/12 12:15 |
 | [yaak](../../examples/yaak/) | 1069 | 237 | 34 | 24 → 96 | 185 → 228 | 14 → 17 | 40 → 41 | 23/12 12:14 |
@@ -122,7 +123,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [kotlinconf](../../examples/kotlinconf/) | 17 | 2 | 0 | 34 → 36 | 24 → 24 | 1 → 1 | 66 → 66 | 23/12 12:10 |
 | [klaxon](../../examples/klaxon/) | 6 | 4 | 1 | 12 → 12 | 17 → 19 | 2 → 2 | 25 → 26 | 23/12 12:10 |
 | [jjui](../../examples/jjui/) | 21 | 5 | 0 | 19 → 19 | 27 → 31 | 1 → 1 | 19 → 20 | 23/12 12:10 |
-| [eshop](../../examples/eshop/) | 25 | 11 | 2 | 39 → 40 | 62 → 64 | 2 → 2 | 76 → 76 | 23/12 12:10 |
 | [epic-stack](../../examples/epic-stack/) | 37 | 7 | 1 | 46 → 46 | 48 → 49 | 4 → 4 | 64 → 65 | 23/12 12:10 |
 | [convertx](../../examples/convertx/) | 37 | 17 | 0 | 21 → 21 | 30 → 32 | 1 → 3 | 25 → 26 | 23/12 12:10 |
 | [android-architecture](../../examples/android-architecture/) | 9 | 3 | 0 | 16 → 16 | 10 → 10 | 0 → 0 | 19 → 21 | 23/12 12:10 |

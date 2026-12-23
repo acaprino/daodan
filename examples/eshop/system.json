@@ -1972,7 +1972,7 @@
     "src/ClientApp/Platforms/Android/AndroidManifest.xml:4",
     "src/ClientApp/MauiProgram.cs:50"
    ],
-   "what": "The map service the MAP tab uses on Android; the manifest holds a placeholder in place of the key.",
+   "what": "The Android manifest configures the map SDK. The device chooses an application to open a location.",
    "proof": [
     {
      "at": "src/ClientApp/Platforms/Android/AndroidManifest.xml:4",
@@ -5149,6 +5149,10 @@
   {
    "what": "The device of the identity pages opened from the mobile app is given as «Browser».",
    "why": "The app opens the login with WebAuthenticator in the system browser of the device (src/ClientApp/Views/MauiAuthenticationBrowser.cs:13): it is not a node of its own."
+  },
+  {
+   "what": "Google Maps as a specific runtime destination",
+   "why": "Android configures Maps in the manifest and src/ClientApp/MauiProgram.cs:50 registers the MAUI control. At src/ClientApp/Views/MapView.xaml.cs:24 the app hands the location to the device. That call alone does not identify which provider opens it."
   }
  ]
 }
