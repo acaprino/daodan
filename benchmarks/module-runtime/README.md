@@ -1791,3 +1791,42 @@ consumer (`paperless-ngx app 41 --execute`) outside both pairs and all server co
 [Selection and preparation checks](https://modal.com/apps/alfio-caprino/main/ap-JoROqR01yCwcTsYofBEQKy)
 passed 473 tests, with 28 environment-dependent skips. The tests reject a substituted
 surface, a missing installation, an option from another environment and a missing lock.
+
+### Recorded calls from individual suites
+
+The [five receipts](../minimum-product/results/observed-calls-2026-12-23-selected.jsonl)
+cover four projects. Each selection reached one command. The [protocol](#checking-calls-in-a-selected-suite)
+compares calls across identical project revisions. The first four used `5ad178724`.
+NormCap used `9663f53c9`, with the same recorder and join. Only the separate launch
+selection changed.
+
+| Project and command | Outcome | Sites | Direct call | Dispatch |
+| --- | --- | ---: | --- | --- |
+| [chi 3](https://modal.com/apps/alfio-caprino/main/ap-Vcm8kwKult8baMZqwsUloN) | One Go package passed | 713 | Same `mux.go:382` | Same `chain.go:30` |
+| [Atuin 50](https://modal.com/apps/alfio-caprino/main/ap-a2dxnOvuGxBUC6GcxSyYSU) | Client tests timed out at 900 s, exit 124 | 0 | No recording | No recording |
+| [Atuin 48](https://modal.com/apps/alfio-caprino/main/ap-eK1UwAl760DFyIzPV80Osk) | 943 passed, seven failed, exit 101 | 4,820 | `save_raw` reached line 499 | No event for `entries` |
+| [GeoLibre 30](https://modal.com/apps/alfio-caprino/main/ap-FMVzVzrQE3KWm66gzmqP3c) | 17,080 passed, nine failed, one skipped | 5,957 | No event | No event |
+| [NormCap 10](https://modal.com/apps/alfio-caprino/main/ap-joiDDeZFIoUwhbJbAFnRTB) | Import stopped before collection. Missing `libGL.so.1` | 0 | No recording | No recording |
+
+The chi recording reached both original destinations at the same byte columns. The
+[Atuin call](https://github.com/atuinsh/atuin/blob/fd95859eb5caf78850914493641c56f1f7481312/crates/atuin-client/src/database.rs#L529)
+at line 529, byte column 14, resolved to the [local implementation](https://github.com/atuinsh/atuin/blob/fd95859eb5caf78850914493641c56f1f7481312/crates/atuin-client/src/database.rs#L499).
+That event also carries an external verdict. It came from the tests of the CLI crate,
+even though the file belongs to the client crate. The direct link was already known
+in W2. This adds execution evidence in the selected run only. Keep the full run's
+timeouts and the [original W3 counts](../minimum-product/pilot.md#recorded-calls-on-23-december-2026).
+
+The [panel checks](https://modal.com/apps/alfio-caprino/main/ap-1xqNs2TfvI0xhqKuA4xSxj)
+passed 92 cases. The [Atuin comparison](#what-recording-changes-in-cargo-tests)
+uses separate controls to distinguish an unsuccessful suite from a missing observation.
+
+**Atuin 48, same checkout.** [Without recording](https://modal.com/apps/alfio-caprino/main/ap-rrYz2lZHGngS98eUwABHzt)
+all 1,370 tests passed in 212 s. [Recording the parent alone](https://modal.com/apps/alfio-caprino/main/ap-ljkd9W09gmr6TsRwd8Qjy0)
+gave the same seven failures as the original recording in 235 s. All three finished
+before the shorter 900 s limit. Two [editor tests](https://github.com/atuinsh/atuin/blob/fd95859eb5caf78850914493641c56f1f7481312/crates/atuin/src/command/client/scripts.rs#L605-L614)
+saw exit 127 where they expected a failure to open the editor. Five [shell cases](https://github.com/atuinsh/atuin/blob/fd95859eb5caf78850914493641c56f1f7481312/crates/atuin/src/command/client/search/interactive.rs#L3109-L3126)
+reached the assertion on the process exit instead of reporting a missing executable.
+Both recorded runs stopped after the first 950 tests. Treat those failures as
+sensitive to recording. Turning off child tracing changes neither failure and
+would lose calls in [LLDAP](#what-recording-changes-in-cargo-tests). Keep the
+[recorder setting](../../docs/adr/2026-12-23-keep-cargos-recorder-setting-out-of-test-processes.md).

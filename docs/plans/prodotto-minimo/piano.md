@@ -3174,6 +3174,15 @@ senza raggiungere i due di riferimento. Il limite breve rimane un’opzione diag
 richiede che la traccia provenga dal comando scelto. Prima di contare una destinazione
 in più servono i due riscontri di chi. Le misure complete restano separate.
 
+**Controllo del 23 dicembre, giro 97.** Le [cinque scelte](../../../benchmarks/module-runtime/README.md#recorded-calls-from-individual-suites)
+conservano entrambe le destinazioni di chi. Su Atuin è la suite della riga di comando
+a raggiungere la chiamata diretta nel client. Confermata la destinazione statica di W2
+alla riga 499. Dei 950 test eseguiti, sette falliscono. La suite del client scade e
+quella di GeoLibre osserva 5.957 siti, senza le due chiamate cercate.
+A NormCap manca `libGL.so.1` prima della raccolta. I risultati del campione completo restano separati.
+Nel controllo di Atuin senza registrazione passano tutti i 1.370 test. Registrare solo
+il processo principale lascia gli stessi sette errori. Resta attiva la registrazione dei figli.
+
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
 
 **File da avere davanti** (esistono su `develop`):

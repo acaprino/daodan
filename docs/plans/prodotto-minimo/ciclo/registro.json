@@ -3033,7 +3033,8 @@
     "benchmarks/minimum-product/test_edited_calls.py",
     "tests/modal_engine_pytest.py",
     "benchmarks/module-discovery/modal_discovery.py",
-    "benchmarks/minimum-product/observed_calls.py"
+    "benchmarks/minimum-product/observed_calls.py",
+    "benchmarks/minimum-product/results/observed-calls-2026-12-23-selected.jsonl"
    ],
    "madre": null,
    "storia": [
@@ -3168,6 +3169,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Fissato il controllo sulle chiamate di singole suite. Servono le due destinazioni di chi e una registrazione del comando selezionato, separata dalla prova completa."
+    },
+    {
+     "giro": 97,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Cinque suite scelte a parte. chi mantiene i due riscontri. La suite della riga di comando di Atuin conferma save_raw nel client, pur con sette test falliti. Nessuna nuova destinazione per le chiamate a più implementazioni."
     }
    ]
   },
@@ -7400,6 +7407,17 @@
    "eseguite": [
     "D07.2",
     "D07.5"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 97,
+   "data": "2026-12-23",
+   "testa": "9663f53c9d67d1cd628503bd668a31f390f9343e",
+   "eseguite": [
+    "D07.4"
    ],
    "chiuse": [],
    "riparazione": false,

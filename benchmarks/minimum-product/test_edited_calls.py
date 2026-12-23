@@ -308,6 +308,42 @@ def test_shorter_suites_preserve_timeouts_and_need_matching_traces():
                 assert call["result"] == ("site-not-observed" if batch["sites"] else "no-recording")
 
 
+def test_selected_suites_recover_a_call_without_changing_the_full_panel():
+    baseline = {r["case"]: r for r in observations("observed-calls-2026-12-23.jsonl")}
+    rows = observations("observed-calls-2026-12-23-selected.jsonl")
+    assert len(rows) == len({r["run"] for r in rows}) == 5
+    assert {(r["case"], r["number"]) for r in rows} == {
+        ("chi", 3), ("atuin", 48), ("atuin", 50), ("geolibre", 30), ("normcap", 10)}
+    seen = set()
+    for row in rows:
+        name, number = row["case"], row["number"]
+        commands = json.loads((native.REPO / "examples" / name / "commands.json").read_bytes())
+        source = commands["commands"][number - 1]
+        assert commands["commit"] == row["commit"] == baseline[name]["commit"]
+        assert source["kind"] == "tests" and source["grade"] == "dichiarato"
+        assert row["selected"] == row["matched"] == 1 and not row["preselected"]
+        assert row["test_seconds"] == 900 and row["state"] == "ran"
+        run, = row["runs"]
+        assert source["root"] == row["root"] == run["root"] and row["declared_in"] == source["declared_in"]
+        for old, site in zip(baseline[name]["calls"], row["calls"], strict=True):
+            assert all(site[k] == old[k] for k in ("language", "file", "line", "scenario", "call"))
+            if not site["traces"]:
+                assert site["result"] == ("site-not-observed" if row["sites"] else "no-recording")
+                continue
+            trace, = site["traces"]
+            assert trace["batch"] == row["batch"] == f"{row['observer']}/choice-{number}"
+            assert site["result"] == "confirmed" and row["sites"] >= trace["events"] > 0
+            if name == "chi":
+                previous, = old["traces"]
+                assert all(trace[k] == previous[k] for k in ("line", "column", "targets"))
+            else:
+                assert run["exit_code"] == 101 and run["tests"] == {"passed": 943, "failed": 7}
+                assert not old["traces"] and (trace["line"], trace["column"]) == (529, 14)
+                assert trace["targets"] == ["crates/atuin-client/src/database.rs:499"]
+            seen.add((name, number, site["call"]))
+    assert seen == {("chi", 3, "Find"), ("chi", 3, "ServeHTTP"), ("atuin", 48, "save_raw")}
+
+
 def test_w4_coverage_counts_sites_once_and_keeps_unobserved_dispatch_open():
     rows = observations("graph-observed.jsonl")
     static, observed = set(), set()

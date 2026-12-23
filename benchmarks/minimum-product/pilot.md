@@ -696,6 +696,11 @@ no returned trace. These two timings cover the driver alone. The total recorded 
 is 7,869 s. The [shorter control](../module-runtime/README.md#leaving-time-to-collect-a-partial-run)
 has its own time limit and cannot fill these four gaps.
 
+In a [separate selection](../module-runtime/README.md#recorded-calls-from-individual-suites),
+the Atuin CLI tests reached the client's `save_raw` at line 499. The seven test
+failures remain visible. The client suite itself timed out. One additional direct
+site has a trace in the selected run. The full panel above remains at four per group.
+
 ### Why Ardalis lost one destination
 
 Four of six test projects ran, previously five. The recording fell from 821 to 504 sites.

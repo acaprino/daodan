@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**23 dicembre 2026 · giro 96.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**23 dicembre 2026 · giro 97.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -121,8 +121,9 @@ rimangono 29 destinazioni documentate su 30. In Ardalis un avviso di sicurezza f
 anche sulla revisione precedente. D28.3 attende il superamento di W3 anche dopo la chiusura anticipata di W4.
 La [prova a tempo ridotto](../../../benchmarks/module-runtime/README.md#outcomes-with-the-shorter-timer)
 conserva le due chiamate di chi. Nessuna delle quattro cercate su Atuin e GeoLibre.
-Il [controllo per singola suite](../../../benchmarks/module-runtime/README.md#checking-calls-in-a-selected-suite)
-usa gli stessi riferimenti e tiene separate le scelte esplicite.
+Nel [controllo per singola suite](../../../benchmarks/module-runtime/README.md#recorded-calls-from-individual-suites)
+chi mantiene entrambe le destinazioni. I test della riga di comando di Atuin raggiungono
+`save_raw` nel modulo client. La suite del client, presa da sola, scade.
 Il [fix JavaScript](../../../benchmarks/module-runtime/README.md#standalone-javascript-suites) ha fatto partire i test
 di altri tre progetti con il loro gestore. Restano fuori dai cinque del pilota.
 
