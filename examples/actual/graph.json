@@ -187,8 +187,7 @@
     "react-aria-components",
     "svgr",
     "babel",
-    "chromatic",
-    "eslint"
+    "chromatic"
    ],
    "start": {
     "command": "storybook dev -p 6006",
@@ -390,8 +389,8 @@
    },
    "runnable": false,
    "description": "Custom lint rules of the repository for ESLint and oxlint.",
-   "category": "module",
-   "kind": "plugin",
+   "category": "support",
+   "kind": "tooling",
    "surfaces": []
   },
   {
@@ -490,8 +489,7 @@
    ],
    "technologies": [
     "gradle",
-    "android",
-    "google-services"
+    "android"
    ],
    "start": null,
    "test": null,
@@ -589,7 +587,7 @@
    "start": null,
    "test": null,
    "runnable": false,
-   "description": "Service worker loaded by the web client to serve plugin files.",
+   "description": "Service worker meant to serve plugin files: built and copied beside the web client, registered by no code.",
    "category": "module",
    "kind": "plugin",
    "surfaces": []
@@ -676,8 +674,8 @@
    "test": null,
    "runnable": false,
    "description": "Vite plugin that compiles Peggy grammars into ES modules.",
-   "category": "module",
-   "kind": "plugin",
+   "category": "support",
+   "kind": "tooling",
    "surfaces": []
   }
  ],
@@ -917,7 +915,8 @@
    "from": "@actual-app/core",
    "to": "@actual-app/sync-server",
    "kind": "http",
-   "at": "packages/loot-core/src/server/server-config.ts:45"
+   "at": "packages/loot-core/src/server/sync/index.ts:1025",
+   "via": "HTTP calls to the server the user types"
   },
   {
    "from": "@actual-app/web",
@@ -955,6 +954,111 @@
    "at": "packages/mobile-client/capacitor.config.ts:8",
    "via": "capacitor web bundle",
    "note": "cap sync ios (script sync:ios, packages/mobile-client/package.json:10) copies www, staged from the mobile web build by bin/stage-www.mjs, into ios/App/App/public (packages/mobile-client/ios/.gitignore:4)"
+  },
+  {
+   "from": "@actual-app/web",
+   "to": "@actual-app/core",
+   "kind": "embeds",
+   "at": "packages/desktop-client/vite.config.mts:296",
+   "via": "the browser build copies the core worker into public/kcab, and the migrations and default database into public/data (line 154)"
+  },
+  {
+   "from": "@actual-app/web",
+   "to": "@actual-app/core",
+   "kind": "launches",
+   "at": "packages/desktop-client/vite.config.mts:184",
+   "via": "the development server spawns the watch build of the core worker"
+  },
+  {
+   "from": "@actual-app/web",
+   "to": "plugins-service",
+   "kind": "assets",
+   "at": "packages/desktop-client/vite.config.mts:142",
+   "via": "the build copies the dist of the plugin worker into service-worker"
+  },
+  {
+   "from": "@actual-app/web",
+   "to": "@actual-app/ci-actions",
+   "kind": "codegen",
+   "at": "packages/ci-actions/bin/generate-news-feed.ts:69",
+   "via": "src/data/news.json is generated and tracked"
+  },
+  {
+   "from": "@actual-app/ci-actions",
+   "to": "docs",
+   "kind": "assets",
+   "at": "packages/ci-actions/bin/generate-news-feed.ts:39",
+   "via": "the news feed is read from the posts of packages/docs/blog"
+  },
+  {
+   "from": "@actual-app/api",
+   "to": "@actual-app/core",
+   "kind": "embeds",
+   "at": "packages/api/vite.config.mts:34",
+   "via": "the Node build copies the migrations and the default database; the browser build inlines them (vite.browser.config.mts:25)"
+  },
+  {
+   "from": "desktop-electron",
+   "to": "@actual-app/web",
+   "kind": "embeds",
+   "at": "packages/desktop-electron/bin/update-client:7",
+   "via": "the desktop build of the client is copied into the app"
+  },
+  {
+   "from": "desktop-electron",
+   "to": "@actual-app/core",
+   "kind": "embeds",
+   "at": "packages/desktop-electron/bin/update-client:18",
+   "via": "the desktop bundle, the default database and the migrations of the core are copied into the app"
+  },
+  {
+   "from": "mobile-client",
+   "to": "@actual-app/web",
+   "kind": "assets",
+   "at": "packages/mobile-client/bin/stage-www.mjs:22",
+   "via": "the mobile build of the client is copied into www"
+  },
+  {
+   "from": "@actual-app/sync-server",
+   "to": "@actual-app/web",
+   "kind": "assets",
+   "at": "packages/sync-server/src/app.ts:181",
+   "via": "static files of the web build, outside development"
+  },
+  {
+   "from": "@actual-app/sync-server",
+   "to": "@actual-app/web",
+   "kind": "http",
+   "at": "packages/sync-server/src/app.ts:173",
+   "via": "in development, proxy to the development server of the client on port 3001"
+  },
+  {
+   "from": "@actual-app/web",
+   "to": "desktop-electron",
+   "kind": "ipc",
+   "at": "packages/desktop-client/src/components/manager/ConfigServer.tsx:84",
+   "via": "calls of the bridge that the preload exposes as window.Actual, answered by ipcMain in the main process"
+  },
+  {
+   "from": "desktop-electron",
+   "to": "@actual-app/web",
+   "kind": "http",
+   "at": "packages/desktop-electron/index.ts:563",
+   "via": "in development, the window loads the development server of the client"
+  },
+  {
+   "from": "@actual-app/web",
+   "to": "@actual-app/core",
+   "kind": "codegen",
+   "at": "packages/desktop-client/i18next-parser.config.js:2",
+   "via": "the extraction of the strings to translate also reads the sources of the core"
+  },
+  {
+   "from": "@actual-app/ci-actions",
+   "to": "@actual-app/core",
+   "kind": "assets",
+   "at": "packages/ci-actions/bin/check-migrations.ts:39",
+   "via": "the check of the migrations of a pull request lists and reads them with git"
   }
  ],
  "externals": [
@@ -1038,7 +1142,10 @@
     "packages/desktop-client/src/news/fetchNewsFeed.ts::fetchNewsFeed",
     "packages/desktop-client/src/style/customThemes.ts::fetchDirectCss",
     "packages/sync-server/src/app-cors-proxy.js::fetchAllowlist",
-    "packages/desktop-client/bin/validate-theme-catalog.mts::fetchCss"
+    "packages/desktop-client/bin/validate-theme-catalog.mts::fetchCss",
+    "bin/package-browser:30",
+    "packages/ci-actions/bin/release-notes-generate.mjs:27",
+    "bin/release-note-generator.mts:128"
    ]
   },
   {
@@ -1057,6 +1164,14 @@
     ".github/workflows/check.yml",
     ".github/workflows/build.yml",
     ".actrc"
+   ],
+   "used_by": []
+  },
+  {
+   "name": "autofix.ci",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/autofix.yml"
    ],
    "used_by": []
   },
@@ -1134,7 +1249,7 @@
     ".github/workflows/i18n-string-extract-master.yml"
    ],
    "used_by": [
-    "packages/desktop-client/src/components/settings/LanguageSettings.tsx:54"
+    ".github/workflows/i18n-string-extract-master.yml:55"
    ]
   },
   {
@@ -1326,6 +1441,66 @@
     "module": "actual",
     "symbol": "bin/validate-publish-imports.mts",
     "how": "checked by its own test"
+   },
+   {
+    "module": "docs",
+    "symbol": "packages/docs/scripts/generate-upcoming-release-notes.mjs",
+    "how": "before the start and the build of the site"
+   },
+   {
+    "module": "mobile-client",
+    "symbol": "packages/mobile-client/bin/stage-www.mjs",
+    "how": "script stage:www"
+   },
+   {
+    "module": "@actual-app/core",
+    "symbol": "packages/loot-core/scripts/add-types-conditions.mts",
+    "how": "script prepack"
+   },
+   {
+    "module": "@actual-app/core",
+    "symbol": "packages/loot-core/scripts/restore-package-json.mts",
+    "how": "script postpack"
+   },
+   {
+    "module": "@actual-app/crdt",
+    "symbol": "packages/crdt/bin/generate-proto",
+    "how": "script proto:generate"
+   },
+   {
+    "module": "@actual-app/web",
+    "symbol": "packages/desktop-client/bin/watch-browser",
+    "how": "script start:browser"
+   },
+   {
+    "module": "@actual-app/web",
+    "symbol": "packages/desktop-client/bin/remove-untranslated-languages",
+    "how": "action setup, after the download of the translations"
+   },
+   {
+    "module": "desktop-electron",
+    "symbol": "packages/desktop-electron/bin/update-client",
+    "how": "script update-client"
+   },
+   {
+    "module": "actual",
+    "symbol": "bin/package-browser",
+    "how": "yarn build:browser"
+   },
+   {
+    "module": "actual",
+    "symbol": "bin/package-electron",
+    "how": "yarn build:desktop and the desktop workflows"
+   },
+   {
+    "module": "actual",
+    "symbol": "bin/run-vrt",
+    "how": "yarn vrt:docker"
+   },
+   {
+    "module": "actual",
+    "symbol": "bin/docker-start",
+    "how": "command of the development image (Dockerfile:11)"
    }
   ],
   "route": [
@@ -1995,6 +2170,7 @@
     "module": "@actual-app/web",
     "route": "/tags",
     "template": "packages/desktop-client/src/components/tags/ManageTagsPage.tsx",
+    "also": "narrow: src/components/mobile/tags/MobileTagsPage.tsx",
     "at": "packages/desktop-client/src/components/FinancesApp.tsx:387",
     "title": "Tags"
    },
@@ -2208,6 +2384,15 @@
     "template": "packages/desktop-client/src/components/admin/UserDirectory/UserDirectoryPage.tsx",
     "at": "packages/desktop-client/src/components/manager/ManagementApp.tsx:197",
     "shell": "ManagementApp"
+   },
+   {
+    "module": "@actual-app/web",
+    "route": "/*",
+    "template": "packages/desktop-client/src/components/manager/ManagementApp.tsx",
+    "at": "packages/desktop-client/src/components/manager/ManagementApp.tsx:162",
+    "title": "redirect to the file list",
+    "shell": "ManagementApp",
+    "also": "redirect to /bootstrap when nobody is signed in (line 208)"
    },
    {
     "module": "@actual-app/web",
@@ -4680,6 +4865,12 @@
    },
    {
     "module": "@actual-app/web",
+    "event": "orphaned-payees",
+    "what": "offer to merge payees",
+    "at": "packages/desktop-client/src/global-events.ts:33"
+   },
+   {
+    "module": "@actual-app/web",
     "event": "schedules-offline",
     "what": "dialog",
     "at": "packages/desktop-client/src/global-events.ts:51"
@@ -4745,6 +4936,42 @@
     "at": "packages/desktop-client/src/global-events.ts:246"
    },
    {
+    "module": "@actual-app/web",
+    "event": "storage-migration",
+    "what": "progress of the move to the new browser storage",
+    "at": "packages/desktop-client/src/global-events.ts:254"
+   },
+   {
+    "module": "@actual-app/web",
+    "event": "message",
+    "what": "first message of the page, which loads the core worker",
+    "at": "packages/desktop-client/src/browser-server.js:58"
+   },
+   {
+    "module": "@actual-app/web",
+    "event": "connect",
+    "what": "a tab connects to the SharedWorker",
+    "at": "packages/desktop-client/src/shared-browser-server.ts:10"
+   },
+   {
+    "module": "@actual-app/web",
+    "event": "appUrlOpen",
+    "what": "actualbudget:// address opened on a phone, the return of the OpenID login",
+    "at": "packages/desktop-client/src/hooks/useMobileOpenIdCallback.ts:24"
+   },
+   {
+    "module": "@actual-app/web",
+    "event": "appStateChange",
+    "what": "sync when the mobile app returns to the foreground",
+    "at": "packages/desktop-client/src/hooks/useOnVisible.ts:53"
+   },
+   {
+    "module": "@actual-app/web",
+    "event": "visibilitychange",
+    "what": "sync when the page is visible again",
+    "at": "packages/desktop-client/src/hooks/useOnVisible.ts:48"
+   },
+   {
     "module": "desktop-electron",
     "event": "ready",
     "what": "protocol, window and backend",
@@ -4775,6 +5002,12 @@
     "at": "packages/desktop-electron/index.ts:582"
    },
    {
+    "module": "desktop-electron",
+    "event": "suspend",
+    "what": "log of the suspension of the computer",
+    "at": "packages/desktop-electron/index.ts:693"
+   },
+   {
     "module": "plugins-service",
     "event": "fetch",
     "what": "files of a plugin",
@@ -4791,6 +5024,12 @@
     "event": "activate",
     "what": "claim of the clients",
     "at": "packages/plugins-service/src/plugin-service-worker.ts:34"
+   },
+   {
+    "module": "plugins-service",
+    "event": "install",
+    "what": "log of the installation",
+    "at": "packages/plugins-service/src/plugin-service-worker.ts:29"
    }
   ],
   "test": [
@@ -5440,9 +5679,14 @@
    "what": "accounts of the user"
   },
   {
-   "caller": "packages/sync-server/src/app-akahu/app-akahu.ts:144",
+   "caller": "packages/sync-server/src/app-akahu/app-akahu.ts:286",
    "to": "akahu",
-   "what": "refreshed account"
+   "what": "one account, read again after the refresh"
+  },
+  {
+   "caller": "packages/sync-server/src/app-akahu/app-akahu.ts:293",
+   "to": "akahu",
+   "what": "refresh of the accounts"
   },
   {
    "caller": "packages/sync-server/src/app-akahu/app-akahu.ts:178",
@@ -5463,6 +5707,11 @@
    "caller": "packages/sync-server/src/accounts/openid.ts:85",
    "to": "OpenID provider",
    "what": "discovery of the issuer"
+  },
+  {
+   "caller": "packages/sync-server/src/accounts/openid.ts:174",
+   "to": "OpenID provider",
+   "what": "authorization address the browser is sent to"
   },
   {
    "caller": "packages/sync-server/src/accounts/openid.ts:232",
@@ -5523,6 +5772,26 @@
    "caller": "bin/package-browser:30",
    "to": "github",
    "what": "git clone of actualbudget/translations"
+  },
+  {
+   "caller": "bin/package-electron:41",
+   "to": "github",
+   "what": "git clone of actualbudget/translations, for the desktop build"
+  },
+  {
+   "caller": "bin/release-note-generator.mts:128",
+   "to": "github",
+   "what": "open pull request of the branch, for the release note"
+  },
+  {
+   "caller": "packages/ci-actions/bin/release-notes-generate.mjs:27",
+   "to": "github",
+   "what": "GraphQL query of the release notes, in CI"
+  },
+  {
+   "caller": ".github/actions/handle-feature-requests.js:12",
+   "to": "github",
+   "what": "GraphQL calls on feature request issues, in CI"
   }
  ],
  "stores": {
@@ -5564,7 +5833,9 @@
     "packages/sync-server/src/app-account.js:143",
     "packages/sync-server/src/account-db.js::enableOpenID",
     "packages/sync-server/src/account-db.js::disableOpenID",
-    "packages/sync-server/src/account-db.js::clearExpiredSessions"
+    "packages/sync-server/src/account-db.js::clearExpiredSessions",
+    "packages/sync-server/src/services/user-service.ts::updateUserWithRole",
+    "packages/sync-server/src/services/user-service.ts::deleteUser"
    ],
    "reads": [
     "packages/sync-server/src/account-db.js::getSession"
@@ -5602,7 +5873,8 @@
     "packages/sync-server/src/services/user-service.ts::getUserByUsername",
     "packages/sync-server/src/account-db.js::getUserInfo",
     "packages/sync-server/src/account-db.js::getUserPermission",
-    "packages/sync-server/src/account-db.js::getSession"
+    "packages/sync-server/src/account-db.js::getSession",
+    "packages/sync-server/src/util/validate-budget-session.ts::validateBudgetSession"
    ]
   },
   "account/user_access": {
@@ -5620,7 +5892,8 @@
    "reads": [
     "packages/sync-server/src/services/user-service.ts::countUserAccess",
     "packages/sync-server/src/services/user-service.ts::getUserAccess",
-    "packages/sync-server/src/app-sync/services/files-service.ts::findUsersWithAccess"
+    "packages/sync-server/src/app-sync/services/files-service.ts::findUsersWithAccess",
+    "packages/sync-server/src/app-sync/services/files-service.ts::FilesService.find"
    ]
   },
   "account/files": {
@@ -5779,7 +6052,11 @@
     "packages/loot-core/src/server/db/index.ts::insertTransaction",
     "packages/loot-core/src/server/db/index.ts::updateTransaction",
     "packages/loot-core/src/server/db/index.ts::deleteTransaction",
-    "packages/loot-core/src/server/transactions/index.ts::batchUpdateTransactions"
+    "packages/loot-core/src/server/transactions/index.ts::batchUpdateTransactions",
+    "packages/loot-core/src/server/accounts/app.ts::createAccount",
+    "packages/loot-core/src/server/transactions/app.ts::moveTransaction",
+    "packages/loot-core/src/server/transactions/merge.ts::mergeTransactions",
+    "packages/loot-core/src/server/transactions/transfer.ts::addTransfer"
    ],
    "reads": [
     "packages/loot-core/src/server/aql",
@@ -5798,11 +6075,20 @@
     "packages/loot-core/src/server/accounts/app.ts::closeAccount",
     "packages/loot-core/src/server/accounts/app.ts::linkGoCardlessAccount",
     "packages/loot-core/src/server/accounts/app.ts::handleSyncResponse",
-    "packages/loot-core/src/server/accounts/app.ts::unlinkAccount"
+    "packages/loot-core/src/server/accounts/app.ts::unlinkAccount",
+    "packages/loot-core/src/server/accounts/app.ts::linkSimpleFinAccount",
+    "packages/loot-core/src/server/accounts/app.ts::linkPluggyAiAccount",
+    "packages/loot-core/src/server/accounts/app.ts::linkAkahuAccount",
+    "packages/loot-core/src/server/accounts/app.ts::linkEnableBankingAccount",
+    "packages/loot-core/src/server/accounts/app.ts::reopenAccount",
+    "packages/loot-core/src/server/accounts/app.ts::moveAccount",
+    "packages/loot-core/src/server/accounts/app.ts::persistBankSyncError",
+    "packages/loot-core/src/server/accounts/sync.ts::updateAccountBalance"
    ],
    "reads": [
     "packages/loot-core/src/server/accounts/app.ts::getAccounts",
-    "packages/loot-core/src/server/accounts/app.ts::accountsBankSync"
+    "packages/loot-core/src/server/accounts/app.ts::accountsBankSync",
+    "packages/loot-core/src/server/accounts/app.ts::simpleFinBatchSync"
    ]
   },
   "budget/banks": {
@@ -5812,11 +6098,14 @@
     "packages/loot-core/src/server/sql/init.sql:8"
    ],
    "writes": [
-    "packages/loot-core/src/server/accounts/app.ts::linkGoCardlessAccount"
+    "packages/loot-core/src/server/accounts/link.ts::findOrCreateBank"
    ],
    "reads": [
     "packages/loot-core/src/server/accounts/app.ts::accountsBankSync",
-    "packages/loot-core/src/server/accounts/sync.ts::syncAccount"
+    "packages/loot-core/src/server/accounts/sync.ts::syncAccount",
+    "packages/loot-core/src/server/accounts/link.ts::findOrCreateBank",
+    "packages/loot-core/src/server/accounts/app.ts::simpleFinBatchSync",
+    "packages/loot-core/src/server/accounts/app.ts::unlinkAccount"
    ]
   },
   "budget/account_groups": {
@@ -5826,7 +6115,10 @@
     "packages/loot-core/migrations/1787013118115_add_account_groups.sql:3"
    ],
    "writes": [
-    "packages/loot-core/src/server/account-groups/app.ts::createAccountGroup"
+    "packages/loot-core/src/server/account-groups/app.ts::createAccountGroup",
+    "packages/loot-core/src/server/account-groups/app.ts::updateAccountGroup",
+    "packages/loot-core/src/server/account-groups/app.ts::deleteAccountGroup",
+    "packages/loot-core/src/server/account-groups/app.ts::moveAccountGroup"
    ],
    "reads": [
     "packages/loot-core/src/server/account-groups/app.ts::getAccountGroups"
@@ -5841,7 +6133,11 @@
    "writes": [
     "packages/loot-core/src/server/budget/app.ts::createCategory",
     "packages/loot-core/src/server/budget/app.ts::updateCategory",
-    "packages/loot-core/src/server/budget/app.ts::deleteCategory"
+    "packages/loot-core/src/server/budget/app.ts::deleteCategory",
+    "packages/loot-core/src/server/budget/app.ts::moveCategory",
+    "packages/loot-core/src/server/budget/goal-template.ts::storeTemplates",
+    "packages/loot-core/src/server/budget/cleanup-template-notes.ts::storeNoteCleanups",
+    "packages/loot-core/src/server/budget/sort-categories.ts::sortCategories"
    ],
    "reads": [
     "packages/loot-core/src/server/budget/app.ts::getCategories"
@@ -5855,7 +6151,9 @@
    ],
    "writes": [
     "packages/loot-core/src/server/budget/app.ts::createCategoryGroup",
-    "packages/loot-core/src/server/budget/app.ts::deleteCategoryGroup"
+    "packages/loot-core/src/server/budget/app.ts::deleteCategoryGroup",
+    "packages/loot-core/src/server/budget/app.ts::updateCategoryGroup",
+    "packages/loot-core/src/server/budget/app.ts::moveCategoryGroup"
    ],
    "reads": [
     "packages/loot-core/src/server/budget/app.ts::getCategoryGroups"
@@ -5912,7 +6210,9 @@
     "packages/loot-core/src/server/payees/app.ts::createPayee",
     "packages/loot-core/src/server/payees/app.ts::batchChangePayees",
     "packages/loot-core/src/server/payees/app.ts::mergePayees",
-    "packages/loot-core/src/server/accounts/sync.ts::createNewPayees"
+    "packages/loot-core/src/server/accounts/sync.ts::createNewPayees",
+    "packages/loot-core/src/server/accounts/app.ts::createAccount",
+    "packages/loot-core/src/server/accounts/payees.ts::createPayee"
    ],
    "reads": [
     "packages/loot-core/src/server/payees/app.ts::getPayees"
@@ -5942,7 +6242,9 @@
    "writes": [
     "packages/loot-core/src/server/transactions/transaction-rules.ts::insertRule",
     "packages/loot-core/src/server/transactions/transaction-rules.ts::updateRule",
-    "packages/loot-core/src/server/transactions/transaction-rules.ts::deleteRule"
+    "packages/loot-core/src/server/transactions/transaction-rules.ts::deleteRule",
+    "packages/loot-core/src/server/schedules/app.ts::fixRuleForSchedule",
+    "packages/loot-core/src/server/schedules/app.ts::deleteSchedule"
    ],
    "reads": [
     "packages/loot-core/src/server/rules/app.ts::getRules",
@@ -5958,7 +6260,9 @@
    "writes": [
     "packages/loot-core/src/server/schedules/app.ts::createSchedule",
     "packages/loot-core/src/server/schedules/app.ts::updateSchedule",
-    "packages/loot-core/src/server/schedules/app.ts::deleteSchedule"
+    "packages/loot-core/src/server/schedules/app.ts::deleteSchedule",
+    "packages/loot-core/src/server/schedules/app.ts::moveSchedule",
+    "packages/loot-core/src/server/schedules/app.ts::fixRuleForSchedule"
    ],
    "reads": [
     "packages/loot-core/src/server/schedules/app.ts::getSchedule",
@@ -5972,10 +6276,12 @@
     "packages/loot-core/migrations/1618975177358_schedules.sql:11"
    ],
    "writes": [
-    "packages/loot-core/src/server/schedules/app.ts::setNextDate"
+    "packages/loot-core/src/server/schedules/app.ts::setNextDate",
+    "packages/loot-core/src/server/schedules/app.ts::createSchedule"
    ],
    "reads": [
-    "packages/loot-core/src/server/schedules/app.ts::setNextDate"
+    "packages/loot-core/src/server/schedules/app.ts::setNextDate",
+    "packages/loot-core/src/server/budget/schedule-template.ts:71"
    ]
   },
   "budget/tags": {
@@ -5988,7 +6294,10 @@
     "packages/loot-core/src/server/tags/app.ts::createTag",
     "packages/loot-core/src/server/tags/app.ts::updateTag",
     "packages/loot-core/src/server/tags/app.ts::renameTag",
-    "packages/loot-core/src/server/tags/app.ts::deleteTag"
+    "packages/loot-core/src/server/tags/app.ts::deleteTag",
+    "packages/loot-core/src/server/tags/app.ts::deleteAllTags",
+    "packages/loot-core/src/server/tags/app.ts::hideAllTags",
+    "packages/loot-core/src/server/tags/app.ts::unhideAllTags"
    ],
    "reads": [
     "packages/loot-core/src/server/tags/app.ts::getTags"
@@ -6001,7 +6310,8 @@
     "packages/loot-core/migrations/1632571489012_remove_cache.js:25"
    ],
    "writes": [
-    "packages/loot-core/src/server/notes/app.ts::updateNotes"
+    "packages/loot-core/src/server/notes/app.ts::updateNotes",
+    "packages/loot-core/src/server/budget/actions.ts::addMovementNotes"
    ],
    "reads": [
     "packages/loot-core/src/server/notes/app.ts::getNote"
@@ -6016,7 +6326,8 @@
    "writes": [
     "packages/loot-core/src/server/reports/app.ts::createReport",
     "packages/loot-core/src/server/reports/app.ts::updateReport",
-    "packages/loot-core/src/server/reports/app.ts::deleteReport"
+    "packages/loot-core/src/server/reports/app.ts::deleteReport",
+    "packages/loot-core/src/server/dashboard/app.ts::importDashboard"
    ],
    "reads": [
     "packages/loot-core/src/server/reports/app.ts::getReports"
@@ -6031,7 +6342,10 @@
    "writes": [
     "packages/loot-core/src/server/dashboard/app.ts::addDashboardWidget",
     "packages/loot-core/src/server/dashboard/app.ts::updateDashboardWidget",
-    "packages/loot-core/src/server/dashboard/app.ts::removeDashboardWidget"
+    "packages/loot-core/src/server/dashboard/app.ts::removeDashboardWidget",
+    "packages/loot-core/src/server/dashboard/app.ts::updateDashboard",
+    "packages/loot-core/src/server/dashboard/app.ts::resetDashboard",
+    "packages/loot-core/src/server/dashboard/app.ts::importDashboard"
    ],
    "reads": [
     "packages/loot-core/src/server/dashboard/app.ts::getDashboardWidgets"
@@ -6046,7 +6360,8 @@
    "writes": [
     "packages/loot-core/src/server/dashboard/app.ts::createDashboardPage",
     "packages/loot-core/src/server/dashboard/app.ts::renameDashboardPage",
-    "packages/loot-core/src/server/dashboard/app.ts::deleteDashboardPage"
+    "packages/loot-core/src/server/dashboard/app.ts::deleteDashboardPage",
+    "packages/loot-core/src/server/dashboard/app.ts::moveDashboardPage"
    ],
    "reads": [
     "packages/loot-core/src/server/dashboard/app.ts::getDashboardPages"
@@ -6091,7 +6406,8 @@
     "packages/loot-core/src/server/budget/cleanup-groups.ts::resolveCleanupGroup"
    ],
    "reads": [
-    "packages/loot-core/src/server/budget/cleanup-groups.ts::resolveCleanupGroup"
+    "packages/loot-core/src/server/budget/cleanup-groups.ts::resolveCleanupGroup",
+    "packages/loot-core/src/server/budget/cleanup-template.ts:193"
    ]
   },
   "budget/messages_crdt": {
@@ -6126,6 +6442,7 @@
    "node_type": "entità",
    "kind": "sqlite table",
    "declared_in": [
+    "packages/loot-core/src/server/sync/messages-pending.ts:10",
     "packages/loot-core/migrations/1788468782000_add_messages_pending.js"
    ],
    "writes": [
@@ -6309,10 +6626,142 @@
    "node_type": "entità",
    "kind": "sqlite table",
    "declared_in": [
-    "packages/loot-core/migrations/1550601598648_payees.sql:3"
+    "packages/loot-core/migrations/1550601598648_payees.sql:19"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "packages/loot-core/src/server/db/index.ts::insertPayee",
+    "packages/loot-core/src/server/db/index.ts::mergePayees"
+   ],
+   "reads": [
+    "packages/loot-core/src/server/db/mappings.ts::loadMappings",
+    "packages/loot-core/src/server/db/index.ts::mergePayees",
+    "packages/loot-core/src/server/aql/schema/index.ts:400"
+   ]
+  },
+  "budget/category_mapping": {
+   "node_type": "entità",
+   "kind": "sqlite table",
+   "declared_in": [
+    "packages/loot-core/src/server/sql/init.sql:81"
+   ],
+   "writes": [
+    "packages/loot-core/src/server/db/index.ts::insertCategory",
+    "packages/loot-core/src/server/db/index.ts::deleteCategory"
+   ],
+   "reads": [
+    "packages/loot-core/src/server/db/mappings.ts::loadMappings",
+    "packages/loot-core/src/server/budget/app.ts::isCategoryTransferRequired",
+    "packages/loot-core/src/server/aql/schema/index.ts:399"
+   ]
+  },
+  "budget/schedules_json_paths": {
+   "node_type": "entità",
+   "kind": "sqlite table",
+   "declared_in": [
+    "packages/loot-core/migrations/1618975177358_schedules.sql:19"
+   ],
+   "writes": [
+    "packages/loot-core/src/server/schedules/app.ts::onRuleUpdate"
+   ],
+   "reads": [
+    "packages/loot-core/src/server/aql/schema/index.ts:370"
+   ]
+  },
+  "budget/__meta__": {
+   "node_type": "entità",
+   "kind": "sqlite table",
+   "declared_in": [
+    "packages/loot-core/migrations/1615745967948_meta.sql:3"
+   ],
+   "writes": [
+    "packages/loot-core/src/server/update.ts::updateViews"
+   ],
+   "reads": [
+    "packages/loot-core/src/server/update.ts::updateViews"
+   ]
+  },
+  "budget/kvcache": {
+   "node_type": "entità",
+   "kind": "sqlite table (cache of the spreadsheet; in cache.sqlite beside the budget outside the browser)",
+   "declared_in": [
+    "packages/loot-core/migrations/1632571489012_remove_cache.js:29",
+    "packages/loot-core/src/server/sheet.ts:132"
+   ],
+   "writes": [
+    "packages/loot-core/src/server/sheet.ts::updateSpreadsheetCache",
+    "packages/loot-core/src/server/sheet.ts::clearCache"
+   ],
+   "reads": [
+    "packages/loot-core/src/server/sheet.ts::loadSpreadsheet"
+   ]
+  },
+  "budget/kvcache_key": {
+   "node_type": "entità",
+   "kind": "sqlite table (cache of the spreadsheet; in cache.sqlite beside the budget outside the browser)",
+   "declared_in": [
+    "packages/loot-core/migrations/1632571489012_remove_cache.js:30",
+    "packages/loot-core/src/server/sheet.ts:133"
+   ],
+   "writes": [
+    "packages/loot-core/src/server/sheet.ts::setCacheStatus"
+   ],
+   "reads": [
+    "packages/loot-core/src/server/sheet.ts::isCacheDirty"
+   ]
+  },
+  "localStorage/actual:storage-backend": {
+   "node_type": "filesystem",
+   "kind": "browser key",
+   "declared_in": [
+    "packages/loot-core/src/platform/client/browser-preload/storage-backend.ts:8"
+   ],
+   "writes": [
+    "packages/loot-core/src/platform/client/browser-preload/storage-backend.ts::setStoredStorageBackend"
+   ],
+   "reads": [
+    "packages/loot-core/src/platform/client/browser-preload/storage-backend.ts::getStoredStorageBackend"
+   ]
+  },
+  "localStorage/SharedArrayBufferOverride": {
+   "node_type": "filesystem",
+   "kind": "browser key",
+   "declared_in": [
+    "packages/desktop-client/src/components/FatalError.tsx:312"
+   ],
+   "writes": [
+    "packages/desktop-client/src/components/FatalError.tsx:312",
+    "packages/loot-core/src/platform/client/browser-preload/start.ts:58"
+   ],
+   "reads": [
+    "packages/loot-core/src/platform/client/browser-preload/start.ts:90",
+    "packages/desktop-client/src/budgetfiles/budgetfilesSlice.ts:109"
+   ]
+  },
+  "localStorage/<budgetId>-<preference>": {
+   "node_type": "filesystem",
+   "kind": "browser keys, one per local preference of a budget",
+   "declared_in": [
+    "packages/desktop-client/src/hooks/useLocalPref.ts:18"
+   ],
+   "writes": [
+    "packages/desktop-client/src/hooks/useLocalPref.ts::useLocalPref"
+   ],
+   "reads": [
+    "packages/desktop-client/src/hooks/useLocalPref.ts::useLocalPref"
+   ]
+  },
+  "sessionStorage/report": {
+   "node_type": "filesystem",
+   "kind": "browser key: the custom report being edited",
+   "declared_in": [
+    "packages/desktop-client/src/components/reports/setSessionReport.ts:13"
+   ],
+   "writes": [
+    "packages/desktop-client/src/components/reports/setSessionReport.ts::setSessionReport"
+   ],
+   "reads": [
+    "packages/desktop-client/src/components/reports/reports/CustomReport.tsx:185"
+   ]
   }
  },
  "config": [
@@ -6858,6 +7307,62 @@
    "reads": [
     "packages/desktop-client/src/components/FinancesApp.tsx:175"
    ]
+  },
+  {
+   "key": "E2E_START_URL",
+   "declared_in": [
+    "bin/run-vrt:9"
+   ],
+   "reads": [
+    "packages/desktop-client/playwright.config.ts:20",
+    "packages/desktop-client/playwright.config.ts:39"
+   ]
+  },
+  {
+   "key": "E2E_PORT",
+   "declared_in": [
+    "packages/desktop-client/playwright.config.ts:5"
+   ],
+   "reads": [
+    "packages/desktop-client/playwright.config.ts:5"
+   ]
+  },
+  {
+   "key": "E2E_WORKERS",
+   "declared_in": [
+    "packages/desktop-client/playwright.config.ts:11"
+   ],
+   "reads": [
+    "packages/desktop-client/playwright.config.ts:11"
+   ]
+  },
+  {
+   "key": "E2E_USE_BUILD",
+   "declared_in": [
+    ".github/workflows/e2e-test.yml:70"
+   ],
+   "reads": [
+    "packages/desktop-client/playwright.config.ts:43"
+   ]
+  },
+  {
+   "key": "E2E_STORAGE_BACKEND",
+   "declared_in": [
+    ".github/workflows/e2e-test.yml:125"
+   ],
+   "reads": [
+    "packages/desktop-client/e2e/fixtures.ts:42"
+   ]
+  },
+  {
+   "key": "VRT",
+   "declared_in": [
+    "packages/desktop-client/e2e/fixtures.ts:81"
+   ],
+   "reads": [
+    "packages/desktop-client/e2e/fixtures.ts:81",
+    "packages/desktop-client/e2e/fixtures.ts:102"
+   ]
   }
  ],
  "gaps": [
@@ -6882,7 +7387,7 @@
    "class": "unmatched_call"
   },
   {
-   "what": "GET /admin/access, GET /mode, GET /metrics, GET /gocardless/link and ALL /cors-proxy have no caller in the repository (the link page is opened by the bank's redirect)",
+   "what": "GET /admin/access, GET /mode, GET /metrics, GET /gocardless/link, GET /openid/callback, GET /enablebanking/auth_callback and ALL /cors-proxy have no caller in the repository (the link page and the two callbacks are opened by the redirect of the bank or of the identity provider)",
    "class": "route_without_caller"
   },
   {
@@ -6938,12 +7443,16 @@
    "class": "generated_code"
   },
   {
-   "what": "the routes of the documentation are files of packages/docs/docs (125) and packages/docs/blog (83): Docusaurus makes one page each",
+   "what": "the routes of the documentation are files of packages/docs/docs (123) and packages/docs/blog (82): Docusaurus makes one page each",
    "class": "file_based_routing"
   },
   {
    "what": "technologies without an entry in the service registry are written by their package name",
    "class": "naming"
+  },
+  {
+   "class": "unused_table",
+   "what": "init.sql still creates created_budgets and pending_transactions, and no product code reads or writes them: they are not listed among the stores"
   }
  ]
 }
