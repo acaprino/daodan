@@ -3,7 +3,7 @@
  "root": "neovide",
  "scope": "sistema",
  "commit": "89ef6d59254cd546e7f12ddf7ef75fe74575d095",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Neovide",
@@ -146,8 +146,8 @@
      "has": "cargo nextest run --profile ci"
     },
     {
-      "at": ".github/workflows/build.yml:7",
-      "has": "on:"
+     "at": ".github/workflows/build.yml:7",
+     "has": "on:"
     }
    ],
    "members": [
@@ -155,6 +155,21 @@
     ".config/nextest.toml"
    ],
    "inside": "Neovide"
+  },
+  {
+   "name": "Existing Neovim server",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Connect to an existing editor instance over TCP or local IPC.",
+   "proof": [
+    {
+     "at": "src/bridge/session.rs:427",
+     "has": "TcpStream::connect"
+    }
+   ],
+   "family": "provider",
+   "role": "editor server",
+   "mode": "RPC"
   }
  ],
  "flows": [
@@ -304,9 +319,9 @@
      "what": "A pull request or push to main passes the workflow path filters."
     },
     {
-      "node": "Github Actions",
-      "kind": "comando",
-      "what": "A maintainer dispatches the workflow manually."
+     "node": "Github Actions",
+     "kind": "comando",
+     "what": "A maintainer dispatches the workflow manually."
     }
    ],
    "arrows": [
@@ -323,6 +338,72 @@
     {
      "node": "Build and test workflow",
      "what": "Tests run across the declared desktop platforms and toolchains."
+    }
+   ]
+  },
+  {
+   "name": "Attach to a running Neovim server",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Neovim RPC bridge",
+    "Existing Neovim server"
+   ],
+   "entries": [
+    {
+     "node": "Neovim RPC bridge",
+     "kind": "comando",
+     "what": "Select a server address instead of launching a child."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Neovim RPC bridge",
+     "what": "The graphical UI attaches to an existing server when the connection succeeds."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Neovim RPC bridge",
+     "to": "Neovim RPC bridge",
+     "kind": "trasforma",
+     "data": "Select a server connection.",
+     "cite": "src/bridge/session.rs:360",
+     "has": "Self::connect_to_server"
+    },
+    {
+     "from": "Neovim RPC bridge",
+     "to": "Existing Neovim server",
+     "kind": "chiama",
+     "data": "For a TCP address, open a TCP stream.",
+     "cite": "src/bridge/session.rs:427",
+     "has": "TcpStream::connect"
+    },
+    {
+     "from": "Neovim RPC bridge",
+     "to": "Existing Neovim server",
+     "kind": "chiama",
+     "data": "For a local address on Unix, open the socket.",
+     "cite": "src/bridge/session.rs:430",
+     "has": "UnixStream::connect"
+    },
+    {
+     "from": "Neovim RPC bridge",
+     "to": "Existing Neovim server",
+     "kind": "chiama",
+     "data": "For a local address on Windows, open a named pipe.",
+     "cite": "src/bridge/session.rs:436",
+     "has": ".open(address)"
+    },
+    {
+     "from": "Neovim RPC bridge",
+     "to": "Existing Neovim server",
+     "kind": "chiama",
+     "data": "Attach the graphical UI.",
+     "cite": "src/bridge/mod.rs:336",
+     "has": ".ui_attach("
     }
    ]
   }
@@ -373,10 +454,5 @@
    "manifest": "neovide-derive/Cargo.toml"
   }
  ],
- "gaps": [
-  {
-   "what": "Representative embedded session",
-   "why": "Neovide can also attach to a separately launched Neovim via --server. Separate packaging paths and advanced session transitions are outside the map."
-  }
- ]
+ "gaps": []
 }
