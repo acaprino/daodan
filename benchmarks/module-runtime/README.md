@@ -1946,3 +1946,69 @@ of [two lockfiles](../../tests/fixtures/premap/restore/uv.json) had the original
 The valid environment was created. Only the outdated lock was refused.
 [585 cases passed](https://modal.com/apps/alfio-caprino/main/ap-fNE0geGuo89dR8ngELcJxL)
 with 28 environment-dependent skips.
+
+### Visiting a service during a selected launch
+
+**Example.** Cedar's browser tests start an order server on a different port
+from the normal application. Seeing a response from the application leaves
+the test server unverified. An existing listener can also answer before the
+intended server ever starts.
+
+These checks used the Python preparation in `2ca5cc511`. Keep them separate
+from the [automatic pilot](../minimum-product/pilot.md#evening-control-on-22-december-2026).
+One visit per row, each on a fresh copy in Kiri. Every start matched its
+declaration once.
+
+**Mealie.** [Reference 4](../../examples/mealie/commands.json) requests
+`libsasl2-dev`, `libldap2-dev` and `libssl-dev` in the root directory.
+The [workflow](https://github.com/mealie-recipes/mealie/blob/04ba6b722075d9d5428c8310027cded2d42969ae/.github/workflows/test-backend.yml#L82)
+installs them before the Python sync. In a benchmark process, pass that
+one pinned entry to [`system_packages.proposal`](../../daodan/core/preparation/system_packages.py)
+and add its offer to the record as an assistant choice. Keep the defaults.
+Require exactly one selected step with the same source, folder and three
+packages before calling the observer. Start 27 uses the project's
+[`py` task](https://github.com/mealie-recipes/mealie/blob/04ba6b722075d9d5428c8310027cded2d42969ae/mise.toml#L88).
+
+| Selected additions | Elapsed | Outcome |
+| --- | ---: | --- |
+| [Reference 4](https://modal.com/apps/alfio-caprino/main/ap-EFUhZGAYLA5GMawARSI0V5) | 339.2 s | Restore completed. Port 9000 already answered before the start. |
+| [Reference 4 and pgsql](https://modal.com/apps/alfio-caprino/main/ap-wk3rs96YqSCkJEv6J3P4Ut) | 218.1 s | Same result. The guard withheld the start in both visits. |
+| [Reference 4, omit all four companions](https://modal.com/apps/alfio-caprino/main/ap-z5zxcVQe6cRPr996Bi7WN8) | 208.7 s | The API started and returned HTTP 404 in 13 s. |
+| [Reference 4, omit only the test application](https://modal.com/apps/alfio-caprino/main/ap-BzrrqokscxFquCHA6ru5ko) | 160.9 s | HTTP 404 in nine seconds. All three other services stayed in the plan. |
+| [Reference 4, omit only PostgreSQL](https://modal.com/apps/alfio-caprino/main/ap-ZtGouA1DwB26X2UKz7UQPn) | 322.7 s | Port 9000 was already answering. The new start was withheld. |
+
+Both full service plans cleared the [build error](#checking-a-lock-with-an-inherited-frozen-setting).
+No result proves a database connection. Keep the guard against counting
+an existing listener as a fresh launch.
+
+For the omissions, change only the planned list of companion services before
+observation. Keep its variables, installation, port, original gaps and start
+unchanged. Check the four service names first and reject a selection if it
+removes a required predecessor. The [end-to-end Compose service](https://github.com/mealie-recipes/mealie/blob/04ba6b722075d9d5428c8310027cded2d42969ae/tests/e2e/docker/docker-compose.yml#L20-L42)
+already builds an application image. Retaining it blocks this independent
+source launch. The 404 proves an HTTP listener after the selected start.
+It leaves the route and its behaviour unverified. One pinned project does
+not justify dropping any service by default.
+
+**Paperless.** The [Playwright configuration](https://github.com/paperless-ngx/paperless-ngx/blob/c3fa454ffad47388277823f90ea48e1abd17b7a0/src-ui/playwright.config.ts#L22-L34)
+starts two services. The [package script](https://github.com/paperless-ngx/paperless-ngx/blob/c3fa454ffad47388277823f90ea48e1abd17b7a0/src-ui/package.json#L9-L12)
+delegates the backend to `uv run --project .. --no-sync python e2e/backend.py`.
+The [workflow](https://github.com/paperless-ngx/paperless-ngx/blob/c3fa454ffad47388277823f90ea48e1abd17b7a0/.github/workflows/ci-frontend.yml#L234-L246)
+prepares Python separately. Compare the wrapper with its declared body and
+check the UI independently in `src-ui`.
+
+| Start | Elapsed | Observation |
+| --- | ---: | --- |
+| [24 · npm run start:e2e](https://modal.com/apps/alfio-caprino/main/ap-FmafvDnWX8dYFFsvyYQils) | 203.4 s | HTTP 200 on port 4200 |
+| [25 · uv run](https://modal.com/apps/alfio-caprino/main/ap-ZkmVTBp5YiqduM3SjbWKDw) | 190.7 s | HTTP 302 on port 8001 after ten seconds |
+| [26 · npm run e2e:backend](https://modal.com/apps/alfio-caprino/main/ap-LWL5SUEg7JzoNWZkvNZX7E) | 205.8 s | The same Python command could not find uv. Exit 127. |
+
+The two npm selections reported that a dependency check was unavailable.
+The two separate responses do not prove an interaction between the services.
+The [backend on 8000](#two-optional-python-dependencies-in-kiri) has a different purpose.
+
+```sh
+modal run tests/modal_engine_pytest.py \
+  --command 'python -B benchmarks/module-runtime/selected_command.py paperless-ngx app 26 --execute' \
+  --fetch receipt.json
+```

@@ -3048,7 +3048,9 @@
     "tests/modal_engine_pytest.py",
     "benchmarks/module-discovery/modal_discovery.py",
     "benchmarks/minimum-product/observed_calls.py",
-    "benchmarks/minimum-product/results/observed-calls-2026-12-23-selected.jsonl"
+    "benchmarks/minimum-product/results/observed-calls-2026-12-23-selected.jsonl",
+    "examples/mealie/commands.json",
+    "examples/paperless-ngx/commands.json"
    ],
    "madre": null,
    "storia": [
@@ -3195,6 +3197,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Scelti il gruppo webserver e una chiave temporanea, il backend Paperless risponde con HTTP 302 sulla porta 8000. Il processo di importazione si ferma. I controlli automatici del pilota restano separati."
+    },
+    {
+     "giro": 101,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Mealie risponde su 9000 dopo la preparazione della CI e senza il servizio duplicato dei test. Se si toglie solo PostgreSQL la porta resta occupata. Su Paperless rispondono separatamente 4200 e 8001. Avviando il secondo servizio da npm manca uv."
     }
    ]
   },
@@ -7486,6 +7494,17 @@
    "testa": "14a5450ef022c54e917e039b779a3ebd129cab60",
    "eseguite": [
     "D07.5"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 101,
+   "data": "2026-12-23",
+   "testa": "2ca5cc5116013e29e21067a2b8ef7e6cb46c12b6",
+   "eseguite": [
+    "D07.4"
    ],
    "chiuse": [],
    "riparazione": false,

@@ -3202,6 +3202,17 @@ risponde con HTTP 302 sulla porta 8000 in quattro secondi con Granian e una chia
 La prova dura 192,5 secondi compresa la preparazione. Il processo di importazione si ferma anche con la chiave.
 Mancano ancora la verifica del backend con i test e la prova del browser. Il pilota rimane invariato.
 
+**Esempio.** La CI di Cedar avvia una copia del negozio per le prove degli ordini.
+Il servizio risponde già prima dell’avvio che abbiamo chiesto. Il secondo avvio
+può usare la stessa porta soltanto quando la prima copia è assente.
+
+**Controllo del 23 dicembre, giro 101.** La [prova per singolo servizio](../../../benchmarks/module-runtime/README.md#visiting-a-service-during-a-selected-launch)
+mostra che Mealie, preparato con le tre librerie della CI, risponde sulla porta 9000
+se togliamo dal piano la copia per i test. Togliere solo PostgreSQL lascia la porta occupata.
+Daodan ha fatto bene a fermarsi. La risposta HTTP 404 lascia da verificare la pagina.
+In Paperless rispondono separatamente l’interfaccia sulla porta 4200 e il server
+per il browser sulla 8001. Tramite npm il secondo non trova `uv`. Nessuna esclusione automatica.
+
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
 
 **File da avere davanti** (esistono su `develop`):
