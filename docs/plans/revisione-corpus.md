@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63427 voci aggiunte, 16819 corrette e 4235 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63429 voci aggiunte, 16827 corrette e 4236 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [solid-hackernews](../../examples/solid-hackernews/) | 24 | 29 | 12 | 8 → 8 | 6 → 7 | 0 → 1 | 23 → 23 | 23/12 12:29 |
 | [icecubesapp](../../examples/icecubesapp/) | 326 | 73 | 22 | 22 → 66 | 34 → 50 | 0 → 0 | 25 → 21 | 23/12 12:29 |
 | [cjson](../../examples/cjson/) | 187 | 65 | 45 | 20 → 32 | 29 → 41 | 0 → 0 | 18 → 19 | 23/12 12:29 |
 | [antennapod](../../examples/antennapod/) | 301 | 93 | 18 | 17 → 53 | 53 → 65 | 0 → 1 | 15 → 19 | 23/12 12:28 |
@@ -220,7 +221,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [dex](../../examples/dex/) | 786 | 71 | 15 | 28 → 40 | 53 → 97 | 1 → 5 | 26 → 27 | 23/12 11:56 |
 | [subtitleedit](../../examples/subtitleedit/) | 852 | 59 | 10 | 7 → 94 | 25 → 97 | 4 → 4 | 4 → 25 | 23/12 11:55 |
 | [streamlit-uber-pickups](../../examples/streamlit-uber-pickups/) | 8 | 13 | 6 | 3 → 4 | 6 → 4 | 0 → 0 | 16 → 17 | 23/12 11:55 |
-| [solid-hackernews](../../examples/solid-hackernews/) | 22 | 21 | 11 | 8 → 8 | 6 → 7 | 0 → 1 | 23 → 24 | 23/12 11:55 |
 | [gum](../../examples/gum/) | 317 | 27 | 11 | 4 → 28 | 10 → 57 | 1 → 2 | 5 → 14 | 23/12 11:55 |
 | [fd](../../examples/fd/) | 158 | 29 | 2 | 3 → 20 | 12 → 34 | 1 → 5 | 4 → 15 | 23/12 11:55 |
 | [superfile](../../examples/superfile/) | 426 | 35 | 3 | 2 → 63 | 18 → 65 | 0 → 2 | 3 → 20 | 23/12 11:54 |

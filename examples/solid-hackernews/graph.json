@@ -618,7 +618,8 @@
         "src/pages/stories/[id].data.js::getStory"
       ],
       "reads": [
-        "src/pages/stories/[id].jsx::Story"
+        "src/pages/stories/[id].jsx::Story",
+        "src/pages/stories/[id].data.js:6"
       ]
     },
     "router-cache/user": {
@@ -631,7 +632,8 @@
         "src/pages/users/[id].data.js::getUser"
       ],
       "reads": [
-        "src/pages/users/[id].jsx::User"
+        "src/pages/users/[id].jsx::User",
+        "src/pages/users/[id].data.js:6"
       ]
     },
     "files/public": {
@@ -642,7 +644,9 @@
         "wrangler.toml:8"
       ],
       "writes": [
-        "rollup.config.js"
+        "rollup.config.js:40",
+        "rollup.config.js:35",
+        "rollup.config.js:66"
       ],
       "reads": [
         "wrangler.toml:8",
@@ -673,6 +677,22 @@
       "writes": [],
       "reads": [
         "index.js:8"
+      ]
+    },
+    "memory/comment/open": {
+      "node_type": "entità",
+      "kind": "Open state per rendered comment.",
+      "declared_in": [
+        "src/components/comment.jsx:6"
+      ],
+      "writes": [
+        "src/components/comment.jsx:6",
+        "src/components/comment.jsx:16"
+      ],
+      "reads": [
+        "src/components/comment.jsx:15",
+        "src/components/comment.jsx:17",
+        "src/components/comment.jsx:20"
       ]
     }
   },
@@ -762,7 +782,7 @@
       "class": "note"
     },
     {
-      "what": "src/pages/stories/[id].jsx:11 uses the story url as it is. For a self-post whose url starts with item?id= (the case src/components/story.jsx:7 tests) the address is relative: from /stories/<id> it opens /stories/item?id=<id>, which matches /stories/:id with the id 'item' and requests item/item instead of the post",
+      "what": "The story feed checks for relative item?id= URLs at src/components/story.jsx:7. Whether the item API returns such URLs for self-posts in the discussion view depends on the live service.",
       "class": "note"
     },
     {
@@ -774,7 +794,7 @@
       "class": "no_caller_in_repository"
     },
     {
-      "what": "public/manifest.webmanifest:16 declares start_url '/solid-hackernews/', whereas rollup.config.js:11 sets publicPath to '' and wrangler.toml serves the SPA at the root; opened there, the installed app falls into the /*stories catch-all with the feed type 'solid-hackernews', which mapStories does not hold, and requests undefined?page=1",
+      "what": "Whether a browser launches the installed application at /solid-hackernews/ (public/manifest.webmanifest:16) requires an installation. With the root base in rollup.config.js:11 this path falls into the catch-all and the feed map at src/pages/[...stories].data.js:4 lacks that feed type.",
       "class": "note"
     },
     {

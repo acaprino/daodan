@@ -111,6 +111,16 @@
             "name": "pnpm install",
             "at": "pnpm-lock.yaml:1"
           }
+        ],
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "pnpm-lock.yaml:1"
+          },
+          {
+            "name": "rollup",
+            "at": "package.json:41"
+          }
         ]
       },
       "what": "Builds the minified production ESM bundle and generates public/index.html.",
@@ -157,6 +167,20 @@
           {
             "name": "pnpm install",
             "at": "pnpm-lock.yaml:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "pnpm-lock.yaml:1"
+          },
+          {
+            "name": "rollup",
+            "at": "package.json:41"
+          },
+          {
+            "name": "serve",
+            "at": "package.json:44"
           }
         ]
       },
@@ -215,6 +239,20 @@
             "name": "rollup -c --environment production",
             "at": "package.json:9"
           }
+        ],
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "pnpm-lock.yaml:1"
+          },
+          {
+            "name": "rollup",
+            "at": "package.json:41"
+          },
+          {
+            "name": "serve",
+            "at": "package.json:44"
+          }
         ]
       },
       "what": "Serves the built static SPA files from public/ on port 3000 with single-page fallback.",
@@ -272,6 +310,14 @@
           {
             "name": "wrangler",
             "at": "package.json:45"
+          },
+          {
+            "name": "pnpm",
+            "at": "pnpm-lock.yaml:1"
+          },
+          {
+            "name": "rollup",
+            "at": "package.json:41"
           }
         ],
         "commands": [
@@ -333,6 +379,14 @@
           {
             "name": "wrangler",
             "at": "package.json:45"
+          },
+          {
+            "name": "pnpm",
+            "at": "pnpm-lock.yaml:1"
+          },
+          {
+            "name": "rollup",
+            "at": "package.json:41"
           }
         ],
         "commands": [
@@ -388,7 +442,7 @@
         "src/index.jsx:8"
       ],
       "required": false,
-      "default_in": "rollup.config.js:11",
+      "default_in": null,
       "set_in": [
         {
           "where": "script",
