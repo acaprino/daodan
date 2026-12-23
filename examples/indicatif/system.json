@@ -3,7 +3,7 @@
   "root": "indicatif",
   "scope": "sistema",
   "commit": "e42a8031e837efa55642c410b20be83738d9f304",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Indicatif",
@@ -18,13 +18,16 @@
       "members": [
         "src",
         "examples",
-        "tests"
+        "tests",
+        "Cargo.toml",
+        ".github",
+        "deny.toml"
       ]
     },
     {
       "name": "Progress state",
       "type": "funzionalità",
-      "what": "Tracks position, length and completion, and schedules updates.",
+      "what": "Tracks position, length, speed estimate and completion, and asks for a drawing.",
       "proof": [
         {
           "at": "src/progress_bar.rs:235",
@@ -55,24 +58,130 @@
     {
       "name": "Progress rendering",
       "type": "funzionalità",
-      "what": "Formats state and draws on the selected terminal or in-memory target.",
+      "what": "Limits how often a target is drawn, turns prepared lines into cursor moves and text, and hides the bar when the output is not a terminal.",
       "proof": [
         {
-          "at": "src/state.rs:213",
-          "has": "format_state"
+          "at": "src/draw_target.rs:513",
+          "has": "fn draw_to_term"
         }
       ],
       "inside": "Indicatif",
       "members": [
         "src/draw_target.rs",
-        "src/style.rs",
+        "src/term_like.rs"
+      ]
+    },
+    {
+      "name": "Steady ticker",
+      "type": "funzionalità",
+      "what": "Thread of one bar that ticks it at a fixed interval, so that a spinner turns without calls from the application.",
+      "proof": [
+        {
+          "at": "src/progress_bar.rs:739",
+          "has": "thread::spawn(move || control.run(interval))"
+        }
+      ],
+      "inside": "Indicatif",
+      "members": [
+        "src/progress_bar.rs::Ticker",
+        "src/progress_bar.rs::TickerControl"
+      ]
+    },
+    {
+      "name": "Style templates",
+      "type": "funzionalità",
+      "what": "Parses the template of a bar and fills its keys with position, speed, times, message and custom values.",
+      "proof": [
+        {
+          "at": "src/style.rs:227",
+          "has": "fn format_state"
+        }
+      ],
+      "inside": "Indicatif",
+      "members": [
+        "src/style.rs"
+      ]
+    },
+    {
+      "name": "Human readable formats",
+      "type": "funzionalità",
+      "what": "Writes durations, byte sizes and counts in a form for people.",
+      "proof": [
+        {
+          "at": "src/format.rs:121",
+          "has": "impl fmt::Display for HumanDuration"
+        }
+      ],
+      "inside": "Indicatif",
+      "members": [
+        "src/format.rs"
+      ]
+    },
+    {
+      "name": "Iterator and stream wrappers",
+      "type": "funzionalità",
+      "what": "Wraps iterators, readers, writers, async streams and Rayon iterators, and moves the bar as they advance.",
+      "proof": [
+        {
+          "at": "src/iter.rs:62",
+          "has": "pub struct ProgressBarIter"
+        }
+      ],
+      "inside": "Indicatif",
+      "members": [
+        "src/iter.rs",
+        "src/rayon.rs"
+      ]
+    },
+    {
+      "name": "In-memory terminal",
+      "type": "funzionalità",
+      "what": "Optional terminal in memory that interprets the escape codes and gives back the visible text.",
+      "proof": [
+        {
+          "at": "src/in_memory.rs:105",
+          "has": "impl TermLike for InMemoryTerm"
+        }
+      ],
+      "inside": "Indicatif",
+      "members": [
         "src/in_memory.rs"
+      ]
+    },
+    {
+      "name": "Example programs",
+      "type": "applicazione",
+      "what": "The 17 runnable Cargo examples. Only cargowrap does real work: the others count, wait and draw.",
+      "proof": [
+        {
+          "at": "examples/single.rs:6",
+          "has": "fn main()"
+        }
+      ],
+      "inside": "Indicatif",
+      "members": [
+        "examples"
+      ]
+    },
+    {
+      "name": "Test suite",
+      "type": "altro",
+      "what": "Integration tests of the drawing, of spinner styles, of wide characters and of a dropped group.",
+      "proof": [
+        {
+          "at": "tests/render.rs:12",
+          "has": "fn basic_progress_bar"
+        }
+      ],
+      "inside": "Indicatif",
+      "members": [
+        "tests"
       ]
     },
     {
       "name": "Tests and cross-compilation",
       "type": "altro",
-      "what": "Tests default and optional features, performs an ARM cross-build, and checks the minimum Rust version.",
+      "what": "CI workflow: tests default and optional features on three systems, performs an ARM cross-build, checks the minimum Rust version, the format, the lints and the documentation, and audits the licences of the dependencies.",
       "proof": [
         {
           "at": ".github/workflows/rust.yml:44",
@@ -81,13 +190,13 @@
       ],
       "inside": "Indicatif",
       "members": [
-        "tests",
-        ".github/workflows/rust.yml"
+        ".github/workflows/rust.yml",
+        "deny.toml"
       ]
     },
     {
       "name": "Calling Rust application",
-      "type": "attore",
+      "type": "applicazione",
       "what": "Embeds progress reporting and controls reported positions.",
       "proof": [
         {
@@ -95,16 +204,19 @@
           "has": "ProgressBar::new"
         }
       ],
-      "position": "external"
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "Rust program that uses the library to show progress",
+      "mode": "in-process calls of the public API"
     },
     {
       "name": "Terminal",
       "type": "dispositivo",
-      "what": "Displays progress. Default bars use stderr.",
+      "what": "Displays progress. Default bars use standard error; standard output can be chosen.",
       "proof": [
         {
-          "at": "src/progress_bar.rs:48",
-          "has": "ProgressDrawTarget::stderr()"
+          "at": "src/draw_target.rs:46",
+          "has": "Term::buffered_stderr()"
         }
       ],
       "position": "external"
@@ -112,11 +224,11 @@
     {
       "name": "Github Actions",
       "type": "servizio o API",
-      "what": "Executes the Cargo test and cross-build pipeline.",
+      "what": "Runs the jobs of the CI workflow on pushes to main, on pull requests and every Friday.",
       "proof": [
         {
-          "at": ".github/workflows/rust.yml:1",
-          "has": "name: CI"
+          "at": ".github/workflows/rust.yml:37",
+          "has": "runs-on: ${{ matrix.os }}"
         }
       ],
       "position": "external",
@@ -124,6 +236,85 @@
       "family": "provider",
       "role": "continuous integration",
       "mode": "repository workflow"
+    },
+    {
+      "name": "Cargo command",
+      "type": "altro",
+      "what": "The cargo program that the example cargowrap starts and reads.",
+      "proof": [
+        {
+          "at": "examples/cargowrap.rs:20",
+          "has": "process::Command::new(\"cargo\")"
+        }
+      ],
+      "position": "external",
+      "registry": "cargo",
+      "family": "provider",
+      "role": "build tool that the example shows at work",
+      "mode": "child process with piped standard error"
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "what": "Hosts the repository, its pull requests and the actions of the workflow.",
+      "proof": [
+        {
+          "at": "Cargo.toml:10",
+          "has": "https://github.com/console-rs/indicatif"
+        }
+      ],
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "repository host",
+      "mode": "repository events and pull requests"
+    },
+    {
+      "name": "crates.io",
+      "type": "servizio o API",
+      "what": "Serves the crates that the lockfile pins and the list of their versions.",
+      "proof": [
+        {
+          "at": "Cargo.lock:8",
+          "has": "crates.io-index"
+        }
+      ],
+      "position": "external",
+      "registry": "crates-io",
+      "family": "provider",
+      "role": "Rust package registry",
+      "mode": "Cargo downloads and version lookups"
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "what": "Looks every day for new versions of the crates and of the actions.",
+      "proof": [
+        {
+          "at": ".github/dependabot.yml:3",
+          "has": "package-ecosystem: cargo"
+        }
+      ],
+      "position": "external",
+      "registry": "dependabot",
+      "family": "provider",
+      "role": "dependency updates",
+      "mode": "schedule of .github/dependabot.yml"
+    },
+    {
+      "name": "docs.rs",
+      "type": "servizio o API",
+      "what": "Builds and hosts the API documentation of the published versions.",
+      "proof": [
+        {
+          "at": "Cargo.toml:45",
+          "has": "[package.metadata.docs.rs]"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "hosted API documentation",
+      "mode": "package metadata read from Cargo.toml"
     }
   ],
   "flows": [
@@ -136,6 +327,7 @@
       "nodes": [
         "Calling Rust application",
         "Progress state",
+        "Style templates",
         "Progress rendering",
         "Terminal"
       ],
@@ -157,19 +349,43 @@
         },
         {
           "from": "Progress state",
+          "to": "Progress state",
+          "kind": "trasforma",
+          "data": "New position turned into a smoothed speed",
+          "cite": "src/state.rs:143",
+          "has": "self.state.est.record(pos, now)"
+        },
+        {
+          "from": "Progress state",
           "to": "Progress rendering",
-          "kind": "trasferisce",
-          "data": "Progress state and draw request",
+          "kind": "chiama",
+          "data": "Draw request, refused when the last drawing is too recent",
           "cite": "src/state.rs:200",
           "has": "self.draw_target.drawable"
+        },
+        {
+          "from": "Progress state",
+          "to": "Style templates",
+          "kind": "chiama",
+          "data": "Progress state to show",
+          "cite": "src/state.rs:213",
+          "has": "format_state"
+        },
+        {
+          "from": "Style templates",
+          "to": "Progress rendering",
+          "kind": "trasferisce",
+          "data": "Finished lines of the bar",
+          "cite": "src/style.rs:428",
+          "has": "lines.push(LineType::Bar(expanded))"
         },
         {
           "from": "Progress rendering",
           "to": "Terminal",
           "kind": "scrive",
-          "data": "Default terminal progress stream",
-          "cite": "src/progress_bar.rs:48",
-          "has": "ProgressDrawTarget::stderr()"
+          "data": "Lines with cursor moves",
+          "cite": "src/draw_target.rs:580",
+          "has": "term.write_str(line.as_ref())"
         }
       ],
       "effects": [
@@ -189,6 +405,7 @@
         "Calling Rust application",
         "Multiple progress bars",
         "Progress state",
+        "Style templates",
         "Progress rendering",
         "Terminal"
       ],
@@ -213,30 +430,1835 @@
           "to": "Progress state",
           "kind": "usa",
           "data": "Links the supplied bar to the group's draw target",
-          "cite": "src/multi.rs:208",
-          "has": "self.internalize"
+          "cite": "src/multi.rs:302",
+          "has": "pb.set_draw_target(ProgressDrawTarget::new_remote"
+        },
+        {
+          "from": "Calling Rust application",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "Progress increment of one bar",
+          "cite": "examples/multi.rs:47",
+          "has": "pb.inc(1)"
+        },
+        {
+          "from": "Progress state",
+          "to": "Style templates",
+          "kind": "chiama",
+          "data": "Progress state to show",
+          "cite": "src/state.rs:213",
+          "has": "format_state"
+        },
+        {
+          "from": "Style templates",
+          "to": "Progress rendering",
+          "kind": "trasferisce",
+          "data": "Finished lines of the bar",
+          "cite": "src/style.rs:428",
+          "has": "lines.push(LineType::Bar(expanded))"
         },
         {
           "from": "Progress state",
           "to": "Progress rendering",
-          "kind": "trasferisce",
-          "data": "Updated progress state",
-          "cite": "src/state.rs:213",
-          "has": "format_state"
+          "kind": "chiama",
+          "data": "Lines of one bar and draw request",
+          "cite": "src/state.rs:218",
+          "has": "drawable.draw()"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "Multiple progress bars",
+          "kind": "chiama",
+          "data": "Draw request of a grouped bar",
+          "cite": "src/draw_target.rs:366",
+          "has": "state.draw(force_draw, None, now)"
+        },
+        {
+          "from": "Multiple progress bars",
+          "to": "Multiple progress bars",
+          "kind": "trasforma",
+          "data": "Lines of all bars put in the order of the group",
+          "cite": "src/multi.rs:474",
+          "has": "draw_state.lines.extend_from_slice(&state.lines[..])"
+        },
+        {
+          "from": "Multiple progress bars",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "One drawing for the whole group",
+          "cite": "src/multi.rs:479",
+          "has": "drawable.draw()"
         },
         {
           "from": "Progress rendering",
           "to": "Terminal",
           "kind": "scrive",
-          "data": "Completed draw call",
-          "cite": "src/state.rs:218",
-          "has": "drawable.draw()"
+          "data": "Lines of all bars with cursor moves",
+          "cite": "src/draw_target.rs:580",
+          "has": "term.write_str(line.as_ref())"
         }
       ],
       "effects": [
         {
           "node": "Terminal",
           "what": "Displays several bars without each owning the whole terminal region."
+        }
+      ]
+    },
+    {
+      "name": "Turn a spinner in the background",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Calling Rust application",
+        "Steady ticker",
+        "Progress state",
+        "Style templates",
+        "Progress rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Calling Rust application",
+          "kind": "comando",
+          "what": "Enables the steady tick of a bar."
+        },
+        {
+          "node": "Steady ticker",
+          "kind": "orario",
+          "what": "The chosen interval passes."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Rust application",
+          "to": "Steady ticker",
+          "kind": "attiva",
+          "data": "Interval between two ticks",
+          "cite": "examples/long-spinner.rs:8",
+          "has": "pb.enable_steady_tick"
+        },
+        {
+          "from": "Steady ticker",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "Tick of the bar, until it is finished or dropped",
+          "cite": "src/progress_bar.rs:768",
+          "has": "state.tick(Instant::now())"
+        },
+        {
+          "from": "Progress state",
+          "to": "Style templates",
+          "kind": "chiama",
+          "data": "Tick count and message",
+          "cite": "src/state.rs:213",
+          "has": "format_state"
+        },
+        {
+          "from": "Style templates",
+          "to": "Style templates",
+          "kind": "trasforma",
+          "data": "Tick count turned into the next character of the spinner",
+          "cite": "src/style.rs:270",
+          "has": "self.current_tick_str(state)"
+        },
+        {
+          "from": "Style templates",
+          "to": "Progress rendering",
+          "kind": "trasferisce",
+          "data": "Line with the spinner",
+          "cite": "src/style.rs:428",
+          "has": "lines.push(LineType::Bar(expanded))"
+        },
+        {
+          "from": "Progress state",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "Draw request with the prepared lines",
+          "cite": "src/state.rs:218",
+          "has": "drawable.draw()"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Lines with cursor moves",
+          "cite": "src/draw_target.rs:580",
+          "has": "term.write_str(line.as_ref())"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows a moving spinner while the application works. Manual ticks draw nothing in the meantime."
+        }
+      ]
+    },
+    {
+      "name": "Show transfer speed and remaining time",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling Rust application",
+        "Progress state",
+        "Style templates",
+        "Human readable formats",
+        "Progress rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Calling Rust application",
+          "kind": "comando",
+          "what": "Reports the bytes done so far."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Rust application",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "Bytes done so far",
+          "cite": "examples/download-speed.rs:19",
+          "has": "pb.set_position(new)"
+        },
+        {
+          "from": "Progress state",
+          "to": "Progress state",
+          "kind": "trasforma",
+          "data": "Weighted speed of the last steps",
+          "cite": "src/state.rs:143",
+          "has": "self.state.est.record(pos, now)"
+        },
+        {
+          "from": "Progress state",
+          "to": "Style templates",
+          "kind": "chiama",
+          "data": "Position, length and speed",
+          "cite": "src/state.rs:213",
+          "has": "format_state"
+        },
+        {
+          "from": "Style templates",
+          "to": "Human readable formats",
+          "kind": "chiama",
+          "data": "Speed in bytes per second and remaining time",
+          "cite": "src/style.rs:338",
+          "has": "HumanBytes(state.per_sec() as u64)"
+        },
+        {
+          "from": "Human readable formats",
+          "to": "Style templates",
+          "kind": "trasferisce",
+          "data": "Text with a unit",
+          "cite": "src/format.rs:185",
+          "has": "{number:.2} {prefix}B"
+        },
+        {
+          "from": "Style templates",
+          "to": "Progress rendering",
+          "kind": "trasferisce",
+          "data": "Finished lines of the bar",
+          "cite": "src/style.rs:428",
+          "has": "lines.push(LineType::Bar(expanded))"
+        },
+        {
+          "from": "Progress state",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "Draw request with the prepared lines",
+          "cite": "src/state.rs:218",
+          "has": "drawable.draw()"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Lines with cursor moves",
+          "cite": "src/draw_target.rs:580",
+          "has": "term.write_str(line.as_ref())"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows sizes, speed and remaining time next to the bar."
+        }
+      ]
+    },
+    {
+      "name": "Draw a bar with a custom template",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling Rust application",
+        "Style templates",
+        "Progress state",
+        "Progress rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Calling Rust application",
+          "kind": "comando",
+          "what": "Gives a bar a template, characters or custom keys."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Rust application",
+          "to": "Style templates",
+          "kind": "chiama",
+          "data": "Template text, custom keys and characters",
+          "cite": "examples/download.rs:12",
+          "has": "ProgressStyle::with_template"
+        },
+        {
+          "from": "Style templates",
+          "to": "Style templates",
+          "kind": "trasforma",
+          "data": "Template text split into literals and keys",
+          "cite": "src/style.rs:53",
+          "has": "Template::from_str(template)"
+        },
+        {
+          "from": "Calling Rust application",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "Style of the bar",
+          "cite": "examples/download.rs:12",
+          "has": "pb.set_style("
+        },
+        {
+          "from": "Progress state",
+          "to": "Style templates",
+          "kind": "chiama",
+          "data": "Progress state to show",
+          "cite": "src/state.rs:213",
+          "has": "format_state"
+        },
+        {
+          "from": "Style templates",
+          "to": "Calling Rust application",
+          "kind": "chiama",
+          "data": "Progress state given to the function of a custom key",
+          "cite": "src/style.rs:252",
+          "has": "tracker.write(state"
+        },
+        {
+          "from": "Style templates",
+          "to": "Progress rendering",
+          "kind": "trasferisce",
+          "data": "Finished lines of the bar",
+          "cite": "src/style.rs:428",
+          "has": "lines.push(LineType::Bar(expanded))"
+        },
+        {
+          "from": "Progress state",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "Draw request with the prepared lines",
+          "cite": "src/state.rs:218",
+          "has": "drawable.draw()"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Lines with cursor moves",
+          "cite": "src/draw_target.rs:580",
+          "has": "term.write_str(line.as_ref())"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows the bar in the chosen form and colours."
+        }
+      ]
+    },
+    {
+      "name": "Reject an invalid template",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling Rust application",
+        "Style templates"
+      ],
+      "entries": [
+        {
+          "node": "Calling Rust application",
+          "kind": "comando",
+          "what": "Gives a template with a wrong key format."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Rust application",
+          "to": "Style templates",
+          "kind": "chiama",
+          "data": "Template text",
+          "cite": "examples/download.rs:12",
+          "has": "ProgressStyle::with_template"
+        },
+        {
+          "from": "Style templates",
+          "to": "Calling Rust application",
+          "kind": "trasferisce",
+          "data": "TemplateError with the unexpected character and the parser state",
+          "cite": "src/style.rs:629",
+          "has": "return Err(TemplateError"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calling Rust application",
+          "what": "Receives an error instead of a style."
+        }
+      ]
+    },
+    {
+      "name": "Refuse too few characters for a spinner or a bar",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling Rust application",
+        "Style templates"
+      ],
+      "entries": [
+        {
+          "node": "Calling Rust application",
+          "kind": "comando",
+          "what": "Gives a style fewer than two spinner strings or bar characters."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Rust application",
+          "to": "Style templates",
+          "kind": "chiama",
+          "data": "List with one spinner string",
+          "cite": "tests/spinner.rs:12",
+          "has": "tick_strings(&[\"-\"])"
+        },
+        {
+          "from": "Style templates",
+          "to": "Calling Rust application",
+          "kind": "trasferisce",
+          "data": "Panic with the reason",
+          "cite": "src/style.rs:123",
+          "has": "at least 2 tick strings required"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calling Rust application",
+          "what": "Stops with a panic that names the minimum. No error value is returned."
+        }
+      ]
+    },
+    {
+      "name": "Count ambiguous characters as wide",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling Rust application",
+        "Style templates",
+        "Progress state",
+        "Progress rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Calling Rust application",
+          "kind": "comando",
+          "what": "Chooses the East Asian widths for the whole process."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Rust application",
+          "to": "Style templates",
+          "kind": "chiama",
+          "data": "Choice of the wide widths",
+          "cite": "tests/width_cjk.rs:30",
+          "has": "Width::set_default_cjk(true)"
+        },
+        {
+          "from": "Style templates",
+          "to": "Style templates",
+          "kind": "trasforma",
+          "data": "Setting kept for all bars of the process",
+          "cite": "src/style.rs:1010",
+          "has": "WIDTH.is_cjk.store(is_cjk"
+        },
+        {
+          "from": "Calling Rust application",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "Next tick of a bar",
+          "cite": "tests/width_cjk.rs:31",
+          "has": "pb.tick()"
+        },
+        {
+          "from": "Progress state",
+          "to": "Style templates",
+          "kind": "chiama",
+          "data": "Progress state to show",
+          "cite": "src/state.rs:213",
+          "has": "format_state"
+        },
+        {
+          "from": "Style templates",
+          "to": "Style templates",
+          "kind": "trasforma",
+          "data": "Padding computed with the chosen widths",
+          "cite": "src/style.rs:796",
+          "has": "WIDTH.ansi_str(self.str)"
+        },
+        {
+          "from": "Style templates",
+          "to": "Progress rendering",
+          "kind": "trasferisce",
+          "data": "Finished lines of the bar",
+          "cite": "src/style.rs:428",
+          "has": "lines.push(LineType::Bar(expanded))"
+        },
+        {
+          "from": "Progress state",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "Draw request with the prepared lines",
+          "cite": "src/state.rs:218",
+          "has": "drawable.draw()"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Lines with cursor moves",
+          "cite": "src/draw_target.rs:580",
+          "has": "term.write_str(line.as_ref())"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows messages and bars padded and cut for a terminal that draws those characters in two columns."
+        }
+      ]
+    },
+    {
+      "name": "Print a log line above the bars",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling Rust application",
+        "Progress state",
+        "Multiple progress bars",
+        "Style templates",
+        "Progress rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Calling Rust application",
+          "kind": "comando",
+          "what": "Prints a line through a bar or through a group."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Rust application",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "Log line for one bar",
+          "cite": "examples/log.rs:10",
+          "has": "pb.println"
+        },
+        {
+          "from": "Calling Rust application",
+          "to": "Multiple progress bars",
+          "kind": "chiama",
+          "data": "Log line for a group",
+          "cite": "examples/multi.rs:27",
+          "has": "m.println(\"starting!\")"
+        },
+        {
+          "from": "Progress state",
+          "to": "Style templates",
+          "kind": "chiama",
+          "data": "Progress state to show below the log line",
+          "cite": "src/state.rs:174",
+          "has": "format_state"
+        },
+        {
+          "from": "Style templates",
+          "to": "Progress rendering",
+          "kind": "trasferisce",
+          "data": "Finished lines of the bar",
+          "cite": "src/style.rs:428",
+          "has": "lines.push(LineType::Bar(expanded))"
+        },
+        {
+          "from": "Progress state",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "Log line followed by the lines of the bar",
+          "cite": "src/state.rs:179",
+          "has": "drawable.draw()"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "Multiple progress bars",
+          "kind": "chiama",
+          "data": "Log line of a bar that belongs to a group",
+          "cite": "src/draw_target.rs:366",
+          "has": "state.draw(force_draw, None, now)"
+        },
+        {
+          "from": "Multiple progress bars",
+          "to": "Multiple progress bars",
+          "kind": "trasforma",
+          "data": "Log lines of the bars put above all the bars of the group",
+          "cite": "src/multi.rs:469",
+          "has": "draw_state.lines.append(&mut self.orphan_lines)"
+        },
+        {
+          "from": "Multiple progress bars",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "Log line followed by the lines of the group",
+          "cite": "src/multi.rs:479",
+          "has": "drawable.draw()"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Log line, then the bars again",
+          "cite": "src/draw_target.rs:580",
+          "has": "term.write_str(line.as_ref())"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Keeps the line above the bars. A hidden target prints nothing."
+        }
+      ]
+    },
+    {
+      "name": "Suspend the bars while the application prints",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling Rust application",
+        "Progress state",
+        "Multiple progress bars",
+        "Progress rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Calling Rust application",
+          "kind": "comando",
+          "what": "Passes a function that writes to the same terminal."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Rust application",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "Function to run without bars",
+          "cite": "src/progress_bar.rs:472",
+          "has": "pb.suspend(||"
+        },
+        {
+          "from": "Calling Rust application",
+          "to": "Multiple progress bars",
+          "kind": "chiama",
+          "data": "Function to run without the bars of a group",
+          "cite": "src/multi.rs:89",
+          "has": "m.suspend(||"
+        },
+        {
+          "from": "Progress state",
+          "to": "Multiple progress bars",
+          "kind": "chiama",
+          "data": "Function passed to the group of the bar, if it has one",
+          "cite": "src/state.rs:184",
+          "has": "suspend(f, now)"
+        },
+        {
+          "from": "Progress state",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "Request to clear the bar",
+          "cite": "src/state.rs:188",
+          "has": "drawable.clear()"
+        },
+        {
+          "from": "Multiple progress bars",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "Request to clear the whole group",
+          "cite": "src/multi.rs:568",
+          "has": "drawable.clear()"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Cleared lines",
+          "cite": "src/draw_target.rs:531",
+          "has": "term.clear_line()"
+        },
+        {
+          "from": "Progress state",
+          "to": "Calling Rust application",
+          "kind": "chiama",
+          "data": "Run of the function",
+          "cite": "src/state.rs:191",
+          "has": "let ret = f()"
+        },
+        {
+          "from": "Multiple progress bars",
+          "to": "Calling Rust application",
+          "kind": "chiama",
+          "data": "Run of the function, for a group",
+          "cite": "src/multi.rs:521",
+          "has": "let ret = f()"
+        },
+        {
+          "from": "Calling Rust application",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Text of the application",
+          "cite": "src/progress_bar.rs:473",
+          "has": "println!(\"Log message\")"
+        },
+        {
+          "from": "Progress state",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "Request to draw the bar again",
+          "cite": "src/state.rs:192",
+          "has": "self.draw(true, Instant::now())"
+        },
+        {
+          "from": "Multiple progress bars",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "Request to draw the group again",
+          "cite": "src/multi.rs:522",
+          "has": "self.draw(true, None, Instant::now())"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "The bars again",
+          "cite": "src/draw_target.rs:580",
+          "has": "term.write_str(line.as_ref())"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows the text of the application, then the bars again."
+        }
+      ]
+    },
+    {
+      "name": "Finish a progress bar",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling Rust application",
+        "Progress state",
+        "Style templates",
+        "Progress rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Calling Rust application",
+          "kind": "comando",
+          "what": "Finishes or abandons the bar, or drops its last handle."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Rust application",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "Request to finish, with an optional message",
+          "cite": "examples/single.rs:12",
+          "has": "pb.finish_with_message(\"done\")"
+        },
+        {
+          "from": "Progress state",
+          "to": "Progress state",
+          "kind": "trasforma",
+          "data": "Unfinished bar that is dropped, closed with its finish policy",
+          "cite": "src/state.rs:231",
+          "has": "self.finish_using_style(Instant::now(), self.on_finish.clone())"
+        },
+        {
+          "from": "Progress state",
+          "to": "Style templates",
+          "kind": "chiama",
+          "data": "Final position and message, unless the bar is cleared",
+          "cite": "src/state.rs:213",
+          "has": "format_state"
+        },
+        {
+          "from": "Style templates",
+          "to": "Progress rendering",
+          "kind": "trasferisce",
+          "data": "Last lines of the bar",
+          "cite": "src/style.rs:428",
+          "has": "lines.push(LineType::Bar(expanded))"
+        },
+        {
+          "from": "Progress state",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "Last drawing, without rate limit",
+          "cite": "src/state.rs:69",
+          "has": "self.draw(true, now)"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Last lines, or none for a cleared bar",
+          "cite": "src/draw_target.rs:580",
+          "has": "term.write_str(line.as_ref())"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Keeps the final bar or removes it, by the chosen method."
+        }
+      ]
+    },
+    {
+      "name": "Retire a dropped bar from its group",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Calling Rust application",
+        "Progress state",
+        "Progress rendering",
+        "Multiple progress bars"
+      ],
+      "entries": [
+        {
+          "node": "Calling Rust application",
+          "kind": "comando",
+          "what": "Drops the last handle of a bar in a group."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Rust application",
+          "to": "Progress state",
+          "kind": "attiva",
+          "data": "End of the last handle",
+          "cite": "tests/render.rs:199",
+          "has": "drop(pb1)"
+        },
+        {
+          "from": "Progress state",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "Notice that the bar is gone",
+          "cite": "src/state.rs:227",
+          "has": "self.draw_target.mark_zombie()"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "Multiple progress bars",
+          "kind": "chiama",
+          "data": "Index of the bar in the group",
+          "cite": "src/draw_target.rs:169",
+          "has": "mark_zombie(*idx)"
+        },
+        {
+          "from": "Multiple progress bars",
+          "to": "Multiple progress bars",
+          "kind": "trasforma",
+          "data": "First bar removed and its lines kept on the screen, or bar marked for a later drawing",
+          "cite": "src/multi.rs:397",
+          "has": "self.remove_idx(index)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Multiple progress bars",
+          "what": "Frees the place of the bar. Its last lines stay above the group until the group is cleared."
+        }
+      ]
+    },
+    {
+      "name": "Change the bars of a running group",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling Rust application",
+        "Multiple progress bars",
+        "Progress state",
+        "Progress rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Calling Rust application",
+          "kind": "comando",
+          "what": "Inserts or removes a bar while others advance."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Rust application",
+          "to": "Multiple progress bars",
+          "kind": "chiama",
+          "data": "Alignment of the group",
+          "cite": "examples/multi-tree-ext.rs:187",
+          "has": "mp.set_alignment(alignment)"
+        },
+        {
+          "from": "Calling Rust application",
+          "to": "Multiple progress bars",
+          "kind": "chiama",
+          "data": "New bar and its position",
+          "cite": "examples/multi-tree-ext.rs:225",
+          "has": "mp2.insert(item.index"
+        },
+        {
+          "from": "Calling Rust application",
+          "to": "Multiple progress bars",
+          "kind": "chiama",
+          "data": "Bar to remove",
+          "cite": "examples/multi-tree-ext.rs:233",
+          "has": "mp2.remove(pb)"
+        },
+        {
+          "from": "Multiple progress bars",
+          "to": "Progress state",
+          "kind": "usa",
+          "data": "Hidden target given to the removed bar",
+          "cite": "src/multi.rs:283",
+          "has": "state.draw_target = ProgressDrawTarget::hidden()"
+        },
+        {
+          "from": "Multiple progress bars",
+          "to": "Multiple progress bars",
+          "kind": "trasforma",
+          "data": "New order of the bars",
+          "cite": "src/multi.rs:539",
+          "has": "self.ordering.insert(pos, idx)"
+        },
+        {
+          "from": "Multiple progress bars",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "Next drawing of the group with its alignment",
+          "cite": "src/multi.rs:479",
+          "has": "drawable.draw()"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Lines of the remaining bars",
+          "cite": "src/draw_target.rs:580",
+          "has": "term.write_str(line.as_ref())"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows the group in its new order, aligned to the top or to the bottom."
+        },
+        {
+          "node": "Progress state",
+          "what": "The removed bar no longer draws."
+        }
+      ]
+    },
+    {
+      "name": "Clear a group from the terminal",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling Rust application",
+        "Multiple progress bars",
+        "Progress rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Calling Rust application",
+          "kind": "comando",
+          "what": "Clears the group, usually when its work is over."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Rust application",
+          "to": "Multiple progress bars",
+          "kind": "chiama",
+          "data": "Request to clear the group",
+          "cite": "examples/multi.rs:61",
+          "has": "m.clear()"
+        },
+        {
+          "from": "Multiple progress bars",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "Drawing without lines, with the lines of dropped bars added to those to clear",
+          "cite": "src/multi.rs:568",
+          "has": "drawable.clear()"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Cleared lines",
+          "cite": "src/draw_target.rs:531",
+          "has": "term.clear_line()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Loses all lines of the group, also those of dropped bars. The next drawing shows the bars that are left."
+        }
+      ]
+    },
+    {
+      "name": "Follow an iterator with a progress bar",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling Rust application",
+        "Iterator and stream wrappers",
+        "Progress state",
+        "Style templates",
+        "Progress rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Calling Rust application",
+          "kind": "comando",
+          "what": "Adds progress to an iterator and loops over it."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Rust application",
+          "to": "Iterator and stream wrappers",
+          "kind": "chiama",
+          "data": "Iterator to follow",
+          "cite": "examples/iterator.rs:8",
+          "has": ".progress()"
+        },
+        {
+          "from": "Iterator and stream wrappers",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "One step for each item",
+          "cite": "src/iter.rs:125",
+          "has": "self.progress.inc(1)"
+        },
+        {
+          "from": "Iterator and stream wrappers",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "End of the iterator",
+          "cite": "src/iter.rs:127",
+          "has": "self.progress.finish_using_style()"
+        },
+        {
+          "from": "Progress state",
+          "to": "Style templates",
+          "kind": "chiama",
+          "data": "Progress state to show",
+          "cite": "src/state.rs:213",
+          "has": "format_state"
+        },
+        {
+          "from": "Style templates",
+          "to": "Progress rendering",
+          "kind": "trasferisce",
+          "data": "Finished lines of the bar",
+          "cite": "src/style.rs:428",
+          "has": "lines.push(LineType::Bar(expanded))"
+        },
+        {
+          "from": "Progress state",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "Draw request with the prepared lines",
+          "cite": "src/state.rs:218",
+          "has": "drawable.draw()"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Lines with cursor moves",
+          "cite": "src/draw_target.rs:580",
+          "has": "term.write_str(line.as_ref())"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Advances the bar by one for each item and finishes it at the end."
+        }
+      ]
+    },
+    {
+      "name": "Count the bytes of a reader or writer",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling Rust application",
+        "Iterator and stream wrappers",
+        "Progress state",
+        "Style templates",
+        "Progress rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Calling Rust application",
+          "kind": "comando",
+          "what": "Copies data through a wrapped reader or writer."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Rust application",
+          "to": "Iterator and stream wrappers",
+          "kind": "chiama",
+          "data": "Reader to follow",
+          "cite": "src/progress_bar.rs:506",
+          "has": "pb.wrap_read(source)"
+        },
+        {
+          "from": "Calling Rust application",
+          "to": "Iterator and stream wrappers",
+          "kind": "chiama",
+          "data": "Writer to follow",
+          "cite": "src/progress_bar.rs:528",
+          "has": "pb.wrap_write(target)"
+        },
+        {
+          "from": "Iterator and stream wrappers",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "Position after the bytes read",
+          "cite": "src/iter.rs:159",
+          "has": "self.progress.set_position("
+        },
+        {
+          "from": "Iterator and stream wrappers",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "Position after the bytes written",
+          "cite": "src/iter.rs:419",
+          "has": "self.progress.set_position("
+        },
+        {
+          "from": "Iterator and stream wrappers",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "Highest recent position after a seek",
+          "cite": "src/iter.rs:205",
+          "has": "self.seek_max.update_seek(pos)"
+        },
+        {
+          "from": "Iterator and stream wrappers",
+          "to": "Calling Rust application",
+          "kind": "trasferisce",
+          "data": "Number of bytes, or the unchanged error of the reader",
+          "cite": "src/iter.rs:163",
+          "has": "Ok(inc)"
+        },
+        {
+          "from": "Progress state",
+          "to": "Style templates",
+          "kind": "chiama",
+          "data": "Progress state to show",
+          "cite": "src/state.rs:213",
+          "has": "format_state"
+        },
+        {
+          "from": "Style templates",
+          "to": "Progress rendering",
+          "kind": "trasferisce",
+          "data": "Finished lines of the bar",
+          "cite": "src/style.rs:428",
+          "has": "lines.push(LineType::Bar(expanded))"
+        },
+        {
+          "from": "Progress state",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "Draw request with the prepared lines",
+          "cite": "src/state.rs:218",
+          "has": "drawable.draw()"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Lines with cursor moves",
+          "cite": "src/draw_target.rs:580",
+          "has": "term.write_str(line.as_ref())"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows how much data has passed."
+        },
+        {
+          "node": "Calling Rust application",
+          "what": "Receives the same data and errors as without the wrapper."
+        }
+      ]
+    },
+    {
+      "name": "Count async transfers and stream items",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling Rust application",
+        "Iterator and stream wrappers",
+        "Progress state",
+        "Style templates",
+        "Progress rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Calling Rust application",
+          "kind": "comando",
+          "what": "Awaits a wrapped async reader, writer or stream."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Rust application",
+          "to": "Iterator and stream wrappers",
+          "kind": "chiama",
+          "data": "Tokio reader to follow, with the feature tokio",
+          "cite": "src/progress_bar.rs:579",
+          "has": "pb.wrap_async_read(source)"
+        },
+        {
+          "from": "Calling Rust application",
+          "to": "Iterator and stream wrappers",
+          "kind": "chiama",
+          "data": "Stream to follow, with the feature futures",
+          "cite": "src/progress_bar.rs:598",
+          "has": "pb.wrap_stream("
+        },
+        {
+          "from": "Iterator and stream wrappers",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "Position after a completed read",
+          "cite": "src/iter.rs:354",
+          "has": "self.progress.set_position(new)"
+        },
+        {
+          "from": "Iterator and stream wrappers",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "Position after a completed write",
+          "cite": "src/iter.rs:326",
+          "has": "self.progress.set_position(new)"
+        },
+        {
+          "from": "Iterator and stream wrappers",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "One step for each stream item",
+          "cite": "src/iter.rs:408",
+          "has": "this.progress.inc(1)"
+        },
+        {
+          "from": "Iterator and stream wrappers",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "End of the stream",
+          "cite": "src/iter.rs:409",
+          "has": "this.progress.finish_using_style()"
+        },
+        {
+          "from": "Progress state",
+          "to": "Style templates",
+          "kind": "chiama",
+          "data": "Progress state to show",
+          "cite": "src/state.rs:213",
+          "has": "format_state"
+        },
+        {
+          "from": "Style templates",
+          "to": "Progress rendering",
+          "kind": "trasferisce",
+          "data": "Finished lines of the bar",
+          "cite": "src/style.rs:428",
+          "has": "lines.push(LineType::Bar(expanded))"
+        },
+        {
+          "from": "Progress state",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "Draw request with the prepared lines",
+          "cite": "src/state.rs:218",
+          "has": "drawable.draw()"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Lines with cursor moves",
+          "cite": "src/draw_target.rs:580",
+          "has": "term.write_str(line.as_ref())"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Advances the bar with the async work."
+        }
+      ]
+    },
+    {
+      "name": "Follow a parallel iterator",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling Rust application",
+        "Iterator and stream wrappers",
+        "Progress state",
+        "Style templates",
+        "Progress rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Calling Rust application",
+          "kind": "comando",
+          "what": "Adds progress to a Rayon iterator, with the feature rayon."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Rust application",
+          "to": "Iterator and stream wrappers",
+          "kind": "chiama",
+          "data": "Parallel iterator and its length",
+          "cite": "src/lib.rs:173",
+          "has": ".progress_count(v.len() as u64)"
+        },
+        {
+          "from": "Iterator and stream wrappers",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "One step for each item, from any thread of Rayon",
+          "cite": "src/rayon.rs:189",
+          "has": "self.progress.inc(1)"
+        },
+        {
+          "from": "Progress state",
+          "to": "Style templates",
+          "kind": "chiama",
+          "data": "Progress state to show",
+          "cite": "src/state.rs:213",
+          "has": "format_state"
+        },
+        {
+          "from": "Style templates",
+          "to": "Progress rendering",
+          "kind": "trasferisce",
+          "data": "Finished lines of the bar",
+          "cite": "src/style.rs:428",
+          "has": "lines.push(LineType::Bar(expanded))"
+        },
+        {
+          "from": "Progress state",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "Draw request with the prepared lines",
+          "cite": "src/state.rs:218",
+          "has": "drawable.draw()"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Lines with cursor moves",
+          "cite": "src/draw_target.rs:580",
+          "has": "term.write_str(line.as_ref())"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows the common progress of all threads."
+        }
+      ]
+    },
+    {
+      "name": "Hide the bar when the output is not a terminal",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling Rust application",
+        "Progress state",
+        "Progress rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Calling Rust application",
+          "kind": "comando",
+          "what": "Creates a bar in a program whose standard error is redirected."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Rust application",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "Length of the bar",
+          "cite": "examples/single.rs:7",
+          "has": "ProgressBar::new(1024)"
+        },
+        {
+          "from": "Progress state",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "Request for the default target",
+          "cite": "src/progress_bar.rs:48",
+          "has": "ProgressDrawTarget::stderr()"
+        },
+        {
+          "from": "Terminal",
+          "to": "Progress rendering",
+          "kind": "legge",
+          "data": "Whether the stream is a terminal, and not a dumb one",
+          "cite": "src/draw_target.rs:80",
+          "has": "!term.is_term() || is_dumb()"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "Progress state",
+          "kind": "trasferisce",
+          "data": "Hidden target",
+          "cite": "src/draw_target.rs:81",
+          "has": "return Self::hidden()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Progress state",
+          "what": "Keeps counting without any drawing, so a log file stays clean."
+        }
+      ]
+    },
+    {
+      "name": "Restart a bar or its time estimate",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling Rust application",
+        "Progress state",
+        "Style templates",
+        "Progress rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Calling Rust application",
+          "kind": "comando",
+          "what": "Resets the whole bar, or only its estimate after a resumed job."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Rust application",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "Reset for a new job",
+          "cite": "src/lib.rs:132",
+          "has": "bar.reset()"
+        },
+        {
+          "from": "Calling Rust application",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "Reset of the estimate after a resumed download",
+          "cite": "examples/download-continued.rs:20",
+          "has": "pb.reset_eta()"
+        },
+        {
+          "from": "Progress state",
+          "to": "Progress state",
+          "kind": "trasforma",
+          "data": "Speed estimate cleared; with a full reset also position, time and status",
+          "cite": "src/state.rs:75",
+          "has": "self.state.est.reset(now)"
+        },
+        {
+          "from": "Progress state",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "Drawing after a full reset",
+          "cite": "src/state.rs:89",
+          "has": "self.draw(false, now)"
+        },
+        {
+          "from": "Progress state",
+          "to": "Style templates",
+          "kind": "chiama",
+          "data": "Progress state to show",
+          "cite": "src/state.rs:213",
+          "has": "format_state"
+        },
+        {
+          "from": "Style templates",
+          "to": "Progress rendering",
+          "kind": "trasferisce",
+          "data": "Finished lines of the bar",
+          "cite": "src/style.rs:428",
+          "has": "lines.push(LineType::Bar(expanded))"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Bar at its start",
+          "cite": "src/draw_target.rs:580",
+          "has": "term.write_str(line.as_ref())"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows the bar from zero, or a remaining time that ignores the earlier part."
+        }
+      ]
+    },
+    {
+      "name": "Print a duration or a size for people",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling Rust application",
+        "Human readable formats",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Calling Rust application",
+          "kind": "comando",
+          "what": "Formats a value without any bar."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Rust application",
+          "to": "Human readable formats",
+          "kind": "chiama",
+          "data": "Elapsed time",
+          "cite": "examples/cargowrap.rs:40",
+          "has": "HumanDuration(started.elapsed())"
+        },
+        {
+          "from": "Human readable formats",
+          "to": "Human readable formats",
+          "kind": "trasforma",
+          "data": "Duration rounded to its best unit",
+          "cite": "src/format.rs:133",
+          "has": "self.0.div_duration_f64(unit).round()"
+        },
+        {
+          "from": "Human readable formats",
+          "to": "Calling Rust application",
+          "kind": "trasferisce",
+          "data": "Text with the unit",
+          "cite": "src/format.rs:141",
+          "has": "write!(f, \"{t} {name}s\")"
+        },
+        {
+          "from": "Calling Rust application",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Sentence of the application",
+          "cite": "examples/cargowrap.rs:40",
+          "has": "println!(\"Done in {}\""
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows for example a number of seconds or minutes."
+        }
+      ]
+    },
+    {
+      "name": "Show a Cargo build in a spinner",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Example programs",
+        "Steady ticker",
+        "Progress state",
+        "Cargo command",
+        "Style templates",
+        "Progress rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Example programs",
+          "kind": "avvio di un processo",
+          "what": "The example cargowrap starts."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Example programs",
+          "to": "Steady ticker",
+          "kind": "attiva",
+          "data": "Interval of 200 milliseconds",
+          "cite": "examples/cargowrap.rs:13",
+          "has": "pb.enable_steady_tick"
+        },
+        {
+          "from": "Steady ticker",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "Tick of the spinner",
+          "cite": "src/progress_bar.rs:768",
+          "has": "state.tick(Instant::now())"
+        },
+        {
+          "from": "Example programs",
+          "to": "Cargo command",
+          "kind": "chiama",
+          "data": "Arguments build --release",
+          "cite": "examples/cargowrap.rs:20",
+          "has": "process::Command::new(\"cargo\")"
+        },
+        {
+          "from": "Cargo command",
+          "to": "Example programs",
+          "kind": "trasferisce",
+          "data": "Lines of standard error",
+          "cite": "examples/cargowrap.rs:27",
+          "has": "BufReader::new(p.stderr.take().unwrap()).lines()"
+        },
+        {
+          "from": "Example programs",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "Last line as the message",
+          "cite": "examples/cargowrap.rs:31",
+          "has": "pb.set_message("
+        },
+        {
+          "from": "Progress state",
+          "to": "Style templates",
+          "kind": "chiama",
+          "data": "Message and tick count",
+          "cite": "src/state.rs:213",
+          "has": "format_state"
+        },
+        {
+          "from": "Style templates",
+          "to": "Progress rendering",
+          "kind": "trasferisce",
+          "data": "Finished lines of the bar",
+          "cite": "src/style.rs:428",
+          "has": "lines.push(LineType::Bar(expanded))"
+        },
+        {
+          "from": "Progress state",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "Draw request with the prepared lines",
+          "cite": "src/state.rs:218",
+          "has": "drawable.draw()"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Lines with cursor moves",
+          "cite": "src/draw_target.rs:580",
+          "has": "term.write_str(line.as_ref())"
+        },
+        {
+          "from": "Example programs",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Total time, after the spinner is cleared",
+          "cite": "examples/cargowrap.rs:40",
+          "has": "println!(\"Done in {}\""
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows the last line of the build and then the total time. The exit code of Cargo is not checked."
+        }
+      ]
+    },
+    {
+      "name": "Check the drawing on an in-memory terminal",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Test suite",
+        "In-memory terminal",
+        "Progress state",
+        "Style templates",
+        "Progress rendering"
+      ],
+      "entries": [
+        {
+          "node": "Test suite",
+          "kind": "comando",
+          "what": "cargo test runs with the feature in_memory."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Test suite",
+          "to": "In-memory terminal",
+          "kind": "chiama",
+          "data": "Rows and columns of the terminal",
+          "cite": "tests/render.rs:13",
+          "has": "InMemoryTerm::new(10, 80)"
+        },
+        {
+          "from": "Test suite",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "Tick of a bar on that terminal",
+          "cite": "tests/render.rs:21",
+          "has": "pb.tick()"
+        },
+        {
+          "from": "Progress state",
+          "to": "Style templates",
+          "kind": "chiama",
+          "data": "Progress state to show",
+          "cite": "src/state.rs:213",
+          "has": "format_state"
+        },
+        {
+          "from": "Style templates",
+          "to": "Progress rendering",
+          "kind": "trasferisce",
+          "data": "Finished lines of the bar",
+          "cite": "src/style.rs:428",
+          "has": "lines.push(LineType::Bar(expanded))"
+        },
+        {
+          "from": "Progress state",
+          "to": "Progress rendering",
+          "kind": "chiama",
+          "data": "Draw request with the prepared lines",
+          "cite": "src/state.rs:218",
+          "has": "drawable.draw()"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "In-memory terminal",
+          "kind": "scrive",
+          "data": "Same cursor moves and text as for a terminal",
+          "cite": "src/draw_target.rs:371",
+          "has": "draw_state.draw_to_term(term_like, last_line_count)"
+        },
+        {
+          "from": "In-memory terminal",
+          "to": "In-memory terminal",
+          "kind": "trasforma",
+          "data": "Escape codes turned into a screen",
+          "cite": "src/in_memory.rs:213",
+          "has": "self.parser.write_all(s.as_bytes())"
+        },
+        {
+          "from": "In-memory terminal",
+          "to": "Test suite",
+          "kind": "legge",
+          "data": "Visible text",
+          "cite": "tests/render.rs:23",
+          "has": "in_mem.contents()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Test suite",
+          "what": "Compares the screen with the expected text."
         }
       ]
     },
@@ -249,13 +2271,19 @@
       "nodes": [
         "Github Actions",
         "Tests and cross-compilation",
+        "Test suite",
         "Indicatif"
       ],
       "entries": [
         {
           "node": "Github Actions",
           "kind": "evento del repository",
-          "what": "Runs on a configured CI trigger."
+          "what": "A push to main or a pull request."
+        },
+        {
+          "node": "Github Actions",
+          "kind": "orario",
+          "what": "Every Friday at 06:43 UTC."
         }
       ],
       "arrows": [
@@ -263,9 +2291,17 @@
           "from": "Github Actions",
           "to": "Tests and cross-compilation",
           "kind": "attiva",
-          "data": "Cargo features job",
+          "data": "Push, pull request or weekly schedule",
+          "cite": ".github/workflows/rust.yml:6",
+          "has": "pull_request:"
+        },
+        {
+          "from": "Tests and cross-compilation",
+          "to": "Test suite",
+          "kind": "attiva",
+          "data": "Tests with all, default and no default features",
           "cite": ".github/workflows/rust.yml:44",
-          "has": "cargo test"
+          "has": "cargo test ${{ matrix.features }}"
         },
         {
           "from": "Tests and cross-compilation",
@@ -274,12 +2310,154 @@
           "data": "Minimum supported compiler library check",
           "cite": ".github/workflows/rust.yml:68",
           "has": "cargo check --lib --all-features"
+        },
+        {
+          "from": "Tests and cross-compilation",
+          "to": "Indicatif",
+          "kind": "attiva",
+          "data": "ARMv5 Linux build",
+          "cite": ".github/workflows/rust.yml:59",
+          "has": "cross build --target"
+        },
+        {
+          "from": "Tests and cross-compilation",
+          "to": "Indicatif",
+          "kind": "attiva",
+          "data": "Documentation build without warnings",
+          "cite": ".github/workflows/rust.yml:81",
+          "has": "cargo doc --no-deps"
+        },
+        {
+          "from": "Tests and cross-compilation",
+          "to": "Indicatif",
+          "kind": "attiva",
+          "data": "Format and lint checks",
+          "cite": ".github/workflows/rust.yml:79",
+          "has": "cargo clippy --all-targets"
+        },
+        {
+          "from": "Tests and cross-compilation",
+          "to": "Indicatif",
+          "kind": "attiva",
+          "data": "Audit of the dependencies",
+          "cite": ".github/workflows/rust.yml:89",
+          "has": "EmbarkStudios/cargo-deny-action@v2"
         }
       ],
       "effects": [
         {
           "node": "Indicatif",
-          "what": "Reports test, cross-build and compiler compatibility results."
+          "what": "Has test, cross-build, compiler, lint, documentation and licence results for the change. Nothing is published."
+        },
+        {
+          "node": "Test suite",
+          "what": "Passes or fails in each of the seven matrix jobs."
+        }
+      ]
+    },
+    {
+      "name": "Propose dependency updates",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "crates.io",
+        "Dependabot",
+        "GitHub",
+        "Github Actions"
+      ],
+      "entries": [
+        {
+          "node": "Dependabot",
+          "kind": "orario",
+          "what": "Every day, for the crates and for the actions."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "crates.io",
+          "to": "Dependabot",
+          "kind": "legge",
+          "data": "Published versions of the crates",
+          "cite": ".github/dependabot.yml:3",
+          "has": "package-ecosystem: cargo"
+        },
+        {
+          "from": "GitHub",
+          "to": "Dependabot",
+          "kind": "legge",
+          "data": "Published versions of the actions",
+          "cite": ".github/dependabot.yml:7",
+          "has": "package-ecosystem: github-actions"
+        },
+        {
+          "from": "Dependabot",
+          "to": "GitHub",
+          "kind": "invia",
+          "data": "Pull request with the new version",
+          "cite": ".github/dependabot.yml:6",
+          "has": "interval: daily"
+        },
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Pull request event",
+          "cite": ".github/workflows/rust.yml:6",
+          "has": "pull_request:"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "Receives a pull request with the new versions."
+        },
+        {
+          "node": "Github Actions",
+          "what": "Checks the pull request."
+        }
+      ]
+    },
+    {
+      "name": "Build the documentation on docs.rs",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Indicatif",
+        "docs.rs"
+      ],
+      "entries": [
+        {
+          "node": "docs.rs",
+          "kind": "evento del repository",
+          "what": "A new version is published on crates.io."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Indicatif",
+          "to": "docs.rs",
+          "kind": "legge",
+          "data": "All features and the docsrs configuration",
+          "cite": "Cargo.toml:45",
+          "has": "[package.metadata.docs.rs]"
+        },
+        {
+          "from": "docs.rs",
+          "to": "docs.rs",
+          "kind": "trasforma",
+          "data": "Optional items marked with the feature they need",
+          "cite": "src/lib.rs:308",
+          "has": "cfg_attr(docsrs, feature(doc_cfg))"
+        }
+      ],
+      "effects": [
+        {
+          "node": "docs.rs",
+          "what": "Shows the API with a mark on the items that need a feature."
         }
       ]
     }
@@ -328,7 +2506,19 @@
   "gaps": [
     {
       "what": "The actual terminal display is platform-dependent.",
-      "why": "The case is grounded in source and the in-memory rendering suite rather than observing a live terminal."
+      "why": "Width, colours and the test for a terminal come from the crate console (src/term_like.rs:41, src/draw_target.rs:80). The suite of tests/render.rs draws on a terminal in memory, not on a real one."
+    },
+    {
+      "what": "The release of a new version has no flow.",
+      "why": "No workflow, script or page publishes the crate or creates a release. README.md:4 only shows the published version."
+    },
+    {
+      "what": "What the calls of the library look like in a real program is taken from the examples, the tests and the documentation.",
+      "why": "The callers are programs outside the repository. The entry kind comando stands for a function call, because the closed list of entry kinds has none."
+    },
+    {
+      "what": "Which advisory database the audit job reads is not established.",
+      "why": "The action cargo-deny runs without arguments (.github/workflows/rust.yml:89) and deny.toml sets only the licences, so the source of its data is outside the repository."
     }
   ]
 }

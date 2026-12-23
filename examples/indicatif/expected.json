@@ -51,7 +51,22 @@
         "entry_files": [
           "src/lib.rs",
           "examples/single.rs",
-          "examples/multi.rs"
+          "examples/multi.rs",
+          "examples/tokio.rs",
+          "examples/cargo.rs",
+          "examples/cargowrap.rs",
+          "examples/download-continued.rs",
+          "examples/download-speed.rs",
+          "examples/download.rs",
+          "examples/fastbar.rs",
+          "examples/finebars.rs",
+          "examples/iterator.rs",
+          "examples/log.rs",
+          "examples/long-spinner.rs",
+          "examples/morebars.rs",
+          "examples/multi-tree-ext.rs",
+          "examples/multi-tree.rs",
+          "examples/yarnish.rs"
         ],
         "build_tags": [
           "default",
@@ -59,7 +74,11 @@
           "improved_unicode",
           "in_memory",
           "futures",
-          "wasmbind"
+          "wasmbind",
+          "rayon",
+          "tokio",
+          "unicode-segmentation",
+          "vt100"
         ]
       }
     }
@@ -70,6 +89,16 @@
       "tool": "rust",
       "version": "1.85",
       "declared_in": "Cargo.toml#package.rust-version"
+    },
+    {
+      "tool": "rust",
+      "version": "stable",
+      "declared_in": ".github/workflows/rust.yml:18"
+    },
+    {
+      "tool": "rust",
+      "version": "beta",
+      "declared_in": ".github/workflows/rust.yml:29"
     }
   ],
   "dependencies": [
@@ -211,6 +240,12 @@
   "traps": [
     "Cargo default features do not enable the tests/render.rs in-memory suite.",
     "The CI test step only expands features. The ARM target has a separate cross-build, not an ARM test command.",
-    "Progress bars default to stderr and can be hidden when the target is not a terminal."
+    "Progress bars default to stderr and can be hidden when the target is not a terminal.",
+    "The matrix entry with the ARM target and use-cross runs the same plain cargo test --all-features as the others: the step reads neither value.",
+    "The 17 examples are targets of the one package that Cargo finds by folder. They are not units, and Cargo.toml has no line for them.",
+    "rayon, tokio, unicode-segmentation and vt100 are also features, made by Cargo from the optional dependencies without a dep: line.",
+    "tokio is declared twice: optional for the library and as a development dependency for the examples.",
+    "examples/download*.rs download nothing: they count up to a fixed size. Only examples/cargowrap.rs starts another program.",
+    "CLICOLOR_FORCE is read by the crate console, not by a line of this repository."
   ]
 }
