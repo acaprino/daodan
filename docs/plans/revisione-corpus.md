@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63377 voci aggiunte, 16647 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63377 voci aggiunte, 16761 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [otel-demo](../../examples/otel-demo/) | 300 | 323 | 24 | 36 → 46 | 153 → 224 | 3 → 8 | 71 → 74 | 23/12 12:14 |
 | [opengym](../../examples/opengym/) | 769 | 236 | 50 | 34 → 100 | 85 → 143 | 4 → 14 | 46 → 52 | 23/12 12:14 |
 | [opengist](../../examples/opengist/) | 165 | 76 | 13 | 89 → 96 | 60 → 74 | 3 → 5 | 46 → 45 | 23/12 12:14 |
 | [openbudgeteer](../../examples/openbudgeteer/) | 60 | 83 | 18 | 67 → 70 | 31 → 35 | 5 → 5 | 46 → 44 | 23/12 12:14 |
@@ -248,7 +249,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [workbench-gtk](../../examples/workbench-gtk/) | 195 | 77 | 9 | 23 → 45 | 34 → 61 | 1 → 2 | 26 → 32 | 23/12 11:47 |
 | [wikipedia-ios](../../examples/wikipedia-ios/) | 655 | 71 | 15 | 5 → 76 | 31 → 74 | 6 → 11 | 5 → 13 | 23/12 11:47 |
 | [umami](../../examples/umami/) | 351 | 88 | 17 | 104 → 143 | 77 → 85 | 3 → 3 | 46 → 44 | 23/12 11:47 |
-| [otel-demo](../../examples/otel-demo/) | 300 | 209 | 24 | 36 → 46 | 153 → 224 | 3 → 8 | 71 → 74 | 23/12 11:47 |
 | [tinyxml2](../../examples/tinyxml2/) | 55 | 46 | 21 | 12 → 19 | 34 → 40 | 0 → 1 | 19 → 16 | 23/12 11:46 |
 | [seal-android](../../examples/seal-android/) | 93 | 45 | 13 | 22 → 40 | 11 → 11 | 1 → 0 | 13 → 19 | 23/12 11:46 |
 | [pot-desktop](../../examples/pot-desktop/) | 450 | 47 | 38 | 12 → 50 | 21 → 52 | 10 → 13 | 6 → 19 | 23/12 11:46 |
