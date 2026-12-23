@@ -44,6 +44,7 @@
         "servicemanagement",
         "carbon-hitoolbox",
         "applicationservices",
+        "avfoundation",
         "oslog",
         "xcode",
         "swiftpm",
@@ -88,6 +89,11 @@
           "declared_in": "MonitorControl.xcodeproj/project.pbxproj:969"
         },
         {
+          "tool": "xcode",
+          "version": "13.0 (compatibilityVersion)",
+          "declared_in": "MonitorControl.xcodeproj/project.pbxproj:451"
+        },
+        {
           "tool": "macos",
           "version": "10.14",
           "declared_in": "MonitorControl.xcodeproj/project.pbxproj:964"
@@ -123,7 +129,21 @@
       "to": "MonitorControlHelper",
       "kind": "launches",
       "at": "MonitorControl/Support/AppDelegate.swift:322",
-      "what": "SMLoginItemSetEnabled registers the helper as login item; the helper then launches the main app (MonitorControlHelper/main.swift:16)"
+      "what": "SMLoginItemSetEnabled registers the helper as login item (or removes it), so macOS starts it at login; the app never starts the helper process itself"
+    },
+    {
+      "from": "MonitorControlHelper",
+      "to": "MonitorControl",
+      "kind": "launches",
+      "at": "MonitorControlHelper/main.swift:16",
+      "what": "at login the helper launches the app bundle four folders above its own, unless an app with that bundle identifier is already running, then quits"
+    },
+    {
+      "from": "MonitorControlHelper",
+      "to": "MonitorControl",
+      "kind": "config",
+      "at": "MonitorControl.xcodeproj/project.pbxproj:581",
+      "what": "the Sync Version Numbers phase of the helper target reads CFBundleShortVersionString from MonitorControl/Info.plist; its Increase Build Number phase (562) also rewrites CFBundleVersion there"
     }
   ],
   "externals": [
@@ -263,6 +283,67 @@
       },
       {
         "module": "MonitorControl",
+        "label": "Settings… icon",
+        "in": "MonitorControl/Support/MenuHandler.swift",
+        "at": "MonitorControl/Support/MenuHandler.swift:248",
+        "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.prefsClicked"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Check for updates… icon",
+        "in": "MonitorControl/Support/MenuHandler.swift",
+        "at": "MonitorControl/Support/MenuHandler.swift:261",
+        "action": "SPUStandardUpdaterController.checkForUpdates"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Quit icon",
+        "in": "MonitorControl/Support/MenuHandler.swift",
+        "at": "MonitorControl/Support/MenuHandler.swift:274",
+        "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.quitClicked"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Enable smooth brightness transitions",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:62",
+        "action": "MainPrefsViewController.enableSmooth",
+        "handler": "MonitorControl/View Controllers/Preferences/MainPrefsViewController.swift::MainPrefsViewController.enableSmooth"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Combine hardware and software dimming",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:86",
+        "action": "MainPrefsViewController.combinedBrightness",
+        "handler": "MonitorControl/View Controllers/Preferences/MainPrefsViewController.swift::MainPrefsViewController.combinedBrightness"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Sync brightness changes from Built-in and Apple displays",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:111",
+        "action": "MainPrefsViewController.enableBrightnessSync",
+        "handler": "MonitorControl/View Controllers/Preferences/MainPrefsViewController.swift::MainPrefsViewController.enableBrightnessSync"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Allow zero brightness via software or combined dimming",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:136",
+        "action": "MainPrefsViewController.allowZeroSwBrightness",
+        "handler": "MonitorControl/View Controllers/Preferences/MainPrefsViewController.swift::MainPrefsViewController.allowZeroSwBrightness"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "startup action popup",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:183",
+        "action": "MainPrefsViewController.startupAction",
+        "handler": "MonitorControl/View Controllers/Preferences/MainPrefsViewController.swift::MainPrefsViewController.startupAction"
+      },
+      {
+        "module": "MonitorControl",
         "label": "Start at login",
         "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
         "at": "MonitorControl/UI/Base.lproj/Main.storyboard:256",
@@ -274,7 +355,8 @@
         "label": "Automatically check for updates",
         "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
         "at": "MonitorControl/UI/Base.lproj/Main.storyboard:269",
-        "action": "MainPrefsViewController.automaticUpdateCheck"
+        "action": "MainPrefsViewController.automaticUpdateCheck",
+        "handler": "MonitorControl/View Controllers/Preferences/MainPrefsViewController.swift::MainPrefsViewController.automaticUpdateCheck"
       },
       {
         "module": "MonitorControl",
@@ -294,11 +376,123 @@
       },
       {
         "module": "MonitorControl",
+        "label": "menu item style popup",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:406",
+        "action": "MenuslidersPrefsViewController.menuItemStyle",
+        "handler": "MonitorControl/View Controllers/Preferences/MenuslidersPrefsViewController.swift::MenuslidersPrefsViewController.menuItemStyle"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Quit application",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:430",
+        "action": "MenuslidersPrefsViewController.quitApplicationClicked",
+        "handler": "MonitorControl/View Controllers/Preferences/MenuslidersPrefsViewController.swift::MenuslidersPrefsViewController.quitApplicationClicked"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Show brightness slider in menu",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:458",
+        "action": "MenuslidersPrefsViewController.showBrightnessSliderClicked",
+        "handler": "MonitorControl/View Controllers/Preferences/MenuslidersPrefsViewController.swift::MenuslidersPrefsViewController.showBrightnessSliderClicked"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Enable for Apple branded and built-in displays as well",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:482",
+        "action": "MenuslidersPrefsViewController.showAppleFromMenuClicked",
+        "handler": "MonitorControl/View Controllers/Preferences/MenuslidersPrefsViewController.swift::MenuslidersPrefsViewController.showAppleFromMenuClicked"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Show volume slider in menu",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:515",
+        "action": "MenuslidersPrefsViewController.showVolumeSliderClicked",
+        "handler": "MonitorControl/View Controllers/Preferences/MenuslidersPrefsViewController.swift::MenuslidersPrefsViewController.showVolumeSliderClicked"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Show contrast slider in menu",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:528",
+        "action": "MenuslidersPrefsViewController.showContrastSliderClicked",
+        "handler": "MonitorControl/View Controllers/Preferences/MenuslidersPrefsViewController.swift::MenuslidersPrefsViewController.showContrastSliderClicked"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "slider grouping popup",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:568",
+        "action": "MenuslidersPrefsViewController.multiSliders",
+        "handler": "MonitorControl/View Controllers/Preferences/MenuslidersPrefsViewController.swift::MenuslidersPrefsViewController.multiSliders"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Enable slider snapping",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:607",
+        "action": "MenuslidersPrefsViewController.enableSliderSnapClicked",
+        "handler": "MonitorControl/View Controllers/Preferences/MenuslidersPrefsViewController.swift::MenuslidersPrefsViewController.enableSliderSnapClicked"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Show slider tick marks",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:632",
+        "action": "MenuslidersPrefsViewController.showTickMarks",
+        "handler": "MonitorControl/View Controllers/Preferences/MenuslidersPrefsViewController.swift::MenuslidersPrefsViewController.showTickMarks"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Show percentages",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:656",
+        "action": "MenuslidersPrefsViewController.enableSliderPercent",
+        "handler": "MonitorControl/View Controllers/Preferences/MenuslidersPrefsViewController.swift::MenuslidersPrefsViewController.enableSliderPercent"
+      },
+      {
+        "module": "MonitorControl",
         "label": "keyboard brightness popup",
         "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
         "at": "MonitorControl/UI/Base.lproj/Main.storyboard:769",
         "action": "KeyboardPrefsViewController.keyboardBrightness",
         "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.updateMenusAndKeys"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Do not use alternative brightness keys",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:866",
+        "action": "KeyboardPrefsViewController.disableAltBrightnessKeys",
+        "handler": "MonitorControl/View Controllers/Preferences/KeyboardPrefsViewController.swift::KeyboardPrefsViewController.disableAltBrightnessKeys"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "displays controlled by the brightness keys popup",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:908",
+        "action": "KeyboardPrefsViewController.multiKeyboardBrightness",
+        "handler": "MonitorControl/View Controllers/Preferences/KeyboardPrefsViewController.swift::KeyboardPrefsViewController.multiKeyboardBrightness"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Use fine OSD scale for brightness and contrast",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:941",
+        "action": "KeyboardPrefsViewController.useFineScaleClicked",
+        "handler": "MonitorControl/View Controllers/Preferences/KeyboardPrefsViewController.swift::KeyboardPrefsViewController.useFineScaleClicked"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Separate scales for combined hardware & software dimming",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:966",
+        "action": "KeyboardPrefsViewController.separateCombinedScale",
+        "handler": "MonitorControl/View Controllers/Preferences/KeyboardPrefsViewController.swift::KeyboardPrefsViewController.separateCombinedScale"
       },
       {
         "module": "MonitorControl",
@@ -310,31 +504,211 @@
       },
       {
         "module": "MonitorControl",
+        "label": "displays controlled by the volume keys popup",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1115",
+        "action": "KeyboardPrefsViewController.multiKeyboardVolume",
+        "handler": "MonitorControl/View Controllers/Preferences/KeyboardPrefsViewController.swift::KeyboardPrefsViewController.multiKeyboardVolume"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Use fine OSD scale for volume",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1159",
+        "action": "KeyboardPrefsViewController.useFineScaleVolumeClicked",
+        "handler": "MonitorControl/View Controllers/Preferences/KeyboardPrefsViewController.swift::KeyboardPrefsViewController.useFineScaleVolumeClicked"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Show advanced settings",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1231",
+        "action": "DisplaysPrefsViewController.showAdvancedClicked",
+        "handler": "MonitorControl/View Controllers/Preferences/DisplaysPrefsViewController.swift::DisplaysPrefsViewController.showAdvancedClicked"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Use hardware DDC control",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1297",
+        "action": "DisplaysPrefsCellView.ddcButtonToggled",
+        "handler": "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift::DisplaysPrefsCellView.ddcButtonToggled"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Enable keyboard control for display",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1308",
+        "action": "DisplaysPrefsCellView.enabledButtonToggled",
+        "handler": "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift::DisplaysPrefsCellView.enabledButtonToggled"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "display name field",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1350",
+        "action": "DisplaysPrefsCellView.friendlyNameValueChanged",
+        "handler": "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift::DisplaysPrefsCellView.friendlyNameValueChanged"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Disable macOS volume OSD",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1379",
+        "action": "DisplaysPrefsCellView.disableVolumeOSDButton",
+        "handler": "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift::DisplaysPrefsCellView.disableVolumeOSDButton"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "DDC polling count field",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1405",
+        "action": "DisplaysPrefsCellView.pollingCountValueChanged",
+        "handler": "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift::DisplaysPrefsCellView.pollingCountValueChanged"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "audio device name override field",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1418",
+        "action": "DisplaysPrefsCellView.audioDeviceNameOverride",
+        "handler": "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift::DisplaysPrefsCellView.audioDeviceNameOverride"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "minimum DDC value fields (brightness, volume, contrast)",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1430",
+        "action": "DisplaysPrefsCellView.minDDCOverride",
+        "handler": "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift::DisplaysPrefsCellView.minDDCOverride"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "maximum DDC value fields (brightness, volume, contrast)",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1454",
+        "action": "DisplaysPrefsCellView.maxDDCOverride",
+        "handler": "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift::DisplaysPrefsCellView.maxDDCOverride"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "DDC polling mode popup",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1486",
+        "action": "DisplaysPrefsCellView.pollingModeValueChanged",
+        "handler": "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift::DisplaysPrefsCellView.pollingModeValueChanged"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Enable Mute DDC command",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1506",
+        "action": "DisplaysPrefsCellView.enableMuteButtonToggled",
+        "handler": "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift::DisplaysPrefsCellView.enableMuteButtonToggled"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "DDC curve sliders (brightness, volume, contrast)",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1586",
+        "action": "DisplaysPrefsCellView.curveDDC",
+        "handler": "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift::DisplaysPrefsCellView.curveDDC"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "DDC control enabled checkboxes (brightness, volume, contrast)",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1605",
+        "action": "DisplaysPrefsCellView.unavailableDDC",
+        "handler": "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift::DisplaysPrefsCellView.unavailableDDC"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "invert DDC checkboxes (brightness, volume, contrast)",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1636",
+        "action": "DisplaysPrefsCellView.invertDDC",
+        "handler": "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift::DisplaysPrefsCellView.invertDDC"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "remap DDC code fields (brightness, volume, contrast)",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1694",
+        "action": "DisplaysPrefsCellView.remapDDC",
+        "handler": "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift::DisplaysPrefsCellView.remapDDC"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Longer delay during DDC read operations",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1780",
+        "action": "DisplaysPrefsCellView.longerDelayButtonToggled",
+        "handler": "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift::DisplaysPrefsCellView.longerDelayButtonToggled"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "combined brightness switching point slider",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1811",
+        "action": "DisplaysPrefsCellView.combinedBrightnessSwitchingPoint",
+        "handler": "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift::DisplaysPrefsCellView.combinedBrightnessSwitchingPoint"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Get current",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1822",
+        "action": "DisplaysPrefsCellView.updateWithCurrentAudioName",
+        "handler": "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift::DisplaysPrefsCellView.updateWithCurrentAudioName"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Reset settings",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1863",
+        "action": "DisplaysPrefsCellView.resetSettings",
+        "handler": "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift::DisplaysPrefsCellView.resetSettings"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Avoid gamma table manipulation",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1874",
+        "action": "DisplaysPrefsCellView.avoidGamma",
+        "handler": "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift::DisplaysPrefsCellView.avoidGamma"
+      },
+      {
+        "module": "MonitorControl",
         "label": "Check for Updates",
         "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
         "at": "MonitorControl/UI/Base.lproj/Main.storyboard:2019",
-        "action": "AboutPrefsViewController.checkForUpdates(sender:)"
+        "action": "AboutPrefsViewController.checkForUpdates(sender:)",
+        "handler": "MonitorControl/View Controllers/Preferences/AboutPrefsViewController.swift::AboutPrefsViewController.checkForUpdates"
       },
       {
         "module": "MonitorControl",
         "label": "Special thanks to our contributors!",
         "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
         "at": "MonitorControl/UI/Base.lproj/Main.storyboard:2031",
-        "action": "AboutPrefsViewController.openContributorsPage"
+        "action": "AboutPrefsViewController.openContributorsPage",
+        "handler": "MonitorControl/View Controllers/Preferences/AboutPrefsViewController.swift::AboutPrefsViewController.openContributorsPage"
       },
       {
         "module": "MonitorControl",
         "label": "Donate",
         "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
         "at": "MonitorControl/UI/Base.lproj/Main.storyboard:2042",
-        "action": "AboutPrefsViewController.openDonate"
+        "action": "AboutPrefsViewController.openDonate",
+        "handler": "MonitorControl/View Controllers/Preferences/AboutPrefsViewController.swift::AboutPrefsViewController.openDonate"
       },
       {
         "module": "MonitorControl",
         "label": "https://monitorcontrol.app",
         "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
         "at": "MonitorControl/UI/Base.lproj/Main.storyboard:2057",
-        "action": "AboutPrefsViewController.openWebPage"
+        "action": "AboutPrefsViewController.openWebPage",
+        "handler": "MonitorControl/View Controllers/Preferences/AboutPrefsViewController.swift::AboutPrefsViewController.openWebPage"
       },
       {
         "module": "MonitorControl",
@@ -357,7 +731,8 @@
         "label": "Start using MonitorControl",
         "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
         "at": "MonitorControl/UI/Base.lproj/Main.storyboard:2260",
-        "action": "OnboardingViewController.closeButtonTouched"
+        "action": "OnboardingViewController.closeButtonTouched",
+        "handler": "MonitorControl/View Controllers/Onboarding/OnboardingViewController.swift::OnboardingViewController.closeButtonTouched"
       }
     ],
     "event": [
@@ -371,7 +746,7 @@
         "module": "MonitorControl",
         "kind": "Carbon global hot key handler",
         "at": "MonitorControl/Support/KeyboardShortcuts.swift:289",
-        "handler": "MonitorControl/Support/KeyboardShortcutsManager.swift::KeyboardShortcutsManager.brightness",
+        "handler": "MonitorControl/Support/KeyboardShortcuts.swift::KeyboardShortcuts.handleEvent",
         "actions": [
           "brightnessUp",
           "brightnessDown",
@@ -415,13 +790,44 @@
       {
         "module": "MonitorControl",
         "kind": "accessibility API change (distributed notification)",
-        "at": "MonitorControl/Support/AppDelegate.swift:197"
+        "at": "MonitorControl/Support/AppDelegate.swift:197",
+        "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.updateMediaKeyTap"
       },
       {
         "module": "MonitorControl",
         "kind": "NSMenuDelegate menuWillOpen",
         "at": "MonitorControl/Support/MenuHandler.swift:22",
         "handler": "MonitorControl/Support/MenuHandler.swift::MenuHandler.menuWillOpen"
+      },
+      {
+        "module": "MonitorControl",
+        "kind": "NSApplicationDelegate reopen Apple event (the app is opened again while it runs)",
+        "at": "MonitorControl/Support/AppDelegate.swift:100",
+        "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.applicationShouldHandleReopen"
+      },
+      {
+        "module": "MonitorControl",
+        "kind": "NSApplicationDelegate applicationWillTerminate",
+        "at": "MonitorControl/Support/AppDelegate.swift:108",
+        "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.applicationWillTerminate"
+      },
+      {
+        "module": "MonitorControl",
+        "kind": "status item visibility change (KVO)",
+        "at": "MonitorControl/Support/AppDelegate.swift:198",
+        "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.statusItemVisibilityChanged"
+      },
+      {
+        "module": "MonitorControl",
+        "kind": "menuIcon preference change (UserDefaults KVO)",
+        "at": "MonitorControl/View Controllers/Preferences/MenuslidersPrefsViewController.swift:83",
+        "handler": "MonitorControl/View Controllers/Preferences/MenuslidersPrefsViewController.swift::MenuslidersPrefsViewController.observeValue"
+      },
+      {
+        "module": "MonitorControl",
+        "kind": "scroll wheel over a menu slider",
+        "at": "MonitorControl/Support/SliderHandler.swift:184",
+        "handler": "MonitorControl/Support/SliderHandler.swift::SliderHandler.valueChanged"
       }
     ],
     "scheduled": [
@@ -437,6 +843,20 @@
         "every": "Sparkle schedule",
         "at": "MonitorControl/Support/AppDelegate.swift:69",
         "what": "Sparkle scheduled update checks when SUEnableAutomaticChecks is on"
+      },
+      {
+        "module": "MonitorControl",
+        "every": "1s, 10 times after a wake",
+        "at": "MonitorControl/Support/AppDelegate.swift:245",
+        "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.startupActionWriteRepeatAfterSober",
+        "what": "writes the saved contrast and brightness to the DDC displays again when startupAction is write"
+      },
+      {
+        "module": "MonitorControl",
+        "every": "0.02s while a smooth brightness change runs",
+        "at": "MonitorControl/Model/Display.swift:156",
+        "handler": "MonitorControl/Model/Display.swift::Display.setSmoothBrightness",
+        "what": "moves the brightness one step closer to the target value"
       }
     ],
     "build_phase": [
@@ -515,6 +935,12 @@
       "to": "MonitorControl website",
       "url": "https://monitorcontrol.app",
       "what": "AboutPrefsViewController.openWebPage opens the page in the default browser"
+    },
+    {
+      "caller": "MonitorControl.xcodeproj/project.pbxproj:1039",
+      "to": "GitHub",
+      "url": "https://github.com/rnine/SimplyCoreAudio",
+      "what": "Xcode package resolution downloads the four package repositories (rnine/SimplyCoreAudio, MonitorControl/MediaKeyTap, sindresorhus/Settings, sparkle-project/Sparkle; project.pbxproj:1039, 1047, 1055, 1063) and the transitive swift-atomics at the revisions of Package.resolved"
     }
   ],
   "stores": {
@@ -527,12 +953,33 @@
       ],
       "writes": [
         "MonitorControl/Support/AppDelegate.swift::AppDelegate.setDefaultPrefs",
-        "MonitorControl/Support/AppDelegate.swift::AppDelegate.setPrefsBuildNumber"
+        "MonitorControl/Support/AppDelegate.swift::AppDelegate.setPrefsBuildNumber",
+        "MonitorControl/Support/AppDelegate.swift::AppDelegate.settingsReset",
+        "MonitorControl/Support/AppDelegate.swift::AppDelegate.statusItemVisibilityChanged",
+        "MonitorControl/View Controllers/Preferences/MainPrefsViewController.swift:85",
+        "MonitorControl/View Controllers/Preferences/MenuslidersPrefsViewController.swift:109",
+        "MonitorControl/View Controllers/Preferences/KeyboardPrefsViewController.swift:226",
+        "MonitorControl/View Controllers/Preferences/DisplaysPrefsViewController.swift:57"
       ],
       "reads": [
         "MonitorControl/Support/AppDelegate.swift::AppDelegate.configure",
         "MonitorControl/Support/UpdaterDelegate.swift::UpdaterDelegate.allowedChannels",
-        "MonitorControl/Support/KeyboardShortcutsManager.swift::KeyboardShortcutsManager.brightness"
+        "MonitorControl/Support/KeyboardShortcutsManager.swift::KeyboardShortcutsManager.brightness",
+        "MonitorControl/Support/AppDelegate.swift::AppDelegate.checkPermissions",
+        "MonitorControl/Support/AppDelegate.swift::AppDelegate.job",
+        "MonitorControl/Support/AppDelegate.swift::AppDelegate.updateMediaKeyTap",
+        "MonitorControl/Support/KeyboardShortcutsManager.swift::KeyboardShortcutsManager.updateRegistrations",
+        "MonitorControl/Support/MenuHandler.swift::MenuHandler.updateMenus",
+        "MonitorControl/Support/MediaKeyTapManager.swift::MediaKeyTapManager.updateMediaKeyTap",
+        "MonitorControl/Support/DisplayManager.swift::DisplayManager.getAffectedDisplays",
+        "MonitorControl/Support/SliderHandler.swift::SliderHandler.valueChanged",
+        "MonitorControl/Model/Display.swift::Display.swBrightnessTransform",
+        "MonitorControl/Model/OtherDisplay.swift::OtherDisplay.setDirectBrightness",
+        "MonitorControl/View Controllers/Preferences/MainPrefsViewController.swift::MainPrefsViewController.populateSettings",
+        "MonitorControl/View Controllers/Preferences/MenuslidersPrefsViewController.swift::MenuslidersPrefsViewController.populateSettings",
+        "MonitorControl/View Controllers/Preferences/KeyboardPrefsViewController.swift::KeyboardPrefsViewController.populateSettings",
+        "MonitorControl/View Controllers/Preferences/DisplaysPrefsViewController.swift::DisplaysPrefsViewController.populateSettings",
+        "MonitorControl/View Controllers/Onboarding/OnboardingViewController.swift::OnboardingViewController.setPermissionsButtonState"
       ]
     },
     "userdefaults/per_display": {
@@ -545,12 +992,20 @@
       "writes": [
         "MonitorControl/Model/Display.swift:43",
         "MonitorControl/Support/SliderHandler.swift:303",
-        "MonitorControl/Model/Display.swift:215"
+        "MonitorControl/Model/Display.swift:215",
+        "MonitorControl/Model/OtherDisplay.swift:26",
+        "MonitorControl/View Controllers/Preferences/DisplaysPrefsCellView.swift:146",
+        "MonitorControl/Support/DisplayManager.swift:371",
+        "MonitorControl/Support/AppDelegate.swift::AppDelegate.settingsReset"
       ],
       "reads": [
         "MonitorControl/Model/Display.swift:47",
         "MonitorControl/Model/OtherDisplay.swift:262",
-        "MonitorControl/Model/OtherDisplay.swift::OtherDisplay.getDDCValueFromPrefs"
+        "MonitorControl/Model/OtherDisplay.swift::OtherDisplay.getDDCValueFromPrefs",
+        "MonitorControl/View Controllers/Preferences/DisplaysPrefsViewController.swift::DisplaysPrefsViewController.tableView",
+        "MonitorControl/Support/DisplayManager.swift::DisplayManager.restoreSwBrightnessForAllDisplays",
+        "MonitorControl/Support/MediaKeyTapManager.swift:80",
+        "MonitorControl/Support/MenuHandler.swift:193"
       ]
     },
     "userdefaults/keyboard_shortcuts": {
@@ -560,7 +1015,9 @@
         "MonitorControl/Support/KeyboardShortcuts.swift:118"
       ],
       "writes": [
-        "MonitorControl/Support/KeyboardShortcuts.swift:315"
+        "MonitorControl/Support/KeyboardShortcuts.swift:315",
+        "MonitorControl/Support/KeyboardShortcuts.swift:327",
+        "MonitorControl/Support/AppDelegate.swift::AppDelegate.settingsReset"
       ],
       "reads": [
         "MonitorControl/Support/KeyboardShortcuts.swift:183"
@@ -604,7 +1061,7 @@
       "kind": "Info.plist Sparkle release-notes option",
       "value": true,
       "declared_in": [
-        "MonitorControl/Info.plist:34"
+        "MonitorControl/Info.plist:33"
       ],
       "reads": []
     },
@@ -613,7 +1070,7 @@
       "kind": "Info.plist agent app without Dock icon",
       "value": true,
       "declared_in": [
-        "MonitorControl/Info.plist:28"
+        "MonitorControl/Info.plist:27"
       ],
       "reads": []
     },
@@ -622,7 +1079,7 @@
       "kind": "helper Info.plist background-only app",
       "value": true,
       "declared_in": [
-        "MonitorControlHelper/Info.plist:26"
+        "MonitorControlHelper/Info.plist:25"
       ],
       "reads": []
     },
@@ -634,7 +1091,8 @@
         "MonitorControl/Info.plist:22"
       ],
       "reads": [
-        "MonitorControl/Support/AppDelegate.swift::AppDelegate.setPrefsBuildNumber"
+        "MonitorControl/Support/AppDelegate.swift::AppDelegate.setPrefsBuildNumber",
+        "MonitorControl/View Controllers/Preferences/AboutPrefsViewController.swift::AboutPrefsViewController.setAppInfo"
       ]
     },
     {
@@ -645,7 +1103,7 @@
         "MonitorControl/main.swift:14"
       ],
       "reads": [
-        "MonitorControl/Support/AppDelegate.swift:124"
+        "MonitorControl/Support/AppDelegate.swift:117"
       ]
     },
     {
@@ -654,9 +1112,29 @@
       "value": false,
       "declared_in": [
         "MonitorControl/main.swift:7",
+        "MonitorControl/main.swift:8",
+        "MonitorControl/main.swift:9",
         "MonitorControl/main.swift:10"
       ],
-      "reads": []
+      "reads": [
+        "MonitorControl/Support/AppDelegate.swift:35",
+        "MonitorControl/Support/DisplayManager.swift:179",
+        "MonitorControl/Support/DisplayManager.swift:21",
+        "MonitorControl/Support/DisplayManager.swift:445",
+        "MonitorControl/Model/Display.swift:72",
+        "MonitorControl/Support/MenuHandler.swift:229"
+      ]
+    },
+    {
+      "key": "DDC_MAX_DETECT_LIMIT",
+      "kind": "Swift constant: highest maximum DDC value accepted from a display",
+      "value": 100,
+      "declared_in": [
+        "MonitorControl/main.swift:11"
+      ],
+      "reads": [
+        "MonitorControl/Model/OtherDisplay.swift::OtherDisplay.setupCurrentAndMaxValues"
+      ]
     },
     {
       "key": "MARKETING_VERSION",
@@ -677,6 +1155,19 @@
         "MonitorControl.xcodeproj/project.pbxproj:804",
         "MonitorControl.xcodeproj/project.pbxproj:890",
         "MonitorControl.xcodeproj/project.pbxproj:964"
+      ],
+      "reads": []
+    },
+    {
+      "key": "CODE_SIGN_IDENTITY / CODE_SIGN_STYLE / DEVELOPMENT_TEAM",
+      "kind": "build settings: automatic signing with the project's Apple team, in both configurations of both targets",
+      "declared_in": [
+        "MonitorControl.xcodeproj/project.pbxproj:874",
+        "MonitorControl.xcodeproj/project.pbxproj:875",
+        "MonitorControl.xcodeproj/project.pbxproj:879",
+        "MonitorControl.xcodeproj/project.pbxproj:916",
+        "MonitorControl.xcodeproj/project.pbxproj:956",
+        "MonitorControl.xcodeproj/project.pbxproj:987"
       ],
       "reads": []
     },
@@ -726,7 +1217,7 @@
       "class": "note"
     },
     {
-      "what": "Private macOS frameworks and symbols (DisplayServices, CoreDisplay, OSD, IOAVService, CGSIsHDREnabled) are declared in MonitorControl/Support/Bridging-Header.h and linked from /System/Library/PrivateFrameworks; their behaviour lives outside the repository",
+      "what": "Private macOS frameworks and symbols (DisplayServices, CoreDisplay, OSD, IOAVService, CGSIsHDREnabled) are declared in MonitorControl/Support/Bridging-Header.h; OSD and DisplayServices are linked from /System/Library/PrivateFrameworks (project.pbxproj:134, 168) and CoreDisplay from /System/Library/Frameworks (project.pbxproj:135), without public headers; their behaviour lives outside the repository",
       "class": "private_os_api"
     },
     {
@@ -738,7 +1229,7 @@
       "class": "framework_callback"
     },
     {
-      "what": "Storyboard actions of the Settings panes and onboarding are wired by Interface Builder in MonitorControl/UI/Base.lproj/Main.storyboard; their Swift handlers live under MonitorControl/View Controllers, a folder whose name has a space, so this graph names them by class and method instead of a place",
+      "what": "Of the 66 actions Interface Builder wires in MonitorControl/UI/Base.lproj/Main.storyboard, a method shared by several controls of the Displays pane (minDDCOverride, maxDDCOverride, curveDDC, invertDDC, remapDDC, unavailableDDC: 18 controls) is one entry, cited at its first control; the seven shortcut recorders of the Keyboard pane are created in code (KeyboardPrefsViewController.swift:119) and are no action entries",
       "class": "note"
     },
     {
