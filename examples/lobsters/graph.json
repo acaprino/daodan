@@ -199,7 +199,14 @@
         "config/initializers/email.rb:3"
       ],
       "used_by": [
-        "app/mailers/application_mailer.rb::ApplicationMailer"
+        "app/mailers/application_mailer.rb::ApplicationMailer",
+        "app/mailers/email_reply_mailer.rb",
+        "app/mailers/email_message_mailer.rb",
+        "app/mailers/email_mod_mail_message_mailer.rb",
+        "app/mailers/invitation_mailer.rb",
+        "app/mailers/invitation_request_mailer.rb",
+        "app/mailers/password_reset_mailer.rb",
+        "app/mailers/ban_notification_mailer.rb"
       ]
     },
     {
@@ -6124,6 +6131,21 @@
         "app/views/layouts/application.html.erb:137"
       ],
       "note": "no file of the project writes it"
+    },
+    "localStorage/collapse_": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "app/javascript/user.js:665"
+      ],
+      "writes": [
+        "app/javascript/user.js:665",
+        "app/javascript/user.js:820"
+      ],
+      "reads": [
+        "app/javascript/user.js:650",
+        "app/javascript/user.js:814"
+      ]
     }
   },
   "config": [
@@ -6547,7 +6569,9 @@
       "declared_in": [
         "lib/tasks/fake_data.rake:10"
       ],
-      "reads": [],
+      "reads": [
+        "lib/tasks/fake_data.rake:10"
+      ],
       "note": "written by the task for letter_opener"
     },
     {
@@ -6555,7 +6579,9 @@
       "declared_in": [
         "lib/tasks/fake_data.rake:11"
       ],
-      "reads": [],
+      "reads": [
+        "lib/tasks/fake_data.rake:11"
+      ],
       "note": "written by the task for letter_opener"
     },
     {
