@@ -154,7 +154,8 @@
         "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceManager.cs:67",
         "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceManager.cs:131",
         "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDevice.cs:117",
-        "EarTrumpet/DataModel/WindowsAudio/Internal/AudioPolicyConfigService.cs:59"
+        "EarTrumpet/DataModel/WindowsAudio/Internal/AudioPolicyConfigService.cs:59",
+        "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSessionCollection.cs"
       ]
     },
     {
@@ -191,7 +192,8 @@
       "used_by": [
         "EarTrumpet/UI/Helpers/ShellNotifyIcon.cs:133",
         "EarTrumpet/Interop/Helpers/HotkeyManager.cs:57",
-        "EarTrumpet/Interop/Helpers/MouseHook.cs:40"
+        "EarTrumpet/Interop/Helpers/MouseHook.cs:40",
+        "EarTrumpet/Addons/EarTrumpet.Actions/Interop/Helpers/WindowWatcher.cs"
       ]
     },
     {
@@ -918,6 +920,26 @@
     {
       "name": "Chocolatey package definition",
       "at": ".chocolatey/eartrumpet.nuspec:4"
+    },
+    {
+      "key": "SPONSORS_PAT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sponsors.yml:16"
+      ],
+      "reads": [
+        ".github/workflows/sponsors.yml:16"
+      ]
+    },
+    {
+      "key": "CROWDIN_API_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/translators.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/translators.yml:19"
+      ]
     }
   ],
   "gaps": [
