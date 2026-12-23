@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**23 dicembre 2026 · giro 109.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**23 dicembre 2026 · giro 110.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -81,9 +81,10 @@ D19.1 e D21.1 anticipano W7 con due misure sui dati salvati. D21.1 trova che [un
 Trova 11 nodi su 47 su Bank of Anthos e nessuno su 55 su Linkding. Nessun flusso su 26 in entrambi. Ora Daodan chiede le parti del sistema anche quando nessun flusso è provato.
 Dei [quattro problemi](../../../benchmarks/blind-discovery/README.md#what-the-two-runs-lost), resta da misurare come chiedere i flussi tra le parti del sistema.
 
-**W7 · 23 dicembre · giro 109.** Il [resoconto di Linkding](../../../benchmarks/blind-discovery/README.md#linkding-evidence-available-to-the-model)
+**W7 · 23 dicembre · giri 109–110.** Il [resoconto di Linkding](../../../benchmarks/blind-discovery/README.md#linkding-evidence-available-to-the-model)
 riporta 13 funzioni di ingresso su 28 con un percorso verso una scrittura. Il passo 8 ora invia al modello
-il riepilogo del progetto per i collegamenti e lo aggiorna per la mappa. Restano da misurare i flussi
+il riepilogo del progetto per i collegamenti e lo aggiorna per la mappa. Passano i controlli sulle
+scritture SQL, sui file e sull’attribuzione del backup. Restano da misurare i flussi
 verificati sulle due mappe. I risultati storici di D20.3 e il pilota W3 restano invariati.
 
 **W3 · 23 dicembre · 13 attività su 13, cancello aperto.** Nel [pilota dopo la revisione del catalogo](../../../benchmarks/minimum-product/pilot.md#pilot-after-the-catalogue-review)

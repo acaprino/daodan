@@ -4788,9 +4788,10 @@ Il controllo del [passo 8](../../architecture/services/ai-touchpoints.md) ha tro
 nelle richieste per le regole e per la mappa. Ora Daodan lo compone con i dati della scansione
 e lo aggiorna dopo la verifica delle regole. La prova del 22 dicembre usava il percorso MCP.
 
-Prima del confronto, verificare i [tre casi di osservazione già in errore](../../../tests/test_codebase_map_dynamic_protocol_stores.py).
-Mancano la tabella di una scrittura SQL e una scrittura su file. Il verificatore rifiuta il percorso
-verso un archivio di backup. Distinguere le prove mancanti a monte dalle omissioni del modello.
+**Giro 110 · prove a disposizione del modello.** Passano i [tre casi di osservazione](../../../tests/test_codebase_map_dynamic_protocol_stores.py).
+Daodan recupera la tabella con identificatore delimitato e conserva la scrittura anche quando il progetto è sotto
+`/tmp`. La prova del backup ora usa una cartella presente nell’inventario. Una cartella assente resta rifiutata.
+Questi controlli riguardano le prove disponibili prima della richiesta al modello. I punteggi delle due mappe restano invariati.
 
 **Prompt per la prossima misura.** Usare la stessa acquisizione e la stessa versione del riferimento per ciascuna coppia.
 Tenere le risposte attese fuori dal contesto. Su Linkding e Bank of Anthos distinguere le scritture

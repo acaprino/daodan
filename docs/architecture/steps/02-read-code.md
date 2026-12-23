@@ -85,6 +85,10 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
      and say so in their notes.
    - SQL and PL/SQL: declared regex readers (`sql.py`, `plsql.py`). `sqlglot`, when installed, adds the tables and
      CTEs a SQL statement references.
+
+     **Example.** The shop declares a standalone procedure and a package procedure both named `post`.
+     SQL records the position of the standalone name. PL/SQL keeps the first procedure in the package
+     and lists the standalone one once, even if its `CREATE` spans two lines.
 7. **Status.** Each file entry ends as `parsed`, `file-level`, `parse-error` or `parse-skipped`.
 8. **Resolution.** `semantic_store._Resolver.reference` binds a reference when one declaration is in its lexical
    scope (reason `unique-lexical-binding`), through an import with one internal target (`direct-internal-import`), or

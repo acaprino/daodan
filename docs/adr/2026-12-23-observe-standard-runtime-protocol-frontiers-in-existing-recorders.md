@@ -38,7 +38,8 @@ capture four universal protocol boundaries without naming or special-casing any 
    - In `python_record.py`, register a CPython PEP 578 `sys.addaudithook` listener for `"open"` events, attributing reads
      and writes inside `DYN_ROOT` to the innermost project frame while excluding `importlib` module loads, temporary and
      system directories, hidden/cache/build directories, compiled artifacts, test files and read-only opens of code
-     files that are never written.
+     files that are never written. A temporary directory containing the checkout does not make the project's
+     own files temporary. See the [examples and SQL parsing rules](../concepts/flows-and-links.md#how-a-link-is-assembled-from-two-ends).
    - Internal map nodes owning a file or directory member also own matching `store:files/<rel_path>` keys in
      `system_map.py`.
 3. **Browser cookies and W3C Web Storage keys (`store:cookies/<name>`, `store:localStorage/<key>`,

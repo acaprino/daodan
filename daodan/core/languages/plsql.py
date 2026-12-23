@@ -90,7 +90,8 @@ def _parse_params(raw: str) -> list[ParameterInfo]:
 def _parse(content: str) -> ParseResult:
     masked = _sql._mask_sql_comments(content)
     # Start with SQL extraction so tables/views/sequences are captured too.
-    result = _sql._parse(content, language=_LANGUAGE_NAME, masked_content=masked)
+    standalone: dict[int, FunctionInfo] = {}
+    result = _sql._parse(content, language=_LANGUAGE_NAME, masked_content=masked, subprograms=standalone)
     result.notes = ["parser=regex (plsql)"]
 
     # Packages and package bodies.
@@ -122,12 +123,9 @@ def _parse(content: str) -> ParseResult:
 
     # Inner procedures and functions (top-level scan; we don't track exact
     # owning package boundaries - that would require a real parser).
+    # A standalone CREATE can span lines. Only skip the exact name the SQL reader already saw.
     for m in _INNER_PROCEDURE_RE.finditer(masked):
-        # Skip if preceded by CREATE / DECLARE on an earlier non-blank line — those
-        # are already captured by the SQL adapter.
-        prev = masked[:m.start()].rstrip()
-        prev_line = prev[prev.rfind("\n") + 1:].lstrip() if prev else ""
-        if prev_line.upper().startswith(("CREATE", "DECLARE")):
+        if m.start("name") in standalone:
             continue
         fn = FunctionInfo(
             name=m.group("name"),
@@ -138,6 +136,9 @@ def _parse(content: str) -> ParseResult:
         result.functions.append(fn)
         result.exported_symbols.append(m.group("name"))
     for m in _INNER_FUNCTION_RE.finditer(masked):
+        if m.start("name") in standalone:
+            standalone[m.start("name")].return_annotation = m.group("ret")
+            continue
         fn = FunctionInfo(
             name=m.group("name"),
             parameters=_parse_params(content[m.start("params"):m.end("params")] if m.group("params") else ""),

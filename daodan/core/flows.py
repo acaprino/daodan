@@ -1664,8 +1664,8 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
             if found:
                 gap.update(candidates=sorted(o["symbol"] for o in found), offered=sorted(o["site"] for o in found))
             else:
-                gap.update(kind="unmatched_route",
-                           remedy="Compare the request method and path with the routes exposed by the service.")
+                gap["kind"] = "unmatched_route"
+                gap["remedy"] = "Compare the request method and path with the routes exposed by the service."
             gaps.append(gap)
             continue
         linked_calls += 1

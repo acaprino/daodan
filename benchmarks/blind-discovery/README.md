@@ -196,10 +196,21 @@ engine. The earlier App sessions read the brief via MCP.
 
 The wider Modal run passed 210 tests. All seven failures also reproduced on
 [`8b51a965c` before the change](https://modal.com/apps/alfio-caprino/main/ap-UJPw0zKZ9GYnIneTCN7Zv5).
-Three [observation tests](../../tests/test_codebase_map_dynamic_protocol_stores.py) need attention
-when interpreting the next map. An INSERT loses its table after masking, the Python recorder misses
-a file write, and a proposed backup path remains unproved. The other failures concern the Java
-indexer fixture, a pre-map fixture, the tool-name check and the regular-expression count.
+
+**Observation checks, 23 December.** In the [diagnostic run](https://modal.com/apps/alfio-caprino/main/ap-oXfiess4XPUrqZwRsEMhdW)
+the default SQLGlot grammar rejected a backtick-quoted INSERT even after masking its values.
+The SQLite grammar accepted it. The recorder dropped project writes when the checkout itself
+was under `/tmp`. The backup write was already in the graph, but its proposed owner contained
+only an uninventoried `.keep`. The [tests](../../tests/test_codebase_map_dynamic_protocol_stores.py)
+now check an inventoried directory, a missing one, absolute and relative paths, and an actual
+scratch directory under the project. See the [examples](../../docs/concepts/flows-and-links.md#how-a-link-is-assembled-from-two-ends).
+
+The [extended run](https://modal.com/apps/alfio-caprino/main/ap-ajdLM7LQIwNrQr7fLrE9XT) passed 231 of
+232 tests, including the three observation checks, the Java indexer and pre-map fixtures, and the
+tool-name check. It includes the [memory and PL/SQL cases previously failing on the base commit](https://modal.com/apps/alfio-caprino/main/ap-tbpdsjTMzpkL4Utct8EyRd).
+The [regular-expression count](../../tests/test_codebase_map_patterns.py) still exceeded its limits
+in eight other files. After simplifying the directory filter, the [targeted run](https://modal.com/apps/alfio-caprino/main/ap-ekp9Lv3e89haXaUDzrczSr)
+passed all 153 tests and 31 subtests. These checks used no live model and did not update either project score.
 
 **Next comparison.** On each fixed preparation, record which writes have a site, which paths the model
 actually received and which flows the verifier accepted. Include unresolved paths and lost proofs.
