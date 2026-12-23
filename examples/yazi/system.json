@@ -1761,10 +1761,10 @@
     {
      "from": "File manager workspace",
      "to": "Event loop and actor dispatcher",
-     "data": "sort action with the size order",
+     "data": "Apply the requested sort order if present, otherwise keep the current order.",
      "kind": "chiama",
-     "cite": "yazi-actor/src/mgr/sort.rs:18",
-     "has": "fn act(cx: &mut Ctx, form: Self::Form) -> Result<Data> {"
+     "cite": "yazi-actor/src/mgr/sort.rs:20",
+     "has": "pref.sort_by = form.by.unwrap_or"
     },
     {
      "from": "Event loop and actor dispatcher",
@@ -2097,10 +2097,10 @@
     {
      "from": "Lua runtime and bindings",
      "to": "Preset Lua plugins",
-     "data": "spot method call on file, image, video, folder, trash, or multi spotter",
+     "data": "The file preset builds its spot table from the current job.",
      "kind": "chiama",
-     "cite": "yazi-plugin/preset/plugins/file.lua:20",
-     "has": "function M:spot(job)"
+     "cite": "yazi-plugin/preset/plugins/file.lua:21",
+     "has": "ya.spot_table("
     },
     {
      "from": "Preset Lua plugins",
@@ -2522,10 +2522,10 @@
     {
      "from": "File manager workspace",
      "to": "Event loop and actor dispatcher",
-     "data": "plugin action",
+     "data": "Read the selected plugin mode to choose asynchronous scheduling, direct execution or deferred loading.",
      "kind": "chiama",
-     "cite": "yazi-actor/src/app/plugin.rs:19",
-     "has": "fn act(cx: &mut Ctx, Self::Form { opt, scope }: Self::Form) ->"
+     "cite": "yazi-actor/src/app/plugin.rs:20",
+     "has": "LOADER.read().get(&*opt.name)"
     },
     {
      "from": "Event loop and actor dispatcher",
@@ -2546,10 +2546,10 @@
     {
      "from": "Lua runtime and bindings",
      "to": "Preset Lua plugins",
-     "data": "entry method of trash.lua",
+     "data": "Emit a navigation command only when resolving the trash URL succeeds.",
      "kind": "chiama",
-     "cite": "yazi-plugin/preset/plugins/trash.lua:220",
-     "has": "function M:entry()"
+     "cite": "yazi-plugin/preset/plugins/trash.lua:223",
+     "has": "ya.emit("
     },
     {
      "from": "Preset Lua plugins",
@@ -2586,10 +2586,10 @@
     {
      "from": "Lua runtime and bindings",
      "to": "Preset Lua plugins",
-     "data": "provide method of the trash file system",
+     "data": "Select a trash provider operation from the supplied job.",
      "kind": "chiama",
-     "cite": "yazi-plugin/preset/plugins/trash.lua:323",
-     "has": "function M:provide(job)"
+     "cite": "yazi-plugin/preset/plugins/trash.lua:324",
+     "has": "local op = job.op"
     },
     {
      "from": "System trash",
@@ -2715,10 +2715,10 @@
     {
      "from": "Lua runtime and bindings",
      "to": "Preset Lua plugins",
-     "data": "provide method of the place file system",
+     "data": "Select a place provider operation from the supplied job.",
      "kind": "chiama",
-     "cite": "yazi-plugin/preset/plugins/place.lua:83",
-     "has": "function M:provide(job)"
+     "cite": "yazi-plugin/preset/plugins/place.lua:84",
+     "has": "local op = job.op"
     },
     {
      "from": "Local filesystem",
@@ -3282,10 +3282,10 @@
     {
      "from": "File manager workspace",
      "to": "Event loop and actor dispatcher",
-     "data": "bulk create action",
+     "data": "Resolve the bulk creation opener. Warn and stop if none is available.",
      "kind": "chiama",
-     "cite": "yazi-actor/src/mgr/bulk_create.rs:28",
-     "has": "fn act(cx: &mut Ctx, _: Self::Form) -> Result<Data> {"
+     "cite": "yazi-actor/src/mgr/bulk_create.rs:29",
+     "has": "let Some(opener) = Self::opener()"
     },
     {
      "from": "Event loop and actor dispatcher",
@@ -3408,10 +3408,10 @@
     {
      "from": "File manager workspace",
      "to": "Event loop and actor dispatcher",
-     "data": "open action on the selected or hovered files",
+     "data": "Resolve selected or hovered URLs when explicit targets are absent and the selection is not restricted to the hovered entry.",
      "kind": "chiama",
-     "cite": "yazi-actor/src/mgr/open.rs:22",
-     "has": "fn act(cx: &mut Ctx, Self::Form { mut opt }: Self::Form) ->"
+     "cite": "yazi-actor/src/mgr/open.rs:39",
+     "has": "cx.tab().selected_or_hovered_urls()"
     },
     {
      "from": "Event loop and actor dispatcher",
@@ -3517,10 +3517,10 @@
     {
      "from": "File manager workspace",
      "to": "Event loop and actor dispatcher",
-     "data": "shell action",
+     "data": "Prepare interactive shell input with the command text and blocking mode.",
      "kind": "chiama",
-     "cite": "yazi-actor/src/mgr/shell.rs:23",
-     "has": "fn act(cx: &mut Ctx, mut form: Self::Form) -> Result<Data> {"
+     "cite": "yazi-actor/src/mgr/shell.rs:32",
+     "has": "YAZI.input.shell(form.block)"
     },
     {
      "from": "Event loop and actor dispatcher",
@@ -3801,10 +3801,10 @@
     {
      "from": "File manager workspace",
      "to": "Event loop and actor dispatcher",
-     "data": "fd or rg plugin",
+     "data": "Read the selected plugin mode to choose asynchronous scheduling, direct execution or deferred loading.",
      "kind": "chiama",
-     "cite": "yazi-actor/src/app/plugin.rs:19",
-     "has": "fn act(cx: &mut Ctx, Self::Form { opt, scope }: Self::Form) ->"
+     "cite": "yazi-actor/src/app/plugin.rs:20",
+     "has": "LOADER.read().get(&*opt.name)"
     },
     {
      "from": "Event loop and actor dispatcher",
@@ -3825,10 +3825,10 @@
     {
      "from": "Lua runtime and bindings",
      "to": "Preset Lua plugins",
-     "data": "entry of fd.lua or rg.lua",
+     "data": "The fd entry reads the search root and hidden file setting.",
      "kind": "chiama",
-     "cite": "yazi-plugin/preset/plugins/fd.lua:13",
-     "has": "function M:entry(job)"
+     "cite": "yazi-plugin/preset/plugins/fd.lua:14",
+     "has": "local root, hidden = state()"
     },
     {
      "from": "Preset Lua plugins",
@@ -3881,10 +3881,10 @@
     {
      "from": "Lua runtime and bindings",
      "to": "Preset Lua plugins",
-     "data": "provide method of the fd or rg view",
+     "data": "Read the requested operation in the fd provider.",
      "kind": "chiama",
-     "cite": "yazi-plugin/preset/plugins/fd.lua:64",
-     "has": "function M:provide(job)"
+     "cite": "yazi-plugin/preset/plugins/fd.lua:65",
+     "has": "local op = job.op"
     },
     {
      "from": "Preset Lua plugins",
@@ -3961,10 +3961,10 @@
     {
      "from": "File manager workspace",
      "to": "Event loop and actor dispatcher",
-     "data": "fzf or zoxide plugin",
+     "data": "Read the selected plugin mode to choose asynchronous scheduling, direct execution or deferred loading.",
      "kind": "chiama",
-     "cite": "yazi-actor/src/app/plugin.rs:19",
-     "has": "fn act(cx: &mut Ctx, Self::Form { opt, scope }: Self::Form) ->"
+     "cite": "yazi-actor/src/app/plugin.rs:20",
+     "has": "LOADER.read().get(&*opt.name)"
     },
     {
      "from": "Event loop and actor dispatcher",
@@ -3985,10 +3985,10 @@
     {
      "from": "Lua runtime and bindings",
      "to": "Preset Lua plugins",
-     "data": "entry of fzf.lua or zoxide.lua",
+     "data": "The fzf entry emits an action with a copy of the job scope.",
      "kind": "chiama",
-     "cite": "yazi-plugin/preset/plugins/fzf.lua:13",
-     "has": "function M:entry(job)"
+     "cite": "yazi-plugin/preset/plugins/fzf.lua:14",
+     "has": "ya.emit("
     },
     {
      "from": "Preset Lua plugins",
@@ -4065,10 +4065,10 @@
     {
      "from": "File manager workspace",
      "to": "Event loop and actor dispatcher",
-     "data": "cd action",
+     "data": "For a non-interactive move to another directory, retrieve its view from tab history or create it.",
      "kind": "chiama",
-     "cite": "yazi-actor/src/mgr/cd.rs:26",
-     "has": "fn act(cx: &mut Ctx, form: Self::Form) -> Result<Data> {"
+     "cite": "yazi-actor/src/mgr/cd.rs:44",
+     "has": "tab.history.remove_or(&form.target)"
     },
     {
      "from": "Event loop and actor dispatcher",
@@ -4152,10 +4152,10 @@
     {
      "from": "File manager workspace",
      "to": "Event loop and actor dispatcher",
-     "data": "copy action with the kind of text",
+     "data": "Choose which representation to copy for each targeted file.",
      "kind": "chiama",
-     "cite": "yazi-actor/src/mgr/copy.rs:18",
-     "has": "fn act(cx: &mut Ctx, form: Self::Form) -> Result<Data> {"
+     "cite": "yazi-actor/src/mgr/copy.rs:30",
+     "has": "match form.r#type.as_ref()"
     },
     {
      "from": "Event loop and actor dispatcher",
@@ -4641,10 +4641,10 @@
     {
      "from": "File manager workspace",
      "to": "Event loop and actor dispatcher",
-     "data": "cd action",
+     "data": "Replace the current tab directory view after resolving the target.",
      "kind": "chiama",
-     "cite": "yazi-actor/src/mgr/cd.rs:26",
-     "has": "fn act(cx: &mut Ctx, form: Self::Form) -> Result<Data> {"
+     "cite": "yazi-actor/src/mgr/cd.rs:45",
+     "has": "mem::replace(&mut tab.current"
     },
     {
      "from": "Event loop and actor dispatcher",
@@ -5744,10 +5744,10 @@
     {
      "from": "File manager workspace",
      "to": "Event loop and actor dispatcher",
-     "data": "plugin action",
+     "data": "Read the selected plugin mode to choose asynchronous scheduling, direct execution or deferred loading.",
      "kind": "chiama",
-     "cite": "yazi-actor/src/app/plugin.rs:19",
-     "has": "fn act(cx: &mut Ctx, Self::Form { opt, scope }: Self::Form) ->"
+     "cite": "yazi-actor/src/app/plugin.rs:20",
+     "has": "LOADER.read().get(&*opt.name)"
     },
     {
      "from": "Event loop and actor dispatcher",
@@ -5944,10 +5944,10 @@
     {
      "from": "File manager workspace",
      "to": "Event loop and actor dispatcher",
-     "data": "quit action",
+     "data": "Count ongoing tasks and collect up to eleven titles when quitting.",
      "kind": "chiama",
-     "cite": "yazi-actor/src/mgr/quit.rs:21",
-     "has": "fn act(cx: &mut Ctx, Self::Form { opt, .. }: Self::Form) ->"
+     "cite": "yazi-actor/src/mgr/quit.rs:25",
+     "has": "ongoing.values().take(11)"
     },
     {
      "from": "Task scheduler",
