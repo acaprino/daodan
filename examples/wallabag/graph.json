@@ -317,7 +317,9 @@
       "used_by": [
         "src/Import/AbstractImport.php::parseEntriesForProducer",
         "src/Consumer/AMQPEntryConsumer.php::execute",
-        "src/Consumer/RabbitMQConsumerTotalProxy.php::getTotalMessage"
+        "src/Consumer/RabbitMQConsumerTotalProxy.php::getTotalMessage",
+        "src/Import/BrowserImport.php",
+        "src/Import/HtmlImport.php"
       ],
       "note": "import queues, when import_with_rabbitmq is on"
     },
@@ -355,7 +357,8 @@
         "composer.json"
       ],
       "used_by": [
-        "app/AppKernel.php:69"
+        "app/AppKernel.php:69",
+        "app/config/config_prod.yml"
       ]
     },
     {
@@ -389,7 +392,10 @@
       "used_by": [
         "src/HttpClient/WallabagClient.php::request",
         "src/Helper/DownloadImages.php::processSingleImage",
-        "src/SiteConfig/LoginFormAuthenticator.php::login"
+        "src/SiteConfig/LoginFormAuthenticator.php::login",
+        "src/Helper/ContentProxy.php",
+        "src/ExpressionLanguage/AuthenticatorProvider.php",
+        "src/Helper/EntriesExport.php"
       ],
       "note": "any site a user saves a page of"
     },
@@ -6505,6 +6511,86 @@
       ],
       "reads": [
         "src/Command/InstallCommand.php::setupConfig"
+      ]
+    },
+    {
+      "key": "WALLABAG_SYMFONY_DEPRECATIONS_HELPER_BASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/continuous-integration.yml:14"
+      ],
+      "reads": [
+        ".github/workflows/continuous-integration.yml:103"
+      ]
+    },
+    {
+      "key": "DEPLOY_PRIME_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "doc/netlify.toml:13"
+      ],
+      "reads": [
+        "doc/netlify.toml:13"
+      ]
+    },
+    {
+      "key": "CACHED_COMMIT_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        "doc/netlify.toml:2"
+      ],
+      "reads": [
+        "doc/netlify.toml:2"
+      ]
+    },
+    {
+      "key": "COMMIT_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        "doc/netlify.toml:2"
+      ],
+      "reads": [
+        "doc/netlify.toml:2"
+      ]
+    },
+    {
+      "key": "ENVSUBST_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/php/Dockerfile:3"
+      ],
+      "reads": [
+        "docker/php/Dockerfile:8"
+      ]
+    },
+    {
+      "key": "NODE_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/php/Dockerfile:13"
+      ],
+      "reads": [
+        "docker/php/Dockerfile:23"
+      ]
+    },
+    {
+      "key": "USER_UID",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/php/Dockerfile:105"
+      ],
+      "reads": [
+        "docker/php/Dockerfile:109"
+      ]
+    },
+    {
+      "key": "PR_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/dependabot-automerge-js.yml:24"
+      ],
+      "reads": [
+        ".github/workflows/dependabot-automerge-js.yml:21"
       ]
     }
   ],
