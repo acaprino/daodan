@@ -329,7 +329,8 @@
         "go.mod:21"
       ],
       "used_by": [
-        "internal/auth/oauth/github.go::GitHubProvider"
+        "internal/auth/oauth/github.go::GitHubProvider",
+        "internal/auth/oauth/provider.go"
       ]
     },
     {
@@ -6174,6 +6175,160 @@
       ],
       "reads": [
         "Makefile:92"
+      ]
+    },
+    {
+      "key": "UID",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/installation/docker.md:39"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:17"
+      ]
+    },
+    {
+      "key": "GID",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/installation/docker.md:40"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:18"
+      ]
+    },
+    {
+      "key": "USER",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/entrypoint.sh:16"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:19"
+      ]
+    },
+    {
+      "key": "GIT_PUSH_OPTION_COUNT",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/hooks/hook.go:14"
+      ],
+      "reads": [
+        "internal/hooks/hook.go:14"
+      ]
+    },
+    {
+      "key": "GIT_CONFIG_GLOBAL",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/web/test/server.go:250"
+      ],
+      "reads": [
+        "internal/web/test/server.go:250"
+      ]
+    },
+    {
+      "key": "GOOS",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/build-all.sh:15"
+      ],
+      "reads": [
+        "scripts/build-all.sh:42"
+      ]
+    },
+    {
+      "key": "GOARCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/build-all.sh:16"
+      ],
+      "reads": [
+        "scripts/build-all.sh:42"
+      ]
+    },
+    {
+      "key": "GOARM",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/build-all.sh:21"
+      ],
+      "reads": [
+        "scripts/build-all.sh:42"
+      ]
+    },
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:12",
+        "Dockerfile:17"
+      ],
+      "reads": [
+        "Dockerfile:12"
+      ]
+    },
+    {
+      "key": "OPENGIST_ADMIN_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/administration/create-user.md:31"
+      ],
+      "reads": [
+        "docs/administration/create-user.md:31"
+      ]
+    },
+    {
+      "key": "STATIC_REPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docs.yml:31",
+        ".github/workflows/helm.yml:40"
+      ],
+      "reads": [
+        ".github/workflows/docs.yml:31"
+      ]
+    },
+    {
+      "key": "STATIC_REPO_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docs.yml:31",
+        ".github/workflows/helm.yml:40"
+      ],
+      "reads": [
+        ".github/workflows/docs.yml:31"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:40",
+        ".github/workflows/release.yml:75"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:40"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:80"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:80"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:81"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:81"
       ]
     }
   ],

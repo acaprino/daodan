@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 164 di 238** · in corso 74 · da iniziare 0 · terzo passaggio fatto su 7 · aggiornato il 23/12/2026 alle 11:46, ora italiana
+**Chiusi 164 di 238** · in corso 74 · da iniziare 0 · terzo passaggio fatto su 8 · aggiornato il 23/12/2026 alle 11:46, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,13 +15,14 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 48214 voci aggiunte, 13898 corrette e 3723 rimosse. Una voce sostituita con una più precisa conta
+In tutto 48229 voci aggiunte, 13899 corrette e 3723 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [seal-android](../../examples/seal-android/) | 93 | 45 | 13 | 22 → 40 | 11 → 11 | 1 → 0 | 13 → 19 | 23/12 11:46 |
 | [pot-desktop](../../examples/pot-desktop/) | 450 | 47 | 38 | 12 → 50 | 21 → 52 | 10 → 13 | 6 → 19 | 23/12 11:46 |
+| [opengist](../../examples/opengist/) | 165 | 74 | 13 | 89 → 96 | 60 → 74 | 3 → 5 | 46 → 45 | 23/12 11:46 |
 | [kotaemon](../../examples/kotaemon/) | 586 | 42 | 11 | 4 → 46 | 18 → 81 | 2 → 5 | 6 → 24 | 23/12 11:46 |
 | [gui-for-singbox](../../examples/gui-for-singbox/) | 325 | 35 | 13 | 6 → 55 | 15 → 23 | 2 → 3 | 8 → 20 | 23/12 11:46 |
 | [fluent-m3u8](../../examples/fluent-m3u8/) | 85 | 38 | 21 | 13 → 21 | 16 → 29 | 4 → 4 | 25 → 32 | 23/12 11:46 |
@@ -138,7 +139,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [glow](../../examples/glow/) | 203 | 42 | 7 | 6 → 32 | 13 → 36 | 1 → 1 | 5 → 12 | 23/12 09:03 |
 | [dialect](../../examples/dialect/) | 99 | 46 | 10 | 23 → 48 | 17 → 23 | 0 → 0 | 14 → 16 | 23/12 09:03 |
 | [tinyxml2](../../examples/tinyxml2/) | 55 | 46 | 21 | 12 → 19 | 34 → 40 | 0 → 1 | 19 → 16 | 23/12 09:02 |
-| [opengist](../../examples/opengist/) | 150 | 73 | 13 | 89 → 96 | 60 → 74 | 3 → 5 | 46 → 45 | 23/12 09:02 |
 | [express](../../examples/express/) | 140 | 52 | 35 | 18 → 43 | 39 → 42 | 1 → 1 | 18 → 25 | 23/12 09:02 |
 | [clash-verge-rev](../../examples/clash-verge-rev/) | 490 | 79 | 16 | 8 → 48 | 37 → 63 | 7 → 14 | 13 → 20 | 23/12 09:00 |
 | [symfony-demo](../../examples/symfony-demo/) | 54 | 58 | 14 | 30 → 32 | 20 → 20 | 0 → 0 | 57 → 49 | 23/12 08:59 |
