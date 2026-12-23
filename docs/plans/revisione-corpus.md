@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63432 voci aggiunte, 16831 corrette e 4236 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63432 voci aggiunte, 16832 corrette e 4236 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [heroui](../../examples/heroui/) | 125 | 80 | 16 | 25 → 43 | 53 → 67 | 2 → 6 | 32 → 36 | 23/12 12:30 |
 | [devtoys](../../examples/devtoys/) | 132 | 68 | 17 | 19 → 38 | 40 → 61 | 0 → 1 | 19 → 28 | 23/12 12:30 |
 | [chakra-ui](../../examples/chakra-ui/) | 74 | 44 | 19 | 28 → 28 | 95 → 121 | 3 → 4 | 52 → 61 | 23/12 12:30 |
 | [auto-dark-mode](../../examples/auto-dark-mode/) | 89 | 74 | 13 | 19 → 50 | 29 → 37 | 0 → 0 | 32 → 34 | 23/12 12:30 |
@@ -157,7 +158,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [neovide](../../examples/neovide/) | 94 | 1 | 2 | 3 → 7 | 21 → 27 | 10 → 12 | 4 → 3 | 23/12 12:07 |
 | [listmonk](../../examples/listmonk/) | 69 | 8 | 1 | 28 → 28 | 44 → 52 | 12 → 12 | 30 → 30 | 23/12 12:07 |
 | [huginn](../../examples/huginn/) | 487 | 24 | 1 | 21 → 22 | 72 → 74 | 4 → 5 | 23 → 23 | 23/12 12:07 |
-| [heroui](../../examples/heroui/) | 125 | 79 | 16 | 25 → 43 | 53 → 67 | 2 → 6 | 32 → 36 | 23/12 12:07 |
 | [gitui](../../examples/gitui/) | 96 | 3 | 2 | 3 → 6 | 26 → 54 | 1 → 11 | 5 → 6 | 23/12 12:07 |
 | [flower](../../examples/flower/) | 60 | 11 | 0 | 27 → 27 | 17 → 40 | 2 → 2 | 12 → 13 | 23/12 12:07 |
 | [electron-fiddle](../../examples/electron-fiddle/) | 299 | 6 | 5 | 4 → 9 | 17 → 41 | 2 → 4 | 7 → 5 | 23/12 12:07 |

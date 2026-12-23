@@ -2936,18 +2936,18 @@
     {
      "from": "Test harness",
      "to": "Library tests",
-     "data": "jsdom and Playwright configurations and helpers",
+     "data": "Merge the Playwright browser configuration for component testing.",
      "kind": "legge",
-     "cite": "packages/react/vitest.config.ts:4",
-     "has": "@heroui/testing/configs/browser"
+     "cite": "packages/react/vitest.config.ts:66",
+     "has": "browserConfig,"
     },
     {
      "from": "Library tests",
      "to": "Components",
-     "data": "rendered components and user events",
+     "data": "Render the button component under test.",
      "kind": "chiama",
-     "cite": "packages/react/tests/components/button/button.test.tsx:3",
-     "has": "import {Button} from \"@/components/button\";"
+     "cite": "packages/react/tests/components/button/button.test.tsx:28",
+     "has": "render(<Button"
     },
     {
      "from": "Quality workflow",
@@ -3196,10 +3196,10 @@
     {
      "from": "Code standards",
      "to": "Git hooks",
-     "data": "the ESLint rules lint-staged applies",
+     "data": "Apply the shared base ESLint configuration.",
      "kind": "legge",
-     "cite": "eslint.config.mjs:1",
-     "has": "@heroui/standard/eslint/base.mjs"
+     "cite": "eslint.config.mjs:43",
+     "has": "...baseConfig"
     }
    ],
    "entries": [
