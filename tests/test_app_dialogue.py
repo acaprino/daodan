@@ -1,12 +1,15 @@
 """The whole way of the conversation: the exploration asks through the channel and waits in its own thread, the App's
 routes show the request and take the person's answer, and the exploration goes on with it."""
+import json
 import os
+import subprocess
+import sys
 import threading
 import time
 
 import pytest
 
-from daodan.core import app, commands, egress, sealing, vault
+from daodan.core import app, commands, egress, engine_pass, engine_tools, sealing, vault
 from daodan.core.dynamic import ui_dialogue
 
 
@@ -181,3 +184,77 @@ def test_the_password_given_in_the_window_answers_the_analysis_that_asks_for_it(
         closed.dialogue_reply({"ask": ask, "value": None})
         asking.join(10)
     assert other == {"state": "declined"}
+
+
+@pytest.fixture
+def selected(tmp_path, monkeypatch):
+    """The App with a checkout selected, and what the pass of its run recorded: the files `engine_pass.pass_state`
+    reads, none yet. The engine's state says nothing of a pass that runs, as in the instant in which one starts."""
+    for module in (egress, ui_dialogue, commands, engine_tools):
+        monkeypatch.setattr(module, "shared_cache_dir", lambda: tmp_path / "shared", raising=False)
+    monkeypatch.setenv("DAODAN_ANSWERS", "app")
+    manifest = tmp_path / "home" / "runs" / "r1" / "snapshot" / "manifest.sqlite"
+    manifest.parent.mkdir(parents=True)
+    (tmp_path / "home" / "source").mkdir()
+    monkeypatch.setattr(app, "resolve_run_snapshot", lambda run, state: run / state["snapshot"]["path"])
+    one = app.App(tmp_path / "work", {})
+    one.context = {"path": str(tmp_path / "home" / "source"), "run_id": "r1", "project": str(tmp_path / "home" / "project.daodan")}
+    one.service = type("Service", (), {"root": tmp_path / "home", "status": lambda self, run, delivery=True: {
+        "state": {"snapshot": {"path": "snapshot/manifest.sqlite"}}, "engine": {"state": "missing"}}})()
+    yield one, manifest
+    one.close()
+
+
+def _asked(one):
+    """A secret asked by an analysis of the selected checkout, once the App's state shows it: what the analysis gets,
+    its thread and the request's id."""
+    got = {}
+    asking = threading.Thread(target=lambda: got.update(ui_dialogue.ask(
+        one._project(), {"kind": "secret", "question": "Valore di SHOP_JWT_SECRET per api"}, seconds=10)))
+    asking.start()
+    for _ in range(100):
+        if waiting := one.state({})["dialogue"]["waiting"]:
+            return got, asking, waiting[0]
+        time.sleep(0.05)
+    raise AssertionError("the request never reached the state")
+
+
+def _gone() -> int:
+    """The number of a process that is no more."""
+    ended = subprocess.Popen([sys.executable, "-c", "pass"])
+    ended.wait()
+    return ended.pid
+
+
+@pytest.mark.parametrize("end", ["killed", "stopped", "finished"])
+def test_a_request_of_an_analysis_that_is_over_no_longer_waits(selected, end):
+    one, manifest = selected
+    engine_pass.running_record(manifest).parent.mkdir(parents=True)
+    engine_pass.running_record(manifest).write_text(json.dumps({"pid": os.getpid()}))
+    got, asking, ask = _asked(one)
+    assert one.state({})["dialogue"]["waiting"] == [ask]  # its process lives
+    if end == "killed":  # from outside, or with the computer: nothing closed its requests
+        engine_pass.running_record(manifest).write_text(json.dumps({"pid": _gone()}))
+    else:
+        engine_pass.running_record(manifest).unlink()
+        manifest.with_name(engine_pass.REPORT_NAME).write_text(json.dumps(
+            {"pass": True, "available": False, "stopped": True, "reason": "stopped: asked"} if end == "stopped"
+            else {"pass": True, "pipeline_complete": True, "languages": {}}))
+    assert one.state({})["dialogue"]["waiting"] == []
+    with pytest.raises(ValueError, match="no longer waits"):
+        one.dialogue_reply({"ask": ask, "value": "-".join(("given", "too", "late"))})
+    asking.join(10)
+    assert got == {"state": "expired"}
+
+
+def test_a_request_asked_in_the_first_instants_of_a_pass_is_not_ended(selected):
+    one, manifest = selected
+    got, asking, ask = _asked(one)  # the pass has started and nothing records it yet
+    assert one.state({})["dialogue"]["waiting"] == [ask]
+    engine_pass.running_record(manifest).parent.mkdir(parents=True)
+    engine_pass.running_record(manifest).write_text(json.dumps({"pid": os.getpid()}))
+    assert one.state({})["dialogue"]["waiting"] == [ask]
+    answer = "-".join(("given", "in", "time"))
+    assert one.dialogue_reply({"ask": ask, "value": answer})["dialogue"]["waiting"] == []
+    asking.join(10)
+    assert got == {"state": "answered", "value": answer}
