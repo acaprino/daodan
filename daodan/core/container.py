@@ -2486,9 +2486,19 @@ NAMED = re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b")
 NAMES = 50  # the most names kept of one output
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")  # a terminal's colours: pytest's with --color=yes or FORCE_COLOR, a log's
 # What `masker` puts in place of a private value, `[user:NAME]` or `[.env:NAME,user:OTHER]`: its names are Daodan's, of
-# variables that have a value. shortcut: a program's own `[word:NAME]` without a space is taken for one and its name
-# is not asked; give the placeholder a form no program prints if that is ever seen.
-PLACED = re.compile(r"\[[^\s\[\],:]+:\w+(?:,[^\s\[\],:]+:\w+)*\]")
+# variables that have a value, or the path of a file and its line. shortcut: a program's own `[word:NAME]` without a
+# space is taken for one and its name is not asked, and a `.env` in a folder with a space in its name is not
+# recognised; give the placeholder a form no program prints if either is ever seen.
+PLACED = re.compile(r"\[[^\s\[\],:]+:[^\s\[\],]+(?:,[^\s\[\],:]+:[^\s\[\],]+)*\]")
+
+
+def clipped(text: str, last: int, first: int = 0) -> str:
+    """The `first` and `last` characters of a longer `text`, cut at a white space where there is one: half a name, or
+    half of what stands in place of a private value (`PLACED`), would be asked as a variable."""
+    if len(text) <= first + last:
+        return text
+    end = re.sub(r"^\S*\s", "", text[-last:])
+    return f"{re.sub(r'\s\S*$', '', text[:first])} | {end}" if first else end
 
 
 def names_in(lines: list[str]) -> list[str]:
@@ -2538,7 +2548,7 @@ def _settle(run: Callable, item: dict, network: str) -> None:
             if active:
                 active.gaps.append({"kind": "memory_limit_reached", "path": row["name"], "detail": oom_cause,
                                     "remedy": "raise the project's container memory limit or reduce the tool's workers"})
-        row.update(outcome="failed", cause=f"{cause}: {tail[-400:]}" if tail else cause, **({"names": names} if names else {}))
+        row.update(outcome="failed", cause=f"{cause}: {clipped(tail, 400)}" if tail else cause, **({"names": names} if names else {}))
 
     while "outcome" not in row:
         said = run("inspect", "--format", SERVICE_STATE, box, timeout=60).stdout.decode("utf-8", "replace")

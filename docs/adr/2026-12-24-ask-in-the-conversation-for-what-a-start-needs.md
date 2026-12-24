@@ -86,12 +86,13 @@ at a login. The pages are counted by path, so `/login?next=/orders` and `/login?
 later ends at the login again has the same press made once more, three times a run at most. Where no page was ever sent
 to the login, the login's own address is opened again; where it cannot say (it still shows its form, or it showed none
 before the press, as a dialog over a public page), what follows the press is explored and the gap says `unverified`:
-nothing proved a session.
+nothing proved a session. A page that is sent to the login after such a press has judged the pair: the gap then says
+only that the pair was `typed`, and the conversation asks once more.
 
-**What the conversation says after a run with the pair.** It blames the pair, and asks once more, only when the pair
-was typed and the pages behind the login still end there. Where the service that checks the login gave no answer, or
-the driver found no form it could fill, it says so and asks nothing more. For an `unverified` login it says that no
-page confirms the access, and asks nothing: the pages that followed are already in the map.
+**What the conversation says after a run with the pair.** It blames the pair, and asks once more, only when the pair was
+typed and the pages behind the login still end there. Where the service that checks the login gave no answer, or the
+driver found no form it could fill or no button it could press, it says so and asks nothing more. For an `unverified`
+login it says that no page confirms the access, and asks nothing: the pages that followed are already in the map.
 
 **Example.** The shop sends `/orders` to `/login`. The person gives a test account. Daodan presses «Entra» once, opens
 `/orders` again and presses what it finds there. The map gains the orders page and its calls. If `/orders` still ends at

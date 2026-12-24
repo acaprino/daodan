@@ -498,7 +498,7 @@ def marks(log: str) -> dict[tuple[int, str], str]:
 
 
 def tail(text: str) -> str:
-    return " | ".join(line.strip() for line in text.strip().splitlines()[-8:])[-600:]
+    return container.clipped(" | ".join(line.strip() for line in text.strip().splitlines()[-8:]), 600)
 
 
 def address_port(address: str | None, planned: int | None) -> int | None:
@@ -554,8 +554,7 @@ def outcome(
     said = {"names": names} if (names := container.names_in((whole or log_tail).splitlines()) or list(named)) else {}
     if found.get("probe") and not found.get("unverified_listener"):
         entry["probe"] = found["probe"]
-    if len(log_tail) > 1000:
-        log_tail = log_tail[:400] + " | " + log_tail[-600:]
+    log_tail = container.clipped(log_tail, 600, first=400)
     if state == "not_launched":
         detail = " | ".join(filter(None, (found.get("detail"), log_tail)))
         return {**entry, "state": "not_started"}, gap("app_not_started", f"{command} opened no window: {detail}", **said)

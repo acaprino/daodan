@@ -75,6 +75,7 @@ delete process.env.DAODAN_LOGIN_PASSWORD;
 
 const LIMITS = { pages: 25, presses: 300, seconds: 900, settle: 400, click: 3000, login: 30000, signIns: 3, proofs: 3, render: 3000, depth: 3, workers: 4,
   revealed: 30, revealedPresses: 100 };
+const SCRIPTED = ['fetch', 'xhr', 'ping']; // the requests a script makes
 const PRESS = new Set(['button', 'link', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'switch', 'checkbox', 'radio']);
 const VALUE = new Set(['textbox', 'combobox', 'searchbox', 'spinbutton', 'slider']); // they ask for a value: not pressed
 const LIBRARY = /\/node_modules\/|\/@vite\/|\/@react-refresh|\/@id\//; // a dependency's or the dev server's own script
@@ -238,11 +239,15 @@ async function fillForm({ frame, fields }, locator, given = new Map()) {
 
 // The requests a page starts from now on: `settled(ms)` waits, `ms` at most, until each has an answer or has failed and a settle passed
 // with no other. `networkidle` cannot say it: it is already true when a script sends its request after the press.
+// `sent` says whether one was a page's or a script's, in whatever frame: an icon a press draws sends nothing of the form.
 function pending(page) {
   const open = new Set();
-  const asked = request => open.add(request), answered = response => open.delete(response.request()), failed = request => open.delete(request);
+  let sent = false;
+  const asked = request => { open.add(request); sent ||= request.isNavigationRequest() || SCRIPTED.includes(request.resourceType()); };
+  const answered = response => open.delete(response.request()), failed = request => open.delete(request);
   page.on('request', asked); page.on('response', answered); page.on('requestfailed', failed);
   return {
+    sent: () => sent,
     async settled(ms) {
       for (const until = Date.now() + ms; Date.now() < until;) {
         if (open.size) { await sleep(100); continue; }
@@ -728,7 +733,7 @@ function pressJournal(origin) {
     page.on('request', request => {
       if (!requests) return;
       // Native form submissions are document navigations. Follow only the app's main document.
-      if (!['fetch', 'xhr', 'ping'].includes(request.resourceType())
+      if (!SCRIPTED.includes(request.resourceType())
           && !(wall.mainDocument(request) && web(request.url()) && ownScript(request.url(), origin))) return;
       const url = reported(request.url());
       if (!url) return;
@@ -807,6 +812,8 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       tab.page = page;
       if (typeof page.addInitScript === 'function') await page.addInitScript(installStorageProbe).catch(() => {});
       tab.wall = loginWall.observe(page, origin);
+      tab.frames = 0; // what the page's sockets sent: a login can go through one
+      page.on('websocket', socket => socket.on('framesent', () => { tab.frames += 1; }));
       const cdp = tab.cdp = await context.newCDPSession(page);
       const scripts = new Map(); // a call frame's `url` is empty in recent Chromium: its script's url comes from `scriptParsed`
       cdp.on('Debugger.scriptParsed', event => scripts.set(event.scriptId, event.url)); // before `enable`, which says those already there
@@ -879,6 +886,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       const tab = makeTab(state);
       try {
         await tab.load(one);
+        await sleep(2 * LIMITS.settle); // no earlier than the visit that saw the page sent to its login
         await controlsAfter(tab.page, still); // an app sends to its login a while after the load
         const shown = await tab.login(), landed = where(tab.page.url(), origin);
         if (landed && (!shown || (shown.kind === 'form' && !shown.marked && pathOf(landed) !== pathOf(url)))) return true;
@@ -917,7 +925,9 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
   // A visit made with the session that ends at the login it passed, and shows one: the session is over.
   const lost = async tab => {
     const at = how && where(tab.page.url(), origin);
-    return !!(at && pathOf(at) === pathOf(how.url) && await tab.login());
+    if (!at || pathOf(at) !== pathOf(how.url)) return false;
+    // a login that a press shows (`how.path`) is known by the control of that press
+    return !!await tab.login() || (how.path.length > 0 && (await controlsAfter(tab.page, still)).some(sameAs(how.path[0])));
   };
   // The session again, for a tab that lost it: the press that got in is made once more from a first visit, by one tab at a time. A
   // tab that started from an older state than the session's only has to load again. False where the run has no sign-in left.
@@ -1019,7 +1029,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
           hit.add(spent ? (path.length ? 'revealed' : 'presses') : 'seconds'); Object.assign(entry, { state: 'skipped', reason: 'cap' }); return;
         }
         if (path.length) revealedUsed += 1; else presses += 1;
-        let loaded = false, free = null, carries = false;
+        let loaded = false, free = null, carries = false, marked = false, sentPair = false;
         try {
           loaded = true;
           await tab.load(url);
@@ -1044,8 +1054,8 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
           const asks = await formOf(page, locator, origin);
           let given = new Map();
           if (signable() && asks.own && asks.sends && control.role === 'button' && credentials(asks.fields).size) {
-            const login = loginWall.marked(asks.fields.map(field => ({ password: field.type === 'password', tokens: field.tokens })));
-            if (!login && !sendersOf(url).length && chosen !== url) doubtful.add(url);
+            marked = loginWall.marked(asks.fields.map(field => ({ password: field.type === 'password', tokens: field.tokens })));
+            if (!marked && !sendersOf(url).length && chosen !== url) doubtful.add(url);
             else {
               free = await take();
               if (signable()) given = credentials(asks.fields);
@@ -1089,11 +1099,11 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
           };
           const { landed, there } = await measure(entry, url, async () => {
             // the press with the pair is read from its answer: a server takes its time to check a password
-            const open = carries ? pending(page) : null;
+            const open = carries ? pending(page) : null, frames = tab.frames;
             try {
               await locator.click({ timeout: carries ? LIMITS.login : LIMITS.click });
               await open?.settled(LIMITS.login);
-            } finally { open?.stop(); }
+            } finally { sentPair = !!open && (open.sent() || tab.frames > frames); open?.stop(); }
             return true;
           });
           if (form.passwordSubmit || carries) { // a button that is no submit sends a login too
@@ -1104,8 +1114,10 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
                 const state = await tab.session.context.storageState();
                 if (await opens(state, url, !!record.login)) arrived = { state, landed, how: { url, path, control } };
                 // Where no page was sent to the login and the app shows it to who is inside too, no page can say: what follows a press
-                // that arrived at no login is read with what it left, and the gap says that nothing proved it.
-                else if (!sendersOf(url).length && arrival && !arrival.login) arrived = { state, landed };
+                // that arrived at no login is read with what it left, and the gap says that nothing proved it. After a marked login,
+                // one field that no token marks at another address is no login (`opens`).
+                else if (!sendersOf(url).length && arrival && (!arrival.login
+                  || (marked && pathOf(landed) !== pathOf(url) && (await tab.login())?.marked === false))) arrived = { state, landed };
               }
               if (arrival) {
                 entry.arrival = arrival;
@@ -1157,7 +1169,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
             }
             // A press that asked nothing (a control that only shows the password) leaves the pair to the next one.
             const asked = entry.requests || [];
-            if (carries && (arrived || asked.length || !landed)) {
+            if (carries && (arrived || sentPair || !landed)) {
               tried = { typed: true, ...(asked.length && asked.every(row => row.status === 'unanswered' || row.failed) ? { unanswered: true } : {}) };
             }
             return;
@@ -1194,7 +1206,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
           const lines = String(error.message).split('\n').map(line => line.trim()).filter(Boolean);
           const why = lines.find(line => /intercepts pointer events|is not visible|outside of the viewport|is not stable|not enabled/.test(line));
           Object.assign(entry, { state: 'failed', reason: hide(lines[0] + (why ? ` — ${why}` : '')).slice(0, FAR) });
-          if (carries) tried ||= {}; // a press that failed may have sent the pair: it is not typed again
+          if (carries) tried ||= { typed: sentPair }; // a press that failed is not made again; it can have sent the pair
         } finally {
           if (free) free();
           if (loaded) tab.count(entry);
@@ -1243,16 +1255,17 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
   // a login got past still counts the pages that are sent to it: the session does not open them, or ended and was not had again
   const closed = [...passed].filter(one => pages.some(item => item.redirected === one.url));
   if (logins.length || providers.length || closed.length) {
-    const kinds = [...new Set([...logins, ...closed].map(item => item.login.kind).concat(providers.map(() => 'external')))].sort();
+    const kinds = [...new Set([...logins, ...closed].map(item => item.login?.kind || 'form').concat(providers.map(() => 'external')))].sort();
     const shown = new Set([...logins, ...closed].map(item => item.url));
     const sent = pages.filter(item => shown.has(item.redirected)).length;
+    const unproven = session && !how && !sent; // a page sent to the login with the session has judged the pair
     const unmarked = logins.filter(item => item.login.marked === false).length;
     const arrivals = all.filter(c => c.arrival && !c.arrival.login).length;
     // the forms of the logins, as they were filled: none with a field of text is a login of a password alone
     const forms = logins.flatMap(item => flat(item.controls)).filter(c => (c.filled || []).some(field => field.type === 'password'));
     const alone = forms.length > 0 && kinds.join() === 'form' && !forms.some(c => c.filled.some(field => ['text', 'email', 'tel'].includes(field.type)));
     gaps.push({ kind: 'login_not_passed', pages: logins.length, of: pages.length, unmarked, redirected: sent, controls: providers.length,
-      kinds, examples: [...shown].slice(0, 5), ...(how ? { signed_in: true } : session ? { unverified: true } : {}),
+      kinds, examples: [...shown].slice(0, 5), ...(how ? { signed_in: true } : unproven ? { unverified: true } : {}),
       ...(logins.some(item => item.login.kind === 'http' && loginWall.answerable(item.login.challenge || '')) ? { answerable: true } : {}),
       // with the pair given and never typed: no form of these logins could be filled, and the chat does not blame the pair
       ...(alone ? { user: false } : {}), ...(tried || (LOGIN && kinds.includes('form') ? { typed: false } : {})),
@@ -1261,7 +1274,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
         `identity provider (${kinds.join(', ')}): ` +
         (arrivals ? `no login was visible after ${arrivals} password form presses in the same tab. Access was not verified` :
           logins.length + sent === pages.length ? 'nothing beyond the login is explored' : 'what only a signed-in user sees is not explored') +
-        (!tried || how ? '' : session ? '; the press with the given user and password arrived at a page without a login, and no page ' +
+        (!tried || how ? '' : unproven ? '; the press with the given user and password arrived at a page without a login, and no page ' +
           'that the login kept out could say whether it got in: what follows was read with what the press left'
           : tried.unanswered ? '; the press with the given user and password got no answer to what it asked'
           : tried.typed ? '; after the press with the given user and password the login still stands where it stood: the pair was refused, ' +

@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from daodan.core import commands, dynamic, egress, sealing, vault
+from daodan.core import commands, container, dynamic, egress, sealing, vault
 from daodan.core.container import LOGIN_PASSWORD, LOGIN_USER
 from daodan.core.dynamic import runner, start_dialogue, ui_dialogue
 
@@ -331,6 +331,24 @@ def test_what_stands_in_place_of_a_private_value_names_no_variable_to_ask():
     """`[user:SHOP_REGION]` is Daodan's text, of a variable that has a value: also inside a word of the program."""
     printed = "bad region que[user:SHOP_REGION] | [.env:DB_URL,user:DB_URL] refused | set SHOP_JWT_SECRET"
     assert start_dialogue.named(printed, ["DB_URL"], lambda: ["SHOP_REGION SHOP_JWT_SECRET"]) == ["SHOP_JWT_SECRET"]
+
+
+def test_the_name_of_a_file_a_person_gave_is_not_asked():
+    printed = container.masker({"file:/run/secrets/SHOP_DB_PASSWORD": {"1": "a-given-line"}})("no access with a-given-line")
+    assert "SHOP_DB_PASSWORD" in printed and not start_dialogue.named(printed, ["SHOP_DB_PASSWORD"], list)
+
+
+@pytest.mark.parametrize("pad", range(36))
+def test_an_output_is_shortened_between_two_words(pad):
+    """Half of a name, or of what stands in place of a value, is no name to ask. The lengths move over the cuts."""
+    printed = "x" * pad + " db [user:SHOP_JWT_SECRET] refused;" * 60
+    for short in (container.clipped(printed, 600, first=400), container.clipped(printed, 400)):
+        assert len(short) <= 1003 and "refused" in short
+        assert not start_dialogue.named(short, (), lambda: ["SHOP_JWT_SECRET"])
+
+
+def test_an_output_without_a_white_space_keeps_its_end():
+    assert container.clipped("y" * 900, 400) == "y" * 400 and container.clipped("short", 400) == "short"
 
 
 def test_nothing_is_asked_where_nobody_reads_the_chat(person, monkeypatch):

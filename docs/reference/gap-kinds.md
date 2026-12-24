@@ -382,10 +382,10 @@ which is also `false`.
 | --- | --- |
 | `answerable` | an HTTP login whose challenge a browser answers with a user and a password |
 | `user: false` | the login's forms have no field for a user |
-| `typed` | the pair was written whole and sent; `false` where a pair was given and no form took it |
+| `typed` | the pair was written whole and sent, by the page, a frame or a socket; `false` where a pair was given and no form took it, or its button could not be pressed |
 | `unanswered` | the press with the pair got no answer, or only failed requests |
 | `signed_in` | a page kept out by the login opened with the session. The pages counted are of another login, or stay closed to this user |
-| `unverified` | what followed the press was explored, and no page could say whether the pair got in |
+| `unverified` | what followed the press was explored, and no page could say whether the pair got in. A page sent to the login after the press says that it did not |
 
 **Example.** The shop's `/orders` sends to `/login`. The person's account opens `/orders`, but `/admin` still sends to
 the login. The gap counts `/admin` with `signed_in` and `typed`, and Daodan asks nothing: the account is in and has no
