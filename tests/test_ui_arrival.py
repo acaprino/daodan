@@ -355,6 +355,26 @@ def test_the_scripts_behind_an_http_login_are_read_with_the_pair(tmp_path):
     assert "Refresh" in seen and "calls_unmapped" not in {gap["kind"] for gap in result["gaps"]}
 
 
+@pytest.mark.parametrize("mode, mark", [("http", True), ("bearer", False)])
+def test_an_http_login_says_whether_a_browser_can_answer_it(tmp_path, mode, mark):
+    result, _ = enter(tmp_path, mode, password=None)
+    assert wall(result)["kinds"] == ["http"] and wall(result).get("answerable", False) is mark
+
+
+@pytest.mark.parametrize("challenge, answered", [
+    ('Bearer realm="api", Basic realm="shop"', True), ("NTLM, Negotiate", True), ('  digest realm="a", qop="auth"', True),
+    ('Bearer realm="a, Basic b", error="x"', False), ('Newauth realm="basic"', False), ("Bearer basic==", False),
+])
+def test_a_challenge_is_read_by_its_schemes(challenge, answered):
+    """RFC 9110, 11.6.1: several challenges in one value, a comma and a scheme's name inside a quoted string."""
+    if not shutil.which("node"):
+        pytest.skip("needs node")
+    reader = app.DRIVER.parent / "login_wall.cjs"
+    done = subprocess.run(["node", "-p", "require(process.argv[1]).answerable(process.argv[2])", str(reader), challenge],
+                          capture_output=True, text=True, timeout=30, check=True)
+    assert done.stdout.strip() == str(answered).lower()
+
+
 def test_a_login_whose_service_does_not_answer_says_so(tmp_path):
     """The login's script asks another port, where nothing listens."""
     result, _ = enter(tmp_path, "gone")

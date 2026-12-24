@@ -4,10 +4,11 @@
 // gives the page's `login` record, or null. It says what was seen, never whether a credential would pass.
 //
 // The evidence is what a standard names, none of it a framework's or a word on the page:
-// - HTTP (RFC 9110): the document answered 401 (`http`, with its `WWW-Authenticate` as sent); the addresses the page
-//   asked that answered 401 or 403 (`refused`) or did not answer (`unanswered`: the run has no network, and a backend
-//   that is not started answers nothing, so a refusal is often not there to see). Addresses, not requests: an app
-//   that asks again gives the same count.
+// - HTTP (RFC 9110): the document answered 401 (`http`, with its `WWW-Authenticate` as sent: `answerable` says whether
+//   a scheme of it is one a browser answers with a user and a password); the addresses the page asked that answered
+//   401 or 403 (`refused`) or did not answer (`unanswered`: the run has no network, and a backend that is not started
+//   answers nothing, so a refusal is often not there to see). Addresses, not requests: an app that asks again gives
+//   the same count.
 // - HTML: the visible fields that ask for a credential, in every frame that is itself visible: `type=password` and the
 //   `autocomplete` tokens `current-password`, `new-password`, `one-time-code`, `webauthn`, `username`.
 // - OAuth 2.0 (RFC 6749, 4.1.1: `response_type` and `client_id`) and SAML (`SAMLRequest`): a navigation of the page to
@@ -31,6 +32,27 @@ const FIELDS = 'input[type=password], input[autocomplete]';
 const PAGE_REQUEST = new Set(['fetch', 'xhr']);
 
 const FRAME = 2000; // ms a frame has to give its fields: one that does not answer has none, the exploration goes on
+const ANSWERED = new Set(['basic', 'digest', 'ntlm', 'negotiate']); // the schemes a browser answers with a user and a password
+
+// Whether a `WWW-Authenticate` value holds a challenge of a scheme in `ANSWERED` (RFC 9110, 11.6.1). Challenges and
+// their parameters share the commas: a scheme is the word that starts a part and that no `=` follows.
+// Evaluated: Chromium's own reading (`Fetch.authRequired` of CDP gives the scheme) asks to intercept every request of
+// the page; the parsers on npm are not in the container, which has Playwright alone.
+// shortcut: a comma in a quoted string after an escaped quote splits that string; read the quoted strings by the
+// grammar when a challenge of a project is found read wrong.
+function answerable(challenge) {
+  const parts = [''];
+  let quoted = false;
+  for (let at = 0; at < challenge.length; at++) {
+    if (challenge[at] === '"' && challenge[at - 1] !== '\\') quoted = !quoted;
+    if (challenge[at] === ',' && !quoted) parts.push(''); else parts[parts.length - 1] += challenge[at];
+  }
+  return parts.some(part => {
+    const [word, ...rest] = part.trim().split(' ');
+    return !word.includes('=') && !rest.join('').startsWith('=') && ANSWERED.has(word.toLowerCase());
+  });
+}
+
 // In the page: the visible fields of one document, as `{password, tokens, form}`; `form` numbers the field's form
 // owner, the same for those with none. An attribute's value has no grammar beyond words between white space: a
 // regular expression splits it.
@@ -139,4 +161,4 @@ function judge(evidence) {
     ...(evidence.refused ? { refused: evidence.refused } : {}), ...(evidence.unanswered ? { unanswered: evidence.unanswered } : {}) };
 }
 
-module.exports = { observe, judge, marked, provider, fieldsIn };
+module.exports = { observe, judge, marked, provider, fieldsIn, answerable };
