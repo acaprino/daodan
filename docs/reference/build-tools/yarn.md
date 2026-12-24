@@ -27,7 +27,10 @@ Family: [Node.js](families/node.md).
 | 7 `run_and_observe` | container | builds, starts and [recorded test scripts](families/node.md#tests-and-apps-step-7) run with `yarn` on the project's own linker | observed call sites, run logs |
 
 **Classic or Berry.** The restore tells them apart by the version of the Yarn Corepack runs in the folder
-(`corepack yarn --version`), the one its `packageManager` names: a Berry project needs no `.yarnrc.yml`.
+(`corepack yarn --version`), from `packageManager`, an exact `engines.yarn`, or—when neither declares Yarn—`yarn@1`
+for a Classic `# yarn lockfile v1` lockfile without `.yarnrc.yml` and `yarn@latest` otherwise: a Berry project
+needs no `.yarnrc.yml`. When an ancestor's `packageManager` names another manager (such as `pnpm`), an independent
+nested Yarn folder runs in its own `COREPACK_HOME` with `COREPACK_ENABLE_STRICT=0`.
 
 **Plug'n'Play.** A Berry folder whose `.yarnrc.yml` sets no `nodeLinker` of `node-modules` or `pnpm` is on
 Plug'n'Play, and so is one with no `.yarnrc.yml` whose own `packageManager` names Yarn 2 or later. TypeScript's resolver reads no `.pnp.cjs`, so the index's restore and rebuild lines are prefixed with

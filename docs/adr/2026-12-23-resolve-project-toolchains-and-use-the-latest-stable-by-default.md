@@ -77,12 +77,26 @@ The preparation reports `toolchain_unavailable` for `bun@latest`. The user can r
   `MISE_TASK_RUN_AUTO_INSTALL=false` (`preparation.mise.ENV`): a toolchain the preparation did not install is the
   task's error, never a download.
 - A scoped Node, npm or Bun install is shared only by folders with the same requests. The release of npm
-  shipped by Node may lag behind npm's stable release. Resolve npm separately, honoring the project's
-  package manager declaration or npm engine constraint. TypeScript obtains the
+  shipped by Node may lag behind npm's stable release. Resolve npm separately when the project declares
+  `packageManager` or `engines.npm`, or when Node itself is unconstrained; when the project constrains Node
+  without stating an npm version, keep the npm bundled with that declared Node release because `npm@latest`
+  drops older Node lines (measured on 24 December 2026: `npm@12.2.3` fails on Node 14 with `EBADENGINE` and on
+  Node 18 with `ERR_REQUIRE_ESM`). TypeScript obtains the
   Node major from the selected executable when the declaration does not identify it. Python suites with
   different requests run separately. A Python lockfile selects uv or Poetry for the restore. Its file
   format does not set the version of that manager. Daodan's own uv still prepares plain pip requirements.
   PyPI tools such as Meson and tox use the uv backend in Kiri.
+- For Yarn without a nearest Corepack `packageManager` naming `yarn`, honor an exact `engines.yarn`, use
+  `yarn@1` (latest Classic 1.x) when `yarn.lock` carries Yarn Classic's `# yarn lockfile v1` header without
+  `.yarnrc.yml`, and use `yarn@latest` otherwise. Yarn Classic and Berry are separate major generations:
+  running Berry (`yarn@latest`) on a v1 lockfile triggers migration (`YN0087`) and always aborts under
+  `--immutable` (`YN0028`). When an independent nested folder restores with a different Corepack manager than
+  an ancestor's `packageManager`, run it in its own isolated `COREPACK_HOME` with `COREPACK_ENABLE_STRICT=0`.
+
+**Example.** The shop pins Node 18 in `.nvmrc` and declares no `npm` version. Daodan installs Node 18 and
+keeps the `npm 10` shipped with it instead of installing `npm@latest`. Separately, its legacy `ui/` folder has
+a Yarn 1 lockfile (`# yarn lockfile v1`) without `packageManager`: Daodan runs `corepack install -g yarn@1` in
+an isolated `COREPACK_HOME` and restores with `--frozen-lockfile`, leaving the lockfile untouched.
 - In a folder uv restores, uv still picks the interpreter from what it reads: the version file of the project's folder
   and the range in `uv.lock`, which uv writes for the whole workspace. The preparation installs a release of those
   (`daodan/core/dynamic/python.py`, `_uv_reads`). uv takes the first Python on the path the range admits, and the

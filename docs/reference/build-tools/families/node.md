@@ -81,7 +81,9 @@ Daodan's own Node is pinned in `daodan/core/preparation/node.py`: `VERSION = "24
 this Node ships for Daodan's own tools.
 
 For project commands, mise installs Node, Bun and npm as needed. Each tool gets the release allowed by the
-nearest declaration, or the latest stable release if there is none. npm is resolved independently of Node
+nearest declaration, or the latest stable release if there is none. npm is resolved separately when the project
+declares `packageManager` or `engines.npm`, or when Node itself has no declaration; when the project constrains
+Node without stating an npm version, Daodan keeps the npm shipped with that declared Node release
 ([ADR](../../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)):
 
 - A whole or partial version and a name (`lts`, `lts/iron`, `latest`) go to mise as written. nvm's `node`, `stable`
@@ -130,8 +132,11 @@ corepack enable --install-directory /daodan/state/tools/bin <pnpm|yarn ...>
 ( cd /work/<root> && <manager> --version )
 ```
 
-Without a Corepack declaration, the [pnpm](../pnpm.md) specialist honors an exact `engines.pnpm`.
-Unversioned pnpm and Yarn use their latest stable releases. The lockfile version describes the file format.
+Without a nearest Corepack declaration naming that manager, the [pnpm](../pnpm.md) and [Yarn](../yarn.md)
+specialists honor an exact `engines.pnpm` / `engines.yarn`. Unversioned pnpm uses `pnpm@latest`. Unversioned
+Yarn uses `yarn@1` when `yarn.lock` carries Yarn Classic's `# yarn lockfile v1` header without `.yarnrc.yml`,
+and `yarn@latest` otherwise. An independent nested folder whose manager differs from an ancestor's
+`packageManager` runs in its own `COREPACK_HOME` with `COREPACK_ENABLE_STRICT=0`.
 
 ## Restore, then lifecycle scripts
 
