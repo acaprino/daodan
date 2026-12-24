@@ -195,7 +195,7 @@ def test_a_folder_uv_restores_runs_on_the_python_uv_chooses_for_it(tmp_path):
               "declared_in": "backend/pyproject.toml#dependency-groups.dev"}]
     files = ["pyproject.toml", "uv.lock", "backend/pyproject.toml", "backend/tests/conftest.py"]
     planned = plan(tests, files, chains)
-    assert planned["gaps"] == [] and "toolchains" not in planned["runs"][0]  # no mise: uv picks
+    assert planned["gaps"] == [] and planned["runs"][0]["toolchains"] == [chains[2]]  # the one statement uv reads
     request = {"version": "3.14", "declared_in": ".python-version"}  # a version file before requires-python
     assert planned["runs"][0]["python_request"] == request
     assert plan(tests, files, [*chains[:2], chains[3]])["runs"][0]["python_request"] == {
@@ -214,6 +214,25 @@ def test_a_folder_uv_restores_runs_on_the_python_uv_chooses_for_it(tmp_path):
     unlocked = [rel for rel in files if rel != "uv.lock"]
     found = plan(tests, unlocked, chains, texts={"uv.lock": "version = 1\n"})
     assert found["gaps"] == [] and found["runs"][0]["manager"] == "uv"
+
+
+@pytest.mark.parametrize("stated, asked", [
+    ({"pyproject.toml": ">=3.11"}, ">=3.11"), ({"pyproject.toml": "==3.13.*"}, "3.13"),
+    ({"pyproject.toml": ">=3.11", "Dockerfile": "3.14-slim"}, ">=3.11"), ({"Dockerfile": "3.14-slim"}, "3.14"),
+    ({"pyproject.toml": ">=3.11", ".python-version": "3.13"}, "3.13"),
+    ({"pyproject.toml": ">=3.14", ".tool-versions": "3.13"}, ">=3.14"), ({}, None)])
+def test_a_folder_uv_restores_gets_a_python_the_project_admits_and_the_latest_only_without_a_statement(stated, asked):
+    """uv takes the first Python on the path its request admits. The latest release there, 3.15, was in `>=3.11` and
+    out of the lock's ready packages: the installer gets the request itself, as for the folders of pip and Poetry."""
+    chains = [{"tool": "python", "version": version, "declared_in": file} for file, version in stated.items()]
+    planned, prepare, execute = scripts_of([PYTEST], ["pyproject.toml", "uv.lock"], toolchains=chains)
+    assert planned["gaps"] == []
+    [run] = planned["runs"]
+    assert [item["version"] for item in run.get("toolchains", ())] == ([asked] if asked else [])
+    assert (" latest python" in prepare) is (asked is None)
+    assert f"python@{asked or 'latest'}" in prepare
+    # uv downloads a release the installer does not have: only a folder with another manager waits for the installer's
+    assert "no-python'" not in execute
 
 
 # ------------------------------------------------------------------ the two scripts
