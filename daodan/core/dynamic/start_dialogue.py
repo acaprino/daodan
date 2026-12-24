@@ -337,25 +337,35 @@ def _of_login(talk: Talk, start: dict, wall: dict, tried: bool) -> dict[str, str
     return {LOGIN_USER: user, LOGIN_PASSWORD: password} if password is not None else {}
 
 
+def _explored(outcome: dict) -> set[str]:
+    """The folders of the starts a run explored."""
+    return {dynamic.slot(one)[0] for one in outcome["apps"] if "explored" in one}
+
+
 def merged(seen: dict, again: dict, starts: list[dict]) -> dict:
-    """The outcome of the run before with that of `starts`, run `again`, in place of theirs."""
+    """The outcome of the run before with that of `starts`, run `again`, in place of theirs. A start that was explored
+    and is not now keeps what the run before said of it, as its pages are kept (`app.record`), with the new gaps beside."""
     if again["state"] != "ran":
         return {**seen, "gaps": [*seen["gaps"], *again["gaps"], {
             "kind": "explore_failed", "detail": f"the start with the person's values did not run: {again.get('cause')}"}]}
-    roots = {dynamic.slot(one)[0] for one in starts}
+    stay = _explored(seen) - _explored(again)
+    gone = [one for one in starts if dynamic.slot(one)[0] not in stay]
+    roots = {dynamic.slot(one)[0] for one in gone}
     old = [one for one in seen["apps"] if dynamic.slot(one)[0] in roots]
-    left = [gap for gap in seen["gaps"] if not any(_its(gap, one) for one in starts)]
+    left = [gap for gap in seen["gaps"] if not any(_its(gap, one) for one in gone)]
     return {**{key: value for key, value in seen.items() if key != "reused"},
-            "apps": [*(one for one in seen["apps"] if one not in old), *again["apps"]],
+            "apps": [*(one for one in seen["apps"] if one not in old),
+                     *(one for one in again["apps"] if dynamic.slot(one)[0] not in stay)],
             "gaps": [*left, *(gap for gap in again["gaps"] if gap not in left)],
             "kept": seen["kept"] - sum("explored" in one for one in old) + again["kept"],
             **({"sites": again["sites"]} if "sites" in again else {})}
 
 
-def explore(run: Callable[[list[dict], list[dict] | None], dict], record: dict, picks: list[dict],
+def explore(run: Callable[..., dict], record: dict, picks: list[dict],
             choices: list[dict] | None, project: str, sources: Callable[[], Iterable[str]]) -> tuple[dict, dict]:
     """`run(picks, choices)`, with what the person gives asked before it and after each stop: the whole outcome, and
-    that of the last run, the one whose logs are in the folder. Where nobody reads the chat it only runs."""
+    that of the last run, the one whose logs are in the folder. A run that follows an answer is told so
+    (`run(picks, choices, True)`). Where nobody reads the chat it only runs."""
     if not attended():
         seen = run(picks, choices)
         return seen, seen
@@ -426,8 +436,12 @@ def explore(run: Callable[[list[dict], list[dict] | None], dict], record: dict, 
             # A run replaces what an earlier security scan said of the other starts.
             again = picks if any(one.get("passive_scan") for one in choices or ()) else answered
             talk.say("Riprovo l’avvio con i valori che hai dato.")
-            last = run(again, choices)
+            before = _explored(seen)
+            last = run(again, choices, True)
             seen = merged(seen, last, again)
+            for start in again if last["state"] == "ran" else ():
+                if dynamic.slot(start)[0] in before - _explored(last):
+                    logins[id(start)] = 2  # not explored this time: nothing says that the pair is wrong, so it is not asked again
         return seen, last
     finally:
         talk.end()

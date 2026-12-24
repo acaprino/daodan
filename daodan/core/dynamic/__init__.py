@@ -2206,9 +2206,9 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
 
     try:
         with egress.asking(APP), egress.within(project):  # its hosts are asked about together, as an observer's
-            def run(picks, choices):
+            def run(picks, choices, again=False):
                 return app.explore(manifest, snapshot.root, record, digest, manifest.parent / RUNS / APP, pages=pages,
-                                   picked=picks, choices=choices, checks=checks, report=report, graphs=graphs)
+                                   picked=picks, choices=choices, checks=checks, report=report, graphs=graphs, again=again)
 
             # what the person alone has is asked in the chat, between two runs
             seen, last = start_dialogue.explore(run, record, picks, choices, project, lambda: (

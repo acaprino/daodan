@@ -2755,6 +2755,22 @@ def test_the_pages_the_exploration_saw_are_kept_beside_the_manifest_for_the_entr
     assert app.record(tmp_path / "none" / "manifest.sqlite", planned, tmp_path / "nowhere", "d") == 0
 
 
+def test_a_run_after_an_answer_keeps_the_pages_of_a_start_it_did_not_explore(tmp_path):
+    from daodan.core import observed_entries
+    manifest, planned = tmp_path / "manifest.sqlite", {"apps": [start(".", "dev")]}
+    seen = [{"root": ".", "digest": "d", "declared_in": "package.json#scripts.dev", "pages": [{"url": "/", "controls": []}]}]
+    observed_entries.write(manifest, seen)  # what the run as a visitor explored
+    nowhere = tmp_path / "nowhere"  # the run with the person's values left no exploration: it did not start
+    assert app.record(manifest, planned, nowhere, "d", again=True) == 0
+    assert app.record(manifest, planned, nowhere, "d", read=False, again=True) == 0
+    assert observed_entries.stored(manifest) == seen
+    assert app.record(manifest, planned, nowhere, "other", again=True) == 0  # another snapshot's pages are not this one's
+    assert observed_entries.stored(manifest) == []
+    observed_entries.write(manifest, seen)
+    assert app.record(manifest, planned, nowhere, "d") == 0  # a first run that explores nothing keeps none
+    assert observed_entries.stored(manifest) == []
+
+
 @pytest.mark.parametrize("surface,reason", [("web", "passive_scan_not_started"),
                                             ("desktop", "passive_scan_not_piloted")])
 @pytest.mark.parametrize("output", [None, '{"pages": [', '{"passive": {"coverage": "complete"}}',

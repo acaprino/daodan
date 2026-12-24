@@ -299,6 +299,21 @@ def test_without_a_password_the_value_serves_this_analysis_alone(person):
     assert "jwt-value" not in "".join(path.read_text(errors="replace") for path in person.shared.rglob("*") if path.is_file())
 
 
+def test_a_run_after_an_answer_that_does_not_start_keeps_what_the_visitor_explored(person):
+    person.answers = list(PAIR.values())
+    gone = {"kind": "app_not_started", "path": START["declared_in"], "root": "api", "detail": "npm run start in api ended: boom"}
+    after, runs = {"state": "ran", "kept": 0, "apps": [{**START, "state": "not_started"}], "gaps": [gone]}, []
+
+    def run(picks, choices, again=False):
+        runs.append(again)
+        return after if again else wall()
+    seen, last = start_dialogue.explore(run, RECORD, [START], None, person.project, lambda: SOURCES)
+    assert runs == [False, True] and last is after  # the run is told that it follows an answer (`app.record`)
+    assert seen["apps"] == wall()["apps"] and seen["kept"] == 1
+    assert seen["gaps"] == [*wall()["gaps"], gone]
+    assert len(person.asked) == 2 and not any("non sono entrato" in text for text in said(person))
+
+
 def test_two_starts_the_person_typed_are_each_asked_their_own(person):
     api = {**START, "declared_in": commands.FILE}
     gateway = {**api, "root": "api-gateway"}
