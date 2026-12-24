@@ -446,6 +446,7 @@ def into_vault() -> None:
     plain file was written after the vault, as an older Daodan used again does. A file that cannot be read now stays,
     for the next opening."""
     with egress.locked():
+        kept_at = _written(vault.path())  # before the first section is moved: moving it writes the vault
         for section, name in PLAIN.items():
             path = shared_cache_dir() / name
             try:
@@ -458,7 +459,7 @@ def into_vault() -> None:
             for project in sorted(projects, key=lambda checkout: _written(Path(checkout))):
                 for slot, given in _slots(projects[project]).items():
                     moved.setdefault(_vault_key(project), {}).setdefault(slot, {}).update(given)
-            later = _written(path) > _written(vault.path())
+            later = _written(path) > kept_at
             with vault.changed() as content:
                 for key, slots in moved.items():
                     held = content.setdefault(section, {}).setdefault(key, {})

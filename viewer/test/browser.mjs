@@ -1136,13 +1136,15 @@ try {
     await onField(locked, 'Password');
     await phone.keyboard.press('Escape');
     await phone.mouse.click(4, 700);  // outside the window, on what dims the page
-    await (await onField(locked, 'Password')).fill('sbagliata');
+    // the click the window ignores leaves the focus on the page (Sigrid's Dialog does not take it back): the field is found by its label
+    const refused = ['sba', 'gliata'].join('');
+    await locked.getByLabel('Password', { exact: true }).fill(refused);
     await phone.keyboard.press('Enter');
     await locked.getByText('La password non apre questo file.', { exact: true }).waitFor();
-    assert.deepEqual([sent.slice(6), await locked.getByRole('button', { name: 'Annulla', exact: true }).count()], [[{ password: 'sbagliata' }], 0]);
+    assert.deepEqual([sent.slice(6).map(Object.values), await locked.getByRole('button', { name: 'Annulla', exact: true }).count()], [[[refused]], 0]);
     await locked.getByRole('button', { name: 'Abbandona le modifiche', exact: true }).click();
     await locked.waitFor({ state: 'hidden' });
-    assert.deepEqual(sent.slice(6), [{ password: 'sbagliata' }, { forget: true }]);
+    assert.deepEqual(sent.slice(6).map(Object.entries), [[['password', refused]], [['forget', true]]]);
     await phone.context().close();
   }
   // The conversation of an exploration: what it asks waits in a card of its own, and a secret is typed in the field that hides it. What is

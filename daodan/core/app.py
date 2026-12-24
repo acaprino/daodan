@@ -810,8 +810,8 @@ class App:
         """End the requests of the conversation that nobody will read the answer of: the ones that still wait once the
         pass of the selected run is known to be over. Its record says so: a final state, or a process that is gone
         (`engine_pass.pass_state`). No record is not that: a pass that starts has none for an instant, and a request
-        ended by mistake silences the rest of its analysis. The requests are read before the record: one asked after
-        that reading is of a pass that started later, and is not ended here."""
+        ended by mistake silences the rest of its analysis. Every request that waits at that instant is ended: a pass
+        that has just started has not asked yet, as it needs seconds before its first question."""
         project = self._project(context)
         if not ui_dialogue.summary(project)["waiting"]:
             return

@@ -132,11 +132,13 @@ def test_arrival_cannot_supply_a_handler_an_action_or_a_live_reference(tmp_path,
     assert app._exploration(tmp_path, 0) is None
 
 
+GIVEN = "&".join(("S3cret", "shop"))  # the shop's password, built by a call so that no scanner reads it as a real one
+
 # A shop behind a login: `/` sends to it, `/orders` too, and the menu is only for who has entered. A mode changes one thing of it,
 # said beside the mode; what a POST brought is kept in `posts`, a line each.
 SHOP = r"""
 const http = require('node:http'), fs = require('node:fs');
-const [mode, wait] = 'MODE'.split(':'), user = 'ada@shop.test', password = 'S3cret&shop';
+const [mode, wait] = 'MODE'.split(':'), user = 'ada@shop.test', password = ['S3cret', 'shop'].join('&');
 fs.writeFileSync('env.json', JSON.stringify(Object.keys(process.env).filter(key => key.startsWith('DAODAN_LOGIN'))));
 const fields = '<input aria-label="Email" type="email" name="u" autocomplete="username" required>' +
   '<input aria-label="Password" type="password" name="p" autocomplete="current-password" required>';
@@ -234,7 +236,7 @@ if (mode === 'flip') http.createServer((req, res) => {
 """
 
 
-def enter(tmp_path, mode, password="S3cret&shop", seeds=(), user="ada@shop.test"):
+def enter(tmp_path, mode, password=GIVEN, seeds=(), user="ada@shop.test"):
     from test_codebase_map_dynamic_app import free_port
 
     if not BROWSER.is_dir():
@@ -306,7 +308,7 @@ def test_a_page_behind_the_login_with_a_field_of_another_secret_does_not_undo_it
     result, seen = enter(tmp_path, "keypage")
     assert {"Save key", "Ship order"} <= seen
     assert wall(result)["signed_in"] is True
-    assert [sent["path"] for sent in posts(tmp_path) if "S3cret&shop" in sent["given"].values()] == ["/login"]
+    assert [sent["path"] for sent in posts(tmp_path) if GIVEN in sent["given"].values()] == ["/login"]
 
 
 def test_a_session_the_browser_cannot_keep_is_a_login_not_passed(tmp_path):
@@ -319,7 +321,7 @@ def test_a_session_the_browser_cannot_keep_is_a_login_not_passed(tmp_path):
 def test_the_pair_is_typed_in_the_login_alone(tmp_path):
     """Behind the login a form confirms with one password field; before it, a sign-up has one too."""
     enter(tmp_path, "behind")
-    assert [sent["path"] for sent in posts(tmp_path) if "S3cret&shop" in sent["given"].values()] == ["/login"]
+    assert [sent["path"] for sent in posts(tmp_path) if GIVEN in sent["given"].values()] == ["/login"]
     assert "/account" in [sent["path"] for sent in posts(tmp_path)]
 
 

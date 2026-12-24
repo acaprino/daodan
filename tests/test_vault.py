@@ -1,4 +1,5 @@
 """The vault (`vault`): one file that a password opens, here and on another computer, and never a value in the clear."""
+import base64
 import json
 import os
 
@@ -244,10 +245,16 @@ def test_the_vault_s_own_value_stays_unless_an_older_daodan_wrote_the_plain_file
     slot = commands.env_slot_key("starts", ".")
     vault.unlock(PASSWORD)
     _give(tmp_path, "in the vault", "REGION")
+    commands.set_start_file(str(tmp_path), ".", "/etc/app.conf", b"in the vault")
     _in_the_clear(shared, {str(tmp_path.resolve()): {slot: {"REGION": "typed later", "OTHER": "kept"}}})
-    os.utime(shared / commands.PLAIN["values"] if older == "plain" else vault.path(), (1, 1))
+    (shared / commands.PLAIN["files"]).write_text(json.dumps({str(tmp_path.resolve()): {slot: {
+        "/etc/app.conf": base64.b64encode(b"typed later").decode()}}}))
+    for path in [shared / name for name in commands.PLAIN.values()] if older == "plain" else [vault.path()]:
+        os.utime(path, (1, 1))
     commands.into_vault()
     assert commands.env_values(str(tmp_path)) == {slot: {"REGION": moved, "OTHER": "kept"}}
+    # the second file is compared with the vault as it was, not as the move of the first has just written it
+    assert commands.start_files(str(tmp_path)) == {slot: {"/etc/app.conf": moved.encode()}}
 
 
 def test_what_is_still_in_the_clear_stays_beside_what_is_kept_for_this_analysis(shared, tmp_path):
