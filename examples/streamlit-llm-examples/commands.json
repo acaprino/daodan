@@ -389,6 +389,55 @@
       "what": "Starts the Streamlit web application under debugpy listening for debugger attachment on port 5678.",
       "note": "debugpy is a further need: no file of the repository declares it, so it must be installed separately.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "https://github.com/pre-commit/pre-commit-hooks"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:2",
+      "has": "https://github.com/pre-commit/pre-commit-hooks",
+      "what": "Checks the YAML files and corrects the final newline and the trailing spaces of the changed files, before each commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "https://github.com/astral-sh/ruff-pre-commit"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:8",
+      "has": "https://github.com/astral-sh/ruff-pre-commit",
+      "what": "Lints and formats the changed Python files with Ruff, before each commit.",
+      "in_daodan": "not measured",
+      "note": "The rules are in .ruff.toml."
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "streamlit/streamlit-app-action@v0.0.3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/app-testing.yml:23",
+      "has": "ruff: true",
+      "what": "Checks the Python code with Ruff inside the action that also tests the app.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -534,8 +583,8 @@
     {
       "class": "other_kind",
       "unit": ".",
-      "what": "linting, formatting, and type-checking tools declared in .pre-commit-config.yaml:5-12 (check-yaml, end-of-file-fixer, trailing-whitespace, ruff, ruff-format), .ruff.toml, and requirements-dev.txt:1-3 (black, mypy, pre-commit), and the Ruff check of the CI action (.github/workflows/app-testing.yml:23)",
-      "why": "linting, formatting, and static type checks have no kind among the commands of the register"
+      "what": "The packages black and mypy in requirements-dev.txt:1-2.",
+      "why": "They are only installed with the development requirements; no file writes a command that runs them."
     },
     {
       "class": "not_established",

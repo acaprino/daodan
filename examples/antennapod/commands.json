@@ -2372,6 +2372,501 @@
       "note": "The Gradle Play Publisher plugin (gradle/libs.versions.toml:91) is applied only when the property antennaPodPlayPublisherCredentials is given, then adds its own publishing tasks. No workflow, script or document names the task the maintainers run; :app-wearos has no such configuration.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "checkstyle",
+        "lint"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/checks.yml:46",
+      "has": "./gradlew checkstyle lint",
+      "also_in": [
+        "AGENTS.md:34"
+      ],
+      "what": "Runs Checkstyle and Android lint on every module.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "checkstyle",
+        "lint",
+        "spotbugsPlayDebug",
+        "spotbugsDebug"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:45",
+      "has": "./gradlew checkstyle lint spotbugsPlayDebug spotbugsDebug",
+      "from_docs": true,
+      "what": "Runs Checkstyle, Android lint and SpotBugs, as the contribution guide asks before a pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "find",
+        ".",
+        "-wholename",
+        "*/res/layout/*.xml",
+        "|",
+        "xargs",
+        "java",
+        "-jar",
+        "android-xml-formatter.jar"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/checks.yml:43",
+      "has": "find . -wholename \"*/res/layout/*.xml\" | xargs java -jar android-xml-formatter.jar",
+      "what": "Formats the layout files; the next line fails the job when that changed any of them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ":app-wearos",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":app-wearos:ktlintCheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app-wearos/build.gradle:55",
+      "has": "ktlintCheck",
+      "what": "Checks the style of the Kotlin sources of the watch app; the lint task of the module depends on it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ":",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "gradle/actions/wrapper-validation@0723195856401067f7a2779048b490ace7a47d7c"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/checks.yml:16",
+      "has": "gradle/actions/wrapper-validation@0723195856401067f7a2779048b490ace7a47d7c",
+      "what": "Checks that the Gradle wrapper in the repository is an official one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "python",
+        ".github/workflows/errorPrinter.py"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/checks.yml:50",
+      "has": "python .github/workflows/errorPrinter.py",
+      "what": "Turns the reports of the failed checks into error messages on the lines of the pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "remove",
+        "firefox",
+        "google-chrome-stable",
+        "microsoft-edge-stable",
+        "snapd",
+        "azure-cli"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/checks.yml:132",
+      "has": "sudo apt-get remove firefox google-chrome-stable microsoft-edge-stable snapd azure-cli",
+      "what": "Removes unused programs from the runner to make room for the emulator tests; the next line removes LLVM too.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "python",
+        "scripts/getChangelog.py"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/create-changelog.yml:41",
+      "has": "python scripts/getChangelog.py",
+      "what": "Writes a CSV table of the merged pull requests and the commits between two references, with their related issues, from which the changelog of a release is made.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "python3",
+        "scripts/createContributors.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/createContributors.py:4",
+      "has": "contributorsFile = open(\"CONTRIBUTORS.md\", \"w\")",
+      "what": "Rewrites the lists of developers and translators kept in the repository from GitHub and the translation history.",
+      "in_daodan": "not measured",
+      "note": "It needs pycountry and requests, which no file of the project installs."
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "bash",
+        "scripts/createScreenshots.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/createScreenshots.sh:61",
+      "has": "adb exec-out screencap -p > $filename",
+      "what": "Takes the store screenshots in several languages on an emulator that it creates itself.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "tred",
+        "/tmp/antennapod-modules.dot",
+        "|",
+        "dot",
+        "-Tpng",
+        ">",
+        "moduleDiagram.png"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/generateModuleDiagram.sh:14",
+      "has": "tred /tmp/antennapod-modules.dot | dot -Tpng > moduleDiagram.png",
+      "what": "Draws the dependencies between the modules as a picture with Graphviz.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "bash",
+        "scripts/generateTranslationThreshold.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/generateTranslationThreshold.sh:24",
+      "has": "echo \"At least 40% translated: $languagesTranslated\"",
+      "what": "Prints which languages are translated by more than 40 percent, to be copied into the list of languages of the app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "adb",
+        "shell",
+        "uiautomator",
+        "dump",
+        "/sdcard/ui.xml;",
+        "adb",
+        "shell",
+        "cat",
+        "/sdcard/ui.xml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:29",
+      "has": "adb shell uiautomator dump /sdcard/ui.xml; adb shell cat /sdcard/ui.xml",
+      "from_docs": true,
+      "what": "Prints the elements of the screen the app is showing on the device.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "adb",
+        "shell",
+        "input",
+        "tap",
+        "<x>",
+        "<y>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:30",
+      "has": "adb shell input tap <x> <y>",
+      "from_docs": true,
+      "what": "Taps a point of the screen, to drive by hand the app that is already running.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "adb",
+        "logcat",
+        "-d",
+        "|",
+        "grep",
+        "de.danoeh.antennapod",
+        "|",
+        "tail",
+        "-20"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:31",
+      "has": "adb logcat -d | grep \"de.danoeh.antennapod\" | tail -20",
+      "from_docs": true,
+      "what": "Reads the last lines the app wrote in the log of the device, after a crash.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/assign-milestone.yml:37",
+      "has": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+      "what": "Finds the milestone of the next version on GitHub, or creates it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/assign-milestone.yml:60",
+      "has": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+      "what": "Gives the merged pull request the milestone of the next version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/assign-milestone.yml:72",
+      "has": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+      "what": "Gives the issues linked to the merged pull request the same milestone.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@1e223db275d687790206a7acac4d1a11bd6fe629"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/close-if-no-reply.yml:15",
+      "has": "actions/stale@1e223db275d687790206a7acac4d1a11bd6fe629",
+      "what": "Marks and then closes the issues and pull requests whose author has not answered for 14 days.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/issue-closed.yml:14",
+      "has": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+      "what": "Removes the labels of pending work from an issue that has been closed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/issue-closed.yml:56",
+      "has": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+      "what": "Closes the open pull requests linked to an issue closed as not planned.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/issue-comment.yml:12",
+      "has": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+      "what": "Answers a comment that asks to be assigned to an issue, saying that issues are not assigned.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/issue-opened.yml:12",
+      "has": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+      "what": "Labels a new issue by its template, or closes it when no template was used.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-conventions.yml:15",
+      "has": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+      "what": "Writes the names of the translators into the text of the pull request of Weblate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-conventions.yml:49",
+      "has": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+      "what": "Fails when the title of a pull request names an issue number.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-conventions.yml:59",
+      "has": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+      "what": "Fails when the description of a pull request does not follow the template, turns the pull request into a draft and comments on it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-conventions.yml:95",
+      "has": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+      "what": "Fails when a pull request links no open issue that is ready to be worked on, and turns it into a draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/review-link-label.yml:16",
+      "has": "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+      "what": "Adds a label to an issue when a comment holds a link to a store review.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3167,12 +3662,6 @@
     }
   ],
   "gaps": [
-    {
-      "class": "other_kind",
-      "unit": ":",
-      "what": "Static analysis, formatting, diagram, contributors, translation, screenshot, changelog and repository automation",
-      "why": "Commands with no kind of their own: ./gradlew checkstyle lint (.github/workflows/checks.yml:46, AGENTS.md:34; with spotbugsPlayDebug spotbugsDebug at CONTRIBUTING.md:45), android-xml-formatter.jar (.github/workflows/checks.yml:43), ktlintCheck (app-wearos/build.gradle:55), the wrapper validation action (.github/workflows/checks.yml:16), errorPrinter.py (.github/workflows/checks.yml:50), the removal of unused packages from the runner (.github/workflows/checks.yml:132), python scripts/getChangelog.py (.github/workflows/create-changelog.yml:41), scripts/createContributors.py (it needs pycountry and requests, which nothing installs), scripts/createScreenshots.sh as a whole, scripts/generateModuleDiagram.sh, scripts/generateTranslationThreshold.sh, and the adb commands that read the screen or the log (AGENTS.md:29-31). Seven more workflows only label, comment on or close issues and pull requests."
-    },
     {
       "class": "secret_in_source",
       "unit": ":net:discovery",

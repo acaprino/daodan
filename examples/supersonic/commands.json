@@ -473,7 +473,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/supersonic-app/supersonic",
       "root": "res",
       "argv": [
@@ -1277,6 +1277,103 @@
       "configured_in": [
         ".github/workflows/ci.yml:73"
       ]
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/supersonic-app/supersonic",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:35",
+      "has": "golangci-lint run",
+      "what": "Checks the Go code with golangci-lint (make lint).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/supersonic-app/supersonic",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:26",
+      "has": "golangci/golangci-lint-action@v9",
+      "what": "Checks the Go code with golangci-lint in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/supersonic-app/supersonic",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-artifact@v7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:77",
+      "has": "actions/upload-artifact@v7",
+      "also_in": [
+        ".github/workflows/ci.yml:82",
+        ".github/workflows/ci.yml:115",
+        ".github/workflows/ci.yml:151",
+        ".github/workflows/ci.yml:156",
+        ".github/workflows/ci.yml:180",
+        ".github/workflows/ci.yml:204",
+        ".github/workflows/ci.yml:228"
+      ],
+      "what": "Keeps the built packages as artifacts of the CI run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/supersonic-app/supersonic",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-artifact@v7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:57",
+      "has": "actions/upload-artifact@v7",
+      "also_in": [
+        ".github/workflows/release.yml:62",
+        ".github/workflows/release.yml:95",
+        ".github/workflows/release.yml:126",
+        ".github/workflows/release.yml:157",
+        ".github/workflows/release.yml:181",
+        ".github/workflows/release.yml:205",
+        ".github/workflows/release.yml:229"
+      ],
+      "what": "Hands the built packages over to the job that creates the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/supersonic-app/supersonic",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/download-artifact@v8"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:249",
+      "has": "actions/download-artifact@v8",
+      "what": "Takes the packages of all the build jobs before the draft release is created.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1577,12 +1674,6 @@
       "unit": "github.com/supersonic-app/supersonic",
       "what": "the Command-line remote and the IPC control server have no tests",
       "why": "no test file is in backend/ipc or exercises backend/cmdlineoptions.go"
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/supersonic-app/supersonic",
-      "what": "Lint checks in Makefile:35 and .github/workflows/ci.yml:26, and transfers of intermediate CI artifacts.",
-      "why": "Linting and transfers between workflow jobs do not publish application releases."
     },
     {
       "class": "outside_repository",

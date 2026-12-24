@@ -683,7 +683,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/labstack/echo/v5",
       "root": "_fixture/certs",
       "argv": [
@@ -721,6 +721,193 @@
       "what": "Creates again the self-signed certificate and the private key of the TLS server tests.",
       "note": "Needed only to replace the pair, which is committed; server_test.go:289 and server_test.go:293 read it. The guide asks for OpenSSL 1.1.1 or later.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "make",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:11",
+      "has": "lint:",
+      "what": "Lints every package with staticcheck and golint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "make",
+        "vet"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:15",
+      "has": "vet:",
+      "what": "Runs go vet on every package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "golint",
+        "-set_exit_status",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/checks.yml:73",
+      "has": "golint -set_exit_status ./...",
+      "what": "Lints every package with golint in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "staticcheck",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/checks.yml:78",
+      "has": "staticcheck ./...",
+      "what": "Analyses every package with staticcheck in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "govulncheck",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/checks.yml:84",
+      "has": "govulncheck ./...",
+      "what": "Looks for known vulnerabilities in the module and its dependencies, after printing the Go version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "benchstat",
+        "previous/benchmark.txt",
+        "new/benchmark.txt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:142",
+      "has": "benchstat previous/benchmark.txt new/benchmark.txt",
+      "what": "Compares the benchmark results of the base branch with those of the pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:95",
+      "has": "*codecov_action",
+      "what": "Uploads the coverage of the tests to Codecov.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "openssl",
+        "x509",
+        "-in",
+        "cert.pem",
+        "-text"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "_fixture/certs/README.md:12",
+      "has": "openssl x509 -in cert.pem -text",
+      "from_docs": true,
+      "what": "Prints the certificate of the TLS tests so that it can be looked at.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "find",
+        ".",
+        "-type",
+        "f",
+        "-name",
+        "*.go",
+        "-exec",
+        "sed",
+        "-i",
+        "s/ echo.Context/ *echo.Context/g",
+        "{}",
+        "+"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "API_CHANGES_V5.md:1045",
+      "has": "find . -type f -name \"*.go\" -exec sed -i 's/ echo.Context/ *echo.Context/g' {} +",
+      "from_docs": true,
+      "also_in": [
+        "API_CHANGES_V5.md:1046",
+        "CHANGELOG.md:373",
+        "CHANGELOG.md:374",
+        "CHANGELOG.md:378",
+        "CHANGELOG.md:379"
+      ],
+      "what": "Rewrites the sources of an application that moves from version 4 to 5: the context type, and with the next line the import path.",
+      "in_daodan": "not measured",
+      "note": "It runs in the application that uses the library, not in this repository; lines 378 and 379 are the macOS form."
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "find",
+        "-type",
+        "f",
+        "-name",
+        "*.go",
+        "-exec",
+        "sed",
+        "-i",
+        "s/dgrijalva\\/jwt-go/golang-jwt\\/jwt/g",
+        "{}",
+        ";"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CHANGELOG.md:1011",
+      "has": "find -type f -name \"*.go\" -exec sed -i \"s/dgrijalva\\/jwt-go/golang-jwt\\/jwt/g\" {} \\;",
+      "from_docs": true,
+      "what": "Replaces the import of the old JWT library in the sources of an application that uses the library.",
+      "in_daodan": "not measured",
+      "note": "It runs in the application that uses the library, not in this repository."
     }
   ],
   "environment": [
@@ -801,8 +988,8 @@
     {
       "class": "other_kind",
       "unit": "github.com/labstack/echo/v5",
-      "what": "make lint (Makefile:11, staticcheck and golint), make vet (Makefile:15, go vet), make help (Makefile:27); in CI golint, staticcheck, go version and govulncheck (.github/workflows/checks.yml:73, 78, 82, 84), benchstat (.github/workflows/ci.yml:142) and the Codecov upload (.github/workflows/ci.yml:95); openssl x509, which prints the test certificate (_fixture/certs/README.md:12); the find and sed lines that rewrite the code of an application that upgrades (API_CHANGES_V5.md:1045, CHANGELOG.md:373 and 378, CHANGELOG.md:1011)",
-      "why": "Lint, vet, vulnerability scan, help text, benchmark comparison, coverage upload, the reading of a certificate and the migration of a consumer's code are none of the six kinds."
+      "what": "make help (Makefile:27)",
+      "why": "It only prints the list of the Makefile targets."
     },
     {
       "class": "no_login",

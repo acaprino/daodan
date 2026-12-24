@@ -2201,7 +2201,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "plausible",
       "root": ".",
       "argv": [
@@ -2225,7 +2225,10 @@
           }
         ]
       },
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "CONTRIBUTING.md:64"
+      ]
     },
     {
       "kind": "prepares",
@@ -2572,7 +2575,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "checks",
       "unit": "assets",
       "root": ".",
       "argv": [
@@ -2597,7 +2600,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "assets",
       "root": "assets",
       "argv": [
@@ -3150,7 +3153,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "debug",
       "unit": "plausible",
       "root": ".",
       "argv": [
@@ -3175,7 +3178,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "plausible",
       "root": ".",
       "argv": [
@@ -3205,7 +3208,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "plausible",
       "root": ".",
       "argv": [
@@ -3219,7 +3222,7 @@
       "declared_in": "rel/overlays/rollback.sh:5",
       "has": "eval Plausible.Release.rollback",
       "inside": "rel/overlays/rollback.sh",
-      "note": "It runs inside the image, as /entrypoint.sh db rollback (rel/docker-entrypoint.sh:8); the script writes the folder as ${BIN_DIR}.",
+      "note": "It runs inside the image, as /entrypoint.sh db rollback (rel/docker-entrypoint.sh:8); the script writes the folder as ${BIN_DIR}. Data in a table or a column that the undone migration had added is lost.",
       "what": "Undoes migrations from the release; it asks for the number of steps.",
       "needs": {
         "services": [
@@ -3254,38 +3257,6 @@
       "declared_in": "CONTRIBUTING.md:62",
       "has": "MIX_ENV=ce_dev mix run priv/repo/seeds.exs",
       "what": "Seeds the databases of the Community Edition.",
-      "needs": {
-        "services": [
-          {
-            "name": "postgres",
-            "at": "config/runtime.exs:519"
-          },
-          {
-            "name": "clickhouse",
-            "at": "config/runtime.exs:120"
-          }
-        ]
-      },
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "plausible",
-      "root": ".",
-      "argv": [
-        "mix",
-        "ecto.reset"
-      ],
-      "env": {
-        "MIX_ENV": "ce_dev"
-      },
-      "source": "project",
-      "grade": "dichiarato",
-      "from_docs": true,
-      "configured_in": "mix.exs:192",
-      "declared_in": "CONTRIBUTING.md:64",
-      "has": "MIX_ENV=ce_dev mix ecto.reset",
-      "what": "Drops the databases of the Community Edition and sets them up again.",
       "needs": {
         "services": [
           {
@@ -3404,7 +3375,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "plausible",
       "root": ".",
       "argv": [
@@ -3429,7 +3400,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "plausible",
       "root": ".",
       "argv": [
@@ -3457,7 +3428,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "checks",
       "unit": "plausible",
       "targets": [
         "assets"
@@ -3483,7 +3454,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "plausible",
       "targets": [
         "assets"
@@ -3502,7 +3473,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "plausible",
       "root": ".",
       "argv": [
@@ -3518,7 +3489,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "plausible",
       "root": ".",
       "argv": [
@@ -3683,7 +3654,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "plausible",
       "root": ".",
       "argv": [
@@ -3703,7 +3674,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "plausible",
       "root": ".",
       "argv": [
@@ -4051,6 +4022,622 @@
         }
       ],
       "what": "Creates or changes the monitors, their group and the alert channels in Checkly, at a push to master that changes a .tf file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "format",
+        "--check-formatted"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/elixir.yml:306",
+      "has": "mix format --check-formatted",
+      "what": "Checks the format of the Elixir code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "deps.unlock",
+        "--check-unused"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/elixir.yml:307",
+      "has": "mix deps.unlock --check-unused",
+      "what": "Fails when the lock file holds a dependency that the project no longer uses.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "credo"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/elixir.yml:309",
+      "has": "mix credo",
+      "what": "Lints the Elixir code with Credo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "dialyzer"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/elixir.yml:310",
+      "has": "mix dialyzer",
+      "what": "Checks the types of the Elixir code with Dialyzer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "hex.audit",
+        "--format",
+        "sarif",
+        "--output",
+        "hex-audit.sarif"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/hex-audit.yml:39",
+      "has": "mix hex.audit --format sarif --output hex-audit.sarif",
+      "what": "Looks for retired and vulnerable Hex packages and writes a report for the code scanning of GitHub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crate-ci/typos@7f9d0819ca1c008ade73f4b41fa9d258d48f605b"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/typos.yml:19",
+      "has": "crate-ci/typos@7f9d0819ca1c008ade73f4b41fa9d258d48f605b",
+      "what": "Checks the spelling in the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "make",
+        "clickhouse-client"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:29",
+      "has": "clickhouse-client:",
+      "also_in": [
+        "Makefile:30"
+      ],
+      "what": "Opens a ClickHouse console on the local events database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "make",
+        "postgres-client"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:47",
+      "has": "postgres-client:",
+      "also_in": [
+        "Makefile:48"
+      ],
+      "what": "Opens a psql console on the local development database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "make",
+        "clickhouse-stop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:35",
+      "has": "clickhouse-stop:",
+      "also_in": [
+        "Makefile:36"
+      ],
+      "what": "Stops and removes the ClickHouse container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "make",
+        "postgres-stop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:53",
+      "has": "postgres-stop:",
+      "also_in": [
+        "Makefile:54"
+      ],
+      "what": "Stops and removes the Postgres container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "make",
+        "minio-stop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:67",
+      "has": "minio-stop:",
+      "also_in": [
+        "Makefile:68"
+      ],
+      "what": "Stops the object storage container, which Docker then removes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "make",
+        "sso-stop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:100",
+      "has": "sso-stop:",
+      "also_in": [
+        "Makefile:101"
+      ],
+      "what": "Stops and removes the container of the local identity provider.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "inspect",
+        "${{ env.GHCR_REPO }}:${{ steps.meta.outputs.version }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-public-images-ghcr.yml:129",
+      "has": "docker buildx imagetools inspect ${{ env.GHCR_REPO }}:${{ steps.meta.outputs.version }}",
+      "what": "Prints the manifest of the image that was just published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "./rel/prepare_release.sh",
+        "$1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rel/release_selfhosted.sh:32",
+      "has": "./rel/prepare_release.sh $1",
+      "also_in": [
+        "rel/prepare_release.sh:19"
+      ],
+      "what": "Writes the version and the commit in priv/version.json; it is the only step of release_selfhosted.sh that runs.",
+      "in_daodan": "not measured",
+      "note": "The docker lines of release_selfhosted.sh are comments (36 to 54), and no code reads priv/version.json."
+    },
+    {
+      "kind": "maintains",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "bin/plausible",
+        "rpc",
+        "IO.puts(Plausible.Billing.MigrationAudit.json_report())"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/plausible/billing/migration_audit.ex:52",
+      "has": "bin/plausible rpc \"IO.puts(Plausible.Billing.MigrationAudit.json_report())\"",
+      "what": "Prints the report of the billing migration from the running release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "./bin/plausible",
+        "rpc",
+        "Plausible.DataMigration.PopulateEventSessionColumns.kill"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/plausible/data_migration/populate_event_session_columns.ex:6",
+      "has": "./bin/plausible rpc \"Plausible.DataMigration.PopulateEventSessionColumns.kill\"",
+      "what": "Stops the data migration of the session columns on the running release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "./bin/plausible",
+        "rpc",
+        "Plausible.DataMigration.PopulateEventSessionColumns.report_progress"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/plausible/data_migration/populate_event_session_columns.ex:7",
+      "has": "./bin/plausible rpc \"Plausible.DataMigration.PopulateEventSessionColumns.report_progress\"",
+      "what": "Shows the progress of the data migration of the session columns on the running release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "assets",
+      "root": "assets",
+      "argv": [
+        "prettier",
+        "--write",
+        "**/*.{js,css,ts,tsx}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "assets/package.json:7",
+      "has": "prettier --write \\\"**/*.{js,css,ts,tsx}\\\"",
+      "what": "Formats the files of the dashboard with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "assets",
+      "root": "assets",
+      "argv": [
+        "prettier",
+        "--check",
+        "**/*.{js,css,ts,tsx}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "assets/package.json:8",
+      "has": "prettier --check \\\"**/*.{js,css,ts,tsx}\\\"",
+      "also_in": [
+        ".github/workflows/node.yml:41"
+      ],
+      "what": "Checks the format of the files of the dashboard with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "assets",
+      "root": "assets",
+      "argv": [
+        "eslint",
+        "js/**"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "assets/package.json:9",
+      "has": "eslint js/**",
+      "what": "Lints the scripts of the dashboard with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "assets",
+      "root": "assets",
+      "argv": [
+        "stylelint",
+        "css/**"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "assets/package.json:10",
+      "has": "stylelint css/**",
+      "what": "Lints the style sheets of the dashboard with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "assets",
+      "root": "assets",
+      "argv": [
+        "npm",
+        "run",
+        "eslint",
+        "&&",
+        "npm",
+        "run",
+        "stylelint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "assets/package.json:11",
+      "has": "npm run eslint && npm run stylelint",
+      "also_in": [
+        ".github/workflows/node.yml:40"
+      ],
+      "what": "Lints the scripts and the style sheets of the dashboard.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "assets",
+      "root": "assets",
+      "argv": [
+        "tsc",
+        "--noEmit",
+        "--pretty"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "assets/package.json:12",
+      "has": "tsc --noEmit --pretty",
+      "also_in": [
+        ".github/workflows/node.yml:39",
+        "mix.exs:212",
+        "config/dev.exs:13"
+      ],
+      "what": "Checks the types of the dashboard with TypeScript.",
+      "in_daodan": "not measured",
+      "note": "The development server runs it with --watch."
+    },
+    {
+      "kind": "checks",
+      "unit": "e2e",
+      "root": "e2e",
+      "argv": [
+        "eslint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/package.json:4",
+      "has": "eslint",
+      "what": "Lints the end-to-end tests with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "e2e",
+      "root": "e2e",
+      "argv": [
+        "prettier",
+        "--write",
+        "**/*.{js,mjs,ts,html,json,md}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/package.json:5",
+      "has": "prettier --write \\\"**/*.{js,mjs,ts,html,json,md}\\\"",
+      "what": "Formats the files of the end-to-end tests with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "e2e",
+      "root": "e2e",
+      "argv": [
+        "prettier",
+        "--check",
+        "**/*.{js,mjs,ts,html,json,md}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/package.json:6",
+      "has": "prettier --check \\\"**/*.{js,mjs,ts,html,json,md}\\\"",
+      "also_in": [
+        ".github/workflows/elixir.yml:224"
+      ],
+      "what": "Checks the format of the files of the end-to-end tests with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "e2e",
+      "root": "e2e",
+      "argv": [
+        "tsc",
+        "--noEmit",
+        "--pretty"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/package.json:7",
+      "has": "tsc --noEmit --pretty",
+      "also_in": [
+        ".github/workflows/elixir.yml:227"
+      ],
+      "what": "Checks the types of the end-to-end tests with TypeScript.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "e2e",
+      "root": "e2e",
+      "argv": [
+        "npx",
+        "playwright",
+        "merge-reports",
+        "--reporter",
+        "list",
+        "../all-e2e-blob-reports"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/elixir.yml:271",
+      "has": "npx playwright merge-reports --reporter list ../all-e2e-blob-reports",
+      "what": "Merges the reports of the shards of the end-to-end tests into one list.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tracker",
+      "root": "tracker",
+      "argv": [
+        "eslint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tracker/package.json:5",
+      "has": "eslint",
+      "also_in": [
+        ".github/workflows/node.yml:43"
+      ],
+      "what": "Lints the tracker with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tracker",
+      "root": "tracker",
+      "argv": [
+        "tsc",
+        "--noEmit",
+        "--pretty"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tracker/package.json:6",
+      "has": "tsc --noEmit --pretty",
+      "also_in": [
+        ".github/workflows/node.yml:44"
+      ],
+      "what": "Checks the types of the tracker with TypeScript.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tracker",
+      "root": "tracker",
+      "argv": [
+        "prettier",
+        "--check",
+        "**/*.{js,mjs,ts,html,json,md}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tracker/package.json:7",
+      "has": "prettier --check \\\"**/*.{js,mjs,ts,html,json,md}\\\"",
+      "also_in": [
+        ".github/workflows/node.yml:45"
+      ],
+      "what": "Checks the format of the files of the tracker with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tracker",
+      "root": "tracker",
+      "argv": [
+        "node",
+        "compiler/analyze-sizes.js",
+        "--baselineSuffix",
+        "master",
+        "--currentSuffix",
+        "pr"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tracker-script-update.yml:98",
+      "has": "node compiler/analyze-sizes.js --baselineSuffix master --currentSuffix pr",
+      "also_in": [
+        "tracker/compiler/analyze-sizes.js:11"
+      ],
+      "what": "Compares the sizes of the compiled tracker variants of a pull request with those of master.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "tracker",
+      "root": "tracker",
+      "argv": [
+        "npx",
+        "playwright",
+        "merge-reports",
+        "--reporter",
+        "list",
+        "../all-blob-reports"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tracker.yml:75",
+      "has": "npx playwright merge-reports --reporter list ../all-blob-reports",
+      "what": "Merges the reports of the shards of the tracker tests into one list.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "test/e2e",
+      "root": "test/e2e",
+      "argv": [
+        "terraform",
+        "fmt",
+        "-check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/terraform-e2e.yml:47",
+      "has": "terraform fmt -check",
+      "what": "Checks the format of the Terraform files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "test/e2e",
+      "root": "test/e2e",
+      "argv": [
+        "terraform",
+        "validate",
+        "-no-color"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/terraform-e2e.yml:55",
+      "has": "terraform validate -no-color",
+      "what": "Checks that the Terraform configuration is valid.",
       "in_daodan": "not measured"
     }
   ],
@@ -7707,7 +8294,11 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "release",
+        "checks",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/build-private-images-ghcr.yml:84",
         ".github/workflows/tracker-script-npm-release.yml:52",
@@ -7728,7 +8319,11 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/build-public-images-ghcr.yml:35",
         ".github/workflows/elixir.yml:88",
@@ -8126,36 +8721,6 @@
       "unit": "@plausible-analytics/tracker",
       "what": "No debug command.",
       "why": "The package is not started."
-    },
-    {
-      "class": "other_kind",
-      "unit": "plausible",
-      "what": "mix format --check-formatted, mix deps.unlock --check-unused, mix credo, mix dialyzer, mix hex.audit, mix assets.typecheck, the typos check; the make targets clickhouse-client and postgres-client, which open a console, and clickhouse-stop, postgres-stop, minio-stop and sso-stop; docker buildx imagetools inspect; rel/prepare_release.sh and rel/release_selfhosted.sh; and, on the running release, bin/plausible rpc for the report of the billing migration (lib/plausible/billing/migration_audit.ex:52) and for the stop and the progress of a data migration (lib/plausible/data_migration/populate_event_session_columns.ex:6 and 7).",
-      "why": "Lint, format, audit, reports, consoles and stops have no kind. The two scripts of rel announce a build and a push of plausible/analytics, but every docker line of release_selfhosted.sh is a comment (36 to 54): what runs is only prepare_release.sh, which writes priv/version.json, a file that no code reads."
-    },
-    {
-      "class": "other_kind",
-      "unit": "assets",
-      "what": "format, check-format, eslint, stylelint, lint, typecheck, also with --watch beside the development server (config/dev.exs:13).",
-      "why": "Lint, format and type check."
-    },
-    {
-      "class": "other_kind",
-      "unit": "e2e",
-      "what": "lint, format, check-format, typecheck, and the merge of the shard reports.",
-      "why": "Lint, format, type check and report."
-    },
-    {
-      "class": "other_kind",
-      "unit": "tracker",
-      "what": "lint, typecheck, check-format, compiler/analyze-sizes.js, the merge of the shard reports.",
-      "why": "Lint, format, type check and report."
-    },
-    {
-      "class": "other_kind",
-      "unit": "test/e2e",
-      "what": "terraform fmt -check and terraform validate.",
-      "why": "Format and check of the configuration."
     },
     {
       "class": "external_account_required",

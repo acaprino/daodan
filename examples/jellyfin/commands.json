@@ -1132,7 +1132,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "Jellyfin.Database.Providers.Sqlite",
       "root": ".",
       "argv": [
@@ -1142,7 +1142,7 @@
         "add",
         "{MIGRATION_NAME}",
         "--project",
-        "\"src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite\"",
+        "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite",
         "--output-dir",
         "Migrations",
         "--",
@@ -2229,6 +2229,227 @@
       "port_in": "deployment/unraid/docker-templates/jellyfin.xml:32",
       "what": "Runs the published image of the server on an Unraid machine, from the template its web interface loads.",
       "note": "Host network; /config, /media and /cache are folders of the machine (jellyfin.xml:38-52). The image is built in another repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "format",
+        "--verify-no-changes",
+        "--verbosity",
+        "minimal"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-format.yml:25",
+      "has": "dotnet format --verify-no-changes --verbosity minimal",
+      "what": "Checks the format and the code style of the solution without changing the files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "apicompat",
+        "--left",
+        "./abi-base/${file}",
+        "--right",
+        "./abi-head/${file}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-compat.yml:109",
+      "has": "apicompat --left ./abi-base/${file} --right ./abi-head/${file}",
+      "what": "Compares the public interface of the libraries between a pull request and its base, to find changes that break who uses them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-codeql-analysis.yml:44",
+      "has": "github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370",
+      "also_in": [
+        ".github/workflows/ci-codeql-analysis.yml:41"
+      ],
+      "what": "Scans the code for security defects with CodeQL, on the build that its automatic step makes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Jellyfin.Server",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-v",
+        "/tmp/openapi-report:/data",
+        "openapitools/openapi-diff:2.1.6",
+        "/data/base.json",
+        "/data/head.json",
+        "--state",
+        "-l",
+        "ERROR",
+        "--markdown",
+        "/data/openapi-report.md"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/openapi-pull-request.yml:75",
+      "has": "docker run -v /tmp/openapi-report:/data openapitools/openapi-diff:2.1.6 /data/base.json /data/head.json --state -l ERROR --markdown /data/openapi-report.md",
+      "what": "Compares the OpenAPI description of the server between a pull request and its base and writes a report.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "danielpalme/ReportGenerator-GitHub-Action@861674232075b2c6bd1405a04c4bb9b150653e81"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-tests.yml:38",
+      "has": "danielpalme/ReportGenerator-GitHub-Action@861674232075b2c6bd1405a04c4bb9b150653e81",
+      "what": "Merges the coverage files of the test projects into one report.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "./bump_version",
+        "${{ env.NEXT_VERSION }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-bump-version.yaml:51",
+      "has": "./bump_version ${{ env.NEXT_VERSION }}",
+      "also_in": [
+        ".github/workflows/release-bump-version.yaml:74"
+      ],
+      "what": "Writes the next version in the shared version file, the library projects and the issue form; the workflow then commits and pushes it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-compat.yml:126",
+      "has": "peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9",
+      "what": "Writes or updates the comment with the interface changes of a pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "thollander/actions-comment-pull-request@24bffb9b452ba05a4f3f77933840a6a841d1b32b"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/openapi-workflow-run.yml:54",
+      "has": "thollander/actions-comment-pull-request@24bffb9b452ba05a4f3f77933840a6a841d1b32b",
+      "what": "Writes the report on the OpenAPI changes as a comment of the pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "cirrus-actions/rebase@b87d48154a87a85666003575337e27b8cd65f691"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/commands.yml:33",
+      "has": "cirrus-actions/rebase@b87d48154a87a85666003575337e27b8cd65f691",
+      "what": "Rebases a pull request when a member asks the bot in a comment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/issue-stale.yml:19",
+      "has": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+      "what": "Marks and closes issues without activity.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pull-request-stale.yaml:18",
+      "has": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+      "what": "Closes, in a run every twelve hours, the pull requests that carry the label `merge conflict` and have had no activity for 90 days. It marks none itself.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "eps1lon/actions-label-merge-conflict@0273be72a0bbd58fcd71d0d6c02c209b50d1e5e1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pull-request-conflict.yml:20",
+      "has": "eps1lon/actions-label-merge-conflict@0273be72a0bbd58fcd71d0d6c02c209b50d1e5e1",
+      "what": "Labels the pull requests that have merge conflicts and comments on them.",
       "in_daodan": "not measured"
     }
   ],
@@ -3754,12 +3975,6 @@
       "why": "they are checked out from jellyfin/jellyfin-triage-script and jellyfin/jellyfin-packaging"
     },
     {
-      "class": "other_kind",
-      "unit": "Jellyfin.Server",
-      "what": "dotnet format --verify-no-changes --verbosity minimal (.github/workflows/ci-format.yml:25); the comparison with ApiCompat (.github/workflows/ci-compat.yml:109); CodeQL with its automatic build (.github/workflows/ci-codeql-analysis.yml:41); the openapi-diff container (.github/workflows/openapi-pull-request.yml:75); the merge of the coverage reports (.github/workflows/ci-tests.yml:38); ./bump_version with the commit and push that follow it (.github/workflows/release-bump-version.yaml:51 and 74); the bot's work on issues and pull requests: comments (.github/workflows/ci-compat.yml:126, .github/workflows/openapi-workflow-run.yml:54), rebase (.github/workflows/commands.yml:33), stale (.github/workflows/issue-stale.yml:19, .github/workflows/pull-request-stale.yaml:18) and conflict labels (.github/workflows/pull-request-conflict.yml:20)",
-      "why": "format, compatibility, analysis, reports, repository upkeep and a version commit: none of the six kinds; the version commit publishes nothing"
-    },
-    {
       "class": "not_established",
       "unit": "Jellyfin.Server",
       "what": "the version the automatic job auto_bump_version writes after a release",
@@ -3780,8 +3995,8 @@
     {
       "class": "other_kind",
       "unit": "Jellyfin.Server",
-      "what": "the startup modes --mode MigrateSystem and SeedSystem (Jellyfin.Server/Configuration/StartupMode.cs:18) and --restore-archive (Jellyfin.Server/StartupOptions.cs:80) of the executable",
-      "why": "options of the program that migrate, seed or restore; no script and no page of this repository writes a command with them"
+      "what": "The startup modes MigrateSystem and SeedSystem (Jellyfin.Server/Configuration/StartupMode.cs:18 and 23) and the option --restore-archive (Jellyfin.Server/StartupOptions.cs:80) of the executable",
+      "why": "They are options of the program that migrate, seed or restore. No script and no page of this repository writes a command with them."
     },
     {
       "class": "secret_in_source",

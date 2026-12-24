@@ -1257,7 +1257,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "bookstackapp/bookstack",
       "root": ".",
       "argv": [
@@ -1436,7 +1436,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "bookstackapp/bookstack",
       "root": ".",
       "argv": [
@@ -1457,11 +1457,11 @@
           }
         ]
       },
-      "what": "Creates the test database's tables again and fills them.",
+      "what": "Undoes all the migrations of the test database, which deletes its tables and their data, creates the tables again and fills them with sample content.",
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "bookstackapp/bookstack",
       "root": ".",
       "argv": [
@@ -1489,7 +1489,7 @@
           }
         ]
       },
-      "what": "Creates the test database's tables again.",
+      "what": "Undoes all the migrations of the test database, which deletes its tables and their data, and runs them again.",
       "in_daodan": "not measured"
     },
     {
@@ -1703,7 +1703,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "bookstackapp/bookstack",
       "root": ".",
       "argv": [
@@ -1720,7 +1720,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "bookstackapp/bookstack",
       "root": ".",
       "argv": [
@@ -1972,7 +1972,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "bookstackapp/bookstack",
       "root": ".",
       "argv": [
@@ -2276,7 +2276,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "bookstackapp/bookstack",
       "root": ".",
       "argv": [
@@ -2305,7 +2305,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "bookstackapp/bookstack",
       "root": ".",
       "argv": [
@@ -2326,7 +2326,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "bookstackapp/bookstack",
       "root": ".",
       "argv": [
@@ -2351,7 +2351,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "bookstackapp/bookstack",
       "root": ".",
       "argv": [
@@ -2376,7 +2376,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "bookstackapp/bookstack",
       "root": ".",
       "argv": [
@@ -2401,7 +2401,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "bookstackapp/bookstack",
       "root": ".",
       "argv": [
@@ -2456,7 +2456,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "bookstackapp/bookstack",
       "root": ".",
       "argv": [
@@ -2562,6 +2562,391 @@
       "what": "Every request and every PHP command in the development container connects to the editor's debugger.",
       "note": "the project's folder is /app in the container, so the editor maps it",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "phpstan",
+        "--memory-limit=2g"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:73",
+      "has": "phpstan --memory-limit=2g",
+      "also_in": [
+        ".forgejo/workflows/analyse-php.yml:45",
+        "dev/docs/development.md:55"
+      ],
+      "what": "Analyses the PHP code with PHPStan and Larastan.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "phpcbf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:74",
+      "has": "phpcbf",
+      "also_in": [
+        "dev/docs/development.md:52"
+      ],
+      "what": "Formats the PHP code and fixes the lint problems it can with PHP_CodeSniffer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "phpcs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:75",
+      "has": "phpcs",
+      "also_in": [
+        ".forgejo/workflows/lint-php.yml:28",
+        "dev/docs/development.md:46"
+      ],
+      "what": "Lints the PHP code with PHP_CodeSniffer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "composer",
+        "lint",
+        "--",
+        "-s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/docs/development.md:49",
+      "has": "composer lint -- -s",
+      "from_docs": true,
+      "what": "Lints the PHP code and prints the names of the rules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@npm",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "resources/**/*.js",
+        "resources/**/*.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:15",
+      "has": "eslint \\\"resources/**/*.js\\\" \\\"resources/**/*.mjs\\\"",
+      "also_in": [
+        ".forgejo/workflows/lint-js.yml:27",
+        "dev/docs/development.md:66"
+      ],
+      "what": "Lints the JavaScript code with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@npm",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "--fix",
+        "resources/**/*.js",
+        "resources/**/*.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:16",
+      "has": "eslint --fix \\\"resources/**/*.js\\\" \\\"resources/**/*.mjs\\\"",
+      "also_in": [
+        "dev/docs/development.md:69"
+      ],
+      "what": "Fixes the lint problems of the JavaScript code that ESLint can fix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@npm",
+      "root": ".",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:17",
+      "has": "tsc --noEmit",
+      "also_in": [
+        ".forgejo/workflows/test-js.yml:29"
+      ],
+      "what": "Checks the types of the TypeScript code without writing files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:assign-sort-rule",
+        "<sort-rule>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/AssignSortRuleCommand.php:17",
+      "has": "bookstack:assign-sort-rule",
+      "what": "Assigns a sort rule to books, chosen by the options.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:cleanup-images"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/CleanupImagesCommand.php:16",
+      "has": "bookstack:cleanup-images",
+      "what": "Counts the images and drawings that no content uses, and deletes them with --force.",
+      "in_daodan": "not measured",
+      "note": "Without --force it is a dry run; the paths are printed only with -v. With --all it also takes the images used only in old revisions. The deleted images are lost."
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:clear-activity"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/ClearActivityCommand.php:15",
+      "has": "bookstack:clear-activity",
+      "what": "Deletes the audit log of what the users did.",
+      "in_daodan": "not measured",
+      "note": "It erases data."
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:clear-revisions"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/ClearRevisionsCommand.php:16",
+      "has": "bookstack:clear-revisions",
+      "what": "Deletes the revisions of the pages.",
+      "in_daodan": "not measured",
+      "note": "It erases data; with --all the update drafts too."
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:clear-views"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/ClearViewsCommand.php:15",
+      "has": "bookstack:clear-views",
+      "what": "Deletes the view counts of all the contents.",
+      "in_daodan": "not measured",
+      "note": "It erases data."
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:copy-shelf-permissions"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/CopyShelfPermissionsCommand.php:16",
+      "has": "bookstack:copy-shelf-permissions",
+      "what": "Replaces the permissions of the books of one shelf (--slug) or of all the shelves (--all) with those of their shelf.",
+      "in_daodan": "not measured",
+      "note": "The permissions set on the books are lost. With --all it asks for confirmation, and a book on several shelves keeps the permissions of the last one."
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:delete-users"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/DeleteUsersCommand.php:16",
+      "has": "bookstack:delete-users",
+      "what": "Deletes the users that are neither administrators nor system users.",
+      "in_daodan": "not measured",
+      "note": "It erases data, after a confirmation."
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:refresh-avatar"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/RefreshAvatarCommand.php:19",
+      "has": "bookstack:refresh-avatar",
+      "what": "Counts the chosen users whose avatar would be fetched again and, with --force, deletes their avatar images and fetches new ones.",
+      "in_daodan": "not measured",
+      "note": "Without --force it is a dry run. With --force the avatars that the users have now are lost, after a confirmation."
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "bookstack:reset-mfa"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/ResetMfaCommand.php:17",
+      "has": "bookstack:reset-mfa",
+      "what": "Removes the multi-factor authentication methods of one user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "docker-compose",
+        "run",
+        "app",
+        "php",
+        "artisan",
+        "list"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/docs/development.md:92",
+      "has": "docker-compose run app php artisan list",
+      "from_docs": true,
+      "what": "Lists the artisan commands in the development container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "forgejo-actions",
+        "type": "https://github.com/crowdin/github-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".forgejo/workflows/sync-translations.yml:23",
+      "has": "https://github.com/crowdin/github-action@v2",
+      "what": "Uploads the English texts to Crowdin and commits the translations to the branch l10n_development.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "snyk",
+        "monitor",
+        "--file=composer.lock",
+        "--project-name=bookstack-${{forgejo.ref_name}}-composer"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".forgejo/workflows/update-snyk.yml:26",
+      "has": "snyk monitor --file=composer.lock --project-name=bookstack-${{forgejo.ref_name}}-composer",
+      "what": "Sends the PHP lockfile to Snyk, which watches it for known vulnerabilities.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@npm",
+      "root": ".",
+      "argv": [
+        "snyk",
+        "monitor",
+        "--file=package-lock.json",
+        "--project-name=bookstack-${{forgejo.ref_name}}-npm"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".forgejo/workflows/update-snyk.yml:33",
+      "has": "snyk monitor --file=package-lock.json --project-name=bookstack-${{forgejo.ref_name}}-npm",
+      "what": "Sends the npm lockfile to Snyk, which watches it for known vulnerabilities.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "bookstack-system-cli",
+        "backup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bookstack-system-cli:296",
+      "has": "src/Commands/BackupCommand.php",
+      "what": "Writes a ZIP file with the database, the uploads and the themes of an installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bookstackapp/bookstack",
+      "root": ".",
+      "argv": [
+        "php",
+        "bookstack-system-cli",
+        "restore"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bookstack-system-cli:300",
+      "has": "src/Commands/RestoreCommand.php",
+      "what": "Restores the database, the uploads and the themes of an installation from a backup file.",
+      "in_daodan": "not measured",
+      "note": "It replaces the data that the installation has."
     }
   ],
   "environment": [
@@ -7938,30 +8323,6 @@
       "why": "no file of the project names it; Laravel's default is also the port of the esbuild live reload"
     },
     {
-      "class": "other_kind",
-      "unit": "bookstackapp/bookstack",
-      "what": "check-static (phpstan, composer.json:73), format (phpcbf, :74) and lint (phpcs, :75); in CI composer check-static (.forgejo/workflows/analyse-php.yml:45) and composer lint (.forgejo/workflows/lint-php.yml:28); in the guide composer lint -- -s (dev/docs/development.md:49)",
-      "why": "static analysis, format and lint"
-    },
-    {
-      "class": "other_kind",
-      "unit": ".@npm",
-      "what": "lint and fix (eslint, package.json:15 and 16), ts:lint (tsc --noEmit, package.json:17); in CI npm run lint (.forgejo/workflows/lint-js.yml:27) and npm run ts:lint (.forgejo/workflows/test-js.yml:29)",
-      "why": "lint and type check"
-    },
-    {
-      "class": "other_kind",
-      "unit": "bookstackapp/bookstack",
-      "what": "nine maintenance commands of the application: bookstack:assign-sort-rule, cleanup-images, clear-activity, clear-revisions, clear-views, copy-shelf-permissions, delete-users, refresh-avatar and reset-mfa (app/Console/Commands); php artisan list in the development container (dev/docs/development.md:92)",
-      "why": "administration of the contents and the people of a running instance: they prepare, build, test and start nothing; the other seven bookstack commands are in commands"
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "the workflows sync-translations (the Crowdin action, .forgejo/workflows/sync-translations.yml:23, which uploads the English texts and commits the translations to the branch l10n_development) and update-snyk (snyk monitor on composer.lock and package-lock.json, .forgejo/workflows/update-snyk.yml:26 and 33)",
-      "why": "translation exchange and dependency monitoring: neither publishes the application"
-    },
-    {
       "class": "secret_in_source",
       "unit": "bookstackapp/bookstack",
       "what": "database passwords of the development containers: docker-compose.yml lines 13, 29, 30",
@@ -7996,12 +8357,6 @@
       "unit": "bookstackapp/bookstack",
       "what": "the release: the merge into the release branch, the commit of the built CSS and JavaScript, the tag, and the vendor archive on files.bookstackapp.com",
       "why": "dev/docs/release-process.md:23 and dev/docs/development.md:4 describe it in words; the script with the commands is in the devops repository that dev/docs/release-process.md:24 names, and none of the eight workflows here publishes"
-    },
-    {
-      "class": "other_kind",
-      "unit": "bookstackapp/bookstack",
-      "what": "the commands backup and restore of bookstack-system-cli: a ZIP file with the database, the uploads and the themes of an installation, and its way back",
-      "why": "upkeep of an installation; its other three commands, init, update and download-vendor, are in commands. The archive was read by inflating its members, and nothing of it was run"
     },
     {
       "class": "not_established",

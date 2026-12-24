@@ -432,7 +432,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "anything-llm",
       "targets": [
         "anything-llm-server"
@@ -1965,7 +1965,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "anything-llm-server",
       "root": "server",
       "argv": [
@@ -2008,7 +2008,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "anything-llm-server",
       "root": "server",
       "argv": [
@@ -2903,6 +2903,700 @@
       },
       "note": "The last argument is written here with a stand-in for the example value. The name OPENAI_KEY of the example is not the one the server reads, OPEN_AI_KEY.",
       "what": "Creates the Kubernetes Secret with the provider key that the example values of the chart load into the container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "anything-llm",
+      "root": ".",
+      "argv": [
+        "cd",
+        "server",
+        "&&",
+        "yarn",
+        "lint",
+        "&&",
+        "cd",
+        "../frontend",
+        "&&",
+        "yarn",
+        "lint",
+        "&&",
+        "cd",
+        "../collector",
+        "&&",
+        "yarn",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "cd server && yarn lint && cd ../frontend && yarn lint && cd ../collector && yarn lint",
+      "what": "Runs the lint scripts of the server, the frontend and the collector, which also fix what they can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "anything-llm",
+      "root": ".",
+      "argv": [
+        "cd",
+        "server",
+        "&&",
+        "yarn",
+        "lint:check",
+        "&&",
+        "cd",
+        "../frontend",
+        "&&",
+        "yarn",
+        "lint:check",
+        "&&",
+        "cd",
+        "../collector",
+        "&&",
+        "yarn",
+        "lint:check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "cd server && yarn lint:check && cd ../frontend && yarn lint:check && cd ../collector && yarn lint:check",
+      "what": "Lints the server, the frontend and the collector without changing the files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "anything-llm",
+      "root": ".",
+      "argv": [
+        "cd",
+        "frontend/src/locales",
+        "&&",
+        "node",
+        "verifyTranslations.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:37",
+      "has": "cd frontend/src/locales && node verifyTranslations.mjs",
+      "also_in": [
+        ".github/workflows/check-translations.yaml:33"
+      ],
+      "what": "Checks that every translation of the interface has the keys of the English texts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "anything-llm",
+      "root": ".",
+      "argv": [
+        "cd",
+        "frontend/src/locales",
+        "&&",
+        "node",
+        "normalizeEn.mjs",
+        "&&",
+        "cd",
+        "../../..",
+        "&&",
+        "cd",
+        "frontend",
+        "&&",
+        "yarn",
+        "lint",
+        "&&",
+        "cd",
+        "..",
+        "&&",
+        "yarn",
+        "translations:verify"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:38",
+      "has": "cd frontend/src/locales && node normalizeEn.mjs && cd ../../.. && cd frontend && yarn lint && cd .. && yarn translations:verify",
+      "what": "Gives every locale file the keys of the English one, then lints the frontend and verifies the translations.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "anything-llm",
+      "root": ".",
+      "argv": [
+        "cd",
+        "frontend/src/locales",
+        "&&",
+        "node",
+        "findUnusedTranslations.mjs",
+        "--delete",
+        "&&",
+        "cd",
+        "../../../",
+        "&&",
+        "yarn",
+        "translations:normalize"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:39",
+      "has": "cd frontend/src/locales && node findUnusedTranslations.mjs --delete && cd ../../../ && yarn translations:normalize",
+      "what": "Deletes the unused texts from the English locale file and normalizes the translations again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "anything-llm",
+      "root": ".",
+      "argv": [
+        "cd",
+        "extras/translator",
+        "&&",
+        "node",
+        "index.mjs",
+        "--all",
+        "&&",
+        "cd",
+        "../../frontend",
+        "&&",
+        "yarn",
+        "lint",
+        "&&",
+        "cd",
+        "../.."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:40",
+      "has": "cd extras/translator && node index.mjs --all && cd ../../frontend && yarn lint && cd ../..",
+      "also_in": [
+        "extras/translator/README.md:21"
+      ],
+      "what": "Translates the missing texts of all the languages with a local Ollama model, then lints the frontend.",
+      "in_daodan": "not measured",
+      "note": "It needs Ollama with the model translategemma:4b and the file extras/translator/.env; the README says to review every line."
+    },
+    {
+      "kind": "maintains",
+      "unit": "anything-llm",
+      "root": "extras/translator",
+      "argv": [
+        "node",
+        "index.mjs",
+        "<lang-code>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/translator/README.md:18",
+      "has": "node index.mjs <lang-code>",
+      "from_docs": true,
+      "what": "Translates the missing texts of one language with a local Ollama model and rewrites its translation file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "anything-llm-frontend",
+      "root": "frontend/src/locales",
+      "argv": [
+        "node",
+        "findUnusedTranslations.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/src/locales/findUnusedTranslations.mjs:7",
+      "has": "node findUnusedTranslations.mjs",
+      "what": "Lists the English texts that the frontend does not use and fails when there is one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "anything-llm",
+      "root": "extras/translator",
+      "argv": [
+        "ollama",
+        "pull",
+        "translategemma:4b"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/translator/README.md:8",
+      "has": "ollama pull translategemma:4b",
+      "from_docs": true,
+      "what": "Downloads the model that the translation script uses.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "anything-llm",
+      "root": ".",
+      "argv": [
+        "cd",
+        "extras/translator",
+        "&&",
+        "cp",
+        ".env.example",
+        ".env"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/translator/README.md:9",
+      "has": "cd extras/translator && cp .env.example .env",
+      "from_docs": true,
+      "what": "Creates the configuration file of the translation script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "anything-llm",
+      "root": "extras/scripts",
+      "argv": [
+        "node",
+        "verifyPackageVersions.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check-package-versions.yaml:33",
+      "has": "node verifyPackageVersions.mjs",
+      "what": "Checks that the server and the collector ask for the same version of the dependencies they share, except @langchain/community.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "anything-llm",
+      "root": ".",
+      "argv": [
+        "gh",
+        "api",
+        "--method",
+        "DELETE",
+        "-H",
+        "Accept: application/vnd.github+json",
+        "/orgs/${ORG_LC}/packages/container/${REPO_LC}/versions/$VERSION_ID"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cleanup-qa-tag.yaml:42",
+      "has": "gh api",
+      "also_in": [
+        ".github/workflows/cleanup-qa-tag.yaml:78"
+      ],
+      "what": "Deletes the QA image of a pull request from the GitHub container registry.",
+      "in_daodan": "not measured",
+      "note": "It deletes a published image; it runs when the pull request is closed, when its QA label is removed, or by hand."
+    },
+    {
+      "kind": "maintains",
+      "unit": "anything-llm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-sponsors-readme-action@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sponsors.yaml:18",
+      "has": "JamesIves/github-sponsors-readme-action@v1",
+      "what": "Writes the list of the sponsors into README.md; the next steps commit and push it and, when it changed, run the action that opens a pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "anything-llm-server",
+      "root": "server",
+      "argv": [
+        "eslint",
+        "--fix",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/package.json:15",
+      "has": "eslint --fix .",
+      "what": "Lints the server and fixes what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "anything-llm-server",
+      "root": "server",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/package.json:16",
+      "has": "eslint .",
+      "also_in": [
+        ".github/workflows/lint.yaml:62"
+      ],
+      "what": "Lints the server without changing the files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "anything-llm-server",
+      "root": "server",
+      "argv": [
+        "node",
+        "utils/agents/aibitat/plugins/create-files/docx/test-themes.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/utils/agents/aibitat/plugins/create-files/docx/test-themes.js:4",
+      "has": "node utils/agents/aibitat/plugins/create-files/docx/test-themes.js",
+      "what": "Writes a sample Word document for every theme and configuration, to look at by eye.",
+      "in_daodan": "not measured",
+      "note": "It asserts nothing."
+    },
+    {
+      "kind": "debug",
+      "unit": "anything-llm-server",
+      "root": ".",
+      "argv": [
+        "node",
+        "server/utils/agents/aibitat/plugins/create-files/pptx/test-themes.js",
+        "[outputDir]",
+        "[theme",
+        "...]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/utils/agents/aibitat/plugins/create-files/pptx/test-themes.js:7",
+      "has": "node server/utils/agents/aibitat/plugins/create-files/pptx/test-themes.js [outputDir] [theme ...]",
+      "what": "Writes a sample presentation for every theme through the production code, to look at by eye.",
+      "in_daodan": "not measured",
+      "note": "It asserts nothing."
+    },
+    {
+      "kind": "maintains",
+      "unit": "anything-llm-server",
+      "root": "server/utils/AiProviders/gemini",
+      "argv": [
+        "node",
+        "syncStaticLists.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/utils/AiProviders/gemini/syncStaticLists.mjs:6",
+      "has": "node syncStaticLists.mjs",
+      "what": "Deletes the local cache of the Gemini models in server/storage/models/gemini, asks the Gemini API for its models and rewrites the fallback list kept in the repository.",
+      "in_daodan": "not measured",
+      "note": "It needs GEMINI_API_KEY in server/.env.development."
+    },
+    {
+      "kind": "maintains",
+      "unit": "anything-llm-server",
+      "root": "server/utils/AiProviders/perplexity/scripts",
+      "argv": [
+        "node",
+        "parse.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/utils/AiProviders/perplexity/scripts/parse.mjs:7",
+      "has": "node parse.mjs",
+      "what": "Turns a copied table of the Perplexity models into a JSON list, which is then copied by hand into models.js.",
+      "in_daodan": "not measured",
+      "note": "It reads chat_models.txt, beside the script. A comment says that the table is no longer on the website of Perplexity, so the file is updated by hand before the script runs."
+    },
+    {
+      "kind": "checks",
+      "unit": "anything-llm-frontend",
+      "root": "frontend",
+      "argv": [
+        "eslint",
+        "--fix",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:11",
+      "has": "eslint --fix src",
+      "what": "Lints the frontend and fixes what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "anything-llm-frontend",
+      "root": "frontend",
+      "argv": [
+        "eslint",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:10",
+      "has": "eslint src",
+      "also_in": [
+        ".github/workflows/lint.yaml:80"
+      ],
+      "what": "Lints the frontend without changing the files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "anything-llm-document-collector",
+      "root": "collector",
+      "argv": [
+        "eslint",
+        "--fix",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "collector/package.json:15",
+      "has": "eslint --fix .",
+      "what": "Lints the collector and fixes what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "anything-llm-document-collector",
+      "root": "collector",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "collector/package.json:16",
+      "has": "eslint .",
+      "also_in": [
+        ".github/workflows/lint.yaml:101"
+      ],
+      "what": "Lints the collector without changing the files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "cloud-deployments/digitalocean/terraform",
+      "root": "cloud-deployments/digitalocean/terraform",
+      "argv": [
+        "terraform",
+        "plan"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/digitalocean/terraform/DEPLOY.md:22",
+      "has": "terraform plan",
+      "from_docs": true,
+      "what": "Shows the changes to the infrastructure before they are applied.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "cloud-deployments/digitalocean/terraform",
+      "root": "cloud-deployments/digitalocean/terraform",
+      "argv": [
+        "terraform",
+        "destroy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/digitalocean/terraform/DEPLOY.md:31",
+      "has": "terraform destroy",
+      "from_docs": true,
+      "what": "Deletes the resources that Terraform created.",
+      "in_daodan": "not measured",
+      "note": "It deletes the droplet and the data on it."
+    },
+    {
+      "kind": "maintains",
+      "unit": "anything-llm",
+      "root": ".",
+      "argv": [
+        "/bin/bash",
+        "/usr/local/bin/docker-healthcheck.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:182",
+      "has": "/bin/bash /usr/local/bin/docker-healthcheck.sh",
+      "also_in": [
+        "cloud-deployments/openshift/Dockerfile:219"
+      ],
+      "what": "Asks the running server for /api/ping and tells Docker whether the container is healthy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "exec",
+        "<container>",
+        "node",
+        "-e",
+        "fetch(\"http://127.0.0.1:13355/api/v1/health\").then(r=>r.json()).then(h=>h.all_models_loaded.forEach(m=>console.log(m.model_name, m.recipe_options?.llamacpp_backend)))"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/HOW_TO_USE_DOCKER.md:275",
+      "has": "docker exec <container> node -e 'fetch(\"http://127.0.0.1:13355/api/v1/health\").then(r=>r.json()).then(h=>h.all_models_loaded.forEach(m=>console.log(m.model_name, m.recipe_options?.llamacpp_backend)))'",
+      "from_docs": true,
+      "what": "Prints which llama.cpp backend the built-in models of a running container use.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "container",
+        "exec",
+        "-u",
+        "0",
+        "-t",
+        "<ANYTHINGLLM DOCKER CONTAINER ID>",
+        "chown",
+        "-R",
+        "anythingllm:anythingllm",
+        "/app/collector",
+        "/app/server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/storage/README.md:22",
+      "has": "docker container exec -u 0 -t <ANYTHINGLLM DOCKER CONTAINER ID> chown -R anythingllm:anythingllm /app/collector /app/server",
+      "from_docs": true,
+      "also_in": [
+        "server/storage/README.md:20",
+        "server/storage/README.md:21"
+      ],
+      "what": "Gives the storage of a running container back to its user, after two lines that create the missing folders and the database file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "compute",
+        "instances",
+        "get-serial-port-output",
+        "anything-llm-instance"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/gcp/deployment/DEPLOY.md:40",
+      "has": "gcloud compute instances get-serial-port-output anything-llm-instance",
+      "from_docs": true,
+      "what": "Reads the serial output of the Google Cloud machine, to follow the deployment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "compute",
+        "ssh",
+        "anything-llm-instance"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/gcp/deployment/DEPLOY.md:46",
+      "has": "gcloud compute ssh anything-llm-instance",
+      "from_docs": true,
+      "what": "Opens a shell on the Google Cloud machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "deployment-manager",
+        "deployments",
+        "delete",
+        "anything-llm-deployment"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/gcp/deployment/DEPLOY.md:51",
+      "has": "gcloud deployment-manager deployments delete anything-llm-deployment",
+      "from_docs": true,
+      "what": "Deletes the Google Cloud deployment.",
+      "in_daodan": "not measured",
+      "note": "It deletes the machine of the installation."
+    },
+    {
+      "kind": "maintains",
+      "unit": "anythingllm",
+      "root": "cloud-deployments/helm/charts/anythingllm",
+      "argv": [
+        "kubectl",
+        "get",
+        "--namespace",
+        "{{ .Release.Namespace }}",
+        "-o",
+        "jsonpath={.spec.ports[0].nodePort}",
+        "services",
+        "{{ include anythingllm.fullname . }}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/helm/charts/anythingllm/templates/NOTES.txt:11",
+      "has": "kubectl get --namespace {{ .Release.Namespace }} -o jsonpath=\"{.spec.ports[0].nodePort}\" services {{ include \"anythingllm.fullname\" . }}",
+      "from_docs": true,
+      "also_in": [
+        "cloud-deployments/helm/charts/anythingllm/templates/NOTES.txt:12",
+        "cloud-deployments/helm/charts/anythingllm/templates/NOTES.txt:18"
+      ],
+      "what": "Reads from the cluster the port and, in the lines that follow, the address of the installed application.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "anythingllm",
+      "root": "cloud-deployments/helm/charts/anythingllm",
+      "argv": [
+        "kubectl",
+        "get",
+        "--namespace",
+        "{{ .Release.Namespace }}",
+        "svc",
+        "-w",
+        "{{ include anythingllm.fullname . }}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/helm/charts/anythingllm/templates/NOTES.txt:17",
+      "has": "kubectl get --namespace {{ .Release.Namespace }} svc -w {{ include \"anythingllm.fullname\" . }}",
+      "from_docs": true,
+      "what": "Watches the service of the chart until the load balancer has an address.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "anythingllm",
+      "root": "cloud-deployments/helm/charts/anythingllm",
+      "argv": [
+        "kubectl",
+        "--namespace",
+        "{{ .Release.Namespace }}",
+        "port-forward",
+        "$POD_NAME",
+        "8080:$CONTAINER_PORT"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/helm/charts/anythingllm/templates/NOTES.txt:25",
+      "has": "kubectl --namespace {{ .Release.Namespace }} port-forward $POD_NAME 8080:$CONTAINER_PORT",
+      "from_docs": true,
+      "what": "Forwards port 8080 of the computer to the application in the cluster.",
       "in_daodan": "not measured"
     }
   ],
@@ -12069,7 +12763,9 @@
       "name": "SPONSOR_PAT",
       "secret": true,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": ".github/workflows/sponsors.yaml:20",
       "required": true,
       "default_in": null,
@@ -12356,7 +13052,9 @@
       "name": "ESLINT_USE_FLAT_CONFIG",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": null,
       "required": false,
       "default_in": null,
@@ -12714,42 +13412,6 @@
       "why": "frontend/vite.config.js sets only the dev server port; vite preview uses its own default."
     },
     {
-      "class": "other_kind",
-      "unit": "anything-llm",
-      "what": "Root scripts and workflows of no command kind: lint and lint:ci; translations:verify, translations:normalize, translations:prune and translations:create (package.json:37-40), which check or rewrite the locale files; node findUnusedTranslations.mjs in frontend/src/locales, which lists the unused texts (findUnusedTranslations.mjs:7); extras/translator/index.mjs with its env file and its Ollama model (extras/translator/README.md:8-21); check-package-versions (node verifyPackageVersions.mjs), check-translations (node verifyTranslations.mjs), cleanup-qa-tag (deletes the QA image tags from the GitHub container registry with gh api) and sponsors (writes the sponsors list into README.md).",
-      "why": "Lint, checks of texts and versions, translation and cleanup of a registry are not tests, starts, builds, preparation, debug or publication."
-    },
-    {
-      "class": "other_kind",
-      "unit": "anything-llm-server",
-      "what": "yarn lint and yarn lint:check of the server (server/package.json:15-16), two scripts that write sample documents to look at by eye, node utils/agents/aibitat/plugins/create-files/docx/test-themes.js from server and node server/utils/agents/aibitat/plugins/create-files/pptx/test-themes.js from the root (line 4 of the first, line 7 of the second), and two maintenance scripts run by hand that rewrite model lists: node syncStaticLists.mjs (server/utils/AiProviders/gemini/syncStaticLists.mjs:6) and node parse.mjs (server/utils/AiProviders/perplexity/scripts/parse.mjs:7).",
-      "why": "Linting, previews that assert nothing and the refresh of model lists have no command kind."
-    },
-    {
-      "class": "other_kind",
-      "unit": "anything-llm-frontend",
-      "what": "yarn lint and yarn lint:check of the frontend (frontend/package.json:10-11).",
-      "why": "Linting has no command kind."
-    },
-    {
-      "class": "other_kind",
-      "unit": "anything-llm-document-collector",
-      "what": "yarn lint and yarn lint:check of the collector (collector/package.json:15-16).",
-      "why": "Linting has no command kind."
-    },
-    {
-      "class": "other_kind",
-      "unit": "cloud-deployments/digitalocean/terraform",
-      "what": "terraform plan (DEPLOY.md:22) and terraform destroy (DEPLOY.md:31).",
-      "why": "Reviewing and deleting infrastructure have no command kind."
-    },
-    {
-      "class": "other_kind",
-      "unit": "anything-llm",
-      "what": "The HEALTHCHECK of the two Dockerfiles (docker/Dockerfile:181-182, cloud-deployments/openshift/Dockerfile:218-219) runs docker/docker-healthcheck.sh, which asks /api/ping on SERVER_PORT.",
-      "why": "A health check has no command kind."
-    },
-    {
       "class": "not_established",
       "unit": null,
       "what": "No command applies cloud-deployments/k8/manifest.yaml, whose namespace, region and credentials are {{ }} references to fill first; its image, mintplexlabs/anythingllm:render, has no build in this repository either.",
@@ -12784,12 +13446,6 @@
       "unit": "anything-llm",
       "what": "The embed widget and the browser extension are git submodules whose content is not in the checkout.",
       "why": ".gitmodules names them and their folders are empty in the checkout; their commands, variables and secrets cannot be read here."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Commands of the documents that inspect, repair or remove a running installation: docker exec to see the backend of the built-in model (docker/HOW_TO_USE_DOCKER.md:275), three docker container exec lines that create folders and give them back to the container user (server/storage/README.md:20-22), gcloud serial output, ssh and delete (cloud-deployments/gcp/deployment/DEPLOY.md:40-51), and the kubectl lines of the chart notes (cloud-deployments/helm/charts/anythingllm/templates/NOTES.txt:11-25).",
-      "why": "They neither start, build, prepare nor publish the project."
     },
     {
       "class": "outside_repository",

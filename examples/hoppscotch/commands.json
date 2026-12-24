@@ -6453,7 +6453,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "hoppscotch-backend",
       "root": ".",
       "argv": [
@@ -6887,6 +6887,1040 @@
       "what": "What the Firebase command line runs before it publishes the site: the .env file, pnpm, the dependencies and the build of the web app.",
       "note": "The folder it publishes, packages/hoppscotch-web/dist (firebase.json:10), is of a package that is no longer in the repository.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-r",
+        "do-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:16",
+      "has": "pnpm -r do-lint",
+      "what": "Runs do-lint in every workspace package that declares it: each one runs ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-r",
+        "do-typecheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:17",
+      "has": "pnpm -r do-typecheck",
+      "what": "Runs do-typecheck in every workspace package that declares it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-r",
+        "do-lintfix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "pnpm -r do-lintfix",
+      "what": "Runs do-lintfix in every workspace package that declares it: ESLint rewrites what it can fix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-r",
+        "do-lint",
+        "&&",
+        "pnpm",
+        "-r",
+        "do-typecheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "pnpm -r do-lint && pnpm -r do-typecheck",
+      "also_in": [
+        ".husky/pre-commit:1"
+      ],
+      "what": "Lints every workspace package and then checks its types; the Git pre-commit hook runs it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "npx",
+        "--no-install",
+        "commitlint",
+        "--edit",
+        "\"\""
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/commit-msg:1",
+      "has": "npx --no-install commitlint --edit \"\"",
+      "what": "The Git commit-msg hook: checks the commit message with commitlint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "npx",
+        "only-allow",
+        "pnpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:10",
+      "has": "npx only-allow pnpm",
+      "what": "The preinstall hook: stops an installation started with another package manager than pnpm.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "husky"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:11",
+      "has": "husky",
+      "what": "The prepare hook: installs the Git hooks of .husky after an installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "limactl",
+        "rm",
+        "-f",
+        "$(limactl ls -q)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "devenv.nix:66",
+      "has": "limactl rm -f $(limactl ls -q)",
+      "what": "Deletes every Lima virtual machine of the computer; the development shell offers it as lima-clean.",
+      "in_daodan": "not measured",
+      "note": "It deletes the machines of other projects too."
+    },
+    {
+      "kind": "maintains",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "system",
+        "prune",
+        "-f"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "devenv.nix:71",
+      "has": "docker system prune -f",
+      "what": "Removes the stopped containers, the unused networks, the dangling images and the build cache of Docker; the development shell offers it as docker-prune.",
+      "in_daodan": "not measured",
+      "note": "It works on the whole computer, not only on this project."
+    },
+    {
+      "kind": "maintains",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "logs",
+        "-f",
+        "hoppscotch-aio"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "devenv.nix:74",
+      "has": "docker logs -f hoppscotch-aio",
+      "what": "Follows the logs of the container hoppscotch-aio; the development shell offers it as docker-logs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "ps",
+        "-a",
+        "--filter",
+        "name=hoppscotch-aio",
+        "--format",
+        "table {{.Names}}\\t{{.Status}}\\t{{.Ports}}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "devenv.nix:78",
+      "has": "docker ps -a --filter \"name=hoppscotch-aio\" --format \"table {{.Names}}\\t{{.Status}}\\t{{.Ports}}\"",
+      "what": "Shows the state and the ports of the container hoppscotch-aio; the development shell offers it as docker-status.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "system",
+        "prune",
+        "--all",
+        "--force",
+        "--volumes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "devenv.nix:136",
+      "has": "docker system prune --all --force --volumes",
+      "what": "Last step of docker-clean-all, which first stops and removes every container and then removes every image, volume and custom network of the computer.",
+      "in_daodan": "not measured",
+      "note": "It erases the Docker data of every project on the computer, databases included."
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-backend",
+      "root": "packages/hoppscotch-backend",
+      "argv": [
+        "prettier",
+        "--write",
+        "src/**/*.ts",
+        "test/**/*.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-backend/package.json:19",
+      "has": "prettier --write \\\"src/**/*.ts\\\" \\\"test/**/*.ts\\\"",
+      "what": "Formats the TypeScript sources and tests of the back end with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-backend",
+      "root": "packages/hoppscotch-backend",
+      "argv": [
+        "eslint",
+        "{src,apps,libs,test}/**/*.ts",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-backend/package.json:24",
+      "has": "eslint \\\"{src,apps,libs,test}/**/*.ts\\\" --fix",
+      "what": "Lints the TypeScript files of the back end with ESLint and fixes what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/cli",
+      "root": "packages/hoppscotch-cli",
+      "argv": [
+        "prettier",
+        "--config",
+        ".prettierrc",
+        "src/**/*.ts",
+        "--write"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-cli/package.json:22",
+      "has": "prettier --config .prettierrc 'src/**/*.ts' --write",
+      "what": "Formats the sources of the command line with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/cli",
+      "root": "packages/hoppscotch-cli",
+      "argv": [
+        "pnpm",
+        "exec",
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-cli/package.json:24",
+      "has": "pnpm exec tsc --noEmit",
+      "what": "Runs the TypeScript compiler in the command line package without writing output; the root typecheck command calls it.",
+      "in_daodan": "not measured",
+      "note": "It checks none of the sources: tsconfig.json names package.json as its only file."
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/common",
+      "root": "packages/hoppscotch-common",
+      "argv": [
+        "eslint",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-common/package.json:11",
+      "has": "eslint src",
+      "what": "Lints the src folder with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/common",
+      "root": "packages/hoppscotch-common",
+      "argv": [
+        "vue-tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-common/package.json:12",
+      "has": "vue-tsc --noEmit",
+      "what": "Checks the types of the package, Vue files included, with vue-tsc.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/common",
+      "root": "packages/hoppscotch-common",
+      "argv": [
+        "cross-env",
+        "HOPP_LINT_FOR_PROD=true",
+        "pnpm",
+        "run",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-common/package.json:13",
+      "has": "cross-env HOPP_LINT_FOR_PROD=true pnpm run lint",
+      "what": "Lints the src folder with the stricter rules for production, turned on by HOPP_LINT_FOR_PROD.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-common/package.json:19"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/common",
+      "root": "packages/hoppscotch-common",
+      "argv": [
+        "eslint",
+        "--fix",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-common/package.json:14",
+      "has": "eslint --fix src",
+      "what": "Lints the src folder with ESLint and fixes what it can.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-common/package.json:21"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/common",
+      "root": "packages/hoppscotch-common",
+      "argv": [
+        "node",
+        "type-check.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-common/package.json:20",
+      "has": "node type-check.mjs",
+      "what": "Checks the types of src/services and src/helpers/auth with a script on the vue-tsc compiler; the root typecheck command calls it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/selfhost-web",
+      "root": "packages/hoppscotch-selfhost-web",
+      "argv": [
+        "eslint",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-selfhost-web/package.json:12",
+      "has": "eslint src",
+      "what": "Lints the src folder with ESLint.",
+      "in_daodan": "not measured",
+      "note": "The do-typecheck script that the root typecheck command calls runs this lint, not a type check.",
+      "also_in": [
+        "packages/hoppscotch-selfhost-web/package.json:20"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/selfhost-web",
+      "root": "packages/hoppscotch-selfhost-web",
+      "argv": [
+        "vue-tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-selfhost-web/package.json:13",
+      "has": "vue-tsc --noEmit",
+      "what": "Checks the types of the package, Vue files included, with vue-tsc.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/selfhost-web",
+      "root": "packages/hoppscotch-selfhost-web",
+      "argv": [
+        "cross-env",
+        "HOPP_LINT_FOR_PROD=true",
+        "pnpm",
+        "run",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-selfhost-web/package.json:15",
+      "has": "cross-env HOPP_LINT_FOR_PROD=true pnpm run lint",
+      "what": "Lints the src folder with the stricter rules for production, turned on by HOPP_LINT_FOR_PROD.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-selfhost-web/package.json:19"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/selfhost-web",
+      "root": "packages/hoppscotch-selfhost-web",
+      "argv": [
+        "eslint",
+        "--fix",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-selfhost-web/package.json:14",
+      "has": "eslint --fix src",
+      "what": "Lints the src folder with ESLint and fixes what it can.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-selfhost-web/package.json:21"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/data",
+      "root": "packages/hoppscotch-data",
+      "argv": [
+        "pnpm",
+        "exec",
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-data/package.json:18",
+      "has": "pnpm exec tsc --noEmit",
+      "what": "Checks the types of the library; the root typecheck command calls it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/js-sandbox",
+      "root": "packages/hoppscotch-js-sandbox",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-js-sandbox/package.json:35",
+      "has": "eslint .",
+      "what": "Lints the package with ESLint.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-js-sandbox/package.json:42"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/js-sandbox",
+      "root": "packages/hoppscotch-js-sandbox",
+      "argv": [
+        "eslint",
+        "--fix",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-js-sandbox/package.json:36",
+      "has": "eslint --fix .",
+      "what": "Lints the package with ESLint and fixes what it can.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-js-sandbox/package.json:43"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/js-sandbox",
+      "root": "packages/hoppscotch-js-sandbox",
+      "argv": [
+        "pnpm",
+        "exec",
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-js-sandbox/package.json:44",
+      "has": "pnpm exec tsc --noEmit",
+      "what": "Checks the types of the package; the root typecheck command calls it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@hoppscotch/js-sandbox",
+      "root": "packages/hoppscotch-js-sandbox",
+      "argv": [
+        "pnpm",
+        "tsc",
+        "--build",
+        "--clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-js-sandbox/package.json:39",
+      "has": "pnpm tsc --build --clean",
+      "what": "Deletes the files that the TypeScript build of the package wrote.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/kernel",
+      "root": "packages/hoppscotch-kernel",
+      "argv": [
+        "eslint",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-kernel/package.json:19",
+      "has": "eslint src",
+      "what": "Lints the src folder with ESLint.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-kernel/package.json:21"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/kernel",
+      "root": "packages/hoppscotch-kernel",
+      "argv": [
+        "eslint",
+        "--fix",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-kernel/package.json:20",
+      "has": "eslint --fix src",
+      "what": "Lints the src folder with ESLint and fixes what it can.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-kernel/package.json:22"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "@hoppscotch/kernel",
+      "root": "packages/hoppscotch-kernel",
+      "argv": [
+        "pnpm",
+        "exec",
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-kernel/package.json:18",
+      "has": "pnpm exec tsc --noEmit",
+      "what": "Checks the types of the package; the root typecheck command calls it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "root": "packages/hoppscotch-desktop",
+      "argv": [
+        "eslint",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-desktop/package.json:13",
+      "has": "eslint src",
+      "what": "Lints the src folder with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "root": "packages/hoppscotch-desktop",
+      "argv": [
+        "vue-tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-desktop/package.json:14",
+      "has": "vue-tsc --noEmit",
+      "what": "Checks the types of the package, Vue files included, with vue-tsc.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-desktop/package.json:18"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "root": "packages/hoppscotch-desktop",
+      "argv": [
+        "cross-env",
+        "HOPP_LINT_FOR_PROD=true",
+        "pnpm",
+        "run",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-desktop/package.json:16",
+      "has": "cross-env HOPP_LINT_FOR_PROD=true pnpm run lint",
+      "what": "Lints the src folder with the stricter rules for production, turned on by HOPP_LINT_FOR_PROD.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-desktop/package.json:17"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "root": "packages/hoppscotch-desktop",
+      "argv": [
+        "eslint",
+        "--fix",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-desktop/package.json:15",
+      "has": "eslint --fix src",
+      "what": "Lints the src folder with ESLint and fixes what it can.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-desktop/package.json:19"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "root": "packages/hoppscotch-agent",
+      "argv": [
+        "eslint",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-agent/package.json:11",
+      "has": "eslint src",
+      "what": "Lints the src folder with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "root": "packages/hoppscotch-agent",
+      "argv": [
+        "vue-tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-agent/package.json:12",
+      "has": "vue-tsc --noEmit",
+      "what": "Checks the types of the package, Vue files included, with vue-tsc.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-agent/package.json:16"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "root": "packages/hoppscotch-agent",
+      "argv": [
+        "cross-env",
+        "HOPP_LINT_FOR_PROD=true",
+        "pnpm",
+        "run",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-agent/package.json:14",
+      "has": "cross-env HOPP_LINT_FOR_PROD=true pnpm run lint",
+      "what": "Lints the src folder with the stricter rules for production, turned on by HOPP_LINT_FOR_PROD.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-agent/package.json:15"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "root": "packages/hoppscotch-agent",
+      "argv": [
+        "eslint",
+        "--fix",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-agent/package.json:13",
+      "has": "eslint --fix src",
+      "what": "Lints the src folder with ESLint and fixes what it can.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/hoppscotch-agent/package.json:17"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-fsSL",
+        "https://go.dev/dl/go${GOLANG_VERSION}.linux-${GOARCH}.tar.gz",
+        "-o",
+        "go.tar.gz"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "prod.Dockerfile:11",
+      "has": "curl -fsSL \"https://go.dev/dl/go${GOLANG_VERSION}.linux-${GOARCH}.tar.gz\" -o go.tar.gz",
+      "what": "Downloads Go into the base image of the Go builds; the next lines check its SHA-256 and unpack it in /usr/local.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-fsSL",
+        "-o",
+        "/tmp/caddy-build/src.tar.gz",
+        "https://github.com/caddyserver/caddy/releases/download/v2.11.4/caddy_2.11.4_src.tar.gz"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "prod.Dockerfile:33",
+      "has": "curl -fsSL -o /tmp/caddy-build/src.tar.gz https://github.com/caddyserver/caddy/releases/download/v2.11.4/caddy_2.11.4_src.tar.gz",
+      "what": "Downloads the sources of Caddy 2.11.4 while the images are built; the next lines check their SHA-256 and unpack them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "go",
+        "get",
+        "google.golang.org/grpc@v1.83.2"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "prod.Dockerfile:43",
+      "has": "go get google.golang.org/grpc@v1.83.2",
+      "what": "Raises, in the sources of Caddy, five Go modules with known holes to fixed versions, then go mod tidy and go mod vendor write the dependencies again.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "go",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "prod.Dockerfile:57",
+      "has": "go build",
+      "what": "Compiles Caddy, the web server the images carry, from the sources with the raised modules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "apk",
+        "add",
+        "--no-cache",
+        "nodejs>=24.22.1-r0",
+        "brotli-libs>=1.2.1-r0",
+        "c-ares>=1.34.9-r0",
+        "curl>=8.21.0-r0",
+        "bash",
+        "tini",
+        "ca-certificates"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "prod.Dockerfile:83",
+      "has": "apk add --no-cache \"nodejs>=24.22.1-r0\" \"brotli-libs>=1.2.1-r0\" \"c-ares>=1.34.9-r0\"",
+      "what": "Upgrades the Alpine packages and installs Node.js and the system tools in the Node base image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "node",
+        "bin/npm-cli.js",
+        "install",
+        "-g",
+        "/tmp/npm-install/npm.tgz",
+        "&&",
+        "cd",
+        "/",
+        "&&",
+        "rm",
+        "-rf",
+        "/tmp/npm-install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "prod.Dockerfile:99",
+      "has": "node bin/npm-cli.js install -g /tmp/npm-install/npm.tgz",
+      "what": "Installs npm 11.19.0 in the Node base image, from the archive downloaded and checked on the lines above.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "./pnpm.tgz",
+        "./cli.tgz",
+        "&&",
+        "cd",
+        "/",
+        "&&",
+        "rm",
+        "-rf",
+        "/tmp/pnpm-install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "prod.Dockerfile:107",
+      "has": "npm install -g ./pnpm.tgz ./cli.tgz",
+      "what": "Installs pnpm 10.34.5 and the import-meta-env command line in the Node base image, from archives downloaded and checked on the lines above.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-app",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "undici@6.29.1",
+        "&&",
+        "rm",
+        "-rf",
+        "/usr/lib/node_modules/npm/node_modules/undici",
+        "&&",
+        "cp",
+        "-r",
+        "node_modules/undici",
+        "/usr/lib/node_modules/npm/node_modules/",
+        "&&",
+        "rm",
+        "-rf",
+        "/tmp/undici-fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "prod.Dockerfile:116",
+      "has": "npm install undici@6.29.1",
+      "also_in": [
+        "prod.Dockerfile:124",
+        "prod.Dockerfile:132",
+        "prod.Dockerfile:145",
+        "prod.Dockerfile:156",
+        "prod.Dockerfile:171"
+      ],
+      "what": "Replaces, in the npm, the pnpm and the import-meta-env command line of the image, the packages with known holes (undici, glob, serialize-javascript, brace-expansion, ip-address and tar) with fixed versions.",
+      "in_daodan": "not measured",
+      "note": "Each line is one package: it is installed in a temporary folder and copied over the bundled copies.",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "root": ".",
+      "argv": [
+        "mv",
+        "packages/hoppscotch-agent/src-tauri/target/x86_64-apple-darwin/release/bundle/dmg/*_x64.dmg",
+        "artifacts/Hoppscotch_Agent_mac_x64.dmg"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-agent.yml:126",
+      "has": "mv packages/hoppscotch-agent/src-tauri/target/x86_64-apple-darwin/release/bundle/dmg/*_x64.dmg artifacts/Hoppscotch_Agent_mac_x64.dmg",
+      "also_in": [
+        ".github/workflows/build-hoppscotch-agent.yml:226",
+        ".github/workflows/build-hoppscotch-agent.yml:327",
+        ".github/workflows/build-hoppscotch-agent.yml:419",
+        ".github/workflows/build-hoppscotch-agent.yml:508",
+        ".github/workflows/build-hoppscotch-agent.yml:610"
+      ],
+      "what": "Moves the installers, the update archives and the signatures that a build of the Agent made to the artifacts folder under their release names.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "root": ".",
+      "argv": [
+        "shasum",
+        "-a",
+        "256",
+        "$file",
+        ">",
+        "shas/${file}.sha256"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-agent.yml:135",
+      "has": "shasum -a 256 \"$file\" > \"shas/${file}.sha256\"",
+      "also_in": [
+        ".github/workflows/build-hoppscotch-agent.yml:235",
+        ".github/workflows/build-hoppscotch-agent.yml:333",
+        ".github/workflows/build-hoppscotch-agent.yml:426",
+        ".github/workflows/build-hoppscotch-agent.yml:515",
+        ".github/workflows/build-hoppscotch-agent.yml:616"
+      ],
+      "what": "Writes the SHA-256 checksum of every file of the Agent to be released.",
+      "in_daodan": "not measured",
+      "note": "The Linux jobs use sha256sum and the Windows jobs use Get-FileHash."
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-agent@packages/hoppscotch-agent",
+      "root": ".",
+      "argv": [
+        "cat",
+        ">",
+        "artifacts/hoppscotch-agent-update.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-agent.yml:641",
+      "has": "cat > artifacts/hoppscotch-agent-update.json",
+      "what": "Writes the update manifest of the Agent: the version, the notes, the addresses of the archives and their signatures.",
+      "in_daodan": "not measured",
+      "note": "The workflow keeps it as an artifact and publishes nothing."
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "root": ".",
+      "argv": [
+        "cp",
+        "${{ env.DESKTOP_PATH }}/src-tauri/target/release/bundle/appimage/*.AppImage",
+        "dist/Hoppscotch_SelfHost_linux_x64.AppImage"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-desktop.yml:149",
+      "has": "cp ${{ env.DESKTOP_PATH }}/src-tauri/target/release/bundle/appimage/*.AppImage dist/Hoppscotch_SelfHost_linux_x64.AppImage",
+      "also_in": [
+        ".github/workflows/build-hoppscotch-desktop.yml:258",
+        ".github/workflows/build-hoppscotch-desktop.yml:354",
+        ".github/workflows/build-hoppscotch-desktop.yml:451"
+      ],
+      "what": "Copies the installers, the update archives and the signatures that a build of the desktop app made to the dist folder under their release names.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
+      "root": ".",
+      "argv": [
+        "cat",
+        ">",
+        "artifacts/hoppscotch-selfhost-desktop.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-hoppscotch-desktop.yml:473",
+      "has": "cat > artifacts/hoppscotch-selfhost-desktop.json",
+      "what": "Writes the update manifest of the desktop app: the version, the notes, the addresses of the archives and their signatures.",
+      "in_daodan": "not measured",
+      "note": "It runs only when all four platforms are built; the workflow keeps it as an artifact and publishes nothing."
+    },
+    {
+      "kind": "checks",
+      "unit": "relay",
+      "root": "packages/hoppscotch-desktop/plugin-workspace/relay",
+      "argv": [
+        "cargo",
+        "check",
+        "--target",
+        "x86_64-pc-windows-msvc",
+        "-Zbuild-std=std,panic_abort"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/hoppscotch-desktop/plugin-workspace/relay/README.md:106",
+      "has": "cargo check --target x86_64-pc-windows-msvc -Zbuild-std=std,panic_abort",
+      "from_docs": true,
+      "what": "Checks from another system the types of the Windows code that reads the certificates, with the nightly toolchain and its standard library sources.",
+      "in_daodan": "not measured",
+      "note": "The page runs it in a separate crate that holds a copy of the function read_platform, not in the relay itself."
     }
   ],
   "environment": [
@@ -9264,7 +10298,9 @@
       ],
       "default_in": null,
       "what": "Enables production lint rules.",
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "units": [],
       "set_in": [
         {
@@ -9768,71 +10804,29 @@
     {
       "class": "other_kind",
       "unit": "hoppscotch-app",
-      "what": "lint, typecheck, lintfix, pre-commit (pnpm -r do-lint and do-typecheck), preinstall (npx only-allow pnpm), prepare (husky); the two git hooks of .husky; the scripts hello, e, lima-clean, docker-prune, docker-logs, docker-status and docker-clean-all of devenv.nix (:63 to :87)",
-      "why": "checks, guards, reading of the containers and clean-up; docker-clean-all deletes every container, image and volume of the computer"
-    },
-    {
-      "class": "other_kind",
-      "unit": "hoppscotch-backend",
-      "what": "format, lint",
-      "why": "style"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@hoppscotch/cli",
-      "what": "prettier-format, do-typecheck",
-      "why": "style and types"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@hoppscotch/common",
-      "what": "lint, lint:ts, prod-lint, lintfix, do-lint, do-typecheck, do-lintfix",
-      "why": "style and types"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@hoppscotch/data",
-      "what": "do-typecheck",
-      "why": "types"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@hoppscotch/js-sandbox",
-      "what": "lint, lintfix, clean, do-lint, do-lintfix, do-typecheck",
-      "why": "style, types and clean-up"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@hoppscotch/kernel",
-      "what": "lint, lintfix, do-lint, do-lintfix, do-typecheck",
-      "why": "style and types"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@hoppscotch/selfhost-web",
-      "what": "lint, lint:ts, prod-lint, lintfix, do-lint, do-typecheck, do-lintfix",
-      "why": "style and types"
+      "what": "the scripts hello and e of devenv.nix (:63 and :64)",
+      "why": "One prints a greeting and the other opens the editor emacs: neither does anything to the project."
     },
     {
       "class": "other_kind",
       "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
-      "what": "lint, lint:ts, lintfix, prod-lint, do-lint, do-typecheck, do-lintfix, and tauri, a pass-through to the Tauri CLI",
-      "why": "style and types"
+      "what": "tauri, a pass-through to the Tauri CLI",
+      "why": "It has no words of its own: the commands that use it have their entries."
     },
     {
       "class": "other_kind",
       "unit": "hoppscotch-agent@packages/hoppscotch-agent",
       "unit_root": "packages/hoppscotch-agent",
-      "what": "lint, lint:ts, lintfix, prod-lint, do-lint, do-typecheck, do-lintfix, and tauri, a pass-through to the Tauri CLI",
-      "why": "style and types"
+      "what": "tauri, a pass-through to the Tauri CLI",
+      "why": "It has no words of its own: the commands that use it have their entries."
     },
     {
       "class": "other_kind",
       "unit": "tauri-app@packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
       "unit_root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
       "what": "tauri, a pass-through to the Tauri CLI",
-      "why": "it has no words of its own"
+      "why": "It has no words of its own, and the project declares no command that uses it here."
     },
     {
       "class": "not_established",
@@ -9925,35 +10919,11 @@
       "why": "netlify.toml:7 and firebase.json:10 publish packages/hoppscotch-web/dist, a package that is not in the repository, no workflow runs either tool, and .firebaserc names only a project"
     },
     {
-      "class": "other_kind",
-      "unit": "hoppscotch-app",
-      "what": "the RUN lines of prod.Dockerfile that make the base images: the download and check of Go, Caddy, npm and pnpm (:10 to :57 and :82 to :108) and the replacement of packages with known holes (:114 to :177)",
-      "why": "they build the tools inside the image and no unit of the project; they run with the build of the images"
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "the steps of the workflows that write the update manifest and the checksums and move the files to the artifacts (.github/workflows/build-hoppscotch-agent.yml:641, .github/workflows/build-hoppscotch-desktop.yml:473)",
-      "why": "they rename and describe what the build commands made, and publish nothing"
-    },
-    {
-      "class": "other_kind",
-      "unit": "relay",
-      "what": "cargo check for Windows with the nightly standard library (packages/hoppscotch-desktop/plugin-workspace/relay/README.md:106)",
-      "why": "it checks the types of the Windows code from another system and leaves no program"
-    },
-    {
       "class": "not_established",
       "unit": "hoppscotch-desktop@packages/hoppscotch-desktop",
       "unit_root": "packages/hoppscotch-desktop",
       "what": "which VITE_ variables of the process the desktop app gives to the web app it loads",
       "why": "the code of the plugin passes every variable whose name starts with VITE_ (packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/src/envvar.rs:6), so the names depend on the machine"
-    },
-    {
-      "class": "other_kind",
-      "unit": "hoppscotch-app",
-      "what": "the lines that unpack, mark as executable and move a downloaded tool (.github/workflows/build-hoppscotch-agent.yml:86 to :88 and the like) are not entries one by one",
-      "why": "they finish the entry that downloads the tool, on the line above them"
     }
   ]
 }

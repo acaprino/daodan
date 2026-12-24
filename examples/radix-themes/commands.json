@@ -834,6 +834,103 @@
         "CLAUDE.md:188"
       ],
       "whole_system": true
+    },
+    {
+      "kind": "checks",
+      "unit": "monorepo",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "run",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:12",
+      "has": "turbo run lint",
+      "what": "Lints every package of the workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "monorepo",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:14",
+      "has": "prettier --write .",
+      "what": "Formats the files of the repository with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "monorepo",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:15",
+      "has": "prettier --check .",
+      "also_in": [
+        ".github/workflows/ci.yml:61"
+      ],
+      "what": "Checks that the files of the repository are formatted.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@radix-ui/themes",
+      "root": "packages/radix-ui-themes",
+      "argv": [
+        "pnpm",
+        "lint:js",
+        "&&",
+        "pnpm",
+        "lint:css",
+        "&&",
+        "pnpm",
+        "lint:ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/radix-ui-themes/package.json:94",
+      "has": "pnpm lint:js && pnpm lint:css && pnpm lint:ts",
+      "also_in": [
+        "packages/radix-ui-themes/package.json:95",
+        "packages/radix-ui-themes/package.json:96",
+        "packages/radix-ui-themes/package.json:97",
+        ".github/workflows/ci.yml:48",
+        ".github/workflows/publish.yml:35"
+      ],
+      "what": "Lints the TypeScript and the CSS of the library and checks its types.",
+      "in_daodan": "not measured",
+      "note": "The scripts lint:js, lint:css and lint:ts are its three steps."
+    },
+    {
+      "kind": "checks",
+      "unit": "playground",
+      "root": "apps/playground",
+      "argv": [
+        "eslint",
+        "&&",
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/playground/package.json:10",
+      "has": "eslint && tsc --noEmit",
+      "what": "Lints the playground with ESLint and checks its types.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -879,11 +976,6 @@
   ],
   "logins": [],
   "gaps": [
-    {
-      "class": "other_kind",
-      "what": "Lint and formatting checks",
-      "why": "The workspace defines separate lint and format checks. These are not visual regression tests."
-    },
     {
       "what": "No declared debugger launch or attach command.",
       "why": "The library watch scripts, playground scripts, workflows and tracked editor files provide no debugger profile or inspector flag.",

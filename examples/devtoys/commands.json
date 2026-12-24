@@ -2050,6 +2050,73 @@
       },
       "what": "Attaches the Safari Web Inspector to the web view of the running app, for its HTML, CSS and JavaScript.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "_build",
+      "root": ".",
+      "argv": [
+        "./build.cmd",
+        "Clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/build/Build.cs:41",
+      "has": "Target Clean",
+      "what": "Empties the bin, obj, packages and publish folders with the NUKE target Clean.",
+      "in_daodan": "not measured",
+      "note": "The target Restore depends on it, so every build starts with it."
+    },
+    {
+      "kind": "prepares",
+      "unit": "_build",
+      "root": ".",
+      "argv": [
+        "./build.cmd",
+        "SetVersion",
+        "--configuration",
+        "Release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/build/Build.cs:60",
+      "has": "Target SetVersion",
+      "what": "Writes the version of the application, kept in tools/app-version-number.txt, into the sources before the packages are made.",
+      "in_daodan": "not measured",
+      "note": "NUKE runs it before the packaging of the SDK, and only in the Release configuration."
+    },
+    {
+      "kind": "maintains",
+      "unit": "devtoys",
+      "root": "src/app/dev/DevToys.Blazor",
+      "argv": [
+        "npx",
+        "gulp",
+        "devtoysCleanup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/app/dev/DevToys.Blazor/gulpfile.js:95",
+      "has": "exports.devtoysCleanup = devtoysCleanup;",
+      "what": "Deletes the generated style sheets and scripts of the shared interface.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "redhat-plumbers-in-action/advanced-issue-labeler@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/issue_labeler.yml:31",
+      "has": "redhat-plumbers-in-action/advanced-issue-labeler@v3",
+      "what": "Labels a new bug report with the component chosen in the issue form, which the step before it reads.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2232,7 +2299,9 @@
       "name": "GITHUB_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": ".github/workflows/issue_labeler.yml:35",
       "required": true,
       "default_in": null,
@@ -2368,21 +2437,9 @@
     },
     {
       "class": "other_kind",
-      "unit": "_build",
-      "what": "The NUKE targets Clean and SetVersion (src/build/Build.cs:41 and 60).",
-      "why": "Clean empties bin, obj, packages and publish; SetVersion writes the version of tools/app-version-number.txt into the sources. Neither builds, tests, starts or publishes."
-    },
-    {
-      "class": "other_kind",
       "unit": "devtoys",
-      "what": "The Gulp task devtoysCleanup (gulpfile.js:95) and the ESLint configuration (.eslintrc.json).",
-      "why": "One deletes the generated files, the other is lint, and no script or workflow runs ESLint."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "The workflow that labels new bug reports by the component of the issue form.",
-      "why": ".github/workflows/issue_labeler.yml:25 and 31 are two actions on issues; they build and publish nothing."
+      "what": "The ESLint configuration of the shared interface (.eslintrc.json).",
+      "why": "No script, workflow or page of the project runs ESLint, so there is no command."
     },
     {
       "class": "outside_repository",

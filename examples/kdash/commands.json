@@ -3654,6 +3654,215 @@
       "what": "Apply the load-test resources to the selected cluster.",
       "note": "Optional load test. Creates resources in the active Kubernetes cluster.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "CARGO_INCREMENTAL=0",
+        "cargo",
+        "clippy",
+        "--all",
+        "--all-features",
+        "--all-targets",
+        "--workspace",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:30",
+      "has": "CARGO_INCREMENTAL=0 cargo clippy --all --all-features --all-targets --workspace -- -D warnings",
+      "also_in": [
+        ".github/workflows/ci.yml:127",
+        "CLAUDE.md:25",
+        "CLAUDE.md:27",
+        ".cargo-husky/hooks/pre-commit:11",
+        ".cargo-husky/hooks/pre-push:8"
+      ],
+      "what": "Lints the crate with Clippy and takes each warning as an error.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:38",
+      "has": "cargo fmt",
+      "also_in": [
+        "CLAUDE.md:30",
+        ".cargo-husky/hooks/pre-commit:8"
+      ],
+      "what": "Formats the Rust sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:110",
+      "has": "cargo fmt --all -- --check",
+      "what": "Checks the format of the Rust sources without changing them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fix",
+        "--allow-staged"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:34",
+      "has": "cargo fix --allow-staged",
+      "what": "Rewrites the sources with the corrections that the compiler suggests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "geiger"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:50",
+      "has": "cargo geiger",
+      "what": "Counts the unsafe code in the crate and in its dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "shellcheck",
+        "scripts/install.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:140",
+      "has": "shellcheck scripts/install.sh",
+      "what": "Lints the install script with ShellCheck.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "git",
+        "tag",
+        "-d",
+        "${V}",
+        "&&",
+        "git",
+        "push",
+        "--delete",
+        "origin",
+        "${V}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:58",
+      "has": "git tag -d ${V} && git push --delete origin ${V}",
+      "what": "Deletes a version tag from the clone and from the remote repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clean",
+        "--release",
+        "--target",
+        "x86_64-unknown-linux-musl",
+        "-p",
+        "kdash"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:20",
+      "has": "cargo clean --release --target x86_64-unknown-linux-musl -p kdash",
+      "what": "Deletes the placeholder build of the crate, so that the image compiles the real sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "/usr/local/bin/kdash",
+        "-h"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:44",
+      "has": "/usr/local/bin/kdash -h",
+      "what": "Runs the program for its help while the image is built, which shows that it starts there.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "asciinema",
+        "play",
+        "/tmp/out/demo.cast"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/uat/README.md:58",
+      "has": "asciinema play /tmp/out/demo.cast",
+      "from_docs": true,
+      "what": "Plays a recording of the interface in the terminal.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "delete",
+        "-f",
+        "test_data/gauge-demo.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/uat/README.md:104",
+      "has": "kubectl delete -f test_data/gauge-demo.yaml",
+      "from_docs": true,
+      "also_in": [
+        "scripts/uat/README.md:133"
+      ],
+      "what": "Removes the demonstration workloads from the cluster after the recordings.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -5063,7 +5272,10 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/cd.yml:20",
         ".github/workflows/cd.yml:22",
@@ -5091,7 +5303,9 @@
       "name": "GITHUB_REF",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "release"
+      ],
       "read_in": ".github/workflows/cd.yml:22",
       "required": false,
       "default_in": null,
@@ -5102,7 +5316,9 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "release"
+      ],
       "read_in": [
         ".github/workflows/publish-aur-manual.yml:162",
         ".github/workflows/publish-aur-manual.yml:163"
@@ -5174,12 +5390,6 @@
       "unit": "kdash",
       "what": "test_data/secrets.yaml:7, test_data/secrets.yaml:24, src/app/secrets.rs:166 and src/app/secrets.rs:181 hold literal service-account tokens",
       "why": "Test data with the tokens of two Kubernetes Secret objects, encoded in the YAML file and decoded in the test. The values are not copied. secrets.json lists each place."
-    },
-    {
-      "class": "other_kind",
-      "unit": "kdash",
-      "what": "Checks and cleaning: cargo clippy (Makefile:30, .github/workflows/ci.yml:127, CLAUDE.md:25, .cargo-husky/hooks/pre-commit:11, .cargo-husky/hooks/pre-push:8), cargo fmt (Makefile:38, .github/workflows/ci.yml:110, .cargo-husky/hooks/pre-commit:8), cargo fix (Makefile:34), cargo geiger (Makefile:50), shellcheck (.github/workflows/ci.yml:140), make delete-tag (Makefile:58), cargo clean -p kdash (Dockerfile:20), the kdash -h check of the image (Dockerfile:44), asciinema play (scripts/uat/README.md:58), kubectl delete (scripts/uat/README.md:104, scripts/uat/README.md:133)",
-      "why": "They are not tests, starts, builds, prepares, debug or deploys."
     },
     {
       "class": "not_established",

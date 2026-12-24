@@ -527,6 +527,70 @@
       "what": "Publishes the site through the Git integration of Cloudflare Pages, which runs npm run build and serves the folder dist.",
       "note": "The build command and the output folder are written in the Pages dashboard; the README says what to put there, and no file proves that a project is connected.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "qwik-city-movies",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "prettier --write .",
+      "what": "Formats the files with Prettier (pnpm fmt).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "qwik-city-movies",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "prettier --check .",
+      "what": "Checks the format of the files with Prettier (pnpm fmt.check).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "qwik-city-movies",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "src/**/*.ts*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "eslint \\\"src/**/*.ts*\\\"",
+      "what": "Checks the TypeScript code with ESLint (pnpm lint).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "qwik-city-movies",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "qwik",
+        "add"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:51",
+      "has": "yarn qwik add",
+      "from_docs": true,
+      "what": "Adds an integration to the project, such as a hosting adapter, by writing its files.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -576,8 +640,8 @@
     {
       "class": "other_kind",
       "unit": "qwik-city-movies",
-      "what": "fmt (prettier --write ., package.json:18), fmt.check (prettier --check ., package.json:19), lint (eslint \"src/**/*.ts*\", package.json:20), and qwik (qwik, package.json:24).",
-      "why": "Formatting, linting and a generic framework CLI wrapper, which README.md:51 uses as qwik add to write new integrations into the project."
+      "what": "The script qwik (package.json:24).",
+      "why": "It is a bare call of the Qwik command line: what it does depends on the arguments given to it."
     },
     {
       "class": "outside_repository",

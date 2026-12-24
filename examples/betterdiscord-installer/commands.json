@@ -1514,6 +1514,203 @@
       },
       "what": "Installs the published installer from the Homebrew tap on macOS.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "betterdiscord-installer",
+      "root": "frontend",
+      "argv": [
+        "bun",
+        "run",
+        "--bun",
+        "svelte-kit",
+        "sync",
+        "&&",
+        "svelte-check",
+        "--tsconfig",
+        "./tsconfig.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:14",
+      "has": "bun run --bun svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+      "also_in": [
+        ".github/workflows/ci.yml:36",
+        "Taskfile.yml:36",
+        "CONTRIBUTING.md:73"
+      ],
+      "what": "Generates the SvelteKit types, then checks the types and the Svelte components of the frontend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "betterdiscord-installer",
+      "root": "frontend",
+      "argv": [
+        "bun",
+        "run",
+        "--bun",
+        "svelte-kit",
+        "sync",
+        "&&",
+        "svelte-check",
+        "--tsconfig",
+        "./tsconfig.json",
+        "--watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:15",
+      "has": "bun run --bun svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+      "what": "Checks the types and the Svelte components of the frontend again at every change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "betterdiscord-installer",
+      "root": "frontend",
+      "argv": [
+        "bun",
+        "run",
+        "--bun",
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:16",
+      "has": "bun run --bun eslint .",
+      "also_in": [
+        ".github/workflows/ci.yml:40",
+        "Taskfile.yml:37",
+        "CONTRIBUTING.md:72"
+      ],
+      "what": "Lints the frontend with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "installer",
+      "root": ".",
+      "argv": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yml:48",
+      "has": "go vet ./...",
+      "what": "Looks for suspicious constructs in the Go code with go vet (task vet).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "installer",
+      "root": ".",
+      "argv": [
+        "goreleaser",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yml:61",
+      "has": "goreleaser check",
+      "also_in": [
+        ".github/workflows/ci.yml:63"
+      ],
+      "what": "Validates the configuration of GoReleaser (task validate).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "installer",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist",
+        "build/bin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yml:90",
+      "has": "rm -rf dist build/bin",
+      "what": "Deletes the build output; the next line deletes the Windows resource files (task clean).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "installer",
+      "root": ".",
+      "argv": [
+        "gofmt",
+        "-w",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:75",
+      "has": "gofmt -w .",
+      "from_docs": true,
+      "what": "Formats the Go files.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
+    },
+    {
+      "kind": "prepares",
+      "unit": "installer",
+      "root": ".",
+      "argv": [
+        "xattr",
+        "-d",
+        "com.apple.quarantine",
+        "/Applications/BetterDiscord Installer.app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:83",
+      "has": "xattr -d com.apple.quarantine \"/Applications/BetterDiscord Installer.app\"",
+      "from_docs": true,
+      "what": "Removes the quarantine mark from the installed application, so that macOS opens it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "installer",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "--user",
+        "override",
+        "com.discordapp.Discord",
+        "--filesystem=xdg-config/BetterDiscord:rw"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:107",
+      "has": "flatpak --user override com.discordapp.Discord --filesystem=xdg-config/BetterDiscord:rw",
+      "from_docs": true,
+      "what": "Lets the Flatpak version of Discord read and write the BetterDiscord folder of the user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "installer",
+      "root": ".",
+      "argv": [
+        "ln",
+        "-s",
+        "${XDG_CONFIG_HOME:-$HOME/.config}/BetterDiscord",
+        "$HOME/.var/app/com.discordapp.Discord/config/BetterDiscord"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:113",
+      "has": "ln -s \"${XDG_CONFIG_HOME:-$HOME/.config}/BetterDiscord\" \"$HOME/.var/app/com.discordapp.Discord/config/BetterDiscord\"",
+      "from_docs": true,
+      "what": "Links the BetterDiscord folder of the user into the configuration of the Flatpak version of Discord.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2026,15 +2223,9 @@
     },
     {
       "class": "other_kind",
-      "unit": "betterdiscord-installer",
-      "what": "check (svelte-kit sync && svelte-check), check:watch, and lint (eslint .) in frontend/package.json:14-16 (also run in ci.yml:36,40 and Taskfile.yml:36-37)",
-      "why": "Static typechecking and linting commands are outside the command kinds."
-    },
-    {
-      "class": "other_kind",
       "unit": "installer",
-      "what": "vet (go vet ./..., Taskfile.yml:48), validate (goreleaser check, Taskfile.yml:61 and ci.yml:63), clean (Taskfile.yml:87), default (task --list-all, Taskfile.yml:8), gofmt -w . (CONTRIBUTING.md:75), and the user steps of the README on quarantine and Flatpak folders (README.md:83, :107, :113)",
-      "why": "Static checks, cleanup, formatting, task listing and adjustments of the user's own system are outside the command kinds."
+      "what": "The default task (Taskfile.yml:8).",
+      "why": "It only prints the list of the tasks and acts on nothing."
     },
     {
       "class": "not_established",

@@ -513,6 +513,101 @@
       "why": "The tree holds no run configuration: .idea keeps only the device chosen for one named app (.idea/deploymentTargetSelector.xml:5), workspace.xml is ignored (.gitignore:7) and CONTRIBUTING.md:52 only says to compile with Android Studio. adb am start -D holds the debuggable genericDebug APK at its start until a JDWP debugger attaches.",
       "what": "Launches Seal genericDebug waiting for a JDWP debugger attachment on an Android device or emulator.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.gradle.kts:18",
+      "has": "tasks.register(\"clean\", Delete::class)",
+      "what": "Deletes the build folders of the root project and of its modules, app and color.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-sponsors-readme-action@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sponsor.yml:16",
+      "has": "JamesIves/github-sponsors-readme-action@v1",
+      "what": "Writes the list of the sponsors in README.md every month; the next step commits it to main.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/close-stale-issues.yml:10",
+      "has": "actions/stale@v9",
+      "what": "Marks as stale every month the issues and pull requests with no activity for 90 days and closes them 30 days later.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Issue-Handler.yaml:30",
+      "has": "actions/github-script@v7",
+      "what": "Closes as a duplicate a new issue that names one of the known problems, and points to the issue that follows them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":app:ktfmtFormat"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/build.gradle.kts:157",
+      "has": "ktfmt { kotlinLangStyle() }",
+      "what": "Formats the Kotlin code of the app with ktfmt, in the style of the Kotlin language.",
+      "in_daodan": "not measured",
+      "note": "The task of the ktfmt plugin; no script, workflow or page names it. ktfmtCheck only checks."
+    },
+    {
+      "kind": "checks",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":app:lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/build.gradle.kts:137",
+      "has": "lint { disable.addAll(",
+      "what": "Runs Android Lint on the app, without its rules on missing and extra translations and on missing quantities.",
+      "in_daodan": "not measured",
+      "note": "The task of the Android plugin; no script, workflow or page names it."
     }
   ],
   "environment": [
@@ -711,7 +806,9 @@
       "units": [
         ":"
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/sponsor.yml:18",
         ".github/workflows/sponsor.yml:26"
@@ -738,7 +835,9 @@
       "units": [
         ":"
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": ".github/workflows/Issue-Handler.yaml:32",
       "required": true,
       "default_in": null,
@@ -1004,18 +1103,6 @@
       "unit": ":color",
       "what": "Library module :color has no unit or instrumented tests",
       "why": "color/src contains only main sources and no test or androidTest source sets."
-    },
-    {
-      "class": "other_kind",
-      "unit": ":",
-      "what": "The task clean (build.gradle.kts:18) and three workflows of repository upkeep: sponsor.yml, close-stale-issues.yml and Issue-Handler.yaml",
-      "why": "Cleaning and the care of issues have no kind. sponsor.yml publishes nothing either: its step named Deploy to GitHub Pages (.github/workflows/sponsor.yml:22-28) commits the folder of the repository, with the sponsors list of README.md regenerated, to the branch main. Whether GitHub serves a site from main is in the settings of the repository, not in its files."
-    },
-    {
-      "class": "other_kind",
-      "unit": ":app",
-      "what": "Formatting with the ktfmt plugin (app/build.gradle.kts:14, 157) and Android Lint (app/build.gradle.kts:137)",
-      "why": "Formatting and linting have no kind; no script, workflow or page names a command for them."
     },
     {
       "class": "no_tests",

@@ -3339,7 +3339,7 @@
       "platform": "linux"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "UI",
       "root": ".",
       "argv": [
@@ -3835,6 +3835,173 @@
         ]
       },
       "note": "The full line is in an error message of the command. The page gives only the option."
+    },
+    {
+      "kind": "checks",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "bash",
+        "installer/flatpak/update-metainfo-version.sh",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ui.yml:60",
+      "has": "bash installer/flatpak/update-metainfo-version.sh --check",
+      "also_in": [
+        "installer/flatpak/update-metainfo-version.sh:30"
+      ],
+      "what": "Checks, before a stable release, that the AppStream metainfo has an entry for the version of Se.cs.",
+      "in_daodan": "not measured",
+      "note": "A pre-release skips it."
+    },
+    {
+      "kind": "checks",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "appstreamcli",
+        "validate",
+        "installer/flatpak/dk.nikse.subtitleedit.metainfo.xml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "installer/flatpak/flathub/README.md:90",
+      "has": "appstreamcli validate installer/flatpak/dk.nikse.subtitleedit.metainfo.xml",
+      "from_docs": true,
+      "also_in": [
+        "installer/flatpak/flathub/prepare-flathub-release.sh:161"
+      ],
+      "what": "Checks the AppStream metainfo by hand before the app is submitted to Flathub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "run",
+        "--command=flatpak-builder-lint",
+        "org.flatpak.Builder",
+        "manifest",
+        "installer/flatpak/flathub/dk.nikse.subtitleedit.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "installer/flatpak/flathub/README.md:91",
+      "has": "flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest",
+      "from_docs": true,
+      "also_in": [
+        "installer/flatpak/flathub/prepare-flathub-release.sh:162"
+      ],
+      "what": "Checks the Flathub manifest by hand before the app is submitted.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "shasum",
+        "-a",
+        "256",
+        "-c",
+        "-"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ui.yml:616",
+      "has": "shasum -a 256 -c -",
+      "what": "Checks the SHA-256 of the ffmpeg archive downloaded for the macOS build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "codesign",
+        "--verify",
+        "--verbose",
+        "--deep",
+        "--strict",
+        "$app"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ui.yml:781",
+      "has": "codesign --verify --verbose --deep --strict \"$app\"",
+      "what": "Checks the signature of the macOS app and of the code inside it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "codesign",
+        "--verify",
+        "--verbose",
+        "$dmg_out"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ui.yml:823",
+      "has": "codesign --verify --verbose \"$dmg_out\"",
+      "what": "Checks the signature of the macOS disk image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "xcrun",
+        "stapler",
+        "validate",
+        "$dmg_out"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ui.yml:828",
+      "has": "xcrun stapler validate \"$dmg_out\"",
+      "what": "Checks that the notarization ticket is attached to the macOS disk image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "LibSE",
+      "root": ".",
+      "argv": [
+        "grep",
+        "-Eq",
+        "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z\\.-]+)?$"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-nuget.yml:37",
+      "has": "grep -Eq '^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z\\.-]+)?$'",
+      "what": "Refuses a version of the NuGet package that is not written as semantic versioning asks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@v10"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale.yml:16",
+      "has": "actions/stale@v10",
+      "what": "Marks as stale the issues without activity for 210 days and closes them seven days later.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -5430,7 +5597,9 @@
       "name": "FORCE_JAVASCRIPT_ACTIONS_TO_NODE24",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": null,
       "required": false,
       "default_in": null,
@@ -6318,12 +6487,6 @@
       "unit": "UI",
       "what": "GTK_IM_MODULE and QT_IM_MODULE, which the app removes from its own environment on Linux (Program.cs:421-422), are not among the variables",
       "why": "No code of the repository reads them or gives them a value. Avalonia reads them to choose the input method, and the app clears them so that it falls back to the one of X11."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Checks and upkeep with no kind of their own: update-metainfo-version.sh --check (build-ui.yml:60), appstreamcli validate and flatpak-builder-lint (installer/flatpak/flathub/README.md:90-91), the checksum, codesign and stapler verifications (build-ui.yml:616, :781, :823 and :828), the version check of publish-nuget.yml:37 and the weekly closing of old issues (.github/workflows/stale.yml:16)",
-      "why": "They validate files or manage issues. They do not build, start, test or publish the program."
     }
   ]
 }

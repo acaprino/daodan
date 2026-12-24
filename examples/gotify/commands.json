@@ -752,7 +752,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/gotify/server/v3",
       "root": ".",
       "argv": [
@@ -2038,6 +2038,238 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/gotify/server/v3",
+      "root": ".",
+      "argv": [
+        "goimports",
+        "-w",
+        "$(shell find . -type f -name *.go -not -path ./vendor/*)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:24",
+      "has": "goimports -w $(shell find . -type f -name '*.go' -not -path \"./vendor/*\")",
+      "what": "Formats the Go code and puts its imports in order.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/gotify/server/v3",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:32",
+      "has": "golangci-lint run",
+      "what": "Lints the Go code with golangci-lint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/gotify/server/v3",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:22",
+      "has": "golangci/golangci-lint-action@v9",
+      "what": "Lints the Go code with golangci-lint in the CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/gotify/server/v3",
+      "root": ".",
+      "argv": [
+        "make",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:13",
+      "has": "check: check-go check-swagger check-js",
+      "what": "Runs the Go lint, the check of the Swagger description and the checks of the web interface.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/gotify/server/v3",
+      "root": ".",
+      "argv": [
+        "make",
+        "check-ci"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:30",
+      "has": "make check-ci",
+      "also_in": [
+        "Makefile:14"
+      ],
+      "what": "Runs the check of the Swagger description and the checks of the web interface.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/gotify/server/v3",
+      "root": ".",
+      "argv": [
+        "(cd",
+        "ui",
+        "&&",
+        "yarn",
+        "lint)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:35",
+      "has": "(cd ui && yarn lint)",
+      "what": "Lints the web interface; the next line checks its formatting (make check-js).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/gotify/server/v3",
+      "root": ".",
+      "argv": [
+        "make",
+        "check-swagger"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:48",
+      "has": "git status --porcelain | grep docs",
+      "what": "Writes the Swagger description again and fails when the committed one differs.",
+      "in_daodan": "not measured",
+      "note": "It adds the docs folder to the index of git."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/gotify/server/v3",
+      "root": ".",
+      "argv": [
+        "make",
+        "require-version"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:17",
+      "has": "The version may not start with v",
+      "what": "Stops a release build when VERSION is missing or starts with a v.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/gotify/server/v3",
+      "root": ".",
+      "argv": [
+        "cp",
+        "$$LICENSE",
+        "${LICENSE_DIR}$$DIR"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:57",
+      "has": "cp $$LICENSE ${LICENSE_DIR}$$DIR",
+      "what": "Copies the licences of the vendored Go packages into one folder, which make package-zip puts in the archives (make extract-licenses).",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/gotify/server/v3",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "codecov/codecov-action@v7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:31",
+      "has": "codecov/codecov-action@v7",
+      "what": "Sends the coverage report of the tests to Codecov.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/gotify/server/v3",
+      "root": ".",
+      "argv": [
+        "gotify",
+        "version"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app.go:133",
+      "has": "version                     Show version information",
+      "what": "Prints the version of the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "gotify-ui",
+      "root": "ui",
+      "argv": [
+        "eslint",
+        "src/**/*.{ts,tsx}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:44",
+      "has": "eslint \\\"src/**/*.{ts,tsx}\\\"",
+      "also_in": [
+        "Makefile:35"
+      ],
+      "what": "Lints the TypeScript sources of the web interface with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "gotify-ui",
+      "root": "ui",
+      "argv": [
+        "prettier",
+        "src/**/*.{ts,tsx}",
+        "--write"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:45",
+      "has": "prettier \\\"src/**/*.{ts,tsx}\\\" --write",
+      "what": "Formats the TypeScript sources of the web interface with Prettier.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "gotify-ui",
+      "root": "ui",
+      "argv": [
+        "prettier",
+        "src/**/*.{ts,tsx}",
+        "--list-different"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:46",
+      "has": "prettier \\\"src/**/*.{ts,tsx}\\\" --list-different",
+      "also_in": [
+        "Makefile:36"
+      ],
+      "what": "Lists the TypeScript sources of the web interface that are not formatted as Prettier wants, and fails when there is one.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -4275,18 +4507,6 @@
       "unit": null,
       "what": "publishing the images needs Docker Hub and GitHub Container Registry accounts, and the coverage upload a Codecov account",
       "why": "CI reads DOCKER_USER, DOCKER_PASS, DOCKER_GHCR_USER, DOCKER_GHCR_PASS and CODECOV_TOKEN from repository secrets (.github/workflows/build.yml:33-61)."
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/gotify/server/v3",
-      "what": "format, lint and check targets, the licence extraction and the version command are not listed as commands",
-      "why": "Makefile format (goimports, :24), check (:13), check-ci (:14), check-go (golangci-lint, :32), check-js (:35-36), check-swagger (:45, a git comparison after update-swagger), require-version (:16) and extract-licenses (:53, a step of package-zip), the golangci-lint, make check-ci and Codecov upload steps of CI (.github/workflows/build.yml:22, :30, :31), and gotify version (app.go:133) have none of the kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "gotify-ui",
-      "what": "lint and format scripts are not listed as commands",
-      "why": "ui/package.json:44-46 lint (eslint), format and testformat (prettier) are checks."
     },
     {
       "class": "environment_file",

@@ -53,7 +53,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "beekeeper-studio",
       "root": "apps/studio",
       "argv": [
@@ -874,7 +874,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "beekeeper-studio",
       "root": ".",
       "argv": [
@@ -3624,6 +3624,239 @@
       ],
       "note": "Interactive: it asks for the version in the terminal.",
       "what": "Asks for the version, commits it to apps/ui-kit/package.json, then creates and pushes the tag ui-kit/v*, which starts the publication on npm.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-F",
+        "beekeeper-studio",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:26",
+      "has": "pnpm -F beekeeper-studio lint",
+      "what": "Runs the lint of the desktop app from the root of the workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "beekeeper-studio",
+      "root": "apps/studio",
+      "argv": [
+        "eslint",
+        "src",
+        "src-commercial",
+        "tests",
+        "--ext",
+        ".ts,.tsx,.vue,.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:26",
+      "has": "eslint src src-commercial tests --ext .ts,.tsx,.vue,.js",
+      "also_in": [
+        ".github/workflows/studio-test.yml:102"
+      ],
+      "what": "Lints the sources and the tests of the desktop app with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "react",
+      "root": "apps/ui-kit/examples/react",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/ui-kit/examples/react/package.json:9",
+      "has": "eslint .",
+      "what": "Lints the React example with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "bin/check-for-only-tests.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-test.yml:105",
+      "has": "bin/check-for-only-tests.sh",
+      "what": "Fails when a test file still has a test marked with .only.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "bin/check-for-src-commercial.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-test.yml:108",
+      "has": "bin/check-for-src-commercial.sh",
+      "what": "Fails when the open source code of the app imports the commercial code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "bin/check-for-electron-log-imports.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-test.yml:111",
+      "has": "bin/check-for-electron-log-imports.sh",
+      "what": "Fails when the code of the app uses electron-log directly in place of its own logger.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "bin/check-for-console-logs.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-test.yml:114",
+      "has": "bin/check-for-console-logs.sh",
+      "what": "Fails when a new call to console.log is not in the list of the allowed ones.",
+      "in_daodan": "not measured",
+      "note": "With --update it writes that list again."
+    },
+    {
+      "kind": "checks",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "bin/check-lodash.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-test.yml:117",
+      "has": "bin/check-lodash.sh",
+      "what": "Fails when a file uses lodash without importing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "bin/check-shell-scripts.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-test.yml:120",
+      "has": "bin/check-shell-scripts.sh",
+      "what": "Checks every shell script of the repository with ShellCheck.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "bin/check-for-native-dialog.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/check-for-native-dialog.sh:3",
+      "has": "git grep -a \"window\\.confirm\" apps/studio/src",
+      "what": "Fails when the sources of the app use the confirm dialog of the browser.",
+      "in_daodan": "not measured",
+      "note": "No workflow or script runs it."
+    },
+    {
+      "kind": "prepares",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "pinst",
+        "--disable"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:28",
+      "has": "pinst --disable",
+      "what": "Turns the Git hooks off before the package is packed; postpack, on the next line, turns them on again.",
+      "in_daodan": "not measured",
+      "note": "The package manager runs both by itself when it packs."
+    },
+    {
+      "kind": "maintains",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "bin/rc-prs/sync-rc-prs.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rc-branch-prs.yml:40",
+      "has": "bin/rc-prs/sync-rc-prs.sh",
+      "what": "Opens, every day, a pull request into master for each release candidate branch with commits that master lacks.",
+      "in_daodan": "not measured",
+      "note": "With DRY_RUN=1 it only prints what it would do."
+    },
+    {
+      "kind": "maintains",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peter-evans/create-pull-request@v6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/update-readmes.yml:75",
+      "has": "peter-evans/create-pull-request@v6",
+      "what": "Opens a pull request with the list of the supported databases that the step before rewrote in the README files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v8"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/delete-draft-releases.yml:17",
+      "has": "actions/github-script@v8",
+      "what": "Deletes every draft release of the repository.",
+      "in_daodan": "not measured",
+      "note": "Run only by hand."
+    },
+    {
+      "kind": "maintains",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "bin/get-prs.sh",
+        "[tag]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/get-prs.sh:6",
+      "has": "if [[ -n \"${1-}\" ]]",
+      "what": "Lists the pull requests merged since a tag.",
       "in_daodan": "not measured"
     }
   ],
@@ -7222,7 +7455,12 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "builds",
+        "prepares",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/e2e-smoke-test.yml:44",
         ".github/workflows/e2e-smoke-test.yml:51",
@@ -7244,7 +7482,11 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "release",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/release-published.yml:96",
         ".github/workflows/studio-build-non-production.yml:172",
@@ -7467,12 +7709,6 @@
       "unit": "beekeeper-studio",
       "what": "Cloud workspaces, commercial licences, the AWS, Entra ID and BigQuery logins and every publication need accounts outside the repository.",
       "why": "The code calls Beekeeper Studio Cloud, AWS, Microsoft and Google. The workflows read secrets of GitHub, npm, Apple, Google Cloud KMS, Cloudflare R2, AWS CloudFront, the Snap Store, Netlify and Slack. No value is in the checkout."
-    },
-    {
-      "class": "other_kind",
-      "unit": "bks-root",
-      "what": "Checks, formatting and repository upkeep, which have no kind in the vocabulary.",
-      "why": "Lint: all:lint (package.json:26), lint of apps/studio (package.json:26) and of the react example (package.json:9). Source checks: seven bin/check-*.sh scripts, six of them run by studio-test.yml:105-120. prepack and postpack only switch the Git hooks (package.json:28, 29). Upkeep: rc-branch-prs.yml:40 opens pull requests every day at 06:00 UTC, update-readmes.yml:75 opens one, delete-draft-releases.yml:33 deletes the draft releases by hand, bin/get-prs.sh lists merged pull requests."
     },
     {
       "class": "no_debug",

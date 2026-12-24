@@ -486,7 +486,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "OpenBudgeteer.Core.Data.MySql.Migrations",
       "root": "OpenBudgeteer.Core.Data",
       "argv": [
@@ -522,7 +522,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "OpenBudgeteer.Core.Data.Postgres.Migrations",
       "root": "OpenBudgeteer.Core.Data",
       "argv": [
@@ -1560,6 +1560,89 @@
         ]
       },
       "note": "Runs after the image of the web app is published (line 122); the step ends without doing anything when the release already exists (line 136)."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "grep",
+        "-qF",
+        "Version: ${VERSION} (",
+        "OpenBudgeteer.Blazor/Shared/MainLayout.razor"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-release.yml:35",
+      "has": "grep -qF \"Version: ${VERSION} (\" OpenBudgeteer.Blazor/Shared/MainLayout.razor",
+      "what": "Checks that the layout of the web app shows the version of the tag.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "awk",
+        "-v",
+        "ver=${VERSION}",
+        "/^## / && $2 == ver { found=1 } END { exit !found }",
+        "CHANGELOG.md"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-release.yml:40",
+      "has": "awk -v ver=\"${VERSION}\" '/^## / && $2 == ver { found=1 } END { exit !found }' CHANGELOG.md",
+      "what": "Checks that CHANGELOG.md has a section for the version of the tag.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "tag",
+        "-l",
+        "|",
+        "grep",
+        "-E",
+        "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$",
+        "|",
+        "sort",
+        "-V",
+        "|",
+        "tail",
+        "-n",
+        "1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-release.yml:46",
+      "has": "git tag -l",
+      "what": "Finds the highest release tag, to decide whether the images of this version also get the tag latest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "view",
+        "${VERSION}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-release.yml:136",
+      "has": "gh release view \"${VERSION}\"",
+      "what": "Looks whether the GitHub release of the version exists already, so that the workflow does not create it again.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2814,12 +2897,6 @@
       "unit": "OpenBudgeteer.Blazor",
       "what": "The port of the launch profile Docker.",
       "why": "The profile publishes every port and names none (OpenBudgeteer.Blazor/Properties/launchSettings.json:31)."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "The checks of the release workflow before publication: the version of the tag against the layout of the web app and CHANGELOG.md, the search of the highest tag, and gh release view.",
-      "why": "They only read files, tags and releases (.github/workflows/docker-image-release.yml:35, :40, :46 and :136): none installs, builds, tests or publishes."
     },
     {
       "class": "not_established",

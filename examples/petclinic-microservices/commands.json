@@ -2679,6 +2679,69 @@
       "what": "Benchmark: load test of the owners, pets, visits and vets routes through a started API Gateway.",
       "note": "The plan holds the host and the port in its own variables PETCLINC_HOST and PETCLINIC_PORT, which are not environment variables. The Maven build does not start it.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "org.springframework.samples:spring-petclinic-microservices",
+      "root": ".",
+      "argv": [
+        "./scripts/stop_all.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:77",
+      "has": "./scripts/stop_all.sh",
+      "from_docs": true,
+      "what": "Stops the Java processes of the services and removes the containers of the infrastructure.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "org.springframework.samples:spring-petclinic-microservices",
+      "root": ".",
+      "argv": [
+        "./scripts/chaos/call_chaos.sh",
+        "visits",
+        "attacks_enable_exception",
+        "watcher_enable_restcontroller"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/chaos/README.md:15",
+      "has": "./scripts/chaos/call_chaos.sh visits attacks_enable_exception watcher_enable_restcontroller",
+      "from_docs": true,
+      "also_in": [
+        "scripts/chaos/README.md:21",
+        "README.md:75"
+      ],
+      "targets": [
+        "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
+        "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
+        "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service"
+      ],
+      "what": "Turns the assaults and the watchers of Chaos Monkey on or off in a running service, to see how the others bear its failures.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check-pr-template.yml:40",
+      "has": "actions/github-script@v7",
+      "also_in": [
+        ".github/workflows/check-pr-template.yml:24",
+        ".github/workflows/check-pr-template.yml:233"
+      ],
+      "what": "Labels, comments on and closes pull requests that do not belong to the project or do not fill in the template.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3015,7 +3078,10 @@
       "name": "ORG_READ_PAT",
       "secret": true,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks",
+        "maintains"
+      ],
       "read_in": ".github/workflows/check-pr-template.yml:71",
       "required": false,
       "default_in": null,
@@ -3036,7 +3102,9 @@
         "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
         "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service"
       ],
-      "used_for": [],
+      "used_for": [
+        "debug"
+      ],
       "read_in": "scripts/chaos/call_chaos.sh:23",
       "required": false,
       "default_in": "scripts/chaos/call_chaos.sh:23",
@@ -3450,12 +3518,6 @@
       "unit": "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
       "what": "The Config Server reads the configuration from a repository on GitHub, and the configuration of its test names the same repository.",
       "why": "Without the network it needs the profile native with GIT_REPO on a local copy of the configuration repository, which is not in the checkout."
-    },
-    {
-      "class": "other_kind",
-      "unit": "org.springframework.samples:spring-petclinic-microservices",
-      "what": "./scripts/stop_all.sh (README.md:77: stops the Java processes and the containers); ./scripts/chaos/call_chaos.sh <customers|visits|vets> <settings> (scripts/chaos/README.md:15: turns Chaos Monkey assaults and watchers on or off in a started service); the workflow check-pr-template.yml (labels, comments and closes pull requests, on their events and every day at 08:00 UTC).",
-      "why": "Declared commands that neither test, start, build, prepare, debug nor deploy a module."
     },
     {
       "class": "secret_in_source",

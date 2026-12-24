@@ -481,7 +481,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "Workbench",
       "root": "demos",
       "argv": [
@@ -511,7 +511,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "Workbench",
       "root": "demos",
       "argv": [
@@ -571,7 +571,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "Workbench",
       "root": "demos",
       "argv": [
@@ -608,7 +608,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "Workbench",
       "root": "build-aux",
       "argv": [
@@ -636,7 +636,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "Workbench",
       "root": "build-aux",
       "argv": [
@@ -1900,6 +1900,239 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "./node_modules/.bin/eslint",
+        "--max-warnings=0",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:31",
+      "has": "./node_modules/.bin/eslint --max-warnings=0 src",
+      "what": "Lints the JavaScript sources with ESLint, first command of make lint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "foundry",
+        "devenv",
+        "--",
+        "rustfmt",
+        "--check",
+        "--edition",
+        "2021",
+        "$(ROOT)/src/**/*.rs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:33",
+      "has": "foundry devenv -- rustfmt --check --edition 2021 $(ROOT)/src/**/*.rs",
+      "what": "Checks the format of the Rust sources (make lint).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "foundry",
+        "devenv",
+        "--",
+        "ruff",
+        "check",
+        "--config=$(ROOT)/src/langs/python/ruff.toml",
+        "$(ROOT)/src/**/*.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:35",
+      "has": "foundry devenv -- ruff check --config=$(ROOT)/src/langs/python/ruff.toml $(ROOT)/src/**/*.py",
+      "what": "Lints the Python sources with ruff; the next line checks their format (make lint).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "foundry",
+        "devenv",
+        "--",
+        "blueprint-compiler",
+        "format",
+        "$(ROOT)/src/**/*.blp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:38",
+      "has": "foundry devenv -- blueprint-compiler format $(ROOT)/src/**/*.blp",
+      "what": "Checks the format of the Blueprint files (make lint).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "foundry",
+        "run",
+        "--",
+        "workbench-cli",
+        "check",
+        "blueprint",
+        "$(ROOT)/src/**/*.blp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:39",
+      "has": "foundry run -- workbench-cli check blueprint $(ROOT)/src/**/*.blp",
+      "also_in": [
+        "Makefile:43"
+      ],
+      "what": "Checks the Blueprint files with the command line of Workbench; line 43 does the same for the CSS files (make lint).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "run",
+        "--command=flatpak-builder-lint",
+        "org.flatpak.Builder",
+        "manifest",
+        "--exceptions",
+        "--user-exceptions",
+        "./build-aux/exceptions.json",
+        "build-aux/re.sonny.Workbench.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:45",
+      "has": "flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest --exceptions --user-exceptions ./build-aux/exceptions.json build-aux/re.sonny.Workbench.json",
+      "what": "Lints the Flatpak manifest of the stable application; the next line lints that of the Devel one (make lint).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "run",
+        "--env=G_DEBUG=fatal-criticals",
+        "--command=appstream-util",
+        "org.flatpak.Builder",
+        "validate",
+        "flatpak/files/share/appdata/re.sonny.Workbench.Devel.appdata.xml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:81",
+      "has": "flatpak run --env=G_DEBUG=fatal-criticals --command=appstream-util org.flatpak.Builder validate flatpak/files/share/appdata/re.sonny.Workbench.Devel.appdata.xml",
+      "what": "Validates the AppStream description of the application just built by make flatpak.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "run",
+        "--command=desktop-file-validate",
+        "--filesystem=host:ro",
+        "org.freedesktop.Sdk//26.08",
+        "flatpak/files/share/applications/re.sonny.Workbench.Devel.desktop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:82",
+      "has": "flatpak run --command=\"desktop-file-validate\" --filesystem=host:ro org.freedesktop.Sdk//26.08 flatpak/files/share/applications/re.sonny.Workbench.Devel.desktop",
+      "what": "Validates the desktop entry of the application just built by make flatpak.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Workbench",
+      "root": ".",
+      "argv": [
+        "npx",
+        "lint-staged"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/pre-commit:4",
+      "has": "npx lint-staged",
+      "also_in": [
+        "package.json:27"
+      ],
+      "what": "Before a commit, formats the staged files with Prettier, ESLint, workbench-cli and rustfmt, as package.json says.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files. For CSS, Python, Rust, Blueprint and Vala it calls build-aux/fun, which is not in the repository."
+    },
+    {
+      "kind": "checks",
+      "unit": "Workbench",
+      "root": "demos",
+      "argv": [
+        "flatpak",
+        "run",
+        "--command=workbench-cli",
+        "--filesystem=host",
+        "re.sonny.Workbench.Devel",
+        "format",
+        "javascript",
+        "src/*/*.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "demos/Makefile:7",
+      "has": "flatpak run --command=\"workbench-cli\" --filesystem=host re.sonny.Workbench.Devel format javascript src/*/*.js",
+      "what": "Formats the JavaScript files of the demos with the installed Devel application; the next lines do the same for CSS, Python, Rust, Blueprint and Vala (make format in demos).",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "Workbench",
+      "root": "demos",
+      "argv": [
+        "rm",
+        "-f",
+        "src/*/settings"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "demos/Makefile:26",
+      "has": "rm -f src/*/settings",
+      "what": "Deletes from the demo folders the files that the application leaves there, such as workbench.vala, main.ui and Cargo.toml (make clean in demos).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "demo",
+      "root": "src/langs/rust/template",
+      "argv": [
+        "cargo",
+        "upgrade"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/langs/rust/README.md:8",
+      "has": "cargo upgrade",
+      "from_docs": true,
+      "what": "Raises the versions of the dependencies in the Cargo.toml of the Rust template.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2575,24 +2808,6 @@
       "unit": null,
       "what": "Workbench has no login",
       "why": "It is a local desktop app: a search of src and demos/src for sign-in, tokens and passwords finds only demo entry fields. The previewer processes connect to a private D-Bus server that accepts only the same system user (src/Previewer/DBusPreviewer.js:16), and the only credential is the GNOME_NIGHTLY_TOKEN secret the deploy workflow uses to publish."
-    },
-    {
-      "class": "other_kind",
-      "unit": "Workbench",
-      "what": "make lint",
-      "why": "Makefile:29 runs eslint, rustfmt --check, ruff check and format --check, blueprint-compiler format, workbench-cli check for Blueprint and CSS, and flatpak-builder-lint on both manifests: a lint, no kind of the vocabulary; make test and make ci run it. The validations of the AppStream and desktop files in make flatpak (Makefile:81-82) are of the same sort: line 80 says to consider moving them to lint."
-    },
-    {
-      "class": "other_kind",
-      "unit": "Workbench",
-      "what": "lint-staged pre-commit hook",
-      "why": ".husky/pre-commit:4 runs npx lint-staged, which formats staged files with prettier, eslint --fix, ./build-aux/fun workbench-cli format and rustfmt (package.json:28); build-aux/fun is not a tracked file."
-    },
-    {
-      "class": "other_kind",
-      "unit": "Workbench",
-      "what": "demos make format and make clean",
-      "why": "demos/Makefile:5 formats the demo files with workbench-cli format in the installed Devel app; demos/Makefile:25 deletes the files the app leaves in the demo folders. cargo upgrade (src/langs/rust/README.md:8) only updates the versions of the template."
     },
     {
       "class": "no_ui_tests",

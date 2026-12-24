@@ -1100,7 +1100,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@documenso/root",
       "targets": [
         "@documenso/prisma"
@@ -1122,7 +1122,7 @@
       "grade": "dichiarato",
       "declared_in": "package.json:32",
       "has": "\"prisma:migrate-reset\": \"npm run with:env",
-      "what": "Drops the database and applies every migration again.",
+      "what": "Drops the database, applies every migration again and runs the seed, which writes the example data.",
       "note": "Destroys the data of the database.",
       "in_daodan": "not measured"
     },
@@ -1260,7 +1260,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@documenso/root",
       "root": ".",
       "argv": [
@@ -2236,7 +2236,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@documenso/prisma",
       "root": "packages/prisma",
       "argv": [
@@ -2249,7 +2249,7 @@
       "grade": "dichiarato",
       "declared_in": "packages/prisma/package.json:16",
       "has": "prisma migrate reset",
-      "what": "Drops the database and applies every migration again.",
+      "what": "Drops the database, applies every migration again and runs the seed, which writes the example data.",
       "note": "Destroys the data of the database.",
       "in_daodan": "not measured"
     },
@@ -3778,7 +3778,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@documenso/prisma",
       "root": ".",
       "argv": [
@@ -3794,7 +3794,7 @@
         "-d",
         "documenso",
         "-c",
-        "<UPDATE that adds the role ADMIN to an e-mail address>"
+        "<UPDATE that sets the roles of an e-mail address to ADMIN>"
       ],
       "from_docs": true,
       "source": "project",
@@ -3820,7 +3820,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@documenso/remix",
       "inside": ".husky/pre-commit",
       "root": ".",
@@ -3885,7 +3885,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@documenso/root",
       "root": ".",
       "argv": [
@@ -3913,7 +3913,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@documenso/root",
       "root": ".",
       "argv": [
@@ -3938,6 +3938,1444 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [
+        "biome",
+        "check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:17",
+      "has": "biome check .",
+      "also_in": [
+        "AGENTS.md:6"
+      ],
+      "what": "Checks the lint rules and the formatting of the whole workspace with Biome.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [
+        "biome",
+        "check",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "biome check --write .",
+      "also_in": [
+        "AGENTS.md:7"
+      ],
+      "what": "Corrects the lint and formatting problems of the whole workspace that Biome can fix.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [
+        "biome",
+        "check",
+        "--write",
+        "--no-errors-on-unmatched"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "biome check --write --no-errors-on-unmatched",
+      "also_in": [
+        ".husky/pre-commit:9"
+      ],
+      "what": "Corrects the staged source files with Biome before each commit, called by lint-staged from the pre-commit hook.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [
+        "biome",
+        "format",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "biome format --write .",
+      "also_in": [
+        "AGENTS.md:11"
+      ],
+      "what": "Formats the whole workspace with Biome.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [
+        "commitlint",
+        "--edit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "commitlint --edit",
+      "also_in": [
+        ".husky/commit-msg:1"
+      ],
+      "what": "Checks the commit message against the conventional commit rules, from the commit-msg hook.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "run",
+        "clean",
+        "&&",
+        "rimraf",
+        "node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "turbo run clean && rimraf node_modules",
+      "what": "Runs the clean script of every package, then deletes the node_modules of the root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "docker/development/compose.yml",
+        "down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:27",
+      "has": "docker compose -f docker/development/compose.yml down",
+      "what": "Stops and removes the containers of the development services.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@documenso/docs",
+      "root": "apps/docs",
+      "argv": [
+        "fumadocs-mdx",
+        "&&",
+        "next",
+        "typegen",
+        "&&",
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/package.json:9",
+      "has": "fumadocs-mdx && next typegen && tsc --noEmit",
+      "what": "Generates the MDX index and the route types, then checks the types of the documentation site without output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@documenso/openpage-api",
+      "root": "apps/openpage-api",
+      "argv": [
+        "next",
+        "lint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/openpage-api/package.json:9",
+      "has": "next lint --fix",
+      "what": "Corrects what the lint of Next.js can fix in the open page API.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "@documenso/openpage-api",
+      "root": "apps/openpage-api",
+      "argv": [
+        "rimraf",
+        ".next",
+        "&&",
+        "rimraf",
+        "node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/openpage-api/package.json:10",
+      "has": "rimraf .next && rimraf node_modules",
+      "what": "Deletes the Next.js build output and the node_modules of the open page API.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@documenso/remix",
+      "root": "apps/remix",
+      "argv": [
+        "react-router",
+        "typegen",
+        "&&",
+        "tsc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/remix/package.json:13",
+      "has": "react-router typegen && tsc",
+      "also_in": [
+        "AGENTS.md:14"
+      ],
+      "what": "Generates the route types, then checks the types of the web app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@documenso/remix",
+      "root": "apps/remix",
+      "argv": [
+        "rimraf",
+        ".react-router",
+        "&&",
+        "rimraf",
+        "node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/remix/package.json:12",
+      "has": "rimraf .react-router && rimraf node_modules",
+      "what": "Deletes the generated React Router files and the node_modules of the web app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@documenso/prisma",
+      "root": "packages/prisma",
+      "argv": [
+        "prisma",
+        "format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/prisma/package.json:10",
+      "has": "prisma format",
+      "what": "Formats the Prisma schema.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the schema file."
+    },
+    {
+      "kind": "maintains",
+      "unit": "@documenso/prisma",
+      "root": "packages/prisma",
+      "argv": [
+        "rimraf",
+        "node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/prisma/package.json:11",
+      "has": "rimraf node_modules",
+      "what": "Deletes the node_modules of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@documenso/api",
+      "root": "packages/api",
+      "argv": [
+        "rimraf",
+        "node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/api/package.json:8",
+      "has": "rimraf node_modules",
+      "what": "Deletes the node_modules of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@documenso/auth",
+      "root": "packages/auth",
+      "argv": [
+        "rimraf",
+        "node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/auth/package.json:8",
+      "has": "rimraf node_modules",
+      "what": "Deletes the node_modules of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@documenso/ee",
+      "root": "packages/ee",
+      "argv": [
+        "rimraf",
+        "node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/ee/package.json:13",
+      "has": "rimraf node_modules",
+      "what": "Deletes the node_modules of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@documenso/email",
+      "root": "packages/email",
+      "argv": [
+        "rimraf",
+        "node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/email/package.json:17",
+      "has": "rimraf node_modules",
+      "what": "Deletes the node_modules of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@documenso/lib",
+      "root": "packages/lib",
+      "argv": [
+        "rimraf",
+        "node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/lib/package.json:15",
+      "has": "rimraf node_modules",
+      "what": "Deletes the node_modules of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@documenso/tailwind-config",
+      "root": "packages/tailwind-config",
+      "argv": [
+        "rimraf",
+        "node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tailwind-config/package.json:8",
+      "has": "rimraf node_modules",
+      "what": "Deletes the node_modules of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@documenso/trpc",
+      "root": "packages/trpc",
+      "argv": [
+        "rimraf",
+        "node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/trpc/package.json:8",
+      "has": "rimraf node_modules",
+      "what": "Deletes the node_modules of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@documenso/tsconfig",
+      "root": "packages/tsconfig",
+      "argv": [
+        "rimraf",
+        "node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tsconfig/package.json:7",
+      "has": "rimraf node_modules",
+      "what": "Deletes the node_modules of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@documenso/ui",
+      "root": "packages/ui",
+      "argv": [
+        "rimraf",
+        "node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/ui/package.json:15",
+      "has": "rimraf node_modules",
+      "what": "Deletes the node_modules of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "$BRANCH",
+        "--force"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/translations-upload.yml:60",
+      "has": "git push origin \"$BRANCH\" --force",
+      "what": "Commits the extracted texts on a reserved branch and pushes it, when they changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "create",
+        "--title",
+        "chore: extract translations",
+        "--body",
+        "Automated translation extraction",
+        "--base",
+        "main",
+        "--head",
+        "$BRANCH"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/translations-upload.yml:71",
+      "has": "gh pr create",
+      "what": "Opens the pull request of the extracted texts when none is open.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crowdin/github-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/translations-upload.yml:87",
+      "has": "crowdin/github-action@v2",
+      "what": "Uploads the source texts and the translations to Crowdin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crowdin/github-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/translations-pull.yml:38",
+      "has": "crowdin/github-action@v2",
+      "also_in": [
+        ".github/workflows/translations-force-pull.yml:34"
+      ],
+      "what": "Downloads the translations from Crowdin and opens a pull request with them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pg_dump",
+        "-h",
+        "localhost",
+        "-U",
+        "documenso",
+        "-d",
+        "documenso",
+        "-F",
+        "c",
+        "-f",
+        "documenso_backup.dump"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:59",
+      "has": "pg_dump -h localhost -U documenso -d documenso -F c -f documenso_backup.dump",
+      "from_docs": true,
+      "also_in": [
+        "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:77"
+      ],
+      "what": "Backs up the database in the custom format of PostgreSQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "exec",
+        "database",
+        "pg_dump",
+        "-U",
+        "documenso",
+        "-F",
+        "c",
+        "documenso",
+        ">",
+        "documenso_backup.dump"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:66",
+      "has": "docker compose exec database pg_dump -U documenso -F c documenso > documenso_backup.dump",
+      "from_docs": true,
+      "what": "Backs up the database from its Docker Compose container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pg_dump",
+        "-h",
+        "localhost",
+        "-U",
+        "documenso",
+        "-d",
+        "documenso",
+        "-F",
+        "p",
+        "-f",
+        "documenso_backup.sql"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:86",
+      "has": "pg_dump -h localhost -U documenso -d documenso -F p -f documenso_backup.sql",
+      "from_docs": true,
+      "what": "Backs up the database as plain SQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pg_dump",
+        "-h",
+        "localhost",
+        "-U",
+        "documenso",
+        "-d",
+        "documenso",
+        "|",
+        "gzip",
+        ">",
+        "documenso_backup.sql.gz"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:94",
+      "has": "pg_dump -h localhost -U documenso -d documenso | gzip > documenso_backup.sql.gz",
+      "from_docs": true,
+      "what": "Backs up the database as compressed SQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cp",
+        "/opt/documenso/cert.p12",
+        "/backup/documenso/cert.p12"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:132",
+      "has": "cp /opt/documenso/cert.p12 /backup/documenso/cert.p12",
+      "from_docs": true,
+      "what": "Copies the signing certificate to the backup folder; line 141 decodes it from the environment variable instead.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "aws",
+        "s3api",
+        "put-bucket-versioning",
+        "--bucket",
+        "your-documenso-bucket",
+        "--versioning-configuration",
+        "Status=Enabled"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:168",
+      "has": "aws s3api put-bucket-versioning",
+      "from_docs": true,
+      "what": "Turns on the versions of the objects in the bucket of the documents.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "aws",
+        "s3",
+        "sync",
+        "s3://your-documenso-bucket",
+        "s3://your-backup-bucket"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:176",
+      "has": "aws s3 sync s3://your-documenso-bucket s3://your-backup-bucket",
+      "from_docs": true,
+      "what": "Copies the documents of the bucket to a backup bucket; line 178 copies them to a folder and line 187 does it for a storage compatible with S3.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pg_dump",
+        "-h",
+        "$DB_HOST",
+        "-U",
+        "$DB_USER",
+        "-d",
+        "$DB_NAME",
+        "-F",
+        "c",
+        "-f",
+        "$BACKUP_DIR/$TIMESTAMP/database.dump"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:233",
+      "has": "pg_dump -h \"$DB_HOST\" -U \"$DB_USER\" -d \"$DB_NAME\" -F c",
+      "from_docs": true,
+      "also_in": [
+        "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:343",
+        "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:360"
+      ],
+      "what": "The step of the sample script documenso-backup.sh that saves the database; the script also copies the certificate and the documents, compresses all, writes a checksum and deletes the old backups.",
+      "in_daodan": "not measured",
+      "note": "The page gives the script to copy; a cron line or a systemd timer runs it every day."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-p",
+        "$COMPOSE_PROJECT",
+        "exec",
+        "-T",
+        "database",
+        "pg_dump",
+        "-U",
+        "documenso",
+        "-F",
+        "c",
+        "documenso",
+        ">",
+        "$BACKUP_DIR/database_$TIMESTAMP.dump"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:282",
+      "has": "docker compose -p \"$COMPOSE_PROJECT\" exec -T database",
+      "from_docs": true,
+      "what": "The step of the sample script documenso-backup-docker.sh that saves the database from its container; the script then copies the certificate out of the app container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "find",
+        "$BACKUP_DIR/hourly",
+        "-name",
+        "*.dump",
+        "-mtime",
+        "+1",
+        "-delete"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:322",
+      "has": "find \"$BACKUP_DIR/hourly\" -name \"*.dump\" -mtime +1 -delete",
+      "from_docs": true,
+      "what": "Deletes the hourly backups older than a day; the next lines delete the older daily, weekly and monthly ones.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "systemctl",
+        "enable",
+        "--now",
+        "documenso-backup.timer"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:382",
+      "has": "systemctl enable --now documenso-backup.timer",
+      "from_docs": true,
+      "what": "Turns on the systemd timer that runs the backup script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pg_restore",
+        "-h",
+        "localhost",
+        "-U",
+        "documenso",
+        "-d",
+        "documenso",
+        "-c",
+        "documenso_backup.dump"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:405",
+      "has": "pg_restore -h localhost -U documenso -d documenso -c documenso_backup.dump",
+      "from_docs": true,
+      "what": "Restores the database from a backup in the custom format.",
+      "in_daodan": "not measured",
+      "note": "It drops the objects of the database before it restores them."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "exec",
+        "-T",
+        "database",
+        "pg_restore",
+        "-U",
+        "documenso",
+        "-d",
+        "documenso",
+        "-c",
+        "<",
+        "documenso_backup.dump"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:411",
+      "has": "docker compose exec -T database pg_restore -U documenso -d documenso -c < documenso_backup.dump",
+      "from_docs": true,
+      "also_in": [
+        "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:464"
+      ],
+      "what": "Restores the database of the Docker Compose container from a backup in the custom format.",
+      "in_daodan": "not measured",
+      "note": "It drops the objects of the database before it restores them."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "psql",
+        "-h",
+        "localhost",
+        "-U",
+        "documenso",
+        "-d",
+        "documenso",
+        "<",
+        "documenso_backup.sql"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:418",
+      "has": "psql -h localhost -U documenso -d documenso < documenso_backup.sql",
+      "from_docs": true,
+      "what": "Restores the database from a plain SQL backup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gunzip",
+        "-c",
+        "documenso_backup.sql.gz",
+        "|",
+        "psql",
+        "-h",
+        "localhost",
+        "-U",
+        "documenso",
+        "-d",
+        "documenso"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:424",
+      "has": "gunzip -c documenso_backup.sql.gz | psql -h localhost -U documenso -d documenso",
+      "from_docs": true,
+      "what": "Restores the database from a compressed SQL backup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cp",
+        "/backup/documenso/cert.p12",
+        "/opt/documenso/cert.p12"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:435",
+      "has": "cp /backup/documenso/cert.p12 /opt/documenso/cert.p12",
+      "from_docs": true,
+      "what": "Copies the signing certificate back from the backup and sets its owner and permissions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "cp",
+        "cert.p12",
+        "documenso:/opt/documenso/cert.p12"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:472",
+      "has": "docker compose cp cert.p12 documenso:/opt/documenso/cert.p12",
+      "from_docs": true,
+      "what": "Copies the signing certificate into the app container during a full restore.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "aws",
+        "s3",
+        "sync",
+        "/backup/documenso/documents/",
+        "s3://your-documenso-bucket"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:445",
+      "has": "aws s3 sync /backup/documenso/documents/ s3://your-documenso-bucket",
+      "from_docs": true,
+      "also_in": [
+        "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:480"
+      ],
+      "what": "Copies the documents back from the backup folder to the bucket.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "stop",
+        "documenso"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:456",
+      "has": "docker compose stop documenso",
+      "from_docs": true,
+      "what": "Stops the app before a full restore; line 488 starts it again afterwards.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pg_restore",
+        "-h",
+        "localhost",
+        "-U",
+        "postgres",
+        "-d",
+        "$TEST_DB",
+        "$BACKUP_FILE"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:563",
+      "has": "pg_restore -h localhost -U postgres -d \"$TEST_DB\" \"$BACKUP_FILE\"",
+      "from_docs": true,
+      "what": "The step of the sample script verify-backup.sh that restores a backup into a test database; the script creates that database, counts its users and documents and drops it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sha256sum",
+        "-c",
+        "documenso_backup.sha256"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:581",
+      "has": "sha256sum -c documenso_backup.sha256",
+      "from_docs": true,
+      "what": "Checks a backup file against its checksum.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pg_restore",
+        "--list",
+        "documenso_backup.dump",
+        ">",
+        "/dev/null",
+        "&&",
+        "echo",
+        "Backup is valid"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:584",
+      "has": "pg_restore --list documenso_backup.dump > /dev/null && echo \"Backup is valid\"",
+      "from_docs": true,
+      "what": "Checks that a backup in the custom format can be read, by listing its content.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "aws",
+        "s3",
+        "cp",
+        "documenso_backup.tar.gz",
+        "s3://your-backup-bucket/documenso/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:648",
+      "has": "aws s3 cp documenso_backup.tar.gz s3://your-backup-bucket/documenso/",
+      "from_docs": true,
+      "what": "Uploads a backup file to a bucket off site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gpg",
+        "--symmetric",
+        "--cipher-algo",
+        "AES256",
+        "documenso_backup.tar.gz"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/backups.mdx:658",
+      "has": "gpg --symmetric --cipher-algo AES256 documenso_backup.tar.gz",
+      "from_docs": true,
+      "what": "Encrypts a backup file before it leaves the machine; line 661 decrypts it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "exec",
+        "database",
+        "pg_dump",
+        "-U",
+        "documenso",
+        "documenso",
+        ">",
+        "backup-$(date +%Y%m%d-%H%M%S).sql"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:110",
+      "has": "docker compose exec database pg_dump -U documenso documenso > backup-$(date +%Y%m%d-%H%M%S).sql",
+      "from_docs": true,
+      "what": "Backs up the database from its Docker Compose container before an upgrade.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "exec",
+        "-n",
+        "documenso",
+        "deploy/postgres",
+        "--",
+        "pg_dump",
+        "-U",
+        "documenso",
+        "documenso",
+        ">",
+        "backup-$(date +%Y%m%d-%H%M%S).sql"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:117",
+      "has": "kubectl exec -n documenso deploy/postgres -- pg_dump -U documenso documenso > backup-$(date +%Y%m%d-%H%M%S).sql",
+      "from_docs": true,
+      "what": "Backs up the database from its Kubernetes deployment before an upgrade.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pg_dump",
+        "postgresql://user:<password>@host:5432/documenso",
+        ">",
+        "backup-$(date +%Y%m%d-%H%M%S).sql"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:126",
+      "has": "pg_dump \"postgresql://",
+      "from_docs": true,
+      "what": "Backs up an external database before an upgrade.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cp",
+        ".env",
+        ".env.backup-$(date +%Y%m%d)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:140",
+      "has": "cp .env .env.backup-$(date +%Y%m%d)",
+      "from_docs": true,
+      "what": "Copies the environment file before an upgrade.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "get",
+        "secret",
+        "documenso-secrets",
+        "-n",
+        "documenso",
+        "-o",
+        "yaml",
+        ">",
+        "secrets-backup.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:149",
+      "has": "kubectl get secret documenso-secrets -n documenso -o yaml > secrets-backup.yaml",
+      "from_docs": true,
+      "what": "Saves the Kubernetes secret before an upgrade; line 150 saves the ConfigMap.",
+      "in_daodan": "not measured",
+      "note": "The file holds the secrets of the instance."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "stop",
+        "documenso"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:178",
+      "has": "docker stop documenso",
+      "from_docs": true,
+      "also_in": [
+        "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:511"
+      ],
+      "what": "Stops the running container, which the next line removes, before one with the new or the previous image starts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "stop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/deployment/docker-compose.mdx:317",
+      "has": "docker compose stop",
+      "from_docs": true,
+      "what": "Stops the services of the Docker Compose deployment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/deployment/docker-compose.mdx:323",
+      "has": "docker compose down",
+      "from_docs": true,
+      "what": "Stops and removes the containers of the Docker Compose deployment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "down",
+        "-v"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/deployment/docker-compose.mdx:329",
+      "has": "docker compose down -v",
+      "from_docs": true,
+      "what": "Stops the Docker Compose deployment and deletes its volumes.",
+      "in_daodan": "not measured",
+      "note": "It erases the data."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "ps"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:266",
+      "has": "docker compose ps",
+      "from_docs": true,
+      "also_in": [
+        "apps/docs/content/docs/self-hosting/deployment/docker-compose.mdx:241",
+        "apps/docs/content/docs/self-hosting/maintenance/troubleshooting.mdx:94"
+      ],
+      "what": "Shows the state of the Docker Compose services.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "logs",
+        "-f",
+        "documenso"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:267",
+      "has": "docker compose logs -f documenso",
+      "from_docs": true,
+      "also_in": [
+        "apps/docs/content/docs/self-hosting/deployment/docker-compose.mdx:255",
+        "apps/docs/content/docs/self-hosting/deployment/docker-compose.mdx:294",
+        "apps/docs/content/docs/self-hosting/maintenance/troubleshooting.mdx:28"
+      ],
+      "what": "Follows the log of the app in Docker Compose.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "logs",
+        "-f",
+        "documenso"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:200",
+      "has": "docker logs -f documenso",
+      "from_docs": true,
+      "what": "Follows the log of the app container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "rollout",
+        "status",
+        "deployment/documenso",
+        "-n",
+        "documenso"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:312",
+      "has": "kubectl rollout status deployment/documenso -n documenso",
+      "from_docs": true,
+      "what": "Waits for the rollout of the new image in Kubernetes and shows its state.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "rollout",
+        "history",
+        "deployment/documenso",
+        "-n",
+        "documenso"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:537",
+      "has": "kubectl rollout history deployment/documenso -n documenso",
+      "from_docs": true,
+      "also_in": [
+        "apps/docs/content/docs/self-hosting/deployment/kubernetes.mdx:663"
+      ],
+      "what": "Shows the history of the rollouts in Kubernetes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "rollout",
+        "undo",
+        "deployment/documenso",
+        "-n",
+        "documenso"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:540",
+      "has": "kubectl rollout undo deployment/documenso -n documenso",
+      "from_docs": true,
+      "also_in": [
+        "apps/docs/content/docs/self-hosting/deployment/kubernetes.mdx:666"
+      ],
+      "what": "Brings the Kubernetes deployment back to its previous version; line 543 brings it back to a given revision.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "exec",
+        "-T",
+        "database",
+        "psql",
+        "-U",
+        "documenso",
+        "documenso",
+        "<",
+        "backup-20240115-120000.sql"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:562",
+      "has": "docker compose exec -T database psql -U documenso documenso < backup-20240115-120000.sql",
+      "from_docs": true,
+      "what": "Restores the database of the Docker Compose container from the SQL backup made before an upgrade.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "psql",
+        "postgresql://user:<password>@host:5432/documenso",
+        "<",
+        "backup-20240115-120000.sql"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:569",
+      "has": "psql \"postgresql://",
+      "from_docs": true,
+      "what": "Restores an external database from the SQL backup made before an upgrade.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/generate-content-alignment-test-pdf.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/generate-content-alignment-test-pdf.mjs:1",
+      "has": "scripts/generate-content-alignment-test-pdf.mjs",
+      "what": "Draws again assets/content-alignment.pdf, the sample document of the visual test of the content alignment.",
+      "in_daodan": "not measured",
+      "note": "Run by hand; no manifest, workflow or document calls it."
+    },
+    {
+      "kind": "maintains",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/generate-overflow-test-pdf.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/generate-overflow-test-pdf.mjs:1",
+      "has": "scripts/generate-overflow-test-pdf.mjs",
+      "what": "Draws again assets/field-overflow.pdf, the sample document of the test of the fields whose text overflows.",
+      "in_daodan": "not measured",
+      "note": "Run by hand; no manifest, workflow or document calls it."
     }
   ],
   "environment": [
@@ -8878,92 +10316,14 @@
     {
       "class": "other_kind",
       "unit": "@documenso/root",
-      "what": "lint, lint:fix, lint:staged, format, commitlint, clean, dx:down, with:env, precommit, make:version.",
-      "why": "Lint, format, cleaning, an editor of the data, a helper that loads the environment and release steps."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@documenso/docs",
-      "what": "types:check.",
-      "why": "A type check."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@documenso/openpage-api",
-      "what": "lint:fix, clean.",
-      "why": "Lint and cleaning."
+      "what": "with:env, which loads .env and .env.local and runs the command given after it.",
+      "why": "It is a pass-through that does nothing without another command. precommit and make:version have their own entries."
     },
     {
       "class": "other_kind",
       "unit": "@documenso/remix",
-      "what": "typecheck, clean, with:env.",
-      "why": "A type check, cleaning and a helper."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@documenso/prisma",
-      "what": "format, clean.",
-      "why": "Formatting and cleanup are outside the lifecycle commands."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@documenso/api",
-      "what": "clean.",
-      "why": "Cleaning."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@documenso/auth",
-      "what": "clean.",
-      "why": "Cleaning."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@documenso/ee",
-      "what": "clean.",
-      "why": "Cleaning."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@documenso/email",
-      "what": "clean.",
-      "why": "Cleaning."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@documenso/lib",
-      "what": "clean.",
-      "why": "Cleaning."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@documenso/tailwind-config",
-      "what": "clean.",
-      "why": "Cleaning."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@documenso/trpc",
-      "what": "clean.",
-      "why": "Cleaning."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@documenso/tsconfig",
-      "what": "clean.",
-      "why": "Cleaning."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@documenso/ui",
-      "what": "clean.",
-      "why": "Cleaning."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@documenso/root",
-      "what": "Commit, push and pull request of the extracted texts (translations-upload.yml:34 to 78), and the upload to and download from Crowdin of the three translation workflows (crowdin/github-action).",
-      "why": "They move texts between the repository and the translation service: none tests, starts, builds, prepares or deploys the app."
+      "what": "with:env, which loads the environment files of the root and runs the command given after it.",
+      "why": "It is a pass-through that does nothing without another command."
     },
     {
       "class": "port_not_declared",
@@ -9068,12 +10428,6 @@
       "why": "They live in the settings of the repository, at the runner provider and at the two hosting services."
     },
     {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Backups, restores and rollbacks of the self-hosting pages: pg_dump, pg_restore and psql (maintenance/backups.mdx:59 to 584, maintenance/upgrades.mdx:110 to 126 and 562 to 569), docker compose stop, down, logs and ps, kubectl rollout undo (upgrades.mdx:540).",
-      "why": "They keep, read or bring back the data of a running instance; no kind of this list holds them."
-    },
-    {
       "class": "not_established",
       "unit": "@documenso/docs",
       "what": "What npm run dev --filter=@documenso/docs starts, the command of apps/docs/README.md:9.",
@@ -9084,12 +10438,6 @@
       "unit": "@documenso/root",
       "what": "The container documenso that the quick start lists among the development services (getting-started/quick-start.mdx:129).",
       "why": "docker/development/compose.yml declares database, inbucket, redis and gotenberg only: the app is started by npm run dev or by the production compose file."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@documenso/root",
-      "what": "scripts/generate-content-alignment-test-pdf.mjs and scripts/generate-overflow-test-pdf.mjs.",
-      "why": "They write sample files of the tests, and no manifest, workflow, document or other script calls them (searched by file name in the tracked files)."
     },
     {
       "class": "not_established",

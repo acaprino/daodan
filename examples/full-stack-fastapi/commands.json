@@ -1327,7 +1327,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "emails",
       "root": "packages/react-email",
       "argv": [
@@ -1348,7 +1348,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "fastapi-full-stack-template",
       "root": ".",
       "argv": [
@@ -2542,6 +2542,369 @@
       "has": "gh release create",
       "what": "Create the GitHub release as a draft.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": "backend",
+      "argv": [
+        "mypy",
+        "app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/scripts/lint.sh:6",
+      "has": "mypy app",
+      "also_in": [
+        ".pre-commit-config.yaml:50"
+      ],
+      "what": "Checks the types of the backend with mypy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": "backend",
+      "argv": [
+        "ty",
+        "check",
+        "app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/scripts/lint.sh:7",
+      "has": "ty check app",
+      "also_in": [
+        ".pre-commit-config.yaml:57"
+      ],
+      "what": "Checks the types of the backend with ty.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": "backend",
+      "argv": [
+        "ruff",
+        "check",
+        "app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/scripts/lint.sh:8",
+      "has": "ruff check app",
+      "what": "Lints the backend with ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": "backend",
+      "argv": [
+        "ruff",
+        "format",
+        "app",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/scripts/lint.sh:9",
+      "has": "ruff format app --check",
+      "what": "Checks the format of the backend without changing the files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": "backend",
+      "argv": [
+        "ruff",
+        "check",
+        "app",
+        "scripts",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/scripts/format.sh:4",
+      "has": "ruff check app scripts --fix",
+      "also_in": [
+        ".pre-commit-config.yaml:36"
+      ],
+      "what": "Lints the backend and fixes what ruff can fix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": "backend",
+      "argv": [
+        "ruff",
+        "format",
+        "app",
+        "scripts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/scripts/format.sh:5",
+      "has": "ruff format app scripts",
+      "also_in": [
+        ".pre-commit-config.yaml:43"
+      ],
+      "what": "Formats the backend with ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "biome",
+        "check",
+        "--write",
+        "--unsafe",
+        "--no-errors-on-unmatched",
+        "--files-ignore-unknown=true",
+        "./"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:9",
+      "has": "biome check --write --unsafe --no-errors-on-unmatched --files-ignore-unknown=true ./",
+      "what": "Lints and formats the frontend with Biome and writes the fixes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "emails",
+      "root": "packages/react-email",
+      "argv": [
+        "biome",
+        "check",
+        "--write",
+        "--unsafe",
+        "--no-errors-on-unmatched",
+        "--files-ignore-unknown=true",
+        "./"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react-email/package.json:8",
+      "has": "biome check --write --unsafe --no-errors-on-unmatched --files-ignore-unknown=true ./",
+      "what": "Lints and formats the email templates with Biome and writes the fixes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fastapi-full-stack-template",
+      "root": ".",
+      "argv": [
+        "bun",
+        "run",
+        "--filter",
+        "frontend",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:10",
+      "has": "bun run --filter frontend lint",
+      "also_in": [
+        "scripts/generate-client.sh:11",
+        ".pre-commit-config.yaml:29"
+      ],
+      "what": "Runs the lint script of the frontend from the root, which checks it with Biome and writes the fixes, also the unsafe ones.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": ".@uv",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "prek",
+        "run",
+        "--from-ref",
+        "origin/${GITHUB_BASE_REF}",
+        "--to-ref",
+        "HEAD",
+        "--show-diff-on-failure"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pre-commit.yml:62",
+      "has": "uv run prek run --from-ref origin/${GITHUB_BASE_REF} --to-ref HEAD --show-diff-on-failure",
+      "what": "Runs the hooks of .pre-commit-config.yaml on the files a pull request changes; the next steps commit the fixes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@uv",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "https://github.com/pre-commit/pre-commit-hooks"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:4",
+      "has": "https://github.com/pre-commit/pre-commit-hooks",
+      "what": "Checks large files, TOML and YAML syntax, and fixes line ends and trailing spaces before a commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@uv",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "https://github.com/crate-ci/typos"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:20",
+      "has": "https://github.com/crate-ci/typos",
+      "what": "Checks the spelling with typos before a commit.",
+      "in_daodan": "not measured",
+      "note": "The typos hook writes its corrections in the files unless its arguments say otherwise."
+    },
+    {
+      "kind": "checks",
+      "unit": ".@uv",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "zizmor",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:79",
+      "has": "uv run zizmor .",
+      "what": "Checks the security of the GitHub workflows with zizmor before a commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".@uv",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "scripts/prepare_release.py",
+        "prepare",
+        "$BUMP",
+        "--date",
+        "$RELEASE_DATE"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/prepare-release.yml:48",
+      "has": "uv run python scripts/prepare_release.py prepare \"$BUMP\" --date \"$RELEASE_DATE\"",
+      "what": "Writes the next version and its date into the release notes; the next steps open the release pull request.",
+      "in_daodan": "not measured",
+      "note": "It runs only by hand."
+    },
+    {
+      "kind": "prepares",
+      "unit": ".@uv",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "scripts/prepare_release.py",
+        "current-version"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/create-draft-release.yml:39",
+      "has": "uv run python scripts/prepare_release.py current-version",
+      "also_in": [
+        ".github/workflows/prepare-release.yml:52"
+      ],
+      "what": "Reads the current version for the draft release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".@uv",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "scripts/prepare_release.py",
+        "release-notes",
+        ">",
+        "draft-release-notes.md"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/create-draft-release.yml:40",
+      "has": "uv run python scripts/prepare_release.py release-notes > draft-release-notes.md",
+      "what": "Writes the notes of the current version to a file for the draft release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".@uv",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "scripts/add_latest_release_date.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:72",
+      "has": "uv run python scripts/add_latest_release_date.py",
+      "what": "Adds the date to the title of the latest release in the release notes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".@uv",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "smokeshow",
+        "upload",
+        "backend/htmlcov"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/smokeshow.yml:40",
+      "has": "uv run smokeshow upload backend/htmlcov",
+      "what": "Uploads the coverage report of the backend tests and sets the status of the commit from it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": "backend",
+      "argv": [
+        "uv",
+        "run",
+        "coverage",
+        "report",
+        "--fail-under=90"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-backend.yml:44",
+      "has": "uv run coverage report --fail-under=90",
+      "what": "Prints the coverage of the backend tests.",
+      "in_daodan": "not measured",
+      "note": "It fails below 90 percent."
     }
   ],
   "environment": [
@@ -3451,7 +3814,9 @@
       "read_in": ".github/workflows/prepare-release.yml:65",
       "default_in": null,
       "what": "GitHub Actions runner variable used by workflow steps.",
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "units": [],
       "set_in": []
     }
@@ -3623,36 +3988,6 @@
       "unit": "app",
       "what": "The port of the debug configuration of the backend (uvicorn under debugpy) is not written: the entry has port null.",
       "why": ".vscode/launch.json:11-15 passes uvicorn only app.main:app and --reload: uvicorn's default port stays, which no file of the project ties to this start."
-    },
-    {
-      "class": "other_kind",
-      "unit": "app",
-      "what": "Check and formatting of the backend: mypy app, ty check app, ruff check app, ruff format app --check (backend/scripts/lint.sh:6-9); ruff check app scripts --fix, ruff format app scripts (backend/scripts/format.sh:4-5).",
-      "why": "Lint and format: none of the five kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "frontend",
-      "what": "Check and formatting of the frontend: the lint script, biome check --write --unsafe ... ./ (frontend/package.json:9).",
-      "why": "Lint and format: none of the five kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "emails",
-      "what": "Check and formatting of the emails: the lint script, biome check --write --unsafe ... ./ (packages/react-email/package.json:8).",
-      "why": "Lint and format: none of the five kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "fastapi-full-stack-template",
-      "what": "The lint script of the npm root, bun run --filter frontend lint (package.json:10); scripts/generate-client.sh:11 (bun run lint) and the pre-commit hook local-biome-check (npm run lint, .pre-commit-config.yaml:29) call it.",
-      "why": "Lint and format: none of the five kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": ".@uv",
-      "what": "Commands of the uv root for checks and release: uv run prek run ... (.github/workflows/pre-commit.yml:62) and the hooks of .pre-commit-config.yaml; uv run python scripts/prepare_release.py prepare, current-version and release-notes (.github/workflows/prepare-release.yml:48, create-draft-release.yml:39-40); uv run python scripts/add_latest_release_date.py (.pre-commit-config.yaml:72); uv run smokeshow upload backend/htmlcov (.github/workflows/smokeshow.yml:40); uv run coverage report --fail-under=90, from the backend folder (.github/workflows/test-backend.yml:44).",
-      "why": "Checks, release preparation and coverage reporting."
     },
     {
       "class": "environment_file",

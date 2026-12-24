@@ -1199,7 +1199,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "kotaemon-app",
       "root": ".",
       "argv": [
@@ -1226,7 +1226,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "kotaemon-app",
       "root": ".",
       "argv": [
@@ -1243,7 +1243,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "kotaemon-app",
       "root": ".",
       "argv": [
@@ -2303,6 +2303,66 @@
       "note": "No workflow or document runs it. The build section is empty, so flyctl would build the last stage of the Dockerfile, the ollama image.",
       "what": "Deploys the application to Fly.io in the region sin, with a volume mounted on the application data.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pre-commit",
+        "run",
+        "--all-files"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:44",
+      "has": "pre-commit run --all-files",
+      "from_docs": true,
+      "also_in": [
+        ".github/workflows/style-check.yaml:20"
+      ],
+      "what": "Runs all the hooks of pre-commit on the whole repository: Black, isort, autoflake and Prettier rewrite the files, while flake8, mypy, codespell and others check them.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files, and fails when a hook changes one."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "amannn/action-semantic-pull-request@v5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-lint.yaml:19",
+      "has": "amannn/action-semantic-pull-request@v5",
+      "also_in": [
+        ".github/workflows/pr-lint.yaml:24"
+      ],
+      "what": "Checks that the title of a pull request follows Conventional Commits; the next steps explain the error in a comment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "wagoid/commitlint-github-action@v6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-lint.yaml:53",
+      "has": "wagoid/commitlint-github-action@v6",
+      "what": "Checks the commit messages of a pull request with commitlint.",
+      "in_daodan": "not measured",
+      "note": "The job is switched off with if: false (line 47)."
     }
   ],
   "environment": [
@@ -4647,12 +4707,6 @@
       "unit": "kotaemon-app",
       "what": "No test drives the web interface.",
       "why": "The tracked tests are pytest files of libs/kotaemon/tests and libs/ktem/ktem_tests on Python objects; no manifest names a browser driver."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Linters and checks of pull requests have no entry.",
-      "why": "pre-commit run --all-files (CONTRIBUTING.md:44), the pre-commit action (style-check.yaml:20), the title check (pr-lint.yaml:19) and commitlint, disabled with if: false (pr-lint.yaml:47), are not tests, builds or preparation."
     },
     {
       "class": "environment_file",

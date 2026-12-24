@@ -273,7 +273,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "fastify-demo",
       "root": ".",
       "argv": [
@@ -1071,6 +1071,42 @@
       "why": "The project declares no debug script or IDE launch config; attaching via node --inspect on the compiled dist/server.js entry follows the standard Node.js runtime convention.",
       "what": "Starts the compiled Fastify server with the Node.js V8 inspector attached.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fastify-demo",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "--ignore-pattern=dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:17",
+      "has": "eslint --ignore-pattern=dist",
+      "also_in": [
+        ".github/workflows/ci.yml:68"
+      ],
+      "what": "Lints the sources with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fastify-demo",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "lint",
+        "--",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "npm run lint -- --fix",
+      "what": "Lints the sources with ESLint and rewrites what it can correct.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1627,7 +1663,9 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests"
+      ],
       "read_in": ".github/workflows/ci.yml:73",
       "required": false,
       "default_in": null,
@@ -1761,12 +1799,6 @@
       "unit": "fastify-demo",
       "what": "Swagger UI (/api/docs) has no browser or UI tests.",
       "why": "The 56 tests of test/ run in the test process, most of them through fastify.inject; none names /api/docs or opens a browser."
-    },
-    {
-      "class": "other_kind",
-      "unit": "fastify-demo",
-      "what": "npm run lint (package.json:17, .github/workflows/ci.yml:68) and npm run lint:fix (package.json:18).",
-      "why": "ESLint checks and fixes do not belong to tests, starts, builds, prepares, debug or deploys."
     },
     {
       "class": "outside_repository",

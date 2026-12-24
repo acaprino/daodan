@@ -2728,8 +2728,8 @@
     {
       "class": "other_kind",
       "unit": "frontend",
-      "what": "Prettier is configured (frontend/.prettierrc, .prettierignore) and declared as a dependency (frontend/package.json:28)",
-      "why": "no script runs it: format command not declared"
+      "what": "Formatting of the front end with Prettier, configured in frontend/.prettierrc and frontend/.prettierignore and declared in frontend/package.json:28.",
+      "why": "No script, workflow or page of the project runs it."
     },
     {
       "class": "outside_repository",

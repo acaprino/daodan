@@ -1422,6 +1422,161 @@
         "type": "openfga/.github/.github/workflows/undraft-release.yml@15d8dd0e50827f4233abbbc3c394413940ba8db4",
         "job": "undraft-release"
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/openfga/openfga",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run",
+        "-v",
+        "--fix",
+        "-c",
+        ".golangci.yaml",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:80",
+      "has": "golangci-lint run -v --fix -c .golangci.yaml ./...",
+      "what": "Lints the Go code with golangci-lint and writes the fixes; make lint runs it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/openfga/openfga",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pull_request.yaml:26",
+      "has": "golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a",
+      "what": "Lints the Go code in pull requests, without the fixes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/openfga/openfga",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golang/govulncheck-action@032d45514ae346b1db93c04b0c90b841c370344f"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pull_request.yaml:210",
+      "has": "golang/govulncheck-action@032d45514ae346b1db93c04b0c90b841c370344f",
+      "what": "Looks for known vulnerabilities in the Go code and its dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/openfga/openfga",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql.yml:105",
+      "has": "github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370",
+      "also_in": [
+        ".github/workflows/codeql.yml:77"
+      ],
+      "what": "Scans the Go code and the workflows with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/openfga/openfga",
+      "root": ".",
+      "argv": [
+        "rm",
+        "${BUILD_DIR}/${BINARY_NAME}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:30",
+      "has": "rm \"${BUILD_DIR}/${BINARY_NAME}\"",
+      "also_in": [
+        "Makefile:31"
+      ],
+      "what": "Deletes the built program; the next line cleans the output of Go. make clean runs both.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/openfga/openfga",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "snyk/actions/docker@86b1cee1b8e110a78d528b3e1328a80e218111d2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:116",
+      "has": "snyk/actions/docker@86b1cee1b8e110a78d528b3e1328a80e218111d2",
+      "also_in": [
+        ".github/workflows/release.yaml:136"
+      ],
+      "what": "Scans the published Docker image for vulnerabilities with Snyk; the last step sends the result to GitHub.",
+      "in_daodan": "not measured",
+      "note": "A vulnerability does not stop the workflow."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/openfga/openfga",
+      "root": ".",
+      "argv": [
+        "slsa-verifier",
+        "verify-artifact",
+        "--provenance-path",
+        "$PROVENANCE",
+        "--source-uri",
+        "github.com/$GITHUB_REPOSITORY",
+        "--source-tag",
+        "$GITHUB_REF_NAME",
+        "*.tar.gz",
+        "*.tar.gz.sbom.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:223",
+      "has": "slsa-verifier verify-artifact",
+      "what": "Checks the provenance of the published archives after the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/openfga/openfga",
+      "root": ".",
+      "argv": [
+        "cosign",
+        "verify-attestation",
+        "--type",
+        "slsaprovenance",
+        "--certificate-oidc-issuer",
+        "https://token.actions.githubusercontent.com",
+        "--certificate-identity-regexp",
+        "^https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@refs/tags/v[0-9]+.[0-9]+.[0-9]+$",
+        "$IMAGE@$DIGEST"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:250",
+      "has": "cosign verify-attestation",
+      "what": "Checks the signed provenance of the published Docker image.",
+      "in_daodan": "not measured",
+      "note": "The command also gives a pattern for the identity of the certificate."
     }
   ],
   "environment": [
@@ -4821,8 +4976,8 @@
     {
       "class": "other_kind",
       "at": "Makefile:80",
-      "what": "golangci-lint (make lint at Makefile:80, and golangci-lint-action v2.15.0 at .github/workflows/pull_request.yaml:26), govulncheck (pull_request.yaml:210), CodeQL (codeql.yml:77), make clean and make help (Makefile:28, 25), and the release steps after GoReleaser (Snyk scan, SLSA provenance upload with gh release, slsa-verifier and cosign verify-attestation in release.yaml:116-254) are none of the five kinds",
-      "why": "the commands kinds have no lint or scan kind",
+      "what": "make help (Makefile:25).",
+      "why": "It only prints the list of the targets.",
       "unit": "github.com/openfga/openfga"
     },
     {

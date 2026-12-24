@@ -438,7 +438,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazydocker",
       "root": ".",
       "argv": [
@@ -1211,7 +1211,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazydocker",
       "root": ".",
       "argv": [
@@ -1235,7 +1235,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazydocker",
       "root": ".",
       "argv": [
@@ -1255,7 +1255,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazydocker",
       "root": ".",
       "argv": [
@@ -1277,7 +1277,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazydocker",
       "root": ".",
       "argv": [
@@ -1305,7 +1305,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazydocker",
       "root": ".",
       "argv": [
@@ -1352,7 +1352,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazydocker",
       "root": ".",
       "argv": [
@@ -1477,6 +1477,122 @@
       },
       "note": "The filter of .circleci/config.yml:84 selects tags that .github/workflows/cd.yml:6 also selects. The file does not say where the job takes its GitHub token.",
       "what": "CircleCI release job on a version tag: downloads GoReleaser and runs a release with .goreleaser.yml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@v3.1.0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:116",
+      "has": "golangci/golangci-lint-action@v3.1.0",
+      "what": "Lints the Go sources with golangci-lint in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:126",
+      "has": "golangci-lint run",
+      "what": "Lints the Go sources again after a failure of the job, to show the errors.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "find",
+        ".",
+        "!",
+        "-path",
+        "./vendor/*",
+        "-name",
+        "*.go",
+        "-exec",
+        "gofmt",
+        "-s",
+        "-d",
+        "{}",
+        ";"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:121",
+      "has": "find . ! -path \"./vendor/*\" -name \"*.go\" -exec gofmt -s -d {} \\;",
+      "also_in": [
+        ".circleci/config.yml:16"
+      ],
+      "what": "Checks the format of the Go sources outside the vendor folder and fails when one differs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "gofumpt",
+        "-w",
+        "$f"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".claude/settings.json:9",
+      "has": "gofumpt -w",
+      "what": "Formats with gofumpt each Go file that Claude Code has just written.",
+      "in_daodan": "not measured",
+      "note": "It runs as a hook of Claude Code."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "vendor",
+        "&&",
+        "git",
+        "diff",
+        "--exit-code"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:96",
+      "has": "go mod vendor && git diff --exit-code",
+      "what": "Checks that the vendor folder agrees with the module files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-sponsors-readme-action@v1.2.2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sponsors.yml:15",
+      "has": "JamesIves/github-sponsors-readme-action@v1.2.2",
+      "also_in": [
+        ".github/workflows/sponsors.yml:22"
+      ],
+      "what": "Writes the list of the sponsors in the README and opens the pull request with it.",
       "in_daodan": "not measured"
     }
   ],
@@ -2540,8 +2656,8 @@
     {
       "class": "other_kind",
       "unit": "github.com/jesseduffield/lazydocker",
-      "what": "Lint, format, the vendor check and two repository helpers have no command kind.",
-      "why": "Lint: the golangci-lint action (.github/workflows/ci.yml:116), and golangci-lint run after a failure (.github/workflows/ci.yml:126). Format: gofmt in two CI systems (.github/workflows/ci.yml:121, .circleci/config.yml:16) and gofumpt in the Claude Code hook (.claude/settings.json:9). Vendor check: git diff --exit-code after go mod vendor (.github/workflows/ci.yml:96). Sponsors: the workflow writes the list into README.md and opens a pull request (.github/workflows/sponsors.yml:15, 22). Translations: scripts/translations/get_required_translations.go:10 prints the missing texts, and no file says how to run it."
+      "what": "The Go program scripts/translations/get_required_translations.go",
+      "why": "It prints the texts that each language still lacks, but no script and no page writes a command that runs it."
     },
     {
       "class": "outside_repository",

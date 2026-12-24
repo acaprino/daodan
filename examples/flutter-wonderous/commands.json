@@ -120,7 +120,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "wonders",
       "root": ".",
       "argv": [
@@ -169,7 +169,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "wonders",
       "root": ".",
       "argv": [
@@ -1066,6 +1066,53 @@
         "configuration": "Debug",
         "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB"
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "wonders",
+      "root": ".",
+      "argv": [
+        "flutter",
+        "analyze"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "analysis_options.yaml:6",
+      "has": "flutter analyze",
+      "what": "Analyses the Dart code with the lint rules of flutter_lints.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "wonders",
+      "root": ".",
+      "argv": [
+        "flutter",
+        "pub",
+        "run",
+        "flutter_native_splash:remove"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "flutter_native_splash.yaml:7",
+      "has": "flutter pub run flutter_native_splash:remove",
+      "what": "Puts back the default white splash screen of Flutter in the platform folders.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "android",
+      "root": "android",
+      "argv": [
+        "./gradlew",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "android/build.gradle.kts:19",
+      "has": "\"clean\"",
+      "what": "Deletes the build folder at the root of the Flutter project, which holds the build output of every platform, not only that of Android.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1529,8 +1576,8 @@
     {
       "class": "other_kind",
       "unit": "wonders",
-      "what": "flutter analyze (analysis_options.yaml:6), the linters flutter_lints and dependency_validator (pubspec.yaml:61-62), the removal of the splash screen (flutter_native_splash.yaml:7) and the Gradle task clean (android/build.gradle.kts:19)",
-      "why": "Lint, removal of generated files and cleaning have no kind among the commands."
+      "what": "The development package dependency_validator (pubspec.yaml:62).",
+      "why": "It is only declared as a dependency; no file writes the command that runs it."
     },
     {
       "class": "outside_repository",

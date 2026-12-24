@@ -945,6 +945,127 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "ruff",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tox.ini:53",
+      "has": "ruff check",
+      "also_in": [
+        ".github/workflows/python-testing.yml:96"
+      ],
+      "what": "Lints the sources with ruff.",
+      "in_daodan": "not measured",
+      "note": "In CI a failure does not stop the workflow: continue-on-error is on."
+    },
+    {
+      "kind": "checks",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "mypy",
+        "{posargs:src}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tox.ini:36",
+      "has": "mypy {posargs:src}",
+      "what": "Checks the types of the sources with mypy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "docformatter",
+        "--check",
+        "--diff",
+        "{posargs:src}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tox.ini:44",
+      "has": "docformatter --check --diff {posargs:src}",
+      "what": "Checks the form of the docstrings with docformatter.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "twine",
+        "check",
+        "dist/*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tox.ini:88",
+      "has": "twine check dist/*",
+      "what": "Checks the description and the metadata of the built packages with twine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "towncrier",
+        "{posargs:build",
+        "--draft}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tox.ini:98",
+      "has": "towncrier {posargs:build --draft}",
+      "also_in": [
+        "release-procedure.md:75",
+        "release-procedure.md:81"
+      ],
+      "what": "Shows a draft of the changelog; with the argument build it writes the new changelog.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "uvx",
+        "restview",
+        "-b",
+        "README.rst"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "release-procedure.md:92",
+      "has": "uvx restview -b README.rst",
+      "from_docs": true,
+      "what": "Shows the README in the browser, to see whether the package index can render it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "restview",
+        "--long-description"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/contribute/release-procedure.rst:78",
+      "has": "restview --long-description",
+      "from_docs": true,
+      "what": "Shows the long description of the package in the browser, to see whether the package index can render it.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1125,12 +1246,6 @@
       "unit": "semver",
       "what": "uploading packages to TestPyPI and PyPI via twine upload (release-procedure.md:111, release-procedure.md:126)",
       "why": "requires maintainer API tokens stored in ~/.pypirc outside the repository (release-procedure.md:8-16)"
-    },
-    {
-      "class": "other_kind",
-      "unit": "semver",
-      "what": "lint, type-check, docstring-check, packaging check, changelog, and README preview commands: uv run tox run -e checks (.github/workflows/python-testing.yml:96), ruff check (tox.ini:53), mypy {posargs:src} (tox.ini:36), docformatter --check --diff {posargs:src} (tox.ini:44), twine check dist/* (tox.ini:88), towncrier {posargs:build --draft} (tox.ini:98), uvx tox r -e changelog / build (release-procedure.md:75, release-procedure.md:81), uvx restview -b README.rst (release-procedure.md:92), restview --long-description (docs/contribute/release-procedure.rst:78)",
-      "why": "Linting, static analysis, metadata validation, changelog and documentation previews."
     },
     {
       "class": "not_established",

@@ -148,7 +148,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "harlequin",
       "root": ".",
       "argv": [
@@ -181,7 +181,7 @@
       "note": "The workflow then runs git diff --exit-code (publish-artifacts.yml:83) and stops when the committed file is not what the generator writes."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "harlequin",
       "root": ".",
       "argv": [
@@ -324,7 +324,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "harlequin",
       "root": ".",
       "argv": [
@@ -348,7 +348,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "hsql",
       "root": ".",
       "argv": [
@@ -375,7 +375,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "hsql",
       "root": ".",
       "argv": [
@@ -403,7 +403,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "harlequin",
       "root": ".",
       "argv": [
@@ -427,7 +427,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "harlequin",
       "root": ".",
       "argv": [
@@ -2375,6 +2375,244 @@
       "what": "Opens a pull request into tconbeer/harlequin-web with the config schema, the hsql CLI reference and the Agent Skill of this release, after a commit action pushes them to the branch artifacts/harlequin-v<version>.",
       "note": "publish.yml calls the workflow after the PyPI job; it also runs by hand for any ref (publish-artifacts.yml:21). The step is skipped when nothing changed or a pull request of the branch is already open. A person merges it (publish-artifacts.yml:7), so harlequin.sh itself is deployed from the other repository.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "make",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:17",
+      "has": "lint:",
+      "what": "Installs the tools, then formats the code and fixes its lint with Ruff, checks the types with mypy and checks the import rules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "format",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:19",
+      "has": "uv run ruff format .",
+      "also_in": [
+        "Makefile:8"
+      ],
+      "what": "Formats the Python code with Ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "check",
+        ".",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:20",
+      "has": "uv run ruff check . --fix",
+      "also_in": [
+        "Makefile:9"
+      ],
+      "what": "Lints the Python code with Ruff and fixes what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "mypy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:21",
+      "has": "uv run mypy",
+      "also_in": [
+        "Makefile:13",
+        ".github/workflows/static.yml:38"
+      ],
+      "what": "Checks the types with mypy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "lint-imports"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:22",
+      "has": "uv run lint-imports",
+      "also_in": [
+        "Makefile:14",
+        ".github/workflows/static.yml:39"
+      ],
+      "what": "Checks the import contracts of the package with import-linter.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "ruff",
+        "format",
+        ".",
+        "--diff"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/static.yml:36",
+      "has": "uv run --no-sync ruff format . --diff",
+      "what": "Checks the format of the Python code with Ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "ruff",
+        "check",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/static.yml:37",
+      "has": "uv run --no-sync ruff check .",
+      "what": "Lints the Python code with Ruff without changing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "https://github.com/astral-sh/ruff-pre-commit"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:2",
+      "has": "https://github.com/astral-sh/ruff-pre-commit",
+      "what": "The Git pre-commit hooks that format and lint the staged Python files with Ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "https://github.com/pre-commit/mirrors-mypy"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:8",
+      "has": "https://github.com/pre-commit/mirrors-mypy",
+      "what": "The Git pre-commit hook that checks the types with mypy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "--set-upstream",
+        "origin",
+        "release/v${{ github.event.inputs.newVersion }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:36",
+      "has": "git push --set-upstream origin release/v${{ github.event.inputs.newVersion }}",
+      "what": "Makes and pushes the branch of a new release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "thomaseizinger/keep-a-changelog-new-release@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:60",
+      "has": "thomaseizinger/keep-a-changelog-new-release@v3",
+      "what": "Moves the unreleased entries of CHANGELOG.md under the new version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "stefanzweifel/git-auto-commit-action@v7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:65",
+      "has": "stefanzweifel/git-auto-commit-action@v7",
+      "what": "Commits the new version and the changelog on the release branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "thomaseizinger/create-pull-request@1.4.0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:70",
+      "has": "thomaseizinger/create-pull-request@1.4.0",
+      "what": "Opens the pull request of the release into main.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3620,12 +3858,6 @@
       "unit": "harlequin",
       "what": "Config Wizard has no test that drives it in a terminal",
       "why": "tests/unit_tests/test_config_wizard.py:28 replaces every Questionary prompt with an answer from a dictionary; no other test runs harlequin --config"
-    },
-    {
-      "class": "other_kind",
-      "unit": "harlequin",
-      "what": "Lint, format, type check and import contracts (ruff, mypy, lint-imports in Makefile:8-22 and static.yml:36-39), the pre-commit hooks, and the steps of release.yml that push the release branch, update CHANGELOG.md, commit and open the pull request into main (release.yml:36, 60, 65, 70)",
-      "why": "They verify the code or prepare a release branch: they do not test, start, build, install or publish the product. The publication happens in publish.yml after the merge and is listed."
     },
     {
       "class": "outside_repository",

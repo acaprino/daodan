@@ -2734,6 +2734,217 @@
       "has": "docker buildx build",
       "what": "Build and push the container image with Buildx from the script.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "linkding",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "check",
+        "bookmarks"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:21",
+      "has": "uv run ruff check bookmarks",
+      "what": "Lints the sources with ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "linkding",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "format",
+        "bookmarks"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:24",
+      "has": "uv run ruff format bookmarks",
+      "what": "Formats the Python sources with ruff.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "linkding",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "djlint",
+        "bookmarks/templates",
+        "--reformat",
+        "--quiet",
+        "--warn"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:25",
+      "has": "uv run djlint bookmarks/templates --reformat --quiet --warn",
+      "what": "Formats the page templates with djLint.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "deploys",
+      "unit": "linkding",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "v${version}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/release.sh:7",
+      "has": "git push origin v${version}",
+      "also_in": [
+        "scripts/release.sh:5",
+        "scripts/release.sh:6"
+      ],
+      "what": "Pushes the main branch and the tag of the version in version.txt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "linkding",
+      "root": ".",
+      "argv": [
+        "scripts/generate-changelog.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/generate-changelog.py:1",
+      "has": "#!/usr/bin/env python3",
+      "what": "Writes CHANGELOG.md again from the releases on GitHub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "linkding",
+      "root": ".",
+      "argv": [
+        "docker",
+        "exec",
+        "-it",
+        "linkding",
+        "python",
+        "manage.py",
+        "backup",
+        "/etc/linkding/data/backup.sqlite3"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/content/docs/backups.md:67",
+      "has": "docker exec -it linkding python manage.py backup /etc/linkding/data/backup.sqlite3",
+      "from_docs": true,
+      "also_in": [
+        "bookmarks/management/commands/backup.py:8"
+      ],
+      "what": "Makes a copy of the SQLite database in a running installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "linkding",
+      "root": ".",
+      "argv": [
+        "docker",
+        "exec",
+        "-it",
+        "linkding",
+        "python",
+        "manage.py",
+        "full_backup",
+        "/etc/linkding/data/backup.zip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/content/docs/backups.md:29",
+      "has": "docker exec -it linkding python manage.py full_backup /etc/linkding/data/backup.zip",
+      "from_docs": true,
+      "also_in": [
+        "bookmarks/management/commands/full_backup.py:10"
+      ],
+      "what": "Writes a zip with the SQLite database, the bookmark assets, the favicons and the preview images of a running installation; with Postgres the database must be backed up apart.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "linkding",
+      "root": ".",
+      "argv": [
+        "python",
+        "manage.py",
+        "ensure_superuser"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bookmarks/management/commands/ensure_superuser.py:6",
+      "has": "Creates an admin user non-interactively",
+      "what": "Creates an administrator without questions, if there is none with that name.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "linkding",
+      "root": ".",
+      "argv": [
+        "python",
+        "manage.py",
+        "import_netscape"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bookmarks/management/commands/import_netscape.py:8",
+      "has": "Import Netscape HTML bookmark file",
+      "what": "Imports into an account the bookmarks of a Netscape HTML file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "linkding-frontend",
+      "root": ".",
+      "argv": [
+        "npx",
+        "prettier",
+        "bookmarks/frontend",
+        "--write"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:26",
+      "has": "npx prettier bookmarks/frontend --write",
+      "what": "Formats the front-end sources with Prettier.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "linkding-frontend",
+      "root": ".",
+      "argv": [
+        "npx",
+        "prettier",
+        "bookmarks/styles",
+        "--write"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:27",
+      "has": "npx prettier bookmarks/styles --write",
+      "what": "Formats the styles with Prettier.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
     }
   ],
   "environment": [
@@ -4397,18 +4608,6 @@
       "unit": "linkding",
       "what": "Hardcoded local development passwords and OIDC secrets in scripts/run-docker.sh:11, scripts/run-postgres.sh:10,23,26, scripts/test-postgres.sh:12,24, scripts/test-environments/postgres/compose.yml:11,22,28, scripts/test-environments/authelia-oidc/compose.yml:14,17, scripts/test-environments/authelia-oidc/authelia/configuration.yml, and scripts/test-environments/authelia-oidc/authelia/users_database.yml:13.",
       "why": "Local test scripts and test-only compose/Authelia files contain literal test credentials; all secret values were masked and not read."
-    },
-    {
-      "class": "other_kind",
-      "unit": "linkding",
-      "what": "make lint (uv run ruff check bookmarks), make format (ruff format, djlint), scripts/release.sh, scripts/generate-changelog.py, and admin/utility management commands (backup, full_backup, ensure_superuser, import_netscape).",
-      "why": "Linting, formatting, release tagging, changelog generation, and operational backup/import utilities fall outside tests, starts, builds, prepares, and debug."
-    },
-    {
-      "class": "other_kind",
-      "unit": "linkding-frontend",
-      "what": "npx prettier bookmarks/frontend --write and npx prettier bookmarks/styles --write (Makefile:26-27).",
-      "why": "Code formatting commands fall outside the five command kinds."
     },
     {
       "class": "external_account_required",

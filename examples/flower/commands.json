@@ -1271,6 +1271,60 @@
         ]
       },
       "whole_system": true
+    },
+    {
+      "kind": "checks",
+      "unit": "flower",
+      "root": ".",
+      "argv": [
+        "pylint",
+        "flower",
+        "--rcfile",
+        ".pylintrc"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:64",
+      "has": "pylint flower --rcfile .pylintrc",
+      "also_in": [
+        "tox.ini:29"
+      ],
+      "what": "Lints the package with pylint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "flower",
+      "root": ".",
+      "argv": [
+        "celery",
+        "-A",
+        "tasks",
+        "call",
+        "tasks.add",
+        "--args=[$i,$i]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/call-tasks.sh:10",
+      "has": "celery -A tasks call tasks.add --args=\"[$i,$i]\"",
+      "what": "Sends sample tasks to a Celery worker that already runs, to fill the pages of Flower by hand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "flower",
+      "root": ".",
+      "argv": [
+        "python",
+        "tests/load.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/load.py:21",
+      "has": "if __name__ == \"__main__\":",
+      "what": "Sends sample tasks without end to a Celery worker that already runs, some of them failing, to load Flower by hand.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2438,12 +2492,6 @@
       "unit": "flower",
       "what": "Web application has no browser-driven UI tests",
       "why": "tests/unit/ uses Tornado AsyncHTTPTestCase to test HTTP handlers and HTML/JSON responses, with no Selenium, Playwright, or Cypress browser test suite."
-    },
-    {
-      "class": "other_kind",
-      "unit": "flower",
-      "what": "Linting and load generation.",
-      "why": "The repository also declares pylint flower --rcfile .pylintrc (.github/workflows/build.yml:64, tox.ini:29), tests/call-tasks.sh and tests/load.py task generators."
     },
     {
       "class": "no_test_account",

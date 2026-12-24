@@ -706,7 +706,7 @@
     },
     {
       "unit": "normcap",
-      "kind": "prepares",
+      "kind": "maintains",
       "argv": [
         "uv",
         "run",
@@ -736,11 +736,12 @@
         "bundle/l10n.py:117"
       ],
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "It also deletes the build folder of the repository and rewrites the table of progress in normcap/resources/locales/README.md."
     },
     {
       "unit": "normcap",
-      "kind": "prepares",
+      "kind": "maintains",
       "argv": [
         "uv",
         "run",
@@ -2563,6 +2564,298 @@
       "note": "The version is an argument of tbump. The push is what tbump does by default: the project sets only the message and the tag.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "normcap",
+      "root": ".",
+      "argv": [
+        "uv",
+        "audit",
+        "--preview-features",
+        "audit-command"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:99",
+      "has": "uv audit --preview-features audit-command",
+      "also_in": [
+        "pyproject.toml:98"
+      ],
+      "what": "Looks for known vulnerabilities in the Python dependencies; it is the first command of uv run poe security.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "normcap",
+      "root": ".",
+      "argv": [
+        "zizmor",
+        "--offline",
+        ".github"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:100",
+      "has": "zizmor --offline .github",
+      "what": "Checks the security of the GitHub workflows; it is the second command of uv run poe security.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "normcap",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "poe",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:114",
+      "has": "check = [",
+      "also_in": [
+        "pyproject.toml:115",
+        "pyproject.toml:116",
+        "pyproject.toml:117",
+        "pyproject.toml:118"
+      ],
+      "what": "Lints the code and checks its format and types, with ruff and ty.",
+      "in_daodan": "not measured",
+      "note": "The mdformat command of the task is given no file, so it formats nothing."
+    },
+    {
+      "kind": "checks",
+      "unit": "normcap",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "poe",
+        "format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:120",
+      "has": "format = [",
+      "also_in": [
+        "pyproject.toml:121",
+        "pyproject.toml:122",
+        "pyproject.toml:124"
+      ],
+      "what": "Fixes the lint problems and the format of the Python code with ruff, and compiles the translations.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources. The mdformat command of the task is given no file, so it formats nothing."
+    },
+    {
+      "kind": "maintains",
+      "unit": "normcap",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "poe",
+        "chart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:126",
+      "has": "chart = [",
+      "also_in": [
+        "pyproject.toml:127",
+        "pyproject.toml:128"
+      ],
+      "what": "Draws the two charts of the dependencies between the modules with pydeps.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "normcap",
+      "root": ".",
+      "argv": [
+        "vulture",
+        "normcap",
+        "tests",
+        "bundle"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:140",
+      "has": "vulture normcap tests bundle",
+      "what": "Looks for unused Python code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "normcap",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "poe",
+        "inspect_metrics"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:141",
+      "has": "inspect_metrics = [",
+      "also_in": [
+        "pyproject.toml:144"
+      ],
+      "what": "Prints the complexity and the maintainability of the code with radon.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "normcap",
+      "root": ".",
+      "argv": [
+        "tesseract",
+        "--version"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cicd.yaml:106",
+      "has": "tesseract --version",
+      "also_in": [
+        ".github/workflows/cicd.yaml:107"
+      ],
+      "what": "Checks that Tesseract runs on the machine of the tests; the next line lists its languages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "normcap",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cicd.yaml:117",
+      "has": "coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329",
+      "also_in": [
+        ".github/workflows/cicd.yaml:260"
+      ],
+      "what": "Sends the coverage of the tests to Coveralls for each system, and at the end says that all have arrived.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "normcap",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@6f2ac81f5cd81fe351a197ba0b00d91d03cd2aee"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cicd.yaml:289",
+      "has": "github/codeql-action/analyze@6f2ac81f5cd81fe351a197ba0b00d91d03cd2aee",
+      "also_in": [
+        ".github/workflows/cicd.yaml:282",
+        ".github/workflows/cicd.yaml:287"
+      ],
+      "what": "Scans the Python code for security problems with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "normcap",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "saadmk11/github-actions-version-updater@a5ab9b51373a6dbfd2732a985e60ef23e172792a"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/action-updater.yaml:24",
+      "has": "saadmk11/github-actions-version-updater@a5ab9b51373a6dbfd2732a985e60ef23e172792a",
+      "what": "Updates every week the pinned versions of the actions in the workflows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "normcap",
+      "root": ".",
+      "argv": [
+        "rmdir",
+        "/s",
+        "/q",
+        "%localappdata%\\normcap"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bundle/scripts/uninstall_tessdata.bat:1",
+      "has": "rmdir /s /q",
+      "what": "Deletes the data of the app when it is uninstalled on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "normcap",
+      "root": "assets/screencast",
+      "argv": [
+        "ffmpeg",
+        "-i",
+        "normcap_demo.mp4",
+        "-r",
+        "8",
+        "-vf",
+        "scale=825:-1,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse",
+        "normcap.gif"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "assets/screencast/README.md:6",
+      "has": "ffmpeg -i normcap_demo.mp4 -r 8 -vf \"scale=825:-1,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse\" normcap.gif",
+      "from_docs": true,
+      "what": "Makes the animated picture of the README from the screen recording.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "normcap",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "permission-show",
+        "com.github.dynobo.normcap"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/faqs.md:310",
+      "has": "flatpak permission-show com.github.dynobo.normcap",
+      "from_docs": true,
+      "what": "Shows the permissions of the Flatpak app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "normcap",
+      "root": ".",
+      "argv": [
+        "dbus-send",
+        "--print-reply=literal",
+        "--session",
+        "--dest=org.freedesktop.impl.portal.PermissionStore",
+        "/org/freedesktop/impl/portal/PermissionStore",
+        "org.freedesktop.impl.portal.PermissionStore.Lookup",
+        "string:screenshot",
+        "string:screenshot"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/faqs.md:325",
+      "has": "dbus-send --print-reply=literal",
+      "from_docs": true,
+      "what": "Lists the applications that have the permission to take screenshots.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3668,7 +3961,9 @@
         ".github/workflows/action-updater.yaml:26"
       ],
       "default_in": null,
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "what": "Personal access token of the weekly workflow that updates the pinned actions: checkout keeps it for the push and the action receives it as its token.",
       "set_in": [
         {
@@ -3709,12 +4004,6 @@
       "unit": "normcap",
       "what": "The port of uv run poe docs-serve",
       "why": "pyproject.toml:105 calls zensical serve without an address and mkdocs.yml has no dev_addr, so the port is the default of the tool. The app itself listens on no TCP port: its server is a local socket (normcap/gui/socket_server.py:58)."
-    },
-    {
-      "class": "other_kind",
-      "unit": "normcap",
-      "what": "Declared tasks that are neither build, test, start, debug nor deployment",
-      "why": "pyproject.toml: security (98), check (114), format (120), chart (126), inspect-unused (140) and inspect_metrics (141). cicd.yaml: the check of the Tesseract version (106), the Coveralls uploads (117, 260) and CodeQL (282). The weekly update of the pinned actions (action-updater.yaml:24), the clean-up of the Windows uninstaller (bundle/scripts/uninstall_tessdata.bat:1), the ffmpeg conversion of the screencast (assets/screencast/README.md:6) and the FAQ commands that only list permissions (docs/faqs.md:310, 325)."
     },
     {
       "class": "outside_repository",

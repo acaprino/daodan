@@ -650,7 +650,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/flipped-aurora/gin-vue-admin/server",
       "root": ".",
       "argv": [
@@ -665,7 +665,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/flipped-aurora/gin-vue-admin/server",
       "root": "server",
       "argv": [
@@ -1740,6 +1740,284 @@
           }
         ]
       }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s/${PROD}/${TESTING}/g",
+        "web/.env.production"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:102",
+      "has": "sed -i \"s/${PROD}/${TESTING}/g\" web/.env.production",
+      "what": "Puts the address of the test server in the settings of the web app before its deployment build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s/${basePath}:${basePort}/${basePath}/g",
+        "web/src/view/systemTools/formCreate/index.vue"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:103",
+      "has": "sed -i 's/${basePath}:${basePort}/${basePath}/g' web/src/view/systemTools/formCreate/index.vue",
+      "also_in": [
+        ".github/workflows/ci.yaml:212"
+      ],
+      "what": "Removes the port from an address in the form builder page before a deployment build.",
+      "in_daodan": "not measured",
+      "note": "The page no longer holds this address, so it changes nothing now."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s/当前版本.*`$/当前版本:v${GVA_VERSION##v}`/",
+        "web/src/core/config.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:145",
+      "has": "sed -i 's/当前版本.*`$/当前版本:v'${GVA_VERSION##v}'`/' web/src/core/config.js",
+      "what": "Writes the new version in the start message of the web app.",
+      "in_daodan": "not measured",
+      "note": "The text it looks for no longer ends the line, so it changes nothing now."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s/当前版本.*$/当前版本:v${GVA_VERSION##v}/",
+        "server/core/server.go"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:146",
+      "has": "sed -i 's/当前版本.*$/当前版本:v'${GVA_VERSION##v}'/' server/core/server.go",
+      "what": "Writes the new version in the start message of the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s/当前版本.*$/当前版本:v${GVA_VERSION##v}/",
+        "web/src/core/gin-vue-admin.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:147",
+      "has": "sed -i 's/当前版本.*$/当前版本:v'${GVA_VERSION##v}'/' web/src/core/gin-vue-admin.js",
+      "what": "Writes the new version in the message of the web plugin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s/\"version\": \".*\",$/\"version\": \"${GVA_VERSION##v}\",/",
+        "web/package.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:148",
+      "has": "sed -i 's/\"version\": \".*\",$/\"version\": \"'${GVA_VERSION##v}'\",/' web/package.json",
+      "what": "Writes the new version in the manifest of the web app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "add",
+        ".",
+        "&&",
+        "git",
+        "commit",
+        "-m",
+        "release: v${GVA_VERSION##v}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:151",
+      "has": "git add . && git commit -m \"release: v${GVA_VERSION##v}\"",
+      "what": "Commits the new version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ad-m/github-push-action@881a6320fdb16eb5318c5054f31c218aec2b324c"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:153",
+      "has": "ad-m/github-push-action@881a6320fdb16eb5318c5054f31c218aec2b324c",
+      "what": "Pushes the commit of the new version to the branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "google-github-actions/release-please-action@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:157",
+      "has": "google-github-actions/release-please-action@v3",
+      "what": "Opens or updates the pull request of the next release, with its changelog.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/login-action@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:254",
+      "has": "docker/login-action@v3",
+      "what": "Logs in to the Aliyun registry before the images are built and pushed.",
+      "in_daodan": "not measured",
+      "note": "The job runs only on a branch named stop-stop-stop."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "56c\\        && yarn install && yarn build",
+        "Makefile"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:262",
+      "has": "sed  -i 56c\"\\        && yarn install && yarn build\" Makefile",
+      "what": "Replaces a line of the Makefile before the images are built.",
+      "in_daodan": "not measured",
+      "note": "Line 56 of the Makefile is now the Go build, no longer the web build this text was written for."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s#./entrypoint.sh\"#./entrypoint.sh\",\"actions\"#g",
+        "deploy/docker/Dockerfile"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:264",
+      "has": "sed -i 's#./entrypoint.sh\"#./entrypoint.sh\",\"actions\"#g' deploy/docker/Dockerfile",
+      "what": "Makes the all-in-one image start its entry script with the argument actions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s#COPY build/ /usr/share/nginx/html/#COPY . /opt/gva#g",
+        "deploy/docker/Dockerfile"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:265",
+      "has": "sed -i \"s#COPY build/ /usr/share/nginx/html/#COPY . /opt/gva#g\" deploy/docker/Dockerfile",
+      "what": "Makes the all-in-one image copy the whole repository instead of the built pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "16c\\    && cd /opt/gva/server/ && go mod tidy && cd /opt/gva/web/ && yarn",
+        "deploy/docker/Dockerfile"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:266",
+      "has": "sed -i 16c\"\\    && cd /opt/gva/server/ && go mod tidy && cd /opt/gva/web/ && yarn\" deploy/docker/Dockerfile",
+      "what": "Makes the all-in-one image install the dependencies of the server and of the web app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s#open: true#open: false#g",
+        "web/vite.config.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:267",
+      "has": "sed -i \"s#open: true#open: false#g\" web/vite.config.js",
+      "what": "Stops the development server from opening a browser inside the image.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2728,12 +3006,6 @@
       "unit": "gin-vue-admin",
       "what": "web/.env.development and web/.env.production are tracked files of values: their names were read, their values were not",
       "why": "the first sets the seven VITE names, the second VITE_BASE_API, VITE_FILE_API and VITE_BASE_PATH; both also set ENV"
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Changes to the sources, Git push, release pull request and Docker login.",
-      "why": "Source control and registry authentication steps."
     },
     {
       "class": "outside_repository",

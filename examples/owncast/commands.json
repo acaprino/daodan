@@ -1758,7 +1758,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/owncast/owncast",
       "root": ".",
       "argv": [
@@ -1773,7 +1773,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/owncast/owncast",
       "root": ".",
       "argv": [
@@ -1796,7 +1796,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/owncast/owncast",
       "root": ".",
       "argv": [
@@ -1811,7 +1811,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/owncast/owncast",
       "root": ".",
       "argv": [
@@ -1834,7 +1834,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/owncast/owncast",
       "root": ".",
       "argv": [
@@ -1902,7 +1902,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/owncast/owncast",
       "root": ".",
       "argv": [
@@ -2264,7 +2264,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "owncast-web",
       "root": "web",
       "argv": [
@@ -2279,7 +2279,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "owncast-web",
       "root": "web",
       "argv": [
@@ -2298,7 +2298,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "owncast-web",
       "root": "web",
       "argv": [
@@ -2326,7 +2326,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "owncast-web",
       "root": "web",
       "argv": [
@@ -4154,6 +4154,823 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [
+        "$(GOLANGCI_LINT)",
+        "run",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:59",
+      "has": "$(GOLANGCI_LINT) run ./...",
+      "also_in": [
+        "lefthook.yml:121",
+        "lefthook.yml:95",
+        ".github/workflows/go-lint.yml:53"
+      ],
+      "what": "Lints the Go code with golangci-lint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [
+        "$(GOFUMPT)",
+        "-l",
+        "-w",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:63",
+      "has": "$(GOFUMPT) -l -w .",
+      "also_in": [
+        "lefthook.yml:87"
+      ],
+      "what": "Formats the Go code with gofumpt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-rf",
+        "bin/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:83",
+      "has": "rm -rf bin/",
+      "also_in": [
+        "Makefile:84"
+      ],
+      "what": "Deletes the development tools in bin/ and the built program.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [
+        "shellcheck",
+        "-x",
+        "-P",
+        "SCRIPTDIR",
+        "--severity=info",
+        "--exclude=SC2329",
+        "**/*.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/shellcheck.yml:55",
+      "has": "shellcheck -x -P",
+      "also_in": [
+        "lefthook.yml:101"
+      ],
+      "what": "Checks the shell scripts with ShellCheck.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker://rhysd/actionlint:latest"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/actions-lint.yml:29",
+      "has": "docker://rhysd/actionlint:latest",
+      "what": "Checks the GitHub workflows with actionlint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [
+        "trivy",
+        "config",
+        "--exit-code",
+        "1",
+        "--severity",
+        "HIGH,CRITICAL",
+        "./Dockerfile"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/container-lint.yml:34",
+      "has": "trivy config --exit-code 1 --severity \"HIGH,CRITICAL\" ./Dockerfile",
+      "also_in": [
+        ".github/workflows/container-lint.yml:37"
+      ],
+      "what": "Looks in the Dockerfile for serious configuration errors with Trivy; a second step only shows the minor ones.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@v4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:93",
+      "has": "github/codeql-action/analyze@v4",
+      "also_in": [
+        ".github/workflows/codeql-analysis.yml:67",
+        ".github/workflows/codeql-analysis.yml:79"
+      ],
+      "what": "Scans the code for security problems with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [
+        "npx",
+        "redocly",
+        "lint",
+        "$specPath"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build/gen-api.sh:17",
+      "has": "npx redocly lint $specPath",
+      "what": "Validates the OpenAPI description before the API code is generated from it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [
+        "npx",
+        "@redocly/cli",
+        "--config",
+        "docs/api/redocly.yaml",
+        "build-docs",
+        "openapi.yaml",
+        "-o",
+        "docs/api/index.html"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/generate-api-documentation.yaml:25",
+      "has": "npx @redocly/cli --config docs/api/redocly.yaml build-docs openapi.yaml -o docs/api/index.html",
+      "what": "Regenerates the page of the API documentation that is kept in the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "owncast-web",
+      "root": "web",
+      "argv": [
+        "npx",
+        "--yes",
+        "eslint",
+        "--fix",
+        "{staged_files}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lefthook.yml:66",
+      "has": "npx --yes eslint --fix {staged_files}",
+      "what": "Lints the changed web sources before a commit and fixes what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [
+        "npx",
+        "--yes",
+        "prettier",
+        "--write",
+        "{staged_files}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lefthook.yml:70",
+      "has": "npx --yes prettier --write {staged_files}",
+      "what": "Formats the changed scripts and styles before a commit.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "owncast-web",
+      "root": "web",
+      "argv": [
+        "npx",
+        "--yes",
+        "stylelint",
+        "--fix",
+        "--allow-empty-input",
+        "{staged_files}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lefthook.yml:79",
+      "has": "npx --yes stylelint --fix --allow-empty-input {staged_files}",
+      "what": "Lints the changed styles before a commit and fixes what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [
+        "commitlint",
+        "--edit",
+        "{1}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lefthook.yml:132",
+      "has": "commitlint --edit {1}",
+      "also_in": [
+        "lefthook.yml:138"
+      ],
+      "what": "Checks that the message of a commit follows Conventional Commits.",
+      "in_daodan": "not measured",
+      "note": "Without commitlint a pattern in the hook does the check."
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [
+        "command",
+        "-v",
+        "npm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lefthook.yml:20",
+      "has": "command -v npm",
+      "also_in": [
+        "lefthook.yml:59"
+      ],
+      "what": "Checks before a commit and before a push that npm is installed, because the hooks need it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-checklist.yml:55",
+      "has": "actions/github-script@v9",
+      "also_in": [
+        ".github/workflows/pr-checklist.yml:34",
+        ".github/workflows/pr-checklist.yml:100"
+      ],
+      "what": "Checks the boxes of the pull request template for authors outside the organization, and other steps look at the membership and comment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peter-evans/create-or-update-comment"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/auto-comment-on-label.yaml:14",
+      "has": "peter-evans/create-or-update-comment",
+      "what": "Writes a comment for new contributors on an issue that gets one of three labels.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dacbd/create-issue-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/hacktoberfest-reminder.yml:16",
+      "has": "dacbd/create-issue-action@v2",
+      "what": "Opens every September an issue that reminds the team of Hacktoberfest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/owncast/owncast",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@v11"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale.yml:10",
+      "has": "actions/stale@v11",
+      "what": "Marks inactive issues and pull requests as stale and closes them later.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "owncast-web",
+      "root": "web",
+      "argv": [
+        "npm",
+        "run",
+        "check:lint",
+        "&&",
+        "npm",
+        "run",
+        "check:format",
+        "&&",
+        "npm",
+        "run",
+        "typecheck",
+        "&&",
+        "npm",
+        "run",
+        "check:unused",
+        "&&",
+        "npm",
+        "test",
+        "&&",
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:16",
+      "has": "npm run check:lint && npm run check:format && npm run typecheck && npm run check:unused && npm test && npm run build",
+      "runner": "jest",
+      "what": "Lints the changed web files, checks their format, the types and the unused code, then runs the tests and the build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "owncast-web",
+      "root": "web",
+      "argv": [
+        "jsfiles=$(git diff --name-only --diff-filter=ACMR origin/develop... | grep -E ^web/.*\\.(mjs|js|jsx|ts|tsx)$ | sed s|^web/||);",
+        "cssfiles=$(git diff --name-only --diff-filter=ACMR origin/develop... | grep ^web/.*\\.s\\?css$ | grep -vE ^web/(public/styles/plugin.css|styles/variables.css)$ | sed s|^web/||);",
+        "([",
+        "-z",
+        "$jsfiles",
+        "]",
+        "||",
+        "echo",
+        "$jsfiles",
+        "|",
+        "xargs",
+        "eslint)",
+        "&&",
+        "([",
+        "-z",
+        "$cssfiles",
+        "]",
+        "||",
+        "echo",
+        "$cssfiles",
+        "|",
+        "xargs",
+        "stylelint)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:17",
+      "has": "jsfiles=$(git diff --name-only --diff-filter=ACMR origin/develop... | grep -E '^web/.*\\\\.(mjs|js|jsx|ts|tsx)$' | sed 's|^web/||'); cssfiles=$(git diff --name-only --diff-filter=ACMR origin/develop... | grep '^web/.*\\\\.s\\\\?css$' | grep -vE '^web/(public/styles/plugin.css|styles/variables.css)$' | sed 's|^web/||'); ([ -z \\\"$jsfiles\\\" ] || echo \\\"$jsfiles\\\" | xargs eslint) && ([ -z \\\"$cssfiles\\\" ] || echo \\\"$cssfiles\\\" | xargs stylelint)",
+      "what": "Lints the scripts and the styles changed since the develop branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "owncast-web",
+      "root": "web",
+      "argv": [
+        "files=$(git diff --name-only --diff-filter=ACMR origin/develop... | grep -E ^web/.*\\.(mjs|js|jsx|ts|tsx|css|scss)$ | sed s|^web/||);",
+        "[",
+        "-z",
+        "$files",
+        "]",
+        "||",
+        "echo",
+        "$files",
+        "|",
+        "xargs",
+        "prettier",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:18",
+      "has": "files=$(git diff --name-only --diff-filter=ACMR origin/develop... | grep -E '^web/.*\\\\.(mjs|js|jsx|ts|tsx|css|scss)$' | sed 's|^web/||'); [ -z \\\"$files\\\" ] || echo \\\"$files\\\" | xargs prettier --check",
+      "what": "Checks with Prettier the format of the files changed since the develop branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "owncast-web",
+      "root": "web",
+      "argv": [
+        "knip",
+        "--include",
+        "dependencies,files,exports"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:19",
+      "has": "knip --include dependencies,files,exports",
+      "also_in": [
+        ".github/workflows/javascript-format-test-build.yml:193",
+        "lefthook.yml:84"
+      ],
+      "what": "Looks for unused dependencies, files and exports with knip.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "owncast-web",
+      "root": "web",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:20",
+      "has": "tsc --noEmit",
+      "also_in": [
+        ".github/workflows/javascript-format-test-build.yml:249"
+      ],
+      "what": "Checks the types of the web interface.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "owncast-web",
+      "root": "web",
+      "argv": [
+        "eslint",
+        "--fix",
+        "--ext",
+        ".js,.ts,.tsx",
+        "eslint.config.mjs",
+        "types/",
+        "pages/",
+        "components/",
+        "&&",
+        "npm",
+        "run",
+        "stylelint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:21",
+      "has": "eslint --fix --ext .js,.ts,.tsx eslint.config.mjs types/ pages/ components/ && npm run stylelint",
+      "what": "Lints the scripts and the styles of the web interface and fixes what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "owncast-web",
+      "root": "web",
+      "argv": [
+        "files=$(git diff --name-only --diff-filter=ACMR origin/develop... | grep -E ^web/.*\\.(mjs|js|jsx|ts|tsx)$ | sed s|^web/||);",
+        "[",
+        "-z",
+        "$files",
+        "]",
+        "||",
+        "echo",
+        "$files",
+        "|",
+        "xargs",
+        "eslint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:22",
+      "has": "files=$(git diff --name-only --diff-filter=ACMR origin/develop... | grep -E '^web/.*\\\\.(mjs|js|jsx|ts|tsx)$' | sed 's|^web/||'); [ -z \\\"$files\\\" ] || echo \\\"$files\\\" | xargs eslint --fix",
+      "what": "Lints the scripts changed since the develop branch and fixes what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "owncast-web",
+      "root": "web",
+      "argv": [
+        "stylelint",
+        "--fix",
+        "**/*.scss"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:23",
+      "has": "stylelint --fix **/*.scss",
+      "what": "Lints the styles and fixes what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "owncast-web",
+      "root": "web",
+      "argv": [
+        "files=$(git diff --name-only origin/develop... | grep ^web/.*\\.s\\?css$ | grep -vE ^web/(public/styles/plugin.css|styles/variables.css)$ | sed s|^web/||);",
+        "[",
+        "-z",
+        "$files",
+        "]",
+        "||",
+        "echo",
+        "$files",
+        "|",
+        "xargs",
+        "stylelint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:24",
+      "has": "files=$(git diff --name-only origin/develop... | grep '^web/.*\\\\.s\\\\?css$' | grep -vE '^web/(public/styles/plugin.css|styles/variables.css)$' | sed 's|^web/||'); [ -z \\\"$files\\\" ] || echo \\\"$files\\\" | xargs stylelint --fix",
+      "what": "Lints the styles changed since the develop branch and fixes what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "owncast-web",
+      "root": "web",
+      "argv": [
+        "prettier",
+        "--write",
+        "**/*.{js,mjs,ts,jsx,tsx,css,md,scss}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:30",
+      "has": "prettier --write **/*.{js,mjs,ts,jsx,tsx,css,md,scss}",
+      "what": "Formats the files of the web interface with Prettier.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "owncast-web",
+      "root": "web",
+      "argv": [
+        "files=$(git diff --name-only origin/develop... | grep ^web/ | sed s|^web/||);",
+        "[",
+        "-z",
+        "$files",
+        "]",
+        "||",
+        "echo",
+        "$files",
+        "|",
+        "xargs",
+        "prettier",
+        "--write"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:31",
+      "has": "files=$(git diff --name-only origin/develop... | grep '^web/' | sed 's|^web/||'); [ -z \\\"$files\\\" ] || echo \\\"$files\\\" | xargs prettier --write",
+      "what": "Formats with Prettier the files changed since the develop branch.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "owncast-web",
+      "root": "web",
+      "argv": [
+        "node",
+        "../build/generate-licenses.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:29",
+      "has": "node ../build/generate-licenses.mjs",
+      "also_in": [
+        ".github/workflows/third-party-licenses.yml:46"
+      ],
+      "what": "Regenerates the list of the third-party licences that is kept in the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "owncast-web",
+      "root": "web",
+      "argv": [
+        "npx",
+        "eslint",
+        "--fix",
+        "${{ steps.changed-files-yaml.outputs.src_all_changed_files }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/javascript-format-test-build.yml:110",
+      "has": "npx eslint --fix ${{ steps.changed-files-yaml.outputs.src_all_changed_files }}",
+      "also_in": [
+        ".github/workflows/javascript-format-test-build.yml:114"
+      ],
+      "what": "Lints the changed scripts and fixes what it can on a push to develop; on a pull request it only lints them (line 114).",
+      "in_daodan": "not measured",
+      "note": "On a push a later step commits the fixed files."
+    },
+    {
+      "kind": "checks",
+      "unit": "owncast-web",
+      "root": "web",
+      "argv": [
+        "npx",
+        "prettier",
+        "--write",
+        "${{ steps.changed-files-yaml.outputs.src_all_changed_files }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/javascript-format-test-build.yml:118",
+      "has": "npx prettier --write ${{ steps.changed-files-yaml.outputs.src_all_changed_files }}",
+      "also_in": [
+        ".github/workflows/javascript-format-test-build.yml:122"
+      ],
+      "what": "Formats with Prettier, in the CI checkout, the scripts changed in a pull request; on a push to develop it only prints them formatted (line 122).",
+      "in_daodan": "not measured",
+      "note": "The rewritten files are not committed: the commit step runs on a push, never on a pull request."
+    },
+    {
+      "kind": "checks",
+      "unit": "owncast-web",
+      "root": "web",
+      "argv": [
+        "npx",
+        "prettier",
+        "--check",
+        "${{ steps.changed-files-yaml.outputs.src_all_changed_files }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/css-lint.yaml:74",
+      "has": "npx prettier --check ${{ steps.changed-files-yaml.outputs.src_all_changed_files }}",
+      "what": "Checks the format of the styles changed in a pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "owncast-web",
+      "root": "web",
+      "argv": [
+        "npx",
+        "stylelint",
+        "--allow-empty-input",
+        "${{ steps.changed-files-yaml.outputs.src_all_changed_files }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/css-lint.yaml:78",
+      "has": "npx stylelint --allow-empty-input ${{ steps.changed-files-yaml.outputs.src_all_changed_files }}",
+      "what": "Lints the styles changed in a pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "owncast-web",
+      "root": "web",
+      "argv": [
+        "node",
+        ".storybook/tools/screenshot-changed-stories.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/storybook-screenshots.yml:111",
+      "has": "node .storybook/tools/screenshot-changed-stories.mjs",
+      "what": "Takes pictures of the changed stories before and after a pull request, for a comment that lets a person compare them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "owncast-web",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crowdin/github-action@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/translations.yml:60",
+      "has": "crowdin/github-action@v3",
+      "what": "Sends the English interface texts to Crowdin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "owncast-web",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crowdin/github-action@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/translations.yml:72",
+      "has": "crowdin/github-action@v3",
+      "also_in": [
+        ".github/workflows/translations.yml:105"
+      ],
+      "what": "Gets the translated interface texts from Crowdin, and a later step opens a pull request with them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "screenshots",
+      "root": "test/automated/screenshots",
+      "argv": [
+        "node",
+        "index.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/automated/screenshots/run.sh:32",
+      "has": "node index.js",
+      "also_in": [
+        "test/automated/screenshots/run.sh:38"
+      ],
+      "what": "Starts a server and takes pictures of its page, offline and then with a stream, in the browsers of BrowserStack, and puts them among the files of Storybook.",
+      "in_daodan": "not measured",
+      "note": "It needs a BrowserStack key."
+    },
+    {
+      "kind": "maintains",
+      "unit": "test",
+      "root": ".",
+      "argv": [
+        "./test/test-local.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/test-local.sh:20",
+      "has": "./test/test-local.sh",
+      "also_in": [
+        "contrib/local-test.bat:4"
+      ],
+      "what": "Gives a local running server a public address through a tunnel.",
+      "in_daodan": "not measured",
+      "note": "contrib/local-test.bat does the same on Windows."
+    },
+    {
+      "kind": "debug",
+      "unit": "test",
+      "root": "test",
+      "argv": [
+        "node",
+        "userColorsTest.js",
+        ">",
+        "colorTest.html"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/userColorsTest.js:2",
+      "has": "node userColorsTest.js > colorTest.html",
+      "what": "Writes a page with sample chat colours, to look at them.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -6482,26 +7299,14 @@
     {
       "class": "other_kind",
       "unit": "github.com/owncast/owncast",
-      "what": "make lint, make fmt, make clean, make help, golangci-lint in CI, shellcheck, actionlint, trivy config, CodeQL, redocly lint, redocly build-docs (.github/workflows/generate-api-documentation.yaml:25), the other git hooks of lefthook.yml, and the workflows for pull request checklists, labels, reminders and stale issues",
-      "why": "lint, format, clean, documentation and care of the repository"
-    },
-    {
-      "class": "other_kind",
-      "unit": "owncast-web",
-      "what": "check, check:lint, check:format, check:unused, typecheck, lint, lint:changed, stylelint, stylelint:changed, format, format:changed, licenses, and in CI eslint, prettier, knip, stylelint, screenshot-changed-stories.mjs, and the exchange of the interface texts with Crowdin (.github/workflows/translations.yml:60 and :72)",
-      "why": "lint, format, types, licenses, visual review and translations; none starts, tests or publishes the product"
+      "what": "make help (Makefile:87)",
+      "why": "It only prints the list of the targets."
     },
     {
       "class": "other_kind",
       "unit": "screenshots",
-      "what": "run.sh and node index.js; the declared test script (test/automated/screenshots/package.json:7) only prints an error",
-      "why": "a job that takes screenshots"
-    },
-    {
-      "class": "other_kind",
-      "unit": "test",
-      "what": "test-local.sh and contrib/local-test.bat, which publish a local server through a tunnel, and node userColorsTest.js, which prints a page with sample chat colours",
-      "why": "neither starts nor tests a module"
+      "what": "the declared test script (test/automated/screenshots/package.json:7)",
+      "why": "It only prints an error and stops."
     },
     {
       "class": "outside_repository",
@@ -6524,8 +7329,8 @@
     {
       "class": "other_kind",
       "unit": "owncast-browser-tests",
-      "what": "the declared test script (test/automated/browser/package.json:7) only prints an error",
-      "why": "run.sh starts Cypress without it"
+      "what": "the declared test script (test/automated/browser/package.json:7)",
+      "why": "It only prints an error and stops; run.sh starts Cypress without it."
     },
     {
       "class": "no_tests",

@@ -1718,7 +1718,7 @@
       "note": "The command is in a comment of the recording script."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "root": ".",
       "argv": [],
@@ -1775,7 +1775,7 @@
       "note": "It runs only for a manual run on main of the repository of ratatui (release-plz.yml:53)."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "root": ".",
       "argv": [
@@ -4062,6 +4062,593 @@
         ]
       },
       "note": "No page names this example. Press q or Esc to quit."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "format",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:43",
+      "has": "cargo xtask format --check",
+      "also_in": [
+        "CONTRIBUTING.md:254"
+      ],
+      "what": "Checks the format of the Rust files with rustfmt and of the TOML files with tombi.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bacon.toml:61",
+      "has": "\"cargo\", \"xtask\", \"format\"",
+      "also_in": [
+        "CONTRIBUTING.md:71",
+        "CONTRIBUTING.md:114",
+        "CONTRIBUTING.md:249"
+      ],
+      "what": "Formats the Rust files with rustfmt and the TOML files with tombi.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crate-ci/typos@276087d9a4f06398b3e04825487805e2d7375888"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:54",
+      "has": "crate-ci/typos@276087d9a4f06398b3e04825487805e2d7375888",
+      "what": "Checks the spelling of the repository with typos.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "typos"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "xtask/src/commands.rs:78",
+      "has": "Typos(Typos)",
+      "what": "Checks the spelling of the repository with typos.",
+      "in_daodan": "not measured",
+      "note": "With --fix it also corrects the files."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "bnjbvr/cargo-machete@431e75731b681a69a4cfdeb1315b505778bb5c70"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:65",
+      "has": "bnjbvr/cargo-machete@431e75731b681a69a4cfdeb1315b505778bb5c70",
+      "what": "Looks for dependencies that the sources do not use.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "udeps"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:86",
+      "has": "cargo xtask udeps",
+      "what": "Looks for unused dependencies by compiling the workspace with cargo-udeps.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "clippy"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:101",
+      "has": "cargo xtask clippy",
+      "also_in": [
+        ".github/workflows/daily.yml:32",
+        "bacon.toml:31"
+      ],
+      "what": "Lints the workspace with Clippy, a warning failing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:111",
+      "has": "DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7",
+      "what": "Lints the Markdown files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "lint-markdown"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "xtask/src/commands.rs:74",
+      "has": "LintMarkdown",
+      "what": "Lints the Markdown files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:115",
+      "has": "cargo xtask lint",
+      "from_docs": true,
+      "also_in": [
+        "xtask/src/commands.rs:35",
+        ".github/copilot-instructions.md:13"
+      ],
+      "what": "Runs the checks of Clippy, documentation, format and spelling, and the one of the Markdown files without failing on it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "readme",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:225",
+      "has": "cargo xtask readme --check",
+      "what": "Checks that the README files agree with the documentation of the crates.",
+      "in_daodan": "not measured",
+      "note": "Without --check it writes the README files again."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "tree",
+        "--target",
+        "x86_64-unknown-none",
+        "-p",
+        "ratatui-core"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:194",
+      "has": "cargo tree --target x86_64-unknown-none -p ratatui-core",
+      "also_in": [
+        ".github/workflows/ci.yml:195",
+        ".github/workflows/ci.yml:196",
+        ".github/workflows/ci.yml:197"
+      ],
+      "what": "Prints the dependencies of the crate for a target without the standard library; the next three lines do the same for ratatui-widgets, ratatui-macros and ratatui.",
+      "in_daodan": "not measured",
+      "note": "It judges nothing: it is there to read the versions when the build that follows fails."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "EmbarkStudios/cargo-deny-action@81891abc19297b21343b15ef67dc61e4aea74fda"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check-dependencies.yml:43",
+      "has": "EmbarkStudios/cargo-deny-action@81891abc19297b21343b15ef67dc61e4aea74fda",
+      "also_in": [
+        ".github/workflows/daily.yml:45"
+      ],
+      "what": "Checks the advisories, licences, bans and sources of the dependencies with cargo-deny; the daily job checks only the advisories.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "obi1kenobi/cargo-semver-checks-action@6b69fcf40e9b5fb17adeb57e4b6ecd020649a239"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check-semver.yml:22",
+      "has": "obi1kenobi/cargo-semver-checks-action@6b69fcf40e9b5fb17adeb57e4b6ecd020649a239",
+      "what": "Checks that the public interface changes only as the versions allow.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/zizmor.yml:26",
+      "has": "zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1",
+      "what": "Checks the security of the GitHub workflows with zizmor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "zizmor",
+        "--color",
+        "always",
+        ".github/workflows",
+        "--offline"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bacon.toml:66",
+      "has": "\"zizmor\", \"--color\", \"always\", \".github/workflows\", \"--offline\"",
+      "what": "Checks the security of the GitHub workflows with zizmor, without the network.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "zizmor",
+        "--color",
+        "always",
+        ".github/workflows"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bacon.toml:74",
+      "has": "\"zizmor\", \"--color\", \"always\", \".github/workflows\"",
+      "what": "Checks the security of the GitHub workflows with zizmor, with the checks that need the network.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:35",
+      "has": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8",
+      "what": "Installs nightly Rust with rustfmt for the format check.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "tombi-toml/setup-tombi@7417bd6e820cf0d4f89d77b48d13ba5d060435bf"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:40",
+      "has": "tombi-toml/setup-tombi@7417bd6e820cf0d4f89d77b48d13ba5d060435bf",
+      "what": "Installs tombi, which formats the TOML files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:79",
+      "has": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8",
+      "what": "Installs the pinned nightly Rust that cargo-udeps needs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:82",
+      "has": "taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83",
+      "what": "Installs cargo-udeps.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:96",
+      "has": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8",
+      "what": "Installs stable Rust with Clippy for the lint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:221",
+      "has": "taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83",
+      "what": "Installs cargo-rdme for the check of the README files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "issue",
+        "create",
+        "--title",
+        "$TITLE",
+        "--label",
+        "Type: Maintenance",
+        "--body",
+        "Latest failed run: $RUN_URL"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/daily.yml:86",
+      "has": "gh issue create --title \"$TITLE\" --label \"Type: Maintenance\"",
+      "also_in": [
+        ".github/workflows/daily.yml:82",
+        ".github/workflows/daily.yml:84"
+      ],
+      "what": "Opens an issue when the daily check fails; the same script updates it at the next failure and closes it when the check passes again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check-pr.yml:73",
+      "has": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+      "what": "Adds the label of the breaking changes to a pull request whose title declares one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "exit",
+        "1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check-pr.yml:93",
+      "has": "exit 1",
+      "what": "Fails when the pull request has the label do not merge, so that it cannot be merged.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "vhs",
+        "./examples/vhs/advanced-widget-impl.tape"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/vhs/advanced-widget-impl.tape:2",
+      "has": "vhs ./examples/vhs/advanced-widget-impl.tape",
+      "also_in": [
+        "examples/vhs/async-github.tape:2",
+        "examples/vhs/canvas.tape:2",
+        "examples/vhs/chart.tape:2",
+        "examples/vhs/color-explorer.tape:2",
+        "examples/vhs/colors-rgb.tape:2",
+        "examples/vhs/constraint-explorer.tape:2",
+        "examples/vhs/constraints.tape:2",
+        "examples/vhs/custom-widget.tape:2",
+        "examples/vhs/demo.tape:2",
+        "examples/vhs/demo2-destroy.tape:2",
+        "examples/vhs/demo2-social.tape:2",
+        "examples/vhs/flex.tape:2",
+        "examples/vhs/gauge.tape:2",
+        "examples/vhs/hello-world.tape:2",
+        "examples/vhs/hyperlink.tape:2",
+        "examples/vhs/inline-resizable.tape:2",
+        "examples/vhs/inline.tape:2",
+        "examples/vhs/minimal.tape:2",
+        "examples/vhs/modifiers.tape:2",
+        "examples/vhs/panic.tape:2",
+        "examples/vhs/popup.tape:2",
+        "examples/vhs/release-header.tape:2",
+        "examples/vhs/scrollbar.tape:2",
+        "examples/vhs/table-detail-tea.tape:2",
+        "examples/vhs/table.tape:2",
+        "examples/vhs/todo-list.tape:2",
+        "examples/vhs/tracing.tape:2",
+        "examples/vhs/user-input.tape:2",
+        "examples/vhs/volatility-surface.tape:2"
+      ],
+      "what": "Records an example application in a terminal as a picture; each of the other tapes of the folder has the same command with its own path.",
+      "in_daodan": "not measured",
+      "note": "The product is a picture of the documentation. The comment of inline-resizable.tape names inline.tape by mistake."
+    },
+    {
+      "kind": "builds",
+      "unit": "ratatui-widgets",
+      "root": ".",
+      "argv": [
+        "vhs",
+        "./ratatui-widgets/examples/vhs/barchart-grouped.tape"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-widgets/examples/vhs/barchart-grouped.tape:2",
+      "has": "vhs ./ratatui-widgets/examples/vhs/barchart-grouped.tape",
+      "also_in": [
+        "ratatui-widgets/examples/vhs/barchart.tape:2",
+        "ratatui-widgets/examples/vhs/block.tape:2",
+        "ratatui-widgets/examples/vhs/canvas.tape:2",
+        "ratatui-widgets/examples/vhs/chart.tape:2",
+        "ratatui-widgets/examples/vhs/collapsed-borders.tape:2",
+        "ratatui-widgets/examples/vhs/gauge.tape:2",
+        "ratatui-widgets/examples/vhs/line-gauge.tape:2",
+        "ratatui-widgets/examples/vhs/list.tape:2",
+        "ratatui-widgets/examples/vhs/logo.tape:2",
+        "ratatui-widgets/examples/vhs/paragraph.tape:2",
+        "ratatui-widgets/examples/vhs/scrollbar.tape:2",
+        "ratatui-widgets/examples/vhs/shadow.tape:2",
+        "ratatui-widgets/examples/vhs/sparkline.tape:2",
+        "ratatui-widgets/examples/vhs/table.tape:2",
+        "ratatui-widgets/examples/vhs/tabs.tape:2"
+      ],
+      "what": "Records an example of a widget in a terminal as a picture; each of the other tapes of the folder has the same command with its own path.",
+      "in_daodan": "not measured",
+      "note": "The product is a picture of the documentation."
+    },
+    {
+      "kind": "builds",
+      "unit": "ratatui-calendar",
+      "root": ".",
+      "argv": [
+        "vhs",
+        "./ratatui-calendar/examples/vhs/calendar-explorer.tape"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ratatui-calendar/examples/vhs/calendar-explorer.tape:2",
+      "has": "vhs ./ratatui-calendar/examples/vhs/calendar-explorer.tape",
+      "also_in": [
+        "ratatui-calendar/examples/vhs/calendar.tape:2"
+      ],
+      "what": "Records an example of the calendar widget in a terminal as a picture; the tape of calendar has the same command with its own path.",
+      "in_daodan": "not measured",
+      "note": "The product is a picture of the documentation."
     }
   ],
   "environment": [
@@ -4360,7 +4947,9 @@
           "how": "reference"
         }
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "what": "Token of the run, read by the gh commands that keep the issues of the daily check."
     },
     {
@@ -4377,7 +4966,9 @@
           "how": "reference"
         }
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "what": "Repository on which the gh commands of the daily check work."
     },
     {
@@ -4398,7 +4989,9 @@
           "how": "reference"
         }
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "what": "Result of the beta or the advisories job. It decides whether the issue is opened, updated or closed."
     },
     {
@@ -4419,7 +5012,9 @@
           "how": "reference"
         }
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "what": "Address of the run, written in the issue."
     },
     {
@@ -4439,7 +5034,9 @@
           "how": "reference"
         }
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "what": "Title with which the issue of a daily check is found and created."
     },
     {
@@ -4458,7 +5055,9 @@
           "how": "reference"
         }
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "what": "Title of the pull request, in which the script looks for the mark of a breaking change."
     },
     {
@@ -4472,7 +5071,9 @@
       ],
       "default_in": null,
       "set_in": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "what": "File of the outputs of a step, given by the runner. The breaking change script writes its result there."
     },
     {
@@ -4491,7 +5092,9 @@
           "how": "reference"
         }
       ],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "what": "Results of the CI jobs, printed by the required job."
     },
     {
@@ -4510,7 +5113,9 @@
           "how": "reference"
         }
       ],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "what": "Whether a CI job failed, was cancelled or was skipped. The required job fails when it is not false."
     }
   ],
@@ -4578,24 +5183,6 @@
     }
   ],
   "gaps": [
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Format, lint and policy checks: cargo xtask format --check (ci.yml:43), typos (ci.yml:54), cargo-machete (ci.yml:65), cargo xtask udeps (ci.yml:86), cargo xtask clippy (ci.yml:101 and daily.yml:32), markdownlint-cli2 (ci.yml:111), cargo xtask readme --check (ci.yml:225), four cargo tree listings (ci.yml:194), cargo-deny (check-dependencies.yml:43 and daily.yml:45), cargo-semver-checks (check-semver.yml:22), zizmor (zizmor.yml:26, bacon.toml:66 and 74), and the xtask commands lint, lint-markdown and typos.",
-      "why": "They check the text, the dependencies or the workflows and have no kind here. The same holds for the actions that only install their tools: nightly Rust with rustfmt, tombi, the pinned nightly, cargo-udeps, clippy and cargo-rdme."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "The scripts that keep the issues of the daily check (daily.yml:78), label breaking changes (check-pr.yml:63) and block a pull request with the label do not merge (check-pr.yml:90).",
-      "why": "They act on issues and pull requests of GitHub, not on the code. Their variables are listed."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "The recording commands of 48 of the 49 tapes are not listed one by one: 30 in examples/vhs, 16 in ratatui-widgets/examples/vhs and 2 in ratatui-calendar/examples/vhs.",
-      "why": "The second line of each tape gives the same command, vhs and the path of the tape, and the product is a picture. The tape of demo2, which the release page names, is listed. The start commands that the tapes type are listed too. The comment of inline-resizable.tape names inline.tape by mistake."
-    },
     {
       "class": "outside_repository",
       "unit": null,

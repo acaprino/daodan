@@ -517,7 +517,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "electron-fiddle",
       "root": "packages/app",
       "argv": [
@@ -529,8 +529,12 @@
       "grade": "dichiarato",
       "declared_in": "packages/app/package.json:16",
       "has": "\"i18n:translate\":",
-      "what": "Prepare translations with the configured model.",
-      "in_daodan": "not measured"
+      "what": "Sends the new and changed English texts to the Anthropic API, writes the translations in the locale files of the app and removes from them the keys that English no longer has.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "package.json:17"
+      ],
+      "note": "It needs ANTHROPIC_API_KEY; --dry-run writes nothing and --from <file> reads the translations from a file."
     },
     {
       "kind": "tests",
@@ -547,7 +551,10 @@
       "has": "\"i18n:test\":",
       "what": "Run translator tests with the Node test runner.",
       "in_daodan": "not measured",
-      "runner": "node:test"
+      "runner": "node:test",
+      "also_in": [
+        "package.json:18"
+      ]
     },
     {
       "kind": "starts",
@@ -595,7 +602,10 @@
       "declared_in": "packages/app/package.json:20",
       "has": "\"fiddle\":",
       "what": "Launch the headless Fiddle CLI.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "package.json:28"
+      ]
     },
     {
       "kind": "starts",
@@ -611,72 +621,10 @@
       "declared_in": "packages/app/package.json:24",
       "has": "\"driver\":",
       "what": "Run the testing driver CLI.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "electron-fiddle",
-      "root": ".",
-      "argv": [
-        "yarn",
-        "run",
-        "i18n:translate"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "package.json:17",
-      "has": "\"i18n:translate\":",
-      "what": "Prepare app translations through the workspace.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "tests",
-      "unit": "electron-fiddle",
-      "root": ".",
-      "argv": [
-        "yarn",
-        "run",
-        "i18n:test"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "package.json:18",
-      "has": "\"i18n:test\":",
-      "what": "Run workspace translation tests.",
       "in_daodan": "not measured",
-      "runner": "node:test"
-    },
-    {
-      "kind": "starts",
-      "unit": "electron-fiddle",
-      "root": ".",
-      "argv": [
-        "yarn",
-        "run",
-        "driver"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "package.json:27",
-      "has": "\"driver\":",
-      "what": "Run the desktop automation driver.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "electron-fiddle",
-      "root": ".",
-      "argv": [
-        "yarn",
-        "run",
-        "fiddle"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "package.json:28",
-      "has": "\"fiddle\":",
-      "what": "Launch the headless CLI from the repository root.",
-      "in_daodan": "not measured"
+      "also_in": [
+        "package.json:27"
+      ]
     },
     {
       "kind": "builds",
@@ -893,6 +841,143 @@
         "type": "action",
         "action": "getsentry/action-release"
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "electron-fiddle-monorepo",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "generate",
+        "&&",
+        "tsc",
+        "-b"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "yarn generate && tsc -b",
+      "also_in": [
+        ".github/workflows/ci.yml:77"
+      ],
+      "what": "Checks the types of all the packages with the TypeScript compiler (yarn typecheck).",
+      "in_daodan": "not measured",
+      "note": "It runs yarn generate first."
+    },
+    {
+      "kind": "checks",
+      "unit": "@electron/fiddle-core",
+      "root": "packages/core",
+      "argv": [
+        "tsc",
+        "-p",
+        "tsconfig.json",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/core/package.json:15",
+      "has": "tsc -p tsconfig.json --noEmit",
+      "what": "Checks the types of the core package with the TypeScript compiler (yarn typecheck).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "electron-fiddle-monorepo",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "generate",
+        "&&",
+        "eslint",
+        "--cache",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "yarn generate && eslint --cache .",
+      "also_in": [
+        ".github/workflows/ci.yml:75"
+      ],
+      "what": "Checks the code with ESLint (yarn lint).",
+      "in_daodan": "not measured",
+      "note": "It runs yarn generate first."
+    },
+    {
+      "kind": "checks",
+      "unit": "electron-fiddle-monorepo",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "generate",
+        "&&",
+        "eslint",
+        "--cache",
+        "--fix",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:21",
+      "has": "yarn generate && eslint --cache --fix .",
+      "what": "Corrects what ESLint can correct in the code (yarn lint:fix).",
+      "in_daodan": "not measured",
+      "note": "It runs yarn generate first and rewrites the sources."
+    },
+    {
+      "kind": "checks",
+      "unit": "electron-fiddle-monorepo",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "prettier --write .",
+      "what": "Formats the files of the repository with Prettier (yarn format).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "electron-fiddle-monorepo",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "prettier --check .",
+      "also_in": [
+        ".github/workflows/ci.yml:73"
+      ],
+      "what": "Checks the format of the files with Prettier (yarn format:check).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "electron-fiddle",
+      "root": "packages/app",
+      "argv": [
+        "node",
+        "tools/i18n-check.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/app/package.json:15",
+      "has": "node tools/i18n-check.mjs",
+      "also_in": [
+        "package.json:16",
+        ".github/workflows/ci.yml:70"
+      ],
+      "what": "Looks for missing or unused keys and for wrong placeholders, tags and plurals in the translations (yarn i18n:check).",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -907,7 +992,10 @@
       "units": [
         "electron-fiddle"
       ],
-      "what": "Overrides concurrent E2E spec workers with a positive integer."
+      "what": "Overrides concurrent E2E spec workers with a positive integer.",
+      "used_for": [
+        "tests"
+      ]
     },
     {
       "name": "FIDDLE_E2E_DISPLAY",
@@ -920,7 +1008,10 @@
       "units": [
         "electron-fiddle"
       ],
-      "what": "Uses an existing X11 display instead of the driver's private Linux display."
+      "what": "Uses an existing X11 display instead of the driver's private Linux display.",
+      "used_for": [
+        "tests"
+      ]
     },
     {
       "name": "FIDDLE_E2E_SKIP_BUILD",
@@ -933,7 +1024,10 @@
       "units": [
         "electron-fiddle"
       ],
-      "what": "Reuses the previous end-to-end app build when set to 1."
+      "what": "Reuses the previous end-to-end app build when set to 1.",
+      "used_for": [
+        "tests"
+      ]
     },
     {
       "name": "FIDDLE_E2E_VERBOSE",
@@ -946,7 +1040,10 @@
       "units": [
         "electron-fiddle"
       ],
-      "what": "Shows captured app output during end-to-end tests when set to 1."
+      "what": "Shows captured app output during end-to-end tests when set to 1.",
+      "used_for": [
+        "tests"
+      ]
     },
     {
       "name": "FIDDLE_E2E_FOREGROUND",
@@ -959,7 +1056,10 @@
       "units": [
         "electron-fiddle"
       ],
-      "what": "Lets macOS E2E test windows open in front when set to 1."
+      "what": "Lets macOS E2E test windows open in front when set to 1.",
+      "used_for": [
+        "tests"
+      ]
     },
     {
       "name": "GITHUB_OUTPUT",
@@ -2161,12 +2261,6 @@
       "unit": null,
       "what": "Optional distribution signing needs platform signing accounts and keys.",
       "why": "The documented signing setup is specific to packaging and external account configuration."
-    },
-    {
-      "what": "Type checking, formatting, lint and translation checks.",
-      "why": "These scripts run static checks or rewrite source formatting. They do not execute the unit suite, package the app or publish a release.",
-      "class": "other_kind",
-      "unit": "electron-fiddle"
     }
   ]
 }

@@ -1984,6 +1984,126 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--manifest-path",
+        "${{ matrix.workspace }}/Cargo.toml",
+        "--workspace",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:30",
+      "has": "cargo clippy --locked --manifest-path ${{ matrix.workspace }}/Cargo.toml --workspace --all-targets --all-features -- -D warnings",
+      "what": "Lints the crates and the examples, with every warning an error.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check",
+        "--manifest-path",
+        "${{ matrix.workspace }}/Cargo.toml"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:32",
+      "has": "cargo fmt --all --check --manifest-path ${{ matrix.workspace }}/Cargo.toml",
+      "what": "Checks that the code of the crates and of the examples is formatted.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "hack",
+        "--no-private",
+        "--exclude",
+        "axum-macros",
+        "check-external-types",
+        "--all-features"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:83",
+      "has": "cargo hack --no-private --exclude axum-macros check-external-types --all-features",
+      "what": "Checks that the public interface of the crates shows only the types of other crates that are allowed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "axum",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "EmbarkStudios/cargo-deny-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:160",
+      "has": "EmbarkStudios/cargo-deny-action@v2",
+      "what": "Checks the dependencies of axum: known vulnerabilities, banned crates, licences and sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo-sort",
+        "--workspace",
+        "--grouped",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:210",
+      "has": "cargo-sort --workspace --grouped --check",
+      "also_in": [
+        ".github/workflows/CI.yml:212"
+      ],
+      "what": "Checks that the dependencies are written in alphabetical order in the crates and in the examples.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crate-ci/typos@v1.52.2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:221",
+      "has": "crate-ci/typos@v1.52.2",
+      "what": "Checks the spelling in the files of the repository.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2624,12 +2744,6 @@
       "unit": "tower-serve",
       "what": "No debug launcher is declared for tower-serve",
       "why": "tower-serve is a pure Rust library crate without a debug configuration."
-    },
-    {
-      "class": "other_kind",
-      "unit": "axum",
-      "what": "Clippy, rustfmt, cargo-deny, cargo-sort, external type checks and spelling checks in .github/workflows/CI.yml.",
-      "why": "These checks inspect code style and dependency policy."
     }
   ]
 }

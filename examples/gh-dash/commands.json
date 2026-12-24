@@ -1327,7 +1327,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dlvhdr/gh-dash/v4",
       "root": ".",
       "argv": [
@@ -1365,7 +1365,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dlvhdr/gh-dash/v4",
       "root": ".",
       "argv": [
@@ -1559,6 +1559,151 @@
         }
       ],
       "interactive": true,
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/dlvhdr/gh-dash/v4",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run",
+        "--path-mode=abs",
+        "--config=.golangci.yml",
+        "--timeout=5m"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:111",
+      "has": "golangci-lint run --path-mode=abs --config=\".golangci.yml\" --timeout=5m",
+      "what": "Lints the Go code with golangci-lint (task lint).",
+      "in_daodan": "not measured",
+      "note": "The task sets GOEXPERIMENT to null."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/dlvhdr/gh-dash/v4",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run",
+        "--path-mode=abs",
+        "--config=.golangci.yml",
+        "--timeout=5m",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:118",
+      "has": "golangci-lint run --path-mode=abs --config=\".golangci.yml\" --timeout=5m --fix",
+      "what": "Lints the Go code with golangci-lint and corrects what it can (task lint:fix).",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files. The task sets GOEXPERIMENT to null."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/dlvhdr/gh-dash/v4",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yml:18",
+      "has": "golangci/golangci-lint-action@v9",
+      "what": "Lints the Go code with golangci-lint in the CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/dlvhdr/gh-dash/v4",
+      "root": ".",
+      "argv": [
+        "gofumpt",
+        "-w",
+        "$(git ls-files *.go)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:140",
+      "has": "gofumpt -w $(git ls-files '*.go')",
+      "what": "Formats the Go code with gofumpt (task fmt).",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/dlvhdr/gh-dash/v4",
+      "root": ".",
+      "argv": [
+        "nerdfix",
+        "check",
+        "$(fd --extension go)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:145",
+      "has": "nerdfix check $(fd --extension go)",
+      "what": "Looks in the Go code for icons of Nerd Fonts that are no longer valid.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/dlvhdr/gh-dash/v4",
+      "root": ".",
+      "argv": [
+        "nerdfix",
+        "fix",
+        "--format=json",
+        "$(fd --extension go)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:150",
+      "has": "nerdfix fix --format=json $(fd --extension go)",
+      "what": "Corrects in the Go code the icons of Nerd Fonts that are no longer valid.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/dlvhdr/gh-dash/v4",
+      "root": ".",
+      "argv": [
+        "sponsors",
+        "apply",
+        "sponsors.json",
+        "gh://dlvhdr/sponsors/readme.tpl.md",
+        "./README.md"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:178",
+      "has": "sponsors apply sponsors.json gh://dlvhdr/sponsors/readme.tpl.md ./README.md",
+      "also_in": [
+        ".github/workflows/sponsors.yml:26"
+      ],
+      "what": "Writes the list of the sponsors in README.md again, after generating it on the line before (task docs-sponsors).",
+      "in_daodan": "not measured",
+      "note": "A workflow runs it every day and commits the result to main."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "OctoGuide/bot@0.21.10"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/octoguide.yml:6",
+      "has": "OctoGuide/bot@0.21.10",
+      "what": "Checks that a pull request has a conventional title, its tasks done and a linked issue; for the owner only the title.",
       "in_daodan": "not measured"
     }
   ],
@@ -2339,8 +2484,8 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "Lint, format, repository automation and generated content have no command kind.",
-      "why": "Lint: task lint and lint:fix (Taskfile.yaml:111, 118) which clear GOEXPERIMENT (Taskfile.yaml:113, 120), and the golangci-lint action (.github/workflows/lint.yml:18). Format and font checks: task fmt, check-nerd-font and fix-nerd-font (Taskfile.yaml:140, 145, 150). Generated content: task docs-sponsors (Taskfile.yaml:177), run and committed to main every day by .github/workflows/sponsors.yml:26. Automation: the OctoGuide bot (.github/workflows/octoguide.yml:6). Generic launcher: pnpm astro (docs/package.json:10)."
+      "what": "pnpm astro, docs/package.json:10.",
+      "why": "It is the bare command line of Astro and needs a subcommand; the uses with a subcommand have their own entries."
     },
     {
       "class": "no_ui_tests",

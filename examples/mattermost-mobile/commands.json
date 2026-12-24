@@ -3230,7 +3230,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "mattermost-mobile-maestro",
       "root": ".",
       "argv": [
@@ -4855,6 +4855,1173 @@
         "NotificationService",
         "MattermostShare"
       ]
+    },
+    {
+      "kind": "checks",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "--ignore-pattern",
+        ".gitignore",
+        "--ignore-pattern",
+        "node_modules",
+        "--quiet",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:202",
+      "has": "eslint --ignore-pattern .gitignore --ignore-pattern node_modules --quiet .",
+      "also_in": [
+        ".github/actions/test/action.yaml:14",
+        ".cursor/cursor.md:12"
+      ],
+      "what": "Lints the sources of the app with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "lint",
+        "&&",
+        "npm",
+        "run",
+        "tsc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:187",
+      "has": "npm run lint && npm run tsc",
+      "also_in": [
+        ".github/workflows/ci.yml:28",
+        ".cursor/cursor.md:14"
+      ],
+      "what": "Lints the sources of the app and checks their types.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [
+        "NODE_OPTIONS=--max_old_space_size=12000",
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:214",
+      "has": "NODE_OPTIONS=--max_old_space_size=12000 tsc --noEmit",
+      "also_in": [
+        ".github/actions/test/action.yaml:16",
+        "CLAUDE.md:43"
+      ],
+      "what": "Checks the types of the app with the TypeScript compiler.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "lint",
+        "--",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:192",
+      "has": "npm run lint -- --fix",
+      "also_in": [
+        "CLAUDE.md:46"
+      ],
+      "what": "Lints the sources of the app and rewrites what ESLint can correct by itself.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [
+        "./scripts/clean.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:189",
+      "has": "./scripts/clean.sh",
+      "also_in": [
+        "CLAUDE.md:57"
+      ],
+      "what": "Deletes the installed dependencies, the Pods, the build output, the copied icon fonts and the watchman watch of the project.",
+      "in_daodan": "not measured",
+      "note": "It also deletes node_modules, so the project must be installed again."
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "mmjstool",
+        "--",
+        "i18n",
+        "extract-mobile"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:194",
+      "has": "npm run mmjstool -- i18n extract-mobile",
+      "also_in": [
+        "CLAUDE.md:339"
+      ],
+      "what": "Extracts the strings of the code into assets/base/i18n/en.json, which is kept in the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "mmjstool",
+        "--",
+        "i18n",
+        "clean-empty-mobile",
+        "--mobile-dir",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:193",
+      "has": "npm run mmjstool -- i18n clean-empty-mobile --mobile-dir .",
+      "what": "Removes the empty translations from the language files kept in the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [
+        "./scripts/intune-disable.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:197",
+      "has": "./scripts/intune-disable.sh",
+      "what": "Removes the private Intune module and empties its submodule, puts ios/Podfile.lock and the Xcode project back from Git and installs the Pods again without Intune.",
+      "in_daodan": "not measured",
+      "note": "It discards the local changes of the two iOS files and the uncommitted changes in the submodule."
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [
+        "./scripts/intune-status.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:201",
+      "has": "./scripts/intune-status.sh",
+      "what": "Prints whether the Intune submodule and module are linked in this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [
+        "sh",
+        "./scripts/pre-commit.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/pre-commit:1",
+      "has": "sh ./scripts/pre-commit.sh",
+      "what": "Refuses a commit that holds Intune files or settings, then lints with ESLint, with its corrections, the staged files and checks the types.",
+      "in_daodan": "not measured",
+      "note": "It runs as a Git hook at each commit."
+    },
+    {
+      "kind": "checks",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [
+        "./scripts/precommit/i18n.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:34",
+      "has": "./scripts/precommit/i18n.sh",
+      "also_in": [
+        ".github/actions/test/action.yaml:42",
+        ".cursor/scripts/cloud-agent-smoke.sh:38"
+      ],
+      "what": "Checks that en.json holds the strings of the code and that no language file has empty translations.",
+      "in_daodan": "not measured",
+      "note": "The script may rewrite the language files while it checks them."
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [
+        "./scripts/regen-i18n.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/regen-i18n.sh:8",
+      "has": "npm run i18n-extract",
+      "what": "Empties en.json, extracts the strings of the code into it again and rebuilds the copies in dist/assets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [
+        "./scripts/read-coverage.sh",
+        "./main-coverage/coverage-summary.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/test-coverage/action.yml:70",
+      "has": "./scripts/read-coverage.sh ./main-coverage/coverage-summary.json",
+      "what": "Reads the coverage totals of the main branch from their JSON summary into the variables of the job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [
+        "./scripts/compare-coverage.sh",
+        "./main-coverage",
+        "./coverage",
+        "${{ github.event.pull_request.number }}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/test-coverage/action.yml:87",
+      "has": "./scripts/compare-coverage.sh",
+      "what": "Compares the coverage of the pull request with the one of the main branch and writes the report.",
+      "in_daodan": "not measured",
+      "note": "Its status decides the outcome of the coverage job."
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [
+        "./scripts/get_latest_build_number.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/bump.sh:44",
+      "has": "./scripts/get_latest_build_number.sh",
+      "what": "Prints the highest Android build number found on the remote branches.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [
+        "./scripts/bump.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/bump.sh:92",
+      "has": "gh pr create",
+      "what": "Raises the version or the build number on a new branch through the fastlane lanes, commits it and, when asked, pushes it and opens the pull request.",
+      "in_daodan": "not measured",
+      "note": "BUMP_BUILD_NUMBER or BUMP_VERSION_NUMBER must be set; CREATE_PR makes it push."
+    },
+    {
+      "kind": "tests",
+      "unit": "mattermost-mobile-e2e",
+      "root": "detox",
+      "argv": [
+        "npm",
+        "run",
+        "lint",
+        "&&",
+        "npm",
+        "run",
+        "tsc",
+        "&&",
+        "npm",
+        "run",
+        "test:unit",
+        "&&",
+        "npm",
+        "run",
+        "validate:flow-headers"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "detox/package.json:60",
+      "has": "npm run lint && npm run tsc && npm run test:unit && npm run validate:flow-headers",
+      "runner": "node:test",
+      "what": "Lints the suite, checks its types, runs the unit tests of its helpers and checks the headers of the Maestro flows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "mattermost-mobile-e2e",
+      "root": "detox",
+      "argv": [
+        "eslint",
+        "--ignore-pattern",
+        "node_modules",
+        "--quiet",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "detox/package.json:64",
+      "has": "eslint --ignore-pattern node_modules --quiet .",
+      "what": "Lints the sources of the end to end suite with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "mattermost-mobile-e2e",
+      "root": "detox",
+      "argv": [
+        "NODE_OPTIONS=--max_old_space_size=12000",
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "detox/package.json:69",
+      "has": "NODE_OPTIONS=--max_old_space_size=12000 tsc --noEmit",
+      "also_in": [
+        ".github/workflows/ci.yml:58",
+        ".cursor/scripts/cloud-agent-smoke.sh:44"
+      ],
+      "what": "Checks the types of the end to end suite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "mattermost-mobile-e2e",
+      "root": "detox",
+      "argv": [
+        "bash",
+        "maestro/scripts/validate-flow-headers.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "detox/package.json:61",
+      "has": "bash maestro/scripts/validate-flow-headers.sh",
+      "also_in": [
+        ".github/workflows/ci.yml:84",
+        ".github/workflows/e2e-detox-pr.yml:888",
+        ".cursor/cursor.md:18"
+      ],
+      "what": "Checks that each Maestro flow has the header of its test case.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile-e2e",
+      "root": "detox",
+      "argv": [
+        "detox",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "detox/package.json:63",
+      "has": "detox clean",
+      "what": "Runs the clean command of Detox, which removes what Detox keeps on the machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile-e2e",
+      "root": "detox",
+      "argv": [
+        "node",
+        "save_report.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "detox/package.json:65",
+      "has": "node save_report.js",
+      "also_in": [
+        ".github/workflows/e2e-ios-template.yml:1274",
+        ".github/workflows/e2e-android-template.yml:861"
+      ],
+      "what": "Saves the artifacts of a run to S3, sends its results to Zephyr Scale and the summary to the channel, as the variables ask.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile-e2e",
+      "root": "detox",
+      "argv": [
+        "node",
+        "save_maestro_zephyr.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "detox/package.json:66",
+      "has": "node save_maestro_zephyr.js",
+      "also_in": [
+        ".github/workflows/e2e-maestro-template.yml:733",
+        ".github/workflows/e2e-maestro-template.yml:1482"
+      ],
+      "what": "Sends the JUnit results of the Maestro flows to Zephyr Scale.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "mattermost-mobile-e2e",
+      "root": ".",
+      "argv": [
+        "node",
+        "detox/utils/check-server-mutation-manifest.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:64",
+      "has": "node detox/utils/check-server-mutation-manifest.js",
+      "what": "Checks that the list of the specs that change the server agrees with the specs themselves.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile-e2e",
+      "root": ".",
+      "argv": [
+        "node",
+        "detox/utils/tsio-report-status.js",
+        "--composite-identity=$IDENTITY",
+        "--total-reports-expected=$TOTAL",
+        "--github-token=$GITHUB_TOKEN",
+        "--context=$CONTEXT",
+        "--upstream-succeeded=$UPSTREAM",
+        "--cancelled=$CANCELLED",
+        "--e2e-override=$E2E_OVERRIDE",
+        "--announce-triage=$ANNOUNCE_TRIAGE",
+        "--poll-attempts=24"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e-ios-template.yml:1249",
+      "has": "node detox/utils/tsio-report-status.js",
+      "also_in": [
+        ".github/workflows/e2e-android-template.yml:836",
+        ".github/workflows/e2e-maestro-template.yml:713",
+        ".github/workflows/e2e-maestro-template.yml:1462"
+      ],
+      "what": "Reads the report group of a job from Mattermost Test IO and writes its outcome as a commit status.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile-e2e",
+      "root": ".",
+      "argv": [
+        "node",
+        "detox/utils/tsio-channel-notify-rollup.js",
+        "--job-configs=$JOB_CONFIGS",
+        "--upstream-succeeded=$UPSTREAM",
+        "--poll-attempts=6",
+        "||",
+        "true"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e-detox-pr.yml:1297",
+      "has": "node detox/utils/tsio-channel-notify-rollup.js",
+      "also_in": [
+        ".github/workflows/compatibility-matrix-testing.yml:1026"
+      ],
+      "what": "Sends the summary of the end to end results of a run to a Mattermost channel.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile-e2e",
+      "root": ".",
+      "argv": [
+        "node",
+        "detox/utils/tsio-triage-settle.js",
+        "--repository=$GITHUB_REPOSITORY",
+        "--sha=$SHA",
+        "--run-id=$GITHUB_RUN_ID",
+        "--lanes=$LANES"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e-detox-pr.yml:1430",
+      "has": "node detox/utils/tsio-triage-settle.js",
+      "what": "Settles the triage check of the pull request when the jobs of a run have finished.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile-e2e",
+      "root": ".",
+      "argv": [
+        "node",
+        "detox/utils/merge-jest-results-for-tsio.js",
+        "--dir",
+        "detox/artifacts",
+        "--repo-root",
+        "${GITHUB_WORKSPACE}",
+        "--expected-specs",
+        "$EXPECTED_SPECS",
+        "--output",
+        "detox/artifacts/jest-results-merged.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e-ios-template.yml:1151",
+      "has": "node detox/utils/merge-jest-results-for-tsio.js",
+      "also_in": [
+        ".github/workflows/e2e-android-template.yml:738"
+      ],
+      "what": "Merges the Jest results of the shards into the report that Mattermost Test IO takes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile-e2e",
+      "root": ".",
+      "argv": [
+        "node",
+        "detox/utils/write-tsio-failure-stub.mjs",
+        "--format",
+        "jest",
+        "--output",
+        "detox/artifacts/jest-results-merged.json",
+        "--job-name",
+        "$TSIO_SHARD_NAME",
+        "--reason",
+        "Detox job failed or was cancelled before jest-results.json was written"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e-ios-template.yml:1177",
+      "has": "node detox/utils/write-tsio-failure-stub.mjs",
+      "also_in": [
+        ".github/workflows/e2e-android-template.yml:764",
+        ".github/workflows/e2e-maestro-template.yml:649",
+        ".github/workflows/e2e-maestro-template.yml:1398"
+      ],
+      "what": "Writes a minimal failed result for Mattermost Test IO when a job died before its report existed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile-e2e",
+      "root": "detox",
+      "argv": [
+        "node",
+        "utils/triage-evidence.js",
+        "--results",
+        "artifacts/jest-results.json",
+        "--log",
+        "$RUNNER_TEMP/detox-run.log",
+        "--dir",
+        "artifacts/triage-evidence",
+        "--artifacts",
+        "artifacts",
+        "--out",
+        "artifacts/triage-evidence/evidence-${{ matrix.runId }}.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e-ios-template.yml:920",
+      "has": "node utils/triage-evidence.js --results artifacts/jest-results.json --log \"$RUNNER_TEMP/detox-run.log\" --dir artifacts/triage-evidence --artifacts artifacts",
+      "also_in": [
+        ".github/workflows/e2e-android-template.yml:568"
+      ],
+      "what": "Collects the screenshots and errors of each failed Detox test for the triage of a run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile-maestro",
+      "root": ".",
+      "argv": [
+        "node",
+        "detox/utils/maestro-triage-evidence.js",
+        "--report",
+        "build/maestro-report.xml",
+        "--build",
+        "build",
+        "--device-log",
+        "build/sim-device.log",
+        "--dir",
+        "build/triage-evidence",
+        "--out",
+        "build/triage-evidence/evidence.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e-maestro-template.yml:620",
+      "has": "node detox/utils/maestro-triage-evidence.js --report build/maestro-report.xml --build build --device-log build/sim-device.log --dir build/triage-evidence --out build/triage-evidence/evidence.json",
+      "also_in": [
+        ".github/workflows/e2e-maestro-template.yml:1369"
+      ],
+      "what": "Collects the screenshot, the steps and the errors of each failed Maestro flow for the triage of a run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile-e2e",
+      "root": ".",
+      "argv": [
+        "node",
+        "detox/utils/spec-durations.js",
+        "--dir",
+        "detox/artifacts",
+        "--previous",
+        "detox/artifacts/spec-durations.json",
+        "--output",
+        "detox/artifacts/spec-durations.next.json",
+        "--key",
+        "$DURATIONS_KEY",
+        "--repo-root",
+        "$GITHUB_WORKSPACE"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e-ios-template.yml:1112",
+      "has": "node detox/utils/spec-durations.js",
+      "also_in": [
+        ".github/workflows/e2e-android-template.yml:706"
+      ],
+      "what": "Writes from the Jest results the list of the durations that balances the shards of the next runs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile-e2e",
+      "root": ".",
+      "argv": [
+        "node",
+        "detox/utils/flake-verify.js",
+        "--dir",
+        "fv-results",
+        "--repeats",
+        "$REPEATS",
+        "--specs",
+        "$SPECS",
+        "--targets",
+        "$TARGETS",
+        "--markdown",
+        "verdict.md",
+        "--out",
+        "verdict.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e-flake-verify.yml:305",
+      "has": "node detox/utils/flake-verify.js --dir fv-results --repeats \"$REPEATS\" --specs \"$SPECS\"",
+      "what": "Compares the repeated runs of the same specs on main and on the pull request and says whether the tests were fixed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile-e2e",
+      "root": ".",
+      "argv": [
+        "node",
+        "detox/utils/rerun-failed.js",
+        "--findings-dir",
+        "triage-findings"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e-detox-pr.yml:1161",
+      "has": "node detox/utils/rerun-failed.js --findings-dir triage-findings",
+      "also_in": [
+        ".github/workflows/compatibility-matrix-testing.yml:707"
+      ],
+      "what": "Works out from the triage of a run which failed specs run again on a fresh device.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile-e2e",
+      "root": ".",
+      "argv": [
+        "node",
+        "detox/utils/e2e-run-breakdown.js",
+        "run.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "detox/utils/e2e-run-breakdown.js:14",
+      "has": "node detox/utils/e2e-run-breakdown.js run.json",
+      "what": "Splits the outcome of one or more GitHub Actions runs by platform and framework.",
+      "in_daodan": "not measured",
+      "note": "It is run by hand, on the JSON of the runs."
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile-e2e",
+      "root": ".",
+      "argv": [
+        "aws",
+        "s3",
+        "cp",
+        "/tmp/build-cache.tar.gz",
+        "s3://${BUCKET}/${S3_KEY}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/s3-build-cache/action.yml:166",
+      "has": "aws s3 cp /tmp/build-cache.tar.gz \"s3://${BUCKET}/${S3_KEY}\"",
+      "also_in": [
+        ".github/actions/s3-build-cache/action.yml:119"
+      ],
+      "what": "Copies the archive of a test build to S3, from where later runs take it instead of building again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mattermost-mobile-e2e",
+      "root": ".",
+      "argv": [
+        "aws",
+        "s3",
+        "cp",
+        "$MANIFEST_PATH",
+        "s3://${BUCKET}/${S3_KEY}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/s3-spec-durations/action.yml:126",
+      "has": "aws s3 cp \"$MANIFEST_PATH\" \"s3://${BUCKET}/${S3_KEY}\"",
+      "also_in": [
+        ".github/actions/s3-spec-durations/action.yml:101"
+      ],
+      "what": "Copies the durations of the specs to S3, from where the next run takes them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "mattermost-mobile-maestro",
+      "root": "detox/maestro",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "detox/maestro/package.json:6",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the helpers of the Maestro suite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "mattermost-mobile-maestro",
+      "root": "detox/maestro",
+      "argv": [
+        "bash",
+        "scripts/validate-flow-headers.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "detox/maestro/package.json:10",
+      "has": "bash scripts/validate-flow-headers.sh",
+      "also_in": [
+        "detox/maestro/GUIDELINES.md:351",
+        "detox/maestro/AGENTS.md:8"
+      ],
+      "what": "Checks that each Maestro flow has the header of its test case.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastlane",
+      "root": "fastlane",
+      "argv": [
+        "bundle",
+        "exec",
+        "fastlane",
+        "ios",
+        "certs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fastlane/Fastfile:414",
+      "has": "lane :certs do",
+      "what": "Takes the signing certificates and profiles of the iOS app with match, when the key of App Store Connect is set.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "fastlane",
+      "root": "fastlane",
+      "argv": [
+        "bundle",
+        "exec",
+        "fastlane",
+        "set_app_version"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/bump.sh:80",
+      "has": "bundle exec fastlane set_app_version",
+      "also_in": [
+        "fastlane/Fastfile:82"
+      ],
+      "what": "Writes the version number of VERSION_NUMBER in the manifests and in the Android and iOS projects, and commits it when asked.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "fastlane",
+      "root": "fastlane",
+      "argv": [
+        "bundle",
+        "exec",
+        "fastlane",
+        "set_app_build_number"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/bump.sh:75",
+      "has": "bundle exec fastlane set_app_build_number",
+      "also_in": [
+        "fastlane/Fastfile:119"
+      ],
+      "what": "Raises the build number of the Android and iOS projects, and commits it when asked.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "fastlane",
+      "root": "fastlane",
+      "argv": [
+        "bundle",
+        "exec",
+        "fastlane",
+        "set_app_version_build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fastlane/Fastfile:150",
+      "has": "lane :set_app_version_build do",
+      "what": "Raises the version number and the build number of both platforms, through the other two lanes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastlane",
+      "root": "fastlane",
+      "argv": [
+        "bundle",
+        "exec",
+        "fastlane",
+        "configure"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fastlane/Fastfile:156",
+      "has": "lane :configure do",
+      "what": "Writes the settings taken from the environment into dist/assets/config.json before a build.",
+      "in_daodan": "not measured",
+      "note": "The build lanes call it."
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastlane",
+      "root": "fastlane",
+      "argv": [
+        "bundle",
+        "exec",
+        "fastlane",
+        "link_sentry"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fastlane/Fastfile:202",
+      "has": "lane :link_sentry do |options|",
+      "what": "Writes the Sentry files of a platform before its build, when Sentry is enabled.",
+      "in_daodan": "not measured",
+      "note": "The build lanes call it with os_type, ios or android."
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastlane",
+      "root": "fastlane",
+      "argv": [
+        "bundle",
+        "exec",
+        "fastlane",
+        "ios",
+        "update_settings"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fastlane/Fastfile:502",
+      "has": "lane :update_settings do",
+      "what": "Writes the name, the identifiers and the schemes of the app into the iOS projects before a build.",
+      "in_daodan": "not measured",
+      "note": "The iOS build lanes call it."
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastlane",
+      "root": "fastlane",
+      "argv": [
+        "bundle",
+        "exec",
+        "fastlane",
+        "ios",
+        "replace_assets"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fastlane/Fastfile:677",
+      "has": "lane :replace_assets do",
+      "what": "Copies the release icons and splash screen, when asked, and writes the app name in the texts of the iOS project before a build.",
+      "in_daodan": "not measured",
+      "note": "The iOS build lanes call it."
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastlane",
+      "root": "fastlane",
+      "argv": [
+        "bundle",
+        "exec",
+        "fastlane",
+        "android",
+        "replace_assets"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fastlane/Fastfile:946",
+      "has": "lane :replace_assets do",
+      "what": "Copies the notification sounds and, when asked, the release icons and splash screen into the Android project before a build.",
+      "in_daodan": "not measured",
+      "note": "The Android build lanes call it."
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastlane",
+      "root": "fastlane",
+      "argv": [
+        "bundle",
+        "exec",
+        "fastlane",
+        "android",
+        "update_identifiers"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fastlane/Fastfile:864",
+      "has": "lane :update_identifiers do",
+      "what": "Writes the name, the identifier and the schemes of the app into the Android project before a build.",
+      "in_daodan": "not measured",
+      "note": "The Android build lanes call it."
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastlane",
+      "root": "fastlane",
+      "argv": [
+        "bundle",
+        "exec",
+        "fastlane",
+        "android",
+        "pinned_certificates"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fastlane/Fastfile:955",
+      "has": "lane :pinned_certificates do",
+      "what": "Copies the pinned certificates into the assets of the Android project before a build.",
+      "in_daodan": "not measured",
+      "note": "The Android build lane calls it."
+    },
+    {
+      "kind": "prepares",
+      "unit": "mattermost-mobile",
+      "root": "ios",
+      "argv": [
+        "snyk",
+        "sbom",
+        "--format=cyclonedx1.6+json",
+        "--file=Podfile.lock",
+        "--json-file-output=../sbom-ios.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/github-release.yml:68",
+      "has": "snyk sbom --format=cyclonedx1.6+json --file=Podfile.lock --json-file-output=../sbom-ios.json",
+      "what": "Writes the bill of materials of the iOS dependencies for the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "mattermost-mobile",
+      "root": "android",
+      "argv": [
+        "snyk",
+        "sbom",
+        "--format=cyclonedx1.6+json",
+        "--all-projects",
+        "--json-file-output=../sbom-android.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/github-release.yml:111",
+      "has": "snyk sbom --format=cyclonedx1.6+json --all-projects --json-file-output=../sbom-android.json",
+      "what": "Writes the bill of materials of the Android dependencies for the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [
+        "snyk",
+        "sbom",
+        "--format=cyclonedx1.6+json",
+        "--json-file-output=sbom-top-level.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/github-release.yml:182",
+      "has": "snyk sbom --format=cyclonedx1.6+json --json-file-output=sbom-top-level.json",
+      "what": "Writes the bill of materials of the root project for the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [
+        "cyclonedx",
+        "merge",
+        "--input-files",
+        "sbom-top-level.json",
+        "sbom-android.json",
+        "sbom-ios.json",
+        "--input-format=json",
+        "--output-file=$SBOM_FILENAME",
+        "--output-format=json",
+        "--output-version=v1_6"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/github-release.yml:185",
+      "has": "cyclonedx merge",
+      "what": "Merges the three bills of materials into the one that the release publishes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [
+        "cyclonedx",
+        "validate",
+        "--input-file=$SBOM_FILENAME"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/github-release.yml:193",
+      "has": "cyclonedx validate --input-file=\"$SBOM_FILENAME\"",
+      "what": "Checks that the merged bill of materials is a valid CycloneDX file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:42",
+      "has": "github/codeql-action/analyze@v3",
+      "what": "Scans the code for security defects with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "anthropics/claude-code-action@26ec041249acb0a944c0a47b6c0c13f05dbc5b44"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs-impact-review.yml:49",
+      "has": "anthropics/claude-code-action@26ec041249acb0a944c0a47b6c0c13f05dbc5b44",
+      "what": "Has a model judge whether a pull request asks for changes of the public documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "mattermost/mattermost-test-automation-toolkit/.github/workflows/pr-test-analysis.yml@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-test-analysis.yml:40",
+      "has": "mattermost/mattermost-test-automation-toolkit/.github/workflows/pr-test-analysis.yml@main",
+      "also_in": [
+        ".github/workflows/pr-test-analysis-override.yml:25"
+      ],
+      "what": "Has the shared workflow of Mattermost analyse the tests of a pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "mattermost-mobile",
+      "root": ".",
+      "argv": [
+        "grep",
+        "-q",
+        "mattermost-intune\\|IntuneMAMSwift",
+        "ios/Podfile.lock"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/validate-intune-clean.yml:25",
+      "has": "grep -q \"mattermost-intune\\|IntuneMAMSwift\" ios/Podfile.lock",
+      "also_in": [
+        ".github/workflows/validate-intune-clean.yml:66",
+        ".github/workflows/validate-intune-clean.yml:83",
+        ".github/workflows/validate-intune-clean.yml:105",
+        ".github/workflows/validate-intune-clean.yml:127"
+      ],
+      "what": "Fails when the committed files hold Intune dependencies or settings: the lockfiles, Info.plist, the entitlements and the Xcode project.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -14270,26 +15437,14 @@
     {
       "class": "other_kind",
       "unit": "mattermost-mobile",
-      "what": "lint, check, tsc, fix, clean, mmjstool, i18n-extract, i18n-clean-empty, intune:disable, intune:status, scripts/pre-commit.sh and scripts/precommit/i18n.sh (git hook), scripts/regen-i18n.sh, scripts/read-coverage.sh and scripts/compare-coverage.sh (coverage of the CI), scripts/mitmdump-flow-parsing.py (add-on of the proxy), scripts/get_latest_build_number.sh, scripts/bump.sh (raises the version or the build number, commits and can open the pull request), the Jest suite .github/actions/compute-e2e-build-fingerprint/paths.test.js that no workflow and no script names",
-      "why": "lint, type check, texts, coverage, cleaning and version numbers have no kind; the Jest suite would run only by a hand-written command"
-    },
-    {
-      "class": "other_kind",
-      "unit": "mattermost-mobile-e2e",
-      "what": "check, lint, tsc, validate:flow-headers, clean-detox, e2e:save-report, e2e:save-maestro-zephyr, the CI's check-server-mutation-manifest.js and the scripts of detox/utils that report to Mattermost Test IO, Zephyr Scale and the channels; the copies of a build and of the spec durations to and from S3 (.github/actions/s3-build-cache/action.yml:166, .github/actions/s3-spec-durations/action.yml:126)",
-      "why": "lint, type check, cleaning, reports and caches of the CI"
-    },
-    {
-      "class": "other_kind",
-      "unit": "mattermost-mobile-maestro",
-      "what": "check, validate-headers",
-      "why": "type check and header check"
+      "what": "The script mmjstool of package.json, scripts/mitmdump-flow-parsing.py and the Jest suite .github/actions/compute-e2e-build-fingerprint/paths.test.js",
+      "why": "mmjstool is a bare pass-through to the tool, the Python file is an add-on that the proxy loads and not a command, and no workflow or script names the Jest suite."
     },
     {
       "class": "other_kind",
       "unit": "fastlane",
-      "what": "certs, set_app_version, set_app_build_number, set_app_version_build, configure, link_sentry, update_settings, replace_assets, update_identifiers and pinned_certificates of fastlane/Fastfile",
-      "why": "steps that the build and deploy lanes or scripts/bump.sh call: they change versions, names, icons and certificates, which has no kind; the file fastlane/README.md is old: its lanes dev, beta and release do not exist in fastlane/Fastfile, so they are not commands"
+      "what": "The lanes dev, beta and release of fastlane/README.md",
+      "why": "The page is old: fastlane/Fastfile does not declare these lanes, so they are not commands."
     },
     {
       "class": "secret_in_source",
@@ -14356,12 +15511,6 @@
       "unit": "NotificationService",
       "what": "the scheme NotificationService names no debugger",
       "why": "selectedDebuggerIdentifier is empty in ios/Mattermost.xcodeproj/xcshareddata/xcschemes/NotificationService.xcscheme:45; the extension runs, but not under a debugger"
-    },
-    {
-      "class": "other_kind",
-      "unit": "mattermost-mobile",
-      "what": "snyk sbom, cyclonedx merge and cyclonedx validate (github-release.yml:68, :111, :182, :185, :193), the CodeQL analysis (codeql-analysis.yml), the reviews of documentation and tests with a model (docs-impact-review.yml, pr-test-analysis.yml) and the checks of the Intune settings (validate-intune-clean.yml)",
-      "why": "bills of materials, code analysis and reviews have no kind"
     },
     {
       "class": "not_established",

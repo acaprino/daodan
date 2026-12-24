@@ -1845,6 +1845,23 @@
       ],
       "in_daodan": "not measured",
       "what": "Installs the two browsers of the test and their system libraries."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "semgrep",
+        "ci"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/semgrep.yml:23",
+      "has": "semgrep ci",
+      "what": "Scans the repository for security defects with Semgrep; on a pull request it reports only the findings that the change introduces.",
+      "in_daodan": "not measured",
+      "note": "It takes SEMGREP_APP_TOKEN."
     }
   ],
   "environment": [
@@ -2198,12 +2215,6 @@
     }
   ],
   "gaps": [
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "semgrep ci (.github/workflows/semgrep.yml:23), on the whole repository.",
-      "why": "It is a static scan, none of the five kinds; SEMGREP_APP_TOKEN serves only it, and no value of used_for says scan, so the entry carries release."
-    },
     {
       "class": "secret_in_source",
       "unit": "01-Login",

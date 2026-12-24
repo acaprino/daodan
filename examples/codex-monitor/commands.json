@@ -2148,6 +2148,381 @@
       },
       "what": "Archives the iOS app, uploads the IPA to App Store Connect with asc, settles export compliance, assigns the TestFlight group and submits the build for external beta review.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "codex-monitor@.",
+      "root": ".",
+      "argv": [
+        "eslint",
+        ".",
+        "--ext",
+        ".ts,.tsx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:17",
+      "has": "eslint . --ext .ts,.tsx",
+      "also_in": [
+        ".github/workflows/ci.yml:21",
+        "README.md:254",
+        ".codex/environments/environment.toml:13",
+        "package.json:18"
+      ],
+      "what": "Lints the TypeScript sources with ESLint.",
+      "in_daodan": "not measured",
+      "note": "The script lint:ds runs the same command under another name."
+    },
+    {
+      "kind": "checks",
+      "unit": "codex-monitor@.",
+      "root": ".",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:26",
+      "has": "tsc --noEmit",
+      "also_in": [
+        ".github/workflows/ci.yml:33",
+        "README.md:244",
+        "README.md:256",
+        "AGENTS.md:124",
+        "AGENTS.md:138",
+        ".codex/environments/environment.toml:12",
+        ".codex/skills/app-server-events-sync/SKILL.md:42",
+        "docs/multi-agent-sync-runbook.md:126"
+      ],
+      "what": "Checks the types of the frontend without writing any output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "codex-monitor@src-tauri",
+      "root": "src-tauri",
+      "argv": [
+        "cargo",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:257",
+      "has": "cargo check",
+      "from_docs": true,
+      "also_in": [
+        "AGENTS.md:126",
+        "AGENTS.md:139",
+        ".codex/environments/environment.toml:15",
+        ".codex/skills/app-server-events-sync/SKILL.md:44",
+        "docs/multi-agent-sync-runbook.md:128"
+      ],
+      "what": "Checks that the Rust backend compiles, without producing a program.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "codex-monitor@.",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "codemod:modal-shell",
+        "&&",
+        "npm",
+        "run",
+        "codemod:panel-shell",
+        "&&",
+        "npm",
+        "run",
+        "codemod:toast-shell"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "npm run codemod:modal-shell && npm run codemod:panel-shell && npm run codemod:toast-shell",
+      "also_in": [
+        "package.json:19",
+        "package.json:20",
+        "package.json:21"
+      ],
+      "what": "Runs the three codemods that move the modals, panels and toasts of the sources to the shells of the design system.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
+    },
+    {
+      "kind": "maintains",
+      "unit": "codex-monitor@.",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "codemod:modal-shell",
+        "--",
+        "--dry-run",
+        "&&",
+        "npm",
+        "run",
+        "codemod:panel-shell",
+        "--",
+        "--dry-run",
+        "&&",
+        "npm",
+        "run",
+        "codemod:toast-shell",
+        "--",
+        "--dry-run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "npm run codemod:modal-shell -- --dry-run && npm run codemod:panel-shell -- --dry-run && npm run codemod:toast-shell -- --dry-run",
+      "what": "Runs the three codemods of the design system in dry-run mode, without writing to the sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "codex-monitor@src-tauri",
+      "root": "src-tauri",
+      "argv": [
+        "./target/debug/codex_monitor_daemonctl",
+        "status"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:121",
+      "has": "./target/debug/codex_monitor_daemonctl status",
+      "from_docs": true,
+      "also_in": [
+        "docs/mobile-ios-tailscale-blueprint.md:48"
+      ],
+      "what": "Shows whether the headless daemon runs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "codex-monitor@src-tauri",
+      "root": "src-tauri",
+      "argv": [
+        "./target/debug/codex_monitor_daemonctl",
+        "stop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:127",
+      "has": "./target/debug/codex_monitor_daemonctl stop",
+      "from_docs": true,
+      "what": "Stops the headless daemon.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "codex-monitor@src-tauri",
+      "root": "src-tauri",
+      "argv": [
+        "./target/debug/codex_monitor_daemonctl",
+        "command-preview"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:130",
+      "has": "./target/debug/codex_monitor_daemonctl command-preview",
+      "from_docs": true,
+      "what": "Prints the command with which the control program would start the daemon.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "codex-monitor_iOS",
+      "root": ".",
+      "argv": [
+        "./scripts/build_run_ios_device.sh",
+        "--list-devices"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:176",
+      "has": "./scripts/build_run_ios_device.sh --list-devices",
+      "from_docs": true,
+      "also_in": [
+        "scripts/build_run_ios_device.sh:33"
+      ],
+      "what": "Lists the iPhones and iPads that devicectl knows, and builds nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "codex-monitor@src-tauri",
+      "root": "src-tauri",
+      "argv": [
+        "printf",
+        "{\"id\":2,\"method\":\"ping\"}\\n",
+        "|",
+        "nc",
+        "-w",
+        "1",
+        "127.0.0.1",
+        "4732"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "REMOTE_BACKEND_POC.md:46",
+      "has": "nc -w 1 127.0.0.1 4732",
+      "from_docs": true,
+      "what": "Probes a running daemon with netcat: the three lines of the page authenticate, ping it and list its workspaces.",
+      "in_daodan": "not measured",
+      "note": "The daemon must already listen on 127.0.0.1:4732."
+    },
+    {
+      "kind": "checks",
+      "unit": "codex-monitor@.",
+      "root": ".",
+      "argv": [
+        "find",
+        "src-tauri/target/release/bundle/appimage",
+        "-type",
+        "f",
+        "-name",
+        "*.AppImage*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:225",
+      "has": "find src-tauri/target/release/bundle/appimage -type f -name",
+      "what": "Fails the Linux release job when the build left no AppImage or no RPM package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "codex-monitor@.",
+      "root": ".",
+      "argv": [
+        "rpm",
+        "-qip",
+        "$rpm_file"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:373",
+      "has": "rpm -qip \"$rpm_file\"",
+      "what": "Reads the description and the requirements of each RPM package before the release, and fails when there is no package or one cannot be read.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "codex-monitor@.",
+      "root": ".",
+      "argv": [
+        "python3",
+        "-"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:526",
+      "has": "python3 -",
+      "what": "Checks with an inline script that every file named by the updater manifest latest.json is among the release artifacts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "codex-monitor@.",
+      "root": ".",
+      "argv": [
+        "npm",
+        "version",
+        "$NEXT_VERSION",
+        "--no-git-tag-version"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:631",
+      "has": "npm version \"$NEXT_VERSION\" --no-git-tag-version",
+      "also_in": [
+        ".github/workflows/release.yml:697"
+      ],
+      "what": "After a release, raises the patch version in package.json and, with inline scripts, in the Tauri, Cargo and iOS files, then pushes a branch and opens the pull request with gh pr create.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "codex-monitor@.",
+      "root": ".",
+      "argv": [
+        "git",
+        "-C",
+        "../Codex",
+        "fetch",
+        "--all",
+        "--prune",
+        "&&",
+        "git",
+        "-C",
+        "../Codex",
+        "rev-parse",
+        "origin/main"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/app-server-events.md:259",
+      "has": "git -C ../Codex fetch --all --prune && git -C ../Codex rev-parse origin/main",
+      "from_docs": true,
+      "also_in": [
+        "docs/app-server-events.md:271",
+        "docs/app-server-events.md:285"
+      ],
+      "what": "Updates the Codex checkout beside this repository and prints the commit that the page of supported events is compared with.",
+      "in_daodan": "not measured",
+      "note": "It needs a clone of Codex in ../Codex."
+    },
+    {
+      "kind": "maintains",
+      "unit": "codex-monitor@.",
+      "root": ".",
+      "argv": [
+        "rg",
+        "-n",
+        "SUPPORTED_APP_SERVER_METHODS",
+        "src/utils/appServerEvents.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".codex/skills/app-server-events-sync/references/quick-commands.md:15",
+      "has": "rg -n",
+      "from_docs": true,
+      "also_in": [
+        "docs/app-server-events.md:263"
+      ],
+      "what": "Lists the app-server methods that the app routes; with the other searches of the page over the Codex sources it shows which events and requests of the documentation to bring up to date.",
+      "in_daodan": "not measured",
+      "note": "The comparison needs a clone of Codex in ../Codex."
+    },
+    {
+      "kind": "maintains",
+      "unit": "codex-monitor@.",
+      "root": ".",
+      "argv": [
+        "git",
+        "log",
+        "--oneline",
+        "--",
+        "codex-rs/core/src/features.rs",
+        "codex-rs/core/src/features/legacy.rs",
+        "codex-rs/core/src/config/mod.rs",
+        "codex-rs/core/config.schema.json",
+        "codex-rs/core/src/agent/role.rs",
+        "codex-rs/core/src/agent/builtins/explorer.toml",
+        "codex-rs/core/src/agent/control.rs",
+        "codex-rs/core/src/tools/handlers/multi_agents.rs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/multi-agent-sync-runbook.md:46",
+      "has": "git log --oneline --",
+      "from_docs": true,
+      "what": "Lists the changes of the multi-agent sources of Codex, which a person then searches with rg, before the matching settings of the app are brought up to date.",
+      "in_daodan": "not measured",
+      "note": "It runs inside a clone of Codex in ../Codex."
     }
   ],
   "environment": [
@@ -4164,8 +4539,8 @@
     {
       "class": "other_kind",
       "unit": "codex-monitor@.",
-      "what": "lint and lint:ds (package.json:17-18), typecheck (package.json:26), the codemods (package.json:19-23), the tauri passthrough (package.json:28), cargo check (README.md:257, AGENTS.md:139), daemonctl status, stop and command-preview (README.md:121-130), the list of iOS devices (README.md:176), the netcat probe of the daemon (REMOTE_BACKEND_POC.md:45-47), the artifact checks of the release (release.yml:222-234, 361-375 and 523-550), the pull request that raises the version after a release (release.yml:601-701) and the comparison with the Codex sources (docs/app-server-events.md:259-296, docs/multi-agent-sync-runbook.md:44-60, .codex/skills)",
-      "why": "static checks, source rewrites, inspection and shutdown of a daemon, checks of built files and repository upkeep are outside the six command kinds"
+      "what": "npm run tauri (package.json:28).",
+      "why": "It only passes its arguments to the Tauri command line; the builds, starts and signature that use it have their own entries."
     },
     {
       "class": "outside_repository",

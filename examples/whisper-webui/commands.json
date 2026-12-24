@@ -1479,6 +1479,120 @@
       "what": "Publishes the released image of each program to GitHub Container Registry with the tag latest.",
       "note": "Only for a created release (IS_RELEASE is true).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "backend",
+      "root": "backend/nginx",
+      "argv": [
+        "nginx",
+        "-s",
+        "stop",
+        "-c",
+        "/path/to/Whisper-WebUI/backend/nginx/nginx.conf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/README.md:52",
+      "has": "nginx -s stop -c \"/path/to/Whisper-WebUI/backend/nginx/nginx.conf\"",
+      "from_docs": true,
+      "what": "Stops the nginx proxy of the back end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "logout"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-docker.yml:92",
+      "has": "docker logout",
+      "what": "Closes the session on Docker Hub after the images have been published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/jhj0517/Whisper-WebUI.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:56",
+      "has": "git clone https://github.com/jhj0517/Whisper-WebUI.git",
+      "from_docs": true,
+      "also_in": [
+        "README.md:95",
+        "backend/README.md:67",
+        "notebook/whisper-webui.ipynb:52"
+      ],
+      "what": "Downloads the sources of the project before an installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "nvidia-smi"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "notebook/whisper-webui.ipynb:31",
+      "has": "nvidia-smi",
+      "what": "Shows the GPU of the Colab runtime before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-r",
+        "$local_output_path"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "notebook/whisper-webui.ipynb:96",
+      "has": "!rm -r",
+      "also_in": [
+        "notebook/whisper-webui.ipynb:99"
+      ],
+      "what": "Deletes the local outputs folder, which a link to Google Drive then replaces, and lists what it holds.",
+      "in_daodan": "not measured",
+      "note": "It deletes the local results of an earlier run."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "rm",
+        "-rf",
+        "/opt/hostedtoolcache"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:27",
+      "has": "rm -rf /opt/hostedtoolcache",
+      "also_in": [
+        ".github/workflows/ci.yml:56",
+        ".github/workflows/ci.yml:81",
+        ".github/workflows/publish-docker.yml:24"
+      ],
+      "what": "Frees disk space on the runner before the installation.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2250,12 +2364,6 @@
       "unit": ".",
       "what": "listening port of bare python app.py, start-webui.sh, start-webui.bat, user-start-webui.bat, and Colab launch",
       "why": "neither app.py nor the launcher scripts set a default port; Gradio's default 7860 is declared only in docker-compose.yaml:16,21"
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "nginx -s stop (backend/README.md:52), docker logout (publish-docker.yml:92), git clone (README.md:56,95, backend/README.md:67, notebook/whisper-webui.ipynb:52), nvidia-smi (notebook/whisper-webui.ipynb:31), rm -r and ls on the outputs link (notebook/whisper-webui.ipynb:96,99) and rm -rf /opt/hostedtoolcache (.github/workflows/ci.yml:27,56,81, .github/workflows/publish-docker.yml:24)",
-      "why": "They stop the proxy, close the registry session, fetch the source, show the GPU, prepare the Drive link and free disk space on the runner: none tests, starts, builds, prepares, debugs or deploys. No lint or format command is declared."
     },
     {
       "class": "external_account_required",

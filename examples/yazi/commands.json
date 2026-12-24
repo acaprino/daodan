@@ -2327,6 +2327,329 @@
       "has": "git push --force origin tag nightly",
       "what": "Moves the tag nightly to the commit that was built, before the prerelease is updated.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--all"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check.yml:31",
+      "has": "cargo clippy --all",
+      "what": "Lints the workspace with Clippy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "-p",
+        "<package>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:62",
+      "has": "cargo clippy -p <package>",
+      "from_docs": true,
+      "what": "Lints one crate with Clippy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "find",
+        ".",
+        "-name",
+        "*.rs",
+        "-not",
+        "-path",
+        "./target/*",
+        "-exec",
+        "rustfmt",
+        "+nightly",
+        "--check",
+        "{}",
+        "+"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check.yml:48",
+      "has": "find . -name '*.rs' -not -path './target/*' -exec rustfmt +nightly --check {} +",
+      "what": "Checks the format of the Rust files with the nightly rustfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "rustfmt",
+        "+nightly",
+        "**/*.rs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:97",
+      "has": "rustfmt +nightly **/*.rs",
+      "from_docs": true,
+      "also_in": [
+        "AGENTS.md:63"
+      ],
+      "what": "Formats the Rust files with the nightly rustfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JohnnyMorganz/stylua-action@v5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check.yml:54",
+      "has": "JohnnyMorganz/stylua-action@v5",
+      "what": "Checks the format of the Lua files with StyLua.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "stylua",
+        "--color",
+        "always",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:64",
+      "has": "stylua --color always --check .",
+      "from_docs": true,
+      "what": "Checks the format of the Lua files with StyLua, by hand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "check",
+        "-p",
+        "<package>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:60",
+      "has": "cargo check -p <package>",
+      "from_docs": true,
+      "what": "Checks that one crate compiles, without writing a program.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "nix",
+        "type": "pkgs.nixfmt-tree"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "flake.nix:61",
+      "has": "pkgs.nixfmt-tree",
+      "what": "Formats the Nix files, when nix fmt is run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "rustup",
+        "toolchain",
+        "install",
+        "nightly",
+        "--profile",
+        "minimal"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check.yml:41",
+      "has": "rustup toolchain install nightly --profile minimal",
+      "what": "Installs the nightly toolchain that the format check needs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "rustup",
+        "component",
+        "add",
+        "rustfmt",
+        "--toolchain",
+        "nightly"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:96",
+      "has": "rustup component add rustfmt --toolchain nightly",
+      "from_docs": true,
+      "also_in": [
+        ".github/workflows/check.yml:42"
+      ],
+      "what": "Installs rustfmt in the nightly toolchain.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "scripts/bump.sh",
+        "<version>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/bump.sh:7",
+      "has": "Bumping version: $1",
+      "what": "Writes a new version in the manifests and in the changelog.",
+      "in_daodan": "not measured",
+      "note": "Its last line uses an ESLint configuration of the maintainer that is not in the repository."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": "scripts/icons",
+      "argv": [
+        "lua",
+        "generate.lua"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/icons/generate.lua:44",
+      "has": "io.open(p, \"w\"):write(s)",
+      "also_in": [
+        "CONTRIBUTING.md:116"
+      ],
+      "what": "Writes again the icon lists of the theme presets from a checkout of nvim-web-devicons.",
+      "in_daodan": "not measured",
+      "note": "The project does not write the command that runs it; its paths ask for the folder of the script."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dessant/lock-threads@v6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lock.yml:19",
+      "has": "dessant/lock-threads@v6",
+      "what": "Locks the issues, pull requests and discussions closed for thirty days.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "yazi-rs/.github/.github/workflows/moderate.yml@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/moderate.yml:18",
+      "has": "yazi-rs/.github/.github/workflows/moderate.yml@main",
+      "what": "Moderates the issues and pull requests by their labels, with a workflow of another repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "lee-dohm/no-response@v0.5.0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/no-response.yml:15",
+      "has": "lee-dohm/no-response@v0.5.0",
+      "what": "Closes the issues that wait a week for an answer of their author.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "yazi-rs/.github/.github/workflows/validate-issue.yml@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/validate-issue.yml:14",
+      "has": "yazi-rs/.github/.github/workflows/validate-issue.yml@main",
+      "what": "Checks the version that an issue reports, with a workflow of another repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "yazi-rs/.github/.github/workflows/validate-pr.yml@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/validate-pr.yml:12",
+      "has": "yazi-rs/.github/.github/workflows/validate-pr.yml@main",
+      "what": "Checks the list of a pull request, with a workflow of another repository.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -4362,12 +4685,6 @@
       "unit": "yazi-cli",
       "what": "No debug command or launcher is declared for ya",
       "why": "No .vscode, .idea, .run or launch.json is tracked and no document names gdb, lldb or a debug port; the only diagnostic asked of a user is the report of ya env (.github/ISSUE_TEMPLATE/bug.yml:32), and ya has no log file either, since only yazi-fm starts the logs (yazi-fm/src/logs.rs:18)."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Lint, format, type check and maintenance: cargo clippy --all (.github/workflows/check.yml:31), rustfmt +nightly --check (.github/workflows/check.yml:48), stylua --color always --check . (.github/workflows/check.yml:58), cargo clippy -p, rustfmt and cargo check -p (AGENTS.md:60-64), the nightly rustfmt they need (check.yml:41-42, CONTRIBUTING.md:96), the Nix formatter (flake.nix:61), scripts/bump.sh <version>, scripts/icons/generate.lua, and the workflows lock, moderate, no-response, validate-issue and validate-pr.",
-      "why": "No kind covers them. scripts/bump.sh rewrites the version in the manifests and the changelog and ends with an ESLint configuration of the maintainer outside the repository (line 20); scripts/icons/generate.lua rewrites the icon lists of the theme presets from a checkout of nvim-web-devicons (lines 2-7, 42)."
     },
     {
       "class": "outside_repository",

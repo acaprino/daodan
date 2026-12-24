@@ -6080,6 +6080,131 @@
       "source": "project",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ladle",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "./{packages,e2e}/*/{lib,src,tests}/**/*.{ts,tsx}",
+        "--max-warnings=0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:11",
+      "has": "eslint \\\"./{packages,e2e}/*/{lib,src,tests}/**/*.{ts,tsx}\\\" --max-warnings=0",
+      "also_in": [
+        ".github/workflows/ci.yml:43",
+        "CONTRIBUTING.md:44"
+      ],
+      "what": "Lints the TypeScript sources and tests of the packages and the fixtures with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ladle",
+      "root": ".",
+      "argv": [
+        "tsc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:14",
+      "has": "tsc",
+      "also_in": [
+        ".github/workflows/ci.yml:46",
+        "CONTRIBUTING.md:43"
+      ],
+      "what": "Checks the types of the workspace, the expected errors of type-tests included, without output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ladle",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "exec",
+        "lint-staged"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/pre-commit:1",
+      "has": "pnpm exec lint-staged",
+      "what": "Formats the staged files with Prettier and corrects the staged scripts with ESLint before each commit.",
+      "in_daodan": "not measured",
+      "note": "The commands for each kind of file are in .lintstagedrc."
+    },
+    {
+      "kind": "maintains",
+      "unit": "@ladle/react",
+      "root": "packages/ladle",
+      "argv": [
+        "rimraf",
+        "dist",
+        "&&",
+        "rimraf",
+        ".ladle",
+        "&&",
+        "rimraf",
+        "build",
+        "&&",
+        "rimraf",
+        "*.tsbuildinfo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/ladle/package.json:32",
+      "has": "rimraf dist && rimraf .ladle && rimraf build && rimraf *.tsbuildinfo",
+      "what": "Deletes the build output, the generated .ladle folder and the TypeScript build information of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "website",
+      "root": "packages/website",
+      "argv": [
+        "docusaurus",
+        "swizzle"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/website/package.json:9",
+      "has": "docusaurus swizzle",
+      "what": "Copies a component of the Docusaurus theme into the site, to change it there.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "website",
+      "root": "packages/website",
+      "argv": [
+        "docusaurus",
+        "clear"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/website/package.json:12",
+      "has": "docusaurus clear",
+      "what": "Deletes the caches and the build output of the documentation site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ladle",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "changeset"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:75",
+      "has": "pnpm changeset",
+      "from_docs": true,
+      "what": "Asks which package changed and how, and writes the note of the change in .changeset, which the release reads later.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -6694,32 +6819,26 @@
     {
       "class": "other_kind",
       "unit": "ladle",
-      "what": "The lint and typecheck scripts, the pre-commit hook and commitlint",
-      "why": "package.json:11 and :14 run ESLint and tsc, CI calls them at .github/workflows/ci.yml:43 and :46, and .husky/pre-commit:1 runs lint-staged: outside the six command kinds. tsc also checks the expected type errors of type-tests/, which no test runner executes. No hook calls commitlint. The lint scripts of the example, of the 11 fixtures and of e2e/playwright-config only print a message (e2e/addons/package.json:11, packages/example/package.json:9)."
+      "what": "commitlint, and the lint scripts of the example, of the fixtures and of e2e/playwright-config.",
+      "why": "commitlint has only a configuration: no hook, script or workflow runs it. The lint scripts named here only print that there is no lint."
     },
     {
       "class": "other_kind",
       "unit": "@ladle/react",
-      "what": "The cli and clean scripts (packages/ladle/package.json:31, :32)",
-      "why": "cli is the bare command line and needs a subcommand, whose uses have their own entries; clean deletes generated folders."
+      "what": "The cli script of packages/ladle/package.json:31.",
+      "why": "It is the bare command line and needs a subcommand; the uses with a subcommand have their own entries."
     },
     {
       "class": "other_kind",
       "unit": "test-programmatic",
-      "what": "The meta script (e2e/programmatic/package.json:10)",
-      "why": "It calls getMeta() and drops the result (e2e/programmatic/get-meta.js:3): nothing is printed, written or checked, and no other script or test calls it."
+      "what": "The meta script, e2e/programmatic/package.json:10.",
+      "why": "It calls getMeta() and drops the result (e2e/programmatic/get-meta.js:3): it prints, writes and checks nothing, and nothing calls it."
     },
     {
       "class": "other_kind",
       "unit": "website",
-      "what": "The docusaurus, swizzle, clear and lint scripts (packages/website/package.json:6, :9, :12, :13)",
-      "why": "Bare command, copy of a theme component, cleaning, and a lint that only prints a message."
-    },
-    {
-      "class": "other_kind",
-      "unit": "ladle",
-      "what": "pnpm changeset (CONTRIBUTING.md:75)",
-      "why": "It asks questions and writes a release note file in .changeset, which the release job reads later."
+      "what": "The docusaurus and lint scripts, packages/website/package.json:6 and :13.",
+      "why": "The first is the bare command line and needs a subcommand; the second only prints that there is no lint."
     },
     {
       "class": "no_tests",

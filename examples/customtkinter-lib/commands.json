@@ -1940,6 +1940,59 @@
           }
         ]
       }
+    },
+    {
+      "kind": "maintains",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "tbump",
+        "5.2.3"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev-proces.md:13",
+      "has": "tbump 5.2.3",
+      "from_docs": true,
+      "what": "Writes the new version in setup.cfg and in the package, then makes the commit and the tag of the release and pushes them.",
+      "in_daodan": "not measured",
+      "note": "The number is an old example."
+    },
+    {
+      "kind": "checks",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "check-yaml"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:5",
+      "has": "check-yaml",
+      "also_in": [
+        ".pre-commit-config.yaml:6",
+        ".pre-commit-config.yaml:7"
+      ],
+      "what": "Commit hooks that check the YAML files and correct the ends of the files and the trailing spaces.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "setup-cfg-fmt"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:11",
+      "has": "setup-cfg-fmt",
+      "what": "Commit hook that formats setup.cfg.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1976,12 +2029,6 @@
       "unit": "customtkinter",
       "what": "No application login",
       "why": "The library controls local desktop widgets and does not provide sign-in. The login page of examples/example_background_image.py:48 prints what was typed and shows the next frame without a check."
-    },
-    {
-      "class": "other_kind",
-      "unit": "customtkinter",
-      "what": "Version bump with tbump and the pre-commit hooks",
-      "why": "tbump 5.2.3 (dev-proces.md:13) writes the version in setup.cfg and customtkinter/__init__.py (pyproject.toml:29-34) and makes the commit and the tag of pyproject.toml:22-24. The file does not set the push of branch and tag, which tbump does unless told not to. The number is an old example, the version is 6.0.0. The four hooks of .pre-commit-config.yaml check and format files."
     },
     {
       "class": "external_account_required",

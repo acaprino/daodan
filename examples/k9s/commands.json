@@ -1611,6 +1611,94 @@
       "from_docs": true,
       "what": "Install the Docker Desktop extension that holds K9s. The extension is published by a third party.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:29",
+      "has": "golangci-lint run",
+      "also_in": [
+        "Makefile:28"
+      ],
+      "what": "Lints the Go sources with golangci-lint, after installing it when it is missing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yml:21",
+      "has": "golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a",
+      "what": "Lints the Go sources with golangci-lint in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "package-ecosystem: \"gomod\""
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/dependabot.yml:4",
+      "has": "package-ecosystem: \"gomod\"",
+      "what": "Has Dependabot open every week the pull requests that update the dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stales-issues.yml:13",
+      "has": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+      "also_in": [
+        ".github/workflows/stales-prs.yml:13"
+      ],
+      "what": "Marks and closes the issues and the pull requests without activity, every day.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-s",
+        "https://storage.googleapis.com/kubernetes-release/release/stable.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:41",
+      "has": "curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt",
+      "also_in": [
+        "README.md:230"
+      ],
+      "what": "Prints the latest stable version of kubectl, which the build of the image takes as an argument.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2705,7 +2793,9 @@
       "units": [
         "github.com/derailed/k9s"
       ],
-      "used_for": [],
+      "used_for": [
+        "builds"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -2847,14 +2937,14 @@
     {
       "class": "other_kind",
       "unit": "github.com/derailed/k9s",
-      "what": "Lint, dependency updates, issue care and the commands that only print have no command kind.",
-      "why": "Lint: make lint (Makefile:29), which first installs golangci-lint when it is missing (Makefile:28), and its action (.github/workflows/lint.yml:21). Dependabot: .github/dependabot.yml:4. Stale issues and pull requests, every day at 2:00: .github/workflows/stales-issues.yml:4 and .github/workflows/stales-prs.yml:4. Print: make help (Makefile:49), make kubectl-stable-version (Makefile:40), k9s version (README.md:302) and k9s help (README.md:308)."
+      "what": "make help (Makefile:49), k9s version (README.md:302) and k9s help (README.md:308)",
+      "why": "They only print a help text or a version."
     },
     {
       "class": "other_kind",
       "unit": "github.com/derailed/k9s",
       "what": "The commands of the 55 sample plugin files and of the scripts kubectl-jq and kubectl-purge are not listed.",
-      "why": "A person copies them into the K9s settings, and K9s runs them on the selected resource (internal/view/exec.go:211). They act on the cluster of the person and do not build, test or start the project. Names such as $NAMESPACE, $CONTEXT and $INPUT_ in them are filled by K9s from its own table (internal/view/env.go:52), so they are not variables of the environment."
+      "why": "A person copies them into the K9s settings, and K9s runs them on the selected resource of that person's cluster (internal/view/exec.go:211). They do not act on the project."
     },
     {
       "class": "no_debug",

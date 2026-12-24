@@ -922,6 +922,89 @@
       "why": "No debug configuration is declared; node --inspect is the documented Node.js debugger convention for running the Vite dev server with an inspector attached.",
       "what": "Starts the Vite development server with the Node.js inspector listening on port 9229.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "get",
+        "nodes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "compose-dev.yaml:22",
+      "has": "kubectl get nodes",
+      "what": "Asks the state of the nodes of the local cluster until it answers; the start of Tilt waits for it.",
+      "in_daodan": "not measured",
+      "note": "The healthcheck of the cluster service."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "ctlptl",
+        "delete",
+        "cluster",
+        "kind-tilt-avatars",
+        "--cascade=true"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "compose-dev.yaml:33",
+      "has": "ctlptl delete cluster kind-tilt-avatars --cascade=true",
+      "what": "Deletes the local cluster and its image registry.",
+      "in_daodan": "not measured",
+      "note": "The cluster-down service of the cli profile, run only by hand."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "run",
+        "--rm",
+        "ctlptl",
+        "get",
+        "clusters"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "compose-dev.yaml:63",
+      "has": "docker compose run --rm ctlptl get clusters",
+      "what": "Runs a ctlptl command on the local clusters, here the list of them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "run",
+        "--rm",
+        "tilt",
+        "get",
+        "session"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "compose-dev.yaml:72",
+      "has": "docker compose run --rm tilt get session",
+      "also_in": [
+        "compose-dev.yaml:75"
+      ],
+      "what": "Runs a Tilt command inside the container where Tilt is already running, here the state of its session.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1166,8 +1249,8 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "compose-dev.yaml healthcheck (kubectl get nodes at compose-dev.yaml:22), cli profile services (cluster-down: ctlptl delete cluster kind-tilt-avatars --cascade=true at compose-dev.yaml:33; docker compose run --rm ctlptl get clusters at compose-dev.yaml:63; docker compose run --rm tilt get session at compose-dev.yaml:72, a docker exec into the tilt-up container at compose-dev.yaml:75), and tilt down (named only in the comment at Tiltfile:82)",
-      "why": "cluster healthcheck, teardown, and inspection utilities rather than tests, starts, builds, prepares, or debug commands"
+      "what": "tilt down, in the comment of Tiltfile:82.",
+      "why": "The comment only explains an option of Tilt; no file or page of the project runs the command."
     },
     {
       "class": "outside_repository",

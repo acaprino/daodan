@@ -590,7 +590,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/bluenviron/mediamtx",
       "root": ".",
       "argv": [
@@ -613,7 +613,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/bluenviron/mediamtx",
       "root": ".",
       "argv": [
@@ -638,7 +638,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/bluenviron/mediamtx",
       "root": ".",
       "argv": [
@@ -2755,6 +2755,215 @@
           "declared_in": ".github/workflows/release.yml:23"
         }
       ]
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run",
+        "-v"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/lint.mk:10",
+      "has": "golangci-lint run -v",
+      "what": "Lints the Go code with golangci-lint in its Docker image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yml:27",
+      "has": "golangci/golangci-lint-action@v9",
+      "what": "Lints the Go code with golangci-lint in the CI, after generating the files the code embeds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "tidy",
+        "-diff"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/lint.mk:13",
+      "has": "go mod tidy -diff",
+      "also_in": [
+        ".github/workflows/lint.yml:41"
+      ],
+      "what": "Checks that go.mod and go.sum are tidy, without changing them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "-tags",
+        "enable_linters",
+        "./internal/linters/conf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/lint.mk:16",
+      "has": "go test -v -tags enable_linters ./internal/linters/conf",
+      "also_in": [
+        ".github/workflows/lint.yml:53"
+      ],
+      "what": "Looks for the deprecated yes and no values in mediamtx.yml.",
+      "in_daodan": "not measured",
+      "note": "It is written as a Go test but checks no code of the server."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "-tags",
+        "enable_linters",
+        "./internal/linters/docslinks"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/lint.mk:19",
+      "has": "go test -v -tags enable_linters ./internal/linters/docslinks",
+      "also_in": [
+        ".github/workflows/lint.yml:65"
+      ],
+      "what": "Checks the links between the pages of the documentation.",
+      "in_daodan": "not measured",
+      "note": "It is written as a Go test but checks no code of the server."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "-tags",
+        "enable_linters",
+        "./internal/linters/docsorder"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/lint.mk:22",
+      "has": "go test -v -tags enable_linters ./internal/linters/docsorder",
+      "also_in": [
+        ".github/workflows/lint.yml:77"
+      ],
+      "what": "Checks the order numbers in the names of the pages of the documentation.",
+      "in_daodan": "not measured",
+      "note": "It is written as a Go test but checks no code of the server."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "./internal/apidocsgen",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/lint.mk:25",
+      "has": "go run ./internal/apidocsgen --check",
+      "also_in": [
+        ".github/workflows/lint.yml:85"
+      ],
+      "what": "Checks that the description of the control API agrees with the Go code; the next lines lint the two OpenAPI files with Redocly in a container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/lint.mk:33",
+      "has": "prettier --check .",
+      "also_in": [
+        ".github/workflows/lint.yml:93"
+      ],
+      "what": "Checks the formatting of the other files with Prettier in a container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "fmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/format.mk:10",
+      "has": "golangci-lint fmt",
+      "what": "Formats the Go code with golangci-lint in its Docker image.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/format.mk:15",
+      "has": "prettier --write .",
+      "what": "Formats the other files with Prettier in a container.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/bluenviron/mediamtx",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:97",
+      "has": "actions/github-script@v9",
+      "what": "Comments, after a release, on the issues that its commits name.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -4952,12 +5161,6 @@
       "unit": "github.com/bluenviron/mediamtx",
       "what": "the read and publish pages of WebRTC, HLS and MoQ have no tests",
       "why": "no test runner for HTML or JavaScript in the repository; the Go tests only read the answers of the servers that send the pages"
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/bluenviron/mediamtx",
-      "what": "make lint and lint.yml (golangci-lint in Docker or as an action, go mod tidy -diff, the conf, docslinks and docsorder linters as go test -tags enable_linters, apidocsgen --check with Redocly, prettier --check), make format, and the job github_notify_issues of release.yml:92-137, which comments on the issues that the commits of a release name",
-      "why": "linters, formatters and comments on issues are none of the kinds of a command; CI runs the linters in lint.yml"
     },
     {
       "class": "outside_repository",

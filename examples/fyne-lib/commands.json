@@ -1076,7 +1076,7 @@
       "note": "The README writes it for the reader's own app; cmd/hello is the repository's copy of that app. The tool is the current one of another repository, and cmd/fyne keeps a deprecated version with the same subcommand, whose source gives the needs. The names of the certificate, the profile and the app are examples."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "fyne.io/fyne/v2",
       "root": "internal/driver/mobile/event/key",
       "argv": [
@@ -1099,7 +1099,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "fyne.io/fyne/v2",
       "root": "cmd/fyne_settings/data",
       "argv": [
@@ -1117,11 +1117,11 @@
       "grade": "dichiarato",
       "declared_in": "cmd/fyne_settings/data/data.go:4",
       "has": "go run ../../fyne bundle -package settings",
-      "what": "Embeds the icon of the settings editor in Go code with the local fyne command.",
+      "what": "Embeds the icon of the Appearance tab of the settings editor in Go code with the local fyne command.",
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "fyne.io/fyne/v2",
       "root": "cmd/fyne_demo/data",
       "argv": [
@@ -1143,7 +1143,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "fyne.io/fyne/v2",
       "root": "cmd/fyne_demo/data",
       "argv": [
@@ -1173,7 +1173,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "fyne.io/fyne/v2",
       "root": "cmd/fyne/internal/templates",
       "argv": [
@@ -1195,7 +1195,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "fyne.io/fyne/v2",
       "root": "cmd/fyne/internal/mobile",
       "argv": [
@@ -1231,7 +1231,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "fyne.io/fyne/v2",
       "root": "cmd/fyne/internal/mobile/binres",
       "argv": [
@@ -1261,7 +1261,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "fyne.io/fyne/v2",
       "root": "cmd/fyne/internal/mobile/binres",
       "argv": [
@@ -1287,7 +1287,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "fyne.io/fyne/v2",
       "root": "cmd/fyne/internal/mobile/binres/testdata",
       "argv": [
@@ -1374,6 +1374,190 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/static_analysis.yml:40",
+      "has": "golangci/golangci-lint-action@v9",
+      "what": "Lints the Go code with golangci-lint on Linux and macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "mvdan.cc/gofumpt@latest"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/static_analysis.yml:47",
+      "has": "go install mvdan.cc/gofumpt@latest",
+      "what": "Installs gofumpt; the next two lines install goimports and lian, all three for the checks of the job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "gofumpt",
+        "-d",
+        "-e",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/static_analysis.yml:53",
+      "has": "gofumpt -d -e .",
+      "what": "Shows where the Go code is not formatted as gofumpt wants, without changing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "goimports",
+        "-e",
+        "-d",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/static_analysis.yml:54",
+      "has": "goimports -e -d .",
+      "what": "Checks that the imports are in the order goimports gives, and fails on a difference.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "lian",
+        "-d",
+        "--allowed=Apache-2.0, BSD-2-Clause, BSD-3-Clause, MIT, ISC"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/static_analysis.yml:57",
+      "has": "lian -d --allowed=\"Apache-2.0, BSD-2-Clause, BSD-3-Clause, MIT, ISC\"",
+      "what": "Checks that the licences of the dependencies are among the allowed ones.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "gofmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:47",
+      "has": "gofmt",
+      "from_docs": true,
+      "what": "Formats the Go code before a commit.",
+      "in_daodan": "not measured",
+      "note": "The page gives the name of the tool with no arguments."
+    },
+    {
+      "kind": "checks",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "goimports"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:48",
+      "has": "goimports",
+      "from_docs": true,
+      "what": "Formats the Go code and puts its imports in order before a commit, in place of gofmt.",
+      "in_daodan": "not measured",
+      "note": "The page gives the name of the tool with no arguments."
+    },
+    {
+      "kind": "checks",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "tool",
+        "cover",
+        "-func",
+        "coverage.out"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/platform_tests.yml:75",
+      "has": "go tool cover -func coverage.out",
+      "what": "Reads the total coverage of the tests; the next line fails the job when it is below 60 percent.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "shogo82148/actions-goveralls@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/platform_tests.yml:80",
+      "has": "shogo82148/actions-goveralls@v1",
+      "what": "Sends the coverage of the tests to Coveralls.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "fyne.io/fyne/v2",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-artifact@v5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/platform_tests.yml:57",
+      "has": "actions/upload-artifact@v5",
+      "what": "Keeps the images of the failed tests as an artifact of the job for a day.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "fyne.io/fyne/v2",
+      "root": "widget/testdata",
+      "argv": [
+        "compare",
+        "-compose",
+        "src",
+        "$n",
+        "$f",
+        "diffs/$n"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "widget/testdata/diff-failed.sh:8",
+      "has": "compare -compose src $n $f diffs/$n",
+      "what": "Draws the differences between the images of the failed tests and the expected ones with ImageMagick.",
+      "in_daodan": "not measured",
+      "note": "Run by hand from its folder; it makes the diffs folder."
     }
   ],
   "environment": [
@@ -2337,12 +2521,6 @@
       "unit": "fyne.io/fyne/v2",
       "what": "Which command runs the tests marked flakey.",
       "why": "Four files need the build tag flakey (container/apptabs_desktop_flakey_test.go:1, container/apptabs_mobile_flakey_test.go:1, internal/driver/glfw/canvas_flakey_test.go:1, internal/driver/glfw/window_flakey_test.go:1). No workflow or document passes it."
-    },
-    {
-      "class": "other_kind",
-      "unit": "fyne.io/fyne/v2",
-      "what": "golangci-lint (.github/workflows/static_analysis.yml:40), the install of gofumpt, goimports and lian (:47 to :49), their runs (:53, :54, :57), gofmt and goimports by hand (CONTRIBUTING.md:47 and :48), the coverage threshold with go tool cover (.github/workflows/platform_tests.yml:75), the upload of the coverage to Coveralls (:80), of the failed test images (:57) and widget/testdata/diff-failed.sh, which draws the differences of failed images with ImageMagick.",
-      "why": "Format, lint, licence and coverage checks and reports are none of the kinds of command."
     },
     {
       "class": "not_established",

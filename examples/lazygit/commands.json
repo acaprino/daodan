@@ -956,7 +956,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazygit",
       "root": ".",
       "argv": [
@@ -988,7 +988,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazygit",
       "root": ".",
       "argv": [
@@ -1021,7 +1021,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "checks",
       "unit": "github.com/jesseduffield/lazygit",
       "root": ".",
       "argv": [
@@ -1049,7 +1049,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazygit",
       "root": ".",
       "argv": [
@@ -1081,7 +1081,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazygit",
       "root": "pkg/integration/tests",
       "argv": [
@@ -1105,7 +1105,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazygit",
       "root": "pkg/cheatsheet",
       "argv": [
@@ -1129,7 +1129,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazygit",
       "root": "pkg/jsonschema",
       "argv": [
@@ -1153,7 +1153,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazygit",
       "root": ".",
       "argv": [
@@ -1185,7 +1185,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazygit",
       "root": ".",
       "argv": [
@@ -1218,7 +1218,7 @@
       "note": "The zip file is downloaded from Crowdin by hand."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazygit",
       "root": ".",
       "argv": [
@@ -1272,7 +1272,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazygit",
       "root": ".",
       "argv": [
@@ -2903,6 +2903,260 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:184",
+      "has": "golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a",
+      "what": "Lints the Go code with golangci-lint in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$version",
+        "$@"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/golangci-lint-shim.sh:8",
+      "has": "go run \"github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$version\" \"$@\"",
+      "also_in": [
+        "Makefile:44",
+        "justfile:41"
+      ],
+      "what": "Lints the Go code with the same version of golangci-lint as CI; make lint and just lint call it with run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "./scripts/gofumpt-check.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:43",
+      "has": "./scripts/gofumpt-check.sh",
+      "also_in": [
+        "justfile:40",
+        ".github/workflows/ci.yml:179",
+        "scripts/gofumpt-check.sh:16"
+      ],
+      "what": "Checks that the Go files have the format of gofumpt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "tool",
+        "gofumpt",
+        "-l",
+        "-w",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:39",
+      "has": "go tool gofumpt -l -w .",
+      "also_in": [
+        "justfile:37"
+      ],
+      "what": "Formats the Go files with gofumpt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "scripts/gofumpt-tool.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/gofumpt-tool.sh:12",
+      "has": "exec go tool gofumpt \"$@\"",
+      "what": "Runs gofumpt for the editor VS Code, from the root of the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "vendor",
+        "&&",
+        "git",
+        "diff",
+        "--exit-code",
+        "||",
+        "(echo",
+        "Unexpected change to vendor directory. Run 'go mod vendor' locally and commit the changes",
+        "&&",
+        "exit",
+        "1)"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:155",
+      "has": "go mod vendor && git diff --exit-code || (echo \"Unexpected change to vendor directory. Run 'go mod vendor' locally and commit the changes\" && exit 1)",
+      "what": "Checks that the vendor folder agrees with the modules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "tidy",
+        "&&",
+        "git",
+        "diff",
+        "--exit-code",
+        "||",
+        "(echo",
+        "go.mod file is not clean. Run 'go mod tidy' locally and commit the changes",
+        "&&",
+        "exit",
+        "1)"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:159",
+      "has": "go mod tidy && git diff --exit-code || (echo \"go.mod file is not clean. Run 'go mod tidy' locally and commit the changes\" && exit 1)",
+      "what": "Checks that go.mod is clean.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "scripts/check_filenames.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:166",
+      "has": "scripts/check_filenames.sh",
+      "what": "Checks that the names of the Go files have no capital letter.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "./scripts/check_for_fixups.sh",
+        "${{ github.event.pull_request.base.ref }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:205",
+      "has": "./scripts/check_for_fixups.sh ${{ github.event.pull_request.base.ref }}",
+      "what": "Checks that a pull request holds no fixup commits.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "mheap/github-action-required-labels@23e10fde7e062233401931a0eece796cd9bf3177"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check-required-label.yml:11",
+      "has": "mheap/github-action-required-labels@23e10fde7e062233401931a0eece796cd9bf3177",
+      "what": "Checks that a pull request has exactly one of the labels of the release notes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/close-issues.yml:15",
+      "has": "actions/github-script@v9",
+      "what": "Closes an issue when one of three trusted people writes the comment /close.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-sponsors-readme-action@02650b8cd445fc16dfef73195f9c406dce041623"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sponsors.yml:16",
+      "has": "JamesIves/github-sponsors-readme-action@02650b8cd445fc16dfef73195f9c406dce041623",
+      "also_in": [
+        ".github/workflows/sponsors.yml:22"
+      ],
+      "what": "Writes the sponsors into README.md after each push to master; the next step opens a pull request with them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "lazygit",
+        "--version"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:360",
+      "has": "lazygit --version",
+      "from_docs": true,
+      "what": "Prints the version, to verify an installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "scripts/preview_release_notes.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/preview_release_notes.sh:6",
+      "has": "gh api -X POST /repos/jesseduffield/lazygit/releases/generate-notes",
+      "what": "Shows in the editor the release notes that GitHub would write for a release made now.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -5007,8 +5261,8 @@
     {
       "class": "other_kind",
       "unit": "github.com/jesseduffield/lazygit",
-      "what": "Lint, format, checks of the repository and commands that only print or comment have no command kind.",
-      "why": "Lint: golangci-lint 2.15.0 through its action (.github/workflows/ci.yml:184) and scripts/golangci-lint-shim.sh:8, from make lint and just lint (Makefile:44, justfile:41). Format: go tool gofumpt (Makefile:39, justfile:37, scripts/gofumpt-check.sh:16, scripts/gofumpt-tool.sh:12). Checks: vendor and go.mod are clean (.github/workflows/ci.yml:155 and 159), file names (line 166), fixup commits (line 205). Automation: one label for each pull request (.github/workflows/check-required-label.yml:11), closing of an issue by a trusted comment (.github/workflows/close-issues.yml:15), pull request with the sponsors after each push to master (.github/workflows/sponsors.yml:16 and 22), whose job is named deploy but publishes nothing. Print: just (justfile:2), lazygit --version (README.md:360), the preview of the release notes (scripts/preview_release_notes.sh:6) and the completion of the test names (scripts/just_e2e_completion.zsh:56)."
+      "what": "just --list (justfile:2) and the completion of the test names (scripts/just_e2e_completion.zsh:56)",
+      "why": "The first only prints the names of the recipes. The second is a file that the shell of the person loads, not a command."
     },
     {
       "class": "outside_repository",

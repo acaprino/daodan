@@ -382,7 +382,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "tutorial",
       "root": "tutorials",
       "argv": [
@@ -1005,6 +1005,127 @@
         ]
       },
       "note": "Without -d, and with a terminal as output, it shows the interface instead (examples/tui-daemon-combo/main.go:39).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "charm.land/bubbletea/v2",
+      "root": ".",
+      "argv": [
+        "task",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:6",
+      "has": "lint:",
+      "also_in": [
+        "Taskfile.yaml:9",
+        ".github/workflows/lint.yml:8"
+      ],
+      "what": "Lints the Go sources with golangci-lint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "charm.land/bubbletea/v2",
+      "root": ".",
+      "argv": [
+        "task",
+        "fetch-tags"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:36",
+      "has": "fetch-tags:",
+      "also_in": [
+        "Taskfile.yaml:38",
+        "Taskfile.yaml:30"
+      ],
+      "what": "Fetches the git tags of the repository before a release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "charm.land/bubbletea/v2",
+      "root": ".",
+      "argv": [
+        "tail",
+        "-f",
+        "debug.log"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:316",
+      "has": "tail -f debug.log",
+      "from_docs": true,
+      "what": "Follows the log file that a program writes while it occupies the terminal.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "charm.land/bubbletea/v2",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "codecov/codecov-action@v6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coverage.yml:26",
+      "has": "codecov/codecov-action@v6",
+      "what": "Uploads the coverage report of the tests to Codecov.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "charm.land/bubbletea/v2",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "stefanzweifel/git-auto-commit-action@v7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/examples.yml:32",
+      "has": "stefanzweifel/git-auto-commit-action@v7",
+      "what": "Commits to the main branch the module files of the examples and tutorials that go mod tidy changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/dependabot-sync.yml@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dependabot-sync.yml:13",
+      "has": "charmbracelet/meta/.github/workflows/dependabot-sync.yml@main",
+      "what": "Synchronizes the Dependabot configuration of the repository with the one shared by the organization.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/lint-sync.yml@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint-sync.yml:14",
+      "has": "charmbracelet/meta/.github/workflows/lint-sync.yml@main",
+      "what": "Synchronizes the lint configuration of the repository with the one shared by the organization.",
       "in_daodan": "not measured"
     }
   ],
@@ -1707,12 +1828,6 @@
       "unit": null,
       "what": "No authentication or user login flows",
       "why": "No example or tutorial asks for an account: the requests to GitHub and charm.sh carry no credential (examples/autocomplete/main.go:40-43, examples/http/main.go:75, tutorials/commands/main.go:21). The Password field of examples/textinputs/main.go:62 is only an input that nothing checks."
-    },
-    {
-      "class": "other_kind",
-      "unit": "charm.land/bubbletea/v2",
-      "what": "Lint, tag fetching, log following, the coverage upload, the tidy commit and the settings synchronization have no command kind",
-      "why": "Lint: task lint (Taskfile.yaml:9) and .github/workflows/lint.yml:8. Tags: task fetch-tags (Taskfile.yaml:38). Log: tail -f debug.log (README.md:316). Upload: .github/workflows/coverage.yml:26. Commit to main: .github/workflows/examples.yml:32. Synchronization: dependabot-sync.yml:13 and lint-sync.yml:14."
     },
     {
       "class": "outside_repository",

@@ -2651,7 +2651,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "io.github.jhipster.sample:jhipster-sample-application",
       "manifest": "pom.xml",
       "root": ".",
@@ -2715,6 +2715,275 @@
       },
       "what": "Starts the server with the JDWP agent listening: a Java debugger attaches to port 8000.",
       "note": "8000 is the debugger's port; the application listens on 8080 (application-dev.yml:60). It does not skip the build of the web app. A second JDWP setting, on port 5005, is only a comment in pom.xml (pom.xml:592)",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "jhipster-sample-application",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:59",
+      "has": "eslint .",
+      "what": "Lints the web app with ESLint.",
+      "in_daodan": "not measured",
+      "note": "npm runs it by itself before npm test."
+    },
+    {
+      "kind": "checks",
+      "unit": "jhipster-sample-application",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "lint",
+        "--",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:60",
+      "has": "npm run lint -- --fix",
+      "what": "Lints the web app and writes the fixes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "jhipster-sample-application",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--check",
+        "{,.blueprint/**/,src/**/,build-plugins/**/}*.{md,json,yml,js,cjs,mjs,ts,cts,mts,java,html,css,scss}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:62",
+      "has": "prettier --check \\\"{,.blueprint/**/,src/**/,build-plugins/**/}*.{md,json,yml,js,cjs,mjs,ts,cts,mts,java,html,css,scss}\\\"",
+      "what": "Checks the format of the repository with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "jhipster-sample-application",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        "{,.blueprint/**/,src/**/,build-plugins/**/}*.{md,json,yml,js,cjs,mjs,ts,cts,mts,java,html,css,scss}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:63",
+      "has": "prettier --write \\\"{,.blueprint/**/,src/**/,build-plugins/**/}*.{md,json,yml,js,cjs,mjs,ts,cts,mts,java,html,css,scss}\\\"",
+      "what": "Rewrites the files of the repository in the Prettier format.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "jhipster-sample-application",
+      "root": ".",
+      "argv": [
+        "rimraf",
+        "target/classes/static/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:33",
+      "has": "rimraf target/classes/static/",
+      "what": "Deletes the built web app from the Maven output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "jhipster-sample-application",
+      "root": ".",
+      "argv": [
+        "rimraf",
+        "target/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:34",
+      "has": "rimraf target/",
+      "what": "Deletes the target folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "jhipster-sample-application",
+      "root": ".",
+      "argv": [
+        "lint-staged"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/pre-commit:6",
+      "has": "lint-staged",
+      "what": "Formats the files of the commit with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "io.github.jhipster.sample:jhipster-sample-application",
+      "root": ".",
+      "argv": [
+        "./mvnw",
+        "--version"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:14",
+      "has": "./mvnw --version",
+      "what": "Prints the versions of Maven and Java on the machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.github.jhipster.sample:jhipster-sample-application",
+      "root": ".",
+      "argv": [
+        "./mvnw",
+        "-ntp",
+        "javadoc:javadoc",
+        "--batch-mode"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:13",
+      "has": "./mvnw -ntp javadoc:javadoc --batch-mode",
+      "what": "Generates the Javadoc of the server; the CI uses it as a check of the comments.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "io.github.jhipster.sample:jhipster-sample-application",
+      "root": ".",
+      "argv": [
+        "./mvnw",
+        "-ntp",
+        "checkstyle:check",
+        "--batch-mode"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:15",
+      "has": "./mvnw -ntp checkstyle:check --batch-mode",
+      "what": "Looks for plain http:// addresses with Checkstyle, whose configuration has only that rule.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "src/main/docker/postgresql.yml",
+        "down",
+        "-v"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:37",
+      "has": "docker compose -f src/main/docker/postgresql.yml down -v",
+      "what": "Stops the Postgres container and deletes its volumes.",
+      "in_daodan": "not measured",
+      "note": "Erases the data of the database."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "src/main/docker/services.yml",
+        "down",
+        "-v",
+        "&&",
+        "docker",
+        "ps",
+        "-a"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:29",
+      "has": "docker compose -f src/main/docker/services.yml down -v && docker ps -a",
+      "also_in": [
+        "package.json:28",
+        ".github/workflows/github-actions.yml:41"
+      ],
+      "what": "Stops the service containers after the end-to-end tests, deletes their volumes and lists what still runs.",
+      "in_daodan": "not measured",
+      "note": "Erases the data of the database."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "src/main/docker/services.yml",
+        "down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:244",
+      "has": "docker compose -f src/main/docker/services.yml down",
+      "from_docs": true,
+      "what": "Stops and removes the service containers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.github.jhipster.sample:jhipster-sample-application",
+      "root": ".",
+      "argv": [
+        "./mvnw",
+        "-Pprod",
+        "clean",
+        "verify",
+        "sonar:sonar",
+        "-Dsonar.login=admin",
+        "-Dsonar.password=$SONAR_PASSWORD"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:213",
+      "has": "./mvnw -Pprod clean verify sonar:sonar",
+      "from_docs": true,
+      "what": "Builds and tests the production package, then sends the analysis to the local SonarQube.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "io.github.jhipster.sample:jhipster-sample-application",
+      "root": ".",
+      "argv": [
+        "./mvnw",
+        "initialize",
+        "sonar:sonar",
+        "-Dsonar.login=admin",
+        "-Dsonar.password=$SONAR_PASSWORD"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:219",
+      "has": "./mvnw initialize sonar:sonar",
+      "from_docs": true,
+      "what": "Runs only the SonarQube analysis again.",
       "in_daodan": "not measured"
     }
   ],
@@ -3890,18 +4159,6 @@
       "unit": "io.github.jhipster.sample:jhipster-sample-application",
       "what": "the H2 console has no interface test",
       "why": "it is a page of H2, offered by the server only in dev: no Cypress file opens it"
-    },
-    {
-      "class": "other_kind",
-      "unit": "jhipster-sample-application",
-      "what": "lint (package.json:59), lint:fix (60), prettier:check (62), prettier:format (63), clean-www (33), cleanup (34), and lint-staged in the pre-commit hook (.husky/pre-commit:6)",
-      "why": "lint, format and cleaning of the build folders: none of the six kinds"
-    },
-    {
-      "class": "other_kind",
-      "unit": "io.github.jhipster.sample:jhipster-sample-application",
-      "what": "backend:info (package.json:14), backend:doc:test (13, javadoc), backend:nohttp:test (15, checkstyle); the stops of the containers docker:db:down (37), ci:e2e:teardown and ci:e2e:teardown:docker (28, 29, and the CI step at line 41 of the workflow) and docker compose down (README.md:244); the SonarQube analysis (README.md:213, README.md:219)",
-      "why": "checks, documentation, stopping of the containers and quality analysis: none of the six kinds. The start of the local SonarQube is a command of this file"
     },
     {
       "class": "secret_in_source",

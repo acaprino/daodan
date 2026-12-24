@@ -2126,7 +2126,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "targets": [
         "lldap",
@@ -2151,7 +2151,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "lldap",
       "targets": [
         "lldap",
@@ -2371,6 +2371,159 @@
       "declared_in": ".github/workflows/docker-build-static.yml:759",
       "has": "ncipollo/release-action@v1",
       "what": "Create or update a GitHub release as a draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "+${{steps.toolchain.outputs.name}}",
+        "clippy",
+        "--tests",
+        "--workspace",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:69",
+      "has": "cargo +${{steps.toolchain.outputs.name}} clippy --tests --workspace -- -D warnings",
+      "what": "Lints the whole workspace, tests included, with clippy; a warning is an error.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "+${{steps.toolchain.outputs.name}}",
+        "fmt",
+        "--check",
+        "--all"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:86",
+      "has": "cargo +${{steps.toolchain.outputs.name}} fmt --check --all",
+      "what": "Checks the format of the Rust code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "llvm-cov",
+        "--no-run",
+        "--lcov",
+        "--output-path",
+        "lcov.info"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:109",
+      "has": "cargo llvm-cov --no-run --lcov --output-path lcov.info",
+      "what": "Writes the coverage report of the test run before it, which the next step uploads to Codecov.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "tar",
+        "-czvf",
+        "aarch64-lldap.tar.gz",
+        "aarch64-lldap/"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-build-static.yml:753",
+      "has": "tar -czvf aarch64-lldap.tar.gz aarch64-lldap/",
+      "what": "Packs the server, its two tools and the web interface in the release archive for aarch64; the next two lines make those for amd64 and armhf.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "diff",
+        "schema.graphql",
+        "generated_schema.graphql"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:51",
+      "has": "diff schema.graphql generated_schema.graphql",
+      "what": "Checks that schema.graphql is up to date, against the schema that the step before exports from the code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "/app/lldap",
+        "healthcheck",
+        "--config-file",
+        "/data/lldap_config.toml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:98",
+      "has": "\"/app/lldap\", \"healthcheck\"",
+      "also_in": [
+        ".github/workflows/Dockerfile.ci.debian-base:84",
+        ".github/workflows/Dockerfile.ci.alpine-base:84",
+        "server/src/cli.rs:95"
+      ],
+      "what": "Asks a running server whether its LDAP and web ports answer; the images run it as the health check of the container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "lldap",
+        "send_test_email"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/src/cli.rs:98",
+      "has": "name = \"send_test_email\"",
+      "what": "Sends a test email with the mail settings of the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "bash",
+        "./scripts/sqlite_dump_commands.sh",
+        "|",
+        "sqlite3",
+        "./users.db",
+        ">",
+        "./dump.sql"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-build-static.yml:365",
+      "has": "bash ./scripts/sqlite_dump_commands.sh | sqlite3 ./users.db > ./dump.sql",
+      "also_in": [
+        ".github/workflows/docker-build-static.yml:384",
+        ".github/workflows/docker-build-static.yml:404",
+        "docs/database_migration.md:38"
+      ],
+      "what": "Exports the SQLite database to a dump that the next commands rewrite with sed and import in PostgreSQL, MariaDB and MySQL, in the CI test of the change of database.",
       "in_daodan": "not measured"
     }
   ],
@@ -5224,18 +5377,6 @@
       "unit": "lldap_set_password",
       "what": "no debug command",
       "why": "as for the server"
-    },
-    {
-      "class": "other_kind",
-      "unit": ".",
-      "what": "clippy (.github/workflows/rust.yml:69), fmt (.github/workflows/rust.yml:86), the coverage report cargo llvm-cov --no-run --lcov (.github/workflows/rust.yml:109), the images built by docker/build-push-action and the release archives (.github/workflows/docker-build-static.yml)",
-      "why": "lint, format, report and release"
-    },
-    {
-      "class": "other_kind",
-      "unit": "lldap",
-      "what": "the check of schema.graphql in the pipeline (cargo run -- export_graphql_schema -o generated_schema.graphql, then diff, .github/workflows/rust.yml:49 and 51), the HEALTHCHECK of the images (Dockerfile:98), the healthcheck and send_test_email subcommands, and the conversion of the SQLite dump (.github/workflows/docker-build-static.yml:365, 384 and 404)",
-      "why": "a check of a generated file, a probe of the container, operation of a running server and a move of data"
     },
     {
       "class": "secret_in_source",

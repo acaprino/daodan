@@ -1222,6 +1222,62 @@
           }
         ]
       }
+    },
+    {
+      "kind": "maintains",
+      "unit": "spring-petclinic",
+      "root": ".",
+      "argv": [
+        "./mvnw",
+        "versions:set",
+        "-DnewVersion=..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pom.xml:22",
+      "has": "./mvnw versions:set -DnewVersion=...",
+      "what": "Moves the project to a new version, and with it the date that makes the builds reproducible.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "spring-petclinic",
+      "root": ".",
+      "argv": [
+        "docker",
+        "images",
+        "|",
+        "grep",
+        "petclinic"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:54",
+      "has": "docker images | grep petclinic",
+      "from_docs": true,
+      "what": "Lists the container images of the application on the machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "spring-petclinic",
+      "root": ".",
+      "argv": [
+        "mysql",
+        "-u",
+        "root",
+        "-h",
+        "localhost",
+        "--protocol",
+        "tcp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/main/resources/db/mysql/petclinic_db_setup_mysql.txt:23",
+      "has": "mysql -u root -h localhost --protocol tcp",
+      "from_docs": true,
+      "what": "Opens the MySQL client on the database that runs in the container.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1811,12 +1867,6 @@
       "unit": "spring-petclinic",
       "what": "Web application and its nine screens have no test that drives a browser",
       "why": "the tests call the routes with MockMvc, RestTemplate and TestRestTemplate, and no browser test runner is declared"
-    },
-    {
-      "class": "other_kind",
-      "unit": "spring-petclinic",
-      "what": "./mvnw versions:set -DnewVersion=... (a comment at pom.xml:22, release); docker images | grep petclinic (README.md:54, a listing); mysql -u root -h localhost --protocol tcp (petclinic_db_setup_mysql.txt:23, a database client)",
-      "why": "The remaining steps adjust versions or inspect images and interactive database clients outside application lifecycle commands."
     },
     {
       "class": "not_established",

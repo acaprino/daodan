@@ -1068,6 +1068,585 @@
         ]
       },
       "note": "No document, script or workflow names this file."
+    },
+    {
+      "kind": "checks",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "bash",
+        "scripts/test-files.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:67",
+      "has": "uv run bash scripts/test-files.sh",
+      "also_in": [
+        ".github/workflows/test-cpython-nightly.yml:48"
+      ],
+      "what": "Searches the documentation for two copy errors in the console examples with grep.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "bash",
+        "scripts/lint.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-cpython-nightly.yml:46",
+      "has": "uv run bash scripts/lint.sh",
+      "what": "Checks the types with mypy and ty, and the lint and format with Ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "ruff",
+        "check",
+        "typer",
+        "tests",
+        "docs_src",
+        "scripts",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/format.sh:5",
+      "has": "ruff check typer tests docs_src scripts --fix",
+      "also_in": [
+        "scripts/format.sh:6"
+      ],
+      "what": "The format script: fixes the lint findings with Ruff, then formats the files with ruff format.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "prek",
+        "run",
+        "--from-ref",
+        "origin/${GITHUB_BASE_REF}",
+        "--to-ref",
+        "HEAD",
+        "--show-diff-on-failure"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pre-commit.yml:56",
+      "has": "uv run prek run --from-ref origin/${GITHUB_BASE_REF} --to-ref HEAD --show-diff-on-failure",
+      "what": "Runs the hooks of .pre-commit-config.yaml on the files a pull request changes.",
+      "in_daodan": "not measured",
+      "note": "Some of the hooks rewrite the files. A failure does not stop the job at this step: the next steps commit and push what changed."
+    },
+    {
+      "kind": "checks",
+      "unit": "typer",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "https://github.com/pre-commit/pre-commit-hooks"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:4",
+      "has": "https://github.com/pre-commit/pre-commit-hooks",
+      "what": "The general hooks: large files, TOML and YAML syntax, ends of files and spaces at the ends of lines.",
+      "in_daodan": "not measured",
+      "note": "The hooks for the ends of files and the trailing spaces correct the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "typer",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "typos"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:18",
+      "has": "typos",
+      "what": "The hook that checks the spelling with typos.",
+      "in_daodan": "not measured",
+      "note": "The typos hook writes its corrections in the files unless its arguments say otherwise."
+    },
+    {
+      "kind": "checks",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "check",
+        "--force-exclude",
+        "--fix",
+        "--exit-non-zero-on-fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:25",
+      "has": "uv run ruff check --force-exclude --fix --exit-non-zero-on-fix",
+      "what": "The hook that lints the Python files with Ruff and fixes them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "format",
+        "--force-exclude",
+        "--exit-non-zero-on-format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:32",
+      "has": "uv run ruff format --force-exclude --exit-non-zero-on-format",
+      "what": "The hook that formats the Python and Markdown files with Ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "mypy",
+        "typer"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:39",
+      "has": "uv run mypy typer",
+      "what": "The hook that checks the types with mypy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ty",
+        "check",
+        "typer"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:46",
+      "has": "uv run ty check typer",
+      "what": "The hook that checks the types with ty.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "zizmor",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:68",
+      "has": "uv run zizmor .",
+      "what": "The hook that looks for security problems in the GitHub workflows with zizmor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "typer",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "zizmorcore/zizmor-action@v0.8.1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/zizmor.yml:25",
+      "has": "zizmorcore/zizmor-action@v0.8.1",
+      "what": "Looks for security problems in the GitHub workflows with zizmor and sends the findings to GitHub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "coverage",
+        "combine",
+        "coverage"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:112",
+      "has": "uv run coverage combine coverage",
+      "what": "Joins the coverage files of all the test jobs into one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "coverage",
+        "html",
+        "--show-contexts",
+        "--title",
+        "Coverage for ${{ github.sha }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:113",
+      "has": "uv run coverage html --show-contexts --title \"Coverage for ${{ github.sha }}\"",
+      "what": "Writes the HTML report of the joined coverage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "coverage",
+        "report",
+        "--fail-under=100"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:120",
+      "has": "uv run coverage report --fail-under=100",
+      "what": "Fails when the joined coverage is under 100 per cent.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "smokeshow",
+        "upload",
+        "htmlcov"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/smokeshow.yml:43",
+      "has": "uv run smokeshow upload htmlcov",
+      "what": "Uploads the HTML coverage report to smokeshow and links it in a commit status.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "prek",
+        "update",
+        "--freeze",
+        "--cooldown-days",
+        "7"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/bump-pre-commit-hooks.yml:38",
+      "has": "uv run prek update --freeze --cooldown-days 7",
+      "what": "Moves the pinned pre-commit hooks to versions at least seven days old; the next steps open a pull request with the change.",
+      "in_daodan": "not measured",
+      "note": "It runs every month."
+    },
+    {
+      "kind": "maintains",
+      "unit": "typer",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/add-to-project@v2.0.0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/add-to-project.yml:18",
+      "has": "actions/add-to-project@v2.0.0",
+      "what": "Adds new issues and pull requests to a GitHub project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "typer",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "eps1lon/actions-label-merge-conflict@v3.1.0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/conflict.yml:18",
+      "has": "eps1lon/actions-label-merge-conflict@v3.1.0",
+      "what": "Labels the pull requests that have a merge conflict.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "typer",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v9.0.0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/guard-dependencies.yml:20",
+      "has": "actions/github-script@v9.0.0",
+      "what": "Refuses and closes a pull request that changes the dependency files when its author is not a member of the organization.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "typer",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "tiangolo/issue-manager@0.8.1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/issue-manager.yml:32",
+      "has": "tiangolo/issue-manager@0.8.1",
+      "what": "Closes the issues and pull requests that have waited too long under one of the labels the action watches.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "typer",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "re-actors/alls-green@v1.3.0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:136",
+      "has": "re-actors/alls-green@v1.3.0",
+      "also_in": [
+        ".github/workflows/pre-commit.yml:106",
+        ".github/workflows/test-redistribute.yml:58",
+        ".github/workflows/build-docs.yml:85"
+      ],
+      "what": "Fails when a job of the workflow failed: the single check that the branch protection asks for.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "scripts/prepare_release.py",
+        "prepare"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/prepare-release.yml:51",
+      "has": "uv run python scripts/prepare_release.py prepare",
+      "what": "Writes the next version in the version file and its section in the release notes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "scripts/prepare_release.py",
+        "current-version"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/prepare-release.yml:55",
+      "has": "uv run python scripts/prepare_release.py current-version",
+      "also_in": [
+        ".github/workflows/create-draft-release.yml:41"
+      ],
+      "what": "Prints the version that the version file holds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "scripts/prepare_release.py",
+        "release-notes"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/create-draft-release.yml:42",
+      "has": "uv run python scripts/prepare_release.py release-notes",
+      "what": "Writes the notes of the version to a file, which the step that creates the draft release reads.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "create",
+        "--base",
+        "master",
+        "--head",
+        "$branch",
+        "--title",
+        "🔖 Release version ${VERSION}",
+        "--body",
+        "Prepare release ${VERSION}.",
+        "--label",
+        "release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/prepare-release.yml:75",
+      "has": "gh pr create",
+      "what": "Opens the pull request of the release, after a commit of the version file and of the release notes on a new branch.",
+      "in_daodan": "not measured",
+      "note": "The workflow is started by hand."
+    },
+    {
+      "kind": "maintains",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "scripts/add_latest_release_date.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:54",
+      "has": "uv run python scripts/add_latest_release_date.py",
+      "what": "The hook that adds the date of today to the latest version of the release notes when it has none.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "./scripts/docs.py",
+        "generate-readme"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:61",
+      "has": "uv run ./scripts/docs.py generate-readme",
+      "also_in": [
+        "scripts/docs.py:46"
+      ],
+      "what": "The hook that writes README.md again from docs/index.md.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "./scripts/docs.py",
+        "verify-readme"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/docs.py:57",
+      "has": "verify_readme",
+      "what": "Checks that README.md matches the text made from docs/index.md.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "./scripts/docs.py",
+        "remove-unused-docs-src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/docs.py:124",
+      "has": "remove_unused_docs_src",
+      "what": "Deletes the example files of docs_src that no page of the documentation uses.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "typer",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "./scripts/deploy_docs_status.py"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-docs.yml:40",
+      "has": "uv run ./scripts/deploy_docs_status.py",
+      "also_in": [
+        ".github/workflows/deploy-docs.yml:71",
+        ".github/workflows/deploy-docs.yml:78"
+      ],
+      "what": "Writes the state of the documentation deployment on the commit and in a comment of its pull request.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2280,7 +2859,9 @@
           "how": "secret"
         }
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "what": "Token that adds new issues and pull requests to the GitHub project of the organization; a repository secret given to the action."
     },
     {
@@ -2297,7 +2878,9 @@
           "how": "reference"
         }
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "what": "Branch the pull request of the pre-commit hook update goes to."
     },
     {
@@ -2320,7 +2903,9 @@
           "how": "reference"
         }
       ],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "what": "True when the pull request comes from this repository and not from Dependabot, so that the job can push the automatic format."
     },
     {
@@ -2331,7 +2916,9 @@
       "read_in": ".github/workflows/pre-commit.yml:56",
       "default_in": null,
       "set_in": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "what": "Target branch of the pull request, set by the runner: prek checks only the files changed since it."
     },
     {
@@ -2472,30 +3059,18 @@
           "how": "reference"
         }
       ],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "builds",
+        "release",
+        "checks",
+        "maintains"
+      ],
       "what": "The github context as JSON, printed in the log for debugging a workflow."
     }
   ],
   "logins": [],
   "gaps": [
-    {
-      "class": "other_kind",
-      "unit": "typer",
-      "what": "Checks, format and reports: scripts/test-files.sh (.github/workflows/test.yml:67, test-cpython-nightly.yml:48), scripts/lint.sh (test-cpython-nightly.yml:46), scripts/format.sh, prek run (pre-commit.yml:56) with the hooks of .pre-commit-config.yaml, the zizmor action (zizmor.yml:25), coverage combine, html and report --fail-under=100 (test.yml:112, 113 and 120), smokeshow upload (smokeshow.yml:43).",
-      "why": "test-files.sh only searches the documentation for copy errors with grep. Lint, types, format, a security scan of the workflows and the merge, threshold and upload of coverage run no test and publish no product, so they have no kind."
-    },
-    {
-      "class": "other_kind",
-      "unit": "typer",
-      "what": "Release preparation and upkeep of the documentation: scripts/prepare_release.py prepare, current-version and release-notes (prepare-release.yml:51 and 55, create-draft-release.yml:41 and 42), the release pull request (prepare-release.yml:75), scripts/add_latest_release_date.py (.pre-commit-config.yaml:54), scripts/docs.py generate-readme (.pre-commit-config.yaml:61), verify-readme and remove-unused-docs-src (scripts/docs.py:57 and 124), scripts/deploy_docs_status.py (deploy-docs.yml:40, 71 and 78).",
-      "why": "They write tracked files, open a pull request, or report the state of a deployment that another command makes. None of them installs, builds, tests, starts or publishes by itself."
-    },
-    {
-      "class": "other_kind",
-      "unit": "typer",
-      "what": "Repository automation: bump-pre-commit-hooks.yml, add-to-project.yml, conflict.yml, guard-dependencies.yml, issue-manager.yml and the jobs of re-actors/alls-green.",
-      "why": "They keep hooks, issues, pull requests and branch protection in order and run nothing of the product."
-    },
     {
       "class": "other_kind",
       "unit": "typer",

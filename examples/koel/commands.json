@@ -1277,7 +1277,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "koel/koel",
       "root": ".",
       "argv": [
@@ -1296,7 +1296,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "koel/koel",
       "root": ".",
       "argv": [
@@ -1331,7 +1331,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "koel/koel",
       "root": ".",
       "argv": [
@@ -1453,7 +1453,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "koel/koel",
       "root": ".",
       "argv": [
@@ -1600,7 +1600,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "koel/koel",
       "root": ".",
       "argv": [
@@ -1783,7 +1783,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "koel/koel",
       "root": ".",
       "argv": [
@@ -1802,7 +1802,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "koel/koel",
       "root": ".",
       "argv": [
@@ -1820,7 +1820,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "koel/koel",
       "root": ".",
       "argv": [
@@ -1838,7 +1838,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "koel/koel",
       "root": ".",
       "argv": [
@@ -2036,7 +2036,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "koel/koel",
       "root": ".",
       "argv": [
@@ -2064,7 +2064,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "koel/koel",
       "root": ".",
       "argv": [
@@ -2076,7 +2076,7 @@
       "grade": "dichiarato",
       "declared_in": "composer.json:112",
       "has": "\"post-update-cmd\"",
-      "what": "Refresh caches and invoke the Boost updater.",
+      "what": "Clears the application cache and updates the agent guidelines of Laravel Boost, as Composer does after an update.",
       "in_daodan": "not measured",
       "needs": {
         "tools": [
@@ -2146,6 +2146,473 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "mago",
+        "format",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:124",
+      "has": "mago format --check",
+      "also_in": [
+        ".github/workflows/lint-backend.yml:45"
+      ],
+      "what": "Checks the format of the PHP sources with Mago.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "mago",
+        "format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:125",
+      "has": "mago format",
+      "what": "Formats the PHP sources with Mago.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "mago",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:126",
+      "has": "mago lint",
+      "also_in": [
+        ".github/workflows/lint-backend.yml:47"
+      ],
+      "what": "Lints the PHP sources with Mago.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "phpstan",
+        "analyse",
+        "--memory-limit",
+        "1G",
+        "--configuration",
+        "phpstan.neon.dist",
+        "--ansi"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:127",
+      "has": "phpstan analyse --memory-limit 1G --configuration phpstan.neon.dist --ansi",
+      "also_in": [
+        ".github/workflows/lint-backend.yml:49"
+      ],
+      "what": "Analyses the types of the PHP sources with PHPStan.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "boost:mcp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/mcp.json:7",
+      "has": "\"boost:mcp\"",
+      "also_in": [
+        ".mcp.json:7",
+        ".cursor/mcp.json:7",
+        ".junie/mcp/mcp.json:7"
+      ],
+      "what": "Starts the Laravel Boost server through which a coding agent asks the application for its data, logs and documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:doctor"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:123",
+      "has": "php artisan koel:doctor",
+      "from_docs": true,
+      "also_in": [
+        "docs/troubleshooting.md:47",
+        "docs/usage/ffmpeg.md:56"
+      ],
+      "what": "Checks the setup of an installation and says what does not work.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:prune"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:277",
+      "has": "php artisan koel:prune",
+      "from_docs": true,
+      "also_in": [
+        "routes/console.php:9"
+      ],
+      "what": "Deletes the artists and albums without songs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:clean-up-temp-files"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:97",
+      "has": "php artisan koel:clean-up-temp-files",
+      "from_docs": true,
+      "also_in": [
+        "routes/console.php:13"
+      ],
+      "what": "Deletes the temporary files older than a day, or than the age given.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:clean-up-duplicate-uploads"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "routes/console.php:14",
+      "has": "koel:clean-up-duplicate-uploads",
+      "what": "Deletes the old entries of duplicate uploads and their files, every day.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:podcasts:sync"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:267",
+      "has": "php artisan koel:podcasts:sync",
+      "from_docs": true,
+      "what": "Takes the new episodes of the podcasts in the library.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:fetch-artwork"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:153",
+      "has": "php artisan koel:fetch-artwork",
+      "from_docs": true,
+      "also_in": [
+        "docs/cli-commands.md:155"
+      ],
+      "what": "Looks for the missing pictures of the artists and albums in the library.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:fetch-mbids"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:176",
+      "has": "php artisan koel:fetch-mbids",
+      "from_docs": true,
+      "what": "Looks for the missing MusicBrainz identifiers of the albums, artists and songs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:tags:collect"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:376",
+      "has": "php artisan koel:tags:collect",
+      "from_docs": true,
+      "what": "Reads more tags from the files of the songs already in the library.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:admin:change-password",
+        "[<email>]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:56",
+      "has": "php artisan koel:admin:change-password [<email>]",
+      "from_docs": true,
+      "also_in": [
+        "docs/usage/user-management.md:37"
+      ],
+      "what": "Changes the password of a user, the default administrator when no address is given.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:admin:set-user-role",
+        "<email>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:71",
+      "has": "php artisan koel:admin:set-user-role <email>",
+      "from_docs": true,
+      "what": "Changes the role of a user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:license:status"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:257",
+      "has": "php artisan koel:license:status",
+      "from_docs": true,
+      "what": "Shows the state of the Koel Plus license.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:license:deactivate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:247",
+      "has": "php artisan koel:license:deactivate",
+      "from_docs": true,
+      "also_in": [
+        "docs/plus/purchase-activation.md:67",
+        ".github/workflows/test-proxy-auth-e2e.yml:208"
+      ],
+      "what": "Deactivates the Koel Plus license of the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:subsonic:apikey",
+        "{email}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/Subsonic/ShowApiKeyCommand.php:10",
+      "has": "koel:subsonic:apikey {email}",
+      "what": "Shows the Subsonic API key of a user.",
+      "in_daodan": "not measured",
+      "note": "It prints a credential."
+    },
+    {
+      "kind": "maintains",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:announce-update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:86",
+      "has": "php artisan koel:announce-update",
+      "from_docs": true,
+      "what": "Tells the open tabs of Koel that a new version has been deployed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "koel",
+      "root": ".",
+      "argv": [
+        "vp",
+        "check",
+        "resources/assets"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "vp check resources/assets",
+      "also_in": [
+        ".github/workflows/lint-frontend.yml:48",
+        "AGENTS.md:377"
+      ],
+      "what": "Checks the format and the lint of the front end with Vite+; the type check of Vite+ is not enabled in vite.config.ts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "koel",
+      "root": ".",
+      "argv": [
+        "vp",
+        "check",
+        "--fix",
+        "resources/assets"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "vp check --fix resources/assets",
+      "what": "Checks the front end with Vite+ and rewrites what it can correct.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "koel",
+      "root": ".",
+      "argv": [
+        "vue-tsc",
+        "--noEmit",
+        "-p",
+        "resources/assets/tsconfig.typecheck.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "vue-tsc --noEmit -p resources/assets/tsconfig.typecheck.json",
+      "also_in": [
+        ".github/workflows/lint-frontend.yml:50"
+      ],
+      "what": "Checks the types of the front end with vue-tsc.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "koel",
+      "root": ".",
+      "argv": [
+        "vp",
+        "staged"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vite-hooks/pre-commit:1",
+      "has": "vp staged",
+      "what": "Before each commit, checks the format of the staged PHP files with Mago, and checks the staged front-end files with Vite+ and writes the fixes.",
+      "in_daodan": "not measured",
+      "note": "It runs as a Git hook and rewrites the staged front-end files."
+    },
+    {
+      "kind": "checks",
+      "unit": "koel",
+      "root": ".",
+      "argv": [
+        "npx",
+        "--no",
+        "--",
+        "commitlint",
+        "--edit",
+        "$1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vite-hooks/commit-msg:1",
+      "has": "npx --no -- commitlint --edit $1",
+      "what": "Checks that the message of a commit follows the rules of the project.",
+      "in_daodan": "not measured",
+      "note": "It runs as a Git hook."
+    },
+    {
+      "kind": "checks",
+      "unit": "koel",
+      "root": ".",
+      "argv": [
+        "bash",
+        "docs/.vitepress/check-frontmatter.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/.vitepress/check-frontmatter.sh:3",
+      "has": "bash docs/.vitepress/check-frontmatter.sh",
+      "also_in": [
+        "docs/AGENTS.md:4"
+      ],
+      "what": "Checks that each page of the documentation has a description.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -8126,20 +8593,14 @@
     {
       "class": "other_kind",
       "unit": "koel/koel",
-      "what": "composer cs, cs:fix, lint and analyze; the MCP server php artisan boost:mcp (.mcp.json, .vscode/mcp.json, .cursor/mcp.json, .junie/mcp/mcp.json); the maintenance commands koel:doctor, prune, clean-up-*, podcasts:sync, fetch-artwork, fetch-mbids, tags:collect, admin:*, license:status and deactivate, subsonic:apikey, announce-update and tidy",
-      "why": "format, lint, static analysis, agent tooling and the administration of a running installation are none of the five kinds"
+      "what": "The hidden command koel:tidy",
+      "why": "It only prints that it has been renamed koel:prune."
     },
     {
       "class": "other_kind",
       "unit": "koel",
-      "what": "check, check:fix, typecheck, the commit hooks (vp staged, commitlint), docs/.vitepress/check-frontmatter.sh, and dev, which only prints that it was removed",
-      "why": "format, lint, types and commit checks are none of the five kinds"
-    },
-    {
-      "class": "other_kind",
-      "unit": "koel/koel",
-      "what": "the license deactivation at the end of the proxy test, .github/workflows/test-proxy-auth-e2e.yml:208",
-      "why": "it is the clean-up of the test, not a command of its own"
+      "what": "The script dev of package.json",
+      "why": "It only prints that it was removed and that composer dev replaces it."
     },
     {
       "class": "secret_in_source",

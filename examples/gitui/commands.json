@@ -1474,6 +1474,132 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-features"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:100",
+      "has": "cargo clippy --workspace --all-features",
+      "also_in": [
+        ".github/workflows/ci.yml:70",
+        ".github/workflows/cd.yml:53",
+        ".github/workflows/nightly.yml:45"
+      ],
+      "what": "Lints the crates of the workspace with Clippy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "+nightly",
+        "clippy",
+        "--workspace",
+        "--all-features"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:103",
+      "has": "cargo +nightly clippy --workspace --all-features",
+      "also_in": [
+        "Makefile:109"
+      ],
+      "what": "Lints the crates of the workspace with the Clippy of the nightly toolchain.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:97",
+      "has": "cargo fmt -- --check",
+      "also_in": [
+        ".github/workflows/ci.yml:284"
+      ],
+      "what": "Checks the format of the Rust sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "tombi",
+        "format",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:116",
+      "has": "tombi format --check",
+      "also_in": [
+        ".github/workflows/ci.yml:295"
+      ],
+      "what": "Checks the format of the TOML files, the order of the dependencies among them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "deny",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:113",
+      "has": "cargo deny check",
+      "also_in": [
+        ".github/workflows/ci.yml:303"
+      ],
+      "what": "Checks the licences and the known vulnerabilities of the dependencies with cargo-deny.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "bundle-licenses",
+        "--format",
+        "toml",
+        "--output",
+        "THIRDPARTY.toml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:125",
+      "has": "cargo bundle-licenses --format toml --output THIRDPARTY.toml",
+      "what": "Writes the licences of the dependencies in THIRDPARTY.toml.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1964,12 +2090,6 @@
   ],
   "logins": [],
   "gaps": [
-    {
-      "class": "other_kind",
-      "unit": "gitui",
-      "what": "Clippy, formatting and license reports.",
-      "why": "Static checks and license reports have no lifecycle command kind."
-    },
     {
       "class": "external_account_required",
       "unit": "gitui",

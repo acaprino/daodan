@@ -1282,6 +1282,183 @@
         "conditional": true,
         "command": "docker/Docker/publish"
       }
+    },
+    {
+      "kind": "maintains",
+      "unit": "bootzooka",
+      "root": ".",
+      "argv": [
+        "sbt",
+        "renameProject"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "project/RenameProject.scala:139",
+      "has": "renameProject",
+      "also_in": [
+        "README.md:76",
+        "docs/configuration.md:26"
+      ],
+      "what": "Replaces the name and the root package of the template with those of a new project and moves the sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bootzooka",
+      "root": ".",
+      "argv": [
+        "sbt",
+        "backend/reStop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.sbt:161",
+      "has": "reStop",
+      "what": "Stops the backend that reStart started in the background.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bootzooka",
+      "root": ".",
+      "argv": [
+        "sbt",
+        "scalafmtAll"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "project/plugins.sbt:7",
+      "has": "sbt-scalafmt",
+      "what": "Formats the Scala code with scalafmt.",
+      "in_daodan": "not measured",
+      "note": "The task comes from the sbt-scalafmt plugin; no file of the project runs it."
+    },
+    {
+      "kind": "checks",
+      "unit": "bootzooka-ui",
+      "root": "ui",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:18",
+      "has": "eslint .",
+      "what": "Checks the code of the web interface with ESLint (yarn lint).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "helm/bootzooka",
+      "root": ".",
+      "argv": [
+        "ct",
+        "list-changed",
+        "--config",
+        ".github/helm-ct.yml",
+        "--target-branch",
+        "${{ github.event.repository.default_branch }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/bootzooka-helm-ci.yaml:46",
+      "has": "ct list-changed --config .github/helm-ct.yml --target-branch ${{ github.event.repository.default_branch }}",
+      "also_in": [
+        ".github/workflows/bootzooka-helm-ci.yaml:96"
+      ],
+      "what": "Lists the Helm charts that changed with respect to the default branch, to decide whether the next step runs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "helm/bootzooka",
+      "root": ".",
+      "argv": [
+        "ct",
+        "lint",
+        "--config",
+        ".github/helm-ct.yml",
+        "--target-branch",
+        "${{ github.event.repository.default_branch }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/bootzooka-helm-ci.yaml:53",
+      "has": "ct lint --config .github/helm-ct.yml --target-branch ${{ github.event.repository.default_branch }}",
+      "what": "Checks the changed Helm chart with chart-testing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "helm/bootzooka",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softwaremill/helm-docs-action@874f27f2798f274bad83f9fa8205bfa5715de39e"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/bootzooka-helm-ci.yaml:120",
+      "has": "softwaremill/helm-docs-action@874f27f2798f274bad83f9fa8205bfa5715de39e",
+      "what": "Writes the documentation of the chart again; the next step fails when it differs from the file in the repository.",
+      "in_daodan": "not measured",
+      "note": "The comparison is git diff --exit-code (line 124)."
+    },
+    {
+      "kind": "prepares",
+      "unit": "helm/bootzooka",
+      "root": ".",
+      "argv": [
+        "helm",
+        "repo",
+        "add",
+        "softwaremill",
+        "https://charts.softwaremill.com/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/production.md:19",
+      "has": "helm repo add softwaremill https://charts.softwaremill.com/",
+      "from_docs": true,
+      "what": "Adds the SoftwareMill chart repository to Helm.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "helm/bootzooka",
+      "root": ".",
+      "argv": [
+        "helm",
+        "repo",
+        "update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/production.md:20",
+      "has": "helm repo update",
+      "from_docs": true,
+      "what": "Updates the lists of the charts that Helm knows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "helm/bootzooka",
+      "root": ".",
+      "argv": [
+        "helm",
+        "fetch",
+        "softwaremill/bootzooka",
+        "--untar"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/production.md:26",
+      "has": "helm fetch softwaremill/bootzooka --untar",
+      "from_docs": true,
+      "what": "Downloads and unpacks the published Bootzooka chart, to customize it before the installation.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2503,24 +2680,6 @@
       "unit": "helm/bootzooka",
       "what": "Default literal passwords at helm/bootzooka/values.yaml:11 and 46",
       "why": "Default Helm values for PostgreSQL and SMTP passwords are written in values.yaml; values were not read."
-    },
-    {
-      "class": "other_kind",
-      "unit": "bootzooka",
-      "what": "sbt renameProject (project/RenameProject.scala:139), sbt backend/reStop (build.sbt:161), and sbt-scalafmt (project/plugins.sbt:7)",
-      "why": "Project renaming, background stop and formatting."
-    },
-    {
-      "class": "other_kind",
-      "unit": "bootzooka-ui",
-      "what": "yarn lint (ui/package.json:18)",
-      "why": "Static ESLint check is outside the five command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "helm/bootzooka",
-      "what": "ct list-changed, ct lint (.github/workflows/bootzooka-helm-ci.yaml:46, 53), helm-docs (.github/workflows/bootzooka-helm-ci.yaml:119), and helm repo add/update/fetch (docs/production.md:19-26)",
-      "why": "Chart linting, documentation verification, and chart repository management are outside the five command kinds."
     },
     {
       "class": "outside_repository",

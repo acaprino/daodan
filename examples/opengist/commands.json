@@ -2467,6 +2467,251 @@
       },
       "what": "Attaches the archives of the eight targets, the front-end archive and the checksums to the GitHub release that started the workflow.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "make",
+        "fmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:88",
+      "has": "fmt:",
+      "also_in": [
+        ".github/workflows/go.yml:35"
+      ],
+      "what": "Formats the Go code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "make",
+        "check_changes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:80",
+      "has": "check_changes:",
+      "also_in": [
+        ".github/workflows/go.yml:35",
+        ".github/workflows/go.yml:50"
+      ],
+      "what": "Fails when the working copy has changes; the CI runs it after the format and after go mod tidy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "make",
+        "go_mod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:84",
+      "has": "go_mod:",
+      "also_in": [
+        ".github/workflows/go.yml:50"
+      ],
+      "what": "Downloads the Go modules and tidies go.mod and go.sum.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "make",
+        "check-tr"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:94",
+      "has": "check-tr:",
+      "also_in": [
+        ".github/workflows/go.yml:53"
+      ],
+      "what": "Checks the translation files with scripts/check-translations.sh.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "make",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:71",
+      "has": "clean:",
+      "what": "Deletes the built program, the built front end and the folder build with the packaged release archives.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "make",
+        "clean_docker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:76",
+      "has": "clean_docker:",
+      "what": "Deletes the Docker image of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "make",
+        "update_js_deps"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:97",
+      "has": "update_js_deps:",
+      "what": "Raises the npm dependencies to their latest versions and installs them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "make",
+        "update_go_deps"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:101",
+      "has": "update_go_deps:",
+      "what": "Raises the Go dependencies to their latest versions and tidies the modules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/go.yml:29",
+      "has": "golangci/golangci-lint-action@v9",
+      "what": "Lints the Go code with golangci-lint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "./opengist",
+        "admin",
+        "reset-password",
+        "<username>",
+        "<new-password>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/administration/reset-password.md:6",
+      "has": "./opengist admin reset-password <username> <new-password>",
+      "from_docs": true,
+      "what": "Changes the password of a user in the database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "./opengist",
+        "admin",
+        "toggle-admin",
+        "<username>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/administration/manage-admins.md:6",
+      "has": "./opengist admin toggle-admin <username>",
+      "from_docs": true,
+      "what": "Gives or takes the administrator role of a user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [
+        "cp",
+        "-r",
+        "~/.opengist",
+        "~/.opengist.bak"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/update.md:10",
+      "has": "cp -r ~/.opengist ~/.opengist.bak",
+      "from_docs": true,
+      "what": "Copies the data folder as a backup before an update.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "helm/opengist",
+      "root": "helm/opengist",
+      "argv": [
+        "kubectl",
+        "scale",
+        "sts/opengist",
+        "--replicas=1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "helm/opengist/README.md:248",
+      "has": "kubectl scale sts/opengist --replicas=1",
+      "from_docs": true,
+      "also_in": [
+        "helm/opengist/README.md:257"
+      ],
+      "what": "Scales the StatefulSet down to one replica to repair a wrong set up; line 257 scales it up again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "helm/opengist",
+      "root": "helm/opengist",
+      "argv": [
+        "kubectl",
+        "--namespace",
+        "{{ .Release.Namespace }}",
+        "port-forward",
+        "$POD_NAME",
+        "8080:$CONTAINER_PORT"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "helm/opengist/templates/NOTES.txt:21",
+      "has": "kubectl --namespace {{ .Release.Namespace }} port-forward $POD_NAME 8080:$CONTAINER_PORT",
+      "from_docs": true,
+      "what": "Forwards local port 8080 to the installed application.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -4815,14 +5060,8 @@
     {
       "class": "other_kind",
       "unit": "github.com/thomiceli/opengist",
-      "what": "make fmt, make check_changes, make go_mod, make check-tr, make clean, make clean_docker, make update_js_deps and make update_go_deps (Makefile), golangci-lint (.github/workflows/go.yml:29); the commands admin reset-password (docs/administration/reset-password.md:6), admin toggle-admin (docs/administration/manage-admins.md:6) and version (internal/cli/main.go:25) and the hidden keys, shell and hook that sshd and Git call; the backup copy of the data directory (docs/update.md:10)",
-      "why": "Formatting, lint, maintenance, dependency updates and upkeep of accounts are none of the six kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "helm/opengist",
-      "what": "kubectl scale of the StatefulSet (helm/opengist/README.md:248 and 257) and kubectl port-forward (helm/opengist/templates/NOTES.txt:21)",
-      "why": "They change or reach an installation that already runs, and none of the six kinds covers them."
+      "what": "The version command (internal/cli/main.go:25) and the hidden keys, shell and hook commands of the program.",
+      "why": "The first only prints the version. sshd and Git call the other three while the server runs, never a person."
     },
     {
       "class": "outside_repository",

@@ -1317,7 +1317,7 @@
       "note": "The workflow then fails when NOTICE.md changed (.github/workflows/notice.yml:65)."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/yorukot/superfile",
       "root": ".",
       "argv": [
@@ -1846,7 +1846,7 @@
       "interface": "Command line"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/yorukot/superfile",
       "root": ".",
       "argv": [
@@ -1859,10 +1859,11 @@
       "has": "spf --fix-config-file",
       "what": "Adds the missing settings to the user's configuration file, after a backup.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "note": "The file is written again and loses its comments, which stay only in the backup beside it."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/yorukot/superfile",
       "root": ".",
       "argv": [
@@ -1875,7 +1876,259 @@
       "has": "spf --fix-hotkeys",
       "what": "Adds the missing hotkeys to the user's hotkey file, after a backup.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "note": "The file is written again and loses its comments, which stay only in the backup beside it."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:20",
+      "has": "golangci-lint run",
+      "also_in": [
+        "dev.sh:196"
+      ],
+      "what": "Lints the Go sources with golangci-lint (make lint); dev.sh runs it too before the build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/superfile-build-test.yml:67",
+      "has": "golangci/golangci-lint-action@v9",
+      "what": "Lints the Go sources in CI on Linux and macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "go",
+        "fmt",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/superfile-build-test.yml:62",
+      "has": "go fmt ./...",
+      "also_in": [
+        "dev.sh:187"
+      ],
+      "what": "Formats the Go sources; in CI the job then fails when a file changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-rf",
+        "./bin/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:28",
+      "has": "rm -rf ./bin/",
+      "what": "Deletes the built programs (make clean).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "superfile-website",
+      "root": "website",
+      "argv": [
+        "prettier",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/package.json:7",
+      "has": "prettier --write .",
+      "also_in": [
+        "website/README.md:15"
+      ],
+      "what": "Formats the files of the website with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "superfile-website",
+      "root": "website",
+      "argv": [
+        "pnpm",
+        "exec",
+        "prettier",
+        "--check",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/website-ci.yml:57",
+      "has": "pnpm exec prettier --check .",
+      "what": "Checks in CI the format of the files of the website.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "release/remove_all_spf_config.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "release/remove_all_spf_config.sh:3",
+      "has": "rm -r \"$HOME/.config/superfile\"",
+      "what": "Deletes the configuration, state and data folders of superfile of the current user.",
+      "in_daodan": "not measured",
+      "note": "It erases data."
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "bash",
+        "-c",
+        "$(curl -sLo- https://superfile.dev/uninstall.sh)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:193",
+      "has": "bash -c \"$(curl -sLo- https://superfile.dev/uninstall.sh)\"",
+      "from_docs": true,
+      "also_in": [
+        "website/src/content/docs/getting-started/installation.mdx:58"
+      ],
+      "what": "Removes the installed program on macOS or Linux with its configuration, data, state and cache folders.",
+      "in_daodan": "not measured",
+      "note": "It erases data."
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "powershell",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://superfile.dev/uninstall.ps1'))"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:205",
+      "has": "powershell -ExecutionPolicy Bypass -Command \"Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://superfile.dev/uninstall.ps1'))\"",
+      "from_docs": true,
+      "what": "Removes the installed program on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/labeler@v6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/labeler.yml:19",
+      "has": "actions/labeler@v6",
+      "what": "Labels a pull request after the files it changes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "amannn/action-semantic-pull-request@v6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint-pr-title.yml:19",
+      "has": "amannn/action-semantic-pull-request@v6",
+      "what": "Checks that the title of a pull request follows Conventional Commits; the next steps write or delete a comment about it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/first-interaction@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/first-interaction.yml:17",
+      "has": "actions/first-interaction@v3",
+      "what": "Welcomes a person at the first issue or pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "edit",
+        "$PR_NUMBER",
+        "--repo",
+        "$REPO",
+        "--add-label",
+        "awaiting pr review"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default-pr-labels.yml:23",
+      "has": "gh pr edit \"$PR_NUMBER\" --repo \"$REPO\" --add-label \"awaiting pr review\"",
+      "what": "Adds the label that asks for a review to a pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "config:recommended"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/renovate.json:3",
+      "has": "config:recommended",
+      "what": "Has Renovate propose the dependency updates and merge the minor and patch ones.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2629,7 +2882,9 @@
       "name": "GH_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": null,
       "required": true,
       "default_in": null,
@@ -2646,7 +2901,9 @@
       "name": "PR_NUMBER",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": ".github/workflows/default-pr-labels.yml:23",
       "required": true,
       "default_in": null,
@@ -2663,7 +2920,9 @@
       "name": "REPO",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": ".github/workflows/default-pr-labels.yml:23",
       "required": true,
       "default_in": null,
@@ -2712,8 +2971,8 @@
     {
       "class": "other_kind",
       "unit": "github.com/yorukot/superfile",
-      "what": "make lint, make clean and make help; go fmt and golangci-lint in dev.sh and CI; pnpm format and prettier --check; release/remove_all_spf_config.sh; uninstall.sh and uninstall.ps1; the workflows labeler, lint-pr-title, first-interaction and default-pr-labels; Renovate.",
-      "why": "Static checks, formatting, clean-up, removal of the program and automation of pull requests: no kind of the vocabulary fits (Makefile:20, Makefile:28, website/package.json:7, README.md:193)."
+      "what": "make help (Makefile:35)",
+      "why": "It only prints the list of the Makefile targets."
     },
     {
       "class": "not_established",

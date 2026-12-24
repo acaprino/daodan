@@ -3185,6 +3185,107 @@
       ],
       "what": "Installs the compiled program in the build root that the Fedora and RHEL package is made from.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "DoozyX/clang-format-lint-action@v0.18"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/clang-format.yml:32",
+      "has": "DoozyX/clang-format-lint-action@v0.18",
+      "what": "Checks the format of the C++ sources of src with clang-format 11.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "clang-format",
+        "-i",
+        "$(git ls-files *.cpp *.h)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/CONTRIBUTING.md:22",
+      "has": "clang-format -i $(git ls-files \"*.cpp\" \"*.h\")",
+      "from_docs": true,
+      "what": "Formats all the C++ sources before a commit.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
+    },
+    {
+      "kind": "checks",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "nix",
+        "type": "treefmt"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "flake.nix:128",
+      "has": "treefmt",
+      "what": "Formats the Nix files with nixfmt, through the formatter that the flake declares.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "appstream-util",
+        "validate-relax",
+        "--nonet",
+        "%{buildroot}%{_datadir}/metainfo/*.metainfo.xml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packaging/rpm/flameshot.spec:122",
+      "has": "appstream-util validate-relax --nonet %{buildroot}%{_datadir}/metainfo/*.metainfo.xml",
+      "what": "Validates the AppStream description during the RPM build.",
+      "in_daodan": "not measured",
+      "note": "A failure does not stop the build."
+    },
+    {
+      "kind": "checks",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "desktop-file-validate",
+        "%{buildroot}%{_datadir}/applications/*.desktop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packaging/rpm/flameshot.spec:124",
+      "has": "desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop",
+      "what": "Validates the desktop entries during the RPM build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "docs/dev",
+      "root": "docs/dev",
+      "argv": [
+        "rm",
+        "-rf",
+        "mkdoxy-generated",
+        "output"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/dev/Makefile:9",
+      "has": "rm -rf mkdoxy-generated output",
+      "what": "Deletes the generated developer documentation (make clean).",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -4263,7 +4364,9 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds"
+      ],
       "read_in": [
         ".github/workflows/Linux-pack.yml:126",
         ".github/workflows/Linux-pack.yml:127",
@@ -4296,7 +4399,9 @@
       "name": "GITHUB_WORKSPACE",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds"
+      ],
       "read_in": [
         ".github/workflows/Linux-pack.yml:156",
         ".github/workflows/Linux-pack.yml:157",
@@ -4694,14 +4799,8 @@
     {
       "class": "other_kind",
       "unit": "flameshot",
-      "what": "clang-format in CI (.github/workflows/clang-format.yml:32) and by hand (docs/CONTRIBUTING.md:22), the Nix formatter (flake.nix:128), the static analysers behind CMake options (cmake/StaticAnalyzers.cmake:1-3) and the metadata validators of the RPM (packaging/rpm/flameshot.spec:122 and :124)",
-      "why": "Formatting, static analysis and validation of the metadata have no kind among the commands."
-    },
-    {
-      "class": "other_kind",
-      "unit": "docs/dev",
-      "what": "make clean (docs/dev/Makefile:8)",
-      "why": "It deletes the generated documentation: cleaning has no kind among the commands."
+      "what": "The static analysers behind the CMake options ENABLE_CPPCHECK, ENABLE_CLANG_TIDY and ENABLE_INCLUDE_WHAT_YOU_USE (cmake/StaticAnalyzers.cmake:1-3).",
+      "why": "They are options of the configuration step, off by default; no page, script or workflow writes a command that turns them on."
     },
     {
       "class": "outside_repository",

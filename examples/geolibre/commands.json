@@ -317,7 +317,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "geolibre@.",
       "root": ".",
       "argv": [
@@ -334,7 +334,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "geolibre@.",
       "root": ".",
       "argv": [
@@ -345,11 +345,11 @@
       "grade": "dichiarato",
       "declared_in": "package.json:50",
       "has": "\"gallery\":",
-      "what": "Regenerates the built-in demo gallery catalog.",
+      "what": "Regenerates the demo gallery pages of the documentation (docs/gallery.md and the teaser in docs/demos.md) from scripts/demo-gallery.json.",
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "geolibre@.",
       "root": ".",
       "argv": [
@@ -360,11 +360,11 @@
       "grade": "dichiarato",
       "declared_in": "package.json:52",
       "has": "\"plugins:docs\":",
-      "what": "Regenerates the built-in plugin reference catalog.",
+      "what": "Regenerates the table of the built-in plugins in docs/user-guide/plugins.md from the plugin registry and scripts/plugin-reference.json.",
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "geolibre@.",
       "root": ".",
       "argv": [
@@ -2120,7 +2120,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "geolibre-ai-proxy-worker",
       "root": "workers/ai-proxy",
       "argv": [
@@ -2692,7 +2692,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "geolibre-server",
       "root": ".",
       "argv": [
@@ -4813,7 +4813,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "geolibre@.",
       "root": ".",
       "argv": [
@@ -4828,7 +4828,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "geolibre@.",
       "root": ".",
       "argv": [
@@ -4846,7 +4846,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "geolibre@.",
       "root": ".",
       "argv": [
@@ -4861,7 +4861,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "geolibre@.",
       "root": ".",
       "argv": [
@@ -4876,7 +4876,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "geolibre@.",
       "root": ".",
       "argv": [
@@ -4904,7 +4904,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "geolibre@.",
       "root": ".",
       "argv": [
@@ -4915,7 +4915,7 @@
       "grade": "dichiarato",
       "declared_in": "scripts/gen-whitebox-menu-catalog.mjs:6",
       "has": "node scripts/gen-whitebox-menu-catalog.mjs",
-      "what": "Regenerates the catalogue of Whitebox tools shown in the processing menu.",
+      "what": "Downloads the Whitebox catalogue from GitHub and writes again both the list of tools of the processing menu (whitebox-menu-catalog.ts) and the copy of the catalogue bundled in the app (public/whitebox-catalog-snapshot.json).",
       "in_daodan": "not measured"
     },
     {
@@ -5091,6 +5091,557 @@
       "declared_in": "workers/ai-proxy/README.md:50",
       "has": "npx wrangler secret put TAVILY_API_KEY",
       "what": "Stores TAVILY_API_KEY as a secret of the AI proxy worker; the value is typed when asked.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "geolibre@.",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "lint:syntax",
+        "&&",
+        "npm",
+        "run",
+        "lint:typed"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "npm run lint:syntax && npm run lint:typed",
+      "also_in": [
+        ".github/workflows/ci.yml:146",
+        ".pre-commit-config.yaml:100"
+      ],
+      "what": "Lints the JavaScript and TypeScript sources with the ESLint pass and then the typed Oxlint pass.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "geolibre@.",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "apps",
+        "packages",
+        "workers",
+        "tests",
+        "--max-warnings",
+        "79"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:67",
+      "has": "eslint apps packages workers tests --max-warnings 79",
+      "what": "Lints the apps, packages, workers and tests with ESLint and fails above 79 warnings.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "geolibre@.",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/lint-typed.mjs",
+        "--max-warnings",
+        "35"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:68",
+      "has": "node scripts/lint-typed.mjs --max-warnings 35",
+      "what": "Runs the typed Oxlint pass and fails above 35 warnings.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "geolibre@.",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "npm run build",
+      "what": "Alias of the full production build of the web app, used as a type check.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "geolibre@.",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build",
+        "-w",
+        "@geolibre/embed",
+        "&&",
+        "tsc",
+        "-b",
+        "apps/geolibre-desktop",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:55",
+      "has": "npm run build -w @geolibre/embed && tsc -b apps/geolibre-desktop --noEmit",
+      "what": "Builds the embed package and type checks the desktop app without the Vite build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "geolibre@.",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/check-test-typecheck.mjs",
+        "--max-errors",
+        "0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:54",
+      "has": "node scripts/check-test-typecheck.mjs --max-errors 0",
+      "also_in": [
+        ".github/workflows/ci.yml:167"
+      ],
+      "what": "Type checks the files under tests and fails on any type error.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "geolibre@.",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/check-shared-deps.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:43",
+      "has": "node scripts/check-shared-deps.mjs",
+      "also_in": [
+        ".github/workflows/ci.yml:152"
+      ],
+      "what": "Checks that dependencies declared by both the app and packages/plugins carry the same version range.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "geolibre@.",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/check-untested-modules.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:44",
+      "has": "node scripts/check-untested-modules.mjs",
+      "what": "Fails when a large source file that no test loads is not in the baseline or has grown past it.",
+      "in_daodan": "not measured",
+      "note": "It reads the lcov report that npm run test:frontend:coverage writes."
+    },
+    {
+      "kind": "checks",
+      "unit": "geolibre@.",
+      "root": ".",
+      "argv": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/check-gis-portals.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:45",
+      "has": "node --import tsx scripts/check-gis-portals.mjs",
+      "what": "Checks that every GIS portal the app lists still answers with datasets.",
+      "in_daodan": "not measured",
+      "note": "Needs the network and runs only by hand, not in CI."
+    },
+    {
+      "kind": "checks",
+      "unit": "geolibre@.",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/audit-check.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:46",
+      "has": "node scripts/audit-check.mjs",
+      "also_in": [
+        ".github/workflows/ci.yml:115"
+      ],
+      "what": "Audits the npm dependencies for known advisories and fails on the blocking ones.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "geolibre@.",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/bundle-report.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:21",
+      "has": "node scripts/bundle-report.mjs",
+      "also_in": [
+        ".github/workflows/ci.yml:331"
+      ],
+      "what": "Reports the raw and gzip size of the built JavaScript and WASM files beside the boot budgets.",
+      "in_daodan": "not measured",
+      "note": "Needs a finished npm run build; it only reports, the build itself enforces the budgets."
+    },
+    {
+      "kind": "checks",
+      "unit": "geolibre@.",
+      "root": ".",
+      "argv": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/gen-processing-i18n-catalog.mjs",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:49",
+      "has": "node --import tsx scripts/gen-processing-i18n-catalog.mjs --check",
+      "what": "Checks that the processing tool strings in en.json match the tool registries.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "geolibre@.",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/gen-demo-gallery.mjs",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:51",
+      "has": "node scripts/gen-demo-gallery.mjs --check",
+      "what": "Checks that the gallery pages of the documentation match scripts/demo-gallery.json.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "geolibre@.",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/gen-plugin-reference.mjs",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:53",
+      "has": "node scripts/gen-plugin-reference.mjs --check",
+      "what": "Checks that the plugin table of the documentation matches the plugin registry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "geolibre@.",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/sync-project-constants.mjs",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/sync-project-constants.mjs:10",
+      "has": "node scripts/sync-project-constants.mjs --check",
+      "what": "Fails when the project constants in the Python package differ from the canonical ones.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "geolibre@.",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/scan-credentials.mjs",
+        "apps/geolibre-desktop/dist-embed"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/maintenance.md:1699",
+      "has": "node scripts/scan-credentials.mjs apps/geolibre-desktop/dist-embed",
+      "from_docs": true,
+      "what": "Scans a built directory for credentials that were baked into the output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "geolibre-server",
+      "root": ".",
+      "argv": [
+        "uv",
+        "lock",
+        "--check",
+        "--project",
+        "backend/geolibre_server"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:386",
+      "has": "uv lock --check --project backend/geolibre_server",
+      "what": "Fails when the lock file of the processing sidecar no longer matches its pyproject.toml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "geolibre-server",
+      "root": ".",
+      "argv": [
+        "/tmp/pip-audit-venv/bin/pip-audit",
+        "--progress-spinner",
+        "off",
+        "--requirement",
+        "/tmp/backend-freeze.txt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:404",
+      "has": "/tmp/pip-audit-venv/bin/pip-audit",
+      "what": "Audits the installed Python packages of the backend for known advisories.",
+      "in_daodan": "not measured",
+      "note": "The step does not block the job."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pre-commit",
+        "run",
+        "--files",
+        "path/to/changed.ts",
+        "path/to/other.tsx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/contributing.md:140",
+      "has": "pre-commit run --files path/to/changed.ts path/to/other.tsx",
+      "from_docs": true,
+      "also_in": [
+        "docs/plugin-api.md:648"
+      ],
+      "what": "Runs the hooks of .pre-commit-config.yaml: file checks, Ruff and oxfmt on the files given, ESLint and the production build on the whole project. It also removes the outputs of every tracked notebook, not only of the changed ones.",
+      "in_daodan": "not measured",
+      "note": "The hooks rewrite files, and the outputs kept in any tracked notebook are lost. pre-commit.ci runs most of the hooks on every pull request."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "EndBug/label-sync@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/labels.yml:24",
+      "has": "EndBug/label-sync@v2",
+      "what": "Creates and updates the labels of the repository from .github/labels.yml, without deleting others.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/claude-code-review.yml:335",
+      "has": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+      "what": "Has Claude review the changes of a pull request; a later step posts the summary as a comment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/claude-autofix.yml:459",
+      "has": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+      "also_in": [
+        ".github/workflows/claude-autofix.yml:361"
+      ],
+      "what": "Has Claude resolve the merge conflicts and fix the open review threads of a pull request labelled claude-autofix; other steps and jobs of the workflow merge the base branch, push the commits, reply to the threads and remove the label.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "anthropics/claude-code-action@v1.0.286"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/claude.yml:90",
+      "has": "anthropics/claude-code-action@v1.0.286",
+      "what": "Answers a comment, review or issue that calls Claude, working on the repository as asked.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "geolibre@.",
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "create",
+        "--base",
+        "main",
+        "--head",
+        "$BRANCH",
+        "--title",
+        "chore: refresh the bundled Planetary Computer collection list"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/refresh-planetary-computer-collections.yml:91",
+      "has": "gh pr create",
+      "what": "Opens the pull request that brings the refreshed Planetary Computer collection list, after committing it and force pushing its branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@geolibre/collab-core",
+      "root": "packages/collab-core",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/collab-core/package.json:14",
+      "has": "tsc --noEmit",
+      "what": "Type checks the collaboration core package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@geolibre/layer-limiter",
+      "root": "packages/geolibre-layer-limiter",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/geolibre-layer-limiter/package.json:24",
+      "has": "tsc --noEmit",
+      "what": "Type checks the layer limiter package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "geolibre-ai-proxy-worker",
+      "root": "workers/ai-proxy",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "workers/ai-proxy/package.json:6",
+      "has": "tsc --noEmit",
+      "what": "Type checks the AI proxy worker.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "geolibre-collab-worker",
+      "root": "workers/collab",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "workers/collab/package.json:7",
+      "has": "tsc --noEmit",
+      "what": "Type checks the collaboration worker.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "geolibre-collab-node",
+      "root": "workers/collab-node",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "workers/collab-node/package.json:8",
+      "has": "tsc --noEmit",
+      "what": "Type checks the Node collaboration server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "geolibre-tiles-worker",
+      "root": "workers/tiles",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "workers/tiles/package.json:6",
+      "has": "tsc --noEmit",
+      "what": "Type checks the tiles worker.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "geolibre-viewer-worker",
+      "root": "workers/viewer",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "workers/viewer/package.json:6",
+      "has": "tsc --noEmit",
+      "what": "Type checks the viewer worker.",
       "in_daodan": "not measured"
     }
   ],
@@ -13029,7 +13580,12 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/android.yml:99",
         ".github/workflows/ios.yml:259",
@@ -13051,7 +13607,13 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "builds",
+        "release",
+        "checks",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/android.yml:235",
         ".github/workflows/android.yml:237",
@@ -13126,7 +13688,12 @@
       "name": "RUNNER_TEMP",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release",
+        "checks",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/android.yml:283",
         ".github/workflows/android.yml:448",
@@ -13206,7 +13773,12 @@
       "name": "GITHUB_STEP_SUMMARY",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release",
+        "checks",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/ci.yml:332",
         ".github/workflows/claude-autofix.yml:791",
@@ -13223,7 +13795,10 @@
       "name": "GITHUB_REPOSITORY",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "release",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/claude-autofix.yml:98",
         ".github/workflows/claude-autofix.yml:119",
@@ -13256,7 +13831,10 @@
       "name": "GITHUB_RUN_NUMBER",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/ios.yml:442",
         ".github/workflows/ios.yml:444"
@@ -13270,7 +13848,10 @@
       "name": "GITHUB_RUN_ATTEMPT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/ios.yml:443",
         ".github/workflows/ios.yml:444"
@@ -13811,54 +14392,6 @@
       "unit": "geolibre-ai-proxy-worker",
       "what": "Cloudflare AI Gateway, Tavily, and Typesafe System One API keys",
       "why": "workers/ai-proxy requires CF_AI_GATEWAY_TOKEN, CLOUDFLARE_ACCOUNT_ID, and GEOLIBRE_AI_PROXY_TOKEN secrets to forward requests"
-    },
-    {
-      "class": "other_kind",
-      "unit": "geolibre@.",
-      "what": "lint, lint:syntax, lint:typed, typecheck, typecheck:fast, typecheck:tests, check:shared-deps, check:untested-modules, check:gis-portals, audit:ci, bundle:report, i18n:tools:check, gallery:check, plugins:docs:check (package.json:21-68); also sync-project-constants.mjs --check, scan-credentials.mjs (docs/maintenance.md:1699), uv lock --check (.github/workflows/ci.yml:386), pip-audit (.github/workflows/ci.yml:404), pre-commit, the label sync (.github/workflows/labels.yml:24), the Claude agent workflows (.github/workflows/claude*.yml) and the pull request step of the Planetary Computer refresh",
-      "why": "linting, type checking, auditing and repository automation are outside the command kinds of the reference; publication is recorded as deploys"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@geolibre/collab-core",
-      "what": "typecheck (packages/collab-core/package.json:14)",
-      "why": "type-checking only; outside the command kinds of the reference"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@geolibre/layer-limiter",
-      "what": "typecheck (packages/geolibre-layer-limiter/package.json:24)",
-      "why": "type-checking only; outside the command kinds of the reference"
-    },
-    {
-      "class": "other_kind",
-      "unit": "geolibre-ai-proxy-worker",
-      "what": "typecheck (workers/ai-proxy/package.json:6)",
-      "why": "type-checking only; outside the command kinds of the reference"
-    },
-    {
-      "class": "other_kind",
-      "unit": "geolibre-collab-worker",
-      "what": "typecheck (workers/collab/package.json:7)",
-      "why": "Static type checking is separate from the Wrangler deployment."
-    },
-    {
-      "class": "other_kind",
-      "unit": "geolibre-collab-node",
-      "what": "typecheck (workers/collab-node/package.json:8)",
-      "why": "type-checking only; outside the command kinds of the reference"
-    },
-    {
-      "class": "other_kind",
-      "unit": "geolibre-tiles-worker",
-      "what": "typecheck (workers/tiles/package.json:6)",
-      "why": "Static type checking is separate from the Wrangler deployment."
-    },
-    {
-      "class": "other_kind",
-      "unit": "geolibre-viewer-worker",
-      "what": "typecheck (workers/viewer/package.json:6)",
-      "why": "type-checking only; outside the command kinds of the reference"
     },
     {
       "class": "outside_repository",

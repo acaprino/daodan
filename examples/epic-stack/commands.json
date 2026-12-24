@@ -1410,7 +1410,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "epic-stack-template",
       "root": ".",
       "argv": [
@@ -1568,7 +1568,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "epic-stack-template",
       "root": ".",
       "argv": [
@@ -1994,6 +1994,209 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "epic-stack-template",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:17",
+      "has": "eslint .",
+      "what": "Lints the project with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "epic-stack-template",
+      "root": ".",
+      "argv": [
+        "react-router",
+        "typegen",
+        "&&",
+        "tsc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:28",
+      "has": "react-router typegen && tsc",
+      "what": "Generates the types of the routes and checks the types of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "epic-stack-template",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:16",
+      "has": "prettier --write .",
+      "what": "Formats the project with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "remix.init",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "format",
+        "--",
+        "--log-level",
+        "warn"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "remix.init/index.mjs:104",
+      "has": "npm run format -- --log-level warn",
+      "what": "Formats the files of a new project at the end of its creation, unless SKIP_FORMAT is set.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "remix.init",
+      "root": ".",
+      "argv": [
+        "fly",
+        "apps",
+        "create",
+        "${APP_NAME}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "remix.init/index.mjs:197",
+      "has": "fly apps create ${APP_NAME}",
+      "also_in": [
+        "remix.init/index.mjs:195"
+      ],
+      "what": "Creates the app of a new project on Fly, and a second one for staging when the person asks for it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "remix.init",
+      "root": ".",
+      "argv": [
+        "fly",
+        "secrets",
+        "set",
+        "SESSION_SECRET=${getRandomString32()}",
+        "INTERNAL_COMMAND_TOKEN=${getRandomString32()}",
+        "HONEYPOT_SECRET=${getRandomString32()}",
+        "--app",
+        "${APP_NAME}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "remix.init/index.mjs:203",
+      "has": "fly secrets set",
+      "also_in": [
+        "remix.init/index.mjs:201"
+      ],
+      "what": "Gives the Fly app its random secrets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "remix.init",
+      "root": ".",
+      "argv": [
+        "fly",
+        "volumes",
+        "create",
+        "data",
+        "--region",
+        "${primaryRegion}",
+        "--size",
+        "1",
+        "--yes",
+        "--app",
+        "${APP_NAME}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "remix.init/index.mjs:209",
+      "has": "fly volumes create data --region ${primaryRegion} --size 1 --yes --app ${APP_NAME}",
+      "also_in": [
+        "remix.init/index.mjs:207"
+      ],
+      "what": "Creates the volume that holds the database of the Fly app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "remix.init",
+      "root": ".",
+      "argv": [
+        "fly",
+        "consul",
+        "attach",
+        "--app",
+        "${APP_NAME}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "remix.init/index.mjs:215",
+      "has": "fly consul attach --app ${APP_NAME}",
+      "also_in": [
+        "remix.init/index.mjs:213"
+      ],
+      "what": "Connects the Fly app to Consul, which chooses the primary instance.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "remix.init",
+      "root": ".",
+      "argv": [
+        "fly",
+        "storage",
+        "create",
+        "--yes",
+        "--app",
+        "${APP_NAME}",
+        "--name",
+        "epic-stack-${APP_NAME}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "remix.init/index.mjs:222",
+      "has": "fly storage create --yes --app ${APP_NAME} --name epic-stack-${APP_NAME}",
+      "also_in": [
+        "remix.init/index.mjs:220"
+      ],
+      "what": "Creates the object storage of the Fly app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "remix.init",
+      "root": ".",
+      "argv": [
+        "fly",
+        "deploy",
+        "--app",
+        "${APP_NAME}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "remix.init/index.mjs:241",
+      "has": "fly deploy --app ${APP_NAME}",
+      "also_in": [
+        "remix.init/index.mjs:237"
+      ],
+      "what": "Publishes a new project on Fly for the first time, after staging and when the person agrees.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3521,18 +3724,6 @@
     }
   ],
   "gaps": [
-    {
-      "class": "other_kind",
-      "unit": "epic-stack-template",
-      "what": "npm run lint, npm run typecheck and npm run format in package.json.",
-      "why": "Linting, type checks and formatting."
-    },
-    {
-      "class": "other_kind",
-      "unit": "remix.init",
-      "what": "npm run format (remix.init/index.mjs:104) and the fly commands that create apps, secrets, volumes, storage and the first deployment (remix.init/index.mjs:195 to 241).",
-      "why": "Format and release of a new project."
-    },
     {
       "class": "no_ui_tests",
       "unit": "epic-stack-template",

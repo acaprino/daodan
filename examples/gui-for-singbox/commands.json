@@ -1164,6 +1164,127 @@
         ".github/workflows/winget.yml:34"
       ],
       "note": "Started by hand, with a tag or with the latest release (gh release view, winget.yml:27), only in the repository GUI-for-Cores/GUI.for.SingBox (winget.yml:17)."
+    },
+    {
+      "kind": "checks",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "vue-tsc",
+        "--build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:10",
+      "has": "vue-tsc --build",
+      "what": "Checks the types of the Vue and TypeScript sources; the build script runs it too.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "run-s",
+        "lint:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:11",
+      "has": "run-s \\\"lint:*\\\"",
+      "what": "Runs the two linters one after the other.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "oxlint",
+        ".",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:12",
+      "has": "oxlint . --fix",
+      "what": "Checks the front end with Oxlint and repairs what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "eslint",
+        ".",
+        "--fix",
+        "--cache"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:13",
+      "has": "eslint . --fix --cache",
+      "what": "Checks the front end with ESLint and repairs what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "oxfmt",
+        "src/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:14",
+      "has": "oxfmt src/",
+      "what": "Formats the sources of the front end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "log",
+        "$LAST_COMMIT..HEAD",
+        "--pretty=format:* %s",
+        ">>",
+        "changelog.md"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rolling-release.yml:49",
+      "has": "git log $LAST_COMMIT..HEAD --pretty=format:\"* %s\" >> changelog.md",
+      "what": "Writes the notes of the rolling release from the commits made since the last one, whose commit an earlier line downloads.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "view",
+        "--repo",
+        "${{ github.repository }}",
+        "--json",
+        "tagName",
+        "-q",
+        ".tagName"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/winget.yml:27",
+      "has": "gh release view --repo \"${{ github.repository }}\" --json tagName -q .tagName",
+      "what": "Finds the tag of the latest release, which the next step submits to WinGet, when none was given.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1790,18 +1911,6 @@
       "unit": null,
       "what": "The three publications need the accounts of the project on GitHub and WinGet.",
       "why": "The workflows run only in GUI-for-Cores/GUI.for.SingBox and take WINGET_TOKEN from its secrets (winget.yml:17 and 38). The repository names no test target."
-    },
-    {
-      "class": "other_kind",
-      "unit": "frontend",
-      "what": "type-check, lint, lint:oxlint, lint:eslint and format (frontend/package.json:10-14).",
-      "why": "Type check, lint and formatting have no kind of their own. type-check also runs inside build; no workflow runs any of them, since CI uses build-only."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "The steps that write the changelog of the rolling release (rolling-release.yml:47-52) and look up the latest tag for WinGet (winget.yml:27).",
-      "why": "They only read a release and the Git history to prepare the text or the tag of a publication."
     },
     {
       "class": "no_tests",

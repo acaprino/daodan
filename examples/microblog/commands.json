@@ -706,6 +706,64 @@
       "what": "Runs the site in the debug mode of Flask: the reloader and the debugger in the page of an error.",
       "note": "No file writes the command, and none declares a debugger to attach to: .flaskenv turns the debug mode on for every flask command. It is the same command as the start with the development server.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "flask",
+        "translate",
+        "init",
+        "<lang>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/cli.py:16",
+      "has": "def init",
+      "also_in": [
+        "app/cli.py:14",
+        "app/cli.py:18",
+        "app/cli.py:21"
+      ],
+      "what": "Creates the translation catalogue of a new language from the texts extracted from the sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "flask",
+        "translate",
+        "update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/cli.py:27",
+      "has": "def update",
+      "also_in": [
+        "app/cli.py:26",
+        "app/cli.py:29",
+        "app/cli.py:31"
+      ],
+      "what": "Extracts the texts from the sources again and updates the catalogues of all the languages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "flask",
+        "shell"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "microblog.py:9",
+      "has": "shell_context_processor",
+      "what": "Opens a Python console with the application, its database session and its models loaded.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1046,12 +1104,6 @@
       "unit": ".",
       "what": "port of flask run, as start and as debug",
       "why": "no file names it; the 5000 of the Dockerfile and boot.sh is Gunicorn's"
-    },
-    {
-      "class": "other_kind",
-      "unit": ".",
-      "what": "flask translate init, flask translate update (app/cli.py:14, app/cli.py:26) with the pybabel extract, init and update lines they run, and flask shell (microblog.py:9)",
-      "why": "upkeep of the catalogues and an interactive console: none of the six kinds"
     },
     {
       "class": "not_established",

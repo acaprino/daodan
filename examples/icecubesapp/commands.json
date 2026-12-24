@@ -2046,6 +2046,115 @@
       "what": "Runs the test scheme EnvTests of the package Env on the simulator through the MCP server XcodeBuildMCP.",
       "note": "CLAUDE.md:23 first sets the project and the simulator of the session. No shared scheme EnvTests is committed.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "IceCubesApp",
+      "root": ".",
+      "argv": [
+        "swift",
+        "run",
+        "--package-path",
+        "./SwiftPolyglot",
+        "swiftpolyglot",
+        "en,eu,be,ca,zh-Hans,zh-Hant,nl,en-GB,fr,de,it,ja,ko,nb,pl,pt-BR,es,tr,uk"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/validate_translations.yml:35",
+      "has": "swift run --package-path ./SwiftPolyglot swiftpolyglot \"en,eu,be,ca,zh-Hans,zh-Hant,nl,en-GB,fr,de,it,ja,ko,nb,pl,pt-BR,es,tr,uk\"",
+      "what": "Checks with SwiftPolyglot that no translation of the nineteen listed languages is missing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "IceCubesApp",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ruby/setup-ruby@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/validate_translations.yml:22",
+      "has": "ruby/setup-ruby@v1",
+      "what": "Installs Ruby 3.3 and the cached gems in the translation check, after a step that prints the versions already there.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "IceCubesApp",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/appdecostudio/SwiftPolyglot.git",
+        "--branch",
+        "0.2.0"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/validate_translations.yml:30",
+      "has": "git clone https://github.com/appdecostudio/SwiftPolyglot.git --branch 0.2.0",
+      "what": "Downloads the sources of SwiftPolyglot 0.2.0 for the translation check.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "IceCubesApp",
+      "root": ".",
+      "argv": [
+        "swift",
+        "build",
+        "--package-path",
+        "./SwiftPolyglot",
+        "--configuration",
+        "release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/validate_translations.yml:34",
+      "has": "swift build --package-path ./SwiftPolyglot --configuration release",
+      "what": "Compiles the downloaded SwiftPolyglot, the tool of the translation check.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "IceCubesApp",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-v",
+        "-H",
+        "Content-Type: application/zip",
+        "-T",
+        "$zip_path",
+        "$upload_url"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ci_scripts/ci_post_xcodebuild.sh:65",
+      "has": "curl -v -H 'Content-Type: application/zip' -T \"$zip_path\" \"$upload_url\"",
+      "what": "Uploads the release archive to Emerge Tools, which measures its size, at the address an earlier request returned.",
+      "in_daodan": "not measured",
+      "note": "Runs only in the Xcode Cloud workflow EmergeTools Upload."
+    },
+    {
+      "kind": "maintains",
+      "unit": "IceCubesApp",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "package-ecosystem: \"swift\""
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/dependabot.yml:8",
+      "has": "package-ecosystem: \"swift\"",
+      "what": "Has Dependabot propose the updates of the Swift packages every week.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2475,8 +2584,8 @@
     {
       "class": "other_kind",
       "unit": "IceCubesApp",
-      "what": "Checks, analysis and upkeep: the translation check of .github/workflows/validate_translations.yml:15-35 (tool versions, ruby/setup-ruby, git clone of SwiftPolyglot 0.2.0, swift build --package-path ./SwiftPolyglot --configuration release, swift run --package-path ./SwiftPolyglot swiftpolyglot with nineteen languages), the upload of the release archive to Emerge Tools with curl (ci_scripts/ci_post_xcodebuild.sh:55-65), SwiftFormat (.swiftformat:1, CLAUDE.md:34, .vscode/settings.json:3) and the weekly Dependabot updates of the Swift packages (.github/dependabot.yml:8).",
-      "why": "The check builds and runs an external tool and no module of the project. Emerge Tools measures the size of the archive and gives it to no user, so the upload is not a publication. Formatting and dependency updates have no kind."
+      "what": "SwiftFormat (.swiftformat:1, CLAUDE.md:34, .vscode/settings.json:3)",
+      "why": "The files give only its indentation setting, a mention and the format on save of an editor extension; none declares a command that runs it."
     },
     {
       "class": "secret_in_source",

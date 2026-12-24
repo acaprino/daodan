@@ -879,7 +879,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "scintilla",
       "root": "thirdparty/scintilla/qt/ScintillaEdit",
       "argv": [
@@ -1630,6 +1630,168 @@
       ],
       "what": "Pushes the version commit to master with the v<version> tag of the release, when a person starts the workflow with a version.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "--target",
+        "update_translations"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lupdate.yml:29",
+      "has": "cmake --build build --target update_translations",
+      "what": "Regenerates the translation source files from the texts of the program.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s/^\\([[:space:]]*VERSION[[:space:]]*\\).*/\\1${{ github.event.inputs.version }}/",
+        "CMakeLists.txt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/create_release.yml:24",
+      "has": "sed -i 's/^\\([[:space:]]*VERSION[[:space:]]*\\).*/\\1${{ github.event.inputs.version }}/' CMakeLists.txt",
+      "also_in": [
+        ".github/workflows/create_release.yml:28"
+      ],
+      "what": "Writes the version of a release in CMakeLists.txt; the next step adds it to the metadata of the Linux package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "stefanzweifel/git-auto-commit-action@v7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lupdate.yml:32",
+      "has": "stefanzweifel/git-auto-commit-action@v7",
+      "what": "Commits the updated English translation file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "issue",
+        "create",
+        "--title",
+        "Publish Windows Release for $RELEASE_TAG",
+        "--body",
+        "Update json file in root of project."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/post_release.yml:16",
+      "has": "gh issue create --title \"Publish Windows Release for $RELEASE_TAG\" --body \"Update json file in root of project.\"",
+      "also_in": [
+        ".github/workflows/post_release.yml:17",
+        ".github/workflows/post_release.yml:18"
+      ],
+      "what": "Opens three issues after a release, as reminders to publish it for Windows, Flatpak and Homebrew.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "codespell-project/actions-codespell@master"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codespell.yml:16",
+      "has": "codespell-project/actions-codespell@master",
+      "what": "Checks the spelling of the sources with codespell.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/labeler@v7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/label.yml:20",
+      "has": "actions/labeler@v7",
+      "what": "Labels a pull request by the files it changes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "NotepadNext",
+      "root": "scripts",
+      "argv": [
+        "python",
+        "RemoveShortcutTranslations.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/RemoveShortcutTranslations.py:11",
+      "has": "for ui_file in root.rglob",
+      "what": "Marks the shortcuts of the .ui files as not translatable.",
+      "in_daodan": "not measured",
+      "note": "No build, workflow or document runs it."
+    },
+    {
+      "kind": "maintains",
+      "unit": "NotepadNext",
+      "root": "scripts",
+      "argv": [
+        "python",
+        "GenerateEnums.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/GenerateEnums.py:90",
+      "has": "__main__",
+      "what": "Regenerates the C++ enumerations of Scintilla from its interface file.",
+      "in_daodan": "not measured",
+      "note": "It cannot work at this commit: it names folders that are gone, src/scintilla and src/NotepadNext."
+    },
+    {
+      "kind": "maintains",
+      "unit": "NotepadNext",
+      "root": "icon",
+      "argv": [
+        "svg_to_ico.bat"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "icon/svg_to_ico.bat:9",
+      "has": "magick",
+      "what": "Makes the Windows icon and a PNG image from the SVG icon, with Inkscape and ImageMagick.",
+      "in_daodan": "not measured",
+      "note": "Its last line copies the image to src/NotepadNext, a folder that is gone."
     }
   ],
   "environment": [
@@ -2139,33 +2301,9 @@
     },
     {
       "class": "other_kind",
-      "unit": "NotepadNext",
-      "what": "the update_translations target regenerates the .ts files",
-      "why": ".github/workflows/lupdate.yml:29 runs cmake --build build --target update_translations, the lupdate target made by qt_add_translations (src/CMakeLists.txt:200), then commits i18n/NotepadNext_en.ts: it updates sources, it does not build, start or test"
-    },
-    {
-      "class": "other_kind",
       "unit": null,
-      "what": "version edits, translation commits and follow-up issues",
-      "why": ".github/workflows/create_release.yml:24 and :28 write the version with sed before the commit, tag and push listed under deploys; .github/workflows/lupdate.yml:32 commits the updated translation file; .github/workflows/post_release.yml:16-18 opens three reminder issues with gh issue create"
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "spelling check and pull request labelling",
-      "why": ".github/workflows/codespell.yml:16 runs codespell on src; .github/workflows/label.yml:20 runs actions/labeler"
-    },
-    {
-      "class": "other_kind",
-      "unit": "NotepadNext",
-      "what": "maintenance scripts no build, workflow or document runs",
-      "why": "scripts/RemoveShortcutTranslations.py marks the shortcuts of the .ui files as not translatable and still finds them (../src, from scripts/). scripts/GenerateEnums.py:6 and :83 and the last line of icon/svg_to_ico.bat name folders that are gone (src/scintilla, src/NotepadNext)"
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "the upstream build and test commands inside the vendored libraries are not listed",
-      "why": "They serve the upstream projects, and nothing of this build runs them: make and nmake (thirdparty/lexilla/README:27-39, thirdparty/scintilla/README:16-88), Travis and GitLab CI (thirdparty/lexilla/.travis.yml, thirdparty/uchardet/.gitlab-ci.yml), checkbuildosx.sh, archive.sh, the generator scripts and the Python tests of Scintilla, whose XiteWin.py:32 reads SCINTILLA_BIN. No GNU makefile of Lexilla or Scintilla is in the repository, and thirdparty/uchardet/CMakeLists.txt builds only the library, so the make commands and the uchardet pipeline cannot work as written"
+      "what": "The upstream build and test commands inside the vendored libraries are not listed: make and nmake of Lexilla and Scintilla, their Travis and GitLab pipelines, checkbuildosx.sh, archive.sh, the generator scripts and the Python tests of Scintilla.",
+      "why": "They serve the upstream projects, and nothing of this build runs them. No GNU makefile of Lexilla or Scintilla is in the repository, and thirdparty/uchardet/CMakeLists.txt builds only the library, so the make commands and the uchardet pipeline cannot work as written."
     },
     {
       "class": "outside_repository",

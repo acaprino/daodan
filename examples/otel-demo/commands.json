@@ -1418,7 +1418,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "opentelemetry-demo",
       "targets": [
         "github.com/open-telemetry/opentelemetry-demo/src/checkout",
@@ -1459,7 +1459,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "opentelemetry-demo",
       "targets": [
         "github.com/open-telemetry/opentelemetry-demo/src/checkout",
@@ -1481,7 +1481,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "opentelemetry-demo",
       "targets": [
         "github.com/open-telemetry/opentelemetry-demo/src/checkout",
@@ -1507,7 +1507,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "opentelemetry-demo",
       "targets": [
         "github.com/open-telemetry/opentelemetry-demo/src/checkout",
@@ -1553,7 +1553,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "opentelemetry-demo",
       "targets": [
         "currency",
@@ -1607,7 +1607,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "opentelemetry-demo",
       "targets": [
         "frontend"
@@ -1713,7 +1713,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "opentelemetry-demo",
       "targets": [
         "github.com/open-telemetry/opentelemetry-demo/src/checkout",
@@ -1738,7 +1738,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "opentelemetry-demo",
       "targets": [
         "frontend",
@@ -2777,7 +2777,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
       "root": "src/checkout",
       "argv": [
@@ -3755,7 +3755,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "frontend",
       "root": "src/frontend",
       "argv": [
@@ -4715,7 +4715,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
       "root": "src/product-catalog",
       "argv": [
@@ -4729,7 +4729,7 @@
       "has": "go generate ./...",
       "from_docs": true,
       "configured_in": "src/product-catalog/main.go:5",
-      "what": "Generates the protobuf code of the product catalog.",
+      "what": "Generates the protobuf code and the typed feature flag accessors (flags/flags_gen.go) of the product catalog.",
       "in_daodan": "not measured"
     },
     {
@@ -6568,6 +6568,848 @@
       "has": "--push --set \"*.platform=linux/amd64,linux/arm64\"",
       "inside": "Makefile",
       "what": "The line of make build-multiplatform-and-push.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "make",
+        "all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:58",
+      "has": "all: install-tools markdownlint misspell yamllint",
+      "what": "Installs the tools of the repository, then runs the checks of Markdown style, spelling and YAML.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "$(MISSPELL)",
+        "-error",
+        "$(ALL_DOCS)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:68",
+      "has": "$(MISSPELL) -error $(ALL_DOCS)",
+      "also_in": [
+        ".github/workflows/checks.yml:76"
+      ],
+      "what": "Checks the spelling of the Markdown pages with misspell and fails on an error (make misspell).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "$(MISSPELL)",
+        "-w",
+        "$(ALL_DOCS)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:72",
+      "has": "$(MISSPELL) -w $(ALL_DOCS)",
+      "what": "Corrects the spelling errors of the Markdown pages with misspell (make misspell-correction).",
+      "in_daodan": "not measured",
+      "note": "It rewrites the pages."
+    },
+    {
+      "kind": "checks",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "npx",
+        "--no",
+        "-p",
+        "markdownlint-cli",
+        "markdownlint",
+        "-c",
+        ".markdownlint.yaml",
+        "$$f"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:79",
+      "has": "npx --no -p markdownlint-cli markdownlint -c .markdownlint.yaml $$f",
+      "also_in": [
+        ".github/workflows/checks.yml:48"
+      ],
+      "what": "Lints every Markdown page with markdownlint, one page at a time (make markdownlint).",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "yamllint",
+        "--version",
+        ">/dev/null",
+        "2>&1",
+        "||",
+        "pip",
+        "install",
+        "-U",
+        "yamllint~=$(YAMLLINT_VERSION)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:86",
+      "has": "yamllint --version >/dev/null 2>&1 || pip install -U yamllint~=$(YAMLLINT_VERSION)",
+      "also_in": [
+        ".github/workflows/checks.yml:63"
+      ],
+      "what": "Installs yamllint with pip when it is missing, for the YAML lint (make install-yamllint).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "yamllint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:90",
+      "has": "yamllint .",
+      "also_in": [
+        ".github/workflows/checks.yml:65"
+      ],
+      "what": "Lints the YAML files of the repository with yamllint (make yamllint).",
+      "in_daodan": "not measured",
+      "note": "CI adds the options -f github --strict."
+    },
+    {
+      "kind": "checks",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "$(ADDLICENSE)",
+        "-check",
+        "-c",
+        "The OpenTelemetry Authors",
+        "-l",
+        "apache",
+        "-s=only",
+        "-y",
+        "\"\"",
+        "-ignore",
+        "node_modules/**",
+        "-ignore",
+        ".expo/**",
+        "-ignore",
+        "Pods/**",
+        "-ignore",
+        ".chloggen/**",
+        "-ignore",
+        "**/extras/**",
+        "-ignore",
+        "**/vendor/**",
+        "-ignore",
+        "**/.venv/**",
+        "-ignore",
+        "**/dist/**",
+        "-ignore",
+        "**/build/**",
+        "-ignore",
+        "**/*_pb2.py",
+        "-ignore",
+        "**/*_pb2_grpc.py",
+        "-ignore",
+        "**/genproto/**",
+        "-ignore",
+        "**/protos/*.ts",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:95",
+      "has": "$(ADDLICENSE) -check -c \"The OpenTelemetry Authors\" -l apache -s=only -y \"\"",
+      "also_in": [
+        ".github/workflows/checks.yml:128"
+      ],
+      "what": "Checks that the sources carry the licence header (make checklicense).",
+      "in_daodan": "not measured",
+      "note": "The following lines of the recipe name the folders it skips."
+    },
+    {
+      "kind": "maintains",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "$(ADDLICENSE)",
+        "-c",
+        "The OpenTelemetry Authors",
+        "-l",
+        "apache",
+        "-s=only",
+        "-y",
+        "\"\"",
+        "-ignore",
+        "node_modules/**",
+        "-ignore",
+        ".expo/**",
+        "-ignore",
+        "Pods/**",
+        "-ignore",
+        ".chloggen/**",
+        "-ignore",
+        "**/extras/**",
+        "-ignore",
+        "**/vendor/**",
+        "-ignore",
+        "**/.venv/**",
+        "-ignore",
+        "**/dist/**",
+        "-ignore",
+        "**/build/**",
+        "-ignore",
+        "**/*_pb2.py",
+        "-ignore",
+        "**/*_pb2_grpc.py",
+        "-ignore",
+        "**/genproto/**",
+        "-ignore",
+        "**/protos/*.ts",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:114",
+      "has": "$(ADDLICENSE) -c \"The OpenTelemetry Authors\" -l apache -s=only -y \"\"",
+      "what": "Adds the licence header to the sources that lack it (make addlicense).",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
+    },
+    {
+      "kind": "checks",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "lychee",
+        "--config",
+        ".github/lychee.toml",
+        "--cache",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:133",
+      "has": "lychee --config .github/lychee.toml --cache .",
+      "also_in": [
+        ".github/workflows/checks.yml:95"
+      ],
+      "what": "Checks the links of the repository with lychee (make checklinks).",
+      "in_daodan": "not measured",
+      "note": "CI runs the same check through the action lycheeverse/lychee-action."
+    },
+    {
+      "kind": "checks",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "make",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:137",
+      "has": "check: misspell markdownlint checklicense checklinks chlog-validate",
+      "what": "Runs the checks of spelling, Markdown style, licence headers, links and changelog fragments.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "make",
+        "fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:142",
+      "has": "fix: misspell-correction",
+      "what": "Runs the automatic corrections of the repository, today only the correction of the spelling.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the pages."
+    },
+    {
+      "kind": "maintains",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "$(CHLOGGEN)",
+        "new",
+        "--config",
+        "$(CHLOGGEN_CONFIG)",
+        "--filename",
+        "$(FILENAME)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:150",
+      "has": "$(CHLOGGEN) new --config $(CHLOGGEN_CONFIG) --filename $(FILENAME)",
+      "also_in": [
+        "CONTRIBUTING.md:324"
+      ],
+      "what": "Creates a changelog fragment named after the current branch, for the contributor to fill in (make chlog-new).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "$(CHLOGGEN)",
+        "validate",
+        "--config",
+        "$(CHLOGGEN_CONFIG)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:155",
+      "has": "$(CHLOGGEN) validate --config $(CHLOGGEN_CONFIG)",
+      "also_in": [
+        ".github/workflows/checks.yml:145",
+        "CONTRIBUTING.md:329"
+      ],
+      "what": "Checks that every changelog fragment of .chloggen is well formed (make chlog-validate).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "$(CHLOGGEN)",
+        "update",
+        "--config",
+        "$(CHLOGGEN_CONFIG)",
+        "--dry"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:160",
+      "has": "$(CHLOGGEN) update --config $(CHLOGGEN_CONFIG) --dry",
+      "also_in": [
+        "CONTRIBUTING.md:330"
+      ],
+      "what": "Prints the changelog that the current fragments would give, without writing it (make chlog-preview).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "$(CHLOGGEN)",
+        "update",
+        "--config",
+        "$(CHLOGGEN_CONFIG)",
+        "--version",
+        "$(VERSION)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:167",
+      "has": "$(CHLOGGEN) update --config $(CHLOGGEN_CONFIG) --version $(VERSION)",
+      "also_in": [
+        "CONTRIBUTING.md:470"
+      ],
+      "what": "Folds the changelog fragments into CHANGELOG.md under the given version and deletes them, during a release (make chlog-update).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "rm",
+        "otel-demo-builder"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:203",
+      "has": "docker buildx rm otel-demo-builder",
+      "what": "Removes the buildx builder of the multi-platform builds (make remove-multiplatform-builder).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "$(DOCKER_CMD)",
+        "rmi",
+        "$(shell $(DOCKER_CMD) images --filter=reference=\"ghcr.io/open-telemetry/demo:latest-*\" -q)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:220",
+      "has": "$(DOCKER_CMD) rmi $(shell $(DOCKER_CMD) images --filter=reference=\"ghcr.io/open-telemetry/demo:latest-*\" -q)",
+      "what": "Deletes the local images of the demo that are tagged latest (make clean-images).",
+      "in_daodan": "not measured",
+      "note": "The demo must be stopped first."
+    },
+    {
+      "kind": "maintains",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-rf",
+        "./src/{checkout,product-catalog}/genproto/oteldemo/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:299",
+      "has": "rm -rf ./src/{checkout,product-catalog}/genproto/oteldemo/",
+      "what": "Deletes the generated protobuf code of checkout and product-catalog and, with the next line, that of the frontend (make clean).",
+      "in_daodan": "not measured",
+      "note": "The deleted files are kept in the repository; make docker-generate-protobuf writes them again."
+    },
+    {
+      "kind": "checks",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "git",
+        "diff",
+        "--quiet"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:304",
+      "has": "git diff --quiet",
+      "also_in": [
+        ".github/workflows/component-build-images.yml:55"
+      ],
+      "what": "Fails when the working tree has changes, which tells that the generated protobuf code was not regenerated (make check-clean-work-tree).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "$(DOCKER_COMPOSE_CMD)",
+        "$(DOCKER_COMPOSE_ENV)",
+        "$(DOCKER_COMPOSE_FILES)",
+        "down",
+        "--remove-orphans",
+        "--volumes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:383",
+      "has": "$(DOCKER_COMPOSE_CMD) $(DOCKER_COMPOSE_ENV) $(DOCKER_COMPOSE_FILES) down --remove-orphans --volumes",
+      "also_in": [
+        ".github/workflows/run-telemetry-tests.yml:172",
+        ".github/workflows/run-telemetry-tests.yml:218",
+        ".github/workflows/run-agentic-telemetry-tests.yml:198"
+      ],
+      "what": "Stops the demo and removes its containers and volumes; the next three lines do the same for the agent, profiling and test files (make stop).",
+      "in_daodan": "not measured",
+      "note": "It deletes the data of the volumes."
+    },
+    {
+      "kind": "maintains",
+      "unit": "src/ad",
+      "root": "src/ad",
+      "argv": [
+        "./gradlew",
+        "wrapper",
+        "--gradle-version",
+        "<new-version>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/ad/README.md:32",
+      "has": "./gradlew wrapper --gradle-version <new-version>",
+      "from_docs": true,
+      "also_in": [
+        "CONTRIBUTING.md:192"
+      ],
+      "what": "Moves the Gradle wrapper of the ad service to another version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+      "root": "src/checkout",
+      "argv": [
+        "go",
+        "get",
+        "-u",
+        "-t",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/checkout/README.md:46",
+      "has": "go get -u -t ./...",
+      "from_docs": true,
+      "what": "Updates all the Go dependencies of the service; go mod tidy on the next line then tidies the module files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
+      "root": "src/product-catalog",
+      "argv": [
+        "go",
+        "get",
+        "-u",
+        "-t",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/product-catalog/README.md:72",
+      "has": "go get -u -t ./...",
+      "from_docs": true,
+      "what": "Updates all the Go dependencies of the service; go mod tidy on the next line then tidies the module files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Accounting",
+      "root": "src/accounting",
+      "argv": [
+        "Update-Package",
+        "-ProjectName",
+        "Accounting"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/accounting/README.md:32",
+      "has": "Update-Package -ProjectName Accounting",
+      "from_docs": true,
+      "what": "Updates all the NuGet packages of the accounting service from the Package Manager console.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "system",
+        "prune",
+        "-a"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:201",
+      "has": "docker system prune -a",
+      "from_docs": true,
+      "what": "Clears the Docker build cache when a build uses stale layers; the next line gives the Podman form.",
+      "in_daodan": "not measured",
+      "note": "It removes all the unused images, stopped containers, networks and build cache of the computer, not only those of the demo. The page warns of volumes too, but without --volumes Docker keeps them."
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-native-app",
+      "root": "src/react-native-app/android",
+      "argv": [
+        "./gradlew",
+        "--stop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/react-native-app/README.md:135",
+      "has": "./gradlew --stop",
+      "from_docs": true,
+      "what": "Stops the Gradle daemons when an Android build fails; the next line then deletes the Gradle caches of the user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-native-app",
+      "root": "src/react-native-app/ios",
+      "argv": [
+        "bundle",
+        "exec",
+        "pod",
+        "cache",
+        "clean",
+        "--all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/react-native-app/README.md:147",
+      "has": "bundle exec pod cache clean --all",
+      "from_docs": true,
+      "what": "Clears the CocoaPods cache when an iOS build fails; the lines around it delete Podfile.lock, update the pod index and remove the pods from the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/open-telemetry/opentelemetry-specification/internal/tools",
+      "root": ".",
+      "argv": [
+        "python3",
+        "./internal/tools/sanitycheck.py"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/checks.yml:115",
+      "has": "python3 ./internal/tools/sanitycheck.py",
+      "what": "Checks the text files of the repository for empty files, mixed line endings, a missing last newline and similar slips.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/open-telemetry/opentelemetry-specification/internal/tools",
+      "root": ".",
+      "argv": [
+        "python3",
+        "./internal/tools/check_collector_pipelines.py"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/checks.yml:117",
+      "has": "python3 ./internal/tools/check_collector_pipelines.py",
+      "what": "Checks that each configuration layer of the collector repeats the pipeline components set by the layers before it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "frontend",
+      "root": "src/frontend",
+      "argv": [
+        "next",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/frontend/package.json:9",
+      "has": "next lint",
+      "what": "Lints the sources of the web shop with the Next.js linter.",
+      "in_daodan": "not measured",
+      "note": "The project installs Next.js 16, which no longer has the command next lint, so the script fails."
+    },
+    {
+      "kind": "checks",
+      "unit": "react-native-app",
+      "root": "src/react-native-app",
+      "argv": [
+        "expo",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/react-native-app/package.json:10",
+      "has": "expo lint",
+      "also_in": [
+        "src/react-native-app/android.Dockerfile:22"
+      ],
+      "what": "Lints the sources of the mobile app with the Expo linter.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "src/telemetry-docs",
+      "root": ".",
+      "argv": [
+        "registry",
+        "check",
+        "-r",
+        "source"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/checks.yml:165",
+      "has": "registry check -r source",
+      "what": "Checks the telemetry schema with Weaver, in the Weaver image pinned by the Dockerfile of the telemetry documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dyladan/component-owners@7ff2b343629407c4dbe1c28ae66f55f723543d2b"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/assign-reviewers.yml:29",
+      "has": "dyladan/component-owners@7ff2b343629407c4dbe1c28ae66f55f723543d2b",
+      "what": "Asks the owners of the changed components to review a pull request, from .github/component_owners.yaml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/label-pr.yml:50",
+      "has": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+      "also_in": [
+        ".github/workflows/label-pr.yml:63"
+      ],
+      "what": "Labels a pull request whose files ask for an update of the documentation or of the Helm chart.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "open-telemetry/shared-workflows/.github/workflows/first-time-pr.yml@efc55838c9769c5476e0a5cf7183a8c5b4ae70a5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/first-time-pr.yml:15",
+      "has": "open-telemetry/shared-workflows/.github/workflows/first-time-pr.yml@efc55838c9769c5476e0a5cf7183a8c5b4ae70a5",
+      "what": "Welcomes the author of a first pull request, through a shared workflow of OpenTelemetry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale.yml:27",
+      "has": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+      "what": "Every night marks as stale the pull requests without activity for seven days and closes them seven days later; it leaves the issues alone.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "open-telemetry/shared-workflows/.github/workflows/chloggen.yml@efc55838c9769c5476e0a5cf7183a8c5b4ae70a5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/changelog.yml:21",
+      "has": "open-telemetry/shared-workflows/.github/workflows/chloggen.yml@efc55838c9769c5476e0a5cf7183a8c5b4ae70a5",
+      "what": "Checks that a pull request brings its changelog fragment, through a shared workflow of OpenTelemetry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "fossas/fossa-action@29693cc50323968e039056be419b32989fc5880c"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/fossa.yml:37",
+      "has": "fossas/fossa-action@29693cc50323968e039056be419b32989fc5880c",
+      "what": "Scans the dependencies and their licences with FOSSA.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "open-telemetry/shared-workflows/.github/workflows/scorecard.yml@efc55838c9769c5476e0a5cf7183a8c5b4ae70a5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ossf-scorecard.yml:26",
+      "has": "open-telemetry/shared-workflows/.github/workflows/scorecard.yml@efc55838c9769c5476e0a5cf7183a8c5b4ae70a5",
+      "what": "Rates the security practices of the repository with OSSF Scorecard, through a shared workflow of OpenTelemetry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "open-telemetry/shared-workflows/.github/workflows/zizmor.yml@efc55838c9769c5476e0a5cf7183a8c5b4ae70a5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/zizmor.yml:21",
+      "has": "open-telemetry/shared-workflows/.github/workflows/zizmor.yml@efc55838c9769c5476e0a5cf7183a8c5b4ae70a5",
+      "what": "Checks the security of the GitHub workflows with zizmor, through a shared workflow of OpenTelemetry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/gradle-wrapper-validation.yml:30",
+      "has": "gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c",
+      "what": "Checks that the Gradle wrapper files of the repository are the official ones.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:85",
+      "has": "github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066",
+      "what": "Scans the code of every language of the repository, and its workflows, for security defects with CodeQL.",
       "in_daodan": "not measured"
     }
   ],
@@ -11246,7 +12088,9 @@
       "secret": true,
       "required": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": ".github/workflows/fossa.yml:39",
       "feature": "FOSSA licence scan in CI",
       "default_in": null,
@@ -11293,7 +12137,10 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": ".github/workflows/component-build-images.yml:185",
       "required": false,
       "default_in": null,
@@ -11304,7 +12151,11 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/component-build-images.yml:216",
         ".github/workflows/component-build-images.yml:236",
@@ -11330,7 +12181,10 @@
       "name": "GITHUB_EVENT_NAME",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/component-build-images.yml:225",
         ".github/workflows/component-build-images.yml:228",
@@ -11345,7 +12199,10 @@
       "name": "GITHUB_REF_NAME",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": ".github/workflows/component-build-images.yml:233",
       "required": false,
       "default_in": null,
@@ -12982,48 +13839,6 @@
       "unit": "shipping",
       "what": "No debug command.",
       "why": "None declared; Rust has no attach-by-flag convention to propose."
-    },
-    {
-      "class": "other_kind",
-      "unit": "opentelemetry-demo",
-      "what": "Makefile targets that are none of the kinds: all, misspell, misspell-correction, markdownlint, install-yamllint, yamllint, checklicense, addlicense, checklinks, check, fix, chlog-new, chlog-validate, chlog-preview, chlog-update, remove-multiplatform-builder, clean-images, clean, check-clean-work-tree, stop.",
-      "why": "Lint, format, changelog, stop, clean-up and maintenance commands."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Maintenance commands of the documentation: the upgrade of the Gradle wrapper (src/ad/README.md:32, CONTRIBUTING.md:192), the updates of the dependencies with go get -u -t ./... and go mod tidy (src/checkout/README.md:46, src/product-catalog/README.md:72) and with Update-Package (src/accounting/README.md:32), and the clean-ups with docker system prune -a (CONTRIBUTING.md:201), ./gradlew --stop (src/react-native-app/README.md:135) and the pod commands before the new install (src/react-native-app/README.md:147).",
-      "why": "They update or clean up, and none of the kinds covers that."
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/open-telemetry/opentelemetry-specification/internal/tools",
-      "what": "CI runs python3 ./internal/tools/sanitycheck.py and python3 ./internal/tools/check_collector_pipelines.py (.github/workflows/checks.yml:115, 117).",
-      "why": "Repository checks."
-    },
-    {
-      "class": "other_kind",
-      "unit": "frontend",
-      "what": "The script lint, next lint (src/frontend/package.json:9).",
-      "why": "Lint."
-    },
-    {
-      "class": "other_kind",
-      "unit": "react-native-app",
-      "what": "The script lint, expo lint (src/react-native-app/package.json:10), which android.Dockerfile:22 runs as npm run lint.",
-      "why": "Lint."
-    },
-    {
-      "class": "other_kind",
-      "unit": "src/telemetry-docs",
-      "what": "CI runs weaver registry check on telemetry-schema in the Weaver image (.github/workflows/checks.yml:165).",
-      "why": "A schema check."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Workflows that neither build, test, start nor publish: assign-reviewers.yml, label-pr.yml, first-time-pr.yml and stale.yml (care of the pull requests), changelog.yml, fossa.yml, ossf-scorecard.yml, zizmor.yml, gradle-wrapper-validation.yml and the analysis of codeql-analysis.yml.",
-      "why": "Each runs actions or shared workflows of others; of codeql-analysis.yml only the two go build lines are commands of the project."
     },
     {
       "class": "not_established",

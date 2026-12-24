@@ -1336,6 +1336,76 @@
           }
         ]
       }
+    },
+    {
+      "kind": "maintains",
+      "unit": "fuzz",
+      "root": "fuzz",
+      "argv": [
+        "cargo",
+        "fuzz",
+        "list"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fuzz/README.md:28",
+      "has": "cargo fuzz list",
+      "from_docs": true,
+      "what": "Lists the fuzz targets of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:239",
+      "has": "cargo fmt --all --check",
+      "what": "Checks the format of the Rust code of all the crates.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "ci/sha256-releases",
+        "{VERSION}",
+        ">>",
+        "pkg/brew/ripgrep-bin.rb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "RELEASE-CHECKLIST.md:45",
+      "has": "ci/sha256-releases {VERSION} >> pkg/brew/ripgrep-bin.rb",
+      "from_docs": true,
+      "what": "Downloads the archives of a release and adds their checksums to the Homebrew formula, which a person then edits.",
+      "in_daodan": "not measured",
+      "note": "It runs by hand after a release."
+    },
+    {
+      "kind": "maintains",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "scripts/copy-examples",
+        "--rust-file",
+        "src/cookbook.rs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/copy-examples:17",
+      "has": "'--rust-file', default='src/cookbook.rs'",
+      "what": "Copies the code blocks of a cookbook written in Rust comments to files of examples.",
+      "in_daodan": "not measured",
+      "note": "No page or workflow calls it, and its default paths, src/cookbook.rs and grep/examples, do not exist at this commit."
     }
   ],
   "environment": [
@@ -2096,18 +2166,6 @@
       "unit": "ripgrep",
       "what": "Formatting and helper operations such as cargo fmt --all --check, ci/sha256-releases and scripts/copy-examples.",
       "why": "Formatting and checksum maintenance do not deploy an artifact. Benchmarks and explicitly declared publication steps are recorded separately."
-    },
-    {
-      "class": "other_kind",
-      "unit": "ripgrep",
-      "what": "Formatting, rustdoc, release publishing, release packaging, checksum, benchmark, and helper scripts outside the 5 command kinds: cargo fmt --all --check (.github/workflows/ci.yml:239), cargo doc --no-deps --document-private-items --workspace (.github/workflows/ci.yml:253), cargo publish -p $crate (.github/workflows/publish.yml:19), gh release create/upload (.github/workflows/release.yml:48,303,392), ci/sha256-releases, benchsuite/benchsuite, and scripts/copy-examples",
-      "why": "Formatting checks, API doc generation, release publishing/upload, benchmark comparison harnesses, and documentation example extraction fall outside tests, starts, builds, prepares, and debug."
-    },
-    {
-      "class": "other_kind",
-      "unit": "fuzz",
-      "what": "Fuzz target listing command: cargo fuzz list (fuzz/README.md:28)",
-      "why": "Listing available libFuzzer targets is an inspection utility outside the five command kinds."
     }
   ]
 }

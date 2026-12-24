@@ -452,12 +452,6 @@
       "why": "No launch configuration or --inspect script exists; the module is a library, and the benchmark and examples are short scripts with no documented way to attach."
     },
     {
-      "class": "other_kind",
-      "unit": "got",
-      "what": "xo lint and tsc --noEmit inside the test scripts (package.json:18-19).",
-      "why": "These steps run as part of npm test and check style and types."
-    },
-    {
       "class": "secret_in_source",
       "unit": "got",
       "what": "documentation/examples/advanced-creation.js:119 writes a signing secret literally in the request context of the example",

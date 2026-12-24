@@ -144,6 +144,14 @@ whose cited line seemed only to set them were read again in the source, and 272 
 cited line does not name the variable in a form that the estimate knows, and each does take its value or hand it on (an
 `ARG` line, a pass-through of Compose, the token of a workflow).
 
+On the same day the kinds `checks` and `maintains` were added, and the gaps for a command of another kind were read again in the
+source. 478 of the 596 are closed and 118 stay, in 89 cases: what they name is no command, or the project writes none for it. The
+corpus went from 15,097 to 18,730 commands (1,823 `checks`, 1,843 `maintains`), and one variable has no `used_for`. With more
+commands the other rows grew too: 2,299 whole-system commands with no unit and 812 with a word to replace.
+
+Agents that had not written them read 4,110 new or changed commands against the source. 244 were wrong, 67 of these seriously (a
+reader would be misled about what the command does or destroys), and were corrected. The corrections were not read a third time.
+
 **Cost.** 440 readings took 5.96 million tokens (13,500 each) and 18 minutes, with seven or eight readers at once. The other
 690 notes, read once, would take about 9.3 million tokens and half an hour. By the shares above they hold about 100 more
 corrections of cases, and causes that are mostly rare.

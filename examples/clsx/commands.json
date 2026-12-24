@@ -188,6 +188,39 @@
       ],
       "what": "Run the uvu test suite under c8 coverage instrumentation in CI on Node.js 18+.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "clsx",
+      "root": ".",
+      "argv": [
+        "c8",
+        "report",
+        "--reporter=text-lcov",
+        ">",
+        "coverage.lcov"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:45",
+      "has": "c8 report --reporter=text-lcov > coverage.lcov",
+      "what": "Writes the coverage of the tests in the lcov format.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "clsx",
+      "root": ".",
+      "argv": [
+        "bash",
+        "<(curl -s https://codecov.io/bash)"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:46",
+      "has": "bash <(curl -s https://codecov.io/bash)",
+      "what": "Downloads the uploader of Codecov and sends the coverage with it.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -225,12 +258,6 @@
       "unit": "clsx",
       "what": "No debug configuration or inspect script is declared for clsx",
       "why": "The repository declares no .vscode/launch.json or node --inspect script, and clsx is a library with no local start command."
-    },
-    {
-      "class": "other_kind",
-      "unit": "clsx",
-      "what": "Coverage formatting and upload in .github/workflows/ci.yml:45-46.",
-      "why": "The c8 report and Codecov upload publish test metrics without releasing or deploying an application or a package."
     },
     {
       "what": "No deployment or publication command was found.",

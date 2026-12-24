@@ -1121,6 +1121,23 @@
       ],
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@v5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale.yml:21",
+      "has": "actions/stale@v5",
+      "what": "Marks the inactive issues as stale every day and closes them.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1178,7 +1195,9 @@
       "name": "GITHUB_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": ".github/workflows/stale.yml:23",
       "required": true,
       "default_in": null,
@@ -1275,14 +1294,14 @@
     {
       "class": "other_kind",
       "unit": "adm-updater-rs",
-      "what": "launch_vscode.bat (code .), rustfmt.toml and about.toml",
-      "why": "Opening the editor, formatter settings and the cargo-about licence template that produced license.html; none is a test, start, build, preparation or debug, and the cargo about command itself is not written in the repository."
+      "what": "launch_vscode.bat, rustfmt.toml and about.toml of adm-updater-rs.",
+      "why": "The first only opens the editor on the folder. The other two are settings: no file names a format command, and the cargo about command that made license.html is not written in the repository."
     },
     {
       "class": "other_kind",
       "unit": null,
-      "what": ".github/workflows/stale.yml and crowdin.yml",
-      "why": "Repository maintenance: a daily job labels and closes stale issues with GITHUB_TOKEN, and crowdin.yml maps translation files whose source /AutoDarkModeLib/Properties/Resources.resx is not tracked. stale.yml is the only CI workflow, so none builds, tests or publishes the code."
+      "what": "crowdin.yml.",
+      "why": "It maps the translations of a source file, AutoDarkModeLib/Properties/Resources.resx, that the repository does not hold."
     },
     {
       "class": "outside_repository",

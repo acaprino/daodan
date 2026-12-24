@@ -135,7 +135,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "jellyfin-ios",
       "targets": [
         "Jellyfin"
@@ -176,7 +176,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "jellyfin-ios",
       "targets": [
         "Jellyfin"
@@ -1057,7 +1057,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "jellyfin-ios",
       "root": ".",
       "argv": [
@@ -1077,6 +1077,192 @@
       },
       "what": "Writes languages.ts from the files of langs/, without the languages with fewer than two translated keys.",
       "note": "The script is an executable file that names node as its interpreter, and languages.ts:8 names it as the generator. The generated file is committed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "jellyfin-ios",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:10",
+      "has": "eslint \\\".\\\"",
+      "also_in": [
+        ".github/workflows/code-quality.yml:33"
+      ],
+      "what": "Lints the sources with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "jellyfin-ios",
+      "root": ".",
+      "argv": [
+        "npx",
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/code-quality.yml:75",
+      "has": "npx tsc --noEmit",
+      "what": "Checks the types of the app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "jellyfin-ios",
+      "root": ".",
+      "argv": [
+        "scripts/bump_version",
+        "<new_version>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/bump_version:29",
+      "has": "jq --arg bv \"${build_version}\"",
+      "also_in": [
+        "scripts/bump_version:35",
+        "scripts/bump_version:39",
+        "scripts/bump_version:40"
+      ],
+      "what": "Writes the new version in app.json, the native project and the manifests on a new branch, commits it and pushes it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "jellyfin-ios",
+      "root": ".",
+      "argv": [
+        "jq",
+        "--arg",
+        "bv",
+        "${{ inputs.build_version }}",
+        "--arg",
+        "v",
+        "${{ env.version }}",
+        ".expo.version |= $v | .expo.ios.buildNumber |= $bv",
+        "app.json",
+        ">",
+        "app.tmp.json",
+        "&&",
+        "mv",
+        "app.tmp.json",
+        "app.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/bump-version.yml:47",
+      "has": "jq --arg bv \"${{ inputs.build_version }}\" --arg v \"${{ env.version }}\" '.expo.version |= $v | .expo.ios.buildNumber |= $bv' app.json > app.tmp.json && mv app.tmp.json app.json",
+      "also_in": [
+        ".github/workflows/bump-version.yml:43",
+        ".github/workflows/bump-version.yml:49",
+        ".github/workflows/bump-version.yml:50"
+      ],
+      "what": "Writes the new version in app.json, the native project and the manifests, and opens the pull request with them.",
+      "in_daodan": "not measured",
+      "note": "Run by hand from GitHub."
+    },
+    {
+      "kind": "checks",
+      "unit": "jellyfin-ios",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "SonarSource/sonarqube-scan-action@2f77a1ec69fb1d595b06f35ab27e97605bdef703"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sonarcloud.yml:34",
+      "has": "SonarSource/sonarqube-scan-action@2f77a1ec69fb1d595b06f35ab27e97605bdef703",
+      "what": "Analyses the code with SonarCloud.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "jellyfin-ios",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@497990dfed22177a82ba1bbab381bc8f6d27058f"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:35",
+      "has": "github/codeql-action/analyze@497990dfed22177a82ba1bbab381bc8f6d27058f",
+      "what": "Scans the code for security defects with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "Jellyfin",
+      "root": "ios",
+      "argv": [],
+      "launcher": {
+        "tool": "Xcode",
+        "type": "ProfileAction"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ios/Jellyfin.xcodeproj/xcshareddata/xcschemes/Jellyfin.xcscheme:64",
+      "has": "ProfileAction",
+      "what": "The Profile of the scheme Jellyfin: builds the Release configuration and opens it in Instruments.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "security",
+        "import",
+        "$CERTIFICATE_PATH",
+        "-P",
+        "$P12_PASSWORD",
+        "-A",
+        "-t",
+        "cert",
+        "-f",
+        "pkcs12",
+        "-k",
+        "$KEYCHAIN_PATH"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-beta.yml:67",
+      "has": "security import $CERTIFICATE_PATH -P \"$P12_PASSWORD\" -A -t cert -f pkcs12 -k $KEYCHAIN_PATH",
+      "also_in": [
+        ".github/workflows/publish-beta.yml:62",
+        ".github/workflows/publish-beta.yml:63",
+        ".github/workflows/publish-beta.yml:64",
+        ".github/workflows/publish-beta.yml:68",
+        ".github/workflows/publish-beta.yml:69",
+        ".github/workflows/publish-beta.yml:74",
+        ".github/workflows/publish-beta.yml:75"
+      ],
+      "what": "Creates a temporary keychain on the runner, puts the signing certificate in it and copies the provisioning profile, before the publication of a beta.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "fastlane",
+        "type": "update_code_signing_settings"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fastlane/Fastfile:46",
+      "has": "update_code_signing_settings",
+      "what": "Turns the automatic signing of the Xcode project off before the lane beta builds the app.",
       "in_daodan": "not measured"
     }
   ],
@@ -1588,7 +1774,11 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/bump-version.yml:40",
         ".github/workflows/publish-beta.yml:79",
@@ -1715,18 +1905,6 @@
       "unit": null,
       "what": "The Renovate preset github>jellyfin/.github//renovate-presets/nodejs.",
       "why": ".github/renovate.json:4 extends it from another repository."
-    },
-    {
-      "class": "other_kind",
-      "unit": "jellyfin-ios",
-      "what": "npm run lint (eslint \".\", package.json:10, .github/workflows/code-quality.yml:33), npx tsc --noEmit (.github/workflows/code-quality.yml:75), scripts/bump_version and the commands of the workflow Bump Version (jq on app.json, npm version, git add, git push), the SonarCloud and CodeQL scans, the Profile action of the scheme Jellyfin (ios/Jellyfin.xcodeproj/xcshareddata/xcschemes/Jellyfin.xcscheme:64).",
-      "why": "Lint, type check, version change, analysis and profiling."
-    },
-    {
-      "class": "other_kind",
-      "unit": ".@bundler",
-      "what": "The signing steps of the workflow Publish Beta (security create-keychain, security import and the others, .github/workflows/publish-beta.yml:61 to 75) and the action update_code_signing_settings of the lane beta (fastlane/Fastfile:46).",
-      "why": "They set up the certificate, the profile and the signing of the Xcode project for the release build: they have no use in a local run or a test."
     }
   ]
 }

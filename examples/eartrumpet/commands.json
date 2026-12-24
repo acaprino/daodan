@@ -1398,6 +1398,178 @@
         "EarTrumpet.ColorTool/EarTrumpet.ColorTool.csproj:24"
       ],
       "note": "Both projects write their Debug build to Build/Debug, where the executable is looked for by name."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "Invoke-RestMethod",
+        "-Uri",
+        "https://api.crowdin.com/api/v2/projects/407880/members",
+        "-Headers",
+        "$headers"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/translators.yml:22",
+      "has": "Invoke-RestMethod",
+      "also_in": [
+        ".github/workflows/translators.yml:47"
+      ],
+      "what": "Reads the translators from Crowdin every week, writes their list again in README.md and pushes it to master.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-sponsors-readme-action@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sponsors.yml:14",
+      "has": "JamesIves/github-sponsors-readme-action@v1",
+      "what": "Writes again the list of the sponsors in README.md, every day.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@v4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sponsors.yml:22",
+      "has": "JamesIves/github-pages-deploy-action@v4",
+      "what": "Commits the new list of the sponsors to master.",
+      "in_daodan": "not measured",
+      "note": "The step is named «Deploy to GitHub Pages», but it publishes no site."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "New-Item",
+        "-ItemType",
+        "Directory",
+        "$env:ARTIFACTS_BASE"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:66",
+      "has": "New-Item -ItemType Directory \"$env:ARTIFACTS_BASE\"",
+      "also_in": [
+        ".github/workflows/main.yml:67",
+        ".github/workflows/main.yml:68",
+        ".github/workflows/main.yml:69",
+        ".github/workflows/main.yml:70",
+        ".github/workflows/main.yml:71"
+      ],
+      "what": "Creates the folders that gather the files of the build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "Copy-Item",
+        "packaging\\",
+        "-Recurse",
+        "\"$env:ARTIFACTS_BASE\\metadata\\\""
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:228",
+      "has": "Copy-Item packaging\\ -Recurse \"$env:ARTIFACTS_BASE\\metadata\\\"",
+      "what": "Copies the pages of the Microsoft Store next to the files of the build, for the submission.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "Copy-Item",
+        ".chocolatey\\*",
+        "-Recurse",
+        "\"$env:ARTIFACTS_BASE\\chocolatey\\\""
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:241",
+      "has": "Copy-Item .chocolatey\\* -Recurse \"$env:ARTIFACTS_BASE\\chocolatey\\\"",
+      "what": "Copies the files of the Chocolatey package next to those of the build, before it is packed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "Azure Pipelines",
+        "type": "CopyFiles@2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".azure-pipelines.yml:166",
+      "has": "CopyFiles@2",
+      "what": "Copies the pages of the Microsoft Store next to the files of the build, in the Azure pipeline.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "EarTrumpet",
+      "root": ".",
+      "argv": [
+        "Stop-Process",
+        "-Force"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".chocolatey/tools/chocolateybeforemodify.ps1:3",
+      "has": "Stop-Process -Force",
+      "what": "Stops the running application before Chocolatey upgrades or removes it.",
+      "in_daodan": "not measured",
+      "note": "Chocolatey runs the script by itself."
+    },
+    {
+      "kind": "maintains",
+      "unit": "EarTrumpet",
+      "root": ".",
+      "argv": [
+        "Remove-Item",
+        "C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\EarTrumpet.lnk",
+        "-ErrorAction",
+        "Continue"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".chocolatey/tools/chocolateyuninstall.ps1:1",
+      "has": "Remove-Item \"C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\EarTrumpet.lnk\"",
+      "also_in": [
+        ".chocolatey/tools/chocolateyuninstall.ps1:2"
+      ],
+      "what": "Removes the Start menu shortcut and the automatic start when the Chocolatey package is uninstalled.",
+      "in_daodan": "not measured",
+      "note": "Chocolatey runs the script by itself."
     }
   ],
   "environment": [
@@ -2011,7 +2183,9 @@
         ".github/workflows/sponsors.yml:16"
       ],
       "default_in": null,
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -2030,7 +2204,9 @@
         ".github/workflows/translators.yml:19"
       ],
       "default_in": null,
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -2134,18 +2310,6 @@
       "unit": "EarTrumpet.ColorTool",
       "what": "No automated tests for EarTrumpet.ColorTool.",
       "why": "The solution holds three projects (EarTrumpet.vs15.sln:6, 8, 21), none of them a test project, and no package or reference names a test framework."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Upkeep of the README and staging copies in the workflows.",
-      "why": "translators.yml reads the Crowdin members every week (:22), rewrites README.md and pushes the commit to master (:47). sponsors.yml regenerates the sponsor list every day (:14) and JamesIves/github-pages-deploy-action commits the folder to master (:22, :24): the step is named «Deploy to GitHub Pages», but it builds and publishes no site. Neither is a build or a publication. main.yml:64-71, 228 and 241 only create folders and copy files for the artifacts, as .azure-pipelines.yml:166 does."
-    },
-    {
-      "class": "other_kind",
-      "unit": "EarTrumpet",
-      "what": "Scripts Chocolatey runs before an upgrade and at uninstallation.",
-      "why": ".chocolatey/tools/chocolateybeforemodify.ps1 stops the running process and chocolateyuninstall.ps1 removes the shortcut and the Run entry: none of the six kinds."
     },
     {
       "class": "outside_repository",

@@ -1639,7 +1639,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "pake-cli",
       "root": ".",
       "argv": [
@@ -2478,6 +2478,329 @@
       "note": "it uses the npm account signed in on that computer",
       "what": "Publishes pake-cli from a maintainer's computer, only when the CI path is blocked.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        ".",
+        "--ignore-unknown",
+        "&&",
+        "find",
+        "tests",
+        "-name",
+        "*.js",
+        "-exec",
+        "sed",
+        "-i",
+        "\"\"",
+        "s/[[:space:]]*$//",
+        "{}",
+        ";",
+        "&&",
+        "cd",
+        "src-tauri",
+        "&&",
+        "cargo",
+        "fmt",
+        "--verbose"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:51",
+      "has": "prettier --write . --ignore-unknown && find tests",
+      "also_in": [
+        "AGENTS.md:32"
+      ],
+      "what": "Formats the repository with Prettier, removes the trailing spaces of the test files and formats the Rust shell with rustfmt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files; the sed form is the one of macOS."
+    },
+    {
+      "kind": "checks",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--check",
+        ".",
+        "--ignore-unknown"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:52",
+      "has": "prettier --check . --ignore-unknown",
+      "also_in": [
+        ".github/workflows/npm-publish.yml:97"
+      ],
+      "what": "Checks the format of the repository with Prettier without changing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "update",
+        "--verbose",
+        "&&",
+        "cd",
+        "src-tauri",
+        "&&",
+        "cargo",
+        "update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:54",
+      "has": "pnpm update --verbose && cd src-tauri && cargo update",
+      "what": "Updates the npm dependencies, then the crates of the Rust shell, within the declared ranges.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "pake",
+      "root": ".",
+      "argv": [
+        "cd",
+        "src-tauri",
+        "&&",
+        "cargo",
+        "bloat",
+        "--release",
+        "--crates"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:45",
+      "has": "cd src-tauri && cargo bloat --release --crates",
+      "what": "Builds the Rust shell in release mode and shows how much of its size each crate takes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/check-release-version.mjs",
+        "${{ github.ref_type == 'tag' && github.ref_name || '' }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:94",
+      "has": "node scripts/check-release-version.mjs \"${{ github.ref_type == 'tag' && github.ref_name || '' }}\"",
+      "what": "Checks that the files of the repository, and the tag when there is one, name the same version before a publication.",
+      "in_daodan": "not measured",
+      "note": "The script release:check runs it too."
+    },
+    {
+      "kind": "checks",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "npm",
+        "pack",
+        "--dry-run",
+        "--ignore-scripts"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:106",
+      "has": "npm pack --dry-run --ignore-scripts",
+      "what": "Lists the contents of the npm package before the publication, without writing it.",
+      "in_daodan": "not measured",
+      "note": "The script release:check runs it too."
+    },
+    {
+      "kind": "checks",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "npm",
+        "view",
+        "pake-cli@${VERSION}",
+        "version",
+        "--registry=https://registry.npmjs.org"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:117",
+      "has": "npm view \"pake-cli@${VERSION}\" version --registry=https://registry.npmjs.org",
+      "what": "After the publication, asks the npm registry every ten seconds until the new version appears, and fails after 120 attempts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "npx",
+        "prettier",
+        "--write",
+        ".",
+        "--ignore-unknown",
+        "--cache"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/update-contributors.yml:61",
+      "has": "npx prettier --write . --ignore-unknown --cache",
+      "what": "Formats the repository with Prettier in the weekly and per-push upkeep job, whose commit holds the changes.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "tw93/contributors-list@3722c5cb0d662c5e6dbffe78448002c461aab3b9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/update-contributors.yml:27",
+      "has": "tw93/contributors-list@3722c5cb0d662c5e6dbffe78448002c461aab3b9",
+      "what": "Draws the picture of the contributors again in CONTRIBUTORS.svg; the last step of the job commits it, with the formatting fixes, and pushes it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/check-incidents.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/check-incidents.mjs:4",
+      "has": "node scripts/check-incidents.mjs",
+      "what": "Checks that every row of docs/incidents.md names real commits, a known review layer and a test or file that exists.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/risk-tier.mjs",
+        "[path",
+        "...]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/risk-tier.mjs:4",
+      "has": "node scripts/risk-tier.mjs [path ...]",
+      "what": "Tells which verifications a change needs from the paths it touches; without paths it reads the changes not yet on the upstream branch.",
+      "in_daodan": "not measured",
+      "note": "It only advises and never fails. With --self-check it checks its own table."
+    },
+    {
+      "kind": "prepares",
+      "unit": "pake",
+      "root": "src-tauri",
+      "argv": [
+        "rustup",
+        "component",
+        "add",
+        "rustfmt",
+        "clippy"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/quality-and-test.yml:52",
+      "has": "rustup component add rustfmt clippy",
+      "also_in": [
+        ".github/workflows/quality-and-test.yml:91"
+      ],
+      "what": "Installs rustfmt and clippy on the CI runner before the format and lint checks.",
+      "in_daodan": "not measured",
+      "note": "The Windows job adds only clippy."
+    },
+    {
+      "kind": "checks",
+      "unit": "pake",
+      "root": "src-tauri",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--color=always",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/quality-and-test.yml:62",
+      "has": "cargo fmt --all -- --color=always --check",
+      "what": "Checks the format of the Rust shell.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pake",
+      "root": "src-tauri",
+      "argv": [
+        "cargo",
+        "hack",
+        "--feature-powerset",
+        "--exclude-features",
+        "cli-build",
+        "--no-dev-deps",
+        "clippy"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/quality-and-test.yml:65",
+      "has": "cargo hack --feature-powerset --exclude-features cli-build --no-dev-deps clippy",
+      "what": "Lints the Rust shell with clippy once for every combination of its features, cli-build excluded.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pake",
+      "root": "src-tauri",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/quality-and-test.yml:95",
+      "has": "cargo clippy --all-targets -- -D warnings",
+      "what": "Lints the Rust shell with clippy on Windows, where a warning is an error; the next line repeats it with the features runtime-template and native-download-probe.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pake",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--manifest-path",
+        "src-tauri/Cargo.toml"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/update-contributors.yml:64",
+      "has": "cargo fmt --all --manifest-path src-tauri/Cargo.toml",
+      "what": "Formats the Rust shell in the upkeep job, whose commit holds the changes.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
     }
   ],
   "environment": [
@@ -5184,14 +5507,8 @@
     {
       "class": "other_kind",
       "unit": "pake-cli",
-      "what": "format (package.json:51), format:check (package.json:52), update (package.json:54), analyze with cargo bloat (package.json:45), tauri, an alias of the Tauri CLI (package.json:46), prepublishOnly, which npm runs by itself before a publication (package.json:55), node scripts/check-release-version.mjs (.github/workflows/npm-publish.yml:94), npm pack --dry-run (.github/workflows/npm-publish.yml:106), npm view until the published version appears (.github/workflows/npm-publish.yml:117), npx prettier --write (.github/workflows/update-contributors.yml:61), the contributors image and the commit of the bot (.github/workflows/update-contributors.yml:27 and 67), node scripts/check-incidents.mjs and node scripts/risk-tier.mjs (scripts/check-incidents.mjs:4, scripts/risk-tier.mjs:4)",
-      "why": "Formatting, dependency updates, aliases and hooks, dry runs, checks after publication, review commands and repository upkeep: none of the kinds holds them. release:check has its own entry because it runs the tests."
-    },
-    {
-      "class": "other_kind",
-      "unit": "pake",
-      "what": "rustup component add for rustfmt and clippy (.github/workflows/quality-and-test.yml:52 and 91), cargo fmt --all -- --color=always --check (.github/workflows/quality-and-test.yml:62), cargo hack --feature-powerset clippy (.github/workflows/quality-and-test.yml:65), cargo clippy --all-targets (.github/workflows/quality-and-test.yml:95 and 96), cargo fmt --all --manifest-path src-tauri/Cargo.toml (.github/workflows/update-contributors.yml:64)",
-      "why": "format and lint commands"
+      "what": "The script tauri (package.json:46).",
+      "why": "It only passes its arguments to the Tauri command line; the builds and starts that use it have their own entries."
     },
     {
       "class": "no_login",

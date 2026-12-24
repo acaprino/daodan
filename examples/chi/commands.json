@@ -174,7 +174,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/go-chi/chi/v5",
       "root": ".",
       "argv": [
@@ -199,7 +199,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "rest-example",
       "root": "_examples/rest",
       "argv": [
@@ -731,6 +731,23 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/go-chi/chi/v5",
+      "root": ".",
+      "argv": [
+        "goimports",
+        "-w",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:22",
+      "has": "goimports -w .",
+      "from_docs": true,
+      "what": "Formats the Go code and puts its imports in order.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -783,8 +800,8 @@
     {
       "class": "other_kind",
       "unit": "github.com/go-chi/chi/v5",
-      "what": "Makefile:2 (all banner target) and CONTRIBUTING.md:22 (goimports -w . formatter)",
-      "why": "informational echo target and code formatting command: none of the five kinds"
+      "what": "make all (Makefile:2).",
+      "why": "It only prints a banner."
     },
     {
       "class": "secret_in_source",

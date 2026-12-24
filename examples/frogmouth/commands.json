@@ -120,7 +120,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "frogmouth",
       "root": ".",
       "argv": [
@@ -147,7 +147,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "frogmouth",
       "root": ".",
       "argv": [
@@ -722,6 +722,262 @@
       },
       "what": "Builds the distributions with poetry-core.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "frogmouth",
+      "root": ".",
+      "argv": [
+        "$(lint)",
+        "$(package)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:91",
+      "has": "$(lint) $(package)",
+      "what": "Lints the package with pylint (make lint).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "frogmouth",
+      "root": ".",
+      "argv": [
+        "$(mypy)",
+        "--scripts-are-modules",
+        "$(package)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:95",
+      "has": "$(mypy) --scripts-are-modules $(package)",
+      "what": "Checks the types of the package with mypy (make typecheck).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "frogmouth",
+      "root": ".",
+      "argv": [
+        "$(mypy)",
+        "--scripts-are-modules",
+        "--strict",
+        "$(package)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:99",
+      "has": "$(mypy) --scripts-are-modules --strict $(package)",
+      "what": "Checks the types of the package with mypy in strict mode (make stricttypecheck).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "frogmouth",
+      "root": ".",
+      "argv": [
+        "make",
+        "checkall"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:102",
+      "has": "checkall: lint stricttypecheck",
+      "what": "Runs the lint and the strict type check.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "frogmouth",
+      "root": ".",
+      "argv": [
+        "$(black)",
+        "$(package)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:78",
+      "has": "$(black) $(package)",
+      "also_in": [
+        ".pre-commit-config.yaml:5"
+      ],
+      "what": "Formats the package with black (make black).",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources. The pre-commit hook runs black on the files of each commit."
+    },
+    {
+      "kind": "checks",
+      "unit": "frogmouth",
+      "root": ".",
+      "argv": [
+        "$(isort)",
+        "--profile",
+        "black",
+        "$(package)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:82",
+      "has": "$(isort) --profile black $(package)",
+      "what": "Sorts the imports of the package with isort (make isort).",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
+    },
+    {
+      "kind": "checks",
+      "unit": "frogmouth",
+      "root": ".",
+      "argv": [
+        "make",
+        "reformat"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:85",
+      "has": "reformat: isort black",
+      "what": "Sorts the imports, then formats the package.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
+    },
+    {
+      "kind": "maintains",
+      "unit": "frogmouth",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:41",
+      "has": "rm -rf dist",
+      "what": "Deletes the built packages (make clean).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "frogmouth",
+      "root": ".",
+      "argv": [
+        "$(textual)",
+        "borders"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:47",
+      "has": "$(textual) borders",
+      "what": "Shows a preview of the borders that Textual offers (make borders).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "frogmouth",
+      "root": ".",
+      "argv": [
+        "$(textual)",
+        "colors"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:51",
+      "has": "$(textual) colors",
+      "also_in": [
+        "Makefile:54",
+        "Makefile:55",
+        "Makefile:56"
+      ],
+      "what": "Shows a preview of the colours of Textual (make colours, also called colour, colors and color).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "frogmouth",
+      "root": ".",
+      "argv": [
+        "$(textual)",
+        "easing"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:68",
+      "has": "$(textual) easing",
+      "what": "Shows a preview of the easing functions of Textual animations (make easing).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "frogmouth",
+      "root": ".",
+      "argv": [
+        "$(textual)",
+        "keys"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:72",
+      "has": "$(textual) keys",
+      "what": "Shows the events of the keys that a person presses, with the Textual keys utility (make keys).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "frogmouth",
+      "root": ".",
+      "argv": [
+        "$(textual)",
+        "diagnose"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:64",
+      "has": "$(textual) diagnose",
+      "what": "Prints the versions and the environment that Textual finds on the machine (make diagnose).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "frogmouth",
+      "root": ".",
+      "argv": [
+        "$(python)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:108",
+      "has": "$(python)",
+      "what": "Opens a Python console in the environment of the project (make repl).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "frogmouth",
+      "root": ".",
+      "argv": [
+        "poetry",
+        "shell"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:112",
+      "has": "poetry shell",
+      "what": "Opens a shell in the virtual environment of the project (make shell).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "frogmouth",
+      "root": ".",
+      "argv": [
+        "git",
+        "fsck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:122",
+      "has": "git fsck",
+      "what": "Checks the Git repository, then compacts it with git gc --aggressive and updates its remotes with git remote update --prune (make housekeeping).",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -805,8 +1061,8 @@
     {
       "class": "other_kind",
       "unit": "frogmouth",
-      "what": "lint (pylint), typecheck and stricttypecheck (mypy), checkall, black, isort, reformat, the pre-commit black hook, clean, borders, colours (also colour, colors, color), diagnose, easing, keys, repl, shell, help and housekeeping Makefile targets",
-      "why": "lint, type check, format, Textual preview and diagnosis tools, shells and housekeeping are none of the six kinds"
+      "what": "The help target (Makefile:115).",
+      "why": "It only prints the list of the targets and acts on nothing."
     },
     {
       "class": "not_established",
