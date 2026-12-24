@@ -476,6 +476,9 @@ def test_a_premap_whose_run_asked_the_user_about_a_host_is_stale_only_when_the_a
     monkeypatch.setattr(egress, "project_file_of", lambda project: tmp_path / "project.daodan")  # the project's lists
     runner = lambda commands: []  # noqa: E731 - any runner
     for case, gap in (("asked", {"kind": "approval_required", "hosts": ["api.github.com"], "detail": "asked"}),
+                      ("archive_http", {"kind": "approval_required", "hosts": ["archive.ubuntu.com"],
+                                        "requests": [{"host": "archive.ubuntu.com", "port": "80"}],
+                                        "detail": "asked"}),
                       ("port", {"kind": "host_denied", "host": "pypi.org", "port": "80", "detail": "443 only"}),
                       ("refused", {"kind": "host_denied", "host": "api.github.com", "port": "443", "detail": "no"})):
         sources = [fake("asker", "reader", lambda context, gap=gap: {"facts": {}, "gaps": [gap]})]
@@ -485,10 +488,11 @@ def test_a_premap_whose_run_asked_the_user_about_a_host_is_stale_only_when_the_a
         project, manifest, record = build(tmp_path / case, "mixed", sources=sources)
         assert str(project.resolve()) == name
         assert premap.state(manifest, sources=sources)["state"] == "fresh"
-        if case == "asked":
-            assert record["egress"] == {"api.github.com": "ask"}
+        if case in ("asked", "archive_http"):
+            asked_host = gap["hosts"][0]
+            assert record["egress"] == {asked_host: "ask"}
             assert premap.state(manifest, sources=sources, runner=runner)["state"] == "fresh"  # it waits
-            egress.respond("api.github.com", name, "always")
+            egress.respond(asked_host, name, "always")
             assert premap.state(manifest, sources=sources, runner=runner)["state"] == "stale"  # answered
             continue
         if case == "port":  # an allowed host the proxy opens at 443 only stays refused at 80
@@ -502,17 +506,18 @@ def test_a_premap_whose_run_asked_the_user_about_a_host_is_stale_only_when_the_a
         assert premap.state(manifest, sources=sources, runner=runner)["state"] == "fresh"
 
 
-@pytest.mark.parametrize("port", [None, "80"])
-def test_a_premap_kept_with_a_request_that_waits_asks_it_again_in_the_next_analysis(tmp_path, monkeypatch, port):
+@pytest.mark.parametrize(("host", "port"), [("api.github.com", None), ("api.github.com", "80"),
+                                            ("archive.ubuntu.com", "80")])
+def test_a_premap_kept_with_a_request_that_waits_asks_it_again_in_the_next_analysis(tmp_path, monkeypatch, host, port):
     """`egress.begin` empties the requests when an analysis starts, and a pre-map whose request still waits is kept as it
     is: `ensure` with a runner makes the request pending again, under the tool of the source that asked, so MCP and the
     app show it until the user answers."""
     from daodan.core import egress
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
     monkeypatch.setattr(egress, "resolve", lambda rows, *_: [{**row, "address": None, "network": False} for row in rows])
-    gap = {"kind": "approval_required", "hosts": ["api.github.com"], "detail": "asked"}
+    gap = {"kind": "approval_required", "hosts": [host], "detail": "asked"}
     if port:
-        gap["requests"] = [{"host": "api.github.com", "port": port, "tool": "model-tool"}]
+        gap["requests"] = [{"host": host, "port": port, "tool": "model-tool"}]
     sources = [fake("asker", "reader", lambda context: {"facts": {}, "gaps": [gap]})]
     project, manifest, record = build(tmp_path, "mixed", sources=sources)
     name = str(project.resolve())
@@ -521,7 +526,7 @@ def test_a_premap_kept_with_a_request_that_waits_asks_it_again_in_the_next_analy
     kept = FindModules.ensure_premap(manifest, sources=sources, runner=lambda commands: pytest.fail("ran again"))
     assert kept == record
     [pending] = egress.pending(name)
-    assert (pending["host"], pending["port"]) == ("api.github.com", port or "443")
+    assert (pending["host"], pending["port"]) == (host, port or "443")
     if port:
         assert pending["tool"] == "model-tool"
     assert FindModules.ensure_premap(manifest, sources=sources) == record  # without a runner nothing is asked

@@ -72,6 +72,7 @@ LOCK_SECONDS = 5  # past it the file is read and written without the lock: a stu
 PENDING: dict[str, dict] = {}  # analysis -> its requests still to answer, by (host, port): the analysis's register
 WHERE: dict[str, dict] = {}  # analysis -> {host: [files that declare it]}, from `declare`
 MARK = egress_proxy.MARK_REFUSED
+UNREACHED = egress_proxy.MARK_UNREACHED
 FULL = egress_proxy.MARK_FULL
 ASKED = egress_proxy.MARK_ASKED
 GONE = egress_proxy.MARK_GONE

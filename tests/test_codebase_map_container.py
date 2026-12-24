@@ -2732,6 +2732,68 @@ except OSError:
                  if isinstance(row, dict)}
         self.assertIn("example.com", named)
 
+    def test_a_pod_joiner_resolves_its_service_and_reaches_an_allowed_host_through_the_gateway(self):
+        """A container joining `--network container:<pod>` mounts the run's read-only `resolv.conf` (`volume-subpath`)
+        while keeping the pod's `/etc/hosts` for its services, whereas a project service in the same pod gets no
+        outside resolver."""
+        free = container.free_memory()
+        if free is not None and free < 4 * 2**30:
+            self.skipTest(f"{free / 2**30:.1f} GB free, under 4 GB")
+        engine = container.find_engine()
+        self.addCleanup(engine.stop)
+        scratch = Path(tempfile.mkdtemp(prefix="daodan-pod-gateway-smoke-"))
+        self.addCleanup(shutil.rmtree, scratch, ignore_errors=True)
+        (scratch / "project").mkdir()
+        server = (
+            "import socket\n"
+            "try:\n"
+            "    socket.getaddrinfo('pypi.org', 443)\n"
+            "    outside = b'resolved\\n'\n"
+            "except OSError:\n"
+            "    outside = b'unresolved\\n'\n"
+            "with socket.create_server(('127.0.0.1', 18080)) as srv:\n"
+            "    while True:\n"
+            "        conn, _ = srv.accept()\n"
+            "        try:\n"
+            "            conn.sendall(outside)\n"
+            "        except OSError:\n"
+            "            pass\n"
+            "        conn.close()\n"
+        )
+        probe = (
+            "import os, socket, urllib.request\n"
+            "print('variables', sorted(name for name in os.environ if name.lower().endswith('_proxy')))\n"
+            "print('resolver', open('/etc/resolv.conf').read().split())\n"
+            "print('host', socket.gethostbyname('svc'))\n"
+            "with socket.create_connection(('svc', 18080), timeout=5) as conn:\n"
+            "    print('service_outside', conn.recv(32).decode().strip())\n"
+            "print('https', urllib.request.urlopen('https://pypi.org/simple/', timeout=30).status)\n"
+            "try:\n"
+            "    open('/etc/resolv.conf', 'a').close()\n"
+            "    print('writes', 'open')\n"
+            "except OSError:\n"
+            "    print('writes', 'refused')\n"
+        )
+        service = {"name": "svc", "image": container.PROXY_IMAGE, "host": "svc", "ports": [18080],
+                   "env": {}, "args": [], "command": ["python3", "-c", server]}
+        with container.beside([service], {}):
+            result = container.run_commands(scratch / "project", [
+                {"tool": "python", "argv": ["python", "-c", probe], "phase": "execute"}],
+                image=container.PROXY_IMAGE, out_dir=scratch / "out", engine=engine, keep_engine=True,
+                memory=256 * 2**20, pids=64, timeout=120, prepare_timeout=300)
+        print(json.dumps(result, indent=1))
+        self.assertEqual(result["state"], "done", result)
+        self.assertEqual([row["outcome"] for row in result.get("services") or ()], ["ready"], result)
+        [told] = result["results"]
+        said = dict(line.split(" ", 1) for line in told["stdout"].splitlines() if " " in line)
+        self.assertEqual(told["returncode"], 0, told)
+        self.assertEqual(said["variables"], "[]")
+        self.assertRegex(said["resolver"], r"^\['nameserver', '\d+\.\d+\.\d+\.\d+'\]$")
+        self.assertEqual(said["host"], "127.0.0.1")
+        self.assertEqual(said["service_outside"], "unresolved")
+        self.assertEqual(said["https"], "200")
+        self.assertEqual(said["writes"], "refused")
+
     def test_commands_as_data_in_one_container(self):
         free = container.free_memory()
         if free is not None and free < 4 * 2**30:

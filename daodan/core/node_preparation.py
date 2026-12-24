@@ -266,9 +266,15 @@ def _seed(engine, image, request, limits, timeout, out_dir, shared, lock, owner,
                                   timeout=timeout, copy=None, outputs=[], out_dir=out_dir, volumes=mounts,
                                   flags=container.RESTORE, log="node-restore", paused=paused)
             container.append_record(out_dir / container.RECORD_NAME, {**row, "preparation": lock.name})
+        denied_late: list[dict] = []
         if asking:
-            asking.pop().end()
-        asked, denied = egress.collect(project, refusals())  # before the proxy goes
+            active_ask = asking.pop()
+            active_ask.end()
+            denied_late, _ = active_ask.settle()
+        found_refusals = refusals()
+        if denied_late:
+            found_refusals = [*found_refusals, *(r for r in denied_late if r not in found_refusals)]
+        asked, denied = egress.collect(project, found_refusals)  # before the proxy goes
         if row.get("outcome") != "exited" or row.get("exit_code") != 0:  # the run says the gaps of its proxy
             raise container.Gap(row.get("cause") or "Node dependency preparation failed", "see node-restore.log",
                                  [*denied, *closed, *egress.approval_gap(asked)])
