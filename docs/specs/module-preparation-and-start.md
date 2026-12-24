@@ -478,7 +478,7 @@ in the ADRs of the build tools, listed in the [ADR index](../adr/README.md).
 | What | Where |
 | --- | --- |
 | Two modules with distinct Node and pnpm versions, tests before the start | `tests/test_codebase_map_dynamic_app.py` (`test_selected_modules_prepare_distinct_node_and_pnpm_and_verify_before_start`) |
-| A failed test prevents the start and is described | same file (`test_failed_module_check_prevents_a_reported_start_and_describes_the_test`) |
+| A failed test stops no start, and the module is `not_verified` | same file (`test_a_failed_module_check_stops_no_start_and_the_module_is_not_verified`) |
 | Status lines are believed only within their bounds | same file (`test_module_progress_uses_only_known_markers_even_when_a_chunk_breaks_mid_line`) |
 | The start uses the JDK of the preparation | same file (`test_java_start_uses_the_same_exact_jdk_as_preparation`) |
 | Own listener, two listeners, a server that answers 503 | same file (`test_verified_web_module_uses_its_own_listener_when_no_url_is_declared`, `test_verified_web_module_with_two_listeners_needs_an_explicit_address`) |

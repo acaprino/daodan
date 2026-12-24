@@ -31,6 +31,10 @@ Prima di creare o modificare qualsiasi componente della pipeline, **leggi e segu
 linguaggi, servizi, adapter e agenti AI. Per ogni passo usa le interfacce e i meccanismi di registrazione
 previsti e rispetta i contratti di input e output sia nelle chiamate programmatiche sia negli scambi con l’AI.
 
+Prima di toccare uno strumento riconosciuto o avviato da Daodan, o di alzarne la versione, leggi la sua sezione nel
+[playbook degli strumenti](docs/reference/tool-playbook.md) e lancia i test che indica. Un problema che è costato una
+corsa o una correzione sbagliata si aggiunge lì, nella stessa modifica.
+
 ## Senior Review
 
 Prima di creare o modificare un componente di Senior Review, **leggi e segui il
