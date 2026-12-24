@@ -297,3 +297,195 @@ def test_a_pem_key_in_base64_wrapped_over_lines_is_a_known_gap():
     _path, before, value, _after = TEXTS["kubernetes-pem"]
     lines = "".join(f"    {value[at:at + 76]}\n" for at in range(0, len(value), 76))
     assert secret_mask.masked(f"{before}|\n{lines}", "k8s/jwt-secret.yaml")["found"] == 0
+
+
+# -- D16.4: a private value given in the conversation across every guarded channel and the two sealed files -----------
+
+CONVERSATION_CANARIES = {
+    **TEXTS,
+    "opaque-user-secret": ("config/runtime.txt", "connecting with token=", "shop-vault-" + _hex("conversation-only")[:32], "\n"),
+}
+
+
+@pytest.mark.parametrize("path, before, value, after", CONVERSATION_CANARIES.values(), ids=CONVERSATION_CANARIES)
+def test_a_value_given_in_the_conversation_never_leaves_any_channel_or_sealed_file_in_clear(
+    monkeypatch, tmp_path, path, before, value, after,
+):
+    """D16.4. Follow a value entered in the conversation through vault, dialogue, container logs, run records,
+    `attempts.jsonl`, prompts, review reports, `.daodan` project file, plain copy, export, and password-protected copy."""
+    import threading
+    import time
+    from daodan.core import commands, egress, sealing, vault
+    from daodan.core.delegated_tasks import module_commands
+    from daodan.core.dynamic import app as dyn_app, recipe, start_dialogue, ui_dialogue
+
+    vault_phrase = _hex(f"vault:{path}")[:20]
+    copy_phrase = _hex(f"copy:{path}")[:20]
+    shared = tmp_path / "shared"
+    for mod in (egress, ui_dialogue, commands):
+        monkeypatch.setattr(mod, "shared_cache_dir", lambda: shared, raising=False)
+    monkeypatch.setenv(egress.ANSWERS, "app")
+    monkeypatch.setattr(ui_dialogue, "POLL", 0.01)
+    monkeypatch.setattr(sealing, "COST", {"n": 2**4, "r": 8, "p": 1})
+    monkeypatch.delenv(vault.KEY_ENV, raising=False)
+    vault.close()
+
+    root = tmp_path / "shop"
+    (root / "api").mkdir(parents=True)
+    (root / "api/package.json").write_text("{}", encoding="utf-8")
+    (root / "app.py").write_text("import os\nSECRET = os.environ.get('SHOP_JWT_SECRET')\n", encoding="utf-8")
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    project_key = str(root)
+
+    start_entry = {
+        "kind": "starts", "root": "api", "mode": "start", "runner": "npm", "port": None, "needs_build": False,
+        "source": "project", "declared_in": "api/package.json#scripts.start", "argv": ["npm", "run", "start"],
+    }
+    premap_record = {"starts": [start_entry], "units": [{"root": "api", "kind": "npm-package"}]}
+
+    stop_answering = False
+
+    def responder():
+        while not stop_answering:
+            for item in ui_dialogue.messages(project_key)["messages"]:
+                if item["kind"] == "ask" and item["state"] == "waiting" and item.get("id"):
+                    given = vault_phrase if (item.get("ask") or {}).get("password") else value
+                    ui_dialogue.reply(project_key, item["id"], given)
+            time.sleep(0.01)
+
+    worker = threading.Thread(target=responder, daemon=True)
+    apps_dir = tmp_path / "apps-out"
+    log_dir = tmp_path / "phase-log"
+    log_dir.mkdir()
+    call_count = 0
+
+    def fake_run(picks, choices):
+        nonlocal call_count
+        call_count += 1
+        planned = dyn_app.plan(premap_record, project=root, picked=picks, choices=choices, verify=False, explore=False)
+        attempts = recipe.predict(apps_dir, premap_record, planned, root, picks, choices)
+
+        def execute_once():
+            if call_count == 1:
+                return {
+                    "state": "ran", "kept": 0,
+                    "apps": [{**start_entry, "state": "not_started", "exit": 1}],
+                    "gaps": [{"kind": "app_not_started", "path": start_entry["declared_in"],
+                              "detail": "npm run start in api ended: set SHOP_JWT_SECRET first"}],
+                }
+            slot = commands.env_slot_key("starts", "api")
+            user_vals = commands.env_values(project_key).get(slot) or {}
+            assert user_vals == {"SHOP_JWT_SECRET": value}
+            hidden = {"user": dict(user_vals)}
+            hide = container.masker(hidden)
+            withheld: list[dict] = []
+
+            def attached(_engine, _box, handle, *_args, **_opts):
+                handle.write(f"error in api with {before}{value}{after}".encode())
+                return 1
+
+            monkeypatch.setattr(container, "cli", lambda *_a, **_kw: subprocess.CompletedProcess([], 0, b"", b""))
+            monkeypatch.setattr(container, "attached", attached)
+            scratch = tmp_path / f"scratch-{call_count}"
+            scratch.mkdir(exist_ok=True)
+            token = container.RUN_OUTPUT.set(container.RunOutput(scratch, hidden, hide, withheld, private=True))
+            try:
+                phase_row = container.phase(
+                    types.SimpleNamespace(name="fake", argv=["fake"], check=lambda: None), "execute",
+                    image="image", command=["print"], network="none", env=dict(user_vals), timeout=5,
+                    copy=None, limits={"memory": 1, "pids": 1}, outputs=[], out_dir=log_dir,
+                )
+                raw_gap = f"npm run start in api exited 1: {before}{value}{after}"
+                checked_gap = container._checked_output([raw_gap], hide, withheld)
+                safe_detail = checked_gap[0] if checked_gap else "output withheld"
+            finally:
+                container.RUN_OUTPUT.reset(token)
+            assert phase_row["outcome"] == "exited"
+            return {
+                "state": "ran", "kept": 0,
+                "apps": [{**start_entry, "state": "not_started", "exit": 1,
+                          "voices": [{"voice": "start", "state": "failed", "exit_code": 1, "gap": "app_not_started"}]}],
+                "gaps": [*withheld, {"kind": "app_not_started", "path": start_entry["declared_in"], "detail": safe_detail}],
+            }
+
+        return recipe.recorded(apps_dir, attempts, planned, execute_once)
+
+    try:
+        worker.start()
+        try:
+            seen, last = start_dialogue.explore(
+                fake_run, premap_record, [start_entry], None, project_key,
+                lambda: ["SECRET = os.environ.get('SHOP_JWT_SECRET')"],
+            )
+        finally:
+            stop_answering = True
+            worker.join(5)
+
+        assert call_count == 2 and vault.state() == "open"
+
+        # 1. Vault and conversation files: encrypted in vault, masked in dialogue, no plain env-values file
+        vault_raw = vault.path().read_text(encoding="utf-8")
+        dialogue_raw = (shared / ui_dialogue.FILE).read_text(encoding="utf-8")
+        dialogue_view = json.dumps(ui_dialogue.messages(project_key))
+        assert not (shared / commands.PLAIN["values"]).exists()
+        for text in (vault_raw, dialogue_raw, dialogue_view):
+            assert not in_clear(value, text) and vault_phrase not in text
+        assert "SHOP_JWT_SECRET" not in vault_raw
+
+        # 2. Container log and run records
+        log_text = (log_dir / "execute.log").read_text(encoding="utf-8")
+        assert "[user:SHOP_JWT_SECRET]" in log_text and not in_clear(value, log_text)
+        record_text = json.dumps({"seen": seen, "last": last})
+        assert not in_clear(value, record_text)
+
+        # 3. Start recipe record (`attempts.jsonl`)
+        attempts_path = apps_dir / recipe.FILE
+        attempts_rows = recipe.read(apps_dir)
+        attempts_text = attempts_path.read_text(encoding="utf-8")
+        assert [row["event"] for row in attempts_rows] == ["predicted", "ended", "predicted", "ended"]
+        assert not in_clear(value, attempts_text)
+
+        # 4. Prompts to the model (both diagnostic report from the run and direct prompt masking)
+        diag = module_commands.report(seen["apps"][0], seen["gaps"], lambda _voice: log_text) or {}
+        prompt_inputs = [
+            llm_orchestrator.mask_prompt(json.dumps(diag), path),
+            delegated_tasks._masked(log_text),
+        ]
+        if path in dict(val[:2] for val in TEXTS.values()):
+            prompt_inputs.append(llm_orchestrator.mask_prompt(before + value + after, path))
+        for sent in prompt_inputs:
+            assert not in_clear(value, sent)
+
+        # 5. HTML review report
+        finding = {"severity": "high", "title": "startup failure", "file": "app.py", "line": 2,
+                   "evidence": seen["gaps"][-1]["detail"], "fix": "configure vault"}
+        report_html = review_html.render([finding], [g["detail"] for g in seen["gaps"]], root=root)
+        assert not in_clear(value, report_html)
+
+        # 6. Project file (`.daodan`), plain copy, visual export, and password-protected copy
+        service = mcp_service.MapService(root)
+        service.create_run(".", "r1", engine=False)
+        run_dir = root / ".daodan/map/runs/r1"
+        (run_dir / "dynamic-runs/app").mkdir(parents=True, exist_ok=True)
+        (run_dir / "dynamic-runs/app" / recipe.FILE).write_text(attempts_text, encoding="utf-8")
+        saved = tmp_path / "out/shop.daodan"
+        copied = tmp_path / "out/copy.daodan"
+        protected = tmp_path / "out/protected.daodan"
+        project_recording.record(run_dir, visual.build_envelope(run_dir, symbols=False),
+                                 path=saved, name="shop", via="app", initiated_by=None)
+        project_file.copy(saved, copied)
+        exported = (visual.export(run_dir, tmp_path / "export") / "visual.json").read_text(encoding="utf-8")
+
+        project_file.copy(saved, protected, sealed_with=sealing.key_of(copy_phrase))
+
+        assert project_file.protected(protected)
+        protected_raw = protected.read_text(encoding="utf-8")
+        assert not in_clear(value, protected_raw) and copy_phrase not in protected_raw and "app.py" not in protected_raw
+        key = project_file.unlock(protected, copy_phrase)
+        with closing(project_file.open_project(protected, key=key)) as db:
+            unlocked_dump = "\n".join(db.iterdump())
+        assert "app.py" in unlocked_dump
+        for channel_dump in (_dump(saved), _dump(copied), exported, unlocked_dump):
+            assert not in_clear(value, channel_dump)
+    finally:
+        vault.close()
