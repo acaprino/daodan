@@ -660,6 +660,11 @@ def test_what_a_project_process_forged_in_an_observation_file_is_left_out(tmp_pa
     ("exit 1 2", {"tests-0.log": "Error: connect ECONNREFUSED 127.0.0.1:5432\n",
                   "observed-0-7-0.json": observed(site("a.js", 1, 2, "f", FIRST))},
      "services_unreachable", "ran", "(127.0.0.1:5432 ×1): the tests run behind the run's proxy and with only the services"),
+    # the run's gateway refusing an outside host: the TLS alert access_denied, which names no address
+    ("exit 1 2", {"tests-0.log": "Error: write EPROTO C0E7:error:0A000419:SSL routines:ssl3_read_bytes:tlsv1 alert "
+                                 "access denied:../deps/openssl/openssl/ssl/record/rec_layer_s3.c:1605:SSL alert number 49\n",
+                  "observed-0-7-0.json": observed(site("a.js", 1, 2, "f", FIRST))},
+     "services_unreachable", "ran", "1 lines of its log report a refused connection or an unreachable host: the tests"),
     ("exit 0 2", {"tests-0.log": "ok\n", "observed-0-7-0.json": observed(site("a.js", 1, 2, "f", FIRST)),
                   "observed-0-9-0.json": observed(site("a.js", 2, 0, "f", FIRST), final=False)},
      "processes_killed", "ran", "1 process of the run ended with no exit handler"),

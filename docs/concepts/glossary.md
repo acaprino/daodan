@@ -132,8 +132,10 @@ one, marked by the edge's *Generator*, are in the [safety model](../overview/saf
 [Map model](map-model.md#edges-families-and-kinds), *Provenance* and the
 [ADR](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md).
 
-**Egress proxy.** Daodan's own HTTPS proxy, the container's only way out to the network
-(`daodan/core/egress_proxy.py`). It opens the package registries and toolchain hosts without asking. Any other host
+**Egress proxy.** Daodan's own transparent proxy, the gateway of a run's network and the container's only way out
+(`daodan/core/egress_proxy.py`). No program is told about it: every outside name resolves to it, and it relays a
+connection by the host that connection names, over TLS at port 443 or HTTP at port 80, without looking inside. It
+opens the package registries and toolchain hosts without asking. Any other host
 needs a person's answer (`always`, `once`, `no`, `block`), given in the App; the command line's
 `--dangerously-allow-all-hosts` answers `once` for every public host of one analysis. See
 [Container and egress](../architecture/services/container-and-egress.md).

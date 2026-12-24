@@ -277,13 +277,12 @@ def test_the_node_preparation_restores_each_folder_with_its_manager_and_its_life
     project = _folders(tmp_path)
     plan = preparation.node_prepare(FOLDERS, lambda rel: (project / rel).read_text(encoding="utf-8"))
     assert plan["restores"] == {"npm": ["api", "cli"], "pnpm": ["web"], "yarn": ["site"]}
-    # Each line is whole on its own: pnpm and Yarn install the corepack they run, Yarn takes the proxy from its own
-    # settings, set in its line.
-    corepack, yarn = f"{preparation.COREPACK_INSTALL}; ", f"{preparation.YARN_PROXY}; "
+    # Each line is whole on its own: pnpm and Yarn install the corepack they run.
+    corepack = f"{preparation.COREPACK_INSTALL}; "
     assert plan["lines"] == [preparation.restore("npm", ["api", "cli"]),
                              corepack + preparation.restore("pnpm", ["web"], True),
                              corepack + preparation.COREPACK + "; corepack install -g yarn@latest >&2"
-                             " || echo 'DAODAN-MISSING yarn@latest' >&2; " + yarn + preparation.restore("yarn", ["site"])]
+                             " || echo 'DAODAN-MISSING yarn@latest' >&2; " + preparation.restore("yarn", ["site"])]
     # The lifecycle scripts after, with no network: the manager's own `rebuild`, Yarn 1's npm's.
     assert plan["generate"] == [preparation.rebuild("npm", ["api", "cli"]), preparation.rebuild("pnpm", ["web"]),
                                 preparation.rebuild("yarn", ["site"])]
@@ -421,11 +420,10 @@ def test_a_restore_runs_no_lifecycle_script_and_the_manager_s_rebuild_runs_them_
     assert f"timeout {preparation.LIMIT} sh -c 'npm rebuild'" in line and "DAODAN-GENERATE-FAILED npm %s" in line
     assert line.endswith("done; true") and "npm ci" not in line
     pnpm = preparation.rebuild("pnpm", ["."])
-    assert pnpm.startswith(f"{preparation.node.SCRIPTS_PROXY}; {preparation.COREPACK_INSTALL}")
+    assert pnpm.startswith(f"{preparation.COREPACK_INSTALL}; {preparation.COREPACK}; for f in ")
     assert "'corepack pnpm rebuild --config.strict-dep-builds=false'" in pnpm
-    # the scripts reach the network only through the proxy: Node's own clients, npm's config and Yarn read it so
-    assert all(line.startswith(preparation.node.SCRIPTS_PROXY) for line in (line, pnpm))
-    assert "NODE_USE_ENV_PROXY=1" in line and 'npm_config_https_proxy="$HTTPS_PROXY"' in line and "YARN_HTTPS_PROXY" in line
+    # the scripts are told no proxy: the run's network leads every name to the gateway, whatever client asks
+    assert line.startswith("for f in ") and not any("proxy" in text.lower() for text in (line, pnpm))
     # Yarn 1 has no `rebuild`: npm's walks the node_modules it lays out.
     assert "1.*) npm rebuild ;; *) corepack yarn rebuild ;; esac'" in preparation.rebuild("yarn", ["."])
     stderr = ("DAODAN-GENERATE-FAILED npm web/app\nnpm error code 1\nnpm error command sh -c svelte-kit sync\n"

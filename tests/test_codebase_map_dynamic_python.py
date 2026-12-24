@@ -601,13 +601,16 @@ def test_the_preparation_reaches_the_hosts_the_project_declares(tmp_path):
 
 def test_tests_that_reach_for_a_service_or_the_network_are_said(tmp_path):
     """The execution has no network, only the services the project's CI declares, which the step starts beside
-    it: a test that reaches for another one, or for the network, is said."""
+    it: a test that reaches for another one, or for the network (a name with no address, a host the run's gateway
+    refuses with the TLS alert access_denied), is said."""
     tests = ("E   ConnectionRefusedError: [Errno 111] Connection refused\n"
-             "E   socket.gaierror: [Errno -3] Temporary failure in name resolution\n=== 2 failed, 1 passed ===\n")
+             "E   socket.gaierror: [Errno -3] Temporary failure in name resolution\n"
+             "E   ssl.SSLError: [SSL: TLSV1_ALERT_ACCESS_DENIED] tlsv1 alert access denied (_ssl.c:1010)\n"
+             "=== 3 failed, 1 passed ===\n")
     result = observe(tmp_path, Played(execute="DAODAN-DYNAMIC 0 python 3.13.18 1\nDAODAN-DYNAMIC 0 exit 1 4\n",
                                       tests=tests))
     assert [gap["kind"] for gap in result["gaps"]] == ["tests_failed", "services_unreachable"]
-    assert "2 lines" in result["gaps"][1]["detail"]
+    assert "3 lines" in result["gaps"][1]["detail"]
 
 
 def test_a_preparation_that_fails_or_a_run_the_engine_ends_is_a_gap_with_its_cause(tmp_path):

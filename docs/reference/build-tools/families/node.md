@@ -116,7 +116,7 @@ restores and reads the selected Node major for `@types/node` when the declaratio
 ## Corepack
 
 pnpm and Yarn run through Corepack (`COREPACK_MANAGERS`). The preparation installs it once
-(`COREPACK_INSTALL`) and sets `COREPACK_ENABLE_DOWNLOAD_PROMPT=0 NODE_USE_ENV_PROXY=1` (`COREPACK`):
+(`COREPACK_INSTALL`) and sets `COREPACK_ENABLE_DOWNLOAD_PROMPT=0` (`COREPACK`):
 
 ```sh
 npm install -g --prefix /daodan/state/tools/corepack --engine-strict --no-audit --no-fund --loglevel=error "corepack@>=0.31.0 <=0.36.0"
@@ -154,8 +154,8 @@ The commands are the `RESTORES` table of `preparation/node.py`; each card quotes
    ("no workspace above names this folder").
 
 **Lifecycle scripts.** `rebuild_line` runs the manager's `rebuild` in each restored folder under
-`timeout 600` (`base.LIMIT`). `SCRIPTS_PROXY` gives the scripts the run's proxy: `NODE_USE_ENV_PROXY=1`,
-`npm_config_https_proxy`, `npm_config_proxy`, and Yarn's `YARN_HTTPS_PROXY` / `YARN_HTTP_PROXY`.
+`timeout 600` (`base.LIMIT`). A script that downloads gets no proxy setting: it reaches the run's proxy like any
+program ([example](../../../architecture/services/container-and-egress.md#forwarding-rules)).
 
 **Network.** The preparation reaches `registry.npmjs.org` and `registry.yarnpkg.com` (`NODE_REGISTRIES`), the hosts
 a manager's row names, and mise's hosts for a stated toolchain.

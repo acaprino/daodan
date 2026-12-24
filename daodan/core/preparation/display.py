@@ -87,16 +87,15 @@ def unprepared(entry: dict, _toolchains: list[dict]) -> str | None:
 
 
 def plan(project: Path, planned: dict, **_kwargs) -> PreparationPlan:
-    """Open Ubuntu package archives, retain root for `apt-get` in preparation, set Electron's proxy flag, and give a
-    desktop start the table of `libraries`."""
+    """Open Ubuntu package archives, retain root for `apt-get` in preparation, and give a desktop start the table of
+    `libraries`."""
     piloted = [one for one in planned.get("apps") or () if used(one)]
     if not piloted:
         return {}
-    env = {"ELECTRON_GET_USE_PROXY": "1"} if any(one.get("pilot") == "electron" for one in piloted) else {}
     table = {libraries.TABLE.name: libraries.TABLE} if any(desktop(one) for one in piloted) else {}
     if any(desktop(one) and one.get("family") == "python" for one in piloted):
         table[libraries.WHEELS.name] = libraries.WHEELS
-    return {"hosts": ARCHIVES, "keep_root": True, **({"env": env} if env else {}), **({"inputs": table} if table else {})}
+    return {"hosts": ARCHIVES, "keep_root": True, **({"inputs": table} if table else {})}
 
 
 def after_prepare(apps: Sequence[dict], own: dict | None = None) -> list[str]:
@@ -111,7 +110,7 @@ def after_prepare(apps: Sequence[dict], own: dict | None = None) -> list[str]:
                            and python.get(one["root"], "").startswith(VENVS + "/")})
     from . import system_packages
 
-    apt = 'apt-get -o Acquire::http::Proxy="$HTTP_PROXY" -o Acquire::Languages=none'
+    apt = "apt-get -o Acquire::Languages=none"
     pkg_list = list(dict.fromkeys([
         "xvfb",
         *(["python3-apt"] if interpreters else []),

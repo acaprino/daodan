@@ -43,7 +43,7 @@ from .base import (
     GITHUB,
     HOME,
     IN as IN,  # public container input directory for runners and indexers
-    JAVA_PROXY,
+    JAVA_USER_HOME,
     JDK_HOME,
     JDK_IN,
     LIMIT,
@@ -97,7 +97,6 @@ from .node import (
     NX_ENV,
     TOOLCHAINS as NODE_TOOLCHAINS,
     TURBO_ENV,
-    YARN_PROXY,
     corepack_managers,
     corepack_prepare,
     is_node_app,
@@ -248,9 +247,8 @@ NEEDS = {
     "git": {
         "files": [],
         "setup": [
-            'export DEBIAN_FRONTEND=noninteractive && apt-get -qq -o Acquire::http::Proxy="$HTTP_PROXY"'
-            ' -o Acquire::Languages=none update && apt-get -qq -o Acquire::http::Proxy="$HTTP_PROXY"'
-            " install -y --no-install-recommends git"
+            "export DEBIAN_FRONTEND=noninteractive && apt-get -qq -o Acquire::Languages=none update"
+            " && apt-get -qq install -y --no-install-recommends git"
         ],
         "hosts": ("http://deb.debian.org",),
         "version": "debian",
@@ -578,11 +576,16 @@ def declared(record: dict) -> dict:
 # The log block written by base.report_failure ends with the same phase that opened it.
 # A tool's output can contain another phase's failure. Keep the inner start visible to findall.
 FAILURE = re.compile(r"(?=DAODAN-(RESTORE|PARTIAL|VCS|GENERATE)-FAILED (\S+) (.+)\n((?:.*\n)*?)DAODAN-\1-END)")
+# A regular expression over a restore's log, text with no grammar. The run's gateway refuses a host with the TLS alert
+# access_denied, which each client words its own way (OpenSSL "tlsv1 alert access denied", its reason
+# TLSV1_ALERT_ACCESS_DENIED, Java "fatal alert: access_denied", rustls "fatal alert: AccessDenied", Go "tls: access
+# denied"), and plain HTTP with 403.
 UNREACHED = re.compile(
     r"dns error|lookup address|no such host|name resolution|Name or service not known|"
     r"resolve host|UnknownHost|ENOTFOUND|"
     r"EAI_AGAIN|ECONNREFUSED|ECONNRESET|ETIMEDOUT|Connection refused|Connection reset|timed out|"
     r"Connect to |client error \(Connect\)|tunnel|proxy|403 Forbidden|status code 403|"
+    r"alert[ _:]+access[ _]?denied|tls: access denied|"
     r"Unable to load the service index",
     re.I,
 )

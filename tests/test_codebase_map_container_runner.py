@@ -647,7 +647,7 @@ def test_dotnet_runs_on_the_sdk_the_project_states(tmp_path, no_download):
     assert "gaps" not in answers[0]  # the target framework is not a toolchain to install
 
 
-def test_the_jvm_build_tools_run_on_the_common_base_with_the_jdk_and_the_proxy_set_for_java(tmp_path, no_download):
+def test_the_jvm_build_tools_run_on_the_common_base_with_the_jdk_and_the_jvm_s_home_set(tmp_path, no_download):
     from daodan.core import preparation
     _, manifest = manifest_of(tmp_path, {"pom.xml": "<project/>\n"})
     calls, fake = recorder()
@@ -661,9 +661,9 @@ def test_the_jvm_build_tools_run_on_the_common_base_with_the_jdk_and_the_proxy_s
         assert f"{preparation.IN}/mise" in call["inputs"]()
         setup = call["commands"][0]["argv"][-1]
         assert "latest java" in setup and f"latest {tool}" in setup
-        for given in call["commands"][1:]:  # the JVM ignores HTTPS_PROXY: each command gets Java's own settings;
-            script = given["argv"][2]       # the execution's container keeps the state volume, not the link
-            assert preparation.JAVA_PROXY in script and preparation.UNPACK_JDK not in script
+        for given in call["commands"][1:]:  # the JVM takes its home from the account, not HOME: each command is given
+            script = given["argv"][2]       # it; the execution's container keeps the state volume, not the link
+            assert script == f'{preparation.JAVA_USER_HOME}; exec "$@"' and "-Duser.home=$HOME" in script
             assert given["argv"][-2:] == [tool, "x"]
     assert calls[3]["commands"][1]["argv"] == ["dotnet", "x"]
 

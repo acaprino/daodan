@@ -756,6 +756,15 @@ def test_the_preparation_reaches_the_hosts_the_project_declares_and_names_one_th
     assert (gap["kind"], gap["host"], gap["declared_in"], gap["path"]) == (
         "host_unreachable", "pypi.example.org", ["svc/requirements.txt"], "svc")
     assert "dns error" in gap["detail"] and "svc/requirements.txt" in gap["detail"]  # a 404 answered: no such gap
+    # The run's gateway refuses a host with the TLS alert access_denied, in each client's own words.
+    for said in ("[SSL: TLSV1_ALERT_ACCESS_DENIED] tlsv1 alert access denied (_ssl.c:1010)",
+                 "javax.net.ssl.SSLHandshakeException: Received fatal alert: access_denied",
+                 "received fatal alert: AccessDenied", "remote error: tls: access denied"):
+        refused = f"DAODAN-RESTORE-FAILED pip svc\nGET https://pypi.example.org/simple/acme/: {said}\nDAODAN-RESTORE-END\n"
+        [gap] = preparation.unreached(preparation.restore_gaps(refused), declared)
+        assert (gap["kind"], gap["host"], gap["path"]) == ("host_unreachable", "pypi.example.org", "svc"), said
+    denied = "DAODAN-RESTORE-FAILED pip svc\nhttps://pypi.example.org/simple/acme/: 401 access denied\nDAODAN-RESTORE-END\n"
+    assert preparation.unreached(preparation.restore_gaps(denied), declared) == []  # the host answered: it was reached
 
 
 def test_one_python_folder_has_one_manager_its_lockfile_names():
@@ -1272,7 +1281,7 @@ def test_native_and_display_specialists_provide_guards_hosts_and_decouple_runner
     assert any(f"touch {marker}" in line and "DAODAN-RESTORE-FAILED cmake" in line for line in own["lines"])
     assert f"test ! -f {marker}" in execute
     assert own["keep_root"] is True
-    assert own["env"] == {"ELECTRON_GET_USE_PROXY": "1"}
+    assert "env" not in own  # Electron's download is told no proxy
     assert set(display.ARCHIVES) <= set(own["hosts"])
     assert prepare.index("RESTORE") < prepare.index("electron/install.js")
 

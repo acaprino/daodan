@@ -148,7 +148,7 @@ These are not configuration: Daodan sets them when it starts a process and reads
 | `DAODAN_LOGIN_USER`, `DAODAN_LOGIN_PASSWORD` | `daodan/core/dynamic/start_dialogue.py`, with what the person answers | `daodan/core/dynamic/explore.cjs` | What the driver types in the login of an app. The app never has them in its environment |
 | `DAODAN_NODE_PREPARATION` | `daodan/core/node_preparation.py` (`child_environment`) | the same module, in a child process | The folder through which a child process reuses the parent's container engine |
 | `DAODAN_MUKADE_API_KEY` | `daodan/core/engines.py` | `mukade`, through `--key-env` | Carries the API key to Mukade; a value inherited from the environment is removed first |
-| `DAODAN_ASK` | `daodan/core/container.py` | `daodan/core/egress_proxy.py` | The folder where the egress proxy writes its questions |
+| `DAODAN_ASK` | `daodan/core/container.py` | `daodan/core/egress_proxy.py` | The folder where the egress proxy reads the answers for the connections it holds. Without it the proxy holds none and refuses at once |
 | `DAODAN_PUBLIC` | `daodan/core/container.py` | the helper script of the same module | Seconds allowed to the lookup of public values in a helper container |
 | `DAODAN_CPUS` | `daodan/core/dynamic/runner.py` | the modules' script in the container | The CPUs of the run |
 | `DAODAN_APP_ENV`, `DAODAN_VERIFY_HTTP`, `DAODAN_READY_WINDOW` | `daodan/core/dynamic/app.py`, `daodan/core/dynamic/runner.py` | `daodan/core/dynamic/app.cjs` | The recorder's variables for the started app, and which readiness check to use |

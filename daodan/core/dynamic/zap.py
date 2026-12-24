@@ -100,7 +100,8 @@ def _authority(text) -> str:
 
 
 def gate(proxy: str) -> str:
-    """The run's egress proxy (`HTTP_PROXY`, `http://<host>:<port>`) as an HAProxy destination."""
+    """The door of the run's egress proxy that opens tunnels (`container.PROXY_PORT`, given as
+    `http://<host>:<port>`) as an HAProxy destination."""
     parts = urllib.parse.urlsplit(proxy)
     if parts.scheme != "http" or parts.path not in ("", "/") or parts.query or parts.username or not parts.port:
         raise ValueError("not the run's egress proxy")

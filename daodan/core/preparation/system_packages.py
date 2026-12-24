@@ -77,7 +77,7 @@ def extract(script: str) -> tuple[list[str], str]:
 
 
 ARCHIVES = ("http://archive.ubuntu.com", "http://security.ubuntu.com", "http://ports.ubuntu.com")
-APT = '/usr/bin/apt-get -o Acquire::http::Proxy="$HTTP_PROXY" -o Acquire::Languages=none'
+APT = "/usr/bin/apt-get -o Acquire::Languages=none"
 UPDATE = f"{APT} -qq update"
 
 

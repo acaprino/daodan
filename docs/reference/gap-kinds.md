@@ -423,15 +423,17 @@ did not see them. Run the tests again to refresh them.
 | `link_outside` | container | `daodan/core/container.py` | a path traverses a symbolic link or junction: left out of the copy | |
 | `execution_not_repeated` | container | `daodan/core/container.py` | network approval arrived after a request stopped waiting and the execution had already begun. The first result was kept | |
 | `approval_required` | egress | `daodan/core/egress.py` | hosts nobody has decided about, where no person can answer | answer in the App, then analyze again |
-| `host_denied` | egress | `daodan/core/egress.py` | a denied host or a connection the proxy refused, including an allowed host at port 443 | |
+| `host_denied` | egress | `daodan/core/egress.py` | a denied host or a connection the proxy refused, including an allowed host at port 443 or 80 | |
 | `proxy_connections_full` | egress | `daodan/core/egress.py` | the proxy closed connections beyond its limit | |
 | `download_size_unknown` | plan | `daodan/core/pipeline/plan.py` | no source gives a run's download size in advance | |
 | `no-analyzer`, `no-observer` | plan | `daodan/core/pipeline/plan.py` | a language with files and no analyzer, or no observer | |
 | `output_withheld` | secrets | `daodan/core/container.py` | Daodan withheld a result it could not verify or safely redact | |
 
-**Example.** You allowed `git.example.org`, and the build asks for it at port 8443 instead of the usual 443. The proxy
-does not open that port, not even for an allowed host, so the gap is `host_denied` although you said yes. It gives the
-host and the port. [Gaps](../concepts/gaps.md#network-refusals) follows a host nobody has decided about.
+**Example.** You allowed `files.example.org`, and its name leads to `10.0.0.5`, an address of your office network.
+The proxy connects a name only to public addresses, so it refuses the connection and the gap is `host_denied` although
+you said yes. It gives the host and the port. A connection to another port than 443 and 80 is different: it
+[never reaches the proxy](../architecture/services/container-and-egress.md#what-does-not-pass) and leaves no gap.
+[Gaps](../concepts/gaps.md#network-refusals) follows a host nobody has decided about.
 
 See [Container and egress](../architecture/services/container-and-egress.md),
 [Secrets and masking](../architecture/services/secrets-and-masking.md) and

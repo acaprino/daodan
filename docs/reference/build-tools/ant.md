@@ -33,7 +33,7 @@ java -Dant.home=/daodan/state/tools/ant -Dant.library.dir=/daodan/state/tools/an
   --class-path "/daodan/state/tools/ant/lib/*" /daodan/state/in/AntModel.java build.xml
 ```
 
-Step 7, observed tests (execution; `JAVA_TOOL_OPTIONS` carries the agent and no proxy properties):
+Step 7, observed tests (execution; `JAVA_TOOL_OPTIONS` carries the agent):
 
 ```sh
 timeout -k 30 3600 ant <target>
@@ -58,8 +58,9 @@ The command of a node, a build or a start is `ant <target>`.
 - The static reader reads only the file itself: each `<import>` and `<include>` is a stated gap of the listing, and a
   task that holds `${…}` leaves the node open.
 - One `tests` entry per folder. A `junit` task nested in another task, a macro or an `antcall` is not seen: `no_tests`.
-- No restore, and the preparation compiles nothing: the target's own dependencies compile in the execution, where
-  the JVM has no proxy properties, so a build that fetches its libraries there (Ivy, `<get>`) does not reach them.
+- No restore, and the preparation compiles nothing: the target's own dependencies compile in the execution. Ant
+  gets no offline option, so a build that fetches its libraries there (Ivy, `<get>`) asks the run's proxy like any
+  program: an allowed host answers, any other host asks. No run on a real Kiri has shown it yet.
 - A `<junit>` that sets `newenvironment` starts its forks without the agent: `not_observed`.
 
 ## Tests

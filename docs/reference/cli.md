@@ -150,7 +150,7 @@ the background pass it starts.
   for a repository that is not trusted.
 - **Limits.** The answers end with the analysis. Nothing is written to the project's kept answers or to the list of
   hosts open without asking. A host the project blocked stays blocked, and the proxy connects only to publicly
-  routable addresses, on port 443 (an apt archive on port 80).
+  routable addresses, on ports 443 and 80.
 - **Record.** One warning line on stderr when the analysis starts. The journal beside the snapshot
   (`pipeline-events.jsonl`) carries a `warning` event at the start and one at the end, whose `answers` list each host
   with its answer and `"by": "flag"`.
@@ -161,10 +161,18 @@ See the [ADR](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis
 
 ### `daodan egress_proxy`
 
-`daodan egress_proxy [PORT] [ALLOWED…]` runs the egress proxy alone until interrupted. `PORT` defaults to `3128`
-(`0` is a free port). Each `ALLOWED` is a bare host for port 443, or `http://<host>` for apt on port 80; with none,
-no host is allowed. The proxy is described in
-[Container & Egress](../architecture/services/container-and-egress.md).
+`daodan egress_proxy [--ports DNS,HTTP,TLS,TUNNEL] [ALLOWED…]` runs the egress proxy alone until interrupted. It
+listens on four ports: 53/udp for names, 80 for HTTP, 443 for TLS and 3128 for `CONNECT` tunnels. `--ports` names
+four others, in that order, and `0` takes a free one; the first line it prints is `ready` and the four ports it took.
+Each `ALLOWED` is a bare host, open for TLS and HTTP, or `http://<host>` for the files of an apt archive over HTTP;
+with none, no host is allowed. With `DAODAN_ASK` set to a folder it holds a connection to any other host until an answer file
+appears there, and without it refuses at once.
+
+**Example.** `daodan egress_proxy registry.npmjs.org` runs on a machine at `10.0.0.1`. A second machine has no other
+route and `nameserver 10.0.0.1` as its resolver. A program there that was told nothing reaches `registry.npmjs.org`,
+and for any other host gets a TLS alert or `403`.
+
+The proxy is described in [Container & Egress](../architecture/services/container-and-egress.md#standalone-egress-proxy-egress_proxypy).
 
 ## Standalone modules
 

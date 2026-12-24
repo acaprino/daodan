@@ -42,10 +42,9 @@ it was decided that the two phases stay: restore first, commands after. Only the
 
 ## Consequences
 
-- A dependency a build fetches only while it runs is not reached. Examples are Ant's Ivy or `<get>`, and a Gradle
-  runtime-only dependency that the preparation does not resolve (`dynamic/jvm.py` docstring): Gradle runs offline,
-  and the JVM observer's execution gives the JVM no proxy properties (`preparation.JAVA_PROXY` runs in its
-  preparation only). The tests then fail or are a gap.
+- A dependency a build resolves only while it runs is not reached where the tool runs in its own offline mode. An
+  example is a Gradle runtime-only dependency that the preparation does not resolve (`dynamic/jvm.py` docstring):
+  Gradle and Maven run their observed tests offline (`dynamic.jvm.OPTIONS`). The tests then fail or are a gap.
 - The execution is never without network. "Offline" means the tool's own no-fetch mode.
 
 ## Evidence

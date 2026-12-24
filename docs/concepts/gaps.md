@@ -162,8 +162,8 @@ The container reaches the network only through the egress proxy.
 - `approval_required`: a host nobody has decided about, where no person can answer (MCP, the command line). The step
   does not start and the request stays pending. In the App the run waits for the answer instead. An analysis started
   with `--dangerously-allow-all-hosts` does not record it: the flag answers each request.
-- `host_denied`: a host the person refused, or an allowed host whose connection the proxy refused, for example at a
-  port it does not open.
+- `host_denied`: a host the person refused, or an allowed host whose connection the proxy refused, for example one
+  whose name leads to a private address.
 - `host_unreachable`: a host the preparation was allowed to open and could not reach.
 - `proxy_connections_full`: the proxy closed connections beyond its limit, so a download may be incomplete.
 - `download_size_unknown`: stated by every plan; no source gives a run's download size in advance.

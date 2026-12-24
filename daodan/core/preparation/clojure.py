@@ -5,7 +5,7 @@ from pathlib import Path
 import posixpath
 import shlex
 
-from .base import IN, JAVA_PROXY, JDK_IN, T, TEMURIN, UNPACK_JDK, failure_marker, guarded, invocations, runs
+from .base import IN, JDK_IN, T, TEMURIN, UNPACK_JDK, failure_marker, guarded, invocations, runs
 
 # Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
 PLANNING = {
@@ -57,7 +57,7 @@ def restores(project: Path, apps: list[dict]) -> list[str]:
         for key in _entries(one):
             targets[key] = targets.get(key, False) or scoped
     return [
-        guarded("clojure", root, f"{JAVA_PROXY}; {ENV}; clojure -Srepro -P " + shlex.join(aliases), scoped=scoped)
+        guarded("clojure", root, f"{ENV}; clojure -Srepro -P " + shlex.join(aliases), scoped=scoped)
         for (root, aliases), scoped in targets.items()
     ]
 

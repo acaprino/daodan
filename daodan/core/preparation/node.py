@@ -136,12 +136,12 @@ TOOLCHAINS = ("node", "bun", "npm")
 NODE_PROGRAMS = ("node", "npm", "npx")
 MISE_RUNNERS = ("bun",)
 NX_ENV = "export NX_DAEMON=false NX_NO_CLOUD=true"
-# Turborepo's strict mode, its default, gives a task only its own list of variables, without HTTP(S)_PROXY: `loose`
-# passes the run's (its documented TURBO_ENV_MODE; the test recorder's run sets it too, `dynamic/javascript.py`).
-# Measured at 117b77a4 on heroui, react-email, karakeep: `getaddrinfo EAI_AGAIN` under `turbo run`, nothing asked.
+# Turborepo's strict mode, its default, gives a task only its own list of variables: `loose` (its documented
+# TURBO_ENV_MODE) gives it the run's as they are (HOME, the PATH of the tools the preparation installed, the recorder's
+# in the test run, `dynamic/javascript.py`). What strict alone would keep from a task here is not measured.
 TURBO_ENV = "export TURBO_TELEMETRY_DISABLED=1 TURBO_ENV_MODE=loose"
 
-COREPACK = "export COREPACK_ENABLE_DOWNLOAD_PROMPT=0 NODE_USE_ENV_PROXY=1"
+COREPACK = "export COREPACK_ENABLE_DOWNLOAD_PROMPT=0"
 COREPACK_INSTALL = (
     f"export PATH={T}/corepack/bin:$PATH; [ -x {T}/corepack/bin/corepack ] || {{ npm install -g"
     f" --prefix {T}/corepack --engine-strict --no-audit --no-fund --loglevel=error"
@@ -154,19 +154,6 @@ BUN_INSTALL = (
 )
 NPM_LOCKS = ("package-lock.json", "npm-shrinkwrap.json")
 NODE_REGISTRIES = ("registry.npmjs.org", "registry.yarnpkg.com")
-YARN_PROXY = (
-    'if [ -n "${HTTPS_PROXY:-}" ]; then export YARN_HTTPS_PROXY="$HTTPS_PROXY"'
-    ' YARN_HTTP_PROXY="$HTTPS_PROXY"; fi'
-)
-# The proxy for the packages' lifecycle scripts (`rebuild`): Node's own http, https and fetch read HTTP(S)_PROXY only
-# with NODE_USE_ENV_PROXY=1 (Node «Built-in Proxy Support», 22.21 and 24.5; an older Node ignores it); a script that
-# reads npm's config takes `npm_config_https_proxy` / `npm_config_proxy`; Yarn Berry reads only its own. Measured at
-# 117b77a4 on caprine, ink-lib, documenso, next-subscriptions (electron, inngest-cli, supabase install scripts) and
-# mantine (`yarn rebuild`): straight to the registry, `EAI_AGAIN`.
-SCRIPTS_PROXY = (
-    'export NODE_USE_ENV_PROXY=1; if [ -n "${HTTPS_PROXY:-}" ]; then export npm_config_https_proxy="$HTTPS_PROXY"'
-    ' npm_config_proxy="${HTTP_PROXY:-$HTTPS_PROXY}"; fi; ' + YARN_PROXY
-)
 YARN_LINE = "case $(corepack yarn --version) in"  # Classic (1.x) or Berry: what Corepack runs here says
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies")
 LERNA_PACKAGES = ["packages/*"]
@@ -623,9 +610,8 @@ def _restore(manager: str, folders: list[str], unlocked: bool = False, *, scoped
 
 
 def _rebuild(manager: str, folders: list[str], *, scoped: bool = False) -> str:
-    """Shell line running `manager`'s package lifecycle scripts (`rebuild`) across `folders`, behind the proxy."""
-    return f"{SCRIPTS_PROXY}; " + rebuild_line(RESTORES, manager, folders, scoped=scoped,
-                                                corepack=(COREPACK, COREPACK_INSTALL))
+    """Shell line running `manager`'s package lifecycle scripts (`rebuild`) across `folders`."""
+    return rebuild_line(RESTORES, manager, folders, scoped=scoped, corepack=(COREPACK, COREPACK_INSTALL))
 
 
 def toolchains_at(stated, root: str) -> list[dict]:
@@ -1012,7 +998,6 @@ def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -
                 scopes[target_folder],
                 (
                     (f"{COREPACK_INSTALL}; " if RESTORES[manager].get("before") == COREPACK else "")
-                    + (f"{YARN_PROXY}; " if manager == "yarn" else "")
                     + _restore(manager, [target_folder], unlocked, scoped=True)
                 ),
             )
@@ -1037,11 +1022,7 @@ def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -
                 if manager == "yarn" and any(not corepack_names(root, manifests) for root in folders)
                 else ""
             )
-            head = (
-                (f"{COREPACK_INSTALL}; " if RESTORES[manager].get("before") == COREPACK else "")
-                + yarn_default
-                + (f"{YARN_PROXY}; " if manager == "yarn" else "")
-            )
+            head = (f"{COREPACK_INSTALL}; " if RESTORES[manager].get("before") == COREPACK else "") + yarn_default
             if manager == "pnpm":
                 by_ver: dict[str | None, list[str]] = {}
                 non_named: set[str | None] = set()

@@ -13,7 +13,7 @@ from daodan.core.paths import inside, outermost
 from daodan.core.test_runners import JVM_PROGRAMS as PROGRAMS
 from daodan.core.versions import jdk_major, tool_request
 
-from .base import (PreparationPlan, IN, JAVA_PROXY, JDK_HOME, JDK_IN, OUT, T, UNPACK_JDK, perimeter_files,
+from .base import (PreparationPlan, IN, JAVA_USER_HOME, JDK_HOME, JDK_IN, OUT, T, UNPACK_JDK, perimeter_files,
                    restore_line, restores_for)
 from .mise import TOOL_VERSIONS
 
@@ -114,7 +114,7 @@ RESTORES = {
         "line": "gradle --no-daemon --console=plain -q dependencies",
         "failed": " FAILED$",
         "error": " FAILED$|What went wrong|Could not ",
-        "before": JAVA_PROXY,
+        "before": JAVA_USER_HOME,
         "hosts": (
             "plugins.gradle.org",
             "plugins-artifacts.gradle.org",
@@ -126,14 +126,14 @@ RESTORES = {
     "maven": {
         "marks": ("pom.xml",),
         "error": r"^\[ERROR\]",
-        "before": JAVA_PROXY,
+        "before": JAVA_USER_HOME,
         "hosts": (),
         "line": "mvn -B -q org.apache.maven.plugins:maven-dependency-plugin:3.8.1:go-offline",
     },
     "clojure": {
         "marks": ("deps.edn",),
         "error": "Error building classpath|Execution error",
-        "before": JAVA_PROXY,
+        "before": JAVA_USER_HOME,
         "hosts": ("repo.clojars.org",),
         "line": "clojure -Srepro -P",
     },
@@ -206,7 +206,7 @@ ON_PATH = (
     "for tool in /daodan/state/tools/*/*/bin/gradle /daodan/state/tools/*/*/bin/mvn; do\n"
     '  [ -f "$tool" ] && PATH="${tool%/*}:$PATH"\ndone\nexport PATH'
 )
-PREPARE = JAVA_PROXY + "\n" + r'''export JAVA_TOOL_OPTIONS
+PREPARE = r'''export JAVA_TOOL_OPTIONS
 for zip in /daodan/state/tools/*.zip; do
   [ -f "$zip" ] || continue
   mkdir -p "${zip%.zip}" && (cd "${zip%.zip}" && jar xf "$zip") && rm -f "$zip" || exit 70
@@ -728,14 +728,14 @@ def jvm_prepared(
 
 
 def jvm_started(build: dict, line: str, *, number: int | None = None) -> str:
-    """Wrap a JVM start/build/test command under `script` with proxy properties and Gradle daemon off."""
+    """Wrap a JVM start/build/test command under `script` with the build tools on PATH and Gradle daemon off."""
     version = "" if number is None else (
         f"""v=$(java -version 2>&1 | awk -F '"' '$1 ~ /version $/ && $2 {{print $2; exit}}')
 printf 'DAODAN-VERSION {number} java %s\\n' "$v"
 """
     )
     body = (
-        f"{ON_PATH}\n{JAVA_PROXY}\nexport JAVA_TOOL_OPTIONS"
+        f"{ON_PATH}\nexport JAVA_TOOL_OPTIONS"
         f' GRADLE_OPTS="${{GRADLE_OPTS:-}} -Dorg.gradle.daemon=false"\n{version}{line}\n'
     )
     bash = script(

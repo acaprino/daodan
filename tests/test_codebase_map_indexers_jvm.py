@@ -442,8 +442,8 @@ class PreparationTests:
         self.index()
         script = (self.state / "scripts/prepare.sh").read_text(encoding="utf-8")
         line = preparation.restore(self.manager(), ["."])
-        self.assertIn(preparation.JAVA_PROXY, script)
-        self.assertNotIn("address=${HTTPS_PROXY", jvm.PREPARE)  # one proxy setup for the JVM: the preparation's
+        self.assertIn(preparation.JAVA_USER_HOME, line)  # the JVM's home: the one setting the restore gives Java
+        self.assertNotIn("proxy", script.lower())  # no program is told a proxy: the run's network leads to the gateway
         self.assertIn(line, script)
         called = re.compile(r"\bscip_index\b(?! *\(\))")  # scip-java's index, defined above the restore
         self.assertIsNone(called.search(script[:script.index(line)]))

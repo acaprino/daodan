@@ -111,7 +111,10 @@ LIMIT = 3600  # the seconds one run of the tests may take
 OUT = "/daodan/out"
 IN, T = preparation.IN, preparation.T
 CORE = f"{T}/npm/lib/node_modules/@babel/core"
-UNREACHABLE = re.compile(r"(?:ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ENETUNREACH)(?:[ \t]+([^\s,;'\"()]+))?")  # and where
+# What Node's errors say of a connection that went nowhere, and where; the last two are the run's gateway refusing a
+# host (the TLS alert access_denied as OpenSSL words it, and Node's code for it), which name no address.
+UNREACHABLE = re.compile(r"(?:ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ENETUNREACH)(?:[ \t]+([^\s,;'\"()]+))?"
+                         r"|tlsv1 alert access denied|ERR_SSL_TLSV1_ALERT_ACCESS_DENIED")
 NO_TESTS = re.compile(r"^[ℹ#] tests 0$", re.M)  # Node's runner, spec or TAP reporter, that found no test file
 # Why a runner's tests may run where the recorder's preload does not reach, beside the script's own NODE_OPTIONS.
 UNREACHED = {"turbo": "Turborepo gives its tasks only the variables its env mode lets through, and strict, its "

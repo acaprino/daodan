@@ -41,7 +41,7 @@ gap ([ADR](../adr/2026-12-11-run-project-code-only-in-daodans-container.md), [Sa
 ## Network approvals
 
 A container run reaches the network only through Daodan's egress proxy
-([ADR](../adr/2026-12-24-use-daodans-own-egress-proxy-and-fetch-for-clients-that-open-no-tunnel.md)). Package
+([ADR](../adr/2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md)). Package
 registries and toolchain download hosts are open without a question
 ([ADR](../adr/2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)). Any other host needs
 one of four answers: `once` and `no` last for the analysis, `always` and `block` are kept for the project.
