@@ -143,7 +143,7 @@ def is_non_public_ip(text: str) -> bool:
 
 
 def is_loopback(host: str) -> bool:
-    """True iff `host` is the asking container itself: `localhost`, a name under it or a loopback address."""
+    """Whether `host` is `localhost`, a name under it or a loopback address: the asking container itself."""
     parsed = parse_ip(host)
     return f".{host}".endswith(".localhost") if parsed is None else effective_ip(parsed).is_loopback
 

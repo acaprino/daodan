@@ -79,8 +79,9 @@ acknowledges the answers, and the proxy gives it up after five seconds.
 - `POST` and the other methods outside a tunnel stay refused. So does a `GET` with a body, which is how BusyBox's `wget`
   sends a post through a proxy.
 - BusyBox's `wget` reads no `NO_PROXY`, so it asks the proxy for the container's own `localhost` too. The proxy refuses
-  at once and nobody is asked, since no answer could open it. The health check of an image that asks its own server
-  with this `wget` fails for that reason, as it did before the fetch
+  at once and does not wait for an answer, since none could open it. After the run the request is listed like any
+  refused host. The health check of an image that asks its own server with this `wget` fails for that reason, as it did
+  before the fetch
   ([register](../upstream-gaps.md#register-of-forks-and-gaps)).
 - A program that ignores the proxy variables still has no network, and the proxy receives nothing to report. `dirmngr`,
   which fetches keys for `gpg --recv-keys`, is one ([register](../upstream-gaps.md#register-of-forks-and-gaps)).

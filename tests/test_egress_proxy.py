@@ -404,7 +404,7 @@ def test_an_https_fetch_waits_for_the_same_answer_as_a_tunnel(https_site, tmp_pa
     b"GET https://localhost/health", b"GET https://app.localhost/health", b"HEAD https://127.0.0.1/health",
     b"GET https://[::1]/health", b"CONNECT localhost:443",
 ])
-def test_nobody_is_asked_about_the_containers_own_address(tmp_path: Path, request_line: bytes):
+def test_the_containers_own_address_is_refused_without_waiting_for_an_answer(tmp_path: Path, request_line: bytes):
     """No answer opens it, and BusyBox's `wget` reads no `NO_PROXY`: a check of the container's own server would wait."""
     output = io.StringIO()
     with egress_proxy.EgressProxy(ask_dir=str(tmp_path), bind="127.0.0.1", out=output) as proxy:
