@@ -5,7 +5,8 @@
 Daodan takes each fact from the official tool of the analysed technology, at a pinned version and hash. This page is the
 register of the places where such a tool has a measured defect: Daodan either builds the tool from the owner's fork that
 carries the fix, or declares the gap, or sets a parameter for a range of versions. The versions in use are in
-[`reference/languages.md`](reference/languages.md).
+[`reference/languages.md`](reference/languages.md). The problems met with each tool and the tests to run at an update
+are in the [tool playbook](reference/tool-playbook.md).
 
 ## Daodan's stack recognizer
 
