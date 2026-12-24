@@ -28,7 +28,7 @@ import { createServer } from './server.ts';
 import type { AppState, Checked, Command, CommandKind, Cursors, DialoguePage, Engine, EnvProfile, EventsFrame, Foreseen, HarnessCatalog, Host, HostGroup, ModelCatalog, RunEvent } from './server.ts';
 import { ctx, isOpenedFile, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
 import type { Asked, EngineDraft, EngineWork, Entry, PathPage, PathResult, PremapFound, Snapshot, Source, Symbols, Unlinked } from './snapshot.ts';
-import { OF_THE_RUN, readKept, STORAGE } from './storage.ts';
+import { OF_THE_RUN, readKept, STORAGE, VAULT_LATER } from './storage.ts';
 import type { CodeMode, Kept, Place, Stage } from './storage.ts';
 import { asksFirst, isShut } from './vault.ts';
 import type { VaultView } from './vault.ts';
@@ -165,8 +165,8 @@ export function createModel(host: Host) {
     const grown = before !== null && c !== null && ctx({ server: before })?.run_id === c.run_id && (found.run?.plan?.steps ?? []).some(step =>
       (step.state === 'done' || step.state === 'skipped') && was.get(step.id) !== step.state);
     const patch: { -readonly [K in keyof Snapshot]?: Snapshot[K] } = { server: found, serverError: '' };
-    // The window of the vault opens with the page, and follows a vault opened elsewhere: in the conversation, or with a copied file.
-    if (found.vault && (before === null ? asksFirst(found.vault) : now.vaultView !== null && now.vaultView !== 'restart' && !now.vaultBusy)) patch.vaultView = found.vault.state;
+    // The window of the vault opens with the page, unless the person put it off, and follows a vault opened elsewhere: in the conversation, or with a copied file.
+    if (found.vault && (before === null ? asksFirst(found.vault) && !vaultPutOff() : now.vaultView !== null && now.vaultView !== 'restart' && !now.vaultBusy)) patch.vaultView = found.vault.state;
     let kept = now.kept, ready = false;
     if (now.engineDraft === null) patch.engineDraft = { ...found.engine, api_key: '' };
     if (Array.isArray(found.engine?.profiles)) {
@@ -1236,8 +1236,11 @@ export function createModel(host: Host) {
   // -- the vault of what the person gives --------------------------------------------------------------------------------
 
   const showVault = (view: VaultView | null = now.server?.vault?.state ?? null) => set({ vaultView: view, vaultError: '' });
+  // «Più tardi» lasts as long as this run of the server: the page is loaded again at each return from the map, and does not ask by itself twice.
+  function vaultPutOff() { try { return host.session().getItem(VAULT_LATER) === host.token; } catch { return false; } }
   function hideVault() {
     if (now.vaultBusy) return;
+    if (isShut(now.server?.vault)) { try { host.session().setItem(VAULT_LATER, host.token); } catch { /* refused: the window opens with the page again */ } }
     showVault(null);
     vaultWaited?.(!isShut(now.server?.vault));
     vaultWaited = undefined;

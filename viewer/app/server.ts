@@ -203,6 +203,7 @@ export type Host = {
   fetch: Fetch;
   stream: (address: string) => EventSource;
   storage: () => Pick<Storage, 'getItem' | 'setItem'>;  // called inside a try: a browser may refuse it
+  session: () => Pick<Storage, 'getItem' | 'setItem'>;  // the same, kept as long as the window: what lasts one run of the server
 };
 
 export const createServer = ({ token, fetch, stream }: Host) => ({

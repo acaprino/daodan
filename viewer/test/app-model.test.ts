@@ -5,7 +5,7 @@ import type { Notify } from '@acaprino/sigrid/shell';
 import { commandList, NONE } from '../app/commands.ts';
 import { groupKey } from '../app/egress.ts';
 import { createModel } from '../app/model.ts';
-import type { Command } from '../app/server.ts';
+import type { Command, Host } from '../app/server.ts';
 import { ORPHAN_WRITES } from '../app/snapshot.ts';
 import { DEFAULTS, readKept, STORAGE } from '../app/storage.ts';
 
@@ -38,8 +38,12 @@ function stack() {
   return { notices, notify };
 }
 
-function setup(routes: Record<string, (call: Call) => unknown> = {}, kept?: unknown) {
-  const store: Record<string, string> = kept === undefined ? {} : { [STORAGE]: JSON.stringify(kept) };
+// A storage of the browser, over what it holds.
+const shelf = (store: Record<string, string> = {}) => ({ getItem: (key: string) => store[key] ?? null, setItem: (key: string, value: string) => { store[key] = value; } });
+
+// `browser`: what a test changes of where the page runs: a session it shares with another page, the token of another run of the server.
+function setup(routes: Record<string, (call: Call) => unknown> = {}, kept?: unknown, browser: Partial<Host> = {}) {
+  const store: Record<string, string> = kept === undefined ? {} : { [STORAGE]: JSON.stringify(kept) }, session = shelf();
   const calls: Call[] = [], sources: FakeSource[] = [];
   const { notices, notify } = stack();
   const made = createModel({
@@ -52,7 +56,9 @@ function setup(routes: Record<string, (call: Call) => unknown> = {}, kept?: unkn
       return (typeof found?.json === 'function' ? found : { status: 200, ok: true, json: async () => found }) as Response;
     },
     stream: address => { const source = new FakeSource(address); sources.push(source); return source as never; },
-    storage: () => ({ getItem: key => store[key] ?? null, setItem: (key, value) => { store[key] = value; } }),
+    storage: () => shelf(store),
+    session: () => session,
+    ...browser,
   });
   const model = { ...made, start: () => made.start(notify) };
   return {
@@ -1544,4 +1550,38 @@ test('while a secret is asked, what is written in the field of the chat is not s
   await turn();
   assert.equal(await model.tellExplorer({ say: 'Prova Report' }), true);  // an indication, once nothing hidden is asked
   assert.deepEqual(sent(), [{ say: 'Prova Report' }]);
+});
+
+test('«Più tardi» lasts for this run of the server: the page loaded again does not ask by itself, and what needs the vault still asks', async () => {
+  const locked = { ...none, vault: vaultIn('locked') }, session = shelf(), sameWindow = { session: () => session };
+  const first = setup({}, undefined, sameWindow);
+  first.model.start();
+  first.sources[0].send('app', locked);
+  assert.equal(first.now().vaultView, 'locked');
+  first.model.hideVault();
+  const again = setup({}, undefined, sameWindow);  // back from the map, or the page read again
+  again.model.start();
+  again.sources[0].send('app', locked);
+  assert.equal(again.now().vaultView, null);
+  again.model.showVault();  // the palette
+  assert.equal(again.now().vaultView, 'locked');
+  const kept = again.model.setStartFile('web', '/keys/public.pem', new File(['x'], 'k.pem'));  // what needs the vault
+  assert.equal(again.now().vaultView, 'locked');
+  again.model.hideVault();
+  assert.equal(await kept, false);
+  const restarted = setup({}, undefined, { ...sameWindow, token: 'segreto'.toUpperCase() });  // another run of the server
+  restarted.model.start();
+  restarted.sources[0].send('app', locked);
+  assert.equal(restarted.now().vaultView, 'locked');
+  // A window that closes because the vault opened puts nothing off.
+  const other = shelf(), otherWindow = { session: () => other };
+  const opened = setup({ '/api/app/vault': () => ({ ...none, vault: vaultIn('open') }) }, undefined, otherWindow);
+  opened.model.start();
+  opened.sources[0].send('app', locked);
+  await opened.model.openVault('una password lunga');
+  assert.deepEqual([opened.now().vaultView, opened.now().server?.vault?.state], [null, 'open']);
+  const shutAgain = setup({}, undefined, otherWindow);
+  shutAgain.model.start();
+  shutAgain.sources[0].send('app', locked);
+  assert.equal(shutAgain.now().vaultView, 'locked');
 });

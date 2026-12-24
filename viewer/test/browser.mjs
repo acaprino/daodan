@@ -1002,7 +1002,7 @@ try {
     await stage('Repository').waitFor();
   }
   // The vault: its window opens with the page where it holds something, a wrong password stays on it with the focus, and a lost one makes an
-  // empty vault only after the question. Put off, it leaves the page free, and the palette opens it again.
+  // empty vault only after the question. Put off, it leaves the page free for this run of the server, and the palette opens it again.
   {
     const vault = state => ({ state, cause: null, path: '/home/ada/.cache/daodan/secrets.daodan-vault', plain: false }), sent = [];
     const phone = await opened(browser, { width: 390 });
@@ -1027,6 +1027,11 @@ try {
     assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await button(shut, 'Più tardi').click();
     await shut.waitFor({ state: 'hidden' });
+    // Put off, it does not open by itself when the page is loaded again, as it is at each return from the map: the state is read, and
+    // no window is there.
+    await phone.reload();
+    await phone.getByText('demo/shop', { exact: true }).first().waitFor();
+    assert.equal(await shut.count(), 0);
     await palette();
     await button(shut, 'Password dimenticata').click();
     await button(sure, 'Annulla').click();
