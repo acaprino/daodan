@@ -174,8 +174,7 @@ program that was told nothing, a host that is asked, a host that is refused and 
   the gateway's log shows nothing for that host.
 - The gateway listens at ports 53, 80 and 443 as uid `65532` with no capability, and Daodan passes no `--sysctl`
   for it. It can because Kiri, like Docker, sets `net.ipv4.ip_unprivileged_port_start=0` in each container's own
-  network namespace (Kiri 0.3.2, `crates/kiri-init/src/linux/hostopts.rs`, `NET_DEFAULTS`). This is read in Kiri's
-  source and not yet measured on a real engine. A proxy that cannot take its ports never says `ready`, and the run
+  network namespace (Kiri 0.3.2, `crates/kiri-init/src/linux/hostopts.rs`, `NET_DEFAULTS`). A proxy that cannot take its ports never says `ready`, and the run
   fails before any project code.
 - Daodan maintains the gateway. Its isolation (no imports, no regex, empty default allowlist), its guards on addresses
   and archive paths, the hold and the DNS answers are tested.
@@ -189,6 +188,14 @@ Measured:
   nothing, in an isolated network namespace whose only resolver was the gateway, against stand-in sites on the same
   machine. Its README holds the cases and the results. The plain HTTP cases are recorded there as refusals, except
   the file of an apt archive.
+- A run on a real Kiri 0.3.2, in a Modal VM, on 24 December 2026:
+  `RealEngineSmokeTest` of [`tests/test_codebase_map_container.py`](../../tests/test_codebase_map_container.py),
+  9 passed and 2 skipped. In
+  `test_a_program_told_of_no_proxy_reaches_an_allowed_host_by_its_name_and_no_other` a container of a run had no
+  proxy variable and one resolver, the proxy's address, in a `resolv.conf` it could not write. Python reached
+  `https://pypi.org` and checked its certificate, plain HTTP to the same host got `403`, a host nobody allowed got
+  the `access_denied` alert and was listed, and an address and another port had no route. BusyBox's `wget` read the
+  `403`. The proxy took ports 53, 80 and 443 as uid `65532`.
 - The comparison with Smokescreen: `benchmarks/egress/` README, «Proxy: criteri», and `results/proxy-script.json`,
   `results/proxy-smokescreen.json` (removed from the tree on 30 November 2026; in git history,
   `git log -- benchmarks/egress`). It measured the explicit proxy, which then passed every probe row at the isolation
@@ -199,12 +206,11 @@ Measured:
 - The failures of the explicit proxy with `wget` and `gpg --recv-keys`:
   [`pilot.md`](../../benchmarks/minimum-product/pilot.md#pilot-on-24-december-2026).
 
-Not measured: the wiring in the engine. It waits for a run on a real Kiri, and the status stays Proposed until then.
+Not measured on a real Kiri, and the status stays Proposed until they are:
 
-- The mounted `resolv.conf` under Kiri, in a phase, in a container that joins the pod and in BuildKit's daemon.
-- Ports 53, 80 and 443 bound by uid `65532` in Kiri: read in Kiri's source, not run.
+- The mounted `resolv.conf` in a container that joins the pod and in BuildKit's daemon.
 - A `RUN` step and a base-image pull of BuildKit through the gateway.
-- `gpg --recv-keys`, BusyBox's `wget` and `apt-get` in a run.
+- Maven, Gradle and Yarn without the proxy settings they had, and `apt-get` from an archive in a run.
 
 Not measured anywhere: a connection reused for a second host over HTTP/2, and a program that refuses private
 addresses.

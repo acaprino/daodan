@@ -64,8 +64,9 @@ apt 2.8.4.
 - The stand-in is not the internet: the trial does not measure the gateway's own lookup and connection to a public
   address. `tests/test_codebase_map_container.py` keeps that proof for Modal
   (`test_on_modal_the_proxy_opens_an_allowed_host_at_the_global_address_it_resolves_to`).
-- A namespace is not Kiri. The mounted `resolv.conf`, the ports bound by uid 65532 and BuildKit are measured only on
-  a real engine (`RealEngineSmokeTest.test_a_program_told_of_no_proxy_reaches_an_allowed_host_by_its_name_and_no_other`).
+- A namespace is not Kiri. The mounted `resolv.conf` and the ports bound by uid 65532 are measured on a real engine
+  (`RealEngineSmokeTest.test_a_program_told_of_no_proxy_reaches_an_allowed_host_by_its_name_and_no_other`, on Modal:
+  the ADR's Evidence has the run). BuildKit through the gateway is not measured yet.
 - Java, Go, BusyBox `wget` and .NET were not tried here.
 - Plain HTTP stays closed but for an apt archive's files, as before the gateway. A program that needs it (a
   certificate revocation list, `gpg` over `hkp`) fails at once with `403`; the trial records that, it does not solve it.
