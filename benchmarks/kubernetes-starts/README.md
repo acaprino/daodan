@@ -38,4 +38,38 @@ Written on 24 December 2026, before any run, in the
 
 ## Result
 
-Not measured yet.
+24 December 2026, [links.json](results/links.json): 16 projects of 16 read, in 13 minutes of cases on one VM worker.
+
+| Project | Image starts | Linked | Port given | Against the manifests and the reference |
+| --- | --- | --- | --- | --- |
+| Bank of Anthos | 7 | 6 | 5 | 8080 for `frontend`, `contacts` and `userservice`, 5432 for the two databases: each is the `targetPort` of its Service. `loadgenerator` opens none |
+| opengym | 5 | 3 | 2 | `api` 3000, as its reference. `web` 8080, with `NGINX_PORT=8080` from the same manifest |
+| pocket-id | 2 | 1 | 1 | `lldap` 3890, the port its Service opens |
+| robot-shop | 14 | 1 | 0 | `payment` declares 8080 in Compose, and the manifests agree |
+
+The rule, outcome by outcome:
+
+1. No port and no value given is contradicted. The link stays as it is. opengym's reference runs the `web` image of the
+   CI on port 80, the default of its Dockerfile: port and variable change together, so both are right.
+2. No variable the reference marks `secret` is given in clear.
+3. The links are in four projects, not in Bank of Anthos alone.
+4. Not measured: no start ran. A start that worked before and stops with the new variables would be seen by a new run of
+   [start-recipe](../start-recipe/README.md).
+
+**What still waits for the person in Bank of Anthos.** The `frontend` has eleven variables chosen and four offered:
+`PUB_KEY_PATH` and the addresses of the three ledger services. The project deploys itself in several ways, and their
+ConfigMaps give different values (`balancereader:8080`, or a virtual machine for the ledger monolith). The passwords are
+asked. The key that `PUB_KEY_PATH` names comes from a Secret, so the recipe says that a file is missing.
+
+**Why twelve projects have no link.** Most of their manifests run a published image, such as `apache/answer`, and no
+file Daodan reads for this says which build makes it. For two, bootzooka and opengist, Helm gives no container.
+
+**Found and left as it is.** The Compose file of robot-shop names its images `${REPO}/rs-cart`, with `REPO` in a tracked
+`.env` file. Daodan does not take values out of those files, so nine starts of that file that declare no port have no
+link. It is one project: by the rule against overfitting it gets no code.
+
+## Limits
+
+The harness does not ask for the approval that Maven needs, so the three ledger services of Bank of Anthos, built by Jib,
+have no start here and their images stay unlinked. The values are not in the result: the ports and the names were
+compared, and the values of Bank of Anthos were read in its manifests.
