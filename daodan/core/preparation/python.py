@@ -758,7 +758,7 @@ def checks(one: dict, own: dict | None = None) -> list[str]:
 
 
 def version_lines(one: dict, number: int, own: dict) -> list[str]:
-    """Emit `DAODAN-VERSION` probes for `python` and `pip` in `one`'s prepared virtual environment."""
+    """Emit `DAODAN-VERSION` probes for `python`, `pip`, and `uv` in `one`'s prepared virtual environment."""
     interpreters = own.get("interpreters") or {}
     python_bin = interpreters.get(one["root"]) or interpreters.get(posixpath.normpath(one.get("root") or "."))
     if not python_bin:
@@ -768,4 +768,6 @@ def version_lines(one: dict, number: int, own: dict) -> list[str]:
         f' && printf "DAODAN-VERSION {number} python %s\\n" "$v"',
         f"""v=$({python_bin} -I -c 'from importlib.metadata import version; print(version("pip"))' 2>/dev/null)"""
         f' && printf "DAODAN-VERSION {number} pip %s\\n" "$v"',
+        """v=$(uv --version 2>/dev/null | awk '{print $2}')"""
+        f' && [ -n "$v" ] && printf "DAODAN-VERSION {number} uv %s\\n" "$v" || true',
     ]

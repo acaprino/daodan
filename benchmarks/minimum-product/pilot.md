@@ -1079,3 +1079,69 @@ start in that project and an earlier commit removed the suite, so the reader sta
 
 **Cost.** 2,747.2 VM seconds, 43.40 Kiri minutes and 36 one-time public host approvals. The backend suite that did not
 start had taken 487 seconds. The [replay](test_pilot_comparison.py) compares the two records.
+
+## D07.9 · Classification of the 21 pilot targets and candidate run profile
+
+**Example.** In the sample shop, the shipping check fails because it queries a live courier sandbox declared only in one CI script. Because no second project in the pilot shares that cause, it stays a declared gap (`casi: 1`) without project-specific code.
+
+All 21 frozen targets of [D07.1](../module-runtime/README.md#d071--base-pilot-targets-before-execution) (15 test objectives and 6 launch objectives across the five pinned repositories) are classified below from the saved records at [`6b2966fe0`](results/pilot-2026-12-24-base.jsonl), cross-checked against [`a0b26b36f`](results/pilot-2026-12-23-catalogue-base.jsonl) and [`da98aa101` active desktop](results/pilot-2026-12-23-recheck-desktop.json), without running a new full pilot.
+
+### Complete 21-target table
+
+| # | Project | Target (frozen D07.1 labels) | Outcome on `base-1` (`6b2966fe0`) | Cause read from the saved records | Class (DR-D24) | Saved record |
+| ---: | --- | --- | --- | --- | --- | --- |
+| T1 | NormCap | Suite `5` or `10` (`pyproject.toml#tool.pytest.ini_options`) | Failed (`exit 1`: 398 passed, 3 failed, 13 skipped on Python 3.14.6) | Desktop screenshot portal (`org.freedesktop.portal.Screenshot`) unavailable under headless Xvfb in Kiri (`casi: 1`) | Environment or observer limit | `pilot-2026-12-24-base.jsonl` (`normcap.apps[0].tests[0]`) |
+| T2 | Healthchecks | Django suite `1` or `2` (`coverage.yml#jobs.test.steps.3`) | Not started (`exit 127` in standalone observer; `not_run` in Compose image) | `coverage.yml#jobs.test.steps.2` requests Ubuntu 26.04 APT packages, skipped on Kiri's fixed Ubuntu 24.04 image (`DR-D1`), leaving `coverage` absent (`casi: 1`, checked against Wger and NetBox) | Environment or observer limit | `pilot-2026-12-24-base.jsonl` (`healthchecks.other_tests[0].runs[0]`) |
+| T3 | Paperless-ngx | Backend pytest `3` or `4` (`pyproject.toml#tool.pytest`) | Not started at `6b2966fe0` (`exit 4`); failed at `a0b26b36f` (`exit 1`: 3,995 passed, 142 failed, 13 skipped, 1 error) | Exit 4 at `6b2966fe0`: Python 3.15.3 picked outside `uv.lock` range (`hiredis` 3.3.0 `load_module`), fixed after the run in PR #220 (picks 3.14.6). The 142/143 failures on Python 3.12 are **not readable from the two ends of the log** (only `services_unreachable` / `ci_step_not_run` survive in public records; `casi: 1`) | Regression (startup on 3.15.3, fixed in PR #220; to confirm on candidate) / This project only (`casi: 1`) | `pilot-2026-12-24-base.jsonl` & `pilot-2026-12-23-catalogue-base.jsonl` (`paperless-ngx.other_tests[0]`) |
+| T4 | Paperless-ngx | Angular unit suite `16` or `28` (`angular.json` / `package.json#scripts.test`) | **Passed** (`exit 0`: 189/189 suites, 1,785/1,785 tests; two runs counted once) | — | Reached | `pilot-2026-12-24-base.jsonl` (`paperless-ngx.apps[0].tests[0..1]`) |
+| T5 | Paperless-ngx | Playwright browser suite `17` or `29` (`src-ui/package.json#scripts.e2e`) | **Passed** (`exit 0`: 31 Playwright tests) | — | Reached | `pilot-2026-12-24-base.jsonl` (`paperless-ngx.apps[0].tests[2]`) |
+| T6 | Alacritty | Workspace suite `1` or `2` (`Cargo.toml` `cargo test --release`) | **Passed** (`exit 0`: 267 tests in 68 s) | — | Reached | `pilot-2026-12-24-base.jsonl` (`alacritty.other_tests[0].runs[0]`) |
+| T7 | Alacritty | Terminal suite `4` (`.github/workflows/ci.yml:21` `cargo test -p alacritty_terminal --no-default-features`) | Not in plan at `6b2966fe0` (had passed 132 tests at `a0b26b36f`) | Declared only in `.github/workflows/ci.yml`, whose matrix resolves exclusively to Windows and macOS (`daodanUbuntu = false` since `e7bbd476`; Linux CI is in `.builds/linux.yml`) | Outside section 1.1 Linux CI scope (written decision below) | `pilot-2026-12-24-base.jsonl` vs `pilot-2026-12-23-catalogue-base.jsonl` (`alacritty`) |
+| T8 | Alacritty | Wayland feature suite `5` (`.builds/linux.yml:47`) | Not in `base-1` plan (passes 82 tests under explicit Cargo selection) | Declared in SourceHut `.builds/linux.yml`, outside the four programmatic command sources | Kept for model or explicit selection (22 Dec decision) | `pilot-2026-12-24-base.jsonl` (`alacritty.planned`) |
+| T9 | Alacritty | X11 feature suite `6` (`.builds/linux.yml:50`) | Not in `base-1` plan (passes 82 tests under explicit Cargo selection) | Declared in SourceHut `.builds/linux.yml`, outside the four programmatic command sources | Kept for model or explicit selection (22 Dec decision) | `pilot-2026-12-24-base.jsonl` (`alacritty.planned`) |
+| T10 | LLDAP | Cargo workspace `3` with `4`–`11` (`cargo test --workspace --no-fail-fast`) | Failed (`exit 101` in 525 s: 170 passed, 5 failed across workspace) | Server integration tests time out under workspace-wide Callgrind instrumentation (`service_incomplete`, `tests_failed`; `casi: 1`) | Environment or observer limit | `pilot-2026-12-24-base.jsonl` (`lldap.other_tests[0].runs[0]`) |
+| T11 | LLDAP | Server check `12` (`docker-build-static.yml:224` `bin/lldap healthcheck`) | Not planned / not run | Project-specific shell step inside Docker build CI workflow against a pre-started server (`casi: 1`) | This project only | `pilot-2026-12-24-base.jsonl` (`lldap.planned`) |
+| T12 | LLDAP | LDAP query `13` (`docker-build-static.yml:358`, port 3890) | Not planned / not run | Project-specific `ldapsearch` CI step against a bootstrapped server with `$LDAP_BIND_PASSWORD` (`casi: 1`) | This project only | `pilot-2026-12-24-base.jsonl` (`lldap.planned`) |
+| T13 | LLDAP | LDAP query `14` (`docker-build-static.yml:455`, port 3891) | Not planned / not run | Project-specific TLS/LDAPS `ldapsearch` CI step (`casi: 1`) | This project only | `pilot-2026-12-24-base.jsonl` (`lldap.planned`) |
+| T14 | LLDAP | LDAP query `15` (`docker-build-static.yml:457`, port 3892) | Not planned / not run | Project-specific secondary `ldapsearch` CI step (`casi: 1`) | This project only | `pilot-2026-12-24-base.jsonl` (`lldap.planned`) |
+| T15 | LLDAP | LDAP query `16` (`docker-build-static.yml:459`, port 3893) | Not planned / not run | Project-specific secondary `ldapsearch` CI step (`casi: 1`) | This project only | `pilot-2026-12-24-base.jsonl` (`lldap.planned`) |
+| L1 | NormCap | Desktop launch `2` or `4` (`pyproject.toml#project.scripts.normcap`) | Observed, `not_verified` (Qt window in 2 s, 5 elements, 2 controls) | Required suite T1 fails on missing desktop portal (`module_test_failed`) and `base-1` runs with `explore=False` (active desktop visit presses 1 `"Show Menu"` control with linked calls; `casi: 1`) | Environment or observer limit | `pilot-2026-12-24-base.jsonl` (`normcap.apps[0]`) & `pilot-2026-12-23-recheck-desktop.json` |
+| L2 | Healthchecks | Web launch `3`–`9` (`docker/docker-compose.yml#services.web`) | Observed, `not_verified` (HTTP 400 on `/` port 8000 in 1 s) | Since `a0b26b36f`, Django suite T2 is in the plan under `verify=True`, cannot run inside the deployed image (`module_tests_need_image_runner`) and exits 127 standalone (`casi: 1`) | Environment or observer limit (written decision below) | `pilot-2026-12-24-base.jsonl` (`healthchecks.apps[0]`) |
+| L3 | Paperless-ngx | Frontend UI launch `21`–`24` (`src-ui/package.json#scripts.start`) | **Verified (`ready`)** (HTTP 200 on `/` port 4200 in 9 s, all 3 checks green) | — | Reached | `pilot-2026-12-24-base.jsonl` (`paperless-ngx.apps[0]`) |
+| L4 | Paperless-ngx | Backend server launch `40` / `57`–`61` (`granian` in s6-overlay / `runserver` in `tasks.json`) | Not planned on `base-1` (HTTP 302 in separate controlled check) | Declared in s6-overlay rootfs scripts and `.devcontainer/vscode/tasks.json` (outside the four programmatic sources) and requires optional `webserver` group plus a user-supplied secret/key (`casi: 1`) | Needs the person | `pilot-2026-12-24-base.jsonl` (`paperless-ngx.planned`) |
+| L5 | Alacritty | Terminal window launch `7` or `33` (`alacritty/src/main.rs`) | Observed (`state: ready` in 11 s, X11 window open, `controls: 0`), not verified under D07.1 | OpenGL/winit terminal canvas exposes zero AT-SPI accessibility controls in both passive and active desktop visits, while D07.1 requires a recorded interaction (`casi: 1`) | Environment or observer limit (outside toolkit UI scope) | `pilot-2026-12-24-base.jsonl` (`alacritty.apps[0]`) & `pilot-2026-12-23-recheck-desktop.json` |
+| L6 | LLDAP | Server launch `17`–`31` (`example_configs/lldap.service` `cargo run --bin lldap -- run` & `Dockerfile`) | Not started (`exit 1` on `lldap.service`; `image_build_failed` `exit 2` on `Dockerfile`) | `lldap -- run` gets past usage and stops asking for `LLDAP_JWT_SECRET` (now requested in App dialogue; HTTP 200 with temporary secret); `Dockerfile` stops at `gpg --recv-keys` (`casi: 1`, registered in `docs/upstream-gaps.md`) | Needs the person | `pilot-2026-12-24-base.jsonl` (`lldap.apps[0,2]`) |
+
+**Common defects across two projects: zero.** Every open non-perimetric failure belongs to a single project (`casi: 1`) and receives no project-specific code.
+
+### Paperless-ngx backend failures (criterion 2)
+
+On `6b2966fe0` (`pilot-2026-12-24-base.jsonl`), `pyproject.toml#tool.pytest` exited 4 before collection because `daodan/core/dynamic/python.py` selected Python 3.15.3 and `hiredis` 3.3.0 failed to build; PR #220 fixed interpreter selection from `uv.lock` (`3.14.6`). For the 142–143 test failures observed on Python 3.12 (`pilot-2026-12-23-catalogue-base.jsonl`), the individual failing assertions are **non leggibile dai due capi del log** (only `services_unreachable`, `ci_step_not_run` and `tests_failed` survive in the saved records). Single-project command ready for an on-request recheck (covered by the candidate run `D28.6`, or standalone if needed):
+
+```sh
+uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --groups base-1 --only paperless-ngx --out runs/d079-paperless
+```
+
+### Written decisions on the two lost objectives (criterion 3)
+
+1. **Healthchecks verified launch (L2, `ready` at `da98aa101` → `not_verified` from `a0b26b36f`).** Kept as `not_verified`. The Compose web service still starts and answers HTTP 400 on port 8000 in 1 s, as before. It lost `ready` only because Daodan now recognizes the module's Django test suite in `.github/workflows/coverage.yml`, and under `DR-D3` (`verify=True`) a start whose required module suite has not passed (`not_run` in the deployed image, `exit 127` standalone due to the Ubuntu 26.04 APT guard of `DR-D1`) must not claim `ready`. Calling it `ready` without a passing test check was an optimistic omission.
+2. **Alacritty terminal suite 4 (T7, 132 tests passed at `a0b26b36f` → omitted at `6b2966fe0`).** Kept omitted from automatic Linux CI discovery. In Alacritty's `.github/workflows/ci.yml`, `cargo test -p alacritty_terminal --no-default-features` exists solely inside a job whose matrix resolves every row to `windows-*` or `macos-*` (Linux CI lives in SourceHut `.builds/linux.yml`). Before `e7bbd476`, `workflow_linux.mjs` left an all-foreign matrix at `daodanUbuntu = null` (unknown OS) instead of `false`; fixing that imprecision rightly excludes Windows/macOS-only CI jobs from Linux automatic runs. Running `alacritty_terminal` on Ubuntu remains available through explicit suite selection or model proposals, as with suites 5 and 6.
+
+### Candidate run profile (criterion 5, for D28.6)
+
+The candidate run `D28.6` measures a single frozen `develop` commit with green Verify using:
+
+1. **Automatic five-project profile (`base-1`, identical to the 13 historical base records):**
+   - `verify=True`, `discovery=False`, `planner=False`, `explore=False`, `automatic_approvals=True`, `skills="off"`, `correct=0`, `memory_gb=None`, `repetition=1`, pins from `benchmarks/module-runtime/pilot-targets.tsv`.
+   - Command:
+     ```sh
+     uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --groups base-1 --out <candidate-dir>/pilot
+     ```
+2. **Separate active desktop visit (outside the passive `base-1` totals):**
+   - `KIRI_VERIFY=1 KIRI_EXPLORE=1 KIRI_AUTO_APPROVE=1 KIRI_PLANNER=0 KIRI_CORPUS_LLM=0` on `alacritty,normcap`, keeping desktop interaction counts separate from `base-1`:
+     ```sh
+     KIRI_VERIFY=1 KIRI_EXPLORE=1 KIRI_AUTO_APPROVE=1 KIRI_PLANNER=0 KIRI_CORPUS_LLM=0 \
+       uv run --with 'modal[api-proxy-support]' modal run benchmarks/module-runtime/modal_corpus.py \
+       --only alacritty,normcap --parallel 2 --out <candidate-dir>/pilot-desktop.json
+     ```
+3. **Tool versions in the projected record:** `module_runtime.VERSION_TOOLS`, `preparation/{python,node,jvm,rust}.version_lines`, `dynamic.rust` (`versions.txt`) and `pilot_evidence.project` now retain `versions` (`node`, `npm`, `bun`, `pnpm`, `yarn`, `java`, `python`, `pip`, `uv`, `rustc`, `cargo`) on `apps`, `python` / `python_request` / `versions` on `other_tests[].runs[]`, and `declared_toolchains` on each projected project row.

@@ -318,3 +318,46 @@ def test_c6_python_uv_locked_unsets_uv_frozen_and_plan_dedupes_extras_and_marks_
     assert any("uv pip install -q --python" in line and f"touch {marker}" in line for line in plan["lines"])
     assert py_prep.checks({"root": "app"}, plan) == py_prep.checks({"root": "./app"}, plan)
     assert py_prep.version_lines({"root": "app"}, 0, plan) == py_prep.version_lines({"root": "./app"}, 0, plan)
+    assert any("DAODAN-VERSION 0 uv" in line for line in py_prep.version_lines({"root": "app"}, 0, plan))
+
+
+def test_d079_pilot_records_retain_rust_uv_and_observer_tool_versions():
+    """D07.9: candidate run records keep rustc, cargo, uv, observer versions and declared toolchains."""
+    import runpy
+    from pathlib import Path
+    from daodan.core.dynamic import module_runtime, rust as rust_obs
+    from daodan.core.preparation import rust as rust_prep
+
+    for tool, ver in (("rustc", "1.99.1"), ("cargo", "1.99.1"), ("uv", "0.11.28")):
+        assert module_runtime.version_mark(f"DAODAN-VERSION 2 {tool} {ver}") == (2, tool, ver)
+    lines = rust_prep.version_lines({"root": "server", "family": "cargo"}, 3, {})
+    assert len(lines) == 2 and "DAODAN-VERSION 3 rustc" in lines[0] and "DAODAN-VERSION 3 cargo" in lines[1]
+    assert rust_prep.version_lines({"root": "web", "family": "npm"}, 0, {}) == []
+    _, execute, _ = rust_obs.scripts({"runs": [{"root": ".", "argv": ["cargo", "test"]}]})
+    assert "versions.txt" in execute
+
+    pilot = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime/pilot_evidence.py"))
+    row = {
+        "commit": "pin", "state": "ran", "seconds": 10.0, "kiri_seconds": 9.0,
+        "goals": {"base": [{"root": ".", "type": "test", "runner": "pytest", "declared_in": "pyproject.toml", "argv": ["pytest"]}]},
+        "apps": [{"root": "server", "declared_in": "Cargo.toml", "state": "not_started",
+                  "versions": {"rustc": "1.99.1", "cargo": "1.99.1"}}],
+        "declared_toolchains": [{"tool": "python", "version": ">=3.11", "declared_in": "pyproject.toml", "secret": "drop"}],
+        "test_only": [{
+            "runner": "dynamic-record-python", "state": "ran", "gaps": [],
+            "runs": [{"root": ".", "declared_in": "pyproject.toml", "runner": "pytest", "state": "ran",
+                      "exit_code": 1, "seconds": 12, "processes": 2, "python": "3.14.6", "python_request": ">=3.11",
+                      "versions": {"rustc": "1.99.1"}, "argv": ["pytest"], "raw_log": "private"}],
+        }],
+        "gaps": [],
+    }
+    projected = pilot["project"]("demo", "rev1", row, assisted=False)
+    assert projected["apps"][0]["versions"] == {"rustc": "1.99.1", "cargo": "1.99.1"}
+    assert projected["declared_toolchains"] == [{"tool": "python", "version": ">=3.11", "declared_in": "pyproject.toml"}]
+    [obs_run] = projected["other_tests"][0]["runs"]
+    assert obs_run["python"] == "3.14.6" and obs_run["python_request"] == ">=3.11"
+    assert obs_run["versions"] == {"rustc": "1.99.1"} and "raw_log" not in obs_run
+
+    assisted = pilot["project"]("demo", "rev1", {**row, "discovery": {"state": "failed"}, "planner_fallback": "failed"}, assisted=True)
+    assert "argv" not in str(assisted)
+    assert assisted["other_tests"][0]["runs"][0]["python"] == "3.14.6"
