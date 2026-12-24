@@ -665,30 +665,47 @@ def test_a11_egress_proxy_half_pool_overflow_emits_gone_without_premature_refusa
 
 
 def test_a11_premap_egress_state_and_ask_again_keep_bare_host_on_port_80(tmp_path, monkeypatch):
-    """Port-80 requests on canonical `http://` apt archive hosts must be decided by bare host in `premap`, matching
-    `egress.requests()` and `egress.wait()`."""
+    """Port-80 requests must be decided by bare host in `premap`, matching `egress.requests()` and `egress.wait()`:
+    a canonical bare registry (`pypi.org`) stays `'allow'` on port 80, and an `http://`-only canonical archive
+    (`http://apt.example.org`) stays `'ask'` on a refused port-80 request and is re-published by `ask_again`."""
     from daodan.core import premap
 
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
     monkeypatch.setattr(egress, "resolve", lambda rows, *_: [{**row, "address": None, "network": False} for row in rows])
+    monkeypatch.setattr(egress, "REGISTRIES", (*egress.REGISTRIES, "http://apt.example.org"))
     project = tmp_path / "proj"
     project.mkdir()
-    record = {
+
+    denied_record = {
+        "binding": {"root": str(project)},
+        "sources": [{"source": "probe@1", "tools": ["probe-tool"], "state": "ran"}],
+        "gaps": [{
+            "kind": "host_denied",
+            "source": "probe@1",
+            "host": "pypi.org",
+            "port": "80",
+            "requests": [{"host": "pypi.org", "port": "80"}],
+            "detail": "443 only",
+        }],
+    }
+    assert premap.egress_state(denied_record) == {"pypi.org": "allow"}
+
+    asked_record = {
         "binding": {"root": str(project)},
         "sources": [{"source": "probe@1", "tools": ["probe-tool"], "state": "ran"}],
         "gaps": [{
             "kind": "approval_required",
             "source": "probe@1",
-            "hosts": ["archive.ubuntu.com"],
-            "requests": [{"host": "archive.ubuntu.com", "port": "80"}],
+            "hosts": ["apt.example.org"],
+            "requests": [{"host": "apt.example.org", "port": "80"}],
             "detail": "asked",
         }],
     }
-    assert premap.egress_state(record) == {"archive.ubuntu.com": "ask"}
-    premap.ask_again(record)
+    assert premap.egress_state(asked_record) == {"apt.example.org": "ask"}
+    premap.ask_again(asked_record)
     pending = egress.pending(str(project.resolve()))
     assert len(pending) == 1
-    assert (pending[0]["host"], pending[0]["port"], pending[0]["tool"]) == ("archive.ubuntu.com", "80", "probe-tool")
+    assert (pending[0]["host"], pending[0]["port"], pending[0]["tool"]) == ("apt.example.org", "80", "probe-tool")
 
 
 def test_a11_browser_pilot_blocks_gvt1_and_resolvers_has_lock():

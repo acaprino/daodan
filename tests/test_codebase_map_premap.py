@@ -474,12 +474,14 @@ def test_a_premap_whose_run_asked_the_user_about_a_host_is_stale_only_when_the_a
     from daodan.core import egress
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
     monkeypatch.setattr(egress, "project_file_of", lambda project: tmp_path / "project.daodan")  # the project's lists
+    monkeypatch.setattr(egress, "REGISTRIES", (*egress.REGISTRIES, "http://apt.example.org"))
     runner = lambda commands: []  # noqa: E731 - any runner
     for case, gap in (("asked", {"kind": "approval_required", "hosts": ["api.github.com"], "detail": "asked"}),
-                      ("archive_http", {"kind": "approval_required", "hosts": ["archive.ubuntu.com"],
-                                        "requests": [{"host": "archive.ubuntu.com", "port": "80"}],
+                      ("archive_http", {"kind": "approval_required", "hosts": ["apt.example.org"],
+                                        "requests": [{"host": "apt.example.org", "port": "80"}],
                                         "detail": "asked"}),
-                      ("port", {"kind": "host_denied", "host": "pypi.org", "port": "80", "detail": "443 only"}),
+                      ("port", {"kind": "host_denied", "host": "pypi.org", "port": "80",
+                                "requests": [{"host": "pypi.org", "port": "80"}], "detail": "443 only"}),
                       ("refused", {"kind": "host_denied", "host": "api.github.com", "port": "443", "detail": "no"})):
         sources = [fake("asker", "reader", lambda context, gap=gap: {"facts": {}, "gaps": [gap]})]
         name = str((tmp_path / case / "proj").resolve())  # `build`'s project
@@ -496,6 +498,7 @@ def test_a_premap_whose_run_asked_the_user_about_a_host_is_stale_only_when_the_a
             assert premap.state(manifest, sources=sources, runner=runner)["state"] == "stale"  # answered
             continue
         if case == "port":  # an allowed host the proxy opens at 443 only stays refused at 80
+            assert record["egress"] == {"pypi.org": "allow"}
             assert premap.state(manifest, sources=sources, runner=runner)["state"] == "fresh"
             continue
         assert record["egress"] == {"api.github.com": "deny"}
@@ -507,7 +510,7 @@ def test_a_premap_whose_run_asked_the_user_about_a_host_is_stale_only_when_the_a
 
 
 @pytest.mark.parametrize(("host", "port"), [("api.github.com", None), ("api.github.com", "80"),
-                                            ("archive.ubuntu.com", "80")])
+                                            ("apt.example.org", "80")])
 def test_a_premap_kept_with_a_request_that_waits_asks_it_again_in_the_next_analysis(tmp_path, monkeypatch, host, port):
     """`egress.begin` empties the requests when an analysis starts, and a pre-map whose request still waits is kept as it
     is: `ensure` with a runner makes the request pending again, under the tool of the source that asked, so MCP and the
@@ -515,6 +518,7 @@ def test_a_premap_kept_with_a_request_that_waits_asks_it_again_in_the_next_analy
     from daodan.core import egress
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
     monkeypatch.setattr(egress, "resolve", lambda rows, *_: [{**row, "address": None, "network": False} for row in rows])
+    monkeypatch.setattr(egress, "REGISTRIES", (*egress.REGISTRIES, "http://apt.example.org"))
     gap = {"kind": "approval_required", "hosts": [host], "detail": "asked"}
     if port:
         gap["requests"] = [{"host": host, "port": port, "tool": "model-tool"}]
