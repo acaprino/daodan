@@ -3916,7 +3916,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": "24 dicembre 2026. Nasce dal rilievo R-0005 nella revisione dopo W0–W4. Proposta: resta ferma finché il proprietario non risponde a DR-D27.",
+   "nota": "24 dicembre 2026. Nasce dal rilievo R-0005 nella revisione dopo W0–W4. Accettata dal proprietario il 24 dicembre con DR-D27: è nel prodotto minimo.",
    "criteri": [
     {
      "testo": "Il test dei canali di D16.2 segue con gli stessi canarini un valore dato nella conversazione fino a prompt, log, record, `attempts.jsonl`, rapporti, file `.daodan` e copia protetta",
@@ -4443,7 +4443,7 @@
    "corsa": "si",
    "stato": "da-fare",
    "attende": null,
-   "nota": "24 dicembre 2026. Nasce dal rilievo R-0003 nella revisione dopo W0–W4. Proposta: resta ferma finché il proprietario non risponde a DR-D25 e DR-D28. Una corsa completa; un caso perso si rifà da solo con `--only`, al massimo due volte.",
+   "nota": "24 dicembre 2026. Nasce dal rilievo R-0003 nella revisione dopo W0–W4. Accettata dal proprietario il 24 dicembre con DR-D25 e DR-D28: è nel prodotto minimo. Una corsa completa; un caso perso si rifà da solo con `--only`, al massimo due volte; ripete le prove di isolamento D10.1 e D10.2 sul gateway trasparente.",
    "criteri": [
     {
      "testo": "Ogni riga della scheda ha numeratore, denominatore, commit e corsa",
@@ -4554,7 +4554,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": "24 dicembre 2026. Revisione dopo W0–W4: la release viene dopo le tre attività proposte D07.9, D16.4 e D28.6. Se il proprietario ne rifiuta una, il direttore la parcheggia e la toglie da `dopo`.",
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: la release viene dopo D07.9, D16.4, D28.3 e D28.6 (accettate il 24 dicembre). La scheda porta numero assoluto e limite per ogni promessa (DR-D26) e il flusso di release Windows esegue il driver automatico della finestra (DR-D30).",
    "criteri": [
     {
      "testo": "La scheda è tutta verde con una prova per riga",
@@ -4573,6 +4573,16 @@
     },
     {
      "testo": "Il controllo «version and changelog» passerebbe",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "La scheda porta per ogni promessa numero assoluto, denominatore, limite e commit della candidata (DR-D26)",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il flusso di release Windows esegue il driver automatico di riapertura nella finestra (DR-D30)",
      "stato": "aperto",
      "prova": null
     }
@@ -6732,8 +6742,8 @@
    "blocca": [
     "D28.6"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Sì: una sola corsa di candidatura (D28.6) su un commit fermo con Verify verde giudica W3 e riconferma W2 e W4, misura le 45 mappe dei moduli sui riferimenti di oggi e non ripete Atuin e GeoLibre. D28.6 entra nel prodotto minimo. (scelta del proprietario, 24 dicembre 2026)"
   },
   {
    "sigla": "DR-D26",
@@ -6743,8 +6753,8 @@
    "blocca": [
     "D28.5"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "La promessa 4 resta una e si dichiara come prova guidata; ogni promessa porta numero assoluto e limite; le lacune si contano sui record della corsa di candidatura. (scelta del proprietario, 24 dicembre 2026)"
   },
   {
    "sigla": "DR-D27",
@@ -6755,8 +6765,8 @@
     "D16.4",
     "D28.5"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Le funzioni entrate in develop il 23 e 24 dicembre restano nella release dichiarate senza misura, più la prova D16.4 sui canali protetti dei valori privati. D16.4 entra nel prodotto minimo. (scelta del proprietario, 24 dicembre 2026)"
   },
   {
    "sigla": "DR-D28",
@@ -6766,8 +6776,8 @@
    "blocca": [
     "D28.6"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Dal commit della candidata alla release entrano in develop solo le correzioni che la corsa di candidatura chiede; la PR 221 è già unita e la corsa di candidatura ripete le prove di isolamento sul gateway trasparente. (scelta del proprietario, 24 dicembre 2026)"
   },
   {
    "sigla": "DR-D29",
@@ -6788,8 +6798,8 @@
    "blocca": [
     "D28.5"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Il driver automatico di riapertura nella finestra Windows torna nel flusso di release (job desktop di release.yml). (scelta del proprietario, 24 dicembre 2026)"
   }
  ],
  "rilievi": [
@@ -8277,6 +8287,15 @@
    "chiuse": [],
    "riparazione": false,
    "nota": "Review di W10 (D31.1–D31.4, D29.1–D29.4), senza attività eseguite: frasi inesatte corrette nell'introduzione della wave e nelle schede di D29.1 e D29.3, tre criteri aggiunti a D31.1 e due a D29.1 (R-0010, R-0011). Ordine delle attività, immagine della schermata e D29.4 restano proposte scritte nelle schede. Nulla è stato compilato, provato o lanciato."
+  },
+  {
+   "n": 117,
+   "data": "2026-12-24",
+   "testa": "bd184b6bbf34fec540099c122f246039b6c5a5b5",
+   "eseguite": [],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": "Risposte del proprietario a DR-D25, DR-D26, DR-D27, DR-D28 e DR-D30: D16.4 e D28.6 entrano nel prodotto minimo, la release dichiara numeri assoluti e limiti con la promessa 4 come prova guidata, develop si congela dal commit della candidata alle sole correzioni chieste dalla corsa, e il driver automatico della finestra torna nel flusso di release Windows. Nessuna attività eseguita."
   }
  ]
 }
