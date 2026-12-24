@@ -1293,29 +1293,63 @@ RUN_OUTPUT = contextvars.ContextVar("run_output", default=None)
 LOGIN_USER, LOGIN_PASSWORD = "DAODAN_LOGIN_USER", "DAODAN_LOGIN_PASSWORD"
 
 
-def _redact(item, hide: Callable[[str], str]):
+# The records of Daodan's own drivers that the host checks with a schema (`app.EXPLORATION`, `app.WINDOW_READING`).
+# A file name has no grammar: an expression reads it.
+_DRIVER_RECORD = re.compile(r"(explore|window)-\d+\.json")
+
+
+def _driver_names(name: str) -> frozenset[str] | None:
+    """The key names that the schemas of the driver's record `name` state (`properties`, `required`), None for any
+    other file. They are Daodan's own words, which no program wrote: masked, a short private value (`en` inside
+    `occurrence`) leaves no record. `jsonschema` checks a value against a schema and lists no name of one."""
+    if not (kind := _DRIVER_RECORD.fullmatch(name)):
+        return None
+    from daodan.core.dynamic import app
+
+    names: set[str] = set()
+    pending = [app.EXPLORATION] if kind[1] == "explore" else [app.WINDOW_READING, app.WINDOW_FAILED]
+    while pending:
+        for word, part in pending.pop().items():
+            if word == "required":
+                names.update(part)
+            elif word in ("properties", "$defs"):  # a name for each schema, where the others hold schemas
+                names.update(part if word == "properties" else ())
+                pending.extend(part.values())
+            else:
+                pending.extend(sub for sub in (part if isinstance(part, list) else [part]) if isinstance(sub, dict))
+    return frozenset(names)
+
+
+def _redact(item, hide: Callable[[str], str], named: frozenset[str] | None = None):
+    """`named` (`_driver_names`) says `item` is a record of Daodan's own driver: a key of those names stays, and so
+    does what is no text (a counter, a boolean, a null), which the driver counted. Every text is replaced as in any
+    other output, and so is a key that a page or the program gave."""
     if isinstance(item, str):
         return hide(item)
     if isinstance(item, (list, tuple)):
-        return [_redact(part, hide) for part in item]
+        return [_redact(part, hide, named) for part in item]
     if isinstance(item, dict):
-        result = {hide(key): _redact(part, hide) for key, part in item.items()}
+        result = {key if named and key in named else hide(key): _redact(part, hide, named) for key, part in item.items()}
         if len(result) != len(item):
             raise ValueError("ambiguous masked keys")
         return result
+    if named is not None:
+        return item
     raw = json.dumps(item)
     return said if (said := hide(raw)) != raw else item
 
 
-def _checked_output(items: list, hide: Callable[[str], str] | None, gaps: list[dict]) -> list | None:
-    """Scan only after substitution. A scanner diagnostic may itself quote the input."""
+def _checked_output(items: list, hide: Callable[[str], str] | None, gaps: list[dict],
+                    records: dict[int, frozenset[str]] | None = None) -> list | None:
+    """Scan only after substitution. A scanner diagnostic may itself quote the input. `records` gives, by its place
+    in `items`, the names of each record of Daodan's own driver (`_redact`)."""
     from daodan.core import secret_mask
 
     gap = {"kind": "output_withheld", "detail": secret_mask.UNAVAILABLE}
     if gap in gaps:
         return None
     try:
-        protected = _redact(items, hide) if hide else items
+        protected = [_redact(item, hide, (records or {}).get(place)) for place, item in enumerate(items)] if hide else items
         checked = secret_mask.tool_result({"output": protected})
         if "output" in checked:
             return checked["output"]
@@ -1347,7 +1381,8 @@ def scrubbed(paths: list[str], hide: Callable[[str], str] | None, values: dict[s
     gaps, pending, contents = [], [], []
 
     def flush() -> None:
-        checked = _checked_output(contents, hide, gaps)
+        records = {place: names for place, (path, *_) in enumerate(pending) if (names := _driver_names(path.name)) is not None}
+        checked = _checked_output(contents, hide, gaps, records)
         for index, (path, mode, editable, jsonl_flags) in enumerate(pending):
             if checked is None:
                 path.unlink()

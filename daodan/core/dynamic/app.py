@@ -877,12 +877,15 @@ def _explore_extra_outcome(one: dict, number: int, found: dict, back: Path) -> t
     command = f"{_command(one)} in {one['root']}"
     explored = _exploration(back, number)
     if explored is None or not isinstance(explored.get("totals"), dict):
+        record = f"explore-{number}.json"
+        # where the driver said nothing, what the host found of its record
+        unread = f"{record} is not a record the driver writes" if (back / record).is_file() else f"the driver left no {record}"
         return {}, [{
             "kind": "explore_failed",
             "path": one["declared_in"],
             "detail": (
                 f"{command} is up and the exploration produced no usable result: "
-                f"{found.get('between_error') or _tail(_text(back / f'driver-{number}.log'))}"
+                f"{found.get('between_error') or _tail(_text(back / f'driver-{number}.log')) or unread}"
             ),
         }]
     gaps = [{"path": one["declared_in"], **item} for item in explored.get("gaps", [])]
