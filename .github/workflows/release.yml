@@ -176,6 +176,24 @@ jobs:
           & "$runtime/python.exe" -I -B tests/test_daodan_desktop.py
           if ($LASTEXITCODE) { exit 1 }
 
+          $key = 'HKLM:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item $key -Force | Out-Null
+          New-ItemProperty $key -Name "$app.exe" -Value '--remote-debugging-port=9222' -PropertyType String -Force | Out-Null
+          $windowData = Join-Path $env:RUNNER_TEMP 'window-recovery-data'
+          New-Item -ItemType Directory -Force -Path $windowData | Out-Null
+          $previousLocalAppData = $env:LOCALAPPDATA
+          $window = $null
+          try {
+            $env:LOCALAPPDATA = $windowData
+            $window = Start-Process (Join-Path $folder "$app.exe") -PassThru
+            node viewer/test/window-recovery.mjs $window.Id "$runtime/python.exe" examples/koa/koa.daodan
+            if ($LASTEXITCODE) { throw 'The window failed its recovery check' }
+          } finally {
+            $env:LOCALAPPDATA = $previousLocalAppData
+            if ($window -and -not $window.HasExited) { $window.Kill($true); $window.WaitForExit(10000) | Out-Null }
+            Remove-ItemProperty $key -Name "$app.exe" -ErrorAction SilentlyContinue
+          }
+
           $out = Join-Path $env:RUNNER_TEMP 'assets'
           New-Item -ItemType Directory -Force -Path $out | Out-Null
           $zip = Join-Path $out "$app-$version-windows-x64.zip"
