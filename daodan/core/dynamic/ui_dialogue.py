@@ -256,6 +256,12 @@ def password_of(project: str, ask_id: str) -> str | None:
                  if item.get("id") == ask_id), None)
 
 
+def asks_secret(project: str) -> bool:
+    """Whether a request for a secret waits. What the person writes meanwhile (`tell`) would be kept as written."""
+    return any(item.get("state") == "waiting" and item["ask"]["kind"] == "secret"
+               for item in _row(egress._read(FILE), project)["messages"])
+
+
 class Conversation:
     """The conversation of one project, for the session that explores it: `say`, `show`, `ask` and `told` without
     the project's name."""

@@ -64,6 +64,22 @@ def test_a_secret_answered_through_the_routes_reaches_the_exploration_and_is_nev
         assert "s3greta" not in str(served.dialogue({"after": "0"}))
 
 
+def test_while_a_secret_is_asked_a_free_message_is_refused_and_never_kept(served, tmp_path):
+    typed, got = "-".join(("typed", "in", "the", "wrong", "field")), {}
+    with ui_dialogue.conversation("demo") as talk:
+        asking = threading.Thread(target=lambda: got.update(talk.ask({"kind": "secret", "question": "Valore di SHOP_JWT_SECRET per api"}, seconds=10)))
+        asking.start()
+        _, ask = _waiting(served)
+        with pytest.raises(ValueError, match="Scrivi il valore nel campo che lo nasconde: qui resterebbe leggibile."):
+            served.dialogue_reply({"say": typed})
+        assert typed not in (tmp_path / ui_dialogue.FILE).read_text(encoding="utf-8") and talk.told() == []
+        served.dialogue_reply({"ask": ask, "value": typed})
+        asking.join(10)
+        served.dialogue_reply({"say": "Guarda anche Report"})  # nothing secret is asked any more
+        assert got["value"] == typed and [item["text"] for item in talk.told()] == ["Guarda anche Report"]
+        assert typed not in (tmp_path / ui_dialogue.FILE).read_text(encoding="utf-8")
+
+
 def test_a_question_written_while_the_app_reads_the_conversation_is_asked_all_the_same(served, monkeypatch):
     refused, replace = [], os.replace
 

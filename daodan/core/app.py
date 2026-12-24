@@ -613,12 +613,16 @@ class App:
     def dialogue_reply(self, body: dict) -> dict:
         """What the person says in that conversation: `{"ask": id, "value": text | null}` answers or declines a
         request (`ui_dialogue.reply`), `{"say": text}` writes to the exploration (`ui_dialogue.tell`). Only this
-        action answers: MCP and the command line only read."""
+        action answers: MCP and the command line only read. While a secret is asked `say` is refused: the conversation
+        keeps what is written there, and a value typed in the wrong field would stay in the clear."""
         if "ask" in body:
             ui_dialogue.reply(self._project(), body.get("ask"), body.get("value"))
             self._opened_with(body["ask"], body.get("value"))
         else:
-            ui_dialogue.tell(self._project(), body.get("say"))
+            with egress.locked():
+                if ui_dialogue.asks_secret(self._project()):
+                    raise ValueError("Scrivi il valore nel campo che lo nasconde: qui resterebbe leggibile.")
+                ui_dialogue.tell(self._project(), body.get("say"))
         return self.state({})
 
     def _opened_with(self, ask: str, value) -> None:
