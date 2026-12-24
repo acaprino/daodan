@@ -16,7 +16,7 @@ def served(tmp_path, monkeypatch):
     monkeypatch.setenv("DAODAN_ANSWERS", "app")
     one = app.App.__new__(app.App)
     monkeypatch.setattr(one, "_project", lambda context=None: "demo", raising=False)
-    monkeypatch.setattr(one, "_chosen", None, raising=False)
+    monkeypatch.setattr(one, "_new_password", None, raising=False)
     monkeypatch.setattr(one, "state", lambda query: {"dialogue": ui_dialogue.summary("demo")}, raising=False)
     return one
 
@@ -29,6 +29,11 @@ def _waiting(served):
             return page, asks[0]["id"]
         time.sleep(0.05)
     raise AssertionError("the request never reached the route")
+
+
+def test_no_attribute_of_the_app_hides_a_method_of_the_same_name(tmp_path):
+    one = app.App(tmp_path / "work", {})
+    assert [name for name in vars(one) if callable(getattr(app.App, name, None))] == []
 
 
 def test_a_request_of_the_exploration_is_answered_through_the_routes(served):
