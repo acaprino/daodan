@@ -220,6 +220,21 @@ def _checkout(tmp_path, owner, name, commit):
     return str(place.resolve())
 
 
+def _in_the_clear(shared, projects):
+    """The file of an older Daodan, which kept the values by the folder of each checkout."""
+    shared.mkdir(exist_ok=True)
+    (shared / commands.PLAIN["values"]).write_text(json.dumps(projects, sort_keys=True))
+
+
+def test_what_is_still_in_the_clear_stays_beside_what_is_kept_for_this_analysis(shared, tmp_path):
+    slot = commands.env_slot_key("starts", ".")
+    _in_the_clear(shared, {str(tmp_path.resolve()): {slot: {"OLD": "given last month"}, "starts:api:": "not a slot"}})
+    vault.only_here()
+    _give(tmp_path)
+    assert commands.env_values(str(tmp_path)) == {slot: {"OLD": "given last month", "TOKEN": VALUE}}
+    assert commands.outside_vault()
+
+
 def test_a_repository_has_its_values_however_its_address_is_written(shared, tmp_path):
     vault.unlock(PASSWORD)
     _give(_checkout(tmp_path / "office", "Acme", "Shop", "a"))

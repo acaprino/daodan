@@ -403,14 +403,18 @@ def _vault_key(project: str) -> str:
     return str(folder)
 
 
+def _slots(held) -> dict:
+    """`held` as the slots it has, each with what it holds by name; whatever has another shape is not there."""
+    return {slot: named for slot, named in held.items() if isinstance(named, dict)} if isinstance(held, dict) else {}
+
+
 def _given(section: str, project: str) -> dict:
     """What the person gave to the commands of `project`: `values` or `files`. The plain files that kept them before
-    the vault are read until it is opened (`into_vault`)."""
+    the vault are read until it is opened (`into_vault`), and what is kept lies over them name by name."""
     with egress.locked():
-        kept = vault.read().get(section, {}).get(_vault_key(project))
-        if kept is None:
-            kept = _read_store(PLAIN[section]).get(str(Path(project).resolve()))
-    return kept if isinstance(kept, dict) else {}
+        kept = _slots(vault.read().get(section, {}).get(_vault_key(project)))
+        plain = _slots(_read_store(PLAIN[section]).get(str(Path(project).resolve())))
+    return {slot: {**plain.get(slot, {}), **kept.get(slot, {})} for slot in {**plain, **kept}}
 
 
 @contextlib.contextmanager
