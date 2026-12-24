@@ -7,8 +7,8 @@ import { plural, PROVENANCE_LABEL } from '../src/words.ts';
 import type { Command, PlanStep } from './server.ts';
 
 // A field's value as the file keeps it: absent is not the same as empty.
-export type Value = { present: boolean; value?: unknown };
-export type Edit = {
+type Value = { present: boolean; value?: unknown };
+type Edit = {
   object_id: string; key: string | null; field_path: string; action: 'set' | 'confirm' | 'release'; base_rev: number;
   base?: Value; value: Value;
 };
@@ -32,7 +32,7 @@ export type ProjectLogs = { commands: LoggedCommand[]; answers: LoggedAnswer[] }
 export type Project = { head: number; revisions: Revision[]; conflicts: Conflict[]; answers: NetworkAnswer[] };
 export type Field = 'name' | 'description';
 // Who wrote a value: a person (`manual`, with the author) or the analysis's producer, with its version and model when it names them.
-export type Producer = { origin: string; author?: string; producer?: string | null; version?: string; model?: string };
+type Producer = { origin: string; author?: string; producer?: string | null; version?: string; model?: string };
 // One step of a field's history (`/api/app/project/field`): the revision, the field after it, who wrote the value and who confirmed
 // it, the edit recorded in it and the conflicts it opened or settled.
 export type FieldEntry = {
@@ -338,7 +338,7 @@ export const commandLogRow = (item: LoggedCommand) => ({
     (item.by === 'assistant' || item.proposed_by) && 'proposto dall’assistente', lineOf(item)].filter(Boolean).join(' · '),
 });
 export const answerLogRow = (item: LoggedAnswer) => ({
-  name: item.host, about: [item.answer === 'forget' ? 'Risposta rimossa' : REPLIES.find(({ reply }) => reply === item.answer)!.label,
+  name: item.host, about: [item.answer === 'forget' ? 'Risposta rimossa' : REPLIES.find(({ reply }) => reply === item.answer)?.label ?? item.answer,
     item.author, dateText(item.answered_at)].join(' · '),
 });
 

@@ -25,12 +25,12 @@ export type Engine = {
   profile_id?: string | null; profile_label?: string; active_profile?: string | null; profiles?: EngineProfile[];
   vago?: boolean; mukade?: boolean;
 };
-export type HarnessInstallation = {
+type HarnessInstallation = {
   target: string; harness: string; display: string; name: string; kind: string; bundled: boolean;
   status: string; active: boolean; version: string | null; executable: string | null; home: string | null; selectable: boolean;
 };
 export type HarnessCatalog = { available: boolean; vago: string | null; installations: HarnessInstallation[]; error: string | null };
-export type ModelOption = {
+type ModelOption = {
   spec: string; id?: string | null; provider?: string | null; name?: string | null;
   efforts: string[]; default_effort?: string | null; hidden?: boolean;
 };
@@ -60,7 +60,7 @@ export type Command = {
 // The one plan of the run (`codebase_map_status.plan`, `daodan snapshot plan`): the nine steps in order with their state, what a run
 // may reach, the actions with theirs, and the gaps. The states and kinds are the server's closed lists (`plan.STATES`,
 // `plan.ACTION_STATES`, `plan.ACTIONS`); `viewer/test/plan.json` is checked against them.
-export type StepState = 'pending' | 'running' | 'done' | 'failed' | 'skipped';
+type StepState = 'pending' | 'running' | 'done' | 'failed' | 'skipped';
 type Result = { outcome?: 'total' | 'partial' | 'none'; reused?: boolean };
 export type PlanStep = Result & {
   id: string; state: StepState; executes: 'no' | 'container'; stops: boolean; cause?: string | null; remedy?: string | null;
@@ -72,7 +72,7 @@ export type PlanStep = Result & {
   actions?: Pick<PlanAction, 'id' | 'kind' | 'state' | 'outcome' | 'reused' | 'cause' | 'remedy'>[];
   problems?: { kind?: string; cause?: string; remedy?: string; analyzer?: string; language?: string }[];
 };
-export type ActionKind = 'read' | 'recognize' | 'model' | 'entries' | 'resolve' | 'observe' | 'explore' | 'assemble' | 'security';
+type ActionKind = 'read' | 'recognize' | 'model' | 'entries' | 'resolve' | 'observe' | 'explore' | 'assemble' | 'security';
 export type PlanAction = Result & {
   id: string; step: string; kind: ActionKind; project_code: boolean; container: boolean;
   target: { languages?: string[]; files?: number; unit_kinds?: string[]; source?: string; technologies?: number; root?: string; surface?: string | null };
@@ -88,7 +88,7 @@ export type PlanAction = Result & {
 // convention.
 export type CommandSource = 'user' | 'assistant' | 'ci' | 'project' | 'convention';
 export type EnvProfile = 'ci' | 'example' | 'kubernetes';
-export type EnvOptionKind = 'ci' | 'ci-job' | 'example' | 'dotenv' | 'kubernetes' | 'user';
+type EnvOptionKind = 'ci' | 'ci-job' | 'example' | 'dotenv' | 'kubernetes' | 'user';
 export type EnvOption = {
   id: string; kind: EnvOptionKind; source: string; value: string | null; hidden: boolean; other_folder: boolean;
   folder?: string; step_name?: string; has_value?: boolean;
@@ -158,8 +158,8 @@ export type AppState = {
 // messages are read from `/api/app/dialogue`. A screenshot has its PNG in base64; a request its id, what it asks and its state, and
 // of a secret answer only that it was given.
 export type DialogueSummary = { token: string; next: number; waiting: string[] };
-export type DialogueAsk = { kind: 'input' | 'choice' | 'secret'; question: string; context?: string; options?: string[] };
-export type AskState = 'waiting' | 'answered' | 'declined' | 'expired';
+type DialogueAsk = { kind: 'input' | 'choice' | 'secret'; question: string; context?: string; options?: string[] };
+type AskState = 'waiting' | 'answered' | 'declined' | 'expired';
 export type DialogueMessage = {
   n: number; at: string; from: 'explorer' | 'person'; kind: 'update' | 'screenshot' | 'ask' | 'said'; text: string;
   image?: string; id?: string; ask?: DialogueAsk; state?: AskState; answer?: string;

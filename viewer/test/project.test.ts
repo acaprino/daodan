@@ -200,6 +200,9 @@ test('the logs keep removed answers and commands readable apart from pending app
   assert.deepEqual(answerLogRow({ ...received[0], answer: 'forget' }), {
     name: 'git.example.com', about: 'Risposta rimossa · bob · 2026-11-28 09:00:00 UTC',
   });
+  assert.deepEqual(answerLogRow({ ...received[0], answer: 'other' as never }), {
+    name: 'git.example.com', about: 'other · bob · 2026-11-28 09:00:00 UTC',
+  });
   const command = { kind: 'tests' as const, root: 'api', runner: 'pytest', argv: ['pytest', '-q'], by: 'user' as const,
     author: 'ada', stated_at: '2026-12-01T10:00:00+00:00' };
   assert.deepEqual(commandLogRow({ ...command, action: 'remove' }), {
