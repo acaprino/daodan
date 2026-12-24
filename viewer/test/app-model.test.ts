@@ -1510,3 +1510,20 @@ test('of a file that a password protects, nothing that names its things is writt
     assert.equal(/billing|prod-eu|ada|"codeLine":7/.test(JSON.stringify(keptNow())), !locked);
   }
 });
+
+test('a second Enter on a secret sends nothing until the conversation has been read again', async () => {
+  const state = (waiting: string[]) => ({ ...ready, dialogue: talk(2, waiting) });
+  let read: (page: unknown) => void = () => undefined;
+  const { model, sources, now, asked } = setup({ '/api/app/dialogue': call => (call.init?.method === 'POST' ? state([])
+    : call.query.get('after') === '0' ? { token: 't', next: 2, messages: [secret], asks: [{ id: 't-1', state: 'waiting' }] } : new Promise(resolve => { read = resolve; })) });
+  const sent = () => asked('/api/app/dialogue').filter(call => call.init?.method === 'POST').length;
+  model.start();
+  sources[0].send('app', state(['t-1']));
+  await turn();
+  const first = model.tellExplorer({ ask: 't-1', value: 'v' });
+  await turn();  // the server has answered, and the conversation is being read
+  assert.deepEqual([await Promise.race([model.tellExplorer({ ask: 't-1', value: 'v' }), turn()]), sent(), now().dialogueBusy], [false, 1, 't-1']);
+  read({ token: 't', next: 2, messages: [], asks: [{ id: 't-1', state: 'answered', answer: '••••' }] });
+  assert.equal(await first, true);
+  assert.deepEqual([now().dialogueBusy, now().dialogue.messages.map(message => message.state)], ['', ['answered']]);
+});

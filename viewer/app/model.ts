@@ -75,7 +75,7 @@ export function createModel(host: Host) {
   let graphRun = '', graphAsked = 0, changesRun = '', changesAsked = 0;
   // The records asked and not answered yet: their run, head and kind; an answer for other ones is dropped (`loadRecords`).
   let recordsAsked = '';
-  let dialogueAsked = false;  // the conversation is being read: one reading at a time
+  let dialogueRead: Promise<void> | undefined;  // the conversation is being read: one reading at a time, which who asks meanwhile waits for
   let flowsRun = '', flowsAsked = 0, flowsFailed = '', flowDetailKey = '', flowDetailAsked = 0;
   let generation = 0, choosing = false, modelsAsked = 0;
   let eventsRun = '', cursors: Cursors = { after: 0, pipeline_after: 0, pulse_after: 0 };
@@ -1061,22 +1061,23 @@ export function createModel(host: Host) {
   // -- the conversation of the UI exploration ----------------------------------------------------------------------------
 
   // What the exploration said since the last reading, read when the state says there is more or a request changed; one reading at a
-  // time, and again if the state moved meanwhile. A refusal is said once and asked again with the next state.
-  async function loadDialogue(): Promise<void> {
-    const wanted = behind(now.dialogue, now.server?.dialogue);
-    if (!wanted || dialogueAsked) return;
-    dialogueAsked = true;
+  // time, which goes on while the state moves meanwhile. A refusal is said once and asked again with the next state.
+  const unread = () => behind(now.dialogue, now.server?.dialogue);
+  function loadDialogue(): Promise<void> {
+    if (!dialogueRead && unread()) dialogueRead = readDialogue();
+    return dialogueRead ?? Promise.resolve();
+  }
+  async function readDialogue(): Promise<void> {
     try {
-      const page = await get<DialoguePage>(`/api/app/dialogue?after=${wanted.after}`);
-      // Asked for a conversation no longer in view, or no longer from there: dropped, as the answers for another run are.
-      if (behind(now.dialogue, now.server?.dialogue)?.after === wanted.after) set({ dialogue: joined(now.dialogue, page) });
+      for (let wanted = unread(); wanted; wanted = unread()) {
+        const page = await get<DialoguePage>(`/api/app/dialogue?after=${wanted.after}`);
+        // Asked for a conversation no longer in view, or no longer from there: dropped, as the answers for another run are.
+        if (unread()?.after === wanted.after) set({ dialogue: joined(now.dialogue, page) });
+      }
     } catch (error) {
       say(causeOf(error), 'error');
-      return;
-    } finally {
-      dialogueAsked = false;
     }
-    return loadDialogue();
+    dialogueRead = undefined;
   }
   // The person's answer to a request of the exploration (`value` null: no answer), or what they write to it; one at a time.
   async function tellExplorer(body: { ask: string; value: string | null } | { say: string }): Promise<boolean> {
@@ -1084,6 +1085,7 @@ export function createModel(host: Host) {
     set({ dialogueBusy: 'ask' in body ? body.ask : 'say' });
     try {
       applyState(await post<AppState>('/api/app/dialogue', body));
+      await loadDialogue();  // until the conversation says the request is settled, its card is still there: busy, it sends nothing twice
       return true;
     } catch (error) {
       say(causeOf(error), 'error');
