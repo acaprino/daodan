@@ -367,6 +367,18 @@ class FakeEngineTest(unittest.TestCase):
                 self.assertEqual(json.loads((self.out / "out/explore.json").read_text(encoding="utf-8"))["seen"],
                                  f"{said}orders.js [user:DAODAN_LOGIN_PASSWORD]")
 
+    def test_the_user_of_a_login_stays_readable_where_a_longer_word_of_the_project_holds_its_letters(self):
+        """The mask replaces inside a word: with `ada` hidden, the project's own `metadata` would come back broken."""
+        (self.project / "src/page.js").write_text("export const metadata = { title: 'Shop' };\n", encoding="utf-8")
+        entered = "-".join(("invented", "pair", "9"))
+        with mock.patch.object(secret_mask, "masked", lambda text, name: {"text": text, "found": 0}):
+            result = self.run_operation(
+                ["emit", "/out/explore.json", json.dumps({"seen": f"metadata, Esci (ada) {entered}"})], outputs=["/out"],
+                secret_env={container.LOGIN_USER: "ada", container.LOGIN_PASSWORD: entered})
+        self.assertEqual(result["state"], "done")
+        self.assertEqual(json.loads((self.out / "out/explore.json").read_text(encoding="utf-8"))["seen"],
+                         "metadata, Esci (ada) [user:DAODAN_LOGIN_PASSWORD]")
+
     def test_private_output_timeout_withholds_text_instead_of_returning_the_unchecked_file(self):
         with mock.patch.object(secret_mask, "masked", side_effect=TimeoutError("scanner quoted unverified-content")):
             result = self.run_operation(["emit", "/out/result.txt", "unverified-content 6732"],
