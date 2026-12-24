@@ -1,0 +1,27 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { asksFirst, isShut, LEAST_PASSWORD, VAULT, vaultErrors, vaultNote } from '../app/vault.ts';
+import type { Vault } from '../app/server.ts';
+
+const vault = (state: Vault['state'], plain = false): Vault => ({ state, cause: null, path: '/home/ada/.cache/daodan/secrets.daodan-vault', plain });
+
+test('a closed vault that holds something asks for its password; one nobody made waits until it is needed', () => {
+  assert.deepEqual((['locked', 'unreadable', 'none', 'open'] as const).map(state => asksFirst(vault(state))), [true, true, false, false]);
+  assert.deepEqual([asksFirst(vault('none', true)), asksFirst(vault('open', true))], [true, false]);  // values given before there was a vault
+  assert.deepEqual((['locked', 'unreadable', 'none', 'open'] as const).map(state => isShut(vault(state))), [true, true, true, false]);
+  assert.deepEqual([asksFirst(undefined), isShut(undefined)], [false, false]);
+});
+
+test('a new password has its least length and is written twice, one that opens is sent as it is', () => {
+  assert.deepEqual(vaultErrors('none', '1234567', '1234567'), { password: `Servono almeno ${LEAST_PASSWORD} caratteri.` });
+  assert.deepEqual(vaultErrors('none', '😀😀😀😀', '😀😀😀😀'), { password: `Servono almeno ${LEAST_PASSWORD} caratteri.` });  // four, as the server counts them
+  assert.deepEqual(vaultErrors('none', '12345678', '1234567'), { again: 'Le due password non sono uguali.' });
+  assert.deepEqual(vaultErrors('none', '12345678', '12345678'), {});
+  assert.deepEqual([vaultErrors('locked', '', ''), vaultErrors('locked', 'breve', '')], [{ password: 'Scrivi la password.' }, {}]);
+});
+
+test('the list of the commands says when the vault keeps from the starts what the person gave', () => {
+  assert.deepEqual([vaultNote(undefined), vaultNote(vault('open')), vaultNote(vault('none'))], [null, null, null]);
+  assert.equal(vaultNote(vault('locked'))?.title, 'La cassaforte è chiusa.');
+  assert.equal(vaultNote(vault('unreadable'))?.title, VAULT.unreadable.title + '.');
+});

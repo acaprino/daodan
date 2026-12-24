@@ -39,6 +39,7 @@ import { AgainCommand } from './step-tools.tsx';
 import type { Snapshot } from './snapshot.ts';
 import type { Place } from './storage.ts';
 import { model, useModel } from './use-model.ts';
+import { VaultDialog } from './vault-dialog.tsx';
 import { graphShown, wholeGraph } from './whole.ts';
 import { toggleWhole } from './work.tsx';
 
@@ -191,6 +192,7 @@ function App() {
       <AgainCommand />
       <CommandDialog />
       <ProjectFileCommands />
+      <VaultDialog />
     </AppWindow>
   </FrameContext>;
 }

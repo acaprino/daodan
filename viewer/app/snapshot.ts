@@ -9,6 +9,7 @@ import type { FieldEntry, ObjectHistory, Project, RecordKind, Records } from './
 import type { SecurityReport } from './security.ts';
 import type { AppState, Checked, Context, Engine, HarnessCatalog, ModelCatalog, Pass, RunEvent } from './server.ts';
 import type { Kept } from './storage.ts';
+import type { VaultView } from './vault.ts';
 
 export type Dependency = {
   name: string; scope: string; state: string; source: string; version?: string; resolved_version?: string; resolution_source?: string; direct?: boolean;
@@ -110,6 +111,8 @@ export type Snapshot = Readonly<{
   envDrafts: EnvDrafts;  // variable profile, per-variable source, CI steps and unsent custom values by slot (`T3.B.35`)
   unsentStarts: Unsent;  // what the server said of the starts with those two, not sent yet
   memoryDraft: string | null;  // what the person typed as the memory of the project's containers, null while nothing (`memoryField`)
+  vaultView: VaultView | null;  // what the window of the vault shows, null while it is closed
+  vaultBusy: boolean; vaultError: string;  // whether the server is being asked from it, and why it refused
 }>;
 
 type Run = Pick<Snapshot, 'server'>;

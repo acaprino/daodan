@@ -8,6 +8,7 @@ import type { StartPort, StartState } from './readiness.ts';
 import type {
   Alternative, AppState, CiStepOption, Command, CommandKind, CommandSource, EnvOption, EnvProfile, EnvVariable, Foreseen, Plan, Readiness, SlotVariables, StartFile,
 } from './server.ts';
+import { VAULTED } from './vault.ts';
 
 // The three kinds (`commands.KINDS`), in the order the form offers them, with their words.
 export const KINDS: readonly { value: CommandKind; label: string }[] = [
@@ -118,7 +119,7 @@ const labelOf = (one: Alternative) => one.argv?.join(' ') || one.runner || one.m
 const aboutOf = (one: Alternative) => [sourceOf(one), one.port || one.deployed ? `porta ${one.port || one.deployed!.port}` : ''].filter(Boolean).join(' · ');
 
 // Environment variable picks per command slot (`T3.B.35`): whole-source profiles (`PROFILES`), per-variable source
-// selection, user-written custom values (sent separately and kept only on this PC, never in `.daodan`), and CI pre-steps.
+// selection, user-written custom values (sent separately and kept only in the vault, never in `.daodan`), and CI pre-steps.
 export const PROFILES: Readonly<Record<EnvProfile, string>> = { ci: 'CI', example: 'Esempio', kubernetes: 'Kubernetes' };
 export const ENV_NONE = '__none__';
 export const ENV_USER = 'user';
@@ -207,7 +208,7 @@ export function resolveSlotEnv(bundle: SlotVariables | undefined, draft: EnvDraf
       ];
       const chosenOpt = found.find(opt => opt.id === pick);
       let note = '';
-      if (pick === ENV_USER) note = 'Resta su questo PC: non entra nel file .daodan.';
+      if (pick === ENV_USER) note = VAULTED;
       else if (chosenOpt?.kind === 'dotenv') note = `Valore letto nel container da ${chosenOpt.source}: mai mostrato né salvato.`;
       else if (chosenOpt?.other_folder && chosenOpt.folder) note = `Dalla CI di ${chosenOpt.folder} (non preselezionata).`;
       else if (found.some(opt => opt.other_folder)) note = 'Include anche valori dalla CI di un’altra cartella (mai preselezionati).';
@@ -293,7 +294,7 @@ export const FEW_PICKS = 5;
 
 // Send one alternative for every eligible slot. When the person
 // changed a slot's variable profile, individual variable source or CI pre-steps, only source ids go into `choices` (`.daodan`),
-// while typed custom values go into `env_values` (kept only on this PC). A start's port goes with its choice.
+// while typed custom values go into `env_values` (kept only in the vault). A start's port goes with its choice.
 export function runBody(groups: readonly Group[], envDrafts: EnvDrafts = {}) {
   const envValues: { kind: 'tests' | 'starts'; root: string; runner: string | null; suite?: string; values: Record<string, string> }[] = [];
   const choices = groups.flatMap(group => group.slots.filter(slot => slot.pick !== NONE).map(slot => {
@@ -395,7 +396,7 @@ export function offerNote(server: AppState | null | undefined): { tone: 'info' |
 export const MAX_START_FILE = 1024 * 1024;
 export const fileWork = (root: string, path: string) => JSON.stringify(['file', root, path]);
 export const fileWords = (path: string, saved: boolean) => saved
-  ? `File ${path} salvato su questo PC. Entra nel container al prossimo avvio.` : `File ${path} tolto da questo PC.`;
+  ? `File ${path} salvato nella cassaforte. Entra nel container al prossimo avvio.` : `File ${path} tolto dalla cassaforte.`;
 
 export const runWords = (enabled: boolean) => enabled
   ? 'Analisi dinamica avviata nel container, test inclusi.'
