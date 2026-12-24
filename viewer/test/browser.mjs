@@ -1129,6 +1129,20 @@ try {
     await phone.locator('main:focus').waitFor();
     assert.deepEqual(sent, [{ password: 'sbagliata' }, { password: 'quella giusta' }, { path, protect: true, password: 'un’altra password' },
       { path, protect: true }, { path, protect: false }, { forget: true }]);
+    // After Daodan started again, the file that waits holds the changes made since it was opened: the window says so, Escape and a
+    // click outside leave it there, and the button that leaves names what goes with it.
+    await phone.evaluate(state => window.setServerState(state), { ...file, locked_file: 'shop.daodan', locked_file_edited: true });
+    await locked.getByText(/^Daodan è ripartito\. shop.daodan contiene le modifiche fatte da quando l’hai aperto/).waitFor();
+    await onField(locked, 'Password');
+    await phone.keyboard.press('Escape');
+    await phone.mouse.click(4, 700);  // outside the window, on what dims the page
+    await (await onField(locked, 'Password')).fill('sbagliata');
+    await phone.keyboard.press('Enter');
+    await locked.getByText('La password non apre questo file.', { exact: true }).waitFor();
+    assert.deepEqual([sent.slice(6), await locked.getByRole('button', { name: 'Annulla', exact: true }).count()], [[{ password: 'sbagliata' }], 0]);
+    await locked.getByRole('button', { name: 'Abbandona le modifiche', exact: true }).click();
+    await locked.waitFor({ state: 'hidden' });
+    assert.deepEqual(sent.slice(6), [{ password: 'sbagliata' }, { forget: true }]);
     await phone.context().close();
   }
   // The conversation of an exploration: what it asks waits in a card of its own, and a secret is typed in the field that hides it. What is
