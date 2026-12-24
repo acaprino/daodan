@@ -1226,7 +1226,8 @@ def _labels(values: dict[str, dict[str, str]]) -> dict[str, list[str]]:
         for name, value in found.items():
             # also without the white space around it: a paste leaves a space nobody sees, and a reader that trims a
             # line (`app.cjs`, `tail`) then shows the value without it
-            for form in dict.fromkeys((value, value.strip())):
+            # nothing for a value that is not there: the run says its own gap for it (`missing selected value`)
+            for form in dict.fromkeys((value, value.strip())) if value else ():
                 if form:
                     labels.setdefault(form, []).append(f"{path}:{name}")
     return labels
@@ -1619,7 +1620,8 @@ def clean_run(engine: Engine, run: tuple[Path, dict], *, keep_images=(), keep_vo
 
 def sweep(engine: Engine) -> None:
     """The containers, networks, volumes and kept images of this engine on record for a process that has ended,
-    removed by name, and its temporary folder, with the copy and the logs it had not checked. An entry without
+    removed by name, and its temporary folder, with the copy and the logs it had not checked: the folder also where
+    another engine, or another version of this one, started the run. An entry without
     containers, networks or folders, as a run wrote it before it recorded them, is read all the same."""
     folder = volume_registry()
     for entry in sorted(folder.glob("*.json")) if folder.is_dir() else []:
@@ -1630,17 +1632,29 @@ def sweep(engine: Engine) -> None:
             # A PID can already belong to another process after a reboot. Where
             # the OS or an older receipt lacks a start time, keep a live PID.
             started = held.get("process_started")
-            if held["engine"] != engine.name or (started is not None and (not isinstance(started, str) or not started)):
+            if started is not None and (not isinstance(started, str) or not started):
                 continue
             from daodan.core import engine_pass
             if engine_pass._pass_alive({"pid": held["pid"], "process_started": started}):
+                continue
+            folders = [name for name in held.get("folders") or () if isinstance(name, str) and SCRATCH_NAME.fullmatch(name)]
+            if held["engine"] != engine.name:
+                # A folder is the host's, whatever engine started the run, and the engine's name holds its versions:
+                # after an update the log a killed run had not checked would stay for good. The rest waits for its engine.
+                left = [name for name in folders if not _scratch_removed(name)]
+                rest = {key: part for key, part in held.items() if key != "folders"}
+                if left or any(held.get(kind) for kind in ("volumes", "images", "containers", "networks")):
+                    partial = entry.with_suffix(".partial")
+                    partial.write_text(json.dumps({**rest, **({"folders": left} if left else {})}), encoding="utf-8")
+                    os.replace(partial, entry)
+                else:
+                    entry.unlink(missing_ok=True)
                 continue
             names = [name for name in held["volumes"] if run_name(name, VOLUMES)]
             images = [name for name in held.get("images") or () if isinstance(name, str)
                       and (IMAGE_NAME.fullmatch(name) or is_app_image(name))]
             containers = [name for name in held.get("containers") or () if run_name(name, CONTAINERS)]
             networks = [name for name in held.get("networks") or () if run_name(name, NETWORKS)]
-            folders = [name for name in held.get("folders") or () if isinstance(name, str) and SCRATCH_NAME.fullmatch(name)]
         except (OSError, ValueError, KeyError, TypeError, OverflowError):
             continue
         # A failed retry must not assign the receipt to the new holder of the PID.

@@ -382,6 +382,13 @@ class FakeEngineTest(unittest.TestCase):
                                  "refused SHOP_SETTING: [user:SHOP_SETTING]")
                 self.assertNotIn(given.encode(), b"".join(p.read_bytes() for p in self.out.rglob("*") if p.is_file()))
 
+    def test_a_variable_chosen_and_not_given_is_a_gap_with_its_remedy_and_not_an_error_of_the_mask(self):
+        """`dynamic.resolve_env` gives None for a variable the person chose to supply and did not: the mask is
+        built before the run's own check, and has nothing to register for it."""
+        result = self.run_operation(["exit", "0"], secret_env={"SHOP_SETTING": None})
+        self.assertEqual((result["state"], result["cause"], result["remedy"]),
+                         ("gap", "missing selected value for SHOP_SETTING", "supply the value or change the selection"))
+
     def test_the_user_of_a_login_that_is_a_word_of_the_project_does_not_hide_its_pages(self):
         (self.project / "admin").mkdir()
         (self.project / "admin/orders.js").write_text("fetch('/api/orders')\n", encoding="utf-8")
@@ -510,15 +517,26 @@ class FakeEngineTest(unittest.TestCase):
             f"{container.SCRATCH}MINE", container.SCRATCH, 7, None]}), encoding="utf-8")
         (self.registry / "running.json").write_text(json.dumps({
             "engine": "fake", "pid": os.getpid(), "volumes": [], "folders": [f"{container.SCRATCH}alive_0"]}), encoding="utf-8")
+        # the engine's name holds its versions: a run killed before an update leaves a folder all the same, and only
+        # the folder goes, as the rest is another engine's to remove
+        older = [f"{container.SCRATCH}older_0", f"{container.SCRATCH}older_1"]
+        for name in older:
+            (tmp / name).mkdir()
+        for stem, kept in (("older", {"volumes": ["daodan-run-older"]}), ("oldest", {"volumes": []})):
+            (self.registry / f"{stem}.json").write_text(json.dumps({
+                "engine": "fake@before", "pid": dead, "folders": [older.pop()], **kept}), encoding="utf-8")
         with mock.patch.object(tempfile, "tempdir", str(tmp)):
             container.sweep(self.engine)
+            self.assertEqual(json.loads((self.registry / "older.json").read_text(encoding="utf-8")),
+                             {"engine": "fake@before", "pid": dead, "volumes": ["daodan-run-older"]})
+            self.assertFalse((self.registry / "oldest.json").exists())
             left = sorted(("kept", f"{container.SCRATCH}alive_0", link))
             self.assertEqual(sorted(path.name for path in tmp.iterdir()), left)
             self.assertEqual(json.loads((self.registry / "killed.json").read_text(encoding="utf-8"))["folders"], [link])
             self.assertEqual(self.run_operation(["exit", "0"])["state"], "done")  # a run that ends leaves none of its own
             self.assertEqual(sorted(path.name for path in tmp.iterdir()), left)
         self.assertTrue(all((folder / "file").is_file() for folder in (tmp / "kept", other, tmp / f"{container.SCRATCH}alive_0")))
-        self.assertEqual(sorted(entry.stem for entry in self.registry.glob("*")), ["killed", "running"])
+        self.assertEqual(sorted(entry.stem for entry in self.registry.glob("*")), ["killed", "older", "running"])
 
     def test_private_output_does_not_publish_a_password_cut_at_the_log_limit(self):
         def truncated(engine, box, handle, *_args, **_kwargs):
