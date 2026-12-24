@@ -72,9 +72,10 @@ function inventory(root, owner, queries) {
         continue
       }
       const direct = owner === parent
-      if (!direct && locations.has(location)) continue
+      const firstVisit = !locations.has(location)
+      if (!direct && !firstVisit) continue
       locations.add(location)
-      children.push(node)
+      if (firstVisit) children.push(node)
       const row = { name, version, location, direct }
       if (edge.name !== name) row.alias = edge.name
       installed.push(row)

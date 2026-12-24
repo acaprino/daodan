@@ -41,13 +41,16 @@ def _listed(answer: dict) -> list[dict]:
     """The packages a `poetry show --format json` printed: its last line, the JSON list."""
     lines = (answer.get("stdout") or "").strip().splitlines()
     found = json.loads(lines[-1]) if lines else []
+    if not isinstance(found, list):
+        raise ValueError("expected a JSON list")
     return [item for item in found if isinstance(item, dict) and item.get("name")]
 
 
 def _declared(context, manifest: str) -> tuple[str, str | None]:
     """The project's name and version as its pyproject.toml declares them (`[project]`, else `[tool.poetry]`)."""
     data = tomllib.loads(context.inventory.text(manifest) or "")
-    for table in (data.get("project") or {}, (data.get("tool") or {}).get("poetry") or {}):
+    for table in (python_manifests.table(data.get("project")),
+                  python_manifests.table(python_manifests.table(data.get("tool")).get("poetry"))):
         if table.get("name"):
             return str(table["name"]), (str(table["version"]) if table.get("version") else None)
     return posixpath.basename(posixpath.dirname(manifest)) or ".", None
@@ -77,7 +80,12 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             gaps.append({"kind": "model_failed", "path": folder, "detail": f"poetry show printed no JSON: {error}"})
             continue
         manifest = posixpath.join(folder, "pyproject.toml").removeprefix("./")
-        name, version = _declared(context, manifest)
+        try:
+            name, version = _declared(context, manifest)
+        except (tomllib.TOMLDecodeError, ValueError) as error:
+            gaps.append({"kind": "model_partial", "path": manifest,
+                         "detail": f"Cannot read project metadata in {manifest}: {error}"})
+            name, version = posixpath.basename(posixpath.dirname(manifest)) or ".", None
         locked = sorted(locked, key=lambda item: (canonicalize_name(item["name"]), str(item.get("version"))))
         indices: dict[str, list[int]] = {}
         for index, item in enumerate(locked, start=1):

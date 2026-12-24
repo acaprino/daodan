@@ -1087,10 +1087,11 @@ def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, fam
             server = dynamic.control_calls(snapshot, observer, controls) if observer else {}
             by_caller = {}
             for edge in edges:
-                if edge.get("reference_id") is not None and edge.get("caller"):
+                if (edge.get("reference_id") is not None and edge.get("caller")
+                        and edge.get("verdict") != "dead-end" and edge.get("confidence") != "uncertain"):
                     by_caller.setdefault(edge["caller"], []).append(edge)
             for number, control in enumerate(controls):
-                rows = server.get(number, [])
+                rows = list(server.get(number, []))
                 caught = control.get("handler") or {}
                 handler_id = decl_at(
                     caught.get("source") or caught.get("url"),
@@ -1107,7 +1108,9 @@ def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, fam
                         ran_ids.add(handler_id)
                     for caller in sorted(ran_ids):
                         for edge in by_caller.get(caller, ()):
-                            if edge.get("target_id") in ran_ids or edge.get("verdict") == "external":
+                            # Only project callees whose body also ran during this press belong to the interval;
+                            # static `external` edges on unexecuted branches are never attributed to a click.
+                            if edge.get("target_id") in ran_ids:
                                 rows.append(edge)
                 joined = {}
                 for row in rows:
@@ -1119,6 +1122,8 @@ def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, fam
                         **({"callee_name": decl_names[callee]} if callee in decl_names else {}),
                         "reference_id": row["reference_id"], "file": row["file"], "line": row["l0"],
                         "verdict": row["verdict"], "resolver": row["resolver"],
+                        **({"confidence": row["confidence"]} if row.get("confidence") else {}),
+                        **({"conflict": True} if (row.get("payload") or {}).get("conflict") else {}),
                     }
                     joined.setdefault((caller, callee, item["reference_id"]), item)
                 if joined:
@@ -1216,7 +1221,8 @@ def explore(
     checks: list[dict] | None = None,
 ) -> AppResult:
     """Plan UI exploration from `record_`, `technologies`, and cached `ui.json`, run in container, cache on `digest`."""
-    from daodan.core import commands, edge_store, observed_entries, technologies, ui_context
+    from daodan.core import (commands, edge_store, egress, egress_proxy, node_preparation,
+                             observed_entries, technologies, ui_context)
     from daodan.core.dynamic import execution_cache
 
     planned = plan(
@@ -1235,15 +1241,20 @@ def explore(
     drivers = hashlib.sha256()
     prep_files = sorted(Path(runner.preparation.__file__).resolve().parent.glob("*.py"))
     for path in (Path(__file__), Path(runner.__file__), Path(runner.container.__file__), Path(module_runtime.__file__),
+                 Path(node_preparation.__file__), Path(passive_run.__file__), Path(zap.__file__),
+                 Path(egress.__file__), Path(egress_proxy.__file__),
                  *prep_files,
                  *DRIVERS, runner.WINDOW_PROBE, runner.WINDOW_READER, runner.WINDOW_TK, javascript.RECORDER,
                  javascript.PLAYWRIGHT_PREPARE, python_tests.RECORDER,
                  runner.preparation.libraries.TABLE):
         drivers.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())
+    user_vars = list(planned["beside"].get("user_vars") or ())
+    for per in (planned["beside"].get("per_app") or {}).values():
+        user_vars.extend(per.get("user_vars") or ())
     secret_hashes = {}
-    if planned["beside"].get("user_vars"):
+    if user_vars:
         all_user = commands.env_values(str(Path(project).resolve()))
-        for root, var_name in planned["beside"]["user_vars"]:
+        for root, var_name in dict.fromkeys(tuple(item) for item in user_vars):
             val = (all_user.get(commands.env_slot_key("starts", root)) or {}).get(var_name)
             if val is not None:
                 secret_hashes[f"{root}:{var_name}"] = hashlib.sha256(val.encode("utf-8")).hexdigest()
@@ -1274,5 +1285,5 @@ def explore(
     if (choices is None and graph_key is not None and seen["state"] == "ran" and planned["apps"]
             and execution_cache.reusable(seen["gaps"], planned["gaps"])):
         Path(folder).mkdir(parents=True, exist_ok=True)
-        cache.write_text(json.dumps({"key": key, "result": seen}), encoding="utf-8")
+        execution_cache._write_json_atomic(cache, {"key": key, "result": seen})
     return seen

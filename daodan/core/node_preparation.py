@@ -110,7 +110,8 @@ def analysis():
                     engine.stop()
 
 
-def options(restored: dict, toolchains=(), hosts=(), *, steps=()) -> tuple[list[str], dict]:
+def options(restored: dict, toolchains=(), hosts=(), *, steps=(), env=None, services=(),
+            keep_root: bool = False) -> tuple[list[str], dict]:
     """The standalone restore, its packages' lifecycle scripts as `run_in_container`'s `generate` (behind the
     run's proxy, `preparation.rebuild`), or the instructions to build both once in the current analysis."""
     alone = {"generate": "\n".join(restored["generate"])} if restored.get("generate") else {}
@@ -119,9 +120,12 @@ def options(restored: dict, toolchains=(), hosts=(), *, steps=()) -> tuple[list[
         return restored["lines"], alone
     from daodan.core import container
     beside = container.BESIDE.get()
-    if any(step.get("packages") for step in (steps or (beside[2] if beside else ()))):
-        return restored["lines"], alone  # shared volumes do not carry the CI image's headers
-    if beside and (beside[1] or (beside[0] and beside[2])):
+    effective_services = services or (beside[0] if beside else ())
+    effective_env = env or (beside[1] if beside else {})
+    effective_steps = steps or (beside[2] if beside else ())
+    if keep_root or any(step.get("packages") for step in effective_steps):
+        return restored["lines"], alone  # shared volumes do not carry the CI image's headers or root state
+    if effective_env or (effective_services and effective_steps):
         # A lifecycle hook may require the CI's environment or a service already running beside the CI steps.
         return restored["lines"], alone
     chains = preparation.toolchains([t for t in toolchains if t.get("tool") == "node" and t.get("version")])
@@ -243,7 +247,7 @@ def _seed(engine, image, request, limits, timeout, out_dir, shared, lock, owner,
         # the copy given to `NOBODY`, Node installed as root without /work, the restore as `NOBODY` (`T3.A.6b`)
         for step in (lambda: container.own(engine, image, shared, mounts, limits, timeout, out_dir, False),
                      lambda: container.tool_phase(engine, image, request["tools"], network, env, mounts[1], limits,
-                                                  timeout, out_dir, log="node-restore")):
+                                                  timeout, out_dir, log="node-restore", paused=paused)):
             made = step()
             container.append_record(out_dir / container.RECORD_NAME, {**made, "preparation": lock.name})
             if made.get("outcome") != "exited" or made.get("exit_code") != 0:
@@ -269,7 +273,7 @@ def _seed(engine, image, request, limits, timeout, out_dir, shared, lock, owner,
                                  [*denied, *closed, *egress.approval_gap(asked)])
         log = Path(began).read_text(encoding="utf-8", errors="replace")  # the restore's, then the scripts'
         gaps = [*preparation.log_gaps(log), *denied, *closed]
-        if not gaps:  # a partial install remains usable by this consumer alone
+        if not gaps and not asked:  # a partial install or one with unapproved hosts stays local to this consumer
             ready.write_text(token, encoding="ascii")
         finished = True
     finally:

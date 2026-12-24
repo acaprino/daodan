@@ -19,6 +19,11 @@ classes and of the `external_classes` asked for, kept as `javap.json`.
 name, Java has no aliases, and implementations come from `is_implementation`. `static` names the calls through
 `super`, bound statically, which take no implementation; `same_range` keeps an enum constant from aliasing the
 constructor it runs.
+
+Container runs receive the memory and CPU budget `preparation.resources(preparation.jvm, ...)` grants (`jvm.run`,
+with HotSpot `-XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport`, `-XX:ActiveProcessorCount=$DAODAN_CPUS` and
+`-Dorg.gradle.workers.max=$DAODAN_CPUS`). Past its heap the JVM reports `OutOfMemoryError` in the build output; past
+the container's cgroup limit the kernel kills it (`memory_limit_reached`).
 """
 from __future__ import annotations
 

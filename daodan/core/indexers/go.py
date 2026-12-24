@@ -21,6 +21,11 @@ the shared traversal follows for members. `hops` reads the statement that define
 leads to the function the snapshot declares there. `prepare` gives what Go's universe scope declares (`len`, a
 conversion `string(b)`, `err.Error` of the predeclared `error`), which scip-go writes no occurrence of, the
 symbol of Go's `builtin` package: an external end.
+
+Container runs receive the memory and CPU budget `preparation.resources(preparation.go, ...)` grants (at least
+`MEMORY`, with `DAODAN_CPUS`, `GOMAXPROCS` and taskset affinity in both `_boxed` and `_docker`); Go sizes its
+runtime pools from that budget. Past the container's cgroup limit the kernel kills the process
+(`memory_limit_reached`, reported in the run's failure).
 """
 from __future__ import annotations
 
@@ -667,11 +672,13 @@ def _docker(project: Path, work_dir: Path, files: list[str], roots: set[str], bu
                  f"( cd {shlex.quote(plan['workdir'])} && mkdir -p {SCIP_GO_OUT}/resolved"
                  f" && cp go.mod go.sum {SCIP_GO_OUT}/resolved/ ) || true"]
         out_dir = Path(work_dir) / f"docker-{len(runs)}"
+        budget = preparation.resources(preparation.go, project=project, least=MEMORY)
+        budget.pop("env", None)  # docker_build.run sets env={"HOME": "/root"}
         started = time.monotonic()
         result = docker_build.run(project, out_dir, plan, ["env", "GOPROXY=off", f"{preparation.T}/bin/scip-go",
                                                            f"--output={SCIP_GO_OUT}/index.scip", "./..."],
                                   setup=setup, files=preparation.NEEDS["go"]["files"], outputs=[SCIP_GO_OUT],
-                                  timeout=1800)
+                                  **budget, timeout=1800)
         log = out_dir / "prepare.log"
         said = log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
         step = docker_build.failed_step(plan, build, said, _first_error)

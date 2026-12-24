@@ -52,16 +52,21 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
 
 
 def _label_path(label: str, top: str) -> str | None:
-    """`//pkg:file` as the file's path from the project's root; None for a label of another repository."""
+    """`//pkg:file` (or `@@//pkg:file`) as the file's path from the project's root; None for another repository."""
+    label = label.removeprefix("@@")
     if not label.startswith("//"):
         return None
     package, _, name = label[2:].partition(":")
-    return posixpath.normpath(posixpath.join(top, package, name or PurePosixPath(package).name))
+    path = posixpath.normpath(posixpath.join(top, package, name or PurePosixPath(package).name))
+    return None if path.startswith("/") or path == ".." or path.startswith("../") else path
 
 
-def _mod_graph_nodes(module: dict) -> list[dict]:
-    """Flatten `bazel mod graph --output=json` tree into `package_graphs` nodes (`name`, `version`, `dependencies`)."""
-    nodes: dict[str, dict] = {}
+def _mod_graph_nodes(module: dict, mod_path: str | None = None) -> list[dict]:
+    """Flatten `bazel mod graph --output=json` tree into indexed `package_graphs` nodes."""
+    order: list[str] = []
+    meta: dict[str, dict] = {}
+    edges: dict[str, set[str]] = {}
+    visited: set[str] = set()
 
     def walk(item: dict) -> str | None:
         if not isinstance(item, dict):
@@ -70,27 +75,43 @@ def _mod_graph_nodes(module: dict) -> list[dict]:
         name = item.get("name") or (key.split("@", 1)[0] if isinstance(key, str) else None)
         if not isinstance(key, str) or not isinstance(name, str) or not name:
             return None
-        version = item.get("version") or (key.split("@", 1)[1] if "@" in key else "")
-        entry = nodes.setdefault(key, {"name": name, "version": version, "dependencies": []})
-        for child in item.get("dependencies") or ():
-            child_key = walk(child)
-            if child_key and child_key != key:
-                child_name = nodes[child_key]["name"]
-                if child_name not in entry["dependencies"]:
-                    entry["dependencies"].append(child_name)
+        if key not in meta:
+            version = item.get("version") or (key.split("@", 1)[1] if "@" in key else "")
+            meta[key] = {"name": name, "version": version}
+            edges[key] = set()
+            order.append(key)
+        elif not meta[key]["version"] and item.get("version"):
+            meta[key]["version"] = item["version"]
+        deps = item.get("dependencies") or ()
+        if deps and key not in visited:
+            visited.add(key)
+            for child in deps:
+                child_key = walk(child)
+                if child_key and child_key != key:
+                    edges[key].add(child_key)
         return key
 
-    walk(module)
-    for entry in nodes.values():
-        entry["dependencies"].sort()
-    return list(nodes.values())
+    root_key = walk(module)
+    index = {key: i for i, key in enumerate(order)}
+    nodes = []
+    for key in order:
+        entry = {**meta[key], "dependencies": [{"to": index[dep]} for dep in sorted(edges[key], key=index.__getitem__)]}
+        if key == root_key and mod_path:
+            entry["manifest"] = mod_path
+        nodes.append(entry)
+    return nodes
 
 
-def _rule_location(location: str, root: str | None) -> tuple[str, int | None]:
+def _rule_location(location: str, root: str | None) -> tuple[str | None, int | None]:
     parts = location.rsplit(":", 2)
     path = parts[0]
     line = int(parts[1]) if len(parts) == 3 and parts[1].isdigit() else None
-    manifest = posixpath.relpath(path, root) if root and posixpath.isabs(path) else path
+    if root and posixpath.isabs(path):
+        manifest = posixpath.relpath(posixpath.normpath(path), posixpath.normpath(root))
+    else:
+        manifest = posixpath.normpath(path)
+    if manifest.startswith("/") or manifest == ".." or manifest.startswith("../"):
+        return None, line
     return manifest, line
 
 
@@ -112,7 +133,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             if not module.get("name"):  # a MODULE.bazel that declares no module(name = ...)
                 gaps.append({"kind": "model_partial", "path": mod_path, "detail": "bazel mod: the module has no name",
                              "remedy": "Declare module(name = ...) in MODULE.bazel."})
-            mod_nodes = _mod_graph_nodes(module)
+            mod_nodes = _mod_graph_nodes(module, mod_path)
             if mod_nodes:
                 graphs.append({"ecosystem": NAME, "path": mod_path, "nodes": mod_nodes})
             continue
@@ -120,30 +141,34 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             gaps.append({"kind": "model_partial", "path": top,
                          "detail": f"bazel query: {quoted(result['stderr'])[-300:]}"})
         rules = [json.loads(line)["rule"] for line in result["stdout"].splitlines() if line.strip()]
-        labels = {rule["name"] for rule in rules}
+        labels = {rule["name"].removeprefix("@@") for rule in rules if rule["name"].removeprefix("@@").startswith("//")}
         members = []
         test_labels = []
         for rule in rules:
+            label = rule["name"].removeprefix("@@")
+            if not label.startswith("//"):
+                continue
             values = {a["name"]: a.get("stringListValue") or [] for a in rule.get("attribute", [])
                       if a.get("explicitlySpecified")}
-            package, _, target_name = rule["name"][2:].partition(":")
+            package, _, target_name = label[2:].partition(":")
             folder = posixpath.normpath(posixpath.join(top, package)) if package else top
-            sources = sorted({p for key in SOURCES for label in values.get(key, [])
-                              for p in [_label_path(label, top)] if p})
+            sources = sorted({p for key in SOURCES for src in values.get(key, [])
+                              for p in [_label_path(src, top)] if p})
             rule_class = rule["ruleClass"]
             config = {"rule": rule_class, "sources": sources}
             defines = sorted({d for key in DEFINES for d in values.get(key, [])})
             if defines:
                 config["build_tags"] = defines
             manifest, line = _rule_location(rule["location"], result.get("root"))
-            deps = sorted(d for d in values.get("deps", []) if d in labels)
+            if manifest is None:
+                continue
+            deps = sorted(d for raw in values.get("deps", []) if (d := raw.removeprefix("@@")) in labels)
             members.append(folder)
-            units.append({"name": rule["name"], "kind": "bazel-target", "root": folder,
+            units.append({"name": label, "kind": "bazel-target", "root": folder,
                           "manifest": manifest,
                           "source_roots": sorted({_folder(s) for s in sources}),
                           "depends_on": deps, "config": config})
             listing = listings.setdefault(manifest, {"path": manifest, "nodes": [], "partial": False})
-            label = rule["name"]
             if rule_class.endswith("_binary"):
                 listing["nodes"].append({**command_nodes.tool_node(manifest, manifest, line, target_name,
                                                                    [NAME, "run", label], needs=deps or None),

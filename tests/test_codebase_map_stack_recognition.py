@@ -747,3 +747,52 @@ def test_the_real_tool_recognizes_the_python_ui_frameworks(real_stack, tmp_path)
         assert by_id[ident]["category"] == "framework"
         assert "subcategory" not in by_id[ident]
 
+
+def test_refused_rejects_drive_relative_ignore_entries():
+    assert stack_recognition._refused("ignore", "a:1") is True
+    assert stack_recognition._refused("ignore", "C:foo") is True
+    assert stack_recognition._refused("ignore", "gen/p,q") is False
+
+
+def test_post_snapshot_symlinked_expected_file_fails_verification(tmp_path, monkeypatch):
+    manifest = snapshot_of(tmp_path, {"api/requirements.txt": "redis==1\n", "api/other.txt": "redis==1\n"})
+    target = tmp_path / "app/api/requirements.txt"
+    target.unlink()
+    try:
+        os.symlink("other.txt", target)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlink creation unavailable")
+    calls = []
+    monkeypatch.setattr(stack_analyser, "run", lambda *args, **kwargs: calls.append(args) or component())
+    record = stack_recognition.run(manifest, registry(REDIS))
+    assert calls == []
+    assert record["ran"] == [] and record["found"] == []
+    assert stack_recognition.tools(record) is None
+    assert any(g.get("kind") == "checker_failed" and "source unavailable" in g.get("detail", "")
+               for g in record["gaps"])
+
+
+def test_excluded_declaration_does_not_count_as_evidence_malformed():
+    item = {"type": "npm", "name": "demo", "path": "vendor/package.json", "source": "stack-analyser"}
+    kept = {"type": "npm", "name": "real", "path": "package.json", "source": "stack-analyser"}
+    packages = []
+    _, gaps = stack_recognition.found(
+        {"declarations": [item, kept], "evidence": [], "childs": []},
+        {"entries": []}, {"package.json", "vendor/package.json"}, ("vendor",), packages=packages)
+    assert packages == [{"ecosystem": "npm", "name": "real", "declared_in": "package.json"}]
+    assert gaps == []
+
+
+def test_found_ids_rejects_missing_or_empty_digest(tmp_path, monkeypatch):
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "cache"))
+    manifest = tmp_path / "snapshot/manifest.sqlite"
+    manifest.parent.mkdir()
+    record = {
+        "schema": stack_recognition.SCHEMA,
+        "checkers": [{"checker": "stack-analyser", "state": "ran"}],
+        "found": [{"id": "redis", "signs": [{"source": "stack-analyser", "strength": "declared"}]}],
+    }
+    stack_recognition._publish(manifest, record)
+    assert stack_recognition.found_ids(manifest, None) is None
+    assert stack_recognition.found_ids(manifest, "") is None
+

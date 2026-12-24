@@ -233,17 +233,20 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
                 **{f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)
                    for url, digest, name in needs["files"]}}
 
-    result = container.run_in_container(
-        project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir,
-        prepare=["sh", "-c", prepare], outputs=[OUT],
-        **preparation.resources(preparation.rust, project=project, least=MEMORY),
-        timeout=BUILD + callgrind.SYMBOLIZE + len(runs) * (LIMIT + 60),
-        engine=engine, inputs=inputs, tools=needs["tools"],
-        registries=container.REGISTRIES + tuple(dict.fromkeys(  # with the hosts the project declares (`dynamic.run`)
-            [*needs["hosts"], *(planned.get("declared") or {}).get("hosts", ())])))
+    codes: dict[str, str] = {}
+    with container.phase_reporting(None, read_status=lambda text: dynamic.capture_codes(codes, text)):
+        result = container.run_in_container(
+            project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir,
+            prepare=["sh", "-c", prepare], outputs=[OUT],
+            **preparation.resources(preparation.rust, project=project, least=MEMORY),
+            timeout=BUILD + callgrind.SYMBOLIZE + len(runs) * (LIMIT + 60),
+            engine=engine, inputs=inputs, tools=needs["tools"],
+            registries=container.REGISTRIES + tuple(dict.fromkeys(  # with the hosts the project declares (`dynamic.run`)
+                [*needs["hosts"], *(planned.get("declared") or {}).get("hosts", ())])))
 
     def stopped() -> bool:  # a run's command exited with an error
-        return any(_text(back / f"tests-{number}.code").split()[:1] not in ([], ["0"]) for number in range(len(runs)))
+        return any(dynamic.read_code(back / f"tests-{number}.code", codes).split()[:1] not in ([], ["0"])
+                   for number in range(len(runs)))
 
     package_gaps = pkgconfig.gaps(back) if result["state"] == "done" and stopped() else []
     if result["state"] == "gap":
@@ -256,15 +259,15 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
         return {"state": "failed", "cause": result.get("cause") or "the container run failed",
                 "remedy": f"see prepare.log and execute.log in {out_dir}", "sites": [], "runs": [], "gaps": gaps,
                 "facts": {}}
-    failed = callgrind.recorder_failed(back, result["state"])
+    failed = callgrind.recorder_failed(back, result["state"], codes)
     if failed:
         return {"state": "ran", "sites": [], "runs": [], "gaps": [*gaps, failed], "facts": {}}
     entries = []
     for number, run in enumerate(runs):
-        entry, own = _outcome(run, _text(back / f"tests-{number}.code"), _text(back / f"tests-{number}.log"),
-                              result["state"],
+        entry, own = _outcome(run, dynamic.read_code(back / f"tests-{number}.code", codes),
+                              _text(back / f"tests-{number}.log"), result["state"],
                               result.get("memory", MEMORY))
         entries.append(entry)
         gaps += own
     sites, facts = callgrind.read(back, project)
-    return {"state": "ran", "sites": sites, "runs": entries, "gaps": [*gaps, *callgrind.gaps(back)], "facts": facts}
+    return {"state": "ran", "sites": sites, "runs": entries, "gaps": [*gaps, *callgrind.gaps(back, codes)], "facts": facts}

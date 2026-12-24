@@ -19,15 +19,14 @@ from pathlib import Path, PurePosixPath
 
 from packaging.markers import InvalidMarker, Marker
 
-SCRIPT_DIR = Path(__file__).resolve().parent
-
-from daodan.core import confinement  # noqa: E402
-from daodan.core import container  # noqa: E402
-from daodan.core import service_registry  # noqa: E402
-from daodan.core import stack_analyser  # noqa: E402
-from daodan.core import versions  # noqa: E402
-from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
-from daodan.formats import SOURCES as LANGUAGE_BY_EXTENSION  # noqa: E402
+from daodan.core import analysis_services
+from daodan.core import confinement
+from daodan.core import container
+from daodan.core import service_registry
+from daodan.core import stack_analyser
+from daodan.core import versions
+from daodan.core.snapshot_store import inventory_digest, open_snapshot
+from daodan.formats import SOURCES as LANGUAGE_BY_EXTENSION
 
 SCHEMA, FILE = "daodan/stack/v3", "stack.json"
 HOST_SOURCE = f"stack-analyser@{stack_analyser.VERSION}"
@@ -55,7 +54,7 @@ def _refused(option: str, entry: str) -> bool:
     that holds a separator, a path that starts with a drive letter or has a `..` segment."""
     if option == "skipDirs":
         return "/" in entry or "\\" in entry
-    return (entry[:1].isascii() and entry[:1].isalpha() and entry[1:2] == ":" and entry[2:3] in ("/", "\\")
+    return (entry[:1].isascii() and entry[:1].isalpha() and entry[1:2] == ":"
             or ".." in entry.replace("\\", "/").split("/"))
 
 
@@ -154,20 +153,24 @@ def _extension_sites(evidence: dict, files: set[str], excluded: tuple[str, ...],
 
 
 TEXT_FIELDS = ("version", "marker", "group", "target", "alias")  # a declaration's optional facts, as Stack Analyzer writes them
+_EXCLUDED = object()
 
 
-def _package(item, files: set[str], excluded: tuple[str, ...]) -> dict | None:
+def _package(item, files: set[str], excluded: tuple[str, ...]) -> dict | object | None:
     """Only explicit declarations of the verified copy. The component's legacy triples have no site."""
     if not isinstance(item, dict) or item.get("source") != "stack-analyser":
         return None
     kind, name, path = (item.get(k) for k in ("type", "name", "path"))
     line = item.get("line")
     if (not all(_identifier(s) and s.strip() for s in (kind, name, path))
-            or kind not in stack_analyser.ECOSYSTEMS or path not in files or "#" in path
-            or service_registry._is_excluded(path, excluded)
+            or kind not in stack_analyser.ECOSYSTEMS or "#" in path
             or (line is not None and (type(line) is not int or line < 1))
             or any(k in item and not _identifier(item[k]) for k in TEXT_FIELDS)
             or item.get("inherited", True) is not True):
+        return None
+    is_excluded = (".." not in path.replace("\\", "/").split("/")
+                   and service_registry._is_excluded(path, excluded))
+    if not is_excluded and path not in files:
         return None
     ecosystem = stack_analyser.ECOSYSTEMS[kind]
     fields = {key: item[key] for key in (*TEXT_FIELDS, "inherited") if item.get(key)}
@@ -186,6 +189,8 @@ def _package(item, files: set[str], excluded: tuple[str, ...]) -> dict | None:
                 fields["marker"] = str(Marker(fields["marker"]))
         except InvalidMarker:
             return None
+    if is_excluded:
+        return _EXCLUDED
     if "version" in fields:
         fields["version"] = versions.library_request(ecosystem, fields["version"])
     return {"ecosystem": ecosystem, "name": name, "declared_in": f"{path}#L{line}" if line else path,
@@ -251,7 +256,10 @@ def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...
                 malformed += 1
         if packages is not None:
             for item in rows(component, "declarations"):
-                if package := _package(item, files, excluded):
+                package = _package(item, files, excluded)
+                if package is _EXCLUDED:
+                    continue
+                if isinstance(package, dict):
                     key = tuple(package.items())
                     if key not in seen:
                         seen.add(key)
@@ -374,7 +382,7 @@ def run(manifest: Path, registry: dict | None = None) -> dict:
         with tempfile.TemporaryDirectory(prefix="daodan-stack-source-") as directory:
             copy = Path(directory)
             try:
-                _scanner_input(root, copy, expected, fork_excluded)
+                _scanner_input(root, copy, expected, left_out)
             except ValueError as error:
                 raise container.Gap(str(error), "refresh the snapshot before recognizing technologies") from error
             answer = stack_analyser.run(copy, skip_dirs=skip_dirs, ignore=ignore)
@@ -386,7 +394,7 @@ def run(manifest: Path, registry: dict | None = None) -> dict:
         if "mentions" not in payload or "hostGaps" not in payload:
             gaps.append({"kind": "host_contract_missing"})
     except container.Gap as gap:
-        _failed("stack-analyser", f"{gap.cause} ({gap.remedy})", checkers, gaps)
+        _failed("stack-analyser", f"{analysis_services.quoted(gap.cause)} ({gap.remedy})", checkers, gaps)
     except Exception as error:  # Unexpected tool diagnostics can contain source text.
         _failed("stack-analyser", type(error).__name__, checkers, gaps)
     packages, hints = [], []
@@ -438,6 +446,7 @@ def _inputs(manifest: Path, registry: dict) -> tuple[str, str]:
 def _receipt(target: Path) -> Path:
     """Keep the expected hash outside the mutable snapshot, bound to its location and the pinned scanner."""
     from daodan.core.shared import shared_cache_dir
+    target = Path(target).resolve()
     key = hashlib.sha256(os.fsencode(os.path.normcase(target)) + stack_analyser.SHA256.encode()).hexdigest()
     return shared_cache_dir() / "stack-records" / key
 
@@ -460,7 +469,9 @@ def _publish(manifest: Path, record: dict) -> None:
 
 def publish_record(target: Path, record: dict) -> None:
     """Publish a stack or attribution record atomically and retain its digest outside the snapshot."""
-    target = target.absolute()
+    target = Path(target).absolute()
+    confinement.reject_link_chain(target)
+    target = target.resolve()
     data = json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
     if len(data) > MAX_RECORD_BYTES:
         raise container.Gap(f"stack record exceeds {MAX_RECORD_BYTES} bytes", "analyze a smaller project")
@@ -468,8 +479,9 @@ def publish_record(target: Path, record: dict) -> None:
     digest = hashlib.sha256(data).digest()
     try:
         receipt = _receipt(target)
-        confinement.reject_link_chain(receipt.parent)
+        confinement.reject_link_chain(receipt)
         receipt.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        receipt = receipt.resolve()
         _replace(receipt, digest)
         _temporary.pop(target, None)
     except (OSError, ValueError):
@@ -483,10 +495,14 @@ def recorded(manifest: Path) -> dict:
 def verified_record(target: Path, schema: str) -> dict:
     """Read only the exact bytes published from validated evidence. A missing receipt is a cache miss."""
     try:
-        target = target.absolute()
+        target = Path(target).absolute()
+        confinement.reject_link_chain(target)
+        target = target.resolve()
         expected = _temporary.get(target)
         if expected is None:
             receipt = _receipt(target)
+            confinement.reject_link_chain(receipt)
+            receipt = receipt.resolve()
             saved = confinement.read_source(receipt.parent, receipt, hashlib.sha256().digest_size)
             if saved is None:
                 return {}
@@ -512,11 +528,11 @@ def named(manifest: Path, digest: str) -> list[str] | None:
     return for_inventory(manifest, digest).get("tools")
 
 
-def found_ids(manifest: Path, digest: str) -> list[str] | None:
+def found_ids(manifest: Path, digest: str | None) -> list[str] | None:
     """Every registry id the tool found by itself (`ids`) in the record beside `manifest`, when it was derived from the
     inventory of `digest`; None without one: every source of `find_entry_points` runs."""
     record = recorded(manifest)
-    return ids(record) if record.get("inventory_digest") == digest else None
+    return ids(record) if digest and record.get("inventory_digest") == digest else None
 
 
 def imports(manifest: Path, digest: str | None, surface: str | None = None) -> dict[str, list[dict]]:
@@ -555,6 +571,7 @@ def fresh(manifest: Path, registry: dict | None = None, *, retry_failed: bool = 
     """Return the same record that passed the freshness check, without reopening it."""
     manifest = Path(manifest).absolute()
     confinement.reject_link_chain(manifest)
+    manifest = manifest.resolve()
     if not path(manifest).exists(follow_symlinks=False):
         return None
     digest, _ = _inputs(manifest, registry or service_registry.load())
@@ -574,6 +591,7 @@ def ensure(manifest: Path, registry: dict | None = None, *, retry_failed: bool =
     """The record of `manifest` (`run`, with `tools`), derived and written again when it is not fresh."""
     manifest = Path(manifest).absolute()
     confinement.reject_link_chain(manifest)
+    manifest = manifest.resolve()
     registry = registry or service_registry.load()
     digest, inventory = _inputs(manifest, registry)
     record = _read(manifest, digest, retry_failed=retry_failed)

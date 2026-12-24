@@ -80,14 +80,16 @@ def excluded(root: Path, paths: list[str], folders: list[str] = ()) -> tuple[lis
     """The files of `paths` and the folders of `folders` the walk did not enter (relative to `root`) that are not the
     project's own code, grouped by folder, and why the attributes the project declares were not read, or binary files
     not told apart, if they were not."""
-    said, unknown = git_attributes(root, [*paths, *folders], ATTRIBUTES.values())
+    said, unknown = git_attributes(root, [*paths, *folders, *(f"{rel}/probe" for rel in folders)], ATTRIBUTES.values())
     binary, untold = git_binary(root, paths)
 
-    def reason(rel: str, key: str) -> str | None:
-        return next((why for why in WHY if _holds(why, key, said.get(rel, {}).get(ATTRIBUTES[why]))), None)
+    def reason(rel: str, key: str, fallback: str | None = None) -> str | None:
+        attrs = said.get(rel) or {}
+        probe = (said.get(fallback) or {}) if fallback is not None else {}
+        return next((why for why in WHY if _holds(why, key, attrs.get(ATTRIBUTES[why], probe.get(ATTRIBUTES[why])))), None)
 
     reasons = {rel: "binary" if rel in binary else reason(rel, rel) for rel in paths}
-    reasons.update({f"{rel}/": reason(rel, f"{rel}/") for rel in folders})  # Linguist's expressions end a folder in `/`
+    reasons.update({f"{rel}/": reason(rel, f"{rel}/", f"{rel}/probe") for rel in folders})  # Linguist's expressions end a folder in `/`
     return grouped(reasons), "; ".join(filter(None, (unknown, untold))) or None
 
 
@@ -167,6 +169,15 @@ def inventoried_paths(target: Path, root: Path, gaps=(), perimeter: Perimeter | 
     return found
 
 
+def _readable_regular(path: Path) -> bool:
+    """Whether `path` is a regular readable file, checked without opening FIFOs or special files."""
+    try:
+        st = path.lstat()
+    except OSError:
+        return False
+    return stat.S_ISREG(st.st_mode) and os.access(path, os.R_OK)
+
+
 def write(target: Path, out: Path, *, parse_results: dict | None = None, progress=None, capture=None) -> dict:
     """Walk the perimeter of `target` once and publish its inventory at `out`; returns the header."""
     target = Path(target).resolve()
@@ -188,9 +199,9 @@ def write(target: Path, out: Path, *, parse_results: dict | None = None, progres
             for path in iter_walked(target, perimeter):
                 rel = relative_to_root(path, root)
                 named = shown(rel) == rel
-                if named:
-                    walked.append(rel)
                 if not is_inventory_path(path):
+                    if named and _readable_regular(path):
+                        walked.append(rel)
                     _count(counts, path)  # nothing of it is read
                     continue
                 if not named:
@@ -207,15 +218,17 @@ def write(target: Path, out: Path, *, parse_results: dict | None = None, progres
                     gaps.append({"kind": "file_too_large", "path": rel, "limit_bytes": MAX_FILE_BYTES,
                                  "detail": f"{rel} exceeds {MAX_FILE_BYTES} bytes and was not inventoried"})
                     continue
+                walked.append(rel)
                 st, data, _parsed = read
                 del read
                 count += 1
                 if progress is not None:
                     progress("reading", count)
+                content = _text(data) if path.suffix.lower() in detection.RULES else ""
                 writer.put_inventory(rel, {
                     "size": len(data), "mtime": round(st.st_mtime, 3),
                     "raw_hash": hashlib.sha256(data).hexdigest(), "language": (
-                        language := detect_language(path, _text(data)))})
+                        language := detect_language(path, content))})
                 if capture is not None:
                     capture(rel, st, data, _parsed)
                 if language is None:

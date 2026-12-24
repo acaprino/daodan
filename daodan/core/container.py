@@ -194,9 +194,9 @@ PHASE_REPORT = contextvars.ContextVar("phase_report", default=None)
 
 
 @contextlib.contextmanager
-def phase_reporting(report, *, read_status=None):
+def phase_reporting(report, *, read_status=None, status_phases: tuple[str, ...] = ("execute",)):
     """Keep the internal status reader separate from the public progress listener."""
-    token = PHASE_REPORT.set((report, read_status))
+    token = PHASE_REPORT.set((report, read_status, status_phases))
     try:
         yield
     finally:
@@ -208,9 +208,10 @@ CONDITIONS = {"service_started": "to start", "service_healthy": "to be healthy",
               "service_completed_successfully": "to complete"}  # Compose's `depends_on` conditions, as said
 REACH = ("import socket, sys\nfor port in sys.argv[1:]:\n"
          "    socket.create_connection(('127.0.0.1', int(port)), 2).close()")  # `reached`: each port answers
-TEXTS = (".log", ".txt")  # the outputs that are a run's text, masked as its logs are (`masker`)
+TEXTS = (".log", ".txt", ".code", ".tsv")  # the outputs that are a run's text, masked as its logs are (`masker`)
 STREAMS = ("stdout", "stderr")  # what a command of `run_commands` printed
 JSONS = (".json",)  # the outputs that are JSON, masked string by string so they stay JSON (`scrubbed`)
+JSONLS = (".jsonl",)  # JSON lines outputs, masked line by line so each JSON record stays valid JSONL (`scrubbed`)
 DOTENV_VALUES = STATE + "/dotenv-values.json"  # for Daodan's Dockerfile helper alone, never an output
 PUBLIC_SECONDS = 60  # how long the reader of the .env files looks for their values in the project
 MARKER = re.compile(r"\$\{([\w.\[\]-]+)\}")  # Daodan's marker for a key already read by Compose
@@ -1140,13 +1141,13 @@ def public_requests(rows: list[dict]) -> list[dict]:
 
 def scrubbed(paths: list[str], hide: Callable[[str], str] | None, values: dict[str, dict[str, str]],
              root) -> tuple[list[str], list[dict]]:
-    """Check staged text and decoded JSON together. Never patch a binary that contains a private value."""
+    """Check staged text, JSON and JSONL together. Never patch a binary that contains a private value."""
     labels = _labels(values)
     gaps, pending, contents = [], [], []
 
     def flush() -> None:
         checked = _checked_output(contents, hide, gaps)
-        for index, (path, document, editable) in enumerate(pending):
+        for index, (path, mode, editable, jsonl_flags) in enumerate(pending):
             if checked is None:
                 path.unlink()
                 continue
@@ -1156,7 +1157,13 @@ def scrubbed(paths: list[str], hide: Callable[[str], str] | None, values: dict[s
                     path.unlink()
                     gaps.append({"kind": "output_withheld", "detail": "Cannot safely edit this output format."})
                 continue
-            text = json.dumps(value, ensure_ascii=False) + "\n" if document else value
+            if mode == "json":
+                text = json.dumps(value, ensure_ascii=False) + "\n"
+            elif mode == "jsonl":
+                text = "\n".join(json.dumps(item, ensure_ascii=False) if is_json else str(item)
+                                 for is_json, item in zip(jsonl_flags, value)) + ("\n" if value else "")
+            else:
+                text = value
             path.write_bytes(text.encode())
         pending.clear()
         contents.clear()
@@ -1167,7 +1174,7 @@ def scrubbed(paths: list[str], hide: Callable[[str], str] | None, values: dict[s
         if not path.is_file():
             continue
         data = path.read_bytes()
-        editable = path.name.endswith((*TEXTS, *JSONS)) or path.name in STREAMS
+        editable = path.name.endswith((*TEXTS, *JSONS, *JSONLS)) or path.name in STREAMS
         if not editable:
             names = sorted({label for value, said in labels.items() if value.encode() in data for label in said})
             if names:
@@ -1179,18 +1186,33 @@ def scrubbed(paths: list[str], hide: Callable[[str], str] | None, values: dict[s
                 continue
             if b"\0" in data:
                 continue
-        document = path.name.endswith(JSONS)
+        mode = "json" if path.name.endswith(JSONS) else "jsonl" if path.name.endswith(JSONLS) else "text"
+        jsonl_flags: list[bool] = []
         try:
-            text = json.loads(data) if document else data.decode("utf-8-sig", "replace" if editable else "strict")
+            if mode == "json":
+                text = json.loads(data)
+            elif mode == "jsonl":
+                text = []
+                for raw_line in data.decode("utf-8-sig", "replace").splitlines():
+                    if not raw_line.strip():
+                        continue
+                    try:
+                        text.append(json.loads(raw_line))
+                        jsonl_flags.append(True)
+                    except (ValueError, RecursionError):
+                        text.append(raw_line)
+                        jsonl_flags.append(False)
+            else:
+                text = data.decode("utf-8-sig", "replace" if editable else "strict")
         except (ValueError, RecursionError):
-            if document:
+            if mode == "json":
                 path.unlink()
                 gaps.append({"kind": "output_withheld", "detail": "Cannot verify malformed JSON."})
             continue
         if pending and size + len(data) > LOG_CAP:
             flush()
             size = 0
-        pending.append((path, document, editable))
+        pending.append((path, mode, editable, jsonl_flags))
         contents.append(text)
         size += len(data)
     if pending:
@@ -1475,7 +1497,7 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
            **({"flags": list(flags)} if flags else {}),
            "started_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "outputs": []}
     started = time.monotonic()
-    report, read_status = PHASE_REPORT.get() or (None, None)
+    report, read_status, status_phases = PHASE_REPORT.get() or (None, None, ("execute",))
     active = RUN_OUTPUT.get()
     private = bool(active and active.private)  # its chunks wait for the check; any other run's go as they come
     if report:
@@ -1501,7 +1523,7 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
                 with contextlib.suppress(OSError, subprocess.TimeoutExpired):
                     cli(engine, "kill", box, timeout=10)
                 row["exit_code"], row["outcome"] = None, "timeout"
-        if row.get("exit_code") and _memory_kill(engine, box):
+        if row.get("outcome") in ("exited", "timeout") and _memory_kill(engine, box):
             row["cause"] = (f"{name}: the kernel killed a process at the container's memory limit "
                             f"({limits['memory'] / 2**30:g} GiB)")
             if active:
@@ -1527,7 +1549,12 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
     if active:
         if row.get("log") and pending.is_file():
             row["log_text"] = _log_text(pending.read_bytes(), active.gaps if private else None)
-            if name == "execute" and read_status:
+            if name == "execute":
+                row["_passive_turns"] = sorted({
+                    int(parts[1]) for parts in (line.split() for line in row["log_text"].splitlines())
+                    if len(parts) == 2 and parts[0] == "DAODAN-PASSIVE" and _ascii_digits(parts[1])
+                })
+            if read_status and (name in status_phases or ("served-" in status_phases and name.startswith("served-"))):
                 read_status(row["log_text"])
         mask_row(row, active.hide)
         if "log_text" in row:
@@ -2053,7 +2080,7 @@ def qualified(image: str) -> str:
     """`image` with the registry Docker reads into a short name (Docker Hub, `library/` for an official image), so
     the name pulled never rests on how the engine resolves a short one, which is not yet measured on Kiri."""
     first, slash, _rest = image.partition("/")
-    if slash and ("." in first or ":" in first or first == "localhost"):
+    if slash and ("." in first or ":" in first or first.lower() == "localhost"):
         return image
     return f"docker.io/{image}" if slash else f"docker.io/library/{image}"
 
@@ -2136,11 +2163,26 @@ def _settle(run: Callable, item: dict, network: str) -> None:
     row, box = item["row"], item["box"]
 
     def failed(cause: str) -> None:
+        oom = False
+        try:
+            state = run("inspect", "--format", "{{.State.OOMKilled}}", box, timeout=15)
+            oom = state.returncode == 0 and state.stdout.strip() == b"true"
+        except (OSError, RuntimeError, subprocess.TimeoutExpired):
+            oom = False
         logs = run("logs", "--tail", "5", box, timeout=60)
         text = (logs.stdout + logs.stderr).decode("utf-8", "replace")
-        if active := RUN_OUTPUT.get():
+        active = RUN_OUTPUT.get()
+        if active:
             text, = _checked_output([text], active.hide, active.gaps) or [""]
         tail = " | ".join(line.strip() for line in text.splitlines() if line.strip())
+        if oom:
+            limit_gb = item.get("memory", 0) / 2**30
+            oom_cause = (f"service {row['name']}: the kernel killed a process at the container's memory limit"
+                         + (f" ({limit_gb:g} GiB)" if limit_gb else ""))
+            cause = f"{oom_cause} ({cause})"
+            if active:
+                active.gaps.append({"kind": "memory_limit_reached", "path": row["name"], "detail": oom_cause,
+                                    "remedy": "raise the project's container memory limit or reduce the tool's workers"})
         row.update(outcome="failed", cause=f"{cause}: {tail[-400:]}" if tail else cause)
 
     while "outcome" not in row:
@@ -2221,7 +2263,7 @@ def start_services(run: Callable, services: list[dict], network: str, limits: di
                # an image a tracked .env names: its digest alone on record (`filled`)
                "pinned": service["pinned"].rpartition("@")[2] if service.get("pull") else service["pinned"]}
         items[number] = item = {"row": row, "box": box, "wait": service.get("wait"),
-                                "once": number in once,
+                                "once": number in once, "memory": limits.get("memory", 0),
                                 "ports": [str(p) for p in service["ports"]] if service.get("ports") else None,
                                 "limit": service.get("wait_seconds", SERVICE_WAIT), "clock": time.monotonic()}
         if number in blocked:
@@ -2253,9 +2295,10 @@ def start_services(run: Callable, services: list[dict], network: str, limits: di
             if not created:
                 hold("containers", box)
                 checked(run("create", "--name", box, *SERVICE, "--network", network, "--memory",
-                            str(limits["memory"]), "--memory-swap", str(limits["memory"]), "--pids-limit",
-                            str(limits["pids"]), "--security-opt", "no-new-privileges", *env, *args, service["pinned"],
-                            *service.get("command", ())), "create")
+                            str(limits["memory"]), "--memory-swap", str(limits["memory"]),
+                            *(("--cpus", str(limits["cpus"])) if limits.get("cpus") else ()),
+                            "--pids-limit", str(limits["pids"]), "--security-opt", "no-new-privileges",
+                            *env, *args, service["pinned"], *service.get("command", ())), "create")
             if service.get("files") and not created:
                 if copy is None:
                     raise RuntimeError("its bind mounts name files of the project, and the run has no copy of it")
@@ -2367,11 +2410,17 @@ def allocation(project: Path | None, free: int | None, least: int) -> tuple[int,
 
 
 def _sized(project: Path, options: dict, least: int) -> dict:
-    """`options` with the memory the container gets (`granted`, over the tool's own least): `memory_exact` keeps the
+    """`options` with the memory and CPU grant (`granted`, over the tool's own least): `memory_exact` keeps the
     memory as passed, where the caller sized the run itself (the person's setting, a shape with its CPUs)."""
     options = dict(options)
     memory = options.get("memory", least)
-    options["memory"] = int(memory) if options.pop("memory_exact", False) else granted(memory, project)[1]
+    if options.pop("memory_exact", False):
+        options["memory"] = int(memory)
+    else:
+        cpus, granted_memory = granted(memory, project)
+        options["memory"] = granted_memory
+        if options.get("cpus") is None:
+            options["cpus"] = cpus
     return options
 
 
@@ -2834,6 +2883,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             # Beyond this boundary the command may have performed actions, even
             # when no output came back. A late approval can still retry preparation.
             execution_started = True
+            passive_turns: list[int] = []
             for checking in ([True, False] if before_start else [False]):
                 folder = out_dir / "checks" if checking else out_dir
                 if checking:
@@ -2845,6 +2895,9 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                             limits=limits, timeout=timeout, copy=run_copy, outputs=outputs, out_dir=folder,
                             volumes=mounts, flags=execute_flags, paused=paused(), entrypoint=entrypoint,
                             **({"exchange": exchange} if not checking and exchange is not None else {}))
+                turns = row.pop("_passive_turns", None)
+                if not checking and turns is not None:
+                    passive_turns = turns
                 append_record(record, {**row, "copy": digest, **({"from": based} if kept_image else {})})
                 result.update(exit_code=row.get("exit_code"), outputs=row["outputs"],
                               state={"exited": "done", "timeout": "timeout"}.get(row["outcome"], "failed"))
@@ -2867,7 +2920,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                                  for item in pinned],
                     "boxes": [f"daodan-svc-{token}-{number}" for number in range(len(started))],
                     "egress": pod_proxy["HTTP_PROXY"], "limits": limits, "out_dir": out_dir, "project": project,
-                    "paused": paused()}))
+                    "paused": paused(), "passive_turns": passive_turns}))
             elif after_execute and unpodded and row.get("outcome") == "exited":  # no pod to join: the hook says why
                 result.update(after_execute({"out_dir": out_dir, "cause": f"the run's pod did not start: {unpodded}"}))
             return result
@@ -3112,8 +3165,8 @@ def _buildkit_failure(stderr_text: str, dockerfile: str, stages: list[dict] | No
 
 def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engine | str | None = None,
                       timeout: float = 900, memory: int = BUILD_LEAST, pids: int = 1024,
-                      registries: tuple[str, ...] = REGISTRIES, keep_engine: bool = False,
-                      log_name: str = "image-build.log") -> dict:
+                      cpus: float | None = None, registries: tuple[str, ...] = REGISTRIES,
+                      keep_engine: bool = False, log_name: str = "image-build.log") -> dict:
     """Build one project image via BuildKit rootless (`BUILDKIT_IMAGE`, `BUILDKIT_FLAGS`) on Daodan's `--internal`
     network behind `PROXY_SCRIPT`, piping `buildctl --output type=docker` straight into `docker load` (`T3.B.25`)."""
     project, out_dir = Path(project).resolve(), Path(out_dir).resolve()
@@ -3213,9 +3266,11 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             proxy_url = f"http://{proxy_host}:{PROXY_PORT}"
 
             bk_env = proxy_environment(proxy_url, ("localhost", "127.0.0.1"))
+            cpu_args = ("--cpus", str(cpus)) if cpus else ()
             hold("containers", bk_box)
             checked(cli(found, "create", "--name", bk_box, *BUILDKIT_FLAGS, "--network", network,
-                        "--memory", str(int(memory)), "--memory-swap", str(int(memory)), "--pids-limit", str(int(pids)),
+                        "--memory", str(int(memory)), "--memory-swap", str(int(memory)), *cpu_args,
+                        "--pids-limit", str(int(pids)),
                         *(word for k, v in bk_env.items() for word in ("-e", f"{k}={v}")),
                         BUILDKIT_IMAGE, *BUILDKIT_ARGS, timeout=60), "create of buildkitd")
             checked(cli(found, "start", bk_box, timeout=60), "start of buildkitd")
@@ -3259,7 +3314,8 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             record_volumes(reg_entry, **run[1])
             hold("containers", bctl_box)
             checked(cli(found, "create", "--name", bctl_box, *UNPRIVILEGED, "--network", network,
-                        "--entrypoint", "/usr/bin/buildctl",
+                        "--memory", str(int(memory)), "--memory-swap", str(int(memory)), *cpu_args,
+                        "--pids-limit", str(int(pids)), "--entrypoint", "/usr/bin/buildctl",
                         *(word for k, v in bctl_env.items() for word in ("-e", f"{k}={v}")),
                         BUILDKIT_IMAGE, *bctl_args, timeout=60), "create of buildctl")
             with copy.open("rb") as handle:
@@ -3333,6 +3389,14 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             log_path.write_text(combined_log, encoding="utf-8", errors="replace")
             result["log"] = str(log_path)
 
+            oom_killed = _memory_kill(found, bk_box) or _memory_kill(found, bctl_box)
+            if oom_killed:
+                oom_detail = (f"image_build: the kernel killed a process at the container's memory limit "
+                              f"({memory / 2**30:g} GiB)")
+                result["gaps"].append({
+                    "kind": "memory_limit_reached", "path": log_name, "detail": oom_detail,
+                    "remedy": "raise the project's container memory limit or reduce the tool's workers",
+                })
             duration = round(time.monotonic() - started, 3)
             if not timed_out and build_code == 0 and load_code == 0:
                 ports = [int(p) for p in exposed(engine_cli, tag) if _ascii_digits(p)]
@@ -3343,7 +3407,9 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
                 result.update(state="built", image=tag, exposed_ports=ports, registry_entry=str(reg_entry))
             else:
                 line, tail = _buildkit_failure(stderr_text, df_posix, spec.get("stages"))
-                if timed_out:
+                if oom_killed:
+                    cause = oom_detail + (f": {tail}" if tail else "")
+                elif timed_out:
                     cause = f"image build timed out after {int(timeout)} s" + (f": {tail}" if tail else "")
                 else:
                     cause = tail or load_err_text[-400:] or f"buildctl exited with code {build_code} (load {load_code})"

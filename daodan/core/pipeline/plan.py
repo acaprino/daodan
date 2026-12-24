@@ -425,6 +425,7 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
     offered (`dynamic.offered_of`, `kind` `starts`), else the pre-map's (`dynamic.offered(None, record)`); `offers` is `_offers`' reading,
     made here where it is not given."""
     import json
+    from daodan.core import confinement
     from daodan.core import entry_points
     from daodan.core import premap
     from daodan.core import stack_recognition
@@ -445,7 +446,9 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
                 ctx = env_ctx if env_ctx is not None else _env_context(manifest, project, history=history)
                 record, ui_record = ctx["record"], ctx["ui"]
             else:
-                record = json.loads(owner.path(manifest).read_text(encoding="utf-8"))
+                entries_path = owner.path(manifest)
+                confinement.reject_link_chain(entries_path)
+                record = json.loads(entries_path.read_text(encoding="utf-8"))
             step = KINDS[kind][0]
             found[kind] = [_source_action(step, kind, status, record.get("gaps", ()), asked)
                            for status in record.get("sources", ()) if status.get("state") != "not_needed"]

@@ -36,6 +36,9 @@ __all__ = ["vue_adapter", "svelte_adapter", "astro_adapter", "mask_non_script"]
 _TS_LANGS = frozenset({"ts", "tsx", "typescript"})
 
 
+_UNSET = object()
+
+
 def _sfc_parser(frontmatter: bool, language: str | None):
     if frontmatter or language == "astro":
         candidates = ("astro", "html")
@@ -46,22 +49,20 @@ def _sfc_parser(frontmatter: bool, language: str | None):
     for name in candidates:
         pair = _treesitter.get_parser(name)
         if pair is not None:
-            return pair[0]
-    return None
+            return pair[0], name
+    return None, None
 
 
-def mask_non_script(content: str, frontmatter: bool = False,
-                    language: str | None = None) -> tuple[str, bool, bool]:
-    """Return `(masked_source, is_typescript, has_script)` with identical byte offsets per line; `frontmatter`
-    keeps an Astro frontmatter's code too, and every script of such a file is TypeScript."""
-    raw = content.encode("utf-8")
-    masked = bytearray(b if b in (0x0A, 0x0D) else 0x20 for b in raw)
-
-    parser = _sfc_parser(frontmatter, language)
+def _parse_sfc(raw: bytes, frontmatter: bool, language: str | None):
+    """Parse `raw` once with the best available SFC/markup grammar; returns `(tree, grammar_name)`."""
+    parser, grammar_name = _sfc_parser(frontmatter, language)
     if parser is None:
-        return masked.decode("utf-8", errors="replace"), frontmatter, False
+        return None, None
+    return parser.parse(raw), grammar_name
 
-    tree = parser.parse(raw)
+
+def _mask_tree(raw: bytes, tree, frontmatter: bool) -> tuple[str, bool, bool]:
+    masked = bytearray(b if b in (0x0A, 0x0D) else 0x20 for b in raw)
     is_ts = False
     has_script = False
 
@@ -85,6 +86,18 @@ def mask_non_script(content: str, frontmatter: bool = False,
                 masked[start:end] = raw[start:end]
 
     return masked.decode("utf-8", errors="replace"), is_ts or frontmatter, has_script
+
+
+def mask_non_script(content: str, frontmatter: bool = False,
+                    language: str | None = None) -> tuple[str, bool, bool]:
+    """Return `(masked_source, is_typescript, has_script)` with identical byte offsets per line; `frontmatter`
+    keeps an Astro frontmatter's code too, and every script of such a file is TypeScript."""
+    raw = content.encode("utf-8")
+    tree, _ = _parse_sfc(raw, frontmatter, language)
+    if tree is None:
+        masked = bytearray(b if b in (0x0A, 0x0D) else 0x20 for b in raw)
+        return masked.decode("utf-8", errors="replace"), frontmatter, False
+    return _mask_tree(raw, tree, frontmatter)
 
 
 def _flat(node) -> list:
@@ -402,7 +415,8 @@ class _Template(_JavaScriptEvidence):
         script["notes"] = list(dict.fromkeys([*script.get("notes", []), *self.data["notes"]]))
 
 
-def template_semantics(content: str, language: str, is_ts: bool, payload: dict) -> str | None:
+def template_semantics(content: str, language: str, is_ts: bool, payload: dict,
+                       *, tree=None, raw: bytes | None = None) -> str | None:
     """Add a component's template to its script's semantic `payload` (see the module); the reason it is not read,
     or None."""
     from . import _treesitter
@@ -411,9 +425,9 @@ def template_semantics(content: str, language: str, is_ts: bool, payload: dict) 
     if markup is None or expressions is None:
         missing = language if markup is None else ("typescript" if is_ts else "javascript")
         return f"template not read: no {missing} grammar ({_treesitter.load_failure(missing) or 'not installed'})"
-    source = content.encode("utf-8")
+    source = content.encode("utf-8") if raw is None else raw
     reader = _Template("typescript" if is_ts else "javascript", markup[0], expressions[0], source, payload)
-    root = markup[0].parse(source).root_node
+    root = (tree if tree is not None else markup[0].parse(source)).root_node
     if language == "vue":
         reader.vue(root, top=True)
     else:
@@ -429,17 +443,32 @@ class _SfcAdapter(LanguageAdapter):
     def parse_source(self, content: str, file_path: str) -> ParseResult:
         from .markup import style_symbols
 
-        result = self._script(content, file_path)
-        style_symbols(content, result, language=self.language)
+        raw = content.encode("utf-8")
+        tree, grammar_name = _parse_sfc(raw, self.frontmatter, self.language)
+        result = self._script(content, file_path, raw=raw, tree=tree, grammar_name=grammar_name)
+        if tree is not None:
+            style_symbols(content, result, language=self.language, tree=tree, raw=raw)
         return result
 
     def script_text(self, content: str) -> str:
         return mask_non_script(content, self.frontmatter, self.language)[0]
 
-    def _script(self, content: str, file_path: str) -> ParseResult:
+    def _script(self, content: str, file_path: str, *, raw: bytes | None = None,
+                tree=_UNSET, grammar_name: str | None = None) -> ParseResult:
         from . import get_adapter
 
-        masked, is_ts, has_script = mask_non_script(content, self.frontmatter, self.language)
+        if raw is None:
+            raw = content.encode("utf-8")
+        if tree is _UNSET:
+            tree, grammar_name = _parse_sfc(raw, self.frontmatter, self.language)
+        if tree is None:
+            return ParseResult(
+                file_path=file_path,
+                language=self.language,
+                notes=[f"tree-sitter unavailable ({self.language}): markup grammar unavailable"],
+                semantic=None,
+            )
+        masked, is_ts, has_script = _mask_tree(raw, tree, self.frontmatter)
         if not has_script:
             result = ParseResult(
                 file_path=file_path,
@@ -467,7 +496,8 @@ class _SfcAdapter(LanguageAdapter):
         if self.frontmatter:
             result.notes.append(f"template not read: no reader of the {self.language} template in the product")
         elif result.semantic is not None:
-            unread = template_semantics(content, self.language, is_ts, result.semantic)
+            template_tree = tree if grammar_name == self.language else None
+            unread = template_semantics(content, self.language, is_ts, result.semantic, tree=template_tree, raw=raw)
             result.notes += [unread] if unread else []
         return result
 

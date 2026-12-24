@@ -251,7 +251,7 @@ def language_coverage(sites, edges, holes, files: dict | None = None) -> dict:
 
     The rows of a run (`OBSERVED`) are counted apart, so what the static steps answer stays comparable: a site
     keeps its static class whatever a run saw there; a hole with an end of a run is answered `observed` and leaves
-    `holes`, its class counted in `observed.closed`. `observed` (the sites with such an end, the `edges`, `closed`
+    `holes`, its class counted in `observed.closed` (observed closures never make `state` complete). `observed` (the sites with such an end, the `edges`, `closed`
     by hole class) is there only when the store holds such rows. An end two runs saw (the tests and the start of an
     app, `RUNS`) is one edge; `by_run` counts each run's, there only when a run other than the tests' wrote.
     """
@@ -294,7 +294,8 @@ def language_coverage(sites, edges, holes, files: dict | None = None) -> dict:
                 examples[name].append(site["site"])
         else:
             violations[site["kind"]].append(site["site"])
-    complete = not counted and not values and not (files or {}).get("missing") and not (files or {}).get("unread")
+    complete = (not counted and not closed and not values and not uncertain and not violations
+                and files is not None and not files.get("missing") and not files.get("unread"))
     out = {"sites": len(sites), "answered": dict(sorted(answered.items())),
            "holes": {name: {"count": counted[name], "examples": examples[name]} for name in sorted(counted)},
            "uncertain": uncertain, "externals": dict(externals.most_common()), "files": files,

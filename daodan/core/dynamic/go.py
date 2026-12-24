@@ -100,12 +100,14 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
                f"{{ ( cd {IN} && {own} {T}/go/bin/go build -o {T}/bin/daodan-go-record {RECORDER.name} )"
                f" && daodan-go-record {WORK} $OUT/table.json {words}; }} > $OUT/recorder.log 2>&1",
                "echo $? > $OUT/recorder.code",
+               "printf 'DAODAN-CODE recorder.code %s\\n' \"$(cat $OUT/recorder.code)\"",
                'if [ "$(cat $OUT/recorder.code)" = 0 ]; then']
     for number, run in enumerate(planned["runs"]):
         folder = shlex.quote(posixpath.normpath(f"{WORK}/{run['root']}"))
         execute += [f"  ( cd {folder} && DAODAN_GO_RECORD=$OUT/calls.tsv exec timeout -k 30 {LIMIT}"
                     f" {shlex.join(run['argv'])} ) > $OUT/tests-{number}.log 2>&1",
-                    f"  echo $? > $OUT/tests-{number}.code"]
+                    f"  echo $? > $OUT/tests-{number}.code",
+                    f"  printf 'DAODAN-CODE tests-{number}.code %s\\n' \"$(cat $OUT/tests-{number}.code)\""]
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "fi", "exit 0"]) + "\n",
             {"files": [*needs["files"], *chains["files"]], "hosts": (*needs["hosts"], *chains["hosts"]),
              "gaps": chains["gaps"], "tools": {"lines": needs["lines"], "caps": needs["caps"]}})
@@ -231,12 +233,14 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
         return {f"{IN}/{RECORDER.name}": RECORDER,
                 **{f"{IN}/{name}": preparation.fetched(url, digest, name) for url, digest, name in needs["files"]}}
 
-    result = container.run_in_container(
-        project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare], outputs=[OUT],
-        **preparation.resources(preparation.go, project=project, least=MEMORY), timeout=BUILD + len(runs) * (LIMIT + 60),
-        engine=engine, inputs=inputs, tools=needs["tools"],
-        registries=container.REGISTRIES + tuple(dict.fromkeys(  # with the hosts the project declares (`dynamic.run`)
-            [*needs["hosts"], *(planned.get("declared") or {}).get("hosts", ())])))
+    codes: dict[str, str] = {}
+    with container.phase_reporting(None, read_status=lambda text: dynamic.capture_codes(codes, text)):
+        result = container.run_in_container(
+            project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare], outputs=[OUT],
+            **preparation.resources(preparation.go, project=project, least=MEMORY), timeout=BUILD + len(runs) * (LIMIT + 60),
+            engine=engine, inputs=inputs, tools=needs["tools"],
+            registries=container.REGISTRIES + tuple(dict.fromkeys(  # with the hosts the project declares (`dynamic.run`)
+                [*needs["hosts"], *(planned.get("declared") or {}).get("hosts", ())])))
     if result["state"] == "gap":
         return {"state": "gap", "cause": result["cause"], "remedy": result["remedy"], "sites": [], "runs": [],
                 "gaps": [], "facts": {}}
@@ -247,15 +251,15 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
         return {"state": "failed", "cause": result.get("cause") or "the container run failed",
                 "remedy": f"see prepare.log and execute.log in {out_dir}", "sites": [], "runs": [], "gaps": gaps,
                 "facts": {}}
-    if _text(back / "recorder.code").strip() != "0":
+    if dynamic.read_code(back / "recorder.code", codes).strip() != "0":
         said = " | ".join(line.strip() for line in _text(back / "recorder.log").strip().splitlines()[-8:])[-600:]
         gaps.append({"kind": "recorder_failed", "detail":
                      f"the recorder did not rewrite the modules, so no test ran ({result['state']}): {said}"})
         return {"state": "ran", "sites": [], "runs": [], "gaps": gaps, "facts": {}}
     entries = []
     for number, run in enumerate(runs):
-        entry, own = _outcome(run, _text(back / f"tests-{number}.code"), _text(back / f"tests-{number}.log"),
-                              result["state"],
+        entry, own = _outcome(run, dynamic.read_code(back / f"tests-{number}.code", codes),
+                              _text(back / f"tests-{number}.log"), result["state"],
                               result.get("memory", MEMORY))
         entries.append(entry)
         gaps += own

@@ -1245,27 +1245,24 @@ def _extract_ts_span(
     comments: list = []
     start_line = 0
     end_line = 0
-    walk = list(reversed(nodes))
-    while walk:
-        cur = walk.pop()
-        if _is_comment_node(cur.type):
-            if dialect == "css" and raw.startswith(b"//", cur.start_byte):
-                return None
-            _record_ts_comment(cur, raw, sheet)
-            comments.append(cur)
-            continue
-        kids = cur.children
-        if kids:
-            walk.extend(reversed(kids))
-            continue
-        seg = raw[cur.start_byte:cur.end_byte]
-        if seg.strip():
-            r0 = cur.start_point[0] + 1
-            r1 = cur.end_point[0] + 1
-            if not start_line:
-                start_line = r0
-            end_line = r1
-            sheet.code_lines.update(range(r0, r1 + 1))
+    for node in nodes:
+        for cur in _treesitter.descendants(node, descend=lambda item: not _is_comment_node(item.type)):
+            if _is_comment_node(cur.type):
+                if dialect == "css" and raw.startswith(b"//", cur.start_byte):
+                    return None
+                _record_ts_comment(cur, raw, sheet)
+                comments.append(cur)
+                continue
+            if cur.children:
+                continue
+            seg = raw[cur.start_byte:cur.end_byte]
+            if seg.strip():
+                r0 = cur.start_point[0] + 1
+                r1 = cur.end_point[0] + 1
+                if not start_line:
+                    start_line = r0
+                end_line = r1
+                sheet.code_lines.update(range(r0, r1 + 1))
 
     if not comments:
         text = " ".join(slice_bytes.decode("utf-8", errors="replace").split())

@@ -446,7 +446,7 @@ def _outcome(run: dict, mark: str, log: str, observations: list[dict], processes
     """One run's entry and its gaps, from the mark its script printed, its tests' log and what it recorded."""
     entry = {key: run[key] for key in ("root", "runner", "declared_in")}
     code, _, seconds = mark.partition(" ")
-    entry.update(state="not_started", exit_code=int(code) if code else None,
+    entry.update(state="not_started", exit_code=int(code) if code.isdigit() else None,
                  seconds=int(seconds) if seconds.isdigit() else None, processes=processes)
     tail = " | ".join(line.strip() for line in log.strip().splitlines()[-8:])[-600:]
     error = next((line.strip() for line in log.splitlines() if ERROR.match(line)), None)
@@ -458,7 +458,7 @@ def _outcome(run: dict, mark: str, log: str, observations: list[dict], processes
         return {"kind": kind, "path": run["root"], **more, "detail": detail}
 
     command = f"{_command(run)} in {run['root']}"
-    if not code:
+    if entry["exit_code"] is None:
         return entry, [gap("tests_not_started", f"{command}: the run ended before the tests' exit ({ended})")]
     prefix = "DAODAN-BUN-UNOBSERVED "
     warnings = ({line.removeprefix(prefix) for line in log.splitlines() if line.startswith(prefix)}
@@ -561,16 +561,23 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
                 **{f"{IN}/{name}": preparation.fetched(url, digest, name)
                    for url, digest, name in (preparation.NODE, *chains["files"])}}
 
+    status_lines: list[str] = []
+
+    def read_status(log_text: str) -> None:
+        status_lines.extend(line for line in log_text.splitlines()
+                            if MARK.match(line) or line.startswith(module_runtime.CPUS_MARK + " "))
+
     browser_needed = any(run["runner"] == "playwright" for run in runs)
-    result = container.run_in_container(
-        project, ["sh", "-c", execute], image=typescript.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
-        outputs=[OUT], **preparation.resources(preparation.node, shape=fits,
-                                               env={**preparation.ENV, "TERM": "dumb", "CI": "true"}),
-        timeout=len(runs) * (LIMIT + 120), prepare_timeout=3600, engine=engine, inputs=inputs, **shared,
-        keep_root=browser_needed,
-        registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES, *(BROWSER_HOSTS if browser_needed else ()),
-                                        *restored["hosts"], *chains["hosts"],
-                                        *(planned.get("declared") or {}).get("hosts", ())])))  # `dynamic.run`'s
+    with container.phase_reporting(None, read_status=read_status):
+        result = container.run_in_container(
+            project, ["sh", "-c", execute], image=typescript.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
+            outputs=[OUT], **preparation.resources(preparation.node, shape=fits,
+                                                   env={**preparation.ENV, "TERM": "dumb", "CI": "true"}),
+            timeout=len(runs) * (LIMIT + 120), prepare_timeout=3600, engine=engine, inputs=inputs, **shared,
+            keep_root=browser_needed,
+            registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES, *(BROWSER_HOSTS if browser_needed else ()),
+                                            *restored["hosts"], *chains["hosts"],
+                                            *(planned.get("declared") or {}).get("hosts", ())])))  # `dynamic.run`'s
     if result["state"] == "gap":
         return {"state": "gap", "cause": result["cause"], "remedy": result["remedy"], "sites": [], "runs": [],
                 "gaps": unrun}
@@ -585,7 +592,7 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
             cause = f"@babel/core {BABEL} could not be installed in the container (check the network): {cause}"
         return {"state": "failed", "cause": cause, "remedy": f"see prepare.log and execute.log in {out_dir}",
                 "sites": [], "runs": [], "gaps": gaps}
-    log = _text(out_dir / "execute.log")
+    log = "\n".join(status_lines) if status_lines else _text(out_dir / "execute.log")
     if seen := module_runtime.cpus_seen(log):
         cpus = min(cpus, seen[0])
     marks = {int(number): rest.strip() for number, mark, rest in MARK.findall(log)

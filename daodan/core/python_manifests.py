@@ -166,6 +166,13 @@ def setup_keywords(text: str) -> dict:
     return _setup_call(text) or {}
 
 
+_PACKAGING_MODULES = ("setuptools", "distutils", "skbuild", "cx_Freeze", "numpy.distutils")
+
+
+def _is_packaging_module(name: str) -> bool:
+    return any(name == mod or name.startswith(mod + ".") for mod in _PACKAGING_MODULES)
+
+
 def _setup_call(text: str) -> dict | None:
     """Literal setup() arguments, including references to module-level literal constants.
 
@@ -199,11 +206,31 @@ def _setup_call(text: str) -> dict | None:
     def enclosed(node):
         return any(start < node.start_byte < end for start, end in scopes)
 
+    def dotted(node):
+        parts = []
+        while node is not None and node.type == "attribute":
+            attr = node.child_by_field_name("attribute")
+            if attr is None or attr.type != "identifier":
+                return None
+            parts.append(said(attr))
+            node = node.child_by_field_name("object")
+        if node is None or node.type != "identifier":
+            return None
+        parts.append(said(node))
+        return ".".join(reversed(parts))
+
+    packaging_aliases: set[str] = set()
+
     def is_setup(node):
-        function = node.child_by_field_name("function")
-        if function.type == "attribute":
-            function = function.child_by_field_name("attribute")
-        return function.type == "identifier" and said(function) == "setup"
+        callee = dotted(node.child_by_field_name("function"))
+        if callee is None:
+            return False
+        if callee == "setup":
+            return True
+        receiver, sep, attr = callee.rpartition(".")
+        if not sep or attr != "setup":
+            return False
+        return _is_packaging_module(receiver) or receiver.split(".", 1)[0] in packaging_aliases
 
     def names(target):
         """The names a target binds: itself or what it unpacks, never an attribute or a subscript."""
@@ -242,6 +269,24 @@ def _setup_call(text: str) -> dict | None:
                "import_from_statement",
                "delete_statement", "global_statement", "nonlocal_statement"]
     nodes = picked(root, binders + ["call", "identifier", "wildcard_import"])
+    for node in nodes:
+        if node.type == "import_statement":
+            for part in node.children_by_field_name("name"):
+                if part.type == "aliased_import":
+                    target, alias = part.child_by_field_name("name"), part.child_by_field_name("alias")
+                    if target is not None and alias is not None and _is_packaging_module(said(target)):
+                        packaging_aliases.add(said(alias))
+        elif node.type == "import_from_statement":
+            mod = node.child_by_field_name("module_name")
+            if mod is None or not _is_packaging_module(said(mod)):
+                continue
+            for part in node.children_by_field_name("name"):
+                if part.type == "aliased_import":
+                    alias = part.child_by_field_name("alias")
+                    if alias is not None:
+                        packaging_aliases.add(said(alias))
+                elif part.type == "dotted_name":
+                    packaging_aliases.add(said(part))
     setups = [node for node in nodes if node.type == "call" and is_setup(node)]
     if not setups:
         return None
@@ -268,7 +313,7 @@ def _setup_call(text: str) -> dict | None:
                     continue
                 value = arg.child_by_field_name("value")
                 values[said(arg.child_by_field_name("name"))] = (
-                    constants.get(said(value)) if value.type == "identifier" and at_module_scope(node)
+                    constants.get(said(value)) if value.type == "identifier" and not enclosed(node)
                     else literal(value))
             calls.append(values)
     return calls[0] if len(calls) == 1 else {}

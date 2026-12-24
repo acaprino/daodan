@@ -328,13 +328,12 @@ def statement_tables(content: str) -> tuple[list[dict[str, object]], bool, bool]
 
 
 def _try_sqlglot_tables(content: str) -> tuple[set[str], set[str], bool]:
-    """Use optional sqlglot AST parser when installed to extract referenced tables and CTEs."""
+    """Use optional sqlglot AST parser when installed to extract CTE names."""
     try:
         import sqlglot  # type: ignore
         from sqlglot import exp  # type: ignore
     except Exception:
         return set(), set(), False
-    tables: set[str] = set()
     ctes: set[str] = set()
     try:
         for ast_node in sqlglot.parse(content):
@@ -344,15 +343,9 @@ def _try_sqlglot_tables(content: str) -> tuple[set[str], set[str], bool]:
                 alias = getattr(cte, "alias", None)
                 if alias:
                     ctes.add(str(alias).lower())
-            for tbl in ast_node.find_all(exp.Table):
-                tname = getattr(tbl, "name", None)
-                if tname:
-                    db = getattr(tbl, "db", None)
-                    full = f"{db}.{tname}" if db else str(tname)
-                    tables.add(full)
     except Exception:
         return set(), set(), False
-    return tables - ctes, ctes, True
+    return set(), ctes, True
 
 
 def _line_no(content: str, idx: int) -> int:
@@ -625,7 +618,7 @@ def _parse(
 
     ddl_spans.sort(key=lambda item: item[0])
     cte_names = {m.group("name").lower() for m in _CTE_RE.finditer(masked)}
-    sg_tables, sg_ctes, has_sqlglot = _try_sqlglot_tables(content)
+    _, sg_ctes, has_sqlglot = _try_sqlglot_tables(content)
     cte_names.update(sg_ctes)
 
     declarations = []

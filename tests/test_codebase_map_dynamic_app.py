@@ -3569,3 +3569,90 @@ def test_playwright_verify_suite_prepares_browsers_and_activates_unambiguous_pyt
         "frontend/package.json": json.dumps({"name": "web", "scripts": {"dev": "vite", "e2e": "playwright test"}}),
     })
     assert preparation.python.plan(ambiguous, sib_plan) == {}
+
+
+def test_join_control_calls_filters_uncertain_and_unexecuted_externals_and_paths_walks_revealed(tmp_path):
+    """Regression for A1 and A6:
+    - `_join_control_calls` must not inject uncertain/dead-end edges or unexecuted static `external` edges into
+      `control['joined']`, and must preserve `confidence` on kept edges;
+    - `passive_run.Visits.paths` must include requests from nested `revealed` controls so ZAP keeps their alerts.
+    """
+    from daodan.core import code_graph, edge_store, passive_run, snapshot
+
+    project = write(tmp_path / "proj", {
+        "app.py": (
+            "def on_click(flag, ext):\n"
+            "    helper()\n"
+            "    if flag:\n"
+            "        ext.send()\n\n"
+            "def helper():\n"
+            "    return 1\n"
+        ),
+    })
+    manifest = tmp_path / "run" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    out = edge_store.default_edge_store(manifest)
+    with code_graph.Snapshot(manifest) as snap:
+        decls = dict(snap.connection.execute("SELECT name, id FROM sem_declarations WHERE file='app.py'"))
+        refs = {
+            last_name: (ref_id, caller, l0, c0)
+            for ref_id, caller, l0, c0, last_name in snap.connection.execute(
+                "SELECT id, caller, l0, c0, last_name FROM sem_references WHERE kind='call' AND file='app.py'"
+            )
+        }
+        helper_ref, helper_caller, h_l0, h_c0 = refs["helper"]
+        ext_ref, ext_caller, e_l0, e_c0 = refs["send"]
+        rows = [
+            {"reference_id": helper_ref, "file": "app.py", "language": "python", "kind": "call",
+             "caller": helper_caller, "l0": h_l0, "c0": h_c0, "verdict": "project-callable",
+             "target_id": decls["helper"], "symbol": decls["helper"], "resolver": "stub@1",
+             "confidence": "confirmed", "payload": {}},
+            {"reference_id": helper_ref, "file": "app.py", "language": "python", "kind": "call",
+             "caller": helper_caller, "l0": h_l0, "c0": h_c0, "verdict": "project-callable",
+             "target_id": decls["on_click"], "symbol": decls["on_click"], "resolver": "stub@1",
+             "confidence": "uncertain", "payload": {}},
+            {"reference_id": ext_ref, "file": "app.py", "language": "python", "kind": "call",
+             "caller": ext_caller, "l0": e_l0, "c0": e_c0, "verdict": "external",
+             "target_id": None, "symbol": "scip-python python ext 1 ext/Client#send().", "resolver": "stub@1",
+             "confidence": "confirmed", "payload": {}},
+        ]
+        cov = edge_store.language_coverage(code_graph._sites(snap, "python"), rows, [],
+                                           {"snapshot": 1, "indexed": 1, "missing": [], "unread": []})
+        binding = edge_store.store_binding(
+            snap.store, manifest, snap.store.metadata["parser_fingerprint"],
+            {"python": {"engine": "stub@1", "state": "fresh", "coverage": cov}}, {},
+        )
+        edge_store.write_edge_store(out, rows, binding, [])
+
+    pages = [{
+        "url": "http://127.0.0.1:8000/",
+        "controls": [{
+            "role": "button", "name": "Run", "state": "pressed",
+            "handler": {"name": "on_click", "source": "/app.py", "line": 1},
+            "calls": [
+                {"source": "app.py", "line": 2, "name": "on_click", "count": 1},
+                {"source": "app.py", "line": 6, "name": "helper", "count": 1},
+            ],
+        }],
+    }]
+    joined_pages = app._join_control_calls(manifest, pages, "pyproject.toml", "python")
+    joined = joined_pages[0]["controls"][0].get("joined") or []
+    assert [(item["callee"], item.get("confidence")) for item in joined] == [(decls["helper"], "confirmed")]
+
+    # A6: passive_run.Visits.paths walks nested `revealed` controls.
+    out_dir = tmp_path / "out"
+    (out_dir / Path(passive_run.OUT).name).mkdir(parents=True)
+    (out_dir / Path(passive_run.OUT).name / "explore-0.json").write_text(json.dumps({
+        "pages": [{
+            "url": "http://127.0.0.1:8000/home",
+            "controls": [{
+                "role": "button", "name": "Menu", "state": "pressed",
+                "requests": [{"url": "http://127.0.0.1:8000/api/menu"}],
+                "revealed": [{
+                    "role": "button", "name": "Checkout", "state": "pressed",
+                    "requests": [{"url": "http://127.0.0.1:8000/api/checkout"}],
+                }],
+            }],
+        }],
+    }), encoding="utf-8")
+    assert passive_run.Visits({}).paths({"out_dir": str(out_dir)}, 0) == ["/api/checkout", "/api/menu", "/home"]

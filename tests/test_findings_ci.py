@@ -799,3 +799,128 @@ def test_a_ci_gap_of_what_a_job_runs_leaves_the_security_coverage_whole():
             {"kind": "model_partial", "source": source, "path": f"{renovate.GITLAB}#test.services.0"},
             {"kind": "model_partial", "source": source, "path": "package.json"}]
     assert list(coverage_gaps({}, {"gaps": gaps})) == [{"kind": "model_partial", "path": "package.json", "source": source}]
+
+
+def test_shell_folder_exports_word_and_cache_edge_cases():
+    from types import SimpleNamespace
+    from daodan.core.premap import shell
+
+    assert shell.folder("set -e\ncd api\npytest", ".") == "api"
+    assert shell.folder("export FOO=1\nset -euo pipefail\ncd api && pytest", ".") == "api"
+    assert shell.folder("if [ -f x ]; then echo ok; fi\npytest", ".") == "."
+    assert shell.folder("cd api || exit 1\npytest", ".") is None
+    assert shell.folder("(cd api && pytest)", ".") is None
+    assert shell.folder("if true; then cd api; fi\npytest", ".") is None
+    assert shell.folder("cd api && 'unclosed", ".") is None
+
+    assert ("FOO", "1", True) in shell.exports("export bar-f FOO=1")
+    assert ("FOO", "1", True) in shell.exports("export FOO=1 bar-f")
+    assert ("BAR", "2", True) in shell.exports("export -- BAR=2")
+    assert shell.exports("export -n FOO") == [("FOO", None, True)]
+    assert shell.exports("export -f myfn") == []
+    assert shell._word(SimpleNamespace(type="raw_string", start_byte=0, end_byte=9), b"'unclosed") == "unclosed"
+    assert shell._word(SimpleNamespace(type="string", start_byte=0, end_byte=9), b'"unclosed') == "unclosed"
+    assert shell._word(SimpleNamespace(type="raw_string", start_byte=0, end_byte=1), b"'") == ""
+    assert isinstance(shell.command_sites("echo hi"), tuple)
+    assert isinstance(shell.direct_commands("echo hi"), tuple)
+
+
+def test_other_ci_detects_hidden_ci_directories(tmp_path):
+    hidden = {
+        ".circleci/config.yml": "version: 2.1\n",
+        ".azuredevops/ci.yml": "trigger: [main]\n",
+        ".buildkite/pipeline.yml": "steps: []\n",
+        ".woodpecker/ci.yml": "steps: {}\n",
+        ".crow/ci.yml": "steps: {}\n",
+        ".gitea/workflows/ci.yml": "on: push\n",
+        ".forgejo/workflows/ci.yml": "on: push\n",
+        ".github/workflows/ci.yml": "on: push\n",
+    }
+    with context(tmp_path, {"README.md": "# demo\n"}) as ctx:
+        write(Path(ctx.root), hidden)
+        found = {gap["path"] for gap in renovate._other_ci(ctx) if gap["kind"] == "ci_not_read"}
+    assert set(hidden) - {".github/workflows/ci.yml"} <= found
+    assert ".github/workflows/ci.yml" not in found
+
+
+def test_setup_tools_skips_foreign_and_rejects_escaped_or_multiline_versions():
+    doc = {"jobs": {
+        "win": {"runs-on": "windows-latest", "daodanUbuntu": False, "steps": [
+            {"daodanUbuntu": False, "uses": "actions/setup-python@v5", "with": {"python-version": "3.11"}},
+        ]},
+        "check": ubuntu(
+            {"uses": "actions/setup-python@v5", "with": {"python-version": "3.11\n3.12"}},
+            {"uses": "actions/setup-node@v4", "with": {"node-version": "22"}, "working-directory": "sub/../../outside"},
+            {"uses": "actions/setup-go@v5", "with": {"go-version": "1.22"}, "working-directory": "sub/../svc"},
+        ),
+    }}
+    facts, gaps = workflows((CI, doc))
+    assert [(t["tool"], t["version"], t["root"]) for t in facts.get("toolchains", ())] == [("go", "1.22", "svc")]
+    gap_paths = {g["path"] for g in gaps if g["kind"] == "model_partial"}
+    assert {f"{CI}#jobs.check.steps.0", f"{CI}#jobs.check.steps.1"} <= gap_paths
+    assert not any("jobs.win" in path for path in gap_paths)
+
+
+def test_steps_resolves_cd_and_reports_dynamic_cd_for_compose():
+    doc = {"jobs": {"svc": ubuntu("cd deploy && docker compose up -d", "cd $DIR && docker compose up -d")}}
+    facts, gaps = workflows((CI, doc))
+    assert [c["cwd"] for c in facts.get("compose", ())] == ["deploy"]
+    assert any(g["kind"] == "compose_not_read" and g["path"] == f"{CI}#jobs.svc.steps.1" for g in gaps), gaps
+
+
+def test_gitlab_include_masks_credentials_and_steps_avoid_bogus_apt_gap():
+    doc = {
+        "include": [
+            "https://oauth2:glpat-secret@gitlab.example.com/team/ci.yml?ref=main",
+            {"remote": "https://user:pass@ci.example.com/base.yml"},
+        ],
+        "lint": {"image": "python:3.12", "script": ["pip install -r requirements.txt", "ruff check ."]},
+        "guarded": {"rules": [{"if": "$CI"}], "script": ["pytest", "pytest"]},
+    }
+    facts, gaps = workflows((renovate.GITLAB, doc), tests=[PYTEST])
+    inc_gaps = [g for g in gaps if g["kind"] == "include_not_read"]
+    assert len(inc_gaps) == 2
+    dumped = json.dumps(inc_gaps)
+    assert "glpat-secret" not in dumped and "user:pass" not in dumped and "?ref=main" not in dumped
+    assert "https://gitlab.example.com/team/ci.yml" in dumped
+    assert not any("APT targets python:3.12" in json.dumps(g) for g in gaps)
+    guarded_causes = [s for s in facts.get("ci_steps", ())
+                      if s.get("cause") == renovate.GITLAB_UNRESOLVED and s.get("tests") == PYTEST["declared_in"]]
+    assert len(guarded_causes) == 1
+
+
+def test_workflows_skips_empty_yaml_and_read_keeps_workflow_facts_on_bad_json(tmp_path):
+    facts, gaps = renovate._workflows({"returncode": 0, "stdout": f"{CI}\nnull\n", "stderr": ""}, lambda _: None, [])
+    assert facts == {} and gaps == []
+
+    doc = {"on": "push", "jobs": {"unit": ubuntu("pytest")}}
+    with context(tmp_path, {"README.md": "# demo\n", CI: "on: push\n"}) as ctx:
+        cmds = renovate.commands(ctx)
+        results = [
+            {"returncode": 0, "stdout": "{bad json", "stderr": ""},
+            {"returncode": 0, "stdout": f"{CI}\n{json.dumps(doc)}\n", "stderr": ""},
+        ]
+        out = renovate.read(ctx, cmds, results)
+    assert [t["runner"] for t in out["facts"].get("tests", ())] == ["pytest"]
+    assert any(g["kind"] == "model_failed" and "invalid JSON" in g["detail"] for g in out["gaps"])
+
+
+def test_runner_filters_jvm_non_tests_and_pytest_targets_skip_flag_values():
+    runners = renovate._runners()
+    for non_test in (
+        ["./gradlew", "assembleAndroidTest"],
+        ["./gradlew", "compileTest"],
+        ["./gradlew", "build", "--exclude-task=test"],
+        ["mvn", "-P", "test", "compile"],
+        ["mvn", "-pl", "test", "compile"],
+        ["mvn", "-f", "test/pom.xml", "compile"],
+    ):
+        assert renovate._runner(non_test, runners) is None, non_test
+    assert renovate._runner(["./gradlew", "integrationTest"], runners) is not None
+    assert renovate._runner(["mvn", "-B", "test"], runners) is not None
+
+    api_only = [entry["declared_in"] for entry, _ in renovate._tests_of("pytest api", ".", TWO_SUITES, lambda _: None)]
+    assert api_only == ["api/pyproject.toml"]
+    junit = [entry["declared_in"]
+             for entry, _ in renovate._tests_of("pytest --junitxml reports/out.xml", ".", TWO_SUITES, lambda _: None)]
+    assert junit == ["api/pyproject.toml", "worker/pyproject.toml"]

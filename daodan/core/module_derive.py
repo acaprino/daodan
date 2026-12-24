@@ -10,10 +10,10 @@ from __future__ import annotations
 import json
 from pathlib import Path, PurePosixPath
 
-from daodan.core import snapshot
+from daodan.core import ecosystems, snapshot
 from daodan.core.build_units import ECOSYSTEMS, _dependency_name, _family, _read_units
 from daodan.core.module_inventory import EMPTY_DIRECTORY, _Inventory, _digest, _dirname, _join, slug
-from daodan.core.paths import inside
+from daodan.core.paths import holders, inside
 from daodan.core.module_records import DECLARED_FILE, _evidence, _member, load_ledger, validate_modules
 from daodan.core.snapshot_store import logical_digest
 
@@ -137,6 +137,7 @@ def attach_toolchains(modules: list[dict], stated: list[dict] = ()) -> None:
             folder = owner_dir(rel_file)
             by_dir.setdefault(folder, {}).setdefault(tool, entry)
 
+    physical_files = [(m, set(m.get("files") or ())) for m in modules if m["provenance"] in PHYSICAL]
     for module in modules:
         if module.get("location") == "external":
             module["toolchains"] = []
@@ -154,11 +155,11 @@ def attach_toolchains(modules: list[dict], stated: list[dict] = ()) -> None:
                     if anc == mod_dir or tool in relevant or not relevant:
                         chosen.setdefault(tool, dict(entry))
         else:
+            mod_files = set(module.get("files") or ())
             for rel in module.get("files") or ():
                 for entry in by_file.get(rel, ()):
                     chosen.setdefault(entry["tool"], dict(entry))
-            owners = [m for m in modules if m["provenance"] in PHYSICAL
-                      and any(rel in m.get("files", ()) for rel in module.get("files", ()))]
+            owners = [m for m, m_files in physical_files if not mod_files.isdisjoint(m_files)]
             for owner in owners:
                 for entry in owner.get("toolchains") or ():
                     if entry["tool"] in baseline:
@@ -607,14 +608,19 @@ def _import_edges(store, file_owner: dict, symbol_owner: dict, edges: _Edges) ->
 
 def _uses_edges(modules: list[dict], edges: _Edges) -> None:
     """`uses` from the files that bind to an external module, as its evidence cites them."""
-    for module in modules:
-        if module["location"] != "external":
-            continue
+    externals = [module for module in modules if module["location"] == "external"]
+    if not externals:
+        return
+    owners_by_file: dict[str, list[dict]] = {}
+    for owner in modules:
+        for rel in owner.get("files") or ():
+            owners_by_file.setdefault(rel, []).append(owner)
+    for module in externals:
         for site in module["evidence"]:
             if not site["resolved"]:
                 continue
-            for owner in modules:
-                if owner["id"] != module["id"] and site["path"] in owner["files"]:
+            for owner in owners_by_file.get(site["path"], ()):
+                if owner["id"] != module["id"]:
                     status = "confirmed" if owner["status"] == module["status"] == "confirmed" else "inferred"
                     edges.add("uses", owner["id"], module["id"], status, {"path": site["path"], "line": site["line"]})
 
@@ -719,9 +725,9 @@ def derive(store, *, ledger: list[dict] | None = None, edges: bool = True, inven
     return _graph(store, inventory, modules, edge_list, gaps)
 
 
-def complete_edges(store, graph: dict, ledger: list[dict]) -> dict:
+def complete_edges(store, graph: dict, ledger: list[dict], *, inventory=None) -> dict:
     """Resolve symbol members against the snapshot, keeping the physical scopes published by sync."""
-    inventory = _Inventory(store)
+    inventory = inventory or _Inventory(store)
     gaps = []
     modules = [dict(m) for m in graph["modules"] if m["provenance"] in PHYSICAL]
     declared = _declared_modules(inventory, store, ledger, gaps, True)
@@ -791,19 +797,28 @@ def package_scopes(modules, packages) -> dict[tuple[str, str, str], dict[str, di
     return scopes
 
 
-def _technical_units(units, inventory):
-    """A requirements list needs adjacent Python source. A nested project's files cannot promote its parent."""
-    code = None
-    for unit in units:
+def _technical_units(units, inventory, module_roots=()):
+    """A requirements list needs Python source outside any nested project. A nested project's files cannot promote its parent."""
+    items = list(units)
+    unit_roots: set[str] | None = None
+    owned_code: set[str] | None = None
+    for unit in items:
         if not unit.get("name") and "manifest" not in unit:
             continue
         if unit["kind"] == "python-project":
             sources = {s.partition("@")[0] for s in unit.get("sources", ())}
             if sources == {"requirements"}:
-                if code is None:
-                    code = {_dirname(rel) for rel, header in inventory.headers.items()
-                            if header.get("language") == "python" and rel.endswith(".py")}
-                if unit["root"] not in code:
+                if owned_code is None:
+                    unit_roots = set(module_roots) | {
+                        u.get("root") or "." for u in items
+                        if (u.get("name") or "manifest" in u) and u.get("kind") != "compose-service"}
+                    owned_code = set()
+                    for rel, header in inventory.headers.items():
+                        if header.get("language") == "python" and rel.endswith(".py"):
+                            matches = holders(_dirname(rel)) & unit_roots
+                            if matches:
+                                owned_code.add(max(matches, key=lambda d: (-1 if d == "." else len(d))))
+                if (unit.get("root") or ".") not in owned_code:
                     continue
         yield unit
 
@@ -815,9 +830,12 @@ def enrich_with_premap(store, graph: dict, premap_record: dict, *, inventory=Non
     excluded_paths = [item["path"].rstrip("/") for item in premap_record.get("excluded") or [] if item.get("path")]
     by_root_family: dict[tuple[str, str], dict] = {}
     gaps = list(graph["gaps"])
+    module_roots: set[str] = set()
     for module in modules:
         if module["provenance"] == "build" and module.get("members"):
             root = module["members"][0]["path"]
+            if module.get("kind") != "compose-service":
+                module_roots.add(root)
             for eco in module.get("ecosystems") or ():
                 by_root_family.setdefault((root, _family(eco)), module)
 
@@ -825,7 +843,7 @@ def enrich_with_premap(store, graph: dict, premap_record: dict, *, inventory=Non
     added_dirs: set[str] = set()
     taken_ids = {m["id"] for m in modules}
     renamed = {}
-    units = list(_technical_units(premap_record.get("units") or (), inventory))
+    units = list(_technical_units(premap_record.get("units") or (), inventory, module_roots))
     workspaces = premap_record.get("workspace") or ()
     for ws in workspaces:
         path = _workspace_file(ws, inventory)
@@ -848,13 +866,15 @@ def enrich_with_premap(store, graph: dict, premap_record: dict, *, inventory=Non
         service = unit["kind"] == "compose-service"
         if solution or service:
             matched = None
-        elif matched and matched["kind"] == "workspace-member":
+        elif matched and not workspace and matched["kind"] in ("workspace-member", "pnpm-workspace"):
             matched["kind"] = unit["kind"]
         elif unit["kind"].endswith("-target") or unit["kind"] == "dotnet-project":
             if matched and (matched["kind"] != unit["kind"] or uname != matched["name"]
                             or manifest_rel not in matched["manifests"]):
                 matched = None  # independent targets and projects can share a directory
         if matched is not None:
+            if eco and not workspace and eco not in matched["ecosystems"]:
+                matched["ecosystems"] = sorted({*matched["ecosystems"], eco})
             if uname and uname != matched["name"] and uname not in matched["aliases"]:
                 matched["aliases"] = sorted(dict.fromkeys([*matched["aliases"], uname]))
             if manifest_rel in inventory.headers and manifest_rel not in matched["manifests"]:
@@ -1004,9 +1024,12 @@ def enrich_with_premap(store, graph: dict, premap_record: dict, *, inventory=Non
     packages = premap_record.get("packages") or ()
     scoped = package_scopes(modules, packages)
     additions: dict[str, set[str]] = {}
+    system_additions: dict[str, set[str]] = {}
     for package in packages:
         if not package.get("name") or package.get("optional"):
             continue
+        is_system = ecosystems.describe(package.get("ecosystem") or "").category == "system"
+        bucket = system_additions if is_system else additions
         for site in package.get("used_in") or [package.get("declared_in") or ""]:
             path = site.partition("#")[0]
             targets = scoped.get((package.get("ecosystem"), package["name"], path))
@@ -1015,10 +1038,12 @@ def enrich_with_premap(store, graph: dict, premap_record: dict, *, inventory=Non
             else:
                 targets = [ident for ident, sign in targets.items() if not sign.get("optional")]
             for ident in targets:
-                additions.setdefault(ident, set()).add(package["name"])
+                bucket.setdefault(ident, set()).add(package["name"])
     for ident, names in additions.items():
         for field in ("external", "dependencies"):
             by_id[ident][field] = sorted(names.union(by_id[ident][field]))
+    for ident, names in system_additions.items():
+        by_id[ident]["external"] = sorted(names.union(by_id[ident]["external"]))
     for gap in premap_record.get("gaps") or ():
         if not (gap.get("remedy") or gap["kind"].startswith("model_")):
             continue

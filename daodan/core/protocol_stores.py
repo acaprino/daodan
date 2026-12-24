@@ -205,6 +205,9 @@ def _first_value(specs: list[str], call: dict, facts, *, template: bool = False)
     return None
 
 
+_WEB_STORAGE_SUFFIXES = (".js", ".mjs", ".cjs", ".jsx", ".ts", ".mts", ".cts", ".tsx", ".vue", ".svelte", ".astro")
+
+
 def _storage_store_name(facts, ref: dict, call: dict) -> str | None:
     callee = call["node"].child_by_field_name("function")
     receiver = flows._unwrapped(callee.child_by_field_name("object")) if callee is not None else None
@@ -220,9 +223,10 @@ def _storage_store_name(facts, ref: dict, call: dict) -> str | None:
                 skey = _symbol_key(sym)
                 if skey in STORAGE_RECEIVERS:
                     return STORAGE_RECEIVERS[skey]
-    prefix = [str(part) for part in (ref.get("parts") or ())[:-1]]
-    if prefix and prefix[-1] in ("localStorage", "sessionStorage"):
-        return prefix[-1]
+    if str(ref.get("file") or "").lower().endswith(_WEB_STORAGE_SUFFIXES):
+        prefix = [str(part) for part in (ref.get("parts") or ())[:-1]]
+        if prefix and prefix[-1] in ("localStorage", "sessionStorage"):
+            return prefix[-1]
     return None
 
 
@@ -337,6 +341,19 @@ def _read_observed_stores(
                 "remedy": "Repeat dynamic observation on this revision in the container.",
             })
         return []
+    if raw.get("exploration_digest"):
+        from daodan.core import premap
+        expected_exp = observed_entries.exploration_digest(digest, premap.load_record(manifest))
+        if raw.get("exploration_digest") != expected_exp:
+            if source_gaps is not None:
+                source_gaps.append({
+                    "kind": "observations_stale",
+                    "source": OBSERVED_STORES_FILE,
+                    "count": len(observers),
+                    "detail": "Excluded runtime protocol observations from a different package graph.",
+                    "remedy": "Repeat dynamic observation on this revision in the container.",
+                })
+            return []
     found: list[tuple[str | None, dict]] = []
     for obs in observers.values():
         if not isinstance(obs, dict):

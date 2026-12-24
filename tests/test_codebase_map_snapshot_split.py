@@ -354,6 +354,262 @@ class SnapshotSplitTests(unittest.TestCase):
             self.assertEqual([(gap["kind"], gap["path"]) for gap in store.metadata["gaps"]],
                              [("directory_unreadable", "locked")])
 
+    def test_tampered_file_json_cache_falls_back_cleanly_without_crashing(self):
+        import sqlite3
+
+        root = self.base / "proj"
+        root.mkdir()
+        (root / "a.py").write_text("def a():\n    return 1\n", encoding="utf-8")
+        (root / "b.py").write_text("def b():\n    return 2\n", encoding="utf-8")
+        prev_path, out_path = self.base / "prev.sqlite", self.base / "out.sqlite"
+        snapshot.read_project(root, prev_path)
+        conn = sqlite3.connect(prev_path)
+        try:
+            conn.execute("DELETE FROM file_json_cache WHERE path='a.py'")
+            conn.commit()
+        finally:
+            conn.close()
+        with snapshot_store.open_snapshot(prev_path) as previous:
+            self.assertIsNone(previous.verified_reusable_headers())
+            snapshot.read_project(root, out_path, previous=previous)
+        with snapshot_store.open_snapshot(out_path) as store:
+            self.assertEqual(sorted(store.iter_paths()), ["a.py", "b.py"])
+            self.assertIn("a", store.get_file("a.py")["symbols"])
+            self.assertIn("b", store.get_file("b.py")["symbols"])
+
+    def test_tsconfig_base_edit_invalidates_incremental_semantic_imports(self):
+        from daodan.core.languages import _treesitter
+
+        if _treesitter.get_parser("typescript") is None:
+            self.skipTest("typescript grammar unavailable")
+        root = self.base / "ts_base"
+        for rel, text in (
+            ("tsconfig.json", '{"extends": "./tsconfig.base.json"}\n'),
+            ("tsconfig.base.json", '{"compilerOptions": {"baseUrl": ".", "paths": {"@core/*": ["v1/*"]}}}\n'),
+            ("v1/util.ts", "export function compute() { return 1; }\n"),
+            ("v2/util.ts", "export function compute() { return 2; }\n"),
+            ("app.ts", 'import { compute } from "@core/util";\nexport function run() { return compute(); }\n'),
+        ):
+            target = root / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
+        snap, inc, clean = self.base / "s1.sqlite", self.base / "inc.sqlite", self.base / "clean.sqlite"
+        snapshot.read_project(root, snap)
+        (root / "tsconfig.base.json").write_text(
+            '{"compilerOptions": {"baseUrl": ".", "paths": {"@core/*": ["v2/*"]}}}\n',
+            encoding="utf-8",
+        )
+        with snapshot_store.open_snapshot(snap) as previous:
+            snapshot.read_project(root, inc, previous=previous)
+        snapshot.read_project(root, clean)
+        for query in (
+            "SELECT module, target FROM sem_modules WHERE file='app.ts' ORDER BY module, target",
+            "SELECT resolution, target_id FROM sem_references WHERE file='app.ts' AND kind='call' ORDER BY id",
+        ):
+            with snapshot_store.open_snapshot(inc) as left, snapshot_store.open_snapshot(clean) as right:
+                got = left.connection.execute(query).fetchall()
+                expected = right.connection.execute(query).fetchall()
+                self.assertEqual(got, expected, query)
+        with snapshot_store.open_snapshot(inc) as store:
+            targets = [r[0] for r in store.connection.execute(
+                "SELECT target FROM sem_modules WHERE file='app.ts' AND module='@core/util'"
+            )]
+            self.assertEqual(targets, ["v2/util.ts"])
+
+    def test_two_hop_python_mro_edit_invalidates_transitive_child_references(self):
+        root = self.base / "mro"
+        root.mkdir()
+        (root / "grand.py").write_text("class Grand:\n    def action(self):\n        return 1\n", encoding="utf-8")
+        (root / "parent.py").write_text("from grand import Grand\n\nclass Parent(Grand):\n    pass\n", encoding="utf-8")
+        (root / "child.py").write_text(
+            "from parent import Parent\n\nclass Child(Parent):\n    def run(self):\n        return self.action()\n",
+            encoding="utf-8",
+        )
+        snap, inc, clean = self.base / "m1.sqlite", self.base / "m_inc.sqlite", self.base / "m_clean.sqlite"
+        snapshot.read_project(root, snap)
+        with snapshot_store.open_snapshot(snap) as store:
+            before = store.connection.execute(
+                "SELECT resolution, target_id FROM sem_references "
+                "WHERE file='child.py' AND kind='call' AND last_name='action'"
+            ).fetchall()
+            self.assertEqual(len(before), 1)
+            self.assertEqual(before[0][0], "resolved")
+            self.assertTrue(before[0][1].startswith("grand.py::"))
+        (root / "grand.py").write_text(
+            "class Grand:\n    def renamed_action(self):\n        return 1\n", encoding="utf-8"
+        )
+        with snapshot_store.open_snapshot(snap) as previous:
+            snapshot.read_project(root, inc, previous=previous)
+        snapshot.read_project(root, clean)
+        query = ("SELECT resolution, target_id FROM sem_references "
+                 "WHERE file='child.py' AND kind='call' AND last_name='action'")
+        with snapshot_store.open_snapshot(inc) as left, snapshot_store.open_snapshot(clean) as right:
+            got = left.connection.execute(query).fetchall()
+            expected = right.connection.execute(query).fetchall()
+        self.assertEqual(got, expected)
+        self.assertEqual(got, [("unresolved", None)])
+
+    def test_kotlin_declaring_fallback_invalidates_importers_on_duplicate_declaration(self):
+        from daodan.core.languages import _treesitter
+
+        if _treesitter.get_parser("kotlin") is None:
+            self.skipTest("kotlin grammar unavailable")
+        root = self.base / "kt_decl"
+        (root / "src").mkdir(parents=True)
+        (root / "src/Ledger.kt").write_text(
+            "package demo.core\n\nfun record(amount: Int): Boolean {\n    return true\n}\n", encoding="utf-8"
+        )
+        (root / "src/Extra.kt").write_text("package demo.other\n\nfun unused(): Int = 1\n", encoding="utf-8")
+        (root / "src/Invoice.kt").write_text(
+            "package demo.billing\n\nimport demo.core.record\n\nfun run(): Boolean {\n    return record(10)\n}\n",
+            encoding="utf-8",
+        )
+        snap, inc, clean = self.base / "k1.sqlite", self.base / "k_inc.sqlite", self.base / "k_clean.sqlite"
+        snapshot.read_project(root, snap)
+        with snapshot_store.open_snapshot(snap) as store:
+            before = store.connection.execute(
+                "SELECT resolution, target_id FROM sem_references "
+                "WHERE file='src/Invoice.kt' AND kind='call' AND last_name='record'"
+            ).fetchall()
+            self.assertEqual(len(before), 1)
+            self.assertEqual(before[0][0], "resolved")
+            self.assertTrue(before[0][1].startswith("src/Ledger.kt::"))
+        (root / "src/Extra.kt").write_text(
+            "package demo.other\n\nfun record(amount: Int): Boolean {\n    return false\n}\n", encoding="utf-8"
+        )
+        with snapshot_store.open_snapshot(snap) as previous:
+            snapshot.read_project(root, inc, previous=previous)
+        snapshot.read_project(root, clean)
+        for query in (
+            "SELECT module, target FROM sem_modules WHERE file='src/Invoice.kt' ORDER BY module, target",
+            "SELECT resolution, target_id FROM sem_references WHERE file='src/Invoice.kt' AND kind='call' ORDER BY id",
+        ):
+            with snapshot_store.open_snapshot(inc) as left, snapshot_store.open_snapshot(clean) as right:
+                self.assertEqual(left.connection.execute(query).fetchall(), right.connection.execute(query).fetchall(), query)
+        with snapshot_store.open_snapshot(inc) as store:
+            after = store.connection.execute(
+                "SELECT resolution, target_id FROM sem_references "
+                "WHERE file='src/Invoice.kt' AND kind='call' AND last_name='record'"
+            ).fetchall()
+            self.assertEqual(after, [("unresolved", None)])
+
+    def test_python_newer_reuse_invalidates_when_version_file_removed(self):
+        import ast
+        from daodan.core.languages import python_newer
+
+        root = self.base / "py_newer"
+        root.mkdir()
+        (root / ".python-version").write_text("3.99\n", encoding="utf-8")
+        (root / "app.py").write_text("def broken(:\n    return 1\n", encoding="utf-8")
+        snap1, snap2 = self.base / "pn1.sqlite", self.base / "pn2.sqlite"
+        note = "parsed by Python 3.99.0, the interpreter uv provides for 3.99 (.python-version)"
+        with mock.patch.object(
+            python_newer, "reread",
+            return_value={"app.py": (ast.parse("def broken():\n    return 1\n"), note)},
+        ):
+            snapshot.read_project(root, snap1)
+        with snapshot_store.open_snapshot(snap1) as store:
+            self.assertEqual(store.get_file("app.py")["status"], "parsed")
+        (root / ".python-version").unlink()
+        with snapshot_store.open_snapshot(snap1) as previous:
+            snapshot.read_project(root, snap2, previous=previous)
+        with snapshot_store.open_snapshot(snap2) as store:
+            self.assertEqual(store.get_file("app.py")["status"], "parse-error")
+
+    def test_meta_changeset_records_git_head_from_git_commit(self):
+        from daodan.core import file_inventory, semantic_store
+
+        root = self.base / "git_head_proj"
+        root.mkdir()
+        (root / "app.py").write_text("def f():\n    return 1\n", encoding="utf-8")
+        snap = self.base / "git_head.sqlite"
+        git_meta = {"commit": "deadbeef1234", "branch": "main", "dirty": False}
+        with mock.patch.object(file_inventory, "git_info", return_value=git_meta), \
+                mock.patch.object(snapshot, "git_info", return_value=git_meta):
+            snapshot.read_project(root, snap)
+            (root / "app.py").write_text("def f():\n    return 2\n", encoding="utf-8")
+            with snapshot_store.open_snapshot(snap) as previous:
+                snapshot.read_project(root, snap, previous=previous)
+        with snapshot_store.open_snapshot(snap) as store:
+            changesets = semantic_store.query_meta_code(store)["changesets"]
+        self.assertEqual(len(changesets), 1)
+        self.assertEqual(changesets[0]["git_head"], "deadbeef1234")
+        self.assertIs(changesets[0]["git_dirty"], False)
+
+    def test_missing_sfc_markup_grammar_does_not_emit_ast_semantics_and_single_parse_reuses_tree(self):
+        from daodan.core.languages import _treesitter, get_adapter
+
+        vue_src = (
+            '<script setup lang="ts">\nconst count = 1;\nfunction inc() { return count; }\n</script>\n'
+            '<template><button @click="inc">{{ count }}</button></template>\n'
+            '<style>.btn { color: red; }</style>\n'
+        )
+        real_get_parser = _treesitter.get_parser
+
+        def without_markup(name):
+            return None if name in ("vue", "html") else real_get_parser(name)
+
+        with mock.patch.object(_treesitter, "get_parser", without_markup):
+            result = get_adapter("vue").parse(vue_src, "Comp.vue")
+            self.assertIsNone(result.semantic)
+            self.assertFalse(any(n.startswith("parser=sfc-no-script") for n in result.notes))
+            self.assertTrue(any("markup grammar unavailable" in n for n in result.notes))
+
+            root = self.base / "sfc_missing"
+            root.mkdir()
+            (root / "Comp.vue").write_text(vue_src, encoding="utf-8")
+            entry = snapshot.file_entry(root / "Comp.vue")
+            if real_get_parser("typescript") is not None:
+                self.assertEqual(entry["status"], "parse-error")
+            else:
+                self.assertEqual(entry["status"], "parse-skipped")
+            self.assertNotIn("semantic", entry)
+
+        pair = real_get_parser("vue")
+        if pair is not None:
+            counted = mock.Mock(wraps=pair[0])
+            with mock.patch.object(
+                _treesitter, "get_parser",
+                lambda name: (counted, pair[1]) if name == "vue" else real_get_parser(name),
+            ):
+                parsed = get_adapter("vue").parse(vue_src, "Comp.vue")
+            self.assertEqual(counted.parse.call_count, 1)
+            self.assertTrue(any(c.name == ".btn" for c in parsed.classes))
+
+    def test_change_set_extensionless_and_mixed_citations_plus_single_file_walk_and_jade(self):
+        from daodan.core import change_set, source_files
+        from daodan.core.tree_scope import Perimeter
+
+        view = change_set._ChangeView(
+            {"unchanged": ["keep.py"], "modified": ["src/svc.py", "Dockerfile", ".env"], "added": [], "removed": []},
+            {
+                "changed": [{"file": "src/svc.py", "symbol": "a", "kind": "function"}],
+                "removed": [],
+                "renumber": {},
+                "fresh": {"src/svc.py": {"symbols": {"a": {}, "b": {}}}},
+            },
+            [],
+        )
+        cites, reason = view.judge("- `src/svc.py::b` uses `Dockerfile`.")
+        self.assertEqual(reason, "file-modified")
+        self.assertIn("Dockerfile", cites)
+        self.assertEqual(view.judge("- `src/svc.py::b` in `src/svc.py`.")[1], None)
+        env_cites, env_reason = view.judge("- Configured by `.env`.")
+        self.assertEqual(env_reason, "file-modified")
+        self.assertIn(".env", env_cites)
+
+        root = self.base / "single_file"
+        (root / "sub").mkdir(parents=True)
+        target_file = root / "a.py"
+        target_file.write_text("x = 1\n", encoding="utf-8")
+        (root / "sub/b.py").write_text("y = 2\n", encoding="utf-8")
+        with mock.patch.object(Perimeter, "walk", side_effect=AssertionError("walked parent directory")):
+            self.assertEqual(list(source_files.iter_walked(target_file)), [target_file])
+
+        jade = root / "view.jade"
+        jade.write_text("div hello\n", encoding="utf-8")
+        self.assertIn("not read: no Pug reader in the product", snapshot.file_entry(jade)["parser_notes"])
+
 
 if __name__ == "__main__":
     unittest.main()

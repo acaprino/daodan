@@ -112,3 +112,83 @@ def test_maven_missing_module_is_a_gap_without_a_fabricated_membership():
     assert "workspace" not in result["facts"]
     [gap] = result["gaps"]
     assert (gap["path"], gap["kind"]) == ("pom.xml", "model_partial")
+
+
+def test_setup_py_distinguishes_packaging_calls_and_resolves_if_main_constants(tmp_path):
+    from daodan.core import premap, python_manifests, snapshot
+
+    for non_packaging in (
+        "import django\ndjango.setup()\n",
+        "class App:\n    def init(self):\n        self.setup()\n",
+        "helper.setup(name='fake')\n",
+    ):
+        assert python_manifests.document(None, "setup.py", non_packaging) is None
+        assert build_units._setup_py(None, "app/setup.py", non_packaging) == []
+
+    assert python_manifests.document(None, "setup.py", "import setuptools as st\nst.setup(name='aliased')\n") == {
+        "name": "aliased"}
+    assert python_manifests.document(None, "setup.py", "from distutils import core\ncore.setup(name='legacy')\n") == {
+        "name": "legacy"}
+    main_guard = 'NAME = "guarded"\nif __name__ == "__main__":\n    setup(name=NAME)\n'
+    assert python_manifests.document(None, "setup.py", main_guard) == {"name": "guarded"}
+
+    proj = tmp_path / "proj"
+    proj.mkdir()
+    (proj / "pyproject.toml").write_text('[project]\nname = "web"\nversion = "1.0"\n', encoding="utf-8")
+    (proj / "setup.py").write_text("import django\ndjango.setup()\n", encoding="utf-8")
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(proj, manifest)
+    record = premap.write(manifest, sources=(premap.module_graph, premap.python_build))
+    assert not [g for g in record["gaps"] if g["kind"] == "not_executed" and g.get("path") == "setup.py"]
+
+
+def test_terraform_interpolated_and_null_sources_are_not_treated_as_literals():
+    hcl = ('module "env" {\n  source = "./modules/${var.env}"\n}\n'
+           'module "empty" {\n  source = null\n}\n'
+           'module "net" {\n  source = "./modules/net"\n}\n')
+    [unit] = build_units._terraform(None, "infra/main.tf", hcl)
+    assert unit["members"] == ["./modules/net"]
+    assert unit["path_dependencies"] == [{"name": "net", "path": "infra/modules/net"}]
+    assert len([g for g in unit["gaps"] if g["kind"] == "manifest_partial"]) == 2
+
+
+def test_markdown_heading_evidence_ignores_fenced_code_comments():
+    from daodan.core.module_records import _evidence
+
+    doc = "```bash\n# Deploy\necho hi\n```\n\n## Deploy\n\nRelease\n-------\n"
+    inv = SimpleNamespace(headers={"README.md": {"lines": 9}}, text=lambda _: doc, absence=lambda _: "missing")
+    assert _evidence(inv, "README.md#deploy") == {"path": "README.md", "line": 6, "resolved": True}
+    assert _evidence(inv, "README.md#release") == {"path": "README.md", "line": 8, "resolved": True}
+    assert not _evidence(inv, "README.md#missing")["resolved"]
+
+
+def test_uv_virtual_group_children_are_not_promoted_to_direct_dependencies():
+    tree = "typer v0.12.0 (group: dev)\n├── rich v13.7.0\n└── click v8.1.7\nwarning\napp v1.0\n└── lib v0.1\n"
+    assert uv._tree(tree, known={"app", "lib"}) == {uv.VIRTUAL: ["typer"], "app": ["lib"]}
+
+
+def test_maven_deduplicates_shared_modules_across_reactors_and_recovers_from_bad_xml():
+    def pom(name, folder, *modules):
+        entries = "".join(f"<module>{m}</module>" for m in modules)
+        return (f"<project><groupId>g</groupId><artifactId>{name}</artifactId>"
+                f"<build><directory>/repo/{folder}/target</directory></build>"
+                f"<modules>{entries}</modules></project>")
+
+    reactor_a = ('<projects xmlns="http://maven.apache.org/POM/4.0.0">'
+                 + pom("a", "a", "../shared") + pom("shared", "shared") + "</projects>")
+    reactor_b = ('<projects xmlns="http://maven.apache.org/POM/4.0.0">'
+                 + pom("b", "b", "../shared") + pom("shared", "shared") + "</projects>")
+    context = SimpleNamespace(
+        inventory=SimpleNamespace(directories=set(), files=["a/pom.xml", "b/pom.xml", "shared/pom.xml"]))
+    result = maven.read(
+        context,
+        [{"cwd": "broken"}, {"cwd": "a"}, {"cwd": "b"}],
+        [
+            {"root": "/repo", "stdout": "<project><broken", "stderr": "", "returncode": 0},
+            {"root": "/repo", "stdout": reactor_a, "stderr": "", "returncode": 0},
+            {"root": "/repo", "stdout": reactor_b, "stderr": "", "returncode": 0},
+        ],
+    )
+    assert [u["root"] for u in result["facts"]["units"]] == ["a", "shared", "b"]
+    assert [g["kind"] for g in result["gaps"]] == ["model_failed"]
+    assert result["gaps"][0]["path"] == "broken"

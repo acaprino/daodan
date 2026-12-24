@@ -29,19 +29,27 @@ PHASE_FILES = (
     "08-interconnect-map.md",
 )
 
+_KNOWN_BASENAMES = (
+    r"(?:GNU)?[Mm]akefile|Dockerfile|Containerfile|[Jj]ustfile|Vagrantfile|Procfile|"
+    r"Gemfile|Pipfile|Podfile|Kustomization|BUILD|WORKSPACE|rust-toolchain"
+)
+_CITE_PATH_CORE = (
+    rf"(?:[\w./\\-]+\.[A-Za-z0-9_]+|(?<![\w./\\-])(?:[\w./\\-]*[/\\])?(?:{_KNOWN_BASENAMES}|\.[A-Za-z][\w-]*(?:\.[\w-]+)*))"
+)
+
 # `src/app/service.py::Class.method`
-CITE_SYMBOL = re.compile(r"([\w./\\-]+\.[A-Za-z0-9_]+)::([A-Za-z_][\w.]*)")
+CITE_SYMBOL = re.compile(rf"({_CITE_PATH_CORE})::([A-Za-z_][\w.]*)")
 # Files whose symbols include stylesheet rules: their selectors are cited whole.
 _RULE_SUFFIXES = _STYLESHEET_SUFFIXES + (".vue", ".svelte", ".astro") + tuple(
     suffix for suffix, language in SUPPORTED_EXTENSIONS.items() if language == "markup")
 # `theme.css::.dark #root > div:first-child`: a stylesheet symbol carries spaces
 # and punctuation the bare form cannot, so it is cited inside backticks and
 # matched whole.
-CITE_SYMBOL_QUOTED = re.compile(r"`([\w./\\-]+\.[A-Za-z0-9_]+)::([^`\n]+)`")
+CITE_SYMBOL_QUOTED = re.compile(rf"`({_CITE_PATH_CORE})::([^`\n]+)`")
 # `src/app/service.py:42`
-CITE_LINE = re.compile(r"([\w./\\-]+\.[A-Za-z0-9_]+):(\d+)\b")
-# A bare path inside backticks or a table cell.
-CITE_PATH = re.compile(r"[`|\s(\[]([\w./\\-]+\.[A-Za-z0-9_]+)[`|\s),\]]")
+CITE_LINE = re.compile(rf"({_CITE_PATH_CORE}):(\d+)\b")
+# A bare path inside backticks, prose boundaries or a table cell (never before `:`).
+CITE_PATH = re.compile(rf"(?:^|[`|\s(\[])({_CITE_PATH_CORE}|(?<=`)[\w./\\-]+(?=`))(?=[`|\s),\].,;]|$)")
 
 
 def cited_symbols(line: str) -> list[tuple[str, str]]:
@@ -63,7 +71,10 @@ def _path_index(paths) -> dict[str, list[str]]:
 
 def _match_cited_path(cited: str, index: dict[str, list[str]]) -> str | None:
     """A phase file cites a path as the model wrote it; match at a segment boundary."""
-    normalized = cited.replace("\\", "/").lstrip("./")
+    normalized = cited.replace("\\", "/")
+    while normalized.startswith("./"):
+        normalized = normalized[2:]
+    normalized = normalized.lstrip("/")
     if not normalized:
         return None
     for candidate in index.get(normalized.rsplit("/", 1)[-1], []):
@@ -112,11 +123,14 @@ class _ChangeView:
             set(comparison["unchanged"]) | self.modified | self.added_files | self.removed_files | self.importer_files
         )
 
-    def symbol_citations(self, line: str, cites: list[str], reason: str | None) -> str | None:
+    def symbol_citations(self, line: str, cites: list[str], reason: str | None,
+                         precise_paths: set[str] | None = None) -> str | None:
         for path_text, symbol in cited_symbols(line):
             path = _match_cited_path(path_text, self.index)
             if not path:
                 continue
+            if precise_paths is not None:
+                precise_paths.add(path)
             cites.append(f"{path}::{symbol}")
             verdict = _symbol_verdict(path, symbol, self.changed, self.removed, self.added_files, self.removed_files)
             reason = reason or verdict
@@ -128,11 +142,14 @@ class _ChangeView:
                 reason = reason or "importer"
         return reason
 
-    def line_citations(self, line: str, cites: list[str], reason: str | None) -> str | None:
+    def line_citations(self, line: str, cites: list[str], reason: str | None,
+                       precise_paths: set[str] | None = None) -> str | None:
         for path_text, line_text in CITE_LINE.findall(line):
             path = _match_cited_path(path_text, self.index)
             if not path:
                 continue
+            if precise_paths is not None:
+                precise_paths.add(path)
             cites.append(f"{path}:{line_text}")
             if path in self.removed_files:
                 reason = reason or "file-removed"
@@ -149,10 +166,11 @@ class _ChangeView:
                 reason = reason or "importer"
         return reason
 
-    def path_citation(self, line: str, cites: list[str]) -> str | None:
+    def path_citation(self, line: str, cites: list[str],
+                      skip_paths: set[str] | frozenset[str] = frozenset()) -> str | None:
         for path_text in CITE_PATH.findall(line):
             path = _match_cited_path(path_text, self.index)
-            if not path:
+            if not path or path in skip_paths:
                 continue
             reason = None
             if path in self.removed_files:
@@ -171,15 +189,14 @@ class _ChangeView:
     def judge(self, line: str) -> tuple[list[str], str | None]:
         """The citations on a line and why the change touches them, or None."""
         cites: list[str] = []
-        reason = self.symbol_citations(line, cites, None)
-        reason = self.line_citations(line, cites, reason)
-        # The bare-path fallback runs ONLY when the line carried no precise
-        # citation. A line that named a symbol or a line number has already
-        # been judged at that precision, and re-judging it by its file would
-        # mark every claim about every unchanged symbol in a modified file:
-        # the symbol-level granularity, thrown away at the last step.
-        if reason is None and not cites:
-            reason = self.path_citation(line, cites)
+        precise_paths: set[str] = set()
+        reason = self.symbol_citations(line, cites, None, precise_paths)
+        reason = self.line_citations(line, cites, reason, precise_paths)
+        # Bare-path fallback skips files already judged at symbol or line
+        # precision on this line (preserving symbol-level granularity), while
+        # still catching other changed bare-cited files on the same line.
+        if reason is None:
+            reason = self.path_citation(line, cites, skip_paths=precise_paths)
         return cites, reason
 
 

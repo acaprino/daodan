@@ -149,7 +149,12 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                          **({"cause": "no usable Cargo.lock",
                              "remedy": "Commit an up-to-date Cargo.lock for this workspace: Daodan never resolves "
                                        "crates without one."} if lockfile else {})})
-        data = json.loads(chosen["stdout"])
+        try:
+            data = json.loads(chosen["stdout"])
+        except ValueError as error:
+            gaps.append({"kind": "model_failed", "path": folder,
+                         "detail": f"cargo metadata: invalid JSON output ({error})"})
+            continue
         packages = {p["id"]: p for p in data["packages"]}
         members = [packages[i] for i in data["workspace_members"] if i in packages]
         ws_root = rel(data["workspace_root"])

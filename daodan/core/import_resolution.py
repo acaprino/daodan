@@ -306,6 +306,7 @@ def ts_path_config(root: Path, *, source_observations: dict[Path, bytes] | None 
         if "package.json" in names:
             package_paths.append(directory / "package.json")
     config["packages"] = _workspace_packages(reader, root, package_paths)
+    config["files"] = sorted(path.as_posix() for path in reader.documents)
     return config
 
 
@@ -414,6 +415,10 @@ class _ImportResolver:
         self.root, self.target = root, target
         self.manifest = manifest
         self.config = ts_path_config(target) if config is None else config
+        self._configs_by_dir: dict[str, dict] = {
+            os.path.normcase(os.path.abspath(directory)): value
+            for directory, value in self.config.get("configs", {}).items()
+        }
         self.files = file_headers(manifest)
         self.header = getattr(manifest, "get_file_header", self.files.get)
         self.include_self = include_self
@@ -451,9 +456,14 @@ class _ImportResolver:
 
     def settings(self, home: Path) -> dict:
         """The module configuration of the nearest directory above the importer that declares one."""
-        applicable = [(Path(directory), value) for directory, value in self.config.get("configs", {}).items()
-                      if home.is_relative_to(Path(directory))]
-        return max(applicable, key=lambda item: len(item[0].parts))[1] if applicable else {}
+        if not self._configs_by_dir:
+            return {}
+        current = Path(os.path.abspath(str(home)))
+        for directory in (current, *current.parents):
+            found = self._configs_by_dir.get(os.path.normcase(str(directory)))
+            if found is not None:
+                return found
+        return {}
 
     def _declaring_index(self, suffixes: tuple[str, ...]) -> dict[str, list[str]]:
         """Inverted index from exported or defined symbol name to sorted matching files."""

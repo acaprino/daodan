@@ -94,7 +94,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
 
     def rel(path: str) -> str | None:
         value = posixpath.relpath(posixpath.normpath(path.replace("\\", "/")), root)
-        return None if value.startswith("..") else value
+        return None if value == ".." or value.startswith("../") else value
 
     for command, result in zip(commands, results):
         if command["argv"][1] == "nuget":
@@ -112,8 +112,14 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                              "detail": f"dotnet sln list: {quoted(result['stderr'] or text or 'no project list')[-300:]}",
                              "remedy": "Check the solution with dotnet sln list in the container."})
                 continue
-            projects = [posixpath.normpath(posixpath.join(command["cwd"], line.strip().replace("\\", "/")))
-                        for line in lines[start:] if PurePosixPath(line.strip()).suffix.lower() in PROJECTS]
+            projects = []
+            for line in lines[start:]:
+                raw = line.strip().replace("\\", "/")
+                if PurePosixPath(raw).suffix.lower() not in PROJECTS or posixpath.isabs(raw):
+                    continue
+                norm = posixpath.normpath(posixpath.join(command["cwd"], raw))
+                if not norm.startswith("/") and norm != ".." and not norm.startswith("../"):
+                    projects.append(norm)
             workspaces.append({"tool": NAME, "root": command["cwd"], "manifest": manifest,
                                "projects": projects, "members": sorted({_folder(p) for p in projects})})
             continue
@@ -153,8 +159,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             folder = _folder(manifest)
             above = [folder, *(parent.as_posix() for parent in PurePosixPath(folder).parents)]
             held = next((solutions[one] for one in above if len(solutions.get(one, ())) == 1), [manifest])
-            tests.setdefault(_folder(held[0]), {"root": _folder(held[0]), "runner": DOTNET_RUNNER,
-                                                "declared_in": held[0]})
+            tests.setdefault(held[0], {"root": _folder(held[0]), "runner": DOTNET_RUNNER,
+                                       "declared_in": held[0]})
         if (properties.get("OutputType") or "").casefold() == "exe":
             starts.append({"root": _folder(manifest), "mode": "run", "runner": "dotnet",
                            "argv": ["dotnet", "run", "--project", PurePosixPath(manifest).name], "declared_in": manifest,
@@ -200,8 +206,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     fact["used_in"].append(user)
     packages = [*shared.values(), *({**fact, "used_in": sorted(fact["used_in"])} for fact in central.values())]
     facts = {**({"workspace": workspaces} if workspaces else {}), **({"units": units} if units else {}), **({"packages": packages} if packages else {}),
-             **({"starts": starts} if starts else {}), **({"tests": sorted(tests.values(), key=lambda t: t["root"])}
-                                                         if tests else {})}
+             **({"starts": starts} if starts else {}),
+             **({"tests": sorted(tests.values(), key=lambda t: (t["root"], t["declared_in"]))} if tests else {})}
     return {"facts": facts, "gaps": gaps}
 
 

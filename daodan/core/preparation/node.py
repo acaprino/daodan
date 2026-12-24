@@ -701,7 +701,10 @@ def plan_runtime(roots, restores: dict, manifests: dict, read, stated) -> dict:
     from daodan.core import preparation as _prep
 
     pnpms = {target_folder: pnpm(target_folder, manifests, read) for target_folder in restores.get("pnpm", ())}
-    owners = {target_folder: manager for manager, folders in restores.items() for target_folder in folders}
+    owners = {target_folder: manager for manager, folders in restores.items()
+              if manager != "lerna" for target_folder in folders}
+    for target_folder in restores.get("lerna", ()):
+        owners.setdefault(target_folder, "lerna")
     scopes, chains = {}, {}
     for root in sorted({*(posixpath.normpath(root or ".") for root in roots), *owners}):
         declarations = toolchains_at(stated, root)
@@ -787,7 +790,10 @@ def restore_scoped(scope: dict, line: str, *, install: bool = True) -> str:
     if scope.get("declared") and scope.get("required"):
         check = verify({**scope, "failure": ""})
         marker = 'touch "$DAODAN_RESTORE_FAILURE"; ' if scope.get("failure") else ""
-        activate = f"{{ {check}; }} || {{ {marker}exit 1; }}; " + activate
+        manager_name = scope.get("manager") or "node"
+        report = (f"printf 'DAODAN-RESTORE-FAILED {manager_name} .\\n"
+                  f"declared toolchain verification failed\\nDAODAN-RESTORE-END\\n' >&2; ")
+        activate = f"{{ {check}; }} || {{ {report}{marker}exit 1; }}; " + activate
     return f"{env}sh -c {shlex.quote(activate + line)} || true"
 
 
@@ -1037,26 +1043,48 @@ def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -
             for target_folder in folders
         ]
     else:
-        asked = {
-            (pnpm(target_folder, manifests, read) or {}).get("version")
-            for manager, folders, unlocked in found
-            if manager == "pnpm" and not unlocked
-            for target_folder in folders
-            if not corepack_names(target_folder, manifests)
-        }
-        default_pnpm = asked.pop() if len(asked) == 1 else None
-        default_line = (
-            f"{COREPACK}; corepack install -g pnpm@{default_pnpm} >&2 || echo 'DAODAN-MISSING pnpm@{default_pnpm}' >&2; "
-            if default_pnpm
-            else ""
-        )
-        lines = [
-            (f"{COREPACK_INSTALL}; " if RESTORES[manager].get("before") == COREPACK else "")
-            + (default_line if manager == "pnpm" and not unlocked else "")
-            + (f"{YARN_PROXY}; " if manager == "yarn" else "")
-            + _restore(manager, folders, unlocked)
-            for manager, folders, unlocked in found
-        ]
+        lines = []
+        for manager, folders, unlocked in found:
+            head = (
+                (f"{COREPACK_INSTALL}; " if RESTORES[manager].get("before") == COREPACK else "")
+                + (f"{YARN_PROXY}; " if manager == "yarn" else "")
+            )
+            if manager == "pnpm" and not unlocked:
+                by_ver: dict[str | None, list[str]] = {}
+                non_named: set[str | None] = set()
+                for target_folder in folders:
+                    named_here = corepack_names(target_folder, manifests)
+                    ver = None if named_here else (pnpm(target_folder, manifests, read) or {}).get("version")
+                    by_ver.setdefault(ver, []).append(target_folder)
+                    if not named_here:
+                        non_named.add(ver)
+                if len(non_named) <= 1:
+                    default_pnpm = next(iter(non_named), None)
+                    default_line = (
+                        f"{COREPACK}; corepack install -g pnpm@{default_pnpm} >&2"
+                        f" || echo 'DAODAN-MISSING pnpm@{default_pnpm}' >&2; "
+                        if default_pnpm
+                        else ""
+                    )
+                    lines.append(head + default_line + _restore(manager, folders, unlocked))
+                else:
+                    for ver, group in by_ver.items():
+                        if ver is None:
+                            lines.append(head + _restore(manager, group, unlocked))
+                        else:
+                            cache = shlex.quote(f"{HOME}/corepack/pnpm-{ver}")
+                            ver_arg = shlex.quote(f"pnpm@{ver}")
+                            scoped_pnpm = (
+                                f"{COREPACK}; corepack install -g {ver_arg} >&2"
+                                f" || echo 'DAODAN-MISSING pnpm@{ver}' >&2; "
+                                + _restore(manager, group, unlocked)
+                            )
+                            lines.append(
+                                f"{head}COREPACK_HOME={cache} COREPACK_DEFAULT_TO_LATEST=0"
+                                f" sh -c {shlex.quote(scoped_pnpm)}"
+                            )
+            else:
+                lines.append(head + _restore(manager, folders, unlocked))
         if bootstrap:
             lines.append(_restore("lerna", sorted(bootstrap)))
         generate = [_rebuild(manager, folders) for manager, folders, _unlocked in generation]

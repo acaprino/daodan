@@ -96,7 +96,7 @@ def msbuild_version(node) -> str | None:
 
 def _family(ecosystem: str) -> str:
     return {"pnpm": "npm", "yarn": "npm", "bun": "npm", "lerna": "npm", "nx": "npm", "angular": "npm", "rubygems": "bundler",
-            "melos": "pub", "stack": "cabal"}.get(ecosystem, ecosystem)
+            "melos": "pub", "stack": "cabal", "msbuild": "dotnet"}.get(ecosystem, ecosystem)
 
 
 def normalize_pypi_name(name: str) -> str:
@@ -744,8 +744,9 @@ def _hcl_modules(text):
     body = next((child for child in root.named_children if child.type == "body"), None)
 
     def literal(node):
-        if node is not None and node.type == "string_lit":
-            value = next((said(child) for child in node.named_children if child.type == "template_literal"), None)
+        if (node is not None and node.type == "string_lit" and node.named_children
+                and all(child.type == "template_literal" for child in node.named_children)):
+            value = "".join(said(child) for child in node.named_children)
             if value and "\\" not in value:
                 return value
         return None
@@ -768,7 +769,7 @@ def _hcl_modules(text):
         source = None
         if len(sources) == 1:
             values = [c for c in sources[0].named_children if c.type != "comment"]
-            if len(values) == 1 and values[0].type == "literal_value":
+            if len(values) == 1 and values[0].type == "literal_value" and values[0].named_children:
                 source = literal(values[0].named_children[0])
         yield kind, name, source
 

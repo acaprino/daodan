@@ -14,10 +14,11 @@ from daodan.core.analysis_services import FactContext, FactResult
 
 from daodan.core.build_units import _described, _table, _yaml, _yaml_loader, jsonc
 from daodan.core.module_inventory import _join
-from daodan.core.premap import command_nodes
+from daodan.core.premap import command_nodes, stack_packages
 from daodan.core.premap.origins import EVERY, LOCAL as PATH, origin, public, registries, stated, whole
 
 NAME, VERSION, RANK = "npm-files", "daodan/premap/v17", "reader"
+stack_inputs = stack_packages.stack_inputs
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
 LOCAL = (".", "/", "~", "file:", "link:", "workspace:", "portal:")
@@ -295,7 +296,7 @@ def read_aliases(pending: dict[tuple[str, str], list[dict]], signs: list[dict], 
 
 
 def run(context: FactContext) -> FactResult | None:
-    from daodan.core.premap import npm_start, stack_packages
+    from daodan.core.premap import npm_start
 
     inventory = context.inventory
     documents, unread = package_documents(context)
@@ -337,6 +338,12 @@ def run(context: FactContext) -> FactResult | None:
         own = [f"scripts.{k}" for k in INSTALL_SCRIPTS if k in scripts]
         lock_path = locks.get(root)
         lock = _document(inventory, lock_path, gaps) if lock_path else {}
+        if lock and lock.get("lockfileVersion") == 1 and not isinstance(lock.get("packages"), dict):
+            gaps.append({"kind": "lock_format_unsupported", "path": lock_path,
+                         "cause": "npm lockfileVersion 1 has no packages table",
+                         "detail": f"{lock_path} uses lockfileVersion 1, which omits the packages table needed to "
+                                   "attribute resolved versions to workspace slots.",
+                         "remedy": "Regenerate the lockfile with npm 7 or later (lockfileVersion 2 or 3)."})
         packages = _table(lock.get("packages"))
         theirs = sorted(key.rsplit("node_modules/", 1)[-1] for key, entry in packages.items()
                         if key and _table(entry).get("hasInstallScript"))

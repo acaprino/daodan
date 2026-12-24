@@ -312,7 +312,11 @@ func main() {
 				}
 			}
 			if err != nil {
-				unread = append(unread, map[string]string{"service": name, "dockerfile": said.Dockerfile,
+				df := said.Dockerfile
+				if df == "" {
+					df = "Dockerfile"
+				}
+				unread = append(unread, map[string]string{"service": name, "dockerfile": df,
 					"error": err.Error()})
 				err = nil
 				continue

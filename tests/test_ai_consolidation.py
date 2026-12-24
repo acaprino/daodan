@@ -469,7 +469,11 @@ def test_step_6_entry_shapes_and_step_8_links_system_map_and_cards(tmp_path: Pat
     assert report["consolidation"]["links"]["state"] == "ran"
     assert report["routes"]["offered"] >= 2
     assert report["routes"]["linked"] >= 2
-    assert any("Requested files:\n=== web/api.ts ===" in c["prompt"] for c in fake_engine.calls if c["schema_name"] == "flow_rules")
+    rule_calls = [c for c in fake_engine.calls if c["schema_name"] == "flow_rules"]
+    assert any("System brief:\n# System brief" in c["prompt"] for c in rule_calls)
+    assert any("Requested files:\n=== web/api.ts ===" in c["prompt"] for c in rule_calls)
+    map_calls = [c for c in fake_engine.calls if c["schema_name"] == "system_map"]
+    assert map_calls and "System brief:\n# System brief" in map_calls[0]["prompt"]
 
     # `consolidate_system_map` wrote `entry-reviews.sqlite` and `system-map.json`
     assert report["consolidation"]["system_map"]["state"] == "ran"
@@ -504,3 +508,78 @@ def test_step_6_entry_shapes_and_step_8_links_system_map_and_cards(tmp_path: Pat
     rec_rows = project_records.rows(flow_manifest, str(app_dir.resolve()))
     rec_kinds = {r["fields"]["kind"] for r in rec_rows if r["kind"] == "record"}
     assert {"card", "flow_card", "map_node", "map_flow", "map_area", "entry_review"} <= rec_kinds
+
+
+def test_step_8_consolidation_handles_unconverged_rules_needs_structure_and_map_salvage(tmp_path: Path, monkeypatch) -> None:
+    """Regression for C2/C3/A5:
+    - Refused/conflicting link rules never crash or permanently stamp `project_rules: True`;
+    - `consolidate_system_map` detects `needs_structure` via `system_map.pending_work` after a trace record exists;
+    - A partially malformed map proposal retries with the exact error and preserves valid flows/nodes on salvage.
+    """
+    monkeypatch.setattr(llm_orchestrator, "mask_prompt", lambda text, name=None: text)
+    app_dir = tmp_path / "salvage_app"
+    shutil.copytree(BENCH / "app", app_dir)
+    (app_dir / "pyproject.toml").write_text('[project]\nname = "shop-flow"\nversion = "0.1.0"\n', encoding="utf-8")
+    _git_init(app_dir)
+
+    flow_service = mcp_service.MapService(app_dir)
+    flow_service.create_run(".", "s2", engine=False)
+    flow_run = app_dir / ".daodan/map/runs/s2"
+    manifest = resolve_run_snapshot(flow_run, json.loads((flow_run / "state.json").read_text(encoding="utf-8")))
+
+    # 1. A5: invalid rule round keeps `project_rules: False` so future runs can retry.
+    bad_rules_engine = _SchemaRouterEngine(
+        lambda task: (
+            {"answers": [{"row": r["row"], "kind": "non è un ingresso"}
+                         for r in json.loads(task["prompt"].splitlines()[1])]}
+            if task.get("schema_name") == "entry_shapes"
+            else {"rules": [{"link": "bogus_kind", "written": "x"}], "read": []}
+        )
+    )
+    res_bad = graph_consolidation.consolidate_links(manifest, engine=bad_rules_engine)
+    assert res_bad["project_rules"] is False
+    assert res_bad.get("feedback")
+    stored_rules = json.loads(manifest.with_name("flow-rules.json").read_text(encoding="utf-8"))
+    assert stored_rules["project_rules"] is False
+
+    # Write valid fixture rules so map verification has real links.
+    fixture_rules = json.loads((BENCH / "rules.json").read_text(encoding="utf-8"))["rules"]
+    manifest.with_name("flow-rules.json").write_text(
+        json.dumps({"schema": flows.RULES_SCHEMA, "rules": fixture_rules, "project_rules": True}),
+        encoding="utf-8",
+    )
+
+    # 2. C3: partially malformed proposal triggers repair retry and preserves valid flows on salvage.
+    clean_nodes = [n for n in copy.deepcopy(TEST_MAP)["nodes"] if n["name"] not in ("Fantasma", "Refuso")]
+    valid_flows = copy.deepcopy(TEST_MAP)["flows"]
+    broken_flow = {
+        "name": "Flusso malformato",
+        "area": "non-esiste",
+        "types": ["funzionale"],
+        "nodes": ["NodoInesistente"],
+        "arrows": [],
+    }
+    bad_proposal = {
+        "nodes": [*clean_nodes, {"name": "", "type": "invalid"}],
+        "flows": [*valid_flows, broken_flow],
+        "areas": copy.deepcopy(TEST_MAP)["areas"],
+    }
+    map_prompts: list[str] = []
+
+    def map_handler(task: dict) -> dict:
+        if task.get("schema_name") == "flow_review":
+            return {
+                "disposition": "unresolved", "name": None, "area": None,
+                "types": None, "steps": None, "data": None, "reason": "skip",
+            }
+        map_prompts.append(task["prompt"])
+        return bad_proposal
+
+    map_res = graph_consolidation.consolidate_system_map(manifest, engine=_SchemaRouterEngine(map_handler), max_flows=0)
+    assert map_res["mapped"] is True
+    assert len(map_prompts) == 2  # initial attempt + 1 repair retry with the validation error
+    assert "System brief:\n# System brief" in map_prompts[0]
+    assert "Previous map proposal refused:" in map_prompts[1]
+    loaded = system_map.load(manifest, fixture_rules)
+    assert loaded is not None and len(loaded["flows"]) >= 1  # valid flows preserved, never wiped to []
+    assert system_map.pending_work(loaded) == {} or "needs_structure" not in system_map.pending_work(loaded)

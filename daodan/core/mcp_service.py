@@ -1146,24 +1146,11 @@ class MapService:
         if system is None:
             return {"status": "no_map", "reason": "no system map is recorded: propose one with map"}
         if about is None:  # the whole map, in counts: `system_map`
-            needs_review = {}
-            for part in ("nodes", "flows"):
-                ids = sorted(item["id"] for item in system[part] if not item["fresh"])
-                if ids:
-                    needs_review[part] = {"count": len(ids), "ids": ids[:system_map.LEFT_LISTED]}
-            if refused := system["refused_proposals"]:
-                needs_review["refused_proposals"] = {"count": len(refused),
-                                                     "names": [r["name"] for r in refused[:system_map.LEFT_LISTED]]}
-            # A saved event supplies its own symbol nodes. The whole-system
-            # pass still owns the product and the parts that contain them.
-            needs_structure = (any(flow.get("trace") for flow in system["flows"])
-                               and not any(node["type"] == "altro" and "." in node["members"]
-                                           and not node.get("inside") for node in system["nodes"]))
+            pending = system_map.pending_work(system)
             return {**{part: dict(Counter(item["status"] for item in system[part])) for part in ("nodes", "flows")},
                     "reachability": dict(Counter(item["reachability"] for item in system["flows"])),
                     "coverage": system_map._reported(system["coverage"]),
-                    **({"needs_structure": True} if needs_structure else {}),
-                    **({"needs_review": needs_review} if needs_review else {})}
+                    **pending}
         if levels:
             from daodan.core import flows as flow_model
             links = flow_model.cached_links(manifest, rules) if "codice" in levels else None

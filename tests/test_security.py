@@ -1517,3 +1517,26 @@ def test_projection_of_one_workspace_member_does_not_hide_the_others():
     rows = scan.report(None, stack, {"package_graphs": [graph]})["components"]
     assert [(row["version"], [site["declared_in"] for site in row["evidence"]]) for row in rows] == [
         ("1.0.0", ["a/Cargo.toml"]), ("2.0.0", ["b/Cargo.toml"])]
+
+
+def test_snapshot_uses_verified_fresh_technologies_without_raw_recorded(local, tmp_path, monkeypatch):
+    from daodan.core import premap, technologies
+
+    manifest = tmp_path / "manifest.sqlite"
+    manifest.write_bytes(b"")
+    verified = {"modules": [{"id": "app", "resolved_libraries": [
+        {"ecosystem": "npm", "name": "@scope/example", "version": "2.1.0", "path": "package-lock.json", "direct": True}]}]}
+    facts = {"inputs_digest": "premap-1"}
+
+    monkeypatch.setattr(premap, "current", lambda path: facts)
+    monkeypatch.setattr(technologies, "fresh", lambda path, *, facts=None: verified)
+    monkeypatch.setattr(technologies, "recorded",
+                        lambda path: pytest.fail("scan.snapshot must not call unverified technologies.recorded"))
+
+    result = scan.snapshot(manifest)
+    assert result["state"] == "ready"
+    assert [finding["id"] for finding in result["findings"]] == ["MAL-a"]
+
+    monkeypatch.setattr(technologies, "fresh", lambda path, *, facts=None: None)
+    stale = scan.snapshot(manifest)
+    assert stale["state"] == "unavailable" and "stale" in stale["reason"]

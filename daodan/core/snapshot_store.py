@@ -364,8 +364,6 @@ class SnapshotWriter:
                 CREATE INDEX symbols_file_order ON symbols(file,ordinal);
                 CREATE TABLE facts(file TEXT NOT NULL,kind TEXT NOT NULL,ordinal INTEGER NOT NULL,payload BLOB NOT NULL,
                     PRIMARY KEY(file,kind,ordinal));
-                CREATE TABLE index_records(kind TEXT NOT NULL,ordinal INTEGER NOT NULL,payload BLOB NOT NULL,
-                    PRIMARY KEY(kind,ordinal));
                 CREATE TABLE inventory(path TEXT PRIMARY KEY,ordinal INTEGER NOT NULL,payload BLOB NOT NULL);
                 CREATE TABLE file_json_cache(
                     path TEXT PRIMARY KEY,

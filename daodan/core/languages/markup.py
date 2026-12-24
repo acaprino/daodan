@@ -125,13 +125,16 @@ def form_submissions(content: str, language: str | None = None) -> list[tuple[in
     return found
 
 
-def style_blocks(content: str, language: str | None = None) -> list[tuple[str | None, int, str, str]]:
+def style_blocks(content: str, language: str | None = None,
+                 *, tree=None, raw: bytes | None = None) -> list[tuple[str | None, int, str, str]]:
     """(dialect or None, first line, the file blanked outside the block, lang) for every `<style>` element."""
-    parser = _markup_parser(language)
-    if parser is None:
-        return []
-    raw = content.encode("utf-8")
-    tree = parser.parse(raw)
+    if raw is None:
+        raw = content.encode("utf-8")
+    if tree is None:
+        parser = _markup_parser(language)
+        if parser is None:
+            return []
+        tree = parser.parse(raw)
     blocks = []
     for element in _iter_elements(tree.root_node, "style_element"):
         start_tag = next((c for c in element.children if c.type == "start_tag"), None)
@@ -151,12 +154,13 @@ def style_blocks(content: str, language: str | None = None) -> list[tuple[str | 
     return blocks
 
 
-def style_symbols(content: str, result: ParseResult, language: str | None = None) -> None:
+def style_symbols(content: str, result: ParseResult, language: str | None = None,
+                  *, tree=None, raw: bytes | None = None) -> None:
     """Add the rules, variables and mixins of the file's style blocks to a parse result, with their notes."""
     from .stylesheet import adapter as sheets
 
     dialects = []
-    for dialect, line, masked, name in style_blocks(content, language=language):
+    for dialect, line, masked, name in style_blocks(content, language=language, tree=tree, raw=raw):
         if dialect is None:
             result.notes.append(f"style block at line {line} not read: {_UNREAD[name]}")
             continue

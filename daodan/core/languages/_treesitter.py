@@ -47,7 +47,6 @@ __all__ = [
     "get_query",
     "get_tags_query",
     "load_failure",
-    "mask_comments",
     "node_text",
     "query_captures",
     "query_tags",
@@ -383,7 +382,9 @@ def get_parser(language: str) -> tuple[Any, Any] | None:
                 parser.set_language(lang_obj)
             result = parser, lang_obj
         except _LOAD_ERRORS as exc:
-            failures[language] = f"{type(exc).__name__}: {exc}"
+            result = _load_parser_uncached(language, failures)
+            if result is None and language not in failures:
+                failures[language] = f"{type(exc).__name__}: {exc}"
     parsers[language] = result
     return result
 
@@ -746,33 +747,6 @@ def check_syntax_errors(root: Any) -> str | None:
 
 
 _COMMENT_NODE_TYPES = frozenset({"comment", "line_comment", "block_comment"})
-
-
-def mask_comments(root: Any, source_bytes: bytes, fallback_text: str) -> str:
-    """Replace comment node byte spans with spaces (preserving newlines) for line-preserving regex scans."""
-    if root is None:
-        return fallback_text
-    spans: list[tuple[int, int]] = []
-    stack = [root]
-    while stack:
-        node = stack.pop()
-        if getattr(node, "type", "") in _COMMENT_NODE_TYPES:
-            start_b = getattr(node, "start_byte", 0)
-            end_b = getattr(node, "end_byte", 0)
-            if 0 <= start_b < end_b <= len(source_bytes):
-                spans.append((start_b, end_b))
-            continue
-        children = getattr(node, "children", None) or ()
-        for ch in reversed(children):
-            stack.append(ch)
-    if not spans:
-        return fallback_text
-    buf = bytearray(source_bytes)
-    for start_b, end_b in spans:
-        for idx in range(start_b, end_b):
-            if buf[idx] not in (10, 13):  # preserve \n and \r so line numbers stay identical
-                buf[idx] = 32
-    return buf.decode("utf-8", errors="replace")
 
 
 def descendants(root: Any, *, named: bool = False, mirrored: bool = False,

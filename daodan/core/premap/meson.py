@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import ast
 import configparser
+import hashlib
 import json
 import posixpath
 from pathlib import PurePosixPath
@@ -49,7 +50,7 @@ SETUP = ('b=$(mktemp -d) && meson setup --wrap-mode nodownload "$b" >&2'
 
 
 def _key(folder: str) -> str:
-    return "root" if folder in ("", ".") else folder.replace("/", "__")
+    return "root" if folder in ("", ".") else hashlib.sha256(folder.encode()).hexdigest()
 
 
 def build_folder(top: str) -> str:
@@ -132,7 +133,7 @@ def _units(targets: list[dict], top: str, rel) -> list[dict]:
         sources = sorted({p for g in groups for s in g["sources"] for p in [rel(s, top)] if p})
         parameters = [p for g in groups for p in g.get("parameters", [])]
         linked = [p for g in target.get("target_sources", []) if "linker" in g for p in g.get("parameters", [])]
-        manifest = rel(target["defined_in"], top)
+        manifest = rel(target["defined_in"], top) or posixpath.join(top, FILE).removeprefix("./")
         config = {"type": target["type"], "sources": sources}
         includes = sorted({p for i in parameters if i.startswith("-I") for p in [rel(i[2:], top)] if p})
         defines = sorted({d[2:] for d in parameters if d.startswith("-D")})
@@ -159,7 +160,7 @@ def _declared(top: str, data: dict, rel, configured: bool) -> tuple[dict, list]:
     for target in targets:
         if target.get("type") != "executable":
             continue
-        manifest = rel(target["defined_in"], top) or entry
+        manifest = rel(target["defined_in"], top) or posixpath.join(top, FILE).removeprefix("./") or entry
         folder = _folder(manifest)
         nodes.append(command_nodes.tool_node(entry, manifest, None, target["name"],
                                              ["meson", "compile", "-C", "build", target["name"]]))
@@ -170,7 +171,7 @@ def _declared(top: str, data: dict, rel, configured: bool) -> tuple[dict, list]:
         sub = posixpath.relpath(folder, top) if top != "." and folder != top else ("" if folder == top else folder)
         artifact = posixpath.join(build_folder(top), sub, binary) if sub and sub != "." else posixpath.join(
             build_folder(top), binary)
-        starts.append({"root": folder, "mode": "run", "runner": NAME, "declared_in": manifest,
+        starts.append({"root": folder, "mode": "run", "runner": NAME, "declared_in": f"{manifest}#{target['name']}",
                        "port": None, "needs_build": True, "argv": [artifact]})
         folders_built.add(folder)
     for test in listed_tests or ():
@@ -212,7 +213,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     def rel(path: str, base: str) -> str | None:
         full = posixpath.normpath(path if posixpath.isabs(path) else posixpath.join(root, base, path))
         value = posixpath.relpath(full, root)
-        return None if value.startswith("..") else value
+        return None if value == ".." or value.startswith("../") else value
 
     for top, group in by_folder.items():
         configured, plain = group["configured"], group["plain"]

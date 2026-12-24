@@ -225,7 +225,9 @@ function scriptReader(api, origin) {
       const file = origin === 'file://' && ownScript(url, origin);
       try {
         text = await get(url);
-        const comment = /\/\/# sourceMappingURL=(\S+)\s*$/m.exec(text);
+        // Source Map v3: when multiple comments exist in a bundle, the last directive governs the file.
+        const comments = [...text.matchAll(/\/\/# sourceMappingURL=(\S+)\s*$/gm)];
+        const comment = comments.length ? comments[comments.length - 1] : null;
         if (comment) {
           const inline = /^data:application\/json[^,]*;base64,(.+)$/.exec(comment[1]);
           const payload = inline ? Buffer.from(inline[1], 'base64').toString('utf8')
@@ -602,12 +604,12 @@ function pressJournal(origin) {
   const run = crypto.randomUUID();
   let pressNumber = 0;
   return (page, wall) => {
-    let requests = null, omitted = 0;
+    let requests = null, omitted = 0, pendingHeaders = [];
     // Browser request identity survives concurrent requests to the same URL. Only the active press owns a map.
     page.on('request', request => {
       if (!requests) return;
       // Native form submissions are document navigations. Follow only the app's main document.
-      if (!['fetch', 'xhr'].includes(request.resourceType())
+      if (!['fetch', 'xhr', 'ping'].includes(request.resourceType())
           && !(wall.mainDocument(request) && web(request.url()) && ownScript(request.url(), origin))) return;
       const url = reported(request.url());
       if (!url) return;
@@ -621,10 +623,20 @@ function pressJournal(origin) {
       if (!row) return;
       row.status = response.status();
       if (ownScript(response.url(), origin)) {
-        const rawSetCookie = (typeof response.headers === 'function' ? response.headers() : {})['set-cookie'];
-        if (rawSetCookie) {
-          const names = [...new Set(String(rawSetCookie).split('\n').map(cookieNameOf).filter(Boolean))];
+        const collectCookies = values => {
+          const names = [...new Set(values.flatMap(v => String(v).split('\n')).map(cookieNameOf).filter(Boolean))];
           if (names.length) row.cookies_set = names;
+        };
+        if (typeof response.headerValues === 'function') {
+          pendingHeaders.push(
+            response.headerValues('set-cookie').then(collectCookies, () => {
+              const rawSetCookie = (typeof response.headers === 'function' ? response.headers() : {})['set-cookie'];
+              if (rawSetCookie) collectCookies([rawSetCookie]);
+            }),
+          );
+        } else {
+          const rawSetCookie = (typeof response.headers === 'function' ? response.headers() : {})['set-cookie'];
+          if (rawSetCookie) collectCookies([rawSetCookie]);
         }
       }
     });
@@ -638,16 +650,18 @@ function pressJournal(origin) {
         const result = await app.interval(recorder, () => {
           requests = new Map();
           omitted = 0;
+          pendingHeaders = [];
           entry.run_id = run;
           entry.press_id = ++pressNumber;
           return dispatch();
         }, entry, gaps);
+        if (pendingHeaders.length) await Promise.allSettled(pendingHeaders);
         if (result.hit) {
           entry.requests = [...requests.values()];
           if (omitted) entry.requests_omitted = omitted;
         }
         return result;
-      } finally { requests = null; }
+      } finally { requests = null; pendingHeaders = []; }
     };
   };
 }
@@ -791,7 +805,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
           const form = await fillForm(page, locator); // before the state is reset: what filling runs is not the press's
           if (form.filled.length) Object.assign(entry, { filled: form.filled, invalid: form.invalid });
           // One tab and one observer for both the scripted press and each native gesture that follows.
-          const measure = async (entry, from, dispatch, guided = false) => {
+          const measure = async (entry, from, dispatch, guided = false, pageIdle = idle) => {
             Object.assign(state, { dialogs: [], popups: [], frame: null });
             tab.wall.forget();
             await drainStorageKeys(page, origin);
@@ -810,7 +824,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
             if (!hit) return null;
             const clientStores = await drainStorageKeys(page, origin);
             const after = await ran(cdp, read, origin, unmapped);
-            const calls = [...after].filter(([key]) => !idle.has(key)).map(([, fn]) => fn);
+            const calls = [...after].filter(([key]) => !pageIdle.has(key)).map(([, fn]) => fn);
             const landed = where(page.url(), origin), there = tab.wall.exit(); // a provider asked, even one that has not answered yet
             Object.assign(entry, { state: 'pressed', ...(state.frame ? { handler: await handlerOf(read, state.frame.frame, state.frame.url) } : {}), calls,
               ...(clientStores.length ? { client_stores: clientStores } : {}),
@@ -838,7 +852,8 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
                   tab.count(entry);
                   loaded = false;
                   // Never enqueue a guided press: the worklist replays the path, including the form.
-                  const opened = [...path.map(step => step.name), entry.name], rested = new Set([url]);
+                  const opened = [...path.map(step => step.name), entry.name];
+                  const idleByPage = new Map([[url, new Map(idle)]]);
                   const guidedPress = async ({ role, name, occurrence }, dispatch, onBrowserCalls) => {
                     if (revealedUsed >= LIMITS.revealedPresses || (Date.now() - started) / 1000 > LIMITS.seconds) {
                       hit.add(revealedUsed >= LIMITS.revealedPresses ? 'revealed' : 'seconds');
@@ -850,14 +865,14 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
                     // A previous guided press may already have left the form's arrival page.
                     const from = where(page.url(), origin);
                     if (!from) return false;
-                    // `idle` was read on the form's page. On a page a guided press reached, what runs at rest
-                    // (a timer, a poll) is read once before the first press there, or it would count as that press's.
-                    if (!rested.has(from)) {
-                      rested.add(from);
+                    // Isolate idle baseline per visited page so timers on a navigated page never pollute the caller's map.
+                    let activeIdle = idleByPage.get(from);
+                    if (!activeIdle) {
                       await cdp.send('Profiler.takePreciseCoverage'); await sleep(LIMITS.settle);
-                      for (const [key, fn] of await ran(cdp, read, origin, unmapped)) idle.set(key, fn);
+                      activeIdle = new Map(await ran(cdp, read, origin, unmapped));
+                      idleByPage.set(from, activeIdle);
                     }
-                    if (!await measure(child, from, dispatch, true)) return false;
+                    if (!await measure(child, from, dispatch, true, activeIdle)) return false;
                     delete child.reason;
                     opened.push(name);
                     // Send the pilot only a copy of the idle-filtered browser locations and, when the app's recorder

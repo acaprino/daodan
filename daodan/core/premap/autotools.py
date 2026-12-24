@@ -5,6 +5,7 @@ and sources that Automake lists for the build and its distribution.
 """
 from __future__ import annotations
 
+import hashlib
 import posixpath
 from pathlib import Path, PurePosixPath
 
@@ -26,7 +27,8 @@ PROBE_SCRIPT = (
     'echo "===DAODAN-CONFIGURE==="; '
     'autoreconf -fi >&2 && b=$(mktemp -d) && src="$PWD" && (cd "$b" && "$src/configure" >&2) '
     '&& echo "===DAODAN-MAKE===" '
-    '&& make -C "$b" -pnk 2>/dev/null | grep -E "^(all|check|install|clean)[[:space:]]*:"'
+    '&& make -C "$b" -pnk > "$b/.daodan-make.db" 2>/dev/null '
+    '&& { grep -E "^(all|check|install|clean)[[:space:]]*:" "$b/.daodan-make.db" || true; }'
     ' && echo "===DAODAN-SOURCES===" && for dir in "$@"; do '
     'if files=$(make -C "$b/$dir" -sn --no-print-directory -f Makefile '
     "--eval='__daodan_sources:;$(info $(SOURCES) $(DIST_SOURCES))' __daodan_sources); then "
@@ -39,7 +41,7 @@ PROBE_SCRIPT = (
 
 
 def _key(folder: str) -> str:
-    return "root" if folder in ("", ".") else folder.replace("/", "__")
+    return "root" if folder in ("", ".") else hashlib.sha256(folder.encode()).hexdigest()
 
 
 def build_folder(top: str) -> str:
@@ -161,7 +163,7 @@ class _Model:
                 builds.append({"root": top, "runner": NAME, "argv": ["make", "-C", bdir, "all"],
                                "declared_in": manifest})
             for program in bins:
-                starts.append({"root": top, "mode": "run", "runner": NAME, "declared_in": manifest,
+                starts.append({"root": top, "mode": "run", "runner": NAME, "declared_in": f"{manifest}#{program}",
                                "port": None, "needs_build": True, "argv": [posixpath.join(bdir, program)]})
             if "check" in goals:
                 tests.append({"root": top, "runner": "make", "argv": ["make", "check"],

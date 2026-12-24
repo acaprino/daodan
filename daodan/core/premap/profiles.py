@@ -21,6 +21,7 @@ from collections import defaultdict
 from pathlib import PurePosixPath
 from typing import Any
 
+from daodan.core import build_units
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 from daodan.core.paths import inside
 
@@ -83,7 +84,7 @@ def _yaml_docs_checked(text: str) -> tuple[list[dict[str, Any]], str | None]:
         nodes = yaml.compose_all(text, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
         return [plain(node) for node in nodes if isinstance(node, yaml.MappingNode)], None
     except (yaml.YAMLError, RecursionError, ValueError) as error:
-        return [], f"{type(error).__name__}: {error}"[:200]
+        return [], f"{type(error).__name__}: {build_units.parse_error(error)}"[:200]
 
 
 def _yaml_docs(text: str) -> list[dict[str, Any]]:

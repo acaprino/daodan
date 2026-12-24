@@ -576,6 +576,81 @@ class FlowsAndSystemMapObservedProtocolJoinTests(unittest.TestCase):
             [{"kind": "sql", "file": "app/repo.py", "line": 2, "sql": "SELECT id FROM users"}],
         )
 
+    def test_standing_proof_and_multi_profile_routes_and_premap_digest_freshening(self):
+        from daodan.core import premap, protocol_stores
+
+        # 1. C4: `_standing_proof` accepts static store and route pins enriched with runtime observations.
+        saved_store = {
+            "from": "app/repo.py::add_user", "to": "store:sql/users",
+            "type": "scrive", "origin": "dedotto", "site": "app/repo.py:2",
+        }
+        enriched_store = {**saved_store, "confidence": "observed", "grades": ["confirmed", "observed"]}
+        self.assertEqual(system_map._standing_proof(saved_store, [enriched_store]), enriched_store)
+
+        saved_route = {
+            "from": "web/ui.ts::pay", "to": "api/orders.py::create",
+            "type": "chiama", "origin": "dichiarato", "confidence": "declared",
+            "site": "web/ui.ts:10", "route": ["api", "POST", "/orders"], "offered": "api/orders.py:5",
+            "profile": "k8s", "profile_site": "k8s/cfg.yaml:4", "condition": "ADDR=orders:80",
+        }
+        enriched_route = {
+            **saved_route,
+            "confidence": "observed",
+            "grades": ["declared", "observed"],
+            "observed": {"control": {"name": "Pay"}, "request": {"method": "POST", "path": "/orders"}},
+        }
+        self.assertEqual(system_map._standing_proof(saved_route, [enriched_route]), enriched_route)
+
+        # 2. C4 + A6: `_join_observed_routes` preserves `"declared"` on a single profile, avoids smearing across
+        # multiple profiles, and retains distinct presses in `observed["additional"]`.
+        single_static = [dict(saved_route)]
+        observed_asked = [
+            {
+                "symbol": "web/ui.ts::pay", "site": "web/ui.ts:10", "key": ("*", "POST", "/orders"),
+                "control": {"name": "Pay now", "role": "button", "page": "/checkout", "press_id": 1},
+                "request": {"method": "POST", "url": "http://127.0.0.1/orders", "path": "/orders", "status": 201},
+            },
+            {
+                "symbol": "web/ui.ts::pay", "site": "web/ui.ts:10", "key": ("*", "POST", "/orders"),
+                "control": {"name": "Pay express", "role": "button", "page": "/checkout", "press_id": 2},
+                "request": {"method": "POST", "url": "http://127.0.0.1/orders", "path": "/orders", "status": 200},
+            },
+        ]
+        observed_offered = [{"symbol": "api/orders.py::create", "key": ("*", "POST", "/orders"), "site": "api/orders.py:5"}]
+        flows._join_observed_routes(observed_asked, observed_offered, single_static, [])
+        self.assertEqual(single_static[0]["grades"], ["declared", "observed"])
+        self.assertEqual(len(single_static[0]["observed"].get("additional", [])), 1)
+        self.assertEqual(single_static[0]["observed"]["additional"][0]["control"]["name"], "Pay express")
+
+        multi_static = [
+            {**saved_route, "profile": "k8s"},
+            {**saved_route, "profile": "monolith"},
+        ]
+        extra_edges = flows._join_observed_routes(observed_asked[:1], observed_offered, multi_static, [])
+        self.assertEqual([e["confidence"] for e in multi_static], ["declared", "declared"])
+        self.assertEqual(len(extra_edges), 1)
+        self.assertEqual(extra_edges[0]["origin"], "osservato")
+
+        # 3. A3: `observed-stores.json` bound to an outdated `exploration_digest` is rejected as stale.
+        work = Path(tempfile.mkdtemp(prefix="flows-4b-expdigest-")).resolve()
+        self.addCleanup(shutil.rmtree, work, True)
+        manifest = _write_indexed_project(work, "python", self.SOURCES, self.OCCURRENCES, PY_PREFIX)
+        premap.write(manifest)
+        with open_snapshot(manifest) as snap_store:
+            digest = logical_digest(snap_store)
+        manifest.with_name(protocol_stores.OBSERVED_STORES_FILE).write_text(
+            json.dumps({
+                "digest": digest,
+                "exploration_digest": "stale-package-graph-digest",
+                "observers": {"py": {"resolver": "dyn@1", "at": "2026-12-24T00:00:00Z",
+                                     "events": [{"kind": "sql", "file": "app/repo.py", "line": 5, "sql": "SELECT 1 FROM users"}]}},
+            }),
+            encoding="utf-8",
+        )
+        source_gaps: list[dict] = []
+        self.assertEqual(protocol_stores._read_observed_stores(manifest, digest, source_gaps), [])
+        self.assertTrue(any(g["kind"] == "observations_stale" for g in source_gaps))
+
 
 if __name__ == "__main__":
     unittest.main()

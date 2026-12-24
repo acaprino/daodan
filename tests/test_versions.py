@@ -69,6 +69,8 @@ def test_removing_an_alias_changes_the_identity_even_at_the_same_npm_location():
     ("npm", "20.1.8", "20.1.7", "20.1.8", False, False),
     ("npm", "20.1.8", "20.1.7", "20.1.8", True, True),
     ("npm", ">20.1.6 <20.1.8", None, "20.1.8", False, True),
+    ("npm", ">1.0.0 <1.0.1-beta", None, None, False, True),
+    ("npm", ">1.0.0 <1.0.1-beta", "1.0.0", "1.0.1", False, True),
     ("npm", "18 || 21", "19.0.0", "21.0.0", False, False),
     ("pypi", ">=20,!=20.1.7", "20.1.7", "20.1.7", True, False),
     ("pypi", "~=20.1", "20.1.7", "21", False, True),
@@ -84,6 +86,7 @@ def test_intersections(eco, spec, lo, hi, inclusive, overlap):
 @pytest.mark.parametrize("tool,pin,stated,decision", [
     ("node", "24", ">=20", "keep"), ("pnpm", "8", ">=9", "conflict"),
     ("node", "20", ">=20.1.7", "resolve"), ("node", "20.1.7", "20.x", "keep"),
+    ("node", "20", "^20", "keep"), ("node", "20", "20.x", "keep"), ("node", "20", ">=20.0.0 <21.0.0-0", "keep"),
     ("python", "3.12", "~=3.10", "keep"), ("python", "3.12", "<3.12", "conflict"),
     ("python", "3.12", ">=3.12.7", "resolve"), ("python", "3.13.4", "!=3.13.4", "conflict"),
 ])
@@ -132,6 +135,7 @@ def test_one_release_identity_and_numeric_support_cycles():
 
 @pytest.mark.parametrize("request_text, expected", [
     ("6 || 7", None), ("7 || 6", None), ("8.x", 8), (">=6 <7", 6), ("<=7", None),
+    (">=6.0.0 <7.0.0-rc.2", None), (">1.0.0 <1.0.1-beta", 1),
     ("6.1 || ~6.3", 6), ("^9", 9), ("*", None), (">6", None), ("latest", None)])
 def test_major_is_inferred_only_if_unambiguous(request_text, expected):
     assert versions.npm_major(request_text) == expected
@@ -141,6 +145,23 @@ def test_major_is_inferred_only_if_unambiguous(request_text, expected):
 @pytest.mark.parametrize("release, major", [("1.8", 8), ("21-ea", 21), ("21.0.2+13", 21), ("latest", None)])
 def test_jdk_series(release, major):
     assert versions.jdk_major(release) == major
+
+
+def test_cargo_requirement_preserves_prerelease_x_and_rejects_v_prefix_per_term():
+    assert versions._cargo("1.2.3-alpha.x") == "^1.2.3-alpha.x"
+    assert versions.admits("crates", "1.2.3-alpha.x", "1.3.0") is True
+    assert versions.admits("crates", "1.2.3-alpha.x", "2.0.0") is False
+    assert versions._cargo("1.2.x") == "1.2.x"
+    assert versions.admits("crates", ">=1.0, <v2.0", "1.5.0") is None
+
+
+@pytest.mark.parametrize("spec, expected", [
+    ("py313", (3, 13)), ("3.11", (3, 11)), ("cpython-3.11", (3, 11)),
+    ("pypy-3.10", (3, 10)), ("python3.12", (3, 12)), ("cpython3.12-64", (3, 12)),
+    ("py3", None), ("-3.11", None), ("/usr/bin/python3.11", None), ("", None),
+])
+def test_python_minor_parses_implementation_and_version_specs(spec, expected):
+    assert versions.python_minor(spec) == expected
 
 
 @pytest.mark.security_integration

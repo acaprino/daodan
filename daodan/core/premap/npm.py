@@ -93,7 +93,7 @@ def _join(folder: str, name: str) -> str:
 
 
 def commands(context: FactContext) -> list[NativeCommand] | None:
-    manifests, _ = npm_lock.package_documents(context)
+    manifests = npm_lock.manifests(context)
     ordinary, native = node_workspaces.scopes(context.inventory, manifests)
     env = {"npm_config_update_notifier": "false"}
     batch = []

@@ -74,7 +74,8 @@ def read(path: Path, expected: str, coverage: dict, runs: int) -> dict:
 # A later analysis can have different host decisions, resources, tools and companion services.
 RETRIED = ("service_unavailable", "ci_step_failed", "ci_step_not_run", "approval_required",
            "host_unreachable", "host_denied", "toolchain_unavailable", "memory_limit_reached",
-           "passive_scan_not_started", "passive_scan_not_finished")
+           "passive_scan_not_started", "passive_scan_not_finished",
+           "proxy_connections_full", "execution_not_repeated", "display_failed")
 
 
 def reusable(gaps, planned=()) -> bool:

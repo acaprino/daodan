@@ -28,49 +28,43 @@ __all__ = ["adapter"]
 _LANGUAGE_NAME = "typescript"
 
 
-def _ts_parse(content: str, is_tsx: bool) -> ParseResult | None:
+def _ts_parse(content: str, is_tsx: bool) -> tuple[ParseResult | None, str | None]:
     from . import javascript as _js  # lazy import; see module docstring
 
     pair = get_parser("tsx" if is_tsx else "typescript")
     if pair is None:
-        return None
+        return None, None
     parser, _lang = pair
     src = content.encode("utf-8")
     try:
         tree = parser.parse(src)
     except Exception as e:
-        # Mirror the Java/JS pattern: surface via the JS holder so
-        # _TypeScriptAdapter.parse will annotate notes.
-        _js._TS_ERROR_HOLDER["last"] = f"{type(e).__name__}: {e}"
-        return None
+        return None, f"{type(e).__name__}: {e}"
 
     # The shared declaration walker reads the same tree for JS/TS constructs,
     # including namespace-qualified members and interface/enum declarations.
-    js_result = _js._ts_parse(
+    js_result, error = _js._ts_parse(
         content,
         language="tsx" if is_tsx else _LANGUAGE_NAME,
         pre_parsed=(tree, src),
     )
     if js_result is None:
-        return None
+        return None, error
 
     js_result.language = _LANGUAGE_NAME
     # Re-tag parser provenance so downstream display shows TS, not JS.
     js_result.notes = [n.replace("=tree-sitter", "=tree-sitter (ts)") for n in js_result.notes]
-    return js_result
+    return js_result, None
 
 
 class _TypeScriptAdapter(LanguageAdapter):
     language = _LANGUAGE_NAME
 
     def parse_source(self, content: str, file_path: str) -> ParseResult:
-        from . import javascript as _js  # lazy import
-
-        _js._TS_ERROR_HOLDER.pop("last", None)
         is_tsx = file_path.lower().endswith(".tsx")
-        result = _ts_parse(content, is_tsx=is_tsx)
+        result, error = _ts_parse(content, is_tsx=is_tsx)
         if result is None:
-            result = unread(self.language, "tsx" if is_tsx else _LANGUAGE_NAME, _js._TS_ERROR_HOLDER.pop("last", None))
+            result = unread(self.language, "tsx" if is_tsx else _LANGUAGE_NAME, error)
         result.file_path = file_path
         return result
 

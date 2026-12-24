@@ -23,7 +23,7 @@ from xml.parsers import expat
 
 from daodan.core.analysis_services import FactContext, FactResult
 
-from daodan.core.build_units import pom_version
+from daodan.core.build_units import parse_error, pom_version
 from daodan.core import confinement
 from daodan.core.manifest_syntax import xml
 from daodan.core.paths import inside
@@ -84,7 +84,7 @@ def _catalog(data: dict, lines: dict, add) -> dict[str, list[tuple[str, str | No
 
 
 def _unread(rel, error):
-    return {"kind": "manifest_unreadable", "path": rel, "cause": type(error).__name__, "detail": str(error),
+    return {"kind": "manifest_unreadable", "path": rel, "cause": type(error).__name__, "detail": parse_error(error),
             "remedy": "Check the file syntax and the installed grammar, then scan again."}
 
 
@@ -284,7 +284,7 @@ def run(context: FactContext) -> FactResult | None:
         text = context.inventory.text(rel)
         try:
             _gradle_packages(rel, text, packages, seen, *catalogs.get(build, (None, None)), gaps=gaps)
-        except ValueError as error:
+        except (ValueError, LookupError) as error:
             gaps.append(_unread(rel, error))
     facts = {"toolchains": toolchains, **({"packages": packages} if packages else {})}
     return {"facts": facts, "gaps": gaps}

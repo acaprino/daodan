@@ -33,16 +33,16 @@ TREE = ["uv", "tree", "--frozen", "--depth", "1", "--universal"]
 # uv 0.11.28 has no structured tree output (uv-cli/src/lib.rs, DisplayTreeArgs). In uv-resolver/src/lock/export/
 # pylock_toml.rs leaves dependencies empty and cyclonedx_json.rs merges optional and group edges. Read the
 # terminal lines from lock/tree.rs instead. A package without a locked version has no " v..." suffix.
-LINE = re.compile(r"(?P<prefix>[├└]── )?(?P<name>[A-Za-z0-9][A-Za-z0-9._-]*)(?:\[[^\]]+\])?(?: v\S+)?"
+LINE = re.compile(r"(?P<prefix>[├└]── )?(?P<name>[A-Za-z0-9][A-Za-z0-9._-]*)(?:\[[^\]]+\])?(?P<version> v\S+)?"
                   r"(?: \((?P<kind>group|extra): [^)]+\))?(?: \(\*\))?")
 
 
 VIRTUAL = ""  # in `_tree`, the root of a workspace that is no package: its dependency groups (`zizmor v1 (group: dev)`)
 
 
-def _tree(text: str) -> dict[str, list[str]]:
+def _tree(text: str, known: set[str] | None = None) -> dict[str, list[str]]:
     """`{root package: [direct dependency]}` from `uv tree --depth 1`. A root that carries `(group: ...)` is a dependency
-    group of a root with no `[project]`, not a package: it and what hangs from it go under `VIRTUAL`."""
+    group of a root with no `[project]`, not a package: it goes under `VIRTUAL`, while its children are transitive."""
     out, current = {}, None
     for line in text.splitlines():
         match = LINE.fullmatch(line)
@@ -50,10 +50,14 @@ def _tree(text: str) -> dict[str, list[str]]:
             current = None
             continue
         if not match.group("prefix"):
-            current = VIRTUAL if match.group("kind") == "group" else match.group("name")
-            out.setdefault(current, [])
-            if current == VIRTUAL:
-                out[VIRTUAL].append(match.group("name"))
+            if match.group("kind") == "group":
+                out.setdefault(VIRTUAL, []).append(match.group("name"))
+                current = None
+            elif match.group("version") or known is None or match.group("name") in known:
+                current = match.group("name")
+                out.setdefault(current, [])
+            else:
+                current = None
         elif current is not None:
             out[current].append(match.group("name"))
     return out
@@ -98,7 +102,13 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         if export["returncode"] != 0:
             unanswered.append(folder)
             continue
-        lock = tomllib.loads(export["stdout"])
+        try:
+            lock = tomllib.loads(export["stdout"])
+        except (tomllib.TOMLDecodeError, ValueError) as error:
+            unanswered.append(folder)
+            gaps.append({"kind": "model_failed", "path": folder, "cause": "invalid uv export output",
+                         "detail": f"uv export: {error}", "remedy": "Check the uv lockfile and diagnostics."})
+            continue
         packages = [p for p in lock.get("packages") or [] if isinstance(p, dict)]
         local: dict[str, set[str]] = {}
         for package in packages:
@@ -113,7 +123,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             t.get("url") for t in [p.get("vcs"), p.get("archive"), p.get("sdist"), *(p.get("wheels") or [])]
             if isinstance(t, dict))]])
         tree = answers[(folder, "tree")]
-        trees = _tree(tree["stdout"]) if tree["returncode"] == 0 else {}
+        trees = _tree(tree["stdout"], set(local)) if tree["returncode"] == 0 else {}
         virtual = trees.pop(VIRTUAL, None)
         for name in sorted(set(local) | set(trees)):
             for unit_root in sorted(local.get(name, {folder})):

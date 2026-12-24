@@ -19,26 +19,38 @@ NAME_WIDTH = 28  # Zig's printSteps writes each stdout line as two spaces, a pad
 def commands(context: FactContext) -> list[NativeCommand] | None:
     builds = [{"tool": NAME, "cwd": posixpath.dirname(file) or ".", "argv": LIST, "phase": "prepare"}
               for file in sorted(context.inventory.files) if posixpath.basename(file) == MANIFEST]
-    return [{"tool": NAME, "cwd": ".", "argv": ["zig", "version"], "phase": "execute"}, *builds] if builds else []
+    return [{"tool": NAME, "cwd": ".", "argv": ["zig", "version"], "phase": "execute"}, *builds] if builds else None
 
 
 def _steps(stdout: str) -> tuple[dict[str, str], bool]:
-    """Read Zig's padded stdout fields, leaving ambiguous names and unknown formats unclaimed."""
+    """Read Zig's padded stdout fields, handling empty descriptions and wider padding while leaving ambiguous rows partial."""
     steps = {}
     partial = False
     boundary = 2 + NAME_WIDTH
     for row in stdout.splitlines():
         if not row.strip():
             continue
-        field = row[2:boundary]
-        if row[:2] != "  " or len(row) <= boundary or row[boundary] != " ":
+        if row[:2] != "  ":
             partial = True
             continue
-        name = field.rstrip(" ").removesuffix(" (default)")
+        body = row[2:].rstrip(" ")
+        if len(row) <= boundary:
+            raw_name, desc = body, ""
+        elif row[boundary] == " ":
+            raw_name, desc = row[2:boundary].rstrip(" "), row[boundary + 1:].strip()
+        elif "  " in body:
+            raw_name, _, rest = body.partition("  ")
+            desc = rest.strip()
+        elif " " not in body.removesuffix(" (default)"):
+            raw_name, desc = body, ""
+        else:
+            partial = True
+            continue
+        name = raw_name.removesuffix(" (default)")
         if not name or name.startswith("-") or name != name.strip() or not name.isprintable() or name in steps:
             partial = True
             continue
-        steps[name] = row[boundary + 1:].strip()
+        steps[name] = desc
     return steps, partial
 
 

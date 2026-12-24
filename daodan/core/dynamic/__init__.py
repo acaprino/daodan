@@ -123,6 +123,25 @@ def stopped(exit_code: int | None, seconds: int | None, limit: int) -> str | Non
     if exit_code == 124 or (exit_code == 137 and (seconds or 0) >= limit):
         return "timeout"
     return "killed" if exit_code == 137 else None
+
+
+CODE_MARK = "DAODAN-CODE "
+
+
+def capture_codes(codes: dict[str, str], log_text: str) -> None:
+    """Record pre-masked `DAODAN-CODE <file> <value>` markers emitted by execute scripts."""
+    for line in log_text.splitlines():
+        if line.startswith(CODE_MARK):
+            name, _, value = line[len(CODE_MARK):].partition(" ")
+            if name:
+                codes[name] = value
+
+
+def read_code(path: Path, codes: dict[str, str] | None = None) -> str:
+    """Return unmasked code value captured before private-value masking when present, else the on-disk file."""
+    if codes and path.name in codes:
+        return codes[path.name]
+    return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
 HEALTH = ("--health-cmd", "--health-interval", "--health-timeout", "--health-retries", "--health-start-period",
           "--health-start-interval")  # the options of a service passed to the engine: its health check
 EXPRESSION = re.compile(r"\$\{\{.*?\}\}", re.S)  # GitHub's expressions, which Daodan does not evaluate
@@ -244,7 +263,12 @@ def record_protocol_stores(
     else:
         observers.pop(analyzer, None)
     if observers:
-        _write_json_atomic(dest, {"digest": digest, "observers": observers})
+        from daodan.core import observed_entries, premap
+        premap_record = premap.load_record(manifest)
+        payload = {"digest": digest, "observers": observers}
+        if premap_record is not None:
+            payload["exploration_digest"] = observed_entries.exploration_digest(digest, premap_record)
+        _write_json_atomic(dest, payload)
     else:
         dest.unlink(missing_ok=True)
 
@@ -1834,6 +1858,8 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                                        for gap in current.get("gaps") or ()]
                     current["gaps"].extend(_unapproved(said, current["gaps"]))
                     if current["state"] == "ran":
+                        unreached = preparation.unreached(current["gaps"], planned["declared"])
+                        current["gaps"] = [*current["gaps"], *unreached]
                         gaps = [*_service_gaps(said.services, declared["services"], declared["paths"], entry),
                                 *_step_gaps(said.ci_steps)]
                         execution_cache.update_tests(tests, indices, batch["runs"], current)
@@ -1861,8 +1887,9 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                                      if outcome["state"] == "observed"})
                 continue
             # a declared host a failed restore of the run could not reach: one gap naming it, whichever observer ran
-            result["gaps"] = [*(result.get("gaps") or ()),
-                              *preparation.unreached(result.get("gaps") or (), planned["declared"])]
+            existing_gaps = list(result.get("gaps") or ())
+            result["gaps"] = [*existing_gaps, *(gap for gap in preparation.unreached(existing_gaps, planned["declared"])
+                                                if gap not in existing_gaps)]
             if result["state"] != "ran":
                 cause = result["cause"] if result["state"] == "failed" else \
                     f"the tests run only in a container: {result['cause']}"

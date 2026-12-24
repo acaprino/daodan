@@ -19,7 +19,7 @@ REFRESH_SECONDS = 900
 def commands(context: FactContext) -> list[NativeCommand] | None:
     manifests = npm_lock.manifests(context)
     if not any(dep for pkg in manifests.values() for dep in npm_lock.dependencies(pkg)):
-        return []
+        return None
     # Parents first, including workspace roots that declare no dependencies themselves.
     roots = sorted(manifests, key=lambda root: (len(PurePosixPath(root).parts), root))
     return [{"tool": NAME, "cwd": ".", "env": {}, "phase": "execute",

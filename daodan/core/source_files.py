@@ -73,12 +73,13 @@ def iter_walked(target: Path, perimeter: Perimeter | None = None) -> Iterator[Pa
     """Every file the walk of the perimeter allows, whether or not the snapshot records its kind, in a stable order:
     none is left out for its name (the owner's rule of 10 December 2026, `daodan.secrets`)."""
     perimeter = perimeter or Perimeter(target)
+    if target.is_file():
+        if not target.is_symlink() and perimeter.covers(target):
+            yield target
+        return
     for directory, filenames in perimeter.walk():
         for name in filenames:
-            path = directory / name
-            if target.is_file() and path != target:
-                continue
-            yield path
+            yield directory / name
 
 
 def iter_files(target: Path, perimeter: Perimeter | None = None) -> Iterator[Path]:
@@ -172,7 +173,7 @@ def _pathspecs(root: Path, paths: list[str]) -> list[str]:
         try:
             with os.scandir(root / folder) as listing:
                 whole = all(PurePosixPath(folder, entry.name).as_posix() in files for entry in listing
-                            if entry.is_file(follow_symlinks=False))
+                            if not entry.is_dir(follow_symlinks=False))
         except OSError:
             whole = False
         specs += [folder] if whole else sorted(files)

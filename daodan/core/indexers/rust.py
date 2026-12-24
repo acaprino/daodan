@@ -20,6 +20,11 @@ snapshot declares there). A module several crates include (`mod util;` in each t
 with one crate's symbols, and the other crates name its items with symbols defined nowhere; `mod name;` loads
 `name.rs` or `name/mod.rs`, and the document of that file defines the module under another crate's symbol:
 those names lead there, tagged `rust:module-file`.
+
+Container runs receive the memory and CPU budget `preparation.resources(preparation.rust, ...)` grants (with
+`DAODAN_CPUS`, `CARGO_BUILD_JOBS`, `RAYON_NUM_THREADS` and taskset affinity so cargo and rust-analyzer follow the
+container's shape rather than the host's core count). Past the container's cgroup limit the kernel kills the process
+(`memory_limit_reached`, reported in the run's failure).
 """
 from __future__ import annotations
 
@@ -268,9 +273,14 @@ def _configuration(index, rel: str) -> tuple[str, object, list[str]]:
     if not owners:
         return HOST, False, []
     _prefix, path = max(owners, key=lambda item: len(item[0]))
-    try:
-        said = json.loads(path.with_suffix(".cfg.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    cache = index.__dict__.setdefault("_rust_cfg", {})
+    if path not in cache:
+        try:
+            cache[path] = json.loads(path.with_suffix(".cfg.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            cache[path] = None
+    said = cache[path]
+    if not isinstance(said, dict):
         return HOST, False, []
     where = said.get("target") or HOST
     if any(inside(rel, folder) for folder in said.get("failed") or ()):

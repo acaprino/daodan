@@ -36,8 +36,9 @@ def _digest(value):
 
 @cache
 def _reader_id():
+    from daodan.core import edge_view, node_model
     digest = hashlib.sha256()
-    for path in (Path(__file__), Path(system_map.__file__)):
+    for path in (Path(__file__), Path(system_map.__file__), Path(edge_view.__file__), Path(node_model.__file__)):
         digest.update(path.name.encode() + b"\0" + path.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()
 
@@ -146,9 +147,9 @@ class _PathGraph:
             for rows in index.values():
                 rows.sort(key=_digest)
 
-        components = semantic_store._tarjan_scc(nodes, calls)
-        self.owner = {node: i for i, group in enumerate(components) for node in group["symbols"]}
-        downstream = [set() for group in components]
+        components = sorted(graph_algorithms.strongly_connected_components(nodes, lambda node: calls.get(node, ())))
+        self.owner = {node: i for i, group in enumerate(components) for node in group}
+        downstream = [set() for _group in components]
         for src, destinations in calls.items():
             i = self.owner[src]
             downstream[i].update(self.owner[dst] for dst in destinations if self.owner[dst] != i)
@@ -168,7 +169,7 @@ class _PathGraph:
         # reads its callees'
         for i in TopologicalSorter(dict(enumerate(downstream))).static_order():
             facts = []
-            for node in components[i]["symbols"]:
+            for node in components[i]:
                 edges = self.outgoing[node]
                 edges.sort(key=lambda e: (self.owner.get(e["to"]) not in self.proven,
                                           e["to"] in self.shared, e["site"], e["to"], _digest(e)))
@@ -534,6 +535,16 @@ def _reviews(manifest, links, cards, revision):
     if saved.is_file():
         from daodan.core.store_graph import source_stamp
         stamp = source_stamp(saved)
+        declared_stamp = None
+        try:
+            with open_snapshot(manifest) as store:
+                declared_path = Path(store["root"]) / system_map.DECLARED_FILE
+            if declared_path.is_file():
+                declared_stamp = source_stamp(declared_path)
+        except (OSError, ValueError, KeyError):
+            declared_stamp = None
+        cache_stamp = (stamp, declared_stamp)
+        stamp_valid = bool(stamp[-1]) and (declared_stamp is None or bool(declared_stamp[-1]))
         def accepted():
             # Recheck the saved map. A historical trace_verified flag is insufficient when rules or proofs changed.
             headers = system_map._headers(manifest)
@@ -547,8 +558,8 @@ def _reviews(manifest, links, cards, revision):
                         if ident := binding["card_id"]:
                             result[ident] = {"status": "accepted", "flow": flow["id"]}
             return result
-        reviews.update(_saved(manifest, revision + ":accepted:" + _digest(stamp), accepted)
-                       if revision and stamp[-1] else accepted())
+        reviews.update(_saved(manifest, revision + ":accepted:" + _digest(cache_stamp), accepted)
+                       if revision and stamp_valid else accepted())
     return reviews
 
 

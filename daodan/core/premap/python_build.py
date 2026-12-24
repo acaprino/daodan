@@ -40,6 +40,7 @@ from __future__ import annotations
 import configparser
 from importlib import metadata
 from pathlib import PurePosixPath
+import posixpath
 
 from packaging.requirements import InvalidRequirement, Requirement
 from packaging.utils import canonicalize_name
@@ -86,8 +87,9 @@ def _entry_points(declared) -> dict[str, dict[str, str]] | None:
 
 
 def _join(root: str, folder: str) -> str:
-    folder = folder.strip().strip("/").removeprefix("./") or "."
-    return folder if root == "." else root if folder == "." else f"{root}/{folder}"
+    folder = folder.strip().strip("/") or "."
+    value = posixpath.normpath(folder if root == "." else f"{root}/{folder}")
+    return "." if value in ("", ".") else value
 
 
 def _pyproject(data: dict) -> tuple[list[str], dict]:

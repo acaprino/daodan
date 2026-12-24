@@ -43,6 +43,29 @@ class Detection:
     decided_by: str  # `EXTENSION`, or the id of the rule that answered
 
 
+def _is_ident(ch: str) -> bool:
+    return ch.isalnum() or ch == "_"
+
+
+def _contains_token(text: str, token: str) -> bool:
+    """Substring match, requiring identifier boundaries for single-identifier tokens."""
+    if not all(_is_ident(ch) for ch in token):
+        return token in text
+    start = 0
+    length = len(token)
+    end_limit = len(text)
+    while True:
+        idx = text.find(token, start)
+        if idx < 0:
+            return False
+        before_ok = idx == 0 or not _is_ident(text[idx - 1])
+        after_pos = idx + length
+        after_ok = after_pos == end_limit or not _is_ident(text[after_pos])
+        if before_ok and after_ok:
+            return True
+        start = idx + 1
+
+
 class LiteralRule:
     """A rule of `language-rules.toml`: one comparison on literal words."""
 
@@ -74,7 +97,7 @@ class LiteralRule:
     def decide(self, text: str) -> str | None:
         if self._fold:
             text = text.lower()
-        found = text.lstrip().startswith(self._texts) if self._starts else any(word in text for word in self._texts)
+        found = text.lstrip().startswith(self._texts) if self._starts else any(_contains_token(text, word) for word in self._texts)
         return self.languages[0] if found else None
 
 

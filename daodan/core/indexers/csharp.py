@@ -76,6 +76,11 @@ no `VisitGenericName`, in 0.2.16 as on its main branch), so a name with type arg
 `System.Delegate` (`app.MapGet("/items", GetItems)`), which binds none and names its method as the one candidate,
 has none either. The fork writes both; the pull requests to scip-dotnet are in
 `docs/upstream-gaps.md`.
+
+Container runs receive the memory and CPU budget `preparation.resources(preparation.dotnet, ...)` grants (at least
+`MIN_FREE`, `pids=PIDS`, with `DAODAN_CPUS` and taskset affinity; the .NET runtime reads the cgroup memory limit and
+affinity mask). Past its heap the runtime fails with `OutOfMemoryException`; past the container's cgroup limit the
+kernel kills it (`memory_limit_reached`).
 """
 from __future__ import annotations
 
@@ -532,6 +537,17 @@ def workspace_failures(log: str) -> dict[str, list[str]]:
     return {step: list(dict.fromkeys(found)) for step, found in out.items()}
 
 
+def _no_documents(log: str) -> set[str]:
+    """Steps in `log` where scip-dotnet logged `NO_DOCUMENTS`, scanned across the full log."""
+    out, step = set(), None
+    for line in log.splitlines():
+        if line.startswith("DAODAN_STEP begin "):
+            step = line.split()[2]
+        elif step and NO_DOCUMENTS in line:
+            out.add(step)
+    return out
+
+
 def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, roots, units=(), toolchains=(),
           engine=None, memory: int = MIN_FREE, timeout: float = 3600, declared: dict | None = None) -> IndexResult:
     """The index of each solution in `roots` and of each project of `units` no solution lists, in one container
@@ -576,7 +592,8 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
             *({"kind": "workspace_failure", "path": wanted[int(step.rsplit("-", 1)[1]) - 1][0], "detail": message}
               for step, found in failures.items() for message in found),
             *(result.get("gaps") or ())]  # and what the copy left out (`container.copy_perimeter`)
-    part = _contract(result, runs, back, work_dir, wanted, states, list(units), failures)
+    part = _contract(result, runs, back, work_dir, wanted, states, list(units), failures,
+                     empty_steps=_no_documents(logs["execute"]))
     return {**part, **({"gaps": gaps} if gaps else {})}
 
 
@@ -593,7 +610,7 @@ def _cause(result: dict, run: dict | None, placed: Path | None) -> str | None:
 
 
 def _contract(result: dict, runs: list[dict], back: Path, work_dir: Path, wanted, states: list[dict],
-              units: list[dict], failures: dict) -> dict:
+              units: list[dict], failures: dict, *, empty_steps: set[str] | frozenset[str] = frozenset()) -> dict:
     """The contract from what came back into `back`: each run's index placed in `work_dir`, its state after
     `states`, and for `missing` the runs without a document and the projects the workspace could not load."""
     from daodan.core.indexers import jvm
@@ -605,7 +622,7 @@ def _contract(result: dict, runs: list[dict], back: Path, work_dir: Path, wanted
         run = steps.get(f"index-{number}")
         placed = jvm.place(back / f"index-{number}.scip", work_dir / f"index-{number}.scip")
         cause = _cause(result, run, placed)
-        if cause is None and NO_DOCUMENTS in run["stderr_tail"]:
+        if cause is None and (run["step"] in empty_steps or NO_DOCUMENTS in run["stderr_tail"]):
             cause = "; ".join([NO_DOCUMENTS, *failures.get(run["step"], ())])
         if cause is None:
             run["index_bytes"] = placed.stat().st_size

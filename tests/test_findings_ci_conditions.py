@@ -289,3 +289,46 @@ def test_a_test_step_under_always_keeps_the_setup_of_its_job(evaluate):
     facts, gaps = read(evaluate({"jobs": {"check": job}}), [PYTEST])
     planned = dynamic.ci_steps({"tests": [PYTEST], **facts}, [PYTEST])
     assert any(step.get("packages") == ["libpq-dev"] for step in planned["steps"]), {"plan": planned, "gaps": gaps}
+
+
+def test_mixed_runner_interpolation_and_windows_only_matrix(evaluate):
+    """Unevaluated `ubuntu-${{ ... }}` is never marked Ubuntu, resolvable interpolation works, and a foreign-only
+    matrix resolves to `False`."""
+    unresolved = evaluate({"on": "push", "jobs": {"j": {"runs-on": "ubuntu-${{ matrix.ver }}", "steps": [APT]}}})
+    assert unresolved["jobs"]["j"]["daodanUbuntu"] is None
+
+    resolved = evaluate({"on": "push", "jobs": {"j": {
+        "runs-on": "ubuntu-${{ matrix.ver }}",
+        "strategy": {"matrix": {"ver": ["22.04", "24.04"]}},
+        "steps": [APT],
+    }}})
+    assert resolved["jobs"]["j"]["daodanUbuntu"] is True
+    assert resolved["jobs"]["j"]["daodanRunner"] == "ubuntu-24.04"
+
+    foreign_only = {"runs-on": "${{ matrix.os }}",
+                    "strategy": {"matrix": {"os": ["windows-latest", "macos-latest"]}},
+                    "steps": [APT]}
+    assert marks(evaluate, foreign_only) == (False, [False])
+
+    mixed_unknown = {"runs-on": "${{ matrix.os }}",
+                     "strategy": {"matrix": {"os": ["windows-latest", "self-hosted"]}},
+                     "steps": [APT]}
+    assert marks(evaluate, mixed_unknown)[0] is None
+
+
+def test_multi_row_ubuntu_matrix_evaluates_step_guards_across_all_ubuntu_rows(evaluate):
+    """A step whose `if` matches another Ubuntu matrix row is not dropped as foreign."""
+    job = {
+        "runs-on": "ubuntu-latest",
+        "strategy": {"matrix": {"task": ["lint", "test"]}},
+        "steps": [
+            {"if": "matrix.task == 'lint'", "run": "ruff check ."},
+            {"if": "matrix.task == 'test'", "run": "pytest"},
+            {"if": "matrix.task == 'never'", "run": "echo skip"},
+            {"if": "matrix.task == 'test' && github.ref == 'refs/heads/main'", "run": "echo maybe"},
+        ],
+    }
+    assert marks(evaluate, job) == (True, [True, True, False, None])
+    facts, _ = read(evaluate({"on": "push", "jobs": {"check": job}}), [PYTEST])
+    assert any(step.get("test") and step.get("tests") == PYTEST["declared_in"]
+               for step in facts.get("ci_steps", ())), facts

@@ -394,6 +394,48 @@ def test_link_router_ipc_strategy_resolves_tauri_invoke():
     assert len(gaps) == 1 and "not a string literal" in gaps[0]["reason"]
 
 
+def test_link_router_ipc_event_strategy_pairs_cross_bridge_events():
+    router = link_strategies.default_link_router()
+    facts = SimpleNamespace(
+        declarations={},
+        targets=lambda name, *_a: ["src/ui.ts::onUpdated"] if name == "onUpdated" else [],
+        node=lambda ident: f"fn:{ident}",
+    )
+    view = {
+        "references": [
+            {
+                "kind": "call",
+                "file": "src-tauri/src/lib.rs",
+                "caller": "src-tauri/src/lib.rs::notify",
+                "span": [10, 4, 10, 20],
+                "tauri_event": {"kind": "emit", "name": "order-saved"},
+            },
+            {
+                "kind": "call",
+                "file": "src/ui.ts",
+                "caller": "src/ui.ts::mount",
+                "span": [5, 2, 5, 20],
+                "tauri_event": {"kind": "listen", "name": "order-saved",
+                                "handler": {"name": "onUpdated", "line": 5, "column": 18}},
+            },
+            {
+                "kind": "call",
+                "file": "src/ui.ts",
+                "caller": "src/ui.ts::dyn",
+                "span": [9, 2, 9, 20],
+                "tauri_event": {"kind": "emit", "name": None},
+            },
+        ],
+    }
+    matches, gaps = router.resolve_all(facts, view, [])
+    assert len(matches) == 1
+    assert matches[0].kind == "ipc_event"
+    assert matches[0].source == "fn:src-tauri/src/lib.rs::notify"
+    assert matches[0].target == "fn:src/ui.ts::onUpdated"
+    assert matches[0].attributes["event"] == "order-saved"
+    assert len(gaps) == 1 and "not a string literal" in gaps[0]["reason"]
+
+
 def test_llm_orchestrator_capture_refusals_and_failure_reason():
     kept: list[str] = []
     cb = llm_orchestrator.capture_refusals(kept)

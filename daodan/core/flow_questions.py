@@ -73,12 +73,16 @@ class Review:
 
     def _forms(self):
         """The first code shape this review has not left open, by its row, which is stable for the snapshot."""
-        forms = self.service.flows(self.run, shape_offset=0, limit=1)
-        while forms.get("questions") and str(forms["questions"][0]["row"]) in self.open_shapes:
-            if forms.get("next_offset") is None:
-                return {**forms, "questions": []}
-            forms = self.service.flows(self.run, shape_offset=forms["next_offset"], limit=1)
-        return forms
+        offset = 0
+        last = {"questions": []}
+        while offset is not None:
+            forms = self.service.flows(self.run, shape_offset=offset, limit=20)
+            last = forms
+            for item in forms.get("questions") or ():
+                if str(item["row"]) not in self.open_shapes:
+                    return {**forms, "questions": [item]}
+            offset = forms.get("next_offset")
+        return {**last, "questions": []}
 
     def _queue(self):
         aside = {"set_aside": list(self.open_cards)} if self.open_cards else {}

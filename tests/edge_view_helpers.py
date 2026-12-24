@@ -75,6 +75,10 @@ def write_answers(manifest, out, answers, resolver="stub@1.0", languages=None, *
                                               **({"uncertain": {"reason": doubt}} if doubt else {})}})
                 if not ends and resolution != "resolved":
                     holes.append({**place, "class": "no-occurrence", "reason": "-", "resolver": resolver})
-            coverage = resolve_edges.language_coverage(code_graph._sites(snap, language), edges, holes, files=files)
+            lang_files = files
+            if lang_files is None:
+                count = sum(1 for lang in snap.languages.values() if lang == language)
+                lang_files = {"snapshot": count, "indexed": count, "missing": []}
+            coverage = resolve_edges.language_coverage(code_graph._sites(snap, language), edges, holes, files=lang_files)
             rows[language] = (edges, holes, coverage, {"name": "stub", "version": "1.0"})
         return code_graph.write_store(snap, out, {}, resolver, rows, options_digest=options_digest)

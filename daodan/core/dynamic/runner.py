@@ -1008,12 +1008,19 @@ def run_processes(
             runtime_roots=node_roots if scoped else None,
             toolchains=run_plan.get("node_toolchains") or (),
         )
-        restore_lines, shared = node_preparation.options(
-            restored_node, () if scoped else run_plan.get("toolchains") or (), (), steps=beside_cfg.get("steps"))
         others = restored(project, run_plan)
         runtime = restored_node.get("runtime") or {}
         others["node"] = runtime
         others["steps"] = node_runtime.scoped_steps(others["steps"], runtime.get("scopes") or {})
+        restore_lines, shared = node_preparation.options(
+            restored_node,
+            () if scoped else run_plan.get("toolchains") or (),
+            (),
+            steps=others["steps"],
+            env=beside_cfg.get("env") or {},
+            services=all_services,
+            keep_root=bool(others.get("keep_root", False)),
+        )
         if report:
             for one in runnable_apps:
                 root = posixpath.normpath(one["root"] or ".")
@@ -1079,16 +1086,18 @@ def run_processes(
         status = []
 
         def read_status(log: str) -> None:
-            # Read only our bounded status markers before a private digit obscures a test or module index.
+            # Read only our bounded status markers before a private digit obscures a test, memory, CPU or version line.
             status.extend(line for line in log.splitlines() if module_runtime.module_mark(line)
-                          or module_runtime.environment_mark(line) or marks(line))
+                          or module_runtime.environment_mark(line) or marks(line)
+                          or line.startswith((module_runtime.MEMORY_MARK + " ", module_runtime.CPUS_MARK + " ",
+                                              module_runtime.VERSION_MARK + " ")))
 
         said = None
 
         def start() -> dict:
             nonlocal said
             status.clear()
-            with container.phase_reporting(progress, read_status=read_status), \
+            with container.phase_reporting(progress, read_status=read_status, status_phases=("execute", "served-")), \
                     container.beside(all_services, beside_cfg.get("env") or {}, others["steps"]) as said:
                 return container.run_in_container(
                     project, ["sh", "-c", execute], image=preparation.IMAGE, out_dir=out_dir,
@@ -1148,10 +1157,12 @@ def run_processes(
         if result.get("asked") and not any(gap.get("kind") == "approval_required" for gap in gaps):
             from daodan.core import egress
             gaps += egress.approval_gap(result["asked"], "ran")
-        if result["state"] == "failed":
+        if result["state"] in ("failed", "timeout"):
             return {
-                "state": "failed",
-                "cause": result.get("cause") or "the container run failed",
+                "state": result["state"],
+                "cause": result.get("cause") or (
+                    "the container run timed out" if result["state"] == "timeout" else "the container run failed"
+                ),
                 "remedy": f"see prepare.log and execute.log in {out_dir}",
                 "apps": [],
                 "gaps": gaps,
@@ -1167,7 +1178,7 @@ def run_processes(
         checked_environments = module_runtime.environments(status_log)
         failed_environments = {number for number, state in checked_environments.items() if state == "failed"}
         exec_marks = marks(status_log)
-        killed, cpus_seen = module_runtime.memory_kills(execute_log), module_runtime.cpus_seen(execute_log)
+        killed, cpus_seen = module_runtime.memory_kills(status_log), module_runtime.cpus_seen(status_log)
         back = out_dir / Path(OUT).name
         checks_back = out_dir / "checks" / Path(OUT).name if before_start else back
         app_svc_rows = {row["name"]: row for row in said.services if row.get("name") in app_svc_names}
@@ -1247,7 +1258,7 @@ def run_processes(
             if "verify" in one:  # a module's run, with its environment check and its required tests
                 entry["voices"] = module_voices(one, number, checked_environments.get(number), exec_marks, checked,
                                                 killed, entry, own_gaps)
-            versions = module_runtime.versions(execute_log, number)
+            versions = module_runtime.versions(status_log, number)
             if versions:
                 entry["versions"] = versions
             if report:

@@ -494,7 +494,7 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
     entry = {key: run[key] for key in ("root", "runner", "declared_in", "python_request") if key in run}
     version, _, monitored = marks.get("python", "").partition(" ")
     code, _, seconds = marks.get("exit", "").partition(" ")
-    entry.update(state="not_started", exit_code=int(code) if code else None,
+    entry.update(state="not_started", exit_code=int(code) if code.isdigit() else None,
                  seconds=int(seconds) if seconds.isdigit() else None, python=version or None, processes=processes)
     tail = " | ".join(line.strip() for line in log.strip().splitlines()[-8:])[-600:]
 
@@ -509,7 +509,7 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
     if monitored == "0":
         return entry, [gap("python_too_old", f"{command}: its environment's Python is {version}, and the "
                                              "recorder needs sys.monitoring, Python 3.12 or later")]
-    if not code:
+    if entry["exit_code"] is None:
         return entry, [gap("tests_not_started", f"{command}: the run ended before the tests' exit ({ended})")]
     from daodan.core.dynamic import module_runtime
     from daodan.core.premap import python_tests
@@ -563,7 +563,7 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
                         f"{command}: {refused} lines of its log report a refused connection or an unreachable "
                         "network: the tests run behind the run's proxy, beside only the services the project's CI "
                         "declares"))
-    if version and versions.numeric_release(version)[:2] not in VERIFIED:
+    if version and (parts := versions.numeric_release(version)) and parts[:2] not in VERIFIED:
         gaps.append(gap("recorder_unverified",
                         f"{command} ran on Python {version}: the recorder is verified on CPython 3.12 and 3.13, and "
                         "may misplace a with block's exit on another"))
@@ -588,12 +588,18 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
         return {f"{IN}/{RECORDER.name}": RECORDER,
                 **{f"{IN}/{name}": preparation.fetched(url, digest, name) for url, digest, name in needs["files"]}}
 
-    result = container.run_in_container(
-        project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare], outputs=[OUT],
-        **preparation.resources(preparation.python, project=project, least=MEMORY, env={**preparation.ENV, "LANG": "C.UTF-8"}),
-        timeout=len(runs) * (LIMIT + 120),
-        registries=container.REGISTRIES + tuple(dict.fromkeys(needs["hosts"])), engine=engine, inputs=inputs,
-        tools=needs["tools"], prepare_steps=lambda steps: preparation.python.install_steps(steps, interpreters))
+    status_lines: list[str] = []
+
+    def read_status(log_text: str) -> None:
+        status_lines.extend(line for line in log_text.splitlines() if MARK.match(line))
+
+    with container.phase_reporting(None, read_status=read_status, status_phases=("prepare", "execute")):
+        result = container.run_in_container(
+            project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare], outputs=[OUT],
+            **preparation.resources(preparation.python, project=project, least=MEMORY, env={**preparation.ENV, "LANG": "C.UTF-8"}),
+            timeout=len(runs) * (LIMIT + 120),
+            registries=container.REGISTRIES + tuple(dict.fromkeys(needs["hosts"])), engine=engine, inputs=inputs,
+            tools=needs["tools"], prepare_steps=lambda steps: preparation.python.install_steps(steps, interpreters))
     if result["state"] == "gap":
         return {"state": "gap", "cause": result["cause"], "remedy": result["remedy"], "sites": [], "runs": [],
                 "gaps": []}
@@ -619,7 +625,8 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
                      "detail": "the project could not be installed in its environment, so tests that import it as "
                                f"installed fail: {said}"})
     marks: dict[int, dict] = {}
-    for number, mark, rest in MARK.findall(prepared + "\n" + _text(out_dir / "execute.log")):
+    mark_source = "\n".join(status_lines) if status_lines else (prepared + "\n" + _text(out_dir / "execute.log"))
+    for number, mark, rest in MARK.findall(mark_source):
         marks.setdefault(int(number), {})[mark] = rest.strip()
     back, entries = out_dir / Path(OUT).name, []
     for number, run in enumerate(runs):

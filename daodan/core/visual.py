@@ -729,6 +729,8 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
         except (OSError, ValueError):
             stored_flow_cards = {}
     out = []
+    trace_adj = flows.trace_index(links)
+    profile_adj: dict[str, tuple[dict, dict]] = {}
     for entry in links["entries"]:
         if entry.get("passive"):
             evidence = entities[ref(entry["symbol"])].setdefault("evidence", [])
@@ -740,11 +742,14 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
                               "remedy": "Verify which function handles the event at this site."}]}
             variants: list[dict] = []
         else:
-            flow = flows.trace(links, entry["symbol"], "from")
+            flow = flows.trace(links, entry["symbol"], "from", index=trace_adj)
             flow_profiles = sorted({edge["profile"] for edge in flow["edges"] if edge.get("profile")})
             variants = []
             for prof in flow_profiles:
-                pflow = flows.trace(links, entry["symbol"], "from", profile=prof)
+                padj = profile_adj.get(prof)
+                if padj is None:
+                    padj = profile_adj[prof] = flows.trace_index(links, profile=prof)
+                pflow = flows.trace(links, entry["symbol"], "from", profile=prof, index=padj)
                 psteps = [step_row(edge) for edge in pflow["edges"]]
                 conditions = list(dict.fromkeys(
                     edge["condition"] for edge in pflow["edges"] if edge.get("profile") == prof and edge.get("condition")

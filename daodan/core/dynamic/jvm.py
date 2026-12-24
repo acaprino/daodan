@@ -252,6 +252,7 @@ def scripts(run: dict) -> tuple[str, str]:
                  if run["tool"] == SBT else []),
                f'JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -javaagent:{AGENT}/agent.jar=out=$OUT/calls,root=$WORK"',
                "export JAVA_TOOL_OPTIONS", "touch $OUT/tests.start", *tests,
+               "printf 'DAODAN-CODE tests.code %s\\n' \"$(cat $OUT/tests.code)\"",
                "find \"$WORK\" -name 'TEST-*.xml' -newer $OUT/tests.start"
                " -exec grep -h -m1 -o '<testsuite [^>]*>' {} + > $OUT/suites.txt"]
     return "\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n"
@@ -697,12 +698,14 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
         prepare = jvm.raise_line(planned.get("toolchains"), run["root"], 8, "levels") + prepare
         extra_hosts = (*planned.get("declared", {}).get("hosts", ()),
                        *(preparation.NEEDS["sbt"]["hosts"] if run["tool"] == SBT else ()))
+        codes: dict[str, str] = {}
         result, steps, back = jvm.run(Path(project) / run["root"] if run["root"] else Path(project), work, prepare,
                                       execute, memory=MEMORY, engine=engine,
                                       toolchains=jvm.for_tool(planned.get("toolchains"), run["tool"]),
                                       timeout=LIMIT + 300, inputs=carried,
                                       jdk=jvm.build_jdk(run, planned.get("toolchains")),
-                                      hosts=extra_hosts, checkout=Path(project))
+                                      hosts=extra_hosts, checkout=Path(project),
+                                      on_status=lambda text: dynamic.capture_codes(codes, text))
         attempt = {"root": run["root"], "script": run.get("script", False), "gaps": [
             *result.get("gaps", []),
             *jvm.edited(steps, run["root"], "does not compile on the JDK it runs on", "its tests ran on a build")]}
@@ -720,8 +723,8 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
             continue
         if run["tool"] == "gradle" and not run.get("declared_in"):  # the Test tasks the preparation named
             run = {**run, "argv": [*run["argv"], *sorted(set(_text(back / "test-tasks.txt").split()))]}
-        entry, own = _outcome(run, _text(back / "tests.code"), _text(back / "tests.log"), _text(back / "suites.txt"),
-                              result["state"],
+        entry, own = _outcome(run, dynamic.read_code(back / "tests.code", codes), _text(back / "tests.log"),
+                              _text(back / "suites.txt"), result["state"],
                               result.get("memory", MEMORY))
         observed = read(back / "calls")
         entry["jvms"] = observed["jvms"]

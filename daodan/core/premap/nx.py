@@ -81,7 +81,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                          "detail": f"Nx did not return its projects (status {answer['returncode']}): {said}. "
                                    "Check nx.json and restore the local Nx CLI in the container."})
             continue
-        gaps.extend({"kind": "model_partial", "path": marker, "detail": str(detail)}
+        gaps.extend({"kind": "model_partial", "path": marker, "detail": quoted(str(detail))[-400:]}
                     for detail in document.get("gaps") or ())
         members = []
         for project in document["projects"]:
@@ -106,8 +106,15 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 unit["depends_on"] = deps
             units.append(unit)
 
-            lines = command_nodes.json_lines(context.inventory.text(anchor) or "{}")
+            try:
+                lines, lines_partial = command_nodes.json_lines(context.inventory.text(anchor) or "{}"), False
+            except (ValueError, LookupError):
+                lines, lines_partial = {}, True
+                gaps.append({"kind": "model_partial", "path": anchor,
+                             "detail": "JSON declaration lines unavailable for Nx targets."})
             listing = listings.setdefault(anchor, {"path": anchor, "nodes": [], "partial": False})
+            if lines_partial:
+                listing["partial"] = True
             for target, spec in targets.items():
                 label = f"{name}:{target}"
                 line = _target_line(lines, anchor, target)

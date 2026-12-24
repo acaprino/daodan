@@ -88,6 +88,7 @@ def _ask_json(
     *,
     schema_name: str = "answer",
     cancelled=lambda: False,
+    drops: list[dict] | None = None,
 ) -> dict | None:
     if engine is None or cancelled():
         return None
@@ -111,7 +112,9 @@ def _ask_json(
         return None
     if not isinstance(parsed, dict):
         return None
-    valid, _ = delegated_tasks.well_formed(parsed, schema)
+    valid, dropped = delegated_tasks.well_formed(parsed, schema)
+    if drops is not None and dropped:
+        drops.extend(dropped)
     return valid
 
 
@@ -284,7 +287,7 @@ def consolidate_links(
 
     try:
         brief_data = system_brief.brief(manifest, saved_rules)
-        brief_text = str(brief_data.get("brief") or "")[:12_000]
+        brief_text = system_brief.render(brief_data, limit=12_000)
     except Exception:  # noqa: BLE001
         brief_text = ""
 
@@ -304,14 +307,18 @@ def consolidate_links(
         },
     }
 
-    base_prompt = (
+    compact_prompt = (
         f"Rule format:\n{rule_format}\n\n"
         f"Module technologies:\n{json.dumps(tech_units, ensure_ascii=False)}\n\n"
         f"Current route summary: {json.dumps(base_links.get('routes', {}), ensure_ascii=False)}\n"
-        f"Unlinked sites sample:\n{json.dumps(sample_gaps, ensure_ascii=False)}\n\n"
-        f"System brief:\n{brief_text}"
+        f"Unlinked sites sample:\n{json.dumps(sample_gaps, ensure_ascii=False)}"
     )
-    answer = _ask_json(resolved_engine, LINKS_SYSTEM, schema, base_prompt, schema_name="flow_rules", cancelled=cancelled)
+    base_prompt = f"{compact_prompt}\n\nSystem brief:\n{brief_text}"
+    schema_drops: list[dict] = []
+    answer = _ask_json(
+        resolved_engine, LINKS_SYSTEM, schema, base_prompt,
+        schema_name="flow_rules", cancelled=cancelled, drops=schema_drops,
+    )
     if answer is None:
         return {"state": "failed", "rules": len(saved_rules)}
 
@@ -322,9 +329,10 @@ def consolidate_links(
                 resolved_engine,
                 LINKS_SYSTEM,
                 schema,
-                f"{base_prompt}\n\nRequested files:\n{excerpts}\nReturn the final rules with `read` empty.",
+                f"{compact_prompt}\n\nRequested files:\n{excerpts}\nReturn the final rules with `read` empty.",
                 schema_name="flow_rules",
                 cancelled=cancelled,
+                drops=schema_drops,
             )
             if second is not None:
                 answer = second
@@ -332,18 +340,22 @@ def consolidate_links(
     shape_rules = [r for r in saved_rules if "shape" in r]
     accepted_rules: list[dict] = []
     feedback: list[str] = []
+    unmet: list[dict] = []
+    revised_ok = True
     for round_idx in range(MAX_RULE_ROUNDS):
         accepted_rules = []
         feedback = []
+        candidate = list(shape_rules)
         for idx, raw_rule in enumerate((answer.get("rules") or ())[:60]):
             if not isinstance(raw_rule, dict):
                 continue
             try:
                 validated = flows.validate_rules([raw_rule])
+                merged = flows.validate_rules([*candidate, *validated], recorded=True)
+                candidate = merged
                 accepted_rules.extend(validated)
             except ValueError as err:
                 feedback.append(f"rule {idx}: {err}")
-        candidate = flows.validate_rules([*shape_rules, *accepted_rules], recorded=True)
         checked = flows.cached_links(manifest, candidate)
         unmet = checked.get("unmet_rules") or []
         if not feedback and not unmet or round_idx + 1 >= MAX_RULE_ROUNDS:
@@ -351,24 +363,38 @@ def consolidate_links(
             saved_rules = candidate
             break
         retry_prompt = (
-            f"{base_prompt}\n\nPrevious rules feedback:\n"
+            f"{compact_prompt}\n\nPrevious rules feedback:\n"
+            f"Accepted rules so far: {json.dumps(accepted_rules[:40], ensure_ascii=False)}\n"
             f"Refused rules: {json.dumps(feedback[:10], ensure_ascii=False)}\n"
             f"Unmet rules (matched 0 sites): {json.dumps(unmet[:10], ensure_ascii=False)}\n"
             f"Remaining route summary: {json.dumps(checked.get('routes', {}), ensure_ascii=False)}\n"
             "Return corrected rules with `read` empty."
         )
         revised = _ask_json(
-            resolved_engine, LINKS_SYSTEM, schema, retry_prompt, schema_name="flow_rules", cancelled=cancelled
+            resolved_engine, LINKS_SYSTEM, schema, retry_prompt,
+            schema_name="flow_rules", cancelled=cancelled, drops=schema_drops,
         )
         if revised is None:
+            revised_ok = False
             saved_rules = candidate
             break
         answer = revised
 
-    proposed = {"schema": flows.RULES_SCHEMA, "rules": saved_rules, "project_rules": True}
+    # Only mark `project_rules: True` when consolidation converged without refusal/cancellation;
+    # otherwise persist any valid rules while leaving project consolidation open for retry.
+    converged = revised_ok and not cancelled() and not feedback and not unmet
+    proposed = {"schema": flows.RULES_SCHEMA, "rules": saved_rules, "project_rules": converged}
     if proposed != stored:
         _write_json_atomic(recorded, proposed)
-    return {"state": "ran", "rules": len(saved_rules), "accepted": len(accepted_rules)}
+    return {
+        "state": "ran" if (converged or accepted_rules) else "incomplete",
+        "rules": len(saved_rules),
+        "accepted": len(accepted_rules),
+        "project_rules": converged,
+        **({"feedback": feedback[:10]} if feedback else {}),
+        **({"unmet": len(unmet)} if unmet else {}),
+        **({"schema_drops": len(schema_drops)} if schema_drops else {}),
+    }
 
 
 def consolidate_system_map(
@@ -441,38 +467,130 @@ def consolidate_system_map(
         if ans is None:
             set_aside.append(card_id)
             continue
-        disp = ans.get("disposition")
-        if disp == "proved":
-            payload = {
-                "card_id": card_id,
-                "name": ans.get("name") or "",
-                "area": ans.get("area") or "",
-                "types": ans.get("types") or ["funzionale"],
-                "steps": ans.get("steps") or [],
-                "data": ans.get("data") or [],
-            }
-        else:
-            payload = {
+        def _payload_of(response: dict) -> dict:
+            disp = response.get("disposition")
+            if disp == "proved":
+                return {
+                    "card_id": card_id,
+                    "name": response.get("name") or "",
+                    "area": response.get("area") or "",
+                    "types": response.get("types") or ["funzionale"],
+                    "steps": response.get("steps") or [],
+                    "data": response.get("data") or [],
+                }
+            return {
                 "card_id": card_id,
                 "disposition": disp,
-                "reason": (ans.get("reason") or "insufficient static or runtime proof")[:flow_paths.REASON_LIMIT],
+                "reason": (response.get("reason") or "insufficient static or runtime proof")[:flow_paths.REASON_LIMIT],
             }
-        result = flow_paths.record(manifest, saved_rules, payload)
+
+        try:
+            result = flow_paths.record(manifest, saved_rules, _payload_of(ans))
+        except ValueError as err:
+            result = {"status": "refused", "reason": str(err)}
+        if result.get("status") not in ("accepted", "excluded", "unresolved") and not cancelled():
+            retry = _ask_json(
+                resolved_engine,
+                FLOW_REVIEW_SYSTEM,
+                decision_schema,
+                f"{prompt}\n\nPrevious decision refused: {result.get('reason') or 'invalid decision'}\n"
+                "Return a corrected decision.",
+                schema_name="flow_review",
+                cancelled=cancelled,
+            )
+            if retry is not None:
+                try:
+                    result = flow_paths.record(manifest, saved_rules, _payload_of(retry))
+                except ValueError as err:
+                    result = {"status": "refused", "reason": str(err)}
         if result.get("status") in ("accepted", "excluded", "unresolved"):
             reviewed_count += 1
         else:
             set_aside.append(card_id)
 
     current_map = system_map.load(manifest, saved_rules)
+    pending_map = system_map.pending_work(current_map) if current_map is not None else {}
     needs_map = (
         current_map is None
-        or bool(current_map.get("needs_structure"))
-        or bool(current_map.get("needs_review"))
+        or bool(pending_map.get("needs_structure"))
+        or bool(pending_map.get("needs_review"))
     )
     mapped_ok = current_map is not None and not needs_map
+    map_error: str | None = None
+
+    def _salvage_map_proposal(raw: dict) -> dict | None:
+        """Keep every valid node, valid flow whose nodes stand, and valid area instead of wiping all flows."""
+        known_existing: set[str] = set()
+        if current_map is not None:
+            for item in current_map.get("nodes") or ():
+                if item.get("id"):
+                    known_existing.add(item["id"])
+                if item.get("name"):
+                    known_existing.add(system_map.key(item["name"]))
+        valid_nodes: list[dict] = []
+        seen_node_names: set[str] = set()
+        valid_keys: set[str] = set(known_existing)
+        for node in raw.get("nodes") or ():
+            if not isinstance(node, dict):
+                continue
+            try:
+                parsed = system_map._node(node)
+            except ValueError:
+                continue
+            nkey = system_map.key(parsed["name"])
+            if nkey in seen_node_names:
+                continue
+            seen_node_names.add(nkey)
+            valid_nodes.append(dict(node))
+            valid_keys.add(nkey)
+            if parsed.get("id"):
+                valid_keys.add(parsed["id"])
+        if not valid_nodes:
+            return None
+        cleaned_nodes: list[dict] = []
+        for node in valid_nodes:
+            copy_node = dict(node)
+            if isinstance(copy_node.get("on"), list):
+                copy_node["on"] = [
+                    ref for ref in copy_node["on"]
+                    if isinstance(ref, str) and (ref in valid_keys or system_map.key(ref) in valid_keys)
+                ]
+            if isinstance(copy_node.get("inside"), str):
+                parent = copy_node["inside"]
+                if parent not in valid_keys and system_map.key(parent) not in valid_keys:
+                    copy_node.pop("inside", None)
+            cleaned_nodes.append(copy_node)
+        valid_areas: list[dict] = []
+        seen_areas: set[str] = set()
+        for area in raw.get("areas") or ():
+            if (isinstance(area, dict) and area.get("name") in system_map.AREAS
+                    and isinstance(area.get("present"), bool)):
+                akey = system_map.key(area["name"])
+                if akey not in seen_areas:
+                    seen_areas.add(akey)
+                    valid_areas.append({"name": area["name"], "present": area["present"]})
+        present_areas = {system_map.key(a["name"]) for a in valid_areas if a["present"]} or None
+        valid_flows: list[dict] = []
+        seen_flow_names: set[str] = set()
+        for flow in raw.get("flows") or ():
+            if not isinstance(flow, dict):
+                continue
+            try:
+                parsed_flow = system_map._flow(flow, valid_keys, present_areas, None)
+            except ValueError:
+                continue
+            fkey = system_map.key(parsed_flow["name"])
+            if fkey not in seen_flow_names:
+                seen_flow_names.add(fkey)
+                valid_flows.append(flow)
+        if not valid_flows and current_map is None:
+            return None
+        return {"nodes": cleaned_nodes, "flows": valid_flows, "areas": valid_areas}
+
     if needs_map and not cancelled():
         try:
             brief_val = system_brief.brief(manifest, saved_rules)
+            brief_text = system_brief.render(brief_val, limit=14_000)
             ref_path = Path(__file__).resolve().parent.parent / "references" / "system-map.md"
             ref_text = ref_path.read_text(encoding="utf-8")[:10_000] if ref_path.is_file() else ""
             map_schema = {
@@ -496,14 +614,14 @@ def consolidate_system_map(
                     },
                 },
             }
-            map_prompt = (
+            map_header = (
                 f"Areas: {', '.join(system_map.AREAS)}\n"
                 f"Node types: {', '.join(system_map.NODE_TYPES)}\n"
                 f"Flow types: {', '.join(system_map.FLOW_TYPES)}\n"
                 f"Arrow kinds: {', '.join(system_map.ARROW_KINDS)}\n\n"
-                f"System brief:\n{str(brief_val.get('brief') or '')[:14_000]}\n\n"
-                f"Format guide:\n{ref_text}"
+                f"System brief:\n{brief_text}"
             )
+            map_prompt = f"{map_header}\n\nFormat guide:\n{ref_text}"
             proposal = _ask_json(
                 resolved_engine, MAP_SYSTEM, map_schema, map_prompt, schema_name="system_map", cancelled=cancelled
             )
@@ -511,29 +629,43 @@ def consolidate_system_map(
                 try:
                     system_map.record(manifest, saved_rules, proposal)
                     mapped_ok = True
-                except ValueError:
-                    # Try recording valid nodes/areas individually so a single malformed flow arrow never drops structure.
-                    valid_nodes = []
-                    for node in proposal.get("nodes") or ():
-                        try:
-                            system_map._node(node)
-                            valid_nodes.append(node)
-                        except ValueError:
-                            continue
-                    if valid_nodes:
-                        try:
-                            system_map.record(
-                                manifest,
-                                saved_rules,
-                                {"nodes": valid_nodes, "flows": [], "areas": proposal.get("areas") or []},
-                            )
-                            mapped_ok = True
-                        except ValueError:
-                            pass
-        except Exception:  # noqa: BLE001
-            pass
+                except ValueError as err:
+                    # Retry once with the exact validation error before falling back to partial preservation.
+                    repaired = None
+                    if not cancelled():
+                        repaired = _ask_json(
+                            resolved_engine,
+                            MAP_SYSTEM,
+                            map_schema,
+                            f"{map_header}\n\nPrevious map proposal refused: {err}\n"
+                            "Return a corrected complete map proposal keeping valid nodes and flows.",
+                            schema_name="system_map",
+                            cancelled=cancelled,
+                        )
+                    candidate_proposal = repaired if (repaired and repaired.get("nodes")) else proposal
+                    try:
+                        system_map.record(manifest, saved_rules, candidate_proposal)
+                        mapped_ok = True
+                    except ValueError as retry_err:
+                        salvaged = _salvage_map_proposal(candidate_proposal)
+                        if salvaged is not None:
+                            try:
+                                system_map.record(manifest, saved_rules, salvaged)
+                                mapped_ok = True
+                            except ValueError as salvage_err:
+                                map_error = str(salvage_err)
+                        else:
+                            map_error = str(retry_err)
+        except Exception as err:  # noqa: BLE001
+            map_error = f"{type(err).__name__}: {err}"
 
-    return {"state": "ran", "flows_reviewed": reviewed_count, "mapped": mapped_ok}
+    return {
+        "state": "ran",
+        "flows_reviewed": reviewed_count,
+        "mapped": mapped_ok,
+        **({"set_aside": set_aside} if set_aside else {}),
+        **({"error": map_error} if map_error else {}),
+    }
 
 
 def consolidate_cards(
@@ -578,6 +710,7 @@ def consolidate_cards(
 
         pending_flows: list[tuple[str, dict, str, list[dict]]] = []
         seen_keys: set[str] = set()
+        trace_adj = flows.trace_index(links)
         for entry in links.get("entries") or ():
             start = entry.get("symbol")
             if not isinstance(start, str) or "::" not in start:
@@ -586,7 +719,7 @@ def consolidate_cards(
             if key in seen_keys:
                 continue
             seen_keys.add(key)
-            flow = flows.trace(links, start, "from")
+            flow = flows.trace(links, start, "from", index=trace_adj)
             if not flow.get("edges"):
                 continue
             ev_hash = hashlib.sha256(json.dumps(flow, sort_keys=True, separators=(",", ":")).encode()).hexdigest()

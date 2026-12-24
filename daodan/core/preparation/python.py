@@ -366,6 +366,21 @@ def pip_prefix(words):
     return next((p for p in PIP if tuple(words[:len(p)]) == p), None)
 
 
+def _locked_uv(words) -> bool:
+    if len(words) < 2 or posixpath.basename(str(words[0])) != "uv":
+        return False
+    end = words.index("--", 1) if "--" in words[1:] else len(words)
+    return "--locked" in words[1:end]
+
+
+def command_argv(entry: dict) -> list[str] | None:
+    """Clear `UV_FROZEN` for explicit `uv ... --locked` invocations (`uv` 0.11.28 rejects both together)."""
+    argv = entry.get("argv") or ()
+    if _locked_uv(argv):
+        return ["/usr/bin/env", "-u", "UV_FROZEN", *argv]
+    return None
+
+
 def _installers(script):
     """Direct pip and uv invocations. Only pip needs its program name rewritten."""
     from daodan.core.premap import shell
@@ -378,24 +393,34 @@ def _installers(script):
 
 def install_steps(steps, interpreters: dict[str, str]) -> list[dict]:
     """Target the interpreter chosen by the restore. Keep the arguments and shell control flow of linked CI steps."""
-    unique = set(interpreters.values())
+    from daodan.core.premap import shell
+
+    norm_interpreters = {posixpath.normpath(key or "."): value for key, value in interpreters.items()}
+    unique = set(norm_interpreters.values())
     fallback = next(iter(unique)) if len(unique) == 1 else None
 
     def bind(step):
         script = step.get("run")
-        root = step.get("root") or step.get("cwd") or "."
+        root = posixpath.normpath(step.get("root") or step.get("cwd") or ".")
         if not script:
             return step
         commands = list(_installers(script))
-        python = interpreters.get(root, fallback if commands else None)
+        python = norm_interpreters.get(root, fallback if commands else None)
         if not python:
             return step
-        text = script.encode()
-        for node, prefix in reversed(commands):
+        edits: list[tuple[int, int, bytes]] = []
+        for node, prefix in commands:
             if prefix:
                 # Replace through the 'install' argument only. Preserve quotes, expansions and continuations.
                 end = node.children_by_field_name("argument")[len(prefix) - 2].end_byte
-                text = text[:node.start_byte] + b"uv pip install" + text[end:]
+                edits.append((node.start_byte, end, b"uv pip install"))
+        for group in shell.direct_commands(script):
+            for node, words in group:
+                if _locked_uv(words):
+                    edits.append((node.start_byte, node.start_byte, b"/usr/bin/env -u UV_FROZEN "))
+        text = script.encode()
+        for start, end, replacement in sorted(edits, key=lambda item: item[0], reverse=True):
+            text = text[:start] + replacement + text[end:]
         return {**step, "run": activate(python, folder(root)) + text.decode()}
 
     return [bind(step) for step in steps]
@@ -594,29 +619,40 @@ def plan(
 
     restores: dict[str, list[str]] = {}
     installs: list[str] = []
-    test_setup: list[tuple[str, str]] = []
+    test_setup: list[tuple[str, str | None, str, str]] = []
     checks_map: dict[str, str] = {}
     interpreters: dict[str, str] = {}
     module_setup: dict[str, str] = {}
-    aux_roots = {one["root"] for one, _, _, direct in resolved if not direct}
+    aux_roots = {posixpath.normpath(one.get("root") or ".") for one, _, _, direct in resolved if not direct}
     empty = set()
     extras: dict[str, set[str]] = {}
     target_log = restore_log()
     for one, env, manager, direct in resolved:
+        raw_root = one["root"]
+        norm_root = posixpath.normpath(raw_root or ".")
         python_bin = python_interpreter(env, manager or "pip", "/work")
-        module_setup[one["root"]] = activate(python_bin, folder(env))
+        setup_cmd = activate(python_bin, folder(env))
+        module_setup[raw_root] = setup_cmd
+        if norm_root != raw_root:
+            module_setup.setdefault(norm_root, setup_cmd)
         if direct:
-            interpreters[one["root"]] = python_bin
+            interpreters[raw_root] = python_bin
+            if norm_root != raw_root:
+                interpreters.setdefault(norm_root, python_bin)
             for check in one.get("verify") or ():
                 if deps := check.get("deps"):
-                    test_setup.extend(suite_installs(env, manager, deps, python_bin))
+                    test_setup.extend((env, manager, cwd, cmd) for cwd, cmd in suite_installs(env, manager, deps, python_bin))
             if manager is None:
                 empty.add(env)
-                checks_map[one["root"]] = f"test -x {python_bin}"
+                checks_map[raw_root] = f"test -x {python_bin}"
+                if norm_root != raw_root:
+                    checks_map.setdefault(norm_root, checks_map[raw_root])
                 continue
             if "verify" in one:
                 marker = failure_marker(manager, env)
-                checks_map[one["root"]] = f"test ! -f {marker} && test -x {python_bin}"
+                checks_map[raw_root] = f"test ! -f {marker} && test -x {python_bin}"
+                if norm_root != raw_root:
+                    checks_map.setdefault(norm_root, checks_map[raw_root])
             if one.get("extras") and packaged(project, env):
                 extras.setdefault(env, set()).update(one["extras"])
         elif env not in aux_roots:
@@ -624,13 +660,17 @@ def plan(
         folders = restores.setdefault(manager, [])
         if env not in folders:
             folders.append(env)
-            if packaged(project, env):
-                mark = f"touch {failure_marker(manager, env)}; " if (manager, env) in required else ""
-                installs.append(
-                    f"uv pip install -q --python {python_bin} --no-deps -e {folder(env)}"
-                    f" > {target_log} 2>&1 || {{ {mark}printf 'DAODAN-RESTORE-FAILED uv %s\\n'"
-                    f" {shlex.quote(env)}; tail -n 30 {target_log}; echo DAODAN-RESTORE-END; }} >&2"
-                )
+    for manager, folders in restores.items():
+        for env in folders:
+            if env in extras or not packaged(project, env):
+                continue
+            python_bin = python_interpreter(env, manager, "/work")
+            mark = f"touch {failure_marker(manager, env)}; " if (manager, env) in required else ""
+            installs.append(
+                f"uv pip install -q --python {python_bin} --no-deps -e {folder(env)}"
+                f" > {target_log} 2>&1 || {{ {mark}printf 'DAODAN-RESTORE-FAILED uv %s\\n'"
+                f" {shlex.quote(env)}; tail -n 30 {target_log}; echo DAODAN-RESTORE-END; }} >&2"
+            )
     for env, names in sorted(extras.items()):
         manager = held[env]
         python_bin = python_interpreter(env, manager, "/work")
@@ -650,10 +690,14 @@ def plan(
     if empty:
         needs.append("uv")
         restore_lines.extend(f"uv venv -q --python python3 {shlex.quote(venv(env))}" for env in sorted(empty))
-    for cwd, command in dict.fromkeys(test_setup):
+    seen_test_setup: dict[tuple[str, str], tuple[str, str | None]] = {}
+    for env, manager, cwd, command in test_setup:
+        seen_test_setup.setdefault((cwd, command), (env, manager))
+    for (cwd, command), (env, manager) in seen_test_setup.items():
+        mark = f"touch {failure_marker(manager, env)}; " if manager and (manager, env) in required else ""
         restore_lines.append(
             f"( cd {folder(cwd)} && {command} ) > {target_log} 2>&1 || {{"
-            f" printf 'DAODAN-RESTORE-FAILED uv %s\\n' {shlex.quote(cwd)};"
+            f" {mark}printf 'DAODAN-RESTORE-FAILED uv %s\\n' {shlex.quote(cwd)};"
             f" tail -n 30 {target_log}; echo DAODAN-RESTORE-END; }} >&2"
         )
     hosts = (
@@ -694,13 +738,15 @@ def plan(
 
 def checks(one: dict, own: dict | None = None) -> list[str]:
     """Verify that `one`'s Python virtual environment restored cleanly and holds an executable interpreter."""
-    check = ((own or {}).get("checks") or {}).get(one["root"])
+    checks_map = (own or {}).get("checks") or {}
+    check = checks_map.get(one["root"]) or checks_map.get(posixpath.normpath(one.get("root") or "."))
     return [check] if check else []
 
 
 def version_lines(one: dict, number: int, own: dict) -> list[str]:
     """Emit `DAODAN-VERSION` probes for `python` and `pip` in `one`'s prepared virtual environment."""
-    python_bin = (own.get("interpreters") or {}).get(one["root"])
+    interpreters = own.get("interpreters") or {}
+    python_bin = interpreters.get(one["root"]) or interpreters.get(posixpath.normpath(one.get("root") or "."))
     if not python_bin:
         return []
     return [
