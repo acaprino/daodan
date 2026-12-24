@@ -5776,6 +5776,16 @@ Il modello ha già molto (`docs/concepts/map-model.md`): cinque nature (`persone
 
 **Lavoro proposto.** Dentro il modello del metagrafo di D31.1, come prospettiva `persone` e non come grafo separato, definire schermate, gesti e transizioni a partire da ciò che il passo 7 registra già (nodi `schermata`, pressioni, effetti). Decidere il formato del file e se la tela è di sola lettura o anche di modifica. Disegnare a mano due app reali con quel modello, come riferimento. Valutare come forma del flusso le corsie per attore, le fasi e il percorso principale del tipo «Workflow» di Archify (Apache-2.0): lì li scrive un agente e nessuno li osserva, in Daodan vengono dalle esplorazioni.
 
+**Una lente del grafo globale, richiesta del proprietario del 24 dicembre.** Il flusso di stati e azioni dell'app sta nello stesso grafo di moduli, servizi e dati, con nodi propri, riconoscibili e collegati a ciò che li realizza: funzionalità (la parte astratta), moduli e sorgente. La lente mostra ingressi, nodi intermedi e arrivi.
+
+Proposta da verificare qui:
+
+- Una schermata si apre nei suoi stati osservati (menu o dialogo aperto) come un modulo si apre nei suoi file, così la vista d'insieme resta leggibile. L'esploratore registra già i controlli che una pressione rivela (`revealed`, `opened_by`), ma nella mappa entrano solo le pressioni che portano a un'altra schermata.
+- Ingresso, intermedio e arrivo sono ruoli dentro un flusso, non tipi di nodo: la stessa schermata può chiudere un flusso e aprirne un altro. Un nodo senza uscite osservate è un arrivo solo con una prova. Altrimenti è un punto non ancora esplorato.
+- Le azioni restano frecce, come dice l'[ADR](../../adr/2026-12-09-model-ui-navigation-as-attiva-edges-between-existing-species.md). Il nodo per lo stato è nuovo e chiede di aggiornarla, con la sua misura.
+- I collegamenti a moduli e sorgente usano nature che il grafo dell'App costruisce già. Le funzionalità sono di natura `logico` e arrivano nel grafo con D31.2, che precede la tela.
+- Restano da decidere quando due stati sono lo stesso e come collegare in generale l'azione al codice. D08.3 l'ha provato su due flussi web, mentre nella quinta misura dell'ADR nessuna pressione era legata al suo gestore.
+
 **Da dove viene.** Tua richiesta del 20 dicembre. Il passo 7 ha già i nodi `schermata` (`docs/architecture/steps/07-run-and-observe.md`). Archify è in `docs/comparison.md`, letto al commit `93151de4`.
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
@@ -5932,6 +5942,8 @@ Il modello ha già molto (`docs/concepts/map-model.md`): cinque nature (`persone
 - `AGENTS.md`
 
 **Lavoro proposto.** Mostrare le schermate come riquadri e i gesti come frecce sulla stessa tela del metagrafo, con gli stessi livelli e lo stesso filtro e con i soli componenti di Sigrid. Da una freccia si apre la prova del passo.
+
+**Antidraw, valutato il 24 dicembre.** È un riferimento per l'esperienza della tela, non la base della vista. [Antidraw](https://github.com/AntidrawHQ/antidraw) (MIT, 0.0.27-alpha, solo macOS) è un'app Electron: ogni riquadro è un componente React del suo spazio di lavoro. Il suo [`canvas.json`](https://github.com/AntidrawHQ/antidraw/blob/v0.0.27-alpha/packages/shell/src/renderer/canvas/canvas-file.ts) versione 1 conserva posizioni e misure, senza frecce né prove. Qui servono invece schermate osservate di app scritte con qualunque tecnologia, leggibili da un file `.daodan`. La base proposta resta `GraphCanvas` di Sigrid, già usata dall'App. Nella 0.0.73 un suo nodo mostra solo un'immagine di 16 px: manca un nodo con l'anteprima della schermata, da aggiungere a Sigrid in forma generica. Sigrid Canvas, ispirata ad Antidraw, fa parte dello showcase e non è esportata dal pacchetto. Il proprietario ha confermato lo stesso giorno che la vista serve a capire il flusso di un'app, non a progettarlo: un'esportazione verso Antidraw resta fuori.
 
 **Da dove viene.** Tua richiesta del 20 dicembre; regola «Un solo aspetto per tutta la suite» di `AGENTS.md`.
 
