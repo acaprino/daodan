@@ -310,13 +310,13 @@ Si propone di raccogliere insieme le variabili mancanti e gli host previsti prim
 
 | Richiesta | Da dove la prevede Daodan prima del run | Oggi |
 | --- | --- | --- |
-| Variabili d’ambiente senza valore | `variables_of` elenca per ogni comando le variabili della CI, degli esempi `.env` tracciati, dei `.env` privati usati da Compose o Dockerfile e i valori già dati (`dynamic/__init__.py:970-1135`) | In parte. La scelta dei comandi chiede già i valori prima del passo 7 (`app.py:402-428`). I segreti della CI (`${{ secrets.X }}`) e i valori calcolati vengono saltati e restano testo di una lacuna |
+| Variabili d’ambiente senza valore | `variables_of` elenca per ogni comando le variabili della CI, degli esempi `.env` tracciati, dei `.env` privati usati da Compose o Dockerfile e i valori già dati (`dynamic/__init__.py:970-1135`) | In parte. La scelta dei comandi chiede già i valori prima del passo 7 (`app.py:402-428`) e la [conversazione](../adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md) quelli che mancano ancora a un avvio. I segreti della CI (`${{ secrets.X }}`) e i valori calcolati vengono saltati e restano testo di una lacuna |
 | Host esterni | Registri, feed e repository dichiarati dal progetto (`preparation/__init__.py:509-521`) | In parte. `egress.preflight` li chiede al primo passo che li usa, e «una volta» vale per l’analisi. L’esplorazione chiede a corsa avviata. Gli host scritti nel codice non arrivano a `egress`. Si approvano solo le porte 443 e 80 |
-| Login e credenziali | Al primo giro, da nessuna parte. Un login visto in un’analisi precedente è già scritto nel registro dell’esplorazione (`explore.cjs:546-548`), ma nessuno lo rilegge | No. Si scopre solo esplorando e diventa la lacuna `login_not_passed` |
+| Login e credenziali | Al primo giro, da nessuna parte. Un login visto in un’analisi precedente è già scritto nel registro dell’esplorazione (`explore.cjs:546-548`), ma nessuno lo rilegge | No. Si scopre solo esplorando. La [conversazione](../adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md) chiede allora utente e password e l’esplorazione si ripete. Un login che non si passa così resta la lacuna `login_not_passed` |
 | Consenso per effetti reali | Perimetro del progetto e azione a rischio, da definire nella decisione 4 | Questione aperta nella spec proposta |
 | OTP e CAPTCHA | Emergono sulla pagina | Restano blocchi con la causa |
 
-Con la [scelta salvata dal 16 dicembre](../adr/2026-12-21-verify-only-selected-suites-before-application-starts.md) la pausa andrebbe prima del passo 7, quando il passo 4 ha reso disponibili le variabili. Si possono riusare `egress.collect` per gli host previsti e `variables_of` per i nomi noti, conservando anche quelli dei segreti CI mancanti. Le variabili citate soltanto nel codice restano fuori. I valori di prova richiedono il keyring. Oggi `env_values` sta in un JSON nella cache locale (`commands.py:375-385`).
+Con la [scelta salvata dal 16 dicembre](../adr/2026-12-21-verify-only-selected-suites-before-application-starts.md) la pausa andrebbe prima del passo 7, quando il passo 4 ha reso disponibili le variabili. Si possono riusare `egress.collect` per gli host previsti e `variables_of` per i nomi noti, conservando anche quelli dei segreti CI mancanti. Le variabili citate soltanto nel codice restano fuori. I valori di prova stanno nella [cassaforte](../reference/configuration.md#the-vault).
 
 ## Segreti
 
@@ -423,7 +423,7 @@ Anche con esito positivo di questi casi restano da provare la chiusura per memor
 | Documento | Cosa si conserva | Cosa richiede una decisione |
 | --- | --- | --- |
 | [Esplorazione in due passaggi](../adr/2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md), proposta | Giro scritto prima dell’AI, canale chiuso, limiti per lacuna e per app | Estensione dei sei comandi originari, immagini e cambio di pilota dopo la prima vista. Un eventuale modello dal primo gesto si misura a parte. |
-| [Accessi](../adr/2026-11-29-pass-access-barriers-the-projects-way-first-then-with-test-credentials-in-the-keyring.md) e [spec proposta](../specs/proposed/access-and-credentials.md) | Via predisposta dal progetto, account di prova e keyring | Consentire richieste per campi di form durante la corsa. Oggi la proposta le colloca alla fine dell’azione. Nessuna registrazione automatica su servizi reali. |
+| [Domande nella conversazione](../adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md), [cassaforte](../adr/2026-12-24-keep-what-a-person-gives-in-one-file-their-password-opens.md) e [spec sugli accessi](../specs/proposed/access-and-credentials.md) | Account di prova, valori in un file cifrato e, nella proposta, prima la via predisposta dal progetto | Consentire richieste per campi di form durante la corsa. Oggi Daodan le fa fra un giro e l’altro. Nessuna registrazione automatica su servizi reali. |
 | [Isolamento](../adr/2026-12-11-run-project-code-only-in-daodans-container.md) e [approvazioni](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md) | Progetto confinato in Kiri, decisioni dell’utente sul proprio computer | Una VM per eseguibili Windows esige una modifica esplicita della regola di isolamento. |
 | [Configurazione](../reference/configuration.md), [desktop](../architecture/services/desktop-windows.md) e [passo 7](../architecture/steps/07-run-and-observe.md) | Descrivono il prodotto attuale | Aggiornare le istruzioni operative insieme all’implementazione misurata. |
 
@@ -432,7 +432,7 @@ Anche con esito positivo di questi casi restano da provare la chiusura per memor
 Le raccomandazioni seguenti restano aperte.
 
 1. **Senza motore.** Conservare il giro scritto e il replay. Valutare il ritiro del solo pilota esaustivo di `explore.cjs` dopo il confronto, separatamente dalla strumentazione web condivisa.
-2. **Credenziali durante il giro.** Consentire nell’App la pausa per i soli campi del form con valori di prova nel keyring. Le variabili di processo richiedono un avvio compatibile.
+2. **Credenziali durante il giro.** Consentire nell’App la pausa per i soli campi del form con valori di prova nella cassaforte. Le variabili di processo richiedono un avvio compatibile.
 3. **Toolkit senza albero.** Mantenere il lettore Tk e misurare prima la sola visione. Valutare l’input per punto con un protocollo distinto. Fino alla decisione resta `window_not_explored` quando mancano azioni sicure.
 4. **Effetti remoti reali.** Richiedere account di prova e consenso esplicito per progetto e azione a rischio. Se il perimetro non è controllabile, saltare l’azione e documentare la causa.
 5. **Piattaforme future.** Decidere se ammettere una VM Windows come ambiente isolato di Daodan. Per il mobile scegliere il ponte dopo una prova degli strumenti ufficiali.

@@ -29,7 +29,8 @@ interpolation. For example, if `DATABASE_URL` depends on `DB_HOST` in the same f
 
 For a file-only key, Daodan skips automatic process defaults from CI and example files. To supply a different
 process value, select its source explicitly. A typed value uses `"env": {"DATABASE_URL": "user"}` in the choice.
-The value itself goes in `env_values` and stays on this computer. Keep literal credentials out of the choice.
+The value itself goes in `env_values`, and Daodan keeps it in [the vault](#the-vault). Keep literal credentials out of
+the choice.
 
 Each service receives its own declared inputs. Neither network approval nor a successful secret check
 grants access to a private key. If a key is missing or Kiri cannot isolate it, Daodan stops the affected
@@ -127,10 +128,9 @@ the gap `ui_model_unavailable`.
 `PATH`. The current folder and relative `PATH` entries are never searched.
 
 The shared folder holds `engines/` (tools installed on first use), `models/`, `grammars/`, `runtime/`, `python/`,
-`uv/`, `coursier/`, `container-volumes/`, `passes/`, `explorer/`, and three per-user files:
-`command-env-values.json` (values a person wrote for a command's variables), `start-files.json` (the content of the
-files a person chose for a start) and `run-memory.json` (the memory a project's runs may take), all written by
-`daodan/core/commands.py`.
+`uv/`, `coursier/`, `container-volumes/`, `passes/`, `explorer/`, and two per-user files: `secrets.daodan-vault`
+([the vault](#the-vault)) and `run-memory.json` (the memory a project's runs may take, written by
+`daodan/core/commands.py`).
 
 ### Variables of the system
 
@@ -144,6 +144,8 @@ These are not configuration: Daodan sets them when it starts a process and reads
 | Variable | Set by | Read by | Meaning |
 | --- | --- | --- | --- |
 | `DAODAN_ANSWERS` | `daodan/core/app.py` (`main`), value `app` | `daodan/core/egress.py` (`answerable`) | A person answers network requests in this process, so a run waits instead of ending with `approval_required`. It answers nothing by itself; no variable sets `--dangerously-allow-all-hosts` ([CLI](cli.md#--dangerously-allow-all-hosts)) |
+| `DAODAN_VAULT_KEY` | `daodan/core/app.py`, for each analysis it starts while the vault is open | `daodan/core/vault.py` (`take`), in that analysis, before it starts any other process | The key of [the vault](#the-vault), never its password. It is removed from the environment as it is read |
+| `DAODAN_LOGIN_USER`, `DAODAN_LOGIN_PASSWORD` | `daodan/core/dynamic/start_dialogue.py`, with what the person answers | `daodan/core/dynamic/explore.cjs` | What the driver types in the login of an app. The app never has them in its environment |
 | `DAODAN_NODE_PREPARATION` | `daodan/core/node_preparation.py` (`child_environment`) | the same module, in a child process | The folder through which a child process reuses the parent's container engine |
 | `DAODAN_MUKADE_API_KEY` | `daodan/core/engines.py` | `mukade`, through `--key-env` | Carries the API key to Mukade; a value inherited from the environment is removed first |
 | `DAODAN_ASK` | `daodan/core/container.py` | `daodan/core/egress_proxy.py` | The folder where the egress proxy writes its questions |
@@ -200,6 +202,30 @@ not stop the start or the save: the setting carries the cause (`unkept`) and the
 
 The App never shows a key. `engines.described` reports `api_key` as `set` or `missing`, and `unkept` as the reason
 why something a person saved is not kept, or null.
+
+## The vault
+
+One file keeps what a person gives to the commands of their projects: the values of variables, the user and the password
+of a login, the files of a start. A password the person chooses encrypts it. The
+[decision](../adr/2026-12-24-keep-what-a-person-gives-in-one-file-their-password-opens.md) has the reasons, the limits and an example with two computers.
+
+| | |
+| --- | --- |
+| Where | `secrets.daodan-vault` in the shared folder (`DAODAN_SHARED_DIR` above). «Cassaforte…», in the palette of the App, shows its path |
+| Format | JSON with `schema` (`daodan.vault/1`), `scrypt` (the cost and the salt of the key) and `content`, sealed with Fernet |
+| Content | The values and the files by project, then by the folder of the command. A checkout of the App is known by its repository (`owner/name`), every other project by its folder |
+| Opened by | The App: at its start, in the window «Cassaforte», or when an analysis asks for the password in the conversation. It closes with the App |
+| Read and written by | `daodan/core/commands.py`, through `daodan/core/vault.py` |
+
+- **Another computer.** Copy the file to the path that the App of the other computer shows under «Hai già una cassaforte
+  su un altro PC?», and type the same password there.
+- **A forgotten password.** «Password dimenticata» starts from an empty vault. The old file stays in the same folder with a
+  name that ends in `.old`. If the password is found, give the file its name back.
+- **A closed vault, or a file that cannot be read.** The starts run without the values and the files it holds, and the App
+  says so. MCP and the command line never open it: a command whose choice names a value of the person stops with the cause
+  `missing selected value for` and the name of the variable.
+- **Before the vault.** `command-env-values.json` and `start-files.json` held the same things in the clear. Their content
+  moves into the vault the first time it opens, and they are deleted.
 
 ## Per-surface configuration
 

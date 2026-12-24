@@ -137,7 +137,9 @@ Symbols are in `container.py` unless another module is named.
     person, and kills the container at the limit. A phase log is cut at `LOG_CAP` (64 MiB).
     When a process start has private inputs, its build and verification run first in a separate container.
     Only after success does `deliver` place selected assignments in the disposable copy. The `dotenv`
-    helper runs offline when it must update a prepared volume. The process receives only its own exports.
+    helper runs offline when it must update a prepared volume. The process receives only its own exports,
+    in [an environment file](secrets-and-masking.md#container-environment-protection-and-output-masking) that lasts as long as the creation of
+    the container (`environment_args`, `cli`).
     See [file delivery and image starts](secrets-and-masking.md#reading-a-private-file-at-start).
 13. **Outputs** (`fetch`, `unpack`). Each declared output comes back with `cp <container>:<path> -`: regular files
     and folders only, names valid on every system, at most `OUTPUT_CAP` (1 GiB) per run and 300 s per output, never

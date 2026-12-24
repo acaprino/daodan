@@ -365,12 +365,13 @@ you trust the result.
 | `explore_page_failed` | `explore.cjs` | a page did not load or the document returned HTTP 4xx or 5xx. Its launch has partial coverage |
 | `calls_unmapped` | `explore.cjs` | scripts of the app ran with no source map: their functions are named by script, not by file |
 | `explore_cap` | `explore.cjs` | the exploration stopped at a cap |
-| `login_not_passed` | `explore.cjs` | pages behind a login the exploration did not pass |
+| `login_not_passed` | `explore.cjs` | pages behind a login the exploration did not pass; with `signed_in`, the person's login passed another one |
 | `call_tree_not_recorded` | `explore.cjs`, `app.py` | the app's recorder did not answer the exploration's signals: the server's call tree was not recorded; or a Python window opened and its recorder gave no call of the start (it did not answer in the time the window had, or the start ran no Python code of the project) |
 
 **Example.** The shop shows its orders only after a login. The exploration presses the controls of the pages it
 reaches and does not get past the login page. `login_not_passed` counts the pages that ask for a login. What stands
-behind them was never tried, which does not mean that it is broken.
+behind them was never tried, which does not mean that it is broken. In the App Daodan then
+[asks for a test account](../adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md#the-login) and explores again.
 
 The map uses `reason` for gaps in [saved passive evidence](../specs/project-file.md#technical_records).
 `passive_scan_not_finished` covers incomplete coverage or a rejected report.
