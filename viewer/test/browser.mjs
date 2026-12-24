@@ -1133,7 +1133,8 @@ try {
   }
   // The conversation of an exploration: what it asks waits in a card of its own, and a secret is typed in the field that hides it. What is
   // written meanwhile in the field of the chat would stay readable: it is not sent, and the person is told where the value goes.
-  // A field that hides a value is never the one a browser fills with a saved password: it would put the vault's there.
+  // A field that hides a value is never the one a browser fills with a saved password: it would put the vault's there. It takes one line:
+  // several, pasted, would enter with a space for each line break, so they are left out, and the field says where such a value goes.
   {
     const at = '2026-12-18T07:30:00+00:00', sent = [];
     const secret = (n, question) => ({ n, at, from: 'explorer', kind: 'ask', text: question, id: `t-${n}`, state: 'waiting', ask: { kind: 'secret', question } });
@@ -1156,6 +1157,17 @@ try {
     const hidden = async field => [await field.getAttribute('type'), await field.getAttribute('autocomplete')];
     const value = card.getByLabel('Valore di SHOP_JWT_SECRET per api', { exact: true });
     assert.deepEqual(await hidden(value), ['password', 'new-password']);
+    // A paste as the browser sends it to the page: whether the field took it is whether the page let it be.
+    const pasted = (field, text) => field.evaluate((input, clip) => {
+      const data = new DataTransfer();
+      data.setData('text/plain', clip);
+      return input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    }, text);
+    const MANY = 'Un valore di più righe non entra in questo campo: se i manifest indicano un file, sceglilo fra i file dell’avvio.';
+    assert.equal(await pasted(value, '-----BEGIN KEY-----\nAAAA\n-----END KEY-----\n'), false);
+    await card.getByRole('alert').filter({ hasText: MANY }).waitFor();
+    assert.equal(await pasted(value, 'una riga sola\n'), true);  // the break at the end of a copied line
+    await card.getByRole('alert').waitFor({ state: 'detached' });
     assert.equal(await message.getAttribute('placeholder'), 'Scrivi all’esplorazione: un’indicazione');  // it asks for no value
     await message.fill('scritto nel campo sbagliato');
     await message.press('Enter');
@@ -1168,11 +1180,17 @@ try {
     await web.getByRole('button', { name: 'Aggiungi variabile: Avvio dell’app in web', exact: true }).click();
     const added = web.getByLabel('Valore nuova variabile: Avvio dell’app in web', { exact: true });
     assert.deepEqual(await hidden(added), ['password', 'new-password']);
+    assert.equal(await pasted(added, 'a\nb'), false);
+    await web.getByRole('alert').filter({ hasText: MANY }).waitFor();
     await web.getByRole('button', { name: 'Annulla', exact: true }).click();
     await web.getByRole('combobox', { name: 'Variabile DATABASE_URL: Avvio dell’app in web', exact: true }).click();
     await tab.getByRole('option', { name: 'Valore personalizzato…', exact: true }).click();
     const own = web.getByLabel('Valore personalizzato per DATABASE_URL', { exact: true });
     assert.deepEqual(await hidden(own), ['password', 'new-password']);
+    assert.equal(await pasted(own, 'a\nb'), false);
+    await web.getByRole('alert').filter({ hasText: MANY }).waitFor();
+    await own.fill('postgres://localhost/shop');  // written by hand, the field has nothing more to say
+    await web.getByRole('alert').waitFor({ state: 'detached' });
     await tab.context().close();
   }
   // ticket 22: the graph

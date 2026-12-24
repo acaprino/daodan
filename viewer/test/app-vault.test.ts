@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { manyLines } from '../app/hidden.ts';
 import { LEAST_PASSWORD, passwordErrors } from '../app/password.ts';
 import { asksFirst, isShut, VAULT, vaultNote } from '../app/vault.ts';
 import type { Vault } from '../app/server.ts';
@@ -25,4 +26,9 @@ test('the list of the commands says when the vault keeps from the starts what th
   assert.deepEqual([vaultNote(undefined), vaultNote(vault('open')), vaultNote(vault('none'))], [null, null, null]);
   assert.equal(vaultNote(vault('locked'))?.title, 'La cassaforte è chiusa.');
   assert.equal(vaultNote(vault('unreadable'))?.title, VAULT.unreadable.title + '.');
+});
+
+test('a pasted value that goes on after a line break is of several lines; a break at its end comes with a copied line', () => {
+  assert.deepEqual(['a\nb', 'a\r\nb', '\na', 'a\n b', '-----BEGIN-----\nAAAA\n-----END-----\n'].map(manyLines), [true, true, true, true, true]);
+  assert.deepEqual(['a', 'a\n', 'a\r\n', 'a\n\n', ' a b ', ''].map(manyLines), [false, false, false, false, false, false]);
 });

@@ -2,8 +2,8 @@
 // the person writes to it in) and, beside it, the screen it is looking at, large. Where the two do not fit, the screens are in the thread.
 import { useMemo, useState } from 'react';
 import { useFocusKept } from '@acaprino/sigrid/shell';
-import { Button, Card, Cluster, Column, Icon, Input, Picture, Split, Text } from '@acaprino/sigrid/primitives';
-import { Empty, FormField, Lightbox } from '@acaprino/sigrid/components';
+import { Button, Card, Cluster, Column, Icon, Picture, Split, Text } from '@acaprino/sigrid/primitives';
+import { Empty, Lightbox } from '@acaprino/sigrid/components';
 import { Chat } from '@acaprino/sigrid/assemblies';
 import { SplitPane } from '@acaprino/sigrid/layout';
 import { plural } from '../src/words.ts';
@@ -11,6 +11,7 @@ import type { DialogueMessage } from './server.ts';
 import { chatOf, secretAsk, shotsOf, waitingAsks } from './dialogue.ts';
 import type { Shot } from './dialogue.ts';
 import { ScreenPanel } from './frame.tsx';
+import { HiddenValue } from './hidden-value.tsx';
 import { model, useModelSlice } from './use-model.ts';
 
 // A secret is typed in a field that hides it, over the field of the chat: its value goes to the exploration and is never in the thread.
@@ -20,9 +21,8 @@ function SecretRequest({ ask, busy }: { ask: DialogueMessage; busy: boolean }) {
   return <Card as="section" aria-label="Dato riservato chiesto dall’esplorazione">
     <form noValidate onSubmit={event => { event.preventDefault(); if (value) void model.tellExplorer({ ask: id, value }); }}>
       <Column gap="md">
-        <FormField label={ask.ask!.question} help={ask.ask!.context ?? 'Usa un account di prova. Il valore va all’esplorazione e non resta nella conversazione.'}>
-          <Input type="password" autoComplete="new-password" value={value} onChange={event => setValue(event.target.value)} />
-        </FormField>
+        <HiddenValue label={ask.ask!.question} help={ask.ask!.context ?? 'Usa un account di prova. Il valore va all’esplorazione e non resta nella conversazione.'}
+          value={value} onValue={setValue} />
         <Cluster>
           <Button type="submit" loading={busy} disabled={!value}>Continua</Button>
           <Button type="button" variant="ghost" disabled={busy} onClick={() => { void model.tellExplorer({ ask: id, value: null }); }}>Non rispondere</Button>
