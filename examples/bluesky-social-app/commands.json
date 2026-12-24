@@ -155,7 +155,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "bsky.app",
       "root": ".",
       "argv": [
@@ -3861,7 +3861,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "bsky.app",
       "root": ".",
       "argv": [
@@ -3877,7 +3877,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "bsky.app",
       "root": ".",
       "argv": [
@@ -3893,7 +3893,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "checks",
       "unit": "bsky.app",
       "root": ".",
       "argv": [
@@ -3905,8 +3905,841 @@
       "grade": "dichiarato",
       "declared_in": "package.json:80",
       "has": "\"lexicons:verify\":",
-      "what": "Install lexicons in CI mode.",
+      "what": "Fetches the lexicons that are missing and fails when the installed ones do not match the identifiers recorded in lexicons.json.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "oxlint",
+        "--quiet",
+        "src",
+        "modules",
+        "&&",
+        "node",
+        "scripts/check-sentry-browser-version.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:74",
+      "has": "oxlint --quiet src modules && node scripts/check-sentry-browser-version.mjs",
+      "also_in": [
+        ".github/workflows/lint.yml:71"
+      ],
+      "what": "Lints the app and its native modules with oxlint and checks the version of the Sentry browser package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "swiftlint",
+        "./modules",
+        "&&",
+        "ktlint",
+        "./modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:75",
+      "has": "swiftlint ./modules && ktlint ./modules",
+      "what": "Lints the Swift and Kotlin code of the native modules with swiftlint and ktlint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "swiftlint",
+        "--fix",
+        "./modules",
+        "&&",
+        "ktlint",
+        "--format",
+        "./modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:76",
+      "has": "swiftlint --fix ./modules && ktlint --format ./modules",
+      "what": "Writes the swiftlint and ktlint fixes in the native modules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:114",
+      "has": "prettier --check .",
+      "also_in": [
+        ".github/workflows/lint.yml:73"
+      ],
+      "what": "Checks the format of the repository with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "typecheck:ios",
+        "&&",
+        "pnpm",
+        "run",
+        "typecheck:android",
+        "&&",
+        "pnpm",
+        "run",
+        "typecheck:web"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:81",
+      "has": "pnpm run typecheck:ios && pnpm run typecheck:android && pnpm run typecheck:web",
+      "also_in": [
+        "package.json:82",
+        "package.json:83",
+        "package.json:84",
+        ".github/workflows/lint.yml:75",
+        ".github/workflows/lint.yml:76",
+        ".github/workflows/lint.yml:77"
+      ],
+      "what": "Type checks the app for iOS, Android and the web, one script for each platform.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "eloqnt",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:99",
+      "has": "eloqnt lint",
+      "also_in": [
+        ".github/workflows/lint.yml:72"
+      ],
+      "what": "Lints the translatable strings with eloqnt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "lingui",
+        "extract",
+        "--clean",
+        "--locale",
+        "en"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:96",
+      "has": "lingui extract --clean --locale en",
+      "also_in": [
+        ".github/workflows/nightly-update-source-languages.yaml:38"
+      ],
+      "what": "Extracts the English source strings into the catalogue kept in the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "crowdin",
+        "download",
+        "translations",
+        "--verbose",
+        "-b",
+        "main"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:101",
+      "has": "crowdin download translations --verbose -b main",
+      "what": "Downloads the translations of the main branch from Crowdin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "crowdin",
+        "push",
+        "sources",
+        "--verbose",
+        "-b",
+        "main"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:102",
+      "has": "crowdin push sources --verbose -b main",
+      "what": "Uploads the source strings to the main branch of Crowdin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "crowdin",
+        "push",
+        "translations",
+        "--verbose",
+        "-b",
+        "main"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:103",
+      "has": "crowdin push translations --verbose -b main",
+      "what": "Uploads the local translations to the main branch of Crowdin.",
+      "in_daodan": "not measured",
+      "note": "It can overwrite the translations kept in Crowdin."
+    },
+    {
+      "kind": "maintains",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "intl:pull",
+        "&&",
+        "pnpm",
+        "intl:extract:all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:104",
+      "has": "pnpm intl:pull && pnpm intl:extract:all",
+      "what": "Downloads the translations from Crowdin and extracts the strings of every locale before a release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "es-check",
+        "checkBrowser",
+        "dist/_expo/static/js/web/**/*.js",
+        "--module",
+        "--checkFeatures",
+        "--browserslistEnv=production",
+        "--ignore=Uint8ArrayFromBase64,Uint8ArrayToBase64",
+        "--noColor"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:62",
+      "has": "es-check checkBrowser 'dist/_expo/static/js/web/**/*.js' --module --checkFeatures --browserslistEnv=production --ignore=Uint8ArrayFromBase64,Uint8ArrayToBase64 --noColor",
+      "also_in": [
+        ".github/workflows/pull-request-commit.yml:135"
+      ],
+      "what": "Checks that the exported web bundle uses only features of the supported browsers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "node",
+        "./scripts/icons/generate.mts",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:112",
+      "has": "node ./scripts/icons/generate.mts --check",
+      "also_in": [
+        ".github/workflows/icons.yml:57"
+      ],
+      "what": "Checks that the generated icon components and fonts match their sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-rf",
+        "./node_modules",
+        "&&",
+        "rm",
+        "-rf",
+        "./ios",
+        "&&",
+        "rm",
+        "-rf",
+        "./android"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:105",
+      "has": "rm -rf ./node_modules && rm -rf ./ios && rm -rf ./android",
+      "what": "Deletes the installed modules and the generated iOS and Android projects.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "bash",
+        "scripts/updateExtensions.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:106",
+      "has": "bash scripts/updateExtensions.sh",
+      "what": "Copies the sources of the iOS extensions and of the app clip from the generated project back into the modules folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "exec",
+        "sentry-expo-upload-sourcemaps",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:108",
+      "has": "pnpm exec sentry-expo-upload-sourcemaps dist",
+      "what": "Uploads the source maps of the exported native bundles to Sentry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "npx",
+        "expo-atlas",
+        ".expo/atlas.jsonl"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:110",
+      "has": "npx expo-atlas .expo/atlas.jsonl",
+      "what": "Opens the recorded bundle statistics of the web build in Expo Atlas.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "NODE_ENV=test",
+        "flashlight",
+        "report",
+        ".perf/results.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:93",
+      "has": "NODE_ENV=test flashlight report .perf/results.json",
+      "what": "Opens the Flashlight report of the recorded performance results.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/bluesky-social/social-app/bskyweb",
+      "root": "bskyweb",
+      "argv": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bskyweb/Makefile:30",
+      "has": "go vet ./...",
+      "also_in": [
+        "bskyweb/Makefile:31",
+        ".github/workflows/golang-test-lint.yml:68"
+      ],
+      "what": "Runs go vet on the web server; the next line checks the format with gofmt. make lint runs both.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/bluesky-social/social-app/bskyweb",
+      "root": "bskyweb",
+      "argv": [
+        "go",
+        "fmt",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bskyweb/Makefile:35",
+      "has": "go fmt ./...",
+      "what": "Formats the Go code of the web server in place; make fmt runs it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bskyogcard",
+      "root": "bskyogcard",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bskyogcard/package.json:19",
+      "has": "tsc --noEmit",
+      "also_in": [
+        ".github/workflows/lint.yml:156"
+      ],
+      "what": "Type checks the card service.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bskyembed",
+      "root": "bskyembed",
+      "argv": [
+        "eslint",
+        "--cache",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bskyembed/package.json:26",
+      "has": "eslint --cache src",
+      "what": "Lints the embed with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bskyembed",
+      "root": "bskyembed",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bskyembed/package.json:27",
+      "has": "tsc --noEmit",
+      "what": "Type checks the embed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bskyembed",
+      "root": "bskyembed",
+      "argv": [
+        "prettier",
+        "-w",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bskyembed/package.json:28",
+      "has": "prettier -w src",
+      "what": "Rewrites the sources of the embed in the Prettier format.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/check-asset-notices.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/asset-notices.yml:48",
+      "has": "node scripts/check-asset-notices.mjs",
+      "what": "Checks that every path named in ASSETS.md and NOTICE.md still exists.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "git",
+        "diff",
+        "--quiet",
+        "--exit-code"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/verify-pnpm-lock.yml:52",
+      "has": "git diff --quiet --exit-code",
+      "also_in": [
+        ".github/workflows/verify-pnpm-lock.yml:48"
+      ],
+      "what": "Fails a pull request when the pnpm lock file differs from what pnpm generates from the base lock file and the new manifest; the step before regenerates it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/zizmor.yml:36",
+      "has": "zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd",
+      "what": "Scans the GitHub workflows with zizmor and fails on any finding of medium or high confidence.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "dlx",
+        "semver@7",
+        "$v",
+        "--range",
+        "$version_range"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yml:53",
+      "has": "pnpm dlx semver@7 \"$v\" --range \"$version_range\"",
+      "what": "Checks that the Node versions of the two service images and of eas.json match the one of package.json.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pull-request-commit.yml:202",
+      "has": "marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88",
+      "what": "Writes the size difference of the web bundle in a comment of the pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "bluesky-social/github-actions/fingerprint-native@b8aac187f297a2cb3e84434d1e8dedd907918c9d"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pull-request-commit.yml:250",
+      "has": "bluesky-social/github-actions/fingerprint-native@b8aac187f297a2cb3e84434d1e8dedd907918c9d",
+      "also_in": [
+        ".github/workflows/pull-request-commit.yml:255",
+        ".github/workflows/pull-request-commit.yml:266",
+        ".github/workflows/pull-request-commit.yml:276",
+        ".github/workflows/pull-request-commit.yml:288"
+      ],
+      "what": "Compares the native fingerprint of the pull request with the one of the base commit; the next steps write or delete the comments and labels about it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "bluesky-social/.github/.github/workflows/claude-review.yml@a3e052de61c5f04144a821e2e80f2b3a00c93d15"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/claude-review.yml:59",
+      "has": "bluesky-social/.github/.github/workflows/claude-review.yml@a3e052de61c5f04144a821e2e80f2b3a00c93d15",
+      "what": "Lets Claude review the changes of a pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "bluesky-social/.github/.github/workflows/claude-mention.yml@a3e052de61c5f04144a821e2e80f2b3a00c93d15"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/claude-mention.yml:23",
+      "has": "bluesky-social/.github/.github/workflows/claude-mention.yml@a3e052de61c5f04144a821e2e80f2b3a00c93d15",
+      "what": "Lets Claude answer a comment of a pull request that mentions it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "slackapi/slack-github-action@dcb1066f776dd043e64d0e8ba94ca15cc7e1875d"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly-changelog.yml:102",
+      "has": "slackapi/slack-github-action@dcb1066f776dd043e64d0e8ba94ca15cc7e1875d",
+      "what": "Posts to Slack the list of the commits of main since the previous post.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "slackapi/slack-github-action@dcb1066f776dd043e64d0e8ba94ca15cc7e1875d"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-submit-ios.yml:319",
+      "has": "slackapi/slack-github-action@dcb1066f776dd043e64d0e8ba94ca15cc7e1875d",
+      "also_in": [
+        ".github/workflows/build-submit-android.yml:234",
+        ".github/workflows/build-submit-android.yml:336",
+        ".github/workflows/build-submit-android.yml:406"
+      ],
+      "what": "Announces in Slack that a production build of the iOS app is ready; the Android workflow announces its submission, APK and release attachment in the same way.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "slackapi/slack-github-action@dcb1066f776dd043e64d0e8ba94ca15cc7e1875d"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly-e2e.yml:500",
+      "has": "slackapi/slack-github-action@dcb1066f776dd043e64d0e8ba94ca15cc7e1875d",
+      "also_in": [
+        ".github/workflows/nightly-e2e.yml:531",
+        ".github/workflows/nightly-e2e.yml:544",
+        ".github/workflows/nightly-e2e.yml:581"
+      ],
+      "what": "Posts the result of the nightly end-to-end tests to Slack; later steps add the screenshots.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crowdin/github-action@8f01d54f70f1713ee3f09d82c2bbb2daeac28689"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly-update-source-languages.yaml:45",
+      "has": "crowdin/github-action@8f01d54f70f1713ee3f09d82c2bbb2daeac28689",
+      "what": "Uploads the source strings to the main branch of Crowdin every night.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "sentry-cli",
+        "debug-files",
+        "upload",
+        "ios-build/Bluesky.app.dSYM.zip",
+        "--include-sources"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-submit-ios.yml:315",
+      "has": "pnpm sentry-cli debug-files upload ios-build/Bluesky.app.dSYM.zip --include-sources",
+      "what": "Uploads the debug symbols of the iOS build to Sentry with their sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "internal",
+        "main",
+        "--force"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sync-internal.yaml:50",
+      "has": "git push internal main --force",
+      "what": "Force pushes the main branch to an internal copy of the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "bsky.app",
+      "root": "scripts/push-notification",
+      "argv": [
+        "./send.sh",
+        "<payload-name>",
+        "[--did",
+        "<did>]",
+        "[--device",
+        "<udid>]",
+        "[--bundle",
+        "<id>]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/push-notification/README.md:45",
+      "has": "./send.sh <payload-name> [--did <did>] [--device <udid>] [--bundle <id>]",
+      "from_docs": true,
+      "what": "Sends a sample push notification to the app running in the iOS simulator.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/release/cli.mjs",
+        "create",
+        "<version>",
+        "<changelog-file>",
+        "<output-file>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/release/cli.mjs:18",
+      "has": "node scripts/release/cli.mjs create <version> <changelog-file> <output-file>",
+      "also_in": [
+        "scripts/release/cli.mjs:17",
+        "scripts/release/cli.mjs:20",
+        "scripts/release/cli.mjs:21",
+        "scripts/release/cli.mjs:22"
+      ],
+      "what": "Writes the document of a release from its version and a changelog file; other subcommands print the identity, extract the changelog, append an update or finalise the document.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/release/cli.mjs",
+        "validate",
+        "<release-file>",
+        "[prepared|final]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/release/cli.mjs:19",
+      "has": "node scripts/release/cli.mjs validate <release-file> [prepared|final]",
+      "what": "Checks a release document as prepared or final.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "scripts/release/create.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/release/create.sh:35",
+      "has": "api git/refs -X POST",
+      "what": "Creates the commit with the release document and the release branch through the GitHub API.",
+      "in_daodan": "not measured",
+      "note": "No workflow or page at the commit runs it; with DRY_RUN=true it only prints a preview."
+    },
+    {
+      "kind": "checks",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/measure-web-bundle.js",
+        "--json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pull-request-commit.yml:66",
+      "has": "node scripts/measure-web-bundle.js --json",
+      "also_in": [
+        ".github/workflows/pull-request-commit.yml:131",
+        ".github/workflows/pull-request-commit.yml:166"
+      ],
+      "what": "Measures the raw and compressed size of what the exported web app loads first, index.html and the files it names, to compare a pull request with its base.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/migrate-patches.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/migrate-patches.mjs:2",
+      "has": "One-shot migration from patch-package to pnpm-native patches.",
+      "what": "Rewrites the patches of patch-package as native pnpm patches.",
+      "in_daodan": "not measured",
+      "note": "Meant to run once; it deletes and reinstalls node_modules."
     }
   ],
   "environment": [
@@ -8575,26 +9408,14 @@
     {
       "class": "other_kind",
       "unit": "bsky.app",
-      "what": "lint, lint-native, lint-native:fix, prettier, typecheck, typecheck:ios, typecheck:android, typecheck:web, intl:lint, intl:extract, intl:pull, intl:push-sources, intl:dangerously-push-translations, intl:release, check-web-browser-support, icons:check, nuke, update-extensions, upload-native-sourcemaps, open-analyzer, perf:test:results, use-build-number, use-build-number-with-bump",
-      "why": "declared in package.json:53-114; they lint, format, typecheck, exchange translations with Crowdin, send source maps to Sentry, clean, open a report or wrap another command. CI runs the checks from .github/workflows/lint.yml:100, .github/workflows/icons.yml:57 and .github/workflows/pull-request-commit.yml:135"
+      "what": "use-build-number and use-build-number-with-bump (package.json:59-60).",
+      "why": "They only set the build numbers in the environment and run the command given to them; the build and publication entries name them."
     },
     {
       "class": "other_kind",
       "unit": "github.com/bluesky-social/social-app/bskyweb",
-      "what": "make lint, make fmt, make help",
-      "why": "bskyweb/Makefile:8-36; lint is run by .github/workflows/golang-test-lint.yml:68"
-    },
-    {
-      "class": "other_kind",
-      "unit": "bskyogcard",
-      "what": "typecheck",
-      "why": "bskyogcard/package.json:19, run by .github/workflows/lint.yml:156"
-    },
-    {
-      "class": "other_kind",
-      "unit": "bskyembed",
-      "what": "lint, typecheck, format",
-      "why": "bskyembed/package.json:26-28"
+      "what": "make help (bskyweb/Makefile:9).",
+      "why": "It only prints the list of the targets."
     },
     {
       "class": "no_debug",
@@ -8721,24 +9542,6 @@
       "unit": "bsky.app",
       "what": "the workflow run-release.yml that would run the release scripts",
       "why": "scripts/release/create.sh:9 asks GitHub for it, and it is not among the files of .github/workflows; no file calls create.sh or run.sh, so who runs them and with which values of DRY_RUN and START_BUILDS is not written"
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "CI steps that check, comment or notify: the licence notices of the assets, the lockfile check, the zizmor scan of the workflows, the Node version check, the bundle size and native fingerprint comments, the Claude reviews, the Slack messages",
-      "why": ".github/workflows/asset-notices.yml:48, .github/workflows/verify-pnpm-lock.yml:48, .github/workflows/zizmor.yml:36, .github/workflows/lint.yml:38, .github/workflows/pull-request-commit.yml:202 and :250, .github/workflows/claude-review.yml:59, .github/workflows/claude-mention.yml:23, .github/workflows/nightly-changelog.yml:102"
-    },
-    {
-      "class": "other_kind",
-      "unit": "bsky.app",
-      "what": "CI steps that send something out without publishing the product: the source strings to Crowdin, the iOS debug symbols to Sentry, the main branch to an internal copy of the repository",
-      "why": ".github/workflows/nightly-update-source-languages.yaml:45, .github/workflows/build-submit-ios.yml:315 and .github/workflows/sync-internal.yaml:50; no kind of command fits them, and system.json tells the flows"
-    },
-    {
-      "class": "other_kind",
-      "unit": "bsky.app",
-      "what": "scripts without a kind: scripts/push-notification/send.sh (sends a test notification to the iOS simulator), scripts/release/cli.mjs (reads and writes release documents), scripts/release/create.sh (prepares the release commit and branch), scripts/measure-web-bundle.js (measures the web bundle), scripts/migrate-patches.mjs",
-      "why": "scripts/push-notification/README.md:45, scripts/release/cli.mjs:17, scripts/release/create.sh:35, .github/workflows/pull-request-commit.yml:66, scripts/migrate-patches.mjs:26"
     },
     {
       "class": "not_established",

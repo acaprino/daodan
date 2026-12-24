@@ -348,6 +348,94 @@
       "what": "Starts the Dash web simulator under debugpy listening for a debugger on port 5678.",
       "note": "debugpy is not in requirements.txt and must be installed separately.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "black",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "checker:2",
+      "has": "black .",
+      "what": "Formats the Python code with Black.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "flake8",
+        "./*/*.py",
+        "./*.py",
+        "./*/*/*.py"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".travis.yml:13",
+      "has": "flake8 ./*/*.py ./*.py ./*/*/*.py",
+      "also_in": [
+        "checker:5"
+      ],
+      "what": "Lints the Python code with flake8.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pylint",
+        "./*.py",
+        "*/*.py",
+        "*/*/*.py",
+        "--reports=y",
+        "--ignore=page_kinematics.py,ik_solver.py",
+        "--disable=broad-except,too-few-public-methods,attribute-defined-outside-init,too-many-locals,too-many-instance-attributes,too-many-arguments,bad-continuation,missing-class-docstring,missing-module-docstring,missing-function-docstring,invalid-name,duplicate-code"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".travis.yml:14",
+      "has": "pylint ./*.py */*.py */*/*.py --reports=y --ignore=page_kinematics.py,ik_solver.py --disable=broad-except,too-few-public-methods,attribute-defined-outside-init,too-many-locals,too-many-instance-attributes,too-many-arguments,bad-continuation,missing-class-docstring,missing-module-docstring,missing-function-docstring,invalid-name,duplicate-code",
+      "also_in": [
+        "checker:6"
+      ],
+      "what": "Lints the Python code with pylint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "coverage",
+        "report",
+        "-m"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".travis.yml:17",
+      "has": "coverage report -m",
+      "what": "Prints the coverage report of the test run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "codecov"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".travis.yml:21",
+      "has": "codecov",
+      "what": "Sends the coverage of the test run to Codecov.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -393,12 +481,6 @@
       "unit": ".",
       "what": "hardcoded fallback default for secret_key at app.py:9",
       "why": "os.environ.get supplies a literal fallback when secret_key is unset; its value was not copied"
-    },
-    {
-      "class": "other_kind",
-      "unit": ".",
-      "what": "black . (checker:2), flake8 ./*/*.py ./*.py ./*/*/*.py (.travis.yml:13, checker:5), pylint ./*.py */*.py */*/*.py ... (.travis.yml:14, checker:6), coverage report -m (.travis.yml:17), codecov (.travis.yml:21), and the combined checker script (checker:1)",
-      "why": "code formatting, linting, coverage reporting, and upload steps are none of the five command kinds"
     },
     {
       "class": "not_established",

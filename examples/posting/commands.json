@@ -2069,6 +2069,146 @@
         ]
       },
       "note": "Runs in the GitHub environment goreleaser and only for a pushed tag, not for workflow_dispatch (.github/workflows/release.yml:15). The maintainer starts it by pushing the tag (CONTRIBUTING.md:122). A pre-release tag gives a pre-release (.goreleaser.yaml:25)."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/darrenburns/posting/v3",
+      "root": ".",
+      "argv": [
+        "gofmt",
+        "-l",
+        "cmd",
+        "internal"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:26",
+      "has": "gofmt -l cmd internal",
+      "what": "Lists the Go files that are not formatted; the step fails when there is one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/darrenburns/posting/v3",
+      "root": ".",
+      "argv": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:29",
+      "has": "go vet ./...",
+      "also_in": [
+        "CONTRIBUTING.md:55"
+      ],
+      "what": "Looks for suspicious constructs in the Go code with go vet.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/darrenburns/posting/v3",
+      "root": ".",
+      "argv": [
+        "goreleaser",
+        "check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:44",
+      "has": "check",
+      "what": "Validates the configuration of GoReleaser.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/darrenburns/posting/v3",
+      "root": ".",
+      "argv": [
+        "ffmpeg",
+        "-i",
+        "scene.mp4",
+        "-vf",
+        "fps=12,palettegen=stats_mode=diff",
+        "-frames:v",
+        "1",
+        "palette.png"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/assets/features/README.md:72",
+      "has": "ffmpeg -i scene.mp4 -vf 'fps=12,palettegen=stats_mode=diff'",
+      "from_docs": true,
+      "what": "Encodes a recorded scene as an animation of the README: this pass makes the palette, the next one the GIF, and gifsicle compresses it.",
+      "in_daodan": "not measured",
+      "note": "The images are kept in the repository and made by hand."
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/darrenburns/posting/v3",
+      "root": ".",
+      "argv": [
+        "magick",
+        "-delay",
+        "300",
+        "-dispose",
+        "none",
+        "docs/assets/themes/galaxy.png",
+        "docs/assets/themes/aurora.png",
+        "docs/assets/themes/lantern.png",
+        "docs/assets/themes/midnight-ember.png",
+        "docs/assets/themes/neon-reef.png",
+        "docs/assets/themes/cyberdeck.png",
+        "-dither",
+        "None",
+        "-colors",
+        "256",
+        "-loop",
+        "0",
+        "-layers",
+        "Optimize",
+        "docs/assets/themes/themes.gif"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/assets/themes/README.md:15",
+      "has": "magick -delay 300 -dispose none",
+      "from_docs": true,
+      "what": "Makes the slideshow of the themes, themes.gif, again from the six pictures of the folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "posting",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "py-cov-action/python-coverage-comment-action@v3.25"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:69",
+      "has": "py-cov-action/python-coverage-comment-action@v3.25",
+      "what": "Reports the coverage of the tests that have just run in a comment on the pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "posting",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "py-cov-action/python-coverage-comment-action@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coverage.yml:24",
+      "has": "py-cov-action/python-coverage-comment-action@v3",
+      "what": "Posts the coverage comment when the tests of a pull request have finished, with the permission to write that the tests do not have.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3993,7 +4133,9 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "release"
+      ],
       "read_in": ".github/workflows/docs.yml:20",
       "required": false,
       "default_in": null,
@@ -4133,18 +4275,6 @@
     }
   ],
   "gaps": [
-    {
-      "class": "other_kind",
-      "unit": "github.com/darrenburns/posting/v3",
-      "what": "gofmt check (test.yml:24-27), go vet ./... (test.yml:29, CONTRIBUTING.md:55), goreleaser check (test.yml:44), and the ffmpeg, gifsicle and ImageMagick lines that encode the README images (docs/assets/features/README.md:72-77, docs/assets/themes/README.md:15-23)",
-      "why": "format, static analysis, validation of a configuration file and encoding of images made by hand have no kind; they build, test, start and publish nothing"
-    },
-    {
-      "class": "other_kind",
-      "unit": "posting",
-      "what": "the coverage comment steps py-cov-action/python-coverage-comment-action (test.yml:69, coverage.yml:24)",
-      "why": "they report the coverage of a test run on a pull request; they run no test and publish no product"
-    },
     {
       "class": "environment_file",
       "unit": "github.com/darrenburns/posting/v3",

@@ -227,7 +227,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "targets": [
         ".",
@@ -745,7 +745,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "targets": [
         ".",
@@ -2602,7 +2602,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "root": ".",
       "argv": [
@@ -2885,7 +2885,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "interface": "Command-line scripts",
       "root": ".",
@@ -2918,7 +2918,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "interface": "Command-line scripts",
       "root": ".",
@@ -2951,7 +2951,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "interface": "Command-line scripts",
       "root": ".",
@@ -2984,7 +2984,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "interface": "Command-line scripts",
       "root": ".",
@@ -3016,7 +3016,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "interface": "Command-line scripts",
       "root": ".",
@@ -3187,6 +3187,637 @@
         ]
       },
       "what": "Benchmark: times ten requests of the whole recipe list of a server on port 9000.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "format",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mise.toml:109",
+      "has": "uv run ruff format .",
+      "what": "Formats the Python code with ruff.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mise.toml:113",
+      "has": "uv run ruff check .",
+      "what": "Lints the Python code with ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "mypy",
+        "mealie"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mise.toml:117",
+      "has": "uv run mypy mealie",
+      "also_in": [
+        ".github/workflows/test-backend.yml:106"
+      ],
+      "what": "Checks the types of the Python code with mypy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "semgrep",
+        "scan",
+        "--error",
+        "--metrics",
+        "off",
+        "--config",
+        ".semgrep",
+        "mealie"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mise.toml:124",
+      "has": "semgrep scan --error --metrics off --config .semgrep mealie",
+      "also_in": [
+        "mise.toml:122",
+        "mise.toml:123",
+        ".github/workflows/test-backend.yml:111"
+      ],
+      "what": "Looks in the code for errors of authorization and script injection with the project's own Semgrep rules, after testing the rules themselves.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "mise",
+        "run",
+        "py:check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mise.toml:128",
+      "has": "Run all Python formatters, linters, type checks, and tests",
+      "also_in": [
+        "mise.toml:129",
+        "AGENTS.md:83"
+      ],
+      "runner": "pytest",
+      "what": "Formats, lints and checks the types of the Python code and runs its tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "pre-commit",
+        "run",
+        "--all-files",
+        "--show-diff-on-failure",
+        "--color=always"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-backend.yml:101",
+      "has": "uv run pre-commit run --all-files --show-diff-on-failure --color=always",
+      "also_in": [
+        ".pre-commit-config.yaml:17"
+      ],
+      "what": "Runs the hooks of .pre-commit-config.yaml on all the files: checks of YAML, JSON and TOML, line ends and trailing spaces, and the lint and format of the Python code with ruff.",
+      "in_daodan": "not measured",
+      "note": "Some hooks rewrite the files; the run fails when one of them changes a file."
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "env",
+        "-u",
+        "UV_FROZEN",
+        "uv",
+        "lock",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-backend.yml:61",
+      "has": "env -u UV_FROZEN uv lock --check",
+      "what": "Checks that the lock file matches the declared dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "coverage",
+        "report",
+        "-m"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mise.toml:135",
+      "has": "uv run coverage report -m",
+      "also_in": [
+        "mise.toml:136",
+        "mise.toml:137",
+        "mise.toml:138"
+      ],
+      "what": "Prints the coverage of the tests, then the same task writes it as LCOV and as a web page and opens the page.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-r",
+        "./dev/data/recipes/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mise.toml:71",
+      "has": "rm -r ./dev/data/recipes/",
+      "also_in": [
+        "mise.toml:69"
+      ],
+      "what": "Deletes all the local development data: recipes, users, databases, log and secret.",
+      "in_daodan": "not measured",
+      "note": "It erases data."
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": "docker",
+      "argv": [
+        "$MEALIE_HOME/healthcheck.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:164",
+      "has": "$MEALIE_HOME/healthcheck.sh",
+      "what": "Asks the running container whether the API answers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-U",
+        "pre-commit"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/scheduled-checks.yml:37",
+      "has": "pip install -U pre-commit",
+      "what": "Installs the newest pre-commit before the update of the hooks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pre-commit",
+        "autoupdate",
+        "--color=always"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/scheduled-checks.yml:41",
+      "has": "pre-commit autoupdate --color=always",
+      "what": "Moves the lint hooks to their newest versions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "create"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/locale-sync.yml:105",
+      "has": "gh pr create",
+      "what": "Opens the pull request with the synchronized translations.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peter-evans/create-pull-request"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/scheduled-checks.yml:52",
+      "has": "peter-evans/create-pull-request",
+      "what": "Opens the pull request with the new versions of the lint hooks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "merge",
+        "$PR_NUMBER",
+        "--repo",
+        "$REPO",
+        "--auto",
+        "--squash"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/scheduled-checks.yml:94",
+      "has": "gh pr merge \"$PR_NUMBER\"",
+      "also_in": [
+        ".github/workflows/scheduled-checks.yml:82"
+      ],
+      "what": "Merges the pull request of the lint hooks, after approving it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "merge",
+        "$PR_NUMBER",
+        "--repo",
+        "$REPO",
+        "--auto",
+        "--squash"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/auto-merge-dependencies.yml:102",
+      "has": "gh pr merge \"$PR_NUMBER\"",
+      "also_in": [
+        ".github/workflows/auto-merge-dependencies.yml:84"
+      ],
+      "what": "Merges the pull requests that update dependencies, after checking their files and approving them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "merge",
+        "$PR_NUMBER",
+        "--repo",
+        "$REPO",
+        "--auto",
+        "--squash"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/auto-merge-l10n.yml:112",
+      "has": "gh pr merge \"$PR_NUMBER\"",
+      "also_in": [
+        ".github/workflows/auto-merge-l10n.yml:94"
+      ],
+      "what": "Merges the pull requests of the translations, after checking their size and files and approving them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale.yml:15",
+      "has": "actions/stale",
+      "what": "Marks as stale the issues and pull requests with no activity for 90 days, without closing them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "amannn/action-semantic-pull-request"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pull-request-lint.yml:16",
+      "has": "amannn/action-semantic-pull-request",
+      "what": "Checks the form of the title of a pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pull-request-lint.yml:52",
+      "has": "actions/github-script",
+      "what": "Checks that the text of a pull request has the sections of the template.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "release-drafter/release-drafter/autolabeler"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-drafter.yml:30",
+      "has": "release-drafter/release-drafter/autolabeler",
+      "what": "Gives labels to the pull requests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql.yml:78",
+      "has": "github/codeql-action/analyze",
+      "also_in": [
+        ".github/workflows/codeql.yml:51",
+        ".github/workflows/codeql.yml:65"
+      ],
+      "what": "Scans the code for security problems with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "aquasecurity/trivy-action"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/partial-trivy-container-scanning.yml:29",
+      "has": "aquasecurity/trivy-action",
+      "also_in": [
+        ".github/workflows/partial-trivy-container-scanning.yml:39"
+      ],
+      "what": "Scans the container image for known vulnerabilities with Trivy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "Ilshidur/action-discord"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:156",
+      "has": "Ilshidur/action-discord",
+      "what": "Announces a release on Discord.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "Ilshidur/action-discord"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:94",
+      "has": "Ilshidur/action-discord",
+      "what": "Announces a nightly build on Discord.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:10",
+      "has": "eslint .",
+      "what": "Lints the front end with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "node",
+        "eslint-rules/check-security-rules.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:11",
+      "has": "node eslint-rules/check-security-rules.mjs",
+      "what": "Fails when a file of the front end breaks a rule on raw HTML, also where a comment turns the rule off.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "pnpm",
+        "lint:security",
+        "&&",
+        "pnpm",
+        "lint:js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:12",
+      "has": "pnpm lint:security && pnpm lint:js",
+      "also_in": [
+        "mise.toml:194",
+        ".github/workflows/test-frontend.yml:35"
+      ],
+      "what": "Runs the check of the raw HTML rules and then lints the front end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "pnpm",
+        "lint:js",
+        "--debug"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:13",
+      "has": "pnpm lint:js --debug",
+      "what": "Lints the front end and prints the details of ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "nuxt",
+        "cleanup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:18",
+      "has": "nuxt cleanup",
+      "what": "Deletes the files that Nuxt generates and its caches.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "mise",
+        "run",
+        "ui:check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mise.toml:202",
+      "has": "Run all frontend checks",
+      "also_in": [
+        "mise.toml:203",
+        "AGENTS.md:88"
+      ],
+      "runner": "vitest",
+      "what": "Lints the front end and runs its tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "e2e",
+      "root": "tests/e2e/docker",
+      "argv": [
+        "docker",
+        "compose",
+        "down",
+        "--volumes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mise.toml:238",
+      "has": "run = \"docker compose down --volumes\"",
+      "also_in": [
+        ".github/workflows/e2e.yml:87",
+        "mise.toml:220"
+      ],
+      "what": "Stops the containers of the end-to-end tests and deletes their volumes.",
+      "in_daodan": "not measured",
+      "note": "It erases the test data."
+    },
+    {
+      "kind": "maintains",
+      "unit": "e2e",
+      "root": "tests/e2e",
+      "argv": [
+        "docker",
+        "logs",
+        "mealie-e2e"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e.yml:84",
+      "has": "docker logs mealie-e2e",
+      "what": "Prints the log of the server when the end-to-end tests fail.",
       "in_daodan": "not measured"
     }
   ],
@@ -7238,7 +7869,13 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "builds",
+        "prepares",
+        "release",
+        "maintains"
+      ],
       "read_in": [
         ".github/actions/setup-tools/action.yml:21",
         ".github/actions/setup-tools/action.yml:37",
@@ -7254,7 +7891,13 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "builds",
+        "prepares",
+        "release",
+        "maintains"
+      ],
       "read_in": [
         ".github/actions/setup-tools/action.yml:43",
         ".github/workflows/locale-sync.yml:51",
@@ -7505,30 +8148,6 @@
     }
   ],
   "gaps": [
-    {
-      "class": "other_kind",
-      "unit": ".",
-      "what": "uv run ruff format . (mise.toml:109), uv run ruff check . (mise.toml:113), uv run mypy mealie (mise.toml:117), semgrep scan (mise.toml:122 to 124), py:check (mise.toml:129), uv run pre-commit run (.github/workflows/test-backend.yml:101), uv lock --check (.github/workflows/test-backend.yml:61), the coverage reports (mise.toml:135 to 138), dev:clean (mise.toml:70 to 79), the health check of the image (docker/Dockerfile:164), pip install -U pre-commit and pre-commit autoupdate (.github/workflows/scheduled-checks.yml:37 and 41)",
-      "why": "lint, format, type check, coverage reports, deletion of local data, a probe of the container and upkeep of the lint hooks are none of the kinds"
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "CI steps on GitHub itself: the pull request of the locale sync (.github/workflows/locale-sync.yml:105), the pull request of the hooks and its approval (.github/workflows/scheduled-checks.yml:52, 82 and 94), the two auto-merge workflows, stale.yml, pull-request-lint.yml, the labels of release-drafter.yml:30, CodeQL (.github/workflows/codeql.yml:51 to 78), the Trivy scan (.github/workflows/partial-trivy-container-scanning.yml:29) and the Discord messages (.github/workflows/nightly.yml:94 and release.yml:156)",
-      "why": "they open, label, approve or merge pull requests, scan the code or send a message: they neither test, build nor publish the program"
-    },
-    {
-      "class": "other_kind",
-      "unit": "frontend",
-      "what": "eslint . , node eslint-rules/check-security-rules.mjs, pnpm lint (package.json:10 to 13, mise.toml:194), nuxt cleanup (package.json:18), ui:check",
-      "why": "lint and cleaning"
-    },
-    {
-      "class": "other_kind",
-      "unit": "e2e",
-      "what": "mise run e2e:stop-server (mise.toml:220), docker compose down --volumes (mise.toml:238, .github/workflows/e2e.yml:87), docker logs mealie-e2e (.github/workflows/e2e.yml:84)",
-      "why": "stop and logs of the test environment"
-    },
     {
       "class": "port_not_declared",
       "unit": "frontend",

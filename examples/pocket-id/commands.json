@@ -2240,6 +2240,629 @@
       "what": "Starts the server with the test routes by hand in the security scanner image",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-frontend",
+      "root": "frontend",
+      "argv": [
+        "svelte-kit",
+        "sync",
+        "&&",
+        "svelte-check",
+        "--tsconfig",
+        "./tsconfig.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:13",
+      "has": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+      "also_in": [
+        ".github/workflows/ci.yml:240"
+      ],
+      "what": "Generates the SvelteKit types, then checks the types and the Svelte components of the frontend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-frontend",
+      "root": "frontend",
+      "argv": [
+        "svelte-kit",
+        "sync",
+        "&&",
+        "svelte-check",
+        "--tsconfig",
+        "./tsconfig.json",
+        "--watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:14",
+      "has": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+      "what": "Checks the types and the Svelte components of the frontend again at every change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-frontend",
+      "root": "frontend",
+      "argv": [
+        "vp",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:15",
+      "has": "vp lint",
+      "what": "Lints the frontend with the linter of Vite+.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-frontend",
+      "root": "frontend",
+      "argv": [
+        "vp",
+        "fmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:16",
+      "has": "vp fmt",
+      "what": "Formats the files of the frontend with Vite+.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-frontend",
+      "root": "frontend",
+      "argv": [
+        "vp",
+        "fmt",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:17",
+      "has": "vp fmt --check",
+      "what": "Checks the format of the frontend files without changing them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/pocket-id/pocket-id/backend",
+      "root": "backend",
+      "argv": [
+        "golangci-lint",
+        "run",
+        "-c",
+        ".golangci.yml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/Makefile:11",
+      "has": "golangci-lint run -c .golangci.yml",
+      "also_in": [
+        "AGENTS.md:24",
+        ".github/workflows/ci.yml:136"
+      ],
+      "what": "Lints the Go code of the backend with golangci-lint.",
+      "in_daodan": "not measured",
+      "note": "CI runs it through the action golangci/golangci-lint-action, at the version of .golangci-lint-version."
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id",
+      "root": ".",
+      "argv": [
+        "helm",
+        "lint",
+        "charts/pocket-id",
+        "--strict",
+        "--values",
+        "$values"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:261",
+      "has": "helm lint charts/pocket-id --strict --values \"$values\"",
+      "what": "Lints the Helm chart once for each values file of charts/pocket-id/ci.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-repo",
+      "root": ".",
+      "argv": [
+        "vp",
+        "-C",
+        "packages/ui",
+        "run",
+        "check",
+        "&&",
+        "vp",
+        "-C",
+        "frontend",
+        "run",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:10",
+      "has": "vp -C packages/ui run check && vp -C frontend run check",
+      "also_in": [
+        "AGENTS.md:27"
+      ],
+      "what": "Runs the type and component check of the UI package, then that of the frontend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-repo",
+      "root": ".",
+      "argv": [
+        "vp",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:11",
+      "has": "vp check",
+      "also_in": [
+        "AGENTS.md:28"
+      ],
+      "what": "Checks the lint rules and the format of the workspace with Vite+.",
+      "in_daodan": "not measured",
+      "note": "CI does not run it."
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-repo",
+      "root": ".",
+      "argv": [
+        "vp",
+        "fmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:12",
+      "has": "vp fmt",
+      "also_in": [
+        "AGENTS.md:29"
+      ],
+      "what": "Formats the files of the workspace with Vite+.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-repo",
+      "root": ".",
+      "argv": [
+        "vp",
+        "fmt",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:13",
+      "has": "vp fmt --check",
+      "what": "Checks the format of the workspace files without changing them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@pocket-id/ui",
+      "root": "packages/ui",
+      "argv": [
+        "svelte-check",
+        "--tsconfig",
+        "./tsconfig.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/ui/package.json:55",
+      "has": "svelte-check --tsconfig ./tsconfig.json",
+      "also_in": [
+        ".github/workflows/ci.yml:243"
+      ],
+      "what": "Checks the types and the Svelte components of the UI package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-tests",
+      "root": "packages/tests",
+      "argv": [
+        "vp",
+        "fmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tests/package.json:7",
+      "has": "vp fmt",
+      "what": "Formats the end-to-end tests with Vite+.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-tests",
+      "root": "packages/tests",
+      "argv": [
+        "vp",
+        "fmt",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tests/package.json:8",
+      "has": "vp fmt --check",
+      "what": "Checks the format of the end-to-end tests without changing them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pocket-id-repo",
+      "root": ".",
+      "argv": [
+        "npx",
+        "only-allow",
+        "pnpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:5",
+      "has": "npx only-allow pnpm",
+      "what": "Stops an installation started with a package manager other than pnpm; it runs by itself before every install.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pocket-id-frontend",
+      "root": "frontend",
+      "argv": [
+        "npx",
+        "only-allow",
+        "pnpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:9",
+      "has": "npx only-allow pnpm",
+      "what": "Stops an installation started with a package manager other than pnpm; it runs by itself before every install.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pocketid-email-templates",
+      "root": "packages/email-templates",
+      "argv": [
+        "npx",
+        "only-allow",
+        "pnpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/email-templates/package.json:5",
+      "has": "npx only-allow pnpm",
+      "what": "Stops an installation started with a package manager other than pnpm; it runs by itself before every install.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pocket-id-tests",
+      "root": "packages/tests",
+      "argv": [
+        "npx",
+        "only-allow",
+        "pnpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tests/package.json:5",
+      "has": "npx only-allow pnpm",
+      "what": "Stops an installation started with a package manager other than pnpm; it runs by itself before every install.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": "dist",
+      "argv": [
+        "sh",
+        "../scripts/development/generate-binary-sbom.sh",
+        "$artifact",
+        "$document",
+        "pocket-id_{{ .Os }}_{{ .Arch }}{{ targetVariant . }}",
+        "{{ .Version }}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".goreleaser.yaml:105",
+      "has": "../scripts/development/generate-binary-sbom.sh",
+      "what": "Writes with Syft the SPDX list of the components of one released binary, frontend included; GoReleaser runs it for each binary of a release.",
+      "in_daodan": "not measured",
+      "note": "GoReleaser skips it when BUILD_NEXT is set."
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-repo",
+      "root": ".",
+      "argv": [
+        "vp",
+        "staged"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vite-hooks/pre-commit:1",
+      "has": "vp staged",
+      "what": "Before a commit, checks the format of the frontend and packages folders with Vite+ and that of the staged Go files with gofmt, as vite.config.ts says.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "pocket-id-tests",
+      "root": "packages/tests",
+      "argv": [
+        "vp",
+        "exec",
+        "playwright",
+        "merge-reports",
+        "--reporter",
+        "html",
+        ".blob/all"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:501",
+      "has": "vp exec playwright merge-reports --reporter html .blob/all",
+      "also_in": [
+        ".github/workflows/ci.yml:643"
+      ],
+      "what": "Merges the reports of the shards of an end-to-end run into one HTML report.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "cliff",
+        "--bumped-version",
+        "--unreleased",
+        "--offline",
+        "--bump",
+        "$BUMP"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:70",
+      "has": "git cliff --bumped-version --unreleased --offline --bump \"$BUMP\"",
+      "what": "Computes the version of the next release from the conventional commits; a later step writes it in .version and in the Helm chart.",
+      "in_daodan": "not measured",
+      "note": "The release stops when no commit asks for a new version."
+    },
+    {
+      "kind": "maintains",
+      "unit": "@pocket-id/ui",
+      "root": ".",
+      "argv": [
+        "git",
+        "cliff",
+        "--bumped-version",
+        "--unreleased",
+        "--offline",
+        "--tag-pattern",
+        "^ui-v",
+        "--include-path",
+        "packages/ui/**"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:91",
+      "has": "git cliff --bumped-version --unreleased --offline --tag-pattern '^ui-v' --include-path 'packages/ui/**'",
+      "what": "Computes the next version of the UI package from the commits that touched it since its last tag.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "cliff",
+        "--prepend",
+        "CHANGELOG.md",
+        "--tag",
+        "$RELEASE_TAG",
+        "--unreleased"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:131",
+      "has": "git cliff --prepend CHANGELOG.md --tag \"$RELEASE_TAG\" --unreleased",
+      "what": "Adds to CHANGELOG.md the section of the release, written from the commits since the last one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:270",
+      "has": "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
+      "also_in": [
+        ".github/workflows/release.yml:275"
+      ],
+      "what": "Publishes the provenance attestations of the released binaries, listed in checksums.txt, and of the container images, listed in digests.txt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/pocket-id/pocket-id/backend",
+      "root": ".",
+      "argv": [
+        "pocket-id",
+        "export"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/internal/cmds/export.go:24",
+      "has": "\"export\"",
+      "what": "Exports all the data of an instance into a ZIP file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/pocket-id/pocket-id/backend",
+      "root": ".",
+      "argv": [
+        "pocket-id",
+        "import"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/internal/cmds/import.go:30",
+      "has": "\"import\"",
+      "what": "Imports all the data of an instance from a ZIP file.",
+      "in_daodan": "not measured",
+      "note": "It replaces the data of the instance."
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/pocket-id/pocket-id/backend",
+      "root": ".",
+      "argv": [
+        "pocket-id",
+        "key-rotate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/internal/cmds/key_rotate.go:32",
+      "has": "\"key-rotate\"",
+      "what": "Generates a new signing key and replaces the current one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/pocket-id/pocket-id/backend",
+      "root": ".",
+      "argv": [
+        "pocket-id",
+        "encryption-key-rotate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/internal/cmds/encryption_key_rotate.go:32",
+      "has": "\"encryption-key-rotate\"",
+      "what": "Encrypts the stored data again with a new encryption key.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/pocket-id/pocket-id/backend",
+      "root": ".",
+      "argv": [
+        "pocket-id",
+        "one-time-access-token",
+        "<username>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/internal/cmds/one_time_access_token.go:23",
+      "has": "\"one-time-access-token",
+      "also_in": [
+        ".oss-scanner/threat_model.md:89"
+      ],
+      "what": "Creates a one-time access token for a user, to sign in without a passkey.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/pocket-id/pocket-id/backend",
+      "root": ".",
+      "argv": [
+        "/app/pocket-id",
+        "healthcheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:65",
+      "has": "\"healthcheck\"",
+      "also_in": [
+        "docker/Dockerfile-prebuilt:24",
+        "docker/Dockerfile-prebuilt-debian:31",
+        "docker-compose.yml:13",
+        "backend/internal/cmds/healthcheck.go:34"
+      ],
+      "what": "Asks a running instance whether it is healthy; the images and the compose file run it as the health check of the container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crowdin/github-action@d651c77756acbe11a31d77a6fb79d8a239e1e05a"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/crowdin-upload.yml:30",
+      "has": "crowdin/github-action@d651c77756acbe11a31d77a6fb79d8a239e1e05a",
+      "what": "Uploads the English texts of the frontend and of the emails to Crowdin when they change on main.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crowdin/github-action@d651c77756acbe11a31d77a6fb79d8a239e1e05a"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/crowdin-download.yml:46",
+      "has": "crowdin/github-action@d651c77756acbe11a31d77a6fb79d8a239e1e05a",
+      "what": "Downloads the translations from Crowdin every Monday and before a release; a later step commits the changed files and pushes them to main.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peakoss/anti-slop@57858eead489d08b255fab2af45a506c2ca6eab2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-quality.yml:23",
+      "has": "peakoss/anti-slop@57858eead489d08b255fab2af45a506c2ca6eab2",
+      "what": "Screens the pull requests of outside authors, when they are opened or reopened, against the quality rules of the project, and closes the ones that do not pass.",
+      "in_daodan": "not measured",
+      "note": "It also sets the label quality/verified or quality/rejected and leaves a message on a rejected pull request."
     }
   ],
   "environment": [
@@ -6965,7 +7588,10 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/build-next.yml:65",
         ".github/workflows/build-next.yml:66",
@@ -6984,7 +7610,13 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "builds",
+        "release",
+        "checks",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/ci.yml:77",
         ".github/workflows/ci.yml:82",
@@ -7008,7 +7640,11 @@
       "name": "GITHUB_STEP_SUMMARY",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "release",
+        "checks",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/ci.yml:110",
         ".github/workflows/crowdin-download.yml:82",
@@ -7028,7 +7664,10 @@
       "name": "GITHUB_REF",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "release",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/crowdin-download.yml:34",
         ".github/workflows/release.yml:47"
@@ -7042,7 +7681,9 @@
       "name": "RUNNER_TEMP",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "release"
+      ],
       "read_in": [
         ".github/workflows/release.yml:127",
         ".github/workflows/release.yml:128",
@@ -7382,30 +8023,6 @@
       "why": "frontend/package.json declares no test script"
     },
     {
-      "class": "other_kind",
-      "unit": "pocket-id-frontend",
-      "what": "svelte-check (frontend/package.json:13-14, ci.yml:240), and the lint and format scripts (frontend/package.json:15-17)",
-      "why": "Type checking and formatting are none of the six kinds"
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/pocket-id/pocket-id/backend",
-      "what": "golangci-lint run -c .golangci.yml (backend/Makefile:11, AGENTS.md:24), run in CI by golangci-lint-action (ci.yml:136)",
-      "why": "Lint is none of the six kinds"
-    },
-    {
-      "class": "other_kind",
-      "unit": "pocket-id",
-      "what": "helm lint charts/pocket-id --strict (ci.yml:261)",
-      "why": "Lint is none of the six kinds"
-    },
-    {
-      "class": "other_kind",
-      "unit": "pocket-id-repo",
-      "what": "check, lint, format and format:check root scripts (package.json:10-13), svelte-check of packages/ui (packages/ui/package.json:55, ci.yml:243), the format scripts of packages/tests (package.json:7-8) and the preinstall guard npx only-allow pnpm of four packages (package.json:5)",
-      "why": "Checks and formatting are none of the six kinds"
-    },
-    {
       "class": "environment_file",
       "unit": null,
       "what": ".env.example:17-18 sets PUID and PGID, which nothing reads",
@@ -7431,27 +8048,9 @@
     },
     {
       "class": "other_kind",
-      "unit": null,
-      "what": "the SBOM script scripts/development/generate-binary-sbom.sh that GoReleaser runs for each binary (.goreleaser.yaml:97-109), the vp staged pre-commit hook (.vite-hooks/pre-commit:1), the merge of the Playwright shard reports (ci.yml:501, ci.yml:643), the version choice and changelog of git-cliff (release.yml:70, 91, 131) and the attestations (release.yml:270, 275)",
-      "why": "SBOMs, staged-file checks, reports, changelogs and attestations are none of the six kinds; they run inside the CI and release jobs already listed"
-    },
-    {
-      "class": "other_kind",
       "unit": "github.com/pocket-id/pocket-id/backend",
-      "what": "the maintenance commands of the pocket-id binary: export, import, key-rotate, encryption-key-rotate, one-time-access-token, healthcheck and version (backend/internal/cmds, listed as entry points of graph.json)",
-      "why": "Backup, restore, key rotation, account recovery and health checks of a running instance are none of the six kinds; the e2e suite runs them in packages/tests/specs/cli.spec.ts"
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "the Crowdin workflows: crowdin-upload.yml:30 uploads the English texts on a push to main, crowdin-download.yml:46 downloads the translations every Monday and before each release and crowdin-download.yml:85 pushes them to main",
-      "why": "Moving translations between the repository and Crowdin neither builds nor publishes the product; the flow Translation sync of system.json describes it"
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "the pull request screening of pr-quality.yml:23, which runs peakoss/anti-slop on every opened pull request",
-      "why": "It judges the pull request, not the product; the flow Pull request quality screening of system.json describes it"
+      "what": "The version command of the pocket-id binary (backend/internal/cmds/version.go:13).",
+      "why": "It only prints the version number of the program and acts on nothing."
     }
   ]
 }

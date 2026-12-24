@@ -16,8 +16,8 @@ gives it; it carries the orthogonal classification from `daodan.core.module_taxo
 (`category == "support"`, never runnable) stay outside them (owner's rule, 7 December 2026). In a checkout a cited `path` exists, a `path:line` is a line of that file, the name after `path::` is written in that file, and a route's `at` line holds its path (or its
 `literal`, where the framework takes the path from the file's place). Nothing here runs the project's code.
 
-Where the case has `commands.json` (`docs/reference/reference-corpus.md`: what tests, starts, builds, prepares or debugs each module
-and interface), its shape is checked with the graph's, and in a checkout every line it cites holds its `has`. A
+Where the case has `commands.json` (`docs/reference/reference-corpus.md`: the commands of each module
+and interface, by `COMMAND_KINDS`), its shape is checked with the graph's, and in a checkout every line it cites holds its `has`. A
 reference is the answer of an ideal Daodan, so it follows the boxes' own criteria (the owner's rule, 7 December 2026); a
 command counts for a module when it is its own (`unit`) or names it among its `targets`:
 - an active module that runs has a start and a test, or a gap of its own that says why (`commands.LABELLED_GAPS`);
@@ -55,9 +55,10 @@ RUNNABLE_KINDS = ("starts", "tests")  # Each needs a command or a gap. An instal
 MODULE_KINDS = ("builds", *RUNNABLE_KINDS)  # what an active module that does not run needs one of
 COMMANDS_SCHEMA = "daodan/real-commands-expected/v1"
 COMMANDS_FIELDS = {"schema", "case", "commit", "made", "commands", "environment", "logins", "gaps"}
-# Deployment is evidence for the corpus only. It never becomes a runnable kind in Daodan.
-COMMAND_KINDS = (*ANALYSIS_KINDS, "deploys")
-USED_FOR = (*ANALYSIS_KINDS, "release")
+# Evidence for the corpus only, never a runnable kind in Daodan: deployments, checks of the sources, upkeep.
+DECLARED_KINDS = ("deploys", "checks", "maintains")
+COMMAND_KINDS = (*ANALYSIS_KINDS, *DECLARED_KINDS)
+USED_FOR = (*ANALYSIS_KINDS, "release", "checks", "maintains")
 SET_IN_WHERE = ("ci", "compose", "dockerfile", "deployment", "template", "env file", "script", "docs", "config", "code", "test")
 SET_IN_HOW = ("literal", "secret", "variable", "reference", "empty")
 # Variables supplied by the container builder, the CI runner or the operating system, not by a person running the project.
@@ -165,8 +166,8 @@ def _command_problems(one: dict, units: set, interfaces: set) -> list[str]:
         problems.append("a proposal has rests_on and why, and no declared_in")
     if source in COMMAND_GRADES and source != "proposal" and not (one.get("declared_in") and one.get("has")):
         problems.append("a declared command has declared_in and has")
-    if one.get("kind") == "deploys" and source == "proposal":
-        problems.append("a deployment needs a declaration in the project")
+    if one.get("kind") in DECLARED_KINDS and source == "proposal":
+        problems.append(f"{one['kind']} needs a declaration in the project")
     if one.get("kind") == "tests" and not one.get("runner"):
         problems.append("tests name their runner")
     if one.get("kind") == "tests" and "scope" in one and one["scope"] not in TEST_SCOPES:
@@ -470,7 +471,7 @@ def secrets_cited(case: str, checkout: Path) -> list[str]:
 
 
 REGISTRY_KINDS = {"tests": "Tests", "starts": "Starts", "builds": "Builds", "prepares": "Prepares", "debug": "Debug",
-                  "deploys": "Deploys"}
+                  "deploys": "Deploys", "checks": "Checks", "maintains": "Maintains"}
 
 
 def _table(head: list[str], rows: list[list]) -> list[str]:
@@ -487,8 +488,8 @@ def _platform_env(name: str) -> bool:
 
 
 def registry() -> str:
-    """The register of the corpus, from every `commands.json`: per case what the project declares to test, start,
-    build, prepare, debug and deploy, what is proposed where it declares nothing, the variables, the logins and the gaps."""
+    """The register of the corpus, from every `commands.json`: per case what the project declares of each of
+    `COMMAND_KINDS`, what is proposed where it declares nothing, the variables, the logins and the gaps."""
     found = {case: commands for case in cases() if (commands := _commands(case))}
     code = lambda text: f"`{text}`" if text else ""
     places = lambda value: ", ".join(map(code, value)) if isinstance(value, list) else code(value)
@@ -498,12 +499,12 @@ def registry() -> str:
     each = lambda field: [(case, one) for case, commands in found.items() for one in commands.get(field, [])]
     declared = [(case, one) for case, one in each("commands") if one["source"] != "proposal"]
     proposed = [(case, one) for case, one in each("commands") if one["source"] == "proposal"]
-    # A person must give it locally: required for local work (not release-only, not supplied by the builder/CI/OS),
+    # A person must give it locally: required for local work (not only for a release, a check or upkeep, not supplied by the builder/CI/OS),
     # no default, and no file of the project writes a value for it (what a test gives itself does not reach a person).
     unset = lambda one: (
         one["required"] and not one["default_in"]
         and not _platform_env(one["name"])
-        and set(one.get("used_for") or ()) != {"release"}
+        and not (one.get("used_for") and set(one["used_for"]) <= {"release", "checks", "maintains"})
         and not any(given["where"] == "env file" or given["how"] == "literal" and given["where"] != "test"
                     for given in one.get("set_in", []))
     )

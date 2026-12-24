@@ -2271,7 +2271,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@usebruno/js",
       "root": "packages/bruno-js",
       "argv": [
@@ -2286,7 +2286,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@usebruno/js",
       "root": ".",
       "argv": [
@@ -2386,7 +2386,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@usebruno/sqlite",
       "root": "packages/bruno-sqlite",
       "argv": [
@@ -2405,7 +2405,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@usebruno/sqlite",
       "root": "packages/bruno-sqlite",
       "argv": [
@@ -5139,7 +5139,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "whole_system": true,
       "root": ".",
@@ -5253,7 +5253,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@usebruno/common",
       "root": "packages/bruno-common",
       "argv": [
@@ -5277,7 +5277,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@usebruno/converters",
       "root": "packages/bruno-converters",
       "argv": [
@@ -5301,7 +5301,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@usebruno/filestore",
       "root": "packages/bruno-filestore",
       "argv": [
@@ -5325,7 +5325,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@usebruno/io",
       "root": "packages/bruno-io",
       "argv": [
@@ -5349,7 +5349,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@usebruno/query",
       "root": "packages/bruno-query",
       "argv": [
@@ -5373,7 +5373,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@usebruno/requests",
       "root": "packages/bruno-requests",
       "argv": [
@@ -5443,6 +5443,406 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "cross-env",
+        "NODE_OPTIONS=--max_old_space_size=4096",
+        "npx",
+        "eslint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:100",
+      "has": "cross-env NODE_OPTIONS=\\\"--max_old_space_size=4096\\\" npx eslint",
+      "also_in": [
+        ".github/workflows/lint-checks.yml:24"
+      ],
+      "what": "Lints the whole repository with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "cross-env",
+        "NODE_OPTIONS=--max_old_space_size=4096",
+        "npx",
+        "eslint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:101",
+      "has": "cross-env NODE_OPTIONS=\\\"--max_old_space_size=4096\\\" npx eslint --fix",
+      "also_in": [
+        "package.json:108"
+      ],
+      "what": "Lints the repository with ESLint and fixes what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/common",
+      "root": "packages/bruno-common",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-common/package.json:31",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/converters",
+      "root": "packages/bruno-converters",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-converters/package.json:13",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bruno",
+      "root": "packages/bruno-electron",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-electron/package.json:14",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/filestore",
+      "root": "packages/bruno-filestore",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-filestore/package.json:14",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/io",
+      "root": "packages/bruno-io",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-io/package.json:14",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/query",
+      "root": "packages/bruno-query",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-query/package.json:16",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/requests",
+      "root": "packages/bruno-requests",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-requests/package.json:14",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/sqlite",
+      "root": "packages/bruno-sqlite",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-sqlite/package.json:27",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/schema-types",
+      "root": "packages/bruno-schema-types",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-schema-types/package.json:15",
+      "has": "rm -rf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npx",
+        "nano-staged"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/pre-commit:1",
+      "has": "npx nano-staged",
+      "what": "The Git pre-commit hook: lints and fixes the staged scripts, by running lint:fix on them.",
+      "in_daodan": "not measured",
+      "note": "When a SQLite migration is staged, the hook also writes SCHEMA.md again."
+    },
+    {
+      "kind": "checks",
+      "unit": "@usebruno/js",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "generate:script-api",
+        "--workspace=packages/bruno-js",
+        "--",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint-checks.yml:29",
+      "has": "npm run generate:script-api --workspace=packages/bruno-js -- --check",
+      "what": "Checks that the kept type declarations of the script API match the comments of the sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/pr-checkout.js",
+        "<pr-number>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/pr-checkout.js:10",
+      "has": "node scripts/pr-checkout.js <pr-number>",
+      "what": "Downloads a pull request into a Git worktree of its own beside the repository, for a maintainer who reviews it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/changed-packages.js",
+        "<ref>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/changed-packages.js:10",
+      "has": "node scripts/changed-packages.js <ref>",
+      "what": "Lists the packages changed since a commit or a tag, with those they depend on and those that depend on them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/count-locs.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/count-locs.js:1",
+      "has": "#!/usr/bin/env node",
+      "what": "Counts the files and the lines of code of each package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "merge-reports",
+        "--config=playwright.merge.config.ts",
+        "./all-blob-reports"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests-linux.yml:161",
+      "has": "npx playwright merge-reports --config=playwright.merge.config.ts ./all-blob-reports",
+      "what": "Joins the reports of the end-to-end test jobs into one HTML report.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "show-trace",
+        "test-results/trace-*.zip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/playwright-testing-guide.md:595",
+      "has": "npx playwright show-trace test-results/trace-*.zip",
+      "from_docs": true,
+      "what": "Opens the recorded trace of an end-to-end test, to see step by step what happened.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@usebruno/cli",
+      "root": ".",
+      "argv": [
+        "bru",
+        "--version"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-bru-cli.yml:37",
+      "has": "bru --version",
+      "what": "Checks that the published command line just installed starts, by printing its version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "node",
+        ".github/scripts/detect-flaky-tests.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/flaky-test-detector.yml:74",
+      "has": "node .github/scripts/detect-flaky-tests.js",
+      "what": "Reads the results of the end-to-end tests and lists those that failed or passed only when repeated.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "node",
+        ".github/scripts/comment-on-flaky-tests.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/flaky-test-detector.yml:79",
+      "has": "node .github/scripts/comment-on-flaky-tests.js",
+      "also_in": [
+        ".github/workflows/flaky-test-detector.yml:84"
+      ],
+      "what": "Prepares the comment that warns when a pull request changes one of those tests; the next step posts it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "cp",
+        "${logs[@]}",
+        "keycloak-logs/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/auth/oauth2/collect-keycloak-logs/action.yml:20",
+      "has": "cp \"${logs[@]}\" keycloak-logs/",
+      "also_in": [
+        ".github/workflows/tests-linux.yml:261",
+        ".github/workflows/tests-macos.yml:190",
+        ".github/workflows/tests-windows.yml:202"
+      ],
+      "what": "Gathers the logs of the Keycloak server of the OAuth 2 tests, which the next step uploads.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "bruno-keycloak"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/tests/auth/oauth2/README.md:33",
+      "has": "docker rm -f bruno-keycloak",
+      "from_docs": true,
+      "what": "Stops and deletes the Keycloak container of the OAuth 2 tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "git",
+        "commit",
+        "-m",
+        "chore: update ${{ matrix.os-name }} benchmark baseline"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/benchmarks.yml:76",
+      "has": "git commit -m \"chore: update ${{ matrix.os-name }} benchmark baseline\"",
+      "what": "Commits and pushes the new reference times of the benchmark.",
+      "in_daodan": "not measured",
+      "note": "It runs only by hand, when the update of the baseline is asked for."
     }
   ],
   "environment": [
@@ -7089,7 +7489,9 @@
       "units": [
         "usebruno"
       ],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": null,
       "required": false,
       "default_in": null,
@@ -7360,18 +7762,6 @@
       "unit": "@usebruno/app",
       "what": "No dedicated renderer debug script in @usebruno/app",
       "why": "The root debug script delegates to packages/bruno-electron. The renderer has no dedicated debug script."
-    },
-    {
-      "class": "other_kind",
-      "unit": "usebruno",
-      "what": "Scripts that check, format, clean or help the maintainers",
-      "why": "No kind fits them: lint and lint:fix (package.json:100-101), standalone clean scripts, nano-staged (.husky/pre-commit:1), the script API check of lint-checks.yml:29, scripts/pr-checkout.js, scripts/changed-packages.js and scripts/count-locs.js."
-    },
-    {
-      "class": "other_kind",
-      "unit": "usebruno",
-      "what": "CI steps that only report",
-      "why": "No kind fits them: the merge of the Playwright reports (tests-linux.yml:161), npx playwright show-trace (docs/playwright-testing-guide.md:595), bru --version (npm-bru-cli.yml:37), the flaky test reports and their comments (flaky-test-detector.yml:74 and 79), the upload of the Keycloak logs, docker rm of the local Keycloak (e2e/tests/auth/oauth2/README.md:33) and the commit of the benchmark baseline (benchmarks.yml:76)."
     },
     {
       "class": "outside_repository",

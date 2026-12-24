@@ -1206,7 +1206,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "app",
       "root": ".",
       "argv": [
@@ -3140,6 +3140,776 @@
       },
       "what": "Sets one variable of the Railway service.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "make",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:171",
+      "has": "lint: ruff type-check slotscheck biome codespell zizmor",
+      "also_in": [
+        "README.md:76",
+        "docs/usage/development.rst:14",
+        "docs/contribution-guide.rst:27"
+      ],
+      "what": "Runs all the linters of the project: ruff, the type checkers, slotscheck, biome, codespell and zizmor.",
+      "in_daodan": "not measured",
+      "note": "Through ruff and biome it also rewrites files."
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "check",
+        "--fix",
+        "src/py/app",
+        "src/py/tests",
+        "tools"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:114",
+      "has": "uv run ruff check --fix src/py/app src/py/tests tools",
+      "what": "Lints the Python code with ruff and corrects what it can; the next line formats it with ruff format (make ruff).",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "--no-build",
+        "ruff",
+        "check",
+        "src/py/app",
+        "src/py/tests",
+        "tools"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:58",
+      "has": "uv run --no-sync --no-build ruff check src/py/app src/py/tests tools",
+      "what": "Lints the Python code with ruff; the next line checks its format with ruff format --check, without changing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "dmypy",
+        "run",
+        "src/py/app",
+        "src/py/tests",
+        "tools"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:133",
+      "has": "uv run dmypy run src/py/app src/py/tests tools",
+      "also_in": [
+        ".github/workflows/ci.yaml:60"
+      ],
+      "what": "Checks the types of the Python code with the mypy daemon (make mypy).",
+      "in_daodan": "not measured",
+      "note": "CI runs mypy without the daemon."
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "pyright"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:139",
+      "has": "uv run pyright",
+      "also_in": [
+        ".github/workflows/ci.yaml:61"
+      ],
+      "what": "Checks the types of the Python code with pyright (make pyright).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "make",
+        "type-check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:143",
+      "has": "type-check: mypy pyright",
+      "what": "Runs both type checkers, mypy and pyright.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "slotscheck",
+        "-m",
+        "app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:154",
+      "has": "uv run slotscheck -m app",
+      "also_in": [
+        ".github/workflows/ci.yaml:62"
+      ],
+      "what": "Checks that the classes of the application declare their __slots__ correctly (make slotscheck).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "codespell"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:127",
+      "has": "uv run codespell",
+      "also_in": [
+        ".github/workflows/ci.yaml:63"
+      ],
+      "what": "Checks the spelling of the repository with codespell (make codespell).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "zizmor",
+        ".github/workflows"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:160",
+      "has": "uv run zizmor .github/workflows",
+      "also_in": [
+        ".github/workflows/ci.yaml:66"
+      ],
+      "what": "Checks the security of the GitHub workflows with zizmor (make zizmor).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "check",
+        "--fix",
+        "--unsafe-fixes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:166",
+      "has": "uv run ruff check --fix --unsafe-fixes",
+      "what": "Corrects the lint errors of the Python code, the less safe corrections included; the next line does the same for the web interface with biome (make fix).",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "pre-commit",
+        "run",
+        "--color=always",
+        "--all-files"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:148",
+      "has": "uv run pre-commit run --color=always --all-files",
+      "also_in": [
+        "CONTRIBUTING.rst:25"
+      ],
+      "what": "Runs on all the files the hooks of .pre-commit-config.yaml: biome, ruff, codespell, sphinx-lint and small checks of the files (make pre-commit).",
+      "in_daodan": "not measured",
+      "note": "Some hooks rewrite the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "--no-build",
+        "app",
+        "security",
+        "routes"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:70",
+      "has": "uv run --no-sync --no-build app security routes",
+      "also_in": [
+        "docs/usage/security.rst:48"
+      ],
+      "what": "Audits the security of every route of the application.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "--no-build",
+        "app",
+        "mcp",
+        "export-tool-spec",
+        "--strict-bounds"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:71",
+      "has": "uv run --no-sync --no-build app mcp export-tool-spec --strict-bounds",
+      "also_in": [
+        "docs/usage/queues-and-mcp.rst:42"
+      ],
+      "what": "Checks that the descriptions of the MCP tools stay within their size bounds, while it exports them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "make",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:76",
+      "has": "rm -rf pytest_cache .ruff_cache .hypothesis build/",
+      "what": "Deletes the build output, the caches, the coverage files and the node_modules folders, then the built documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-rf",
+        ".venv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:90",
+      "has": "rm -rf .venv",
+      "what": "Deletes the Python virtual environment (make destroy).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-rf",
+        "docs/_build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:209",
+      "has": "rm -rf docs/_build",
+      "what": "Deletes the built documentation (make docs-clean).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "lock",
+        "--upgrade"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:66",
+      "has": "uv lock --upgrade",
+      "also_in": [
+        "docs/usage/development.rst:11",
+        "Makefile:96"
+      ],
+      "what": "Updates all the Python dependencies in uv.lock; the next lines update the npm packages of the web interface and of the email templates and the versions of the pre-commit hooks (make upgrade).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "sphinx-build",
+        "-b",
+        "linkcheck",
+        "./docs",
+        "./docs/_build",
+        "-D",
+        "linkcheck_ignore=http://.*,https://.*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:226",
+      "has": "uv run sphinx-build -b linkcheck ./docs ./docs/_build -D linkcheck_ignore='http://.*','https://.*'",
+      "what": "Runs the link check of the documentation while it skips every http and https address (make docs-linkcheck).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "sphinx-build",
+        "-b",
+        "linkcheck",
+        "./docs",
+        "./docs/_build",
+        "-D",
+        "linkcheck_anchors=0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:232",
+      "has": "uv run sphinx-build -b linkcheck ./docs ./docs/_build -D linkcheck_anchors=0",
+      "what": "Checks all the links of the documentation, without their anchors (make docs-linkcheck-full).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "$(COMPOSE_INFRA)",
+        "down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:274",
+      "has": "docker compose -f $(COMPOSE_INFRA) down",
+      "what": "Stops the local PostgreSQL, Mailpit and storage containers (make stop-infra).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "$(COMPOSE_INFRA)",
+        "down",
+        "-v",
+        "--remove-orphans"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:280",
+      "has": "docker compose -f $(COMPOSE_INFRA) down -v --remove-orphans",
+      "what": "Stops the local infrastructure and deletes its volumes (make wipe-infra).",
+      "in_daodan": "not measured",
+      "note": "It deletes the data of the local PostgreSQL database and of the storage. The Docker stacks of the application use the same project and the same volume db-data, so their database and, with --remove-orphans, their containers go too."
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "$(COMPOSE_INFRA)",
+        "logs",
+        "-f"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:285",
+      "has": "docker compose -f $(COMPOSE_INFRA) logs -f",
+      "what": "Follows the logs of the local infrastructure (make infra-logs).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "open",
+        "http://localhost:18025"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:293",
+      "has": "open http://localhost:18025",
+      "what": "Opens in the browser the page of Mailpit, where the emails of the local application arrive (make mailpit).",
+      "in_daodan": "not measured",
+      "note": "On Linux it uses xdg-open; the local infrastructure must be running."
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "$(COMPOSE_APP)",
+        "down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:313",
+      "has": "docker compose -f $(COMPOSE_APP) down",
+      "what": "Stops the production Docker stack (make stop-all-docker).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "$(COMPOSE_APP)",
+        "down",
+        "-v",
+        "--remove-orphans",
+        "--rmi",
+        "local"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:319",
+      "has": "docker compose -f $(COMPOSE_APP) down -v --remove-orphans --rmi local",
+      "what": "Stops the production Docker stack and deletes its volumes and local images (make wipe-all-docker).",
+      "in_daodan": "not measured",
+      "note": "It deletes the PostgreSQL database of the stack (volume db-data). The files of the local infrastructure and of the development stack are in the same folder, name the same volume and set no project name, so their database is the same one and goes too."
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "$(COMPOSE_APP)",
+        "logs",
+        "-f"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:324",
+      "has": "docker compose -f $(COMPOSE_APP) logs -f",
+      "what": "Follows the logs of the production Docker stack (make docker-logs).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "$(COMPOSE_APP)",
+        "-f",
+        "$(COMPOSE_DIR)/docker-compose.override.yml",
+        "down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:339",
+      "has": "docker compose -f $(COMPOSE_APP) -f $(COMPOSE_DIR)/docker-compose.override.yml down",
+      "what": "Stops the development Docker stack (make stop-all-docker-dev).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "$(COMPOSE_APP)",
+        "-f",
+        "$(COMPOSE_DIR)/docker-compose.override.yml",
+        "down",
+        "-v",
+        "--remove-orphans",
+        "--rmi",
+        "local"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:345",
+      "has": "docker compose -f $(COMPOSE_APP) -f $(COMPOSE_DIR)/docker-compose.override.yml down -v --remove-orphans --rmi local",
+      "what": "Stops the development Docker stack and deletes its volumes and local images (make wipe-all-docker-dev).",
+      "in_daodan": "not measured",
+      "note": "It deletes the PostgreSQL database of the stack (volume db-data). The files of the local infrastructure and of the production stack are in the same folder, name the same volume and set no project name, so their database is the same one and goes too."
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "$(COMPOSE_APP)",
+        "-f",
+        "$(COMPOSE_DIR)/docker-compose.override.yml",
+        "logs",
+        "-f"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:350",
+      "has": "docker compose -f $(COMPOSE_APP) -f $(COMPOSE_DIR)/docker-compose.override.yml logs -f",
+      "what": "Follows the logs of the development Docker stack (make docker-dev-logs).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "$(COMPOSE_APP)",
+        "-f",
+        "$(COMPOSE_DIR)/docker-compose.override.yml",
+        "exec",
+        "app",
+        "/bin/bash"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:354",
+      "has": "docker compose -f $(COMPOSE_APP) -f $(COMPOSE_DIR)/docker-compose.override.yml exec app /bin/bash",
+      "what": "Opens a shell in the application container of the development stack, sh when bash is missing (make docker-shell).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "app",
+        "queues",
+        "status"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/usage/queues-and-mcp.rst:14",
+      "has": "uv run app queues status",
+      "from_docs": true,
+      "what": "Shows the status of the background queue workers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "app",
+        "queues",
+        "run-maintenance",
+        "--json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/usage/queues-and-mcp.rst:19",
+      "has": "uv run app queues run-maintenance --json",
+      "from_docs": true,
+      "also_in": [
+        "tools/deploy/k8s/deploy.py:457"
+      ],
+      "what": "Runs once the periodic maintenance of the job queues and prints its result as JSON.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "app",
+        "database",
+        "make-migrations"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/usage/development.rst:27",
+      "has": "uv run app database make-migrations",
+      "from_docs": true,
+      "what": "Writes a new Alembic migration from the changes of the models.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": "tools/deploy/k8s",
+      "argv": [
+        "python",
+        "deploy.py",
+        "delete",
+        "-e",
+        "dev",
+        "--env-file",
+        ".env"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/deploy/k8s/deploy.py:431",
+      "has": "python deploy.py delete -e dev --env-file .env",
+      "what": "Deletes from the Kubernetes cluster the resources of the development environment. The namespace and the volume claim of PostgreSQL stay, because the command has neither --delete-namespace nor --delete-pvc.",
+      "in_daodan": "not measured",
+      "note": "The data of the database is kept."
+    },
+    {
+      "kind": "maintains",
+      "unit": "app",
+      "root": "tools/deploy/k8s",
+      "argv": [
+        "python",
+        "deploy.py",
+        "delete",
+        "-e",
+        "prod",
+        "--delete-namespace",
+        "--delete-pvc",
+        "--env-file",
+        ".env"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/deploy/k8s/deploy.py:434",
+      "has": "python deploy.py delete -e prod --delete-namespace --delete-pvc --env-file .env",
+      "what": "Deletes from the Kubernetes cluster all the resources of the production environment, its namespace and its volumes included.",
+      "in_daodan": "not measured",
+      "note": "It deletes the data of the volumes."
+    },
+    {
+      "kind": "checks",
+      "unit": "litestar-fullstack-spa",
+      "root": "src/js/web",
+      "argv": [
+        "biome",
+        "check",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/js/web/package.json:9",
+      "has": "biome check --write .",
+      "also_in": [
+        "Makefile:121",
+        "Makefile:167"
+      ],
+      "what": "Lints and formats the web interface with Biome and applies its corrections.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "litestar-fullstack-spa",
+      "root": "src/js/web",
+      "argv": [
+        "biome",
+        "check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/js/web/package.json:10",
+      "has": "biome check .",
+      "also_in": [
+        ".github/workflows/ci.yaml:115"
+      ],
+      "what": "Checks the lint rules and the format of the web interface with Biome without changing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "litestar-fullstack-spa",
+      "root": "src/js/web",
+      "argv": [
+        "biome",
+        "format",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/js/web/package.json:11",
+      "has": "biome format --write .",
+      "what": "Formats the web interface with Biome.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
     }
   ],
   "environment": [
@@ -5796,7 +6566,9 @@
       "name": "GITHUB_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": ".github/workflows/pr-title.yaml:22",
       "required": false,
       "default_in": null,
@@ -7050,18 +7822,6 @@
       "unit": "app",
       "what": "GitHub OAuth sign-in, Resend email backend, Railway deployment, and Kubernetes deployment require external service accounts or API keys.",
       "why": "GITHUB_OAUTH2_CLIENT_ID/SECRET, RESEND_API_KEY, Railway CLI login, and cluster kubeconfig are not present in the repository."
-    },
-    {
-      "class": "other_kind",
-      "unit": "app",
-      "what": "Lint, format, type check and audit (`make lint` with ruff, mypy, pyright, slotscheck, biome, codespell and zizmor; `pre-commit run`; `app security routes` and `app mcp export-tool-spec --strict-bounds`, ci.yaml:70-71), cleanup (`make clean`, `destroy`, `docs-clean`), upgrades (`make upgrade`, `make lock`), link checks (`make docs-linkcheck`, `docs-linkcheck-full`), container stop, wipe, logs and shell targets, `make mailpit`, `app queues status`, `app queues run-maintenance --json`, `app database make-migrations`, and `python deploy.py delete` (tools/deploy/k8s/deploy.py:431, tools/deploy/k8s/deploy.py:434).",
-      "why": "They check, clean, stop or maintain: none installs, builds, starts, tests, debugs or publishes the product."
-    },
-    {
-      "class": "other_kind",
-      "unit": "litestar-fullstack-spa",
-      "what": "lint, lint:check, and format scripts in src/js/web/package.json:9-11 run Biome.",
-      "why": "Code formatting and linting are outside the command kinds."
     },
     {
       "class": "no_debug",

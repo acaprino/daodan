@@ -233,6 +233,39 @@
       "why": "No debug command or launch configuration is declared; Node.js attaches its inspector to the Vite dev server when NODE_OPTIONS=--inspect is set.",
       "what": "Start the SvelteKit dev server with the Node.js inspector enabled for server-side debugging.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "realworld.svelte.dev",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:11",
+      "has": "prettier --check .",
+      "what": "Checks the format of the files with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "realworld.svelte.dev",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:12",
+      "has": "prettier --write .",
+      "what": "Formats the files with Prettier.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
     }
   ],
   "environment": [],
@@ -284,12 +317,6 @@
       "unit": "realworld.svelte.dev",
       "what": "Listen ports of pnpm run dev and pnpm run preview",
       "why": "Neither package.json nor vite.config.js sets a server or preview port; Vite's built-in defaults are not declared in the repository."
-    },
-    {
-      "class": "other_kind",
-      "unit": "realworld.svelte.dev",
-      "what": "Declared formatting and linting scripts: lint (prettier --check ., package.json:11) and format (prettier --write ., package.json:12)",
-      "why": "These package.json scripts check or apply code formatting rather than testing, starting, building, preparing or debugging."
     },
     {
       "class": "external_account_required",

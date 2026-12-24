@@ -4259,6 +4259,2003 @@
         ]
       },
       "note": "runs in packages/<name> of each tagged package (scripts/publish-npm-semver-tagged:18); for core, pnpm runs its prepack script first; the script also accepts a tag build (scripts/circle-publish-npm:14), which the branch filter of deploy-npm never starts"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "nx",
+        "run-many",
+        "-t",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:13",
+      "has": "nx run-many -t clean",
+      "what": "Runs the clean target of every package, which deletes its build output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        "./**/*.{ts,tsx,mts,mjs,js,json,yaml,yml,scss,md}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:28",
+      "has": "prettier --write \\\"./**/*.{ts,tsx,mts,mjs,js,json,yaml,yml,scss,md}\\\"",
+      "also_in": [
+        "AGENTS.md:10"
+      ],
+      "what": "Formats the sources, the configuration and the Markdown files with Prettier.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--check",
+        "./**/*.{ts,tsx,mts,mjs,js,json,yaml,yml,scss,md}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:29",
+      "has": "prettier --check \\\"./**/*.{ts,tsx,mts,mjs,js,json,yaml,yml,scss,md}\\\"",
+      "also_in": [
+        ".circleci/config.yml:103",
+        "AGENTS.md:10"
+      ],
+      "what": "Checks the formatting of the sources, the configuration and the Markdown files with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "nx",
+        "run-many",
+        "-t",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:30",
+      "has": "nx run-many -t lint",
+      "also_in": [
+        ".circleci/config.yml:118",
+        "CONTRIBUTING.md:49",
+        "AGENTS.md:9"
+      ],
+      "what": "Runs the lint target of every package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "nx",
+        "run-many",
+        "-t",
+        "lint-fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:31",
+      "has": "nx run-many -t lint-fix",
+      "also_in": [
+        "CONTRIBUTING.md:50",
+        "AGENTS.md:9"
+      ],
+      "what": "Runs the lint-fix target of every package, which corrects what ESLint and Stylelint can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "git",
+        "clean",
+        "-xdfq",
+        "site/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:34",
+      "has": "git clean -xdfq site/",
+      "what": "Deletes every file git does not track, the ignored ones too, from the site folder.",
+      "in_daodan": "not measured",
+      "note": "The site script runs it before it stages the built sites again."
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "dedupe",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:57",
+      "has": "pnpm dedupe --check",
+      "what": "Checks that the lockfile holds no duplicate versions that pnpm could merge.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "store",
+        "prune"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:43",
+      "has": "pnpm store prune",
+      "what": "Removes the packages that nothing uses from the pnpm store before the CI saves it as a cache.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "nx",
+        "run-many",
+        "-t",
+        "test:typeCheck",
+        "--exclude",
+        "@blueprintjs/icons",
+        "--excludeTaskDependencies"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:193",
+      "has": "pnpm nx run-many -t test:typeCheck --exclude @blueprintjs/icons --excludeTaskDependencies",
+      "what": "Checks the types of the tests of every package that declares test:typeCheck except the icons, in the first container of the test job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "curl",
+        "https://policy-bot.general.dmz.palantir.tech/api/validate",
+        "-XPUT",
+        "-T",
+        ".policy.yml",
+        "-s",
+        "-w",
+        "%{http_code}",
+        "-o",
+        "/tmp/response"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:31",
+      "has": "curl \"https://policy-bot.general.dmz.palantir.tech/api/validate\" -XPUT -T \".policy.yml\" -s -w \"%{http_code}\" -o /tmp/response",
+      "what": "Sends the pull request approval policy .policy.yml to the policy-bot server, and the job fails when the server refuses it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "circleci",
+        "type": "store_artifacts: { path: packages/docs-app/dist }"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:243",
+      "has": "store_artifacts: { path: packages/docs-app/dist }",
+      "what": "Stores the built docs, landing, table and demo apps and the Storybook as CircleCI artifacts, where a reviewer opens them.",
+      "in_daodan": "not measured",
+      "note": "The deploy-preview job, lines 243 to 247. The previews live among the artifacts of the job; no site is changed."
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "gh",
+        "api",
+        "repos/$repo/issues/$pr/comments",
+        "-F",
+        "body=@/tmp/preview-comment.md"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/preview-comment.yml:110",
+      "has": "gh api \"repos/$repo/issues/$pr/comments\" -F body=@/tmp/preview-comment.md",
+      "what": "Posts the links to the stored preview apps as a comment on the pull request once the deploy-preview job succeeds; a second step posts a failure notice.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "test",
+        "index.html"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config-gh-pages.yml:8",
+      "has": "test index.html",
+      "what": "Meant to check that the published site has its index.html; line 9 does the same for docs/index.html.",
+      "in_daodan": "not measured",
+      "note": "The CI of the gh-pages branch. With a single argument the shell test is always true, so it never fails."
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "exec",
+        "lint-staged"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/pre-commit:1",
+      "has": "pnpm exec lint-staged",
+      "also_in": [
+        "AGENTS.md:11"
+      ],
+      "what": "Formats the staged files with Prettier and corrects them with ESLint and Stylelint before each commit.",
+      "in_daodan": "not measured",
+      "note": "The commands for each kind of file are in the lint-staged field of package.json."
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/root",
+      "root": ".",
+      "argv": [
+        "git",
+        "reset",
+        "--hard",
+        "HEAD^"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/revert-lerna-publish:17",
+      "has": "git reset --hard HEAD^",
+      "what": "Undoes the Publish commit of a failed lerna version, after deleting the tags on it and asking for confirmation.",
+      "in_daodan": "not measured",
+      "note": "Run by hand as scripts/revert-lerna-publish. It discards the changes not committed."
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/core",
+      "root": "packages/core",
+      "argv": [
+        "rm",
+        "-rf",
+        "coverage",
+        "lib",
+        "src/design-tokens/build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/core/package.json:28",
+      "has": "rm -rf coverage lib src/design-tokens/build",
+      "what": "Deletes the coverage report, the compiled lib and the generated design token files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/core",
+      "root": "packages/core",
+      "argv": [
+        "assert-package-layout"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/core/package.json:38",
+      "has": "assert-package-layout",
+      "what": "Checks that the entry files the package.json names, such as main, types and style, exist after the build.",
+      "in_daodan": "not measured",
+      "note": "The dist script runs it too."
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/core",
+      "root": "packages/core",
+      "argv": [
+        "run-p",
+        "lint:scss",
+        "lint:es"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/core/package.json:39",
+      "has": "run-p lint:scss lint:es",
+      "what": "Runs the ESLint and the Stylelint checks of the package in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/core",
+      "root": "packages/core",
+      "argv": [
+        "sass-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/core/package.json:40",
+      "has": "sass-lint",
+      "what": "Lints the Sass files of the package with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/core",
+      "root": "packages/core",
+      "argv": [
+        "es-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/core/package.json:41",
+      "has": "es-lint",
+      "what": "Lints the TypeScript files of src and test with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/core",
+      "root": "packages/core",
+      "argv": [
+        "es-lint",
+        "--fix",
+        "&&",
+        "sass-lint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/core/package.json:42",
+      "has": "es-lint --fix && sass-lint --fix",
+      "what": "Corrects what ESLint and Stylelint can in the package.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/core",
+      "root": "packages/core",
+      "argv": [
+        "tsc",
+        "-p",
+        "./src/tsconfig.test.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/core/package.json:46",
+      "has": "tsc -p ./src/tsconfig.test.json",
+      "what": "Checks the types of the sources and the tests of the package, with no output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/core",
+      "root": "packages/core",
+      "argv": [
+        "npm-run-all",
+        "compile",
+        "-p",
+        "dist",
+        "test",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/core/package.json:49",
+      "has": "npm-run-all compile -p dist test lint",
+      "runner": "vitest",
+      "what": "Compiles the package, then runs its distribution step, its tests and its lint in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/icons",
+      "root": "packages/icons",
+      "argv": [
+        "rm",
+        "-rf",
+        "coverage",
+        "lib",
+        "src/generated",
+        "src/next/generated"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/icons/package.json:22",
+      "has": "rm -rf coverage lib src/generated src/next/generated",
+      "what": "Deletes the coverage report, the compiled lib, the generated files in src/generated and the generated files in src/next/generated of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/icons",
+      "root": "packages/icons",
+      "argv": [
+        "assert-package-layout"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/icons/package.json:33",
+      "has": "assert-package-layout",
+      "what": "Checks that the entry files the package.json names, such as main, types and style, exist after the build.",
+      "in_daodan": "not measured",
+      "note": "The dist script runs it too."
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/icons",
+      "root": "packages/icons",
+      "argv": [
+        "run-p",
+        "lint:scss",
+        "lint:es"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/icons/package.json:38",
+      "has": "run-p lint:scss lint:es",
+      "what": "Runs the ESLint and the Stylelint checks of the package in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/icons",
+      "root": "packages/icons",
+      "argv": [
+        "sass-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/icons/package.json:39",
+      "has": "sass-lint",
+      "what": "Lints the Sass files of the package with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/icons",
+      "root": "packages/icons",
+      "argv": [
+        "es-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/icons/package.json:40",
+      "has": "es-lint",
+      "what": "Lints the TypeScript files of src and test with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/icons",
+      "root": "packages/icons",
+      "argv": [
+        "es-lint",
+        "--fix",
+        "&&",
+        "sass-lint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/icons/package.json:41",
+      "has": "es-lint --fix && sass-lint --fix",
+      "what": "Corrects what ESLint and Stylelint can in the package.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/icons",
+      "root": "packages/icons",
+      "argv": [
+        "tsc",
+        "-p",
+        "./src/tsconfig.test.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/icons/package.json:43",
+      "has": "tsc -p ./src/tsconfig.test.json",
+      "also_in": [
+        ".circleci/config.yml:172"
+      ],
+      "what": "Checks the types of the sources and the tests of the package, with no output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/icons",
+      "root": "packages/icons",
+      "argv": [
+        "node",
+        "scripts/add-icons.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/icons/package.json:34",
+      "has": "node scripts/add-icons.mjs",
+      "also_in": [
+        "packages/icons/README.md:20"
+      ],
+      "what": "Checks the pair of SVG files of a new icon, optimises them and adds a row to icons.json.",
+      "in_daodan": "not measured",
+      "note": "Run by hand; it changes files kept in the repository."
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/icons",
+      "root": "packages/icons",
+      "argv": [
+        "node",
+        "scripts/format-icons.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/icons/package.json:35",
+      "has": "node scripts/format-icons.mjs",
+      "also_in": [
+        "packages/icons/README.md:24"
+      ],
+      "what": "Normalises every icon SVG of the repository with SVGO.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/icons",
+      "root": "packages/icons",
+      "argv": [
+        "node",
+        "scripts/verify-icons.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/icons/package.json:36",
+      "has": "node scripts/verify-icons.mjs",
+      "also_in": [
+        ".circleci/config.yml:170",
+        "packages/icons/README.md:22"
+      ],
+      "what": "Checks the names, the pairs of sizes, the manifests and the normalised form of the icon SVG files.",
+      "in_daodan": "not measured",
+      "note": "The compile script runs it first."
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/icons",
+      "root": "packages/icons",
+      "argv": [
+        "npm-run-all",
+        "compile",
+        "-p",
+        "dist",
+        "test",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/icons/package.json:47",
+      "has": "npm-run-all compile -p dist test lint",
+      "runner": "vitest",
+      "what": "Compiles the package, then runs its distribution step, its tests and its lint in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/colors",
+      "root": "packages/colors",
+      "argv": [
+        "rm",
+        "-rf",
+        "coverage",
+        "lib"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/colors/package.json:14",
+      "has": "rm -rf coverage lib",
+      "what": "Deletes the coverage report and the compiled lib of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/colors",
+      "root": "packages/colors",
+      "argv": [
+        "npm-run-all",
+        "-p",
+        "lint:scss",
+        "lint:es"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/colors/package.json:22",
+      "has": "npm-run-all -p lint:scss lint:es",
+      "what": "Runs the ESLint and the Stylelint checks of the package in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/colors",
+      "root": "packages/colors",
+      "argv": [
+        "sass-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/colors/package.json:23",
+      "has": "sass-lint",
+      "what": "Lints the Sass files of the package with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/colors",
+      "root": "packages/colors",
+      "argv": [
+        "es-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/colors/package.json:24",
+      "has": "es-lint",
+      "what": "Lints the TypeScript files of src and test with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/colors",
+      "root": "packages/colors",
+      "argv": [
+        "es-lint",
+        "--fix",
+        "&&",
+        "sass-lint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/colors/package.json:25",
+      "has": "es-lint --fix && sass-lint --fix",
+      "what": "Corrects what ESLint and Stylelint can in the package.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/colors",
+      "root": "packages/colors",
+      "argv": [
+        "npm-run-all",
+        "compile",
+        "-p",
+        "dist",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/colors/package.json:26",
+      "has": "npm-run-all compile -p dist lint",
+      "what": "Compiles the package, then runs its distribution step and its lint in parallel.",
+      "in_daodan": "not measured",
+      "note": "It names a dist script that this package does not have."
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/datetime",
+      "root": "packages/datetime",
+      "argv": [
+        "rm",
+        "-rf",
+        "coverage",
+        "lib"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime/package.json:18",
+      "has": "rm -rf coverage lib",
+      "what": "Deletes the coverage report and the compiled lib of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/datetime",
+      "root": "packages/datetime",
+      "argv": [
+        "assert-package-layout"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime/package.json:27",
+      "has": "assert-package-layout",
+      "what": "Checks that the entry files the package.json names, such as main, types and style, exist after the build.",
+      "in_daodan": "not measured",
+      "note": "The dist script runs it too."
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/datetime",
+      "root": "packages/datetime",
+      "argv": [
+        "run-p",
+        "lint:scss",
+        "lint:es"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime/package.json:28",
+      "has": "run-p lint:scss lint:es",
+      "what": "Runs the ESLint and the Stylelint checks of the package in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/datetime",
+      "root": "packages/datetime",
+      "argv": [
+        "sass-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime/package.json:29",
+      "has": "sass-lint",
+      "what": "Lints the Sass files of the package with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/datetime",
+      "root": "packages/datetime",
+      "argv": [
+        "es-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime/package.json:30",
+      "has": "es-lint",
+      "what": "Lints the TypeScript files of src and test with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/datetime",
+      "root": "packages/datetime",
+      "argv": [
+        "es-lint",
+        "--fix",
+        "&&",
+        "sass-lint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime/package.json:31",
+      "has": "es-lint --fix && sass-lint --fix",
+      "what": "Corrects what ESLint and Stylelint can in the package.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/datetime",
+      "root": "packages/datetime",
+      "argv": [
+        "tsc",
+        "-p",
+        "./src/tsconfig.test.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime/package.json:33",
+      "has": "tsc -p ./src/tsconfig.test.json",
+      "what": "Checks the types of the sources and the tests of the package, with no output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/datetime",
+      "root": "packages/datetime",
+      "argv": [
+        "npm-run-all",
+        "compile",
+        "-p",
+        "dist",
+        "test",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime/package.json:37",
+      "has": "npm-run-all compile -p dist test lint",
+      "runner": "vitest",
+      "what": "Compiles the package, then runs its distribution step, its tests and its lint in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/datetime2",
+      "root": "packages/datetime2",
+      "argv": [
+        "rm",
+        "-rf",
+        "coverage",
+        "lib"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime2/package.json:18",
+      "has": "rm -rf coverage lib",
+      "what": "Deletes the coverage report and the compiled lib of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/datetime2",
+      "root": "packages/datetime2",
+      "argv": [
+        "assert-package-layout"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime2/package.json:27",
+      "has": "assert-package-layout",
+      "what": "Checks that the entry files the package.json names, such as main, types and style, exist after the build.",
+      "in_daodan": "not measured",
+      "note": "The dist script runs it too."
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/datetime2",
+      "root": "packages/datetime2",
+      "argv": [
+        "run-p",
+        "lint:scss",
+        "lint:es"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime2/package.json:28",
+      "has": "run-p lint:scss lint:es",
+      "what": "Runs the ESLint and the Stylelint checks of the package in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/datetime2",
+      "root": "packages/datetime2",
+      "argv": [
+        "sass-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime2/package.json:29",
+      "has": "sass-lint",
+      "what": "Lints the Sass files of the package with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/datetime2",
+      "root": "packages/datetime2",
+      "argv": [
+        "es-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime2/package.json:30",
+      "has": "es-lint",
+      "what": "Lints the TypeScript files of src and test with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/datetime2",
+      "root": "packages/datetime2",
+      "argv": [
+        "es-lint",
+        "--fix",
+        "&&",
+        "sass-lint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime2/package.json:31",
+      "has": "es-lint --fix && sass-lint --fix",
+      "what": "Corrects what ESLint and Stylelint can in the package.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/datetime2",
+      "root": "packages/datetime2",
+      "argv": [
+        "npm-run-all",
+        "compile",
+        "-p",
+        "dist",
+        "test",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/datetime2/package.json:33",
+      "has": "npm-run-all compile -p dist test lint",
+      "what": "Compiles the package, then runs its distribution step and its lint in parallel.",
+      "in_daodan": "not measured",
+      "note": "Its test script only exits with success."
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/select",
+      "root": "packages/select",
+      "argv": [
+        "rm",
+        "-rf",
+        "coverage",
+        "lib"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/select/package.json:18",
+      "has": "rm -rf coverage lib",
+      "what": "Deletes the coverage report and the compiled lib of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/select",
+      "root": "packages/select",
+      "argv": [
+        "assert-package-layout"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/select/package.json:27",
+      "has": "assert-package-layout",
+      "what": "Checks that the entry files the package.json names, such as main, types and style, exist after the build.",
+      "in_daodan": "not measured",
+      "note": "The dist script runs it too."
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/select",
+      "root": "packages/select",
+      "argv": [
+        "run-p",
+        "lint:scss",
+        "lint:es"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/select/package.json:28",
+      "has": "run-p lint:scss lint:es",
+      "what": "Runs the ESLint and the Stylelint checks of the package in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/select",
+      "root": "packages/select",
+      "argv": [
+        "sass-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/select/package.json:29",
+      "has": "sass-lint",
+      "what": "Lints the Sass files of the package with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/select",
+      "root": "packages/select",
+      "argv": [
+        "es-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/select/package.json:30",
+      "has": "es-lint",
+      "what": "Lints the TypeScript files of src and test with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/select",
+      "root": "packages/select",
+      "argv": [
+        "es-lint",
+        "--fix",
+        "&&",
+        "sass-lint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/select/package.json:31",
+      "has": "es-lint --fix && sass-lint --fix",
+      "what": "Corrects what ESLint and Stylelint can in the package.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/select",
+      "root": "packages/select",
+      "argv": [
+        "tsc",
+        "-p",
+        "./src/tsconfig.test.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/select/package.json:33",
+      "has": "tsc -p ./src/tsconfig.test.json",
+      "what": "Checks the types of the sources and the tests of the package, with no output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/select",
+      "root": "packages/select",
+      "argv": [
+        "npm-run-all",
+        "compile",
+        "-p",
+        "dist",
+        "test",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/select/package.json:37",
+      "has": "npm-run-all compile -p dist test lint",
+      "runner": "vitest",
+      "what": "Compiles the package, then runs its distribution step, its tests and its lint in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/table",
+      "root": "packages/table",
+      "argv": [
+        "rm",
+        "-rf",
+        "coverage",
+        "lib"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table/package.json:18",
+      "has": "rm -rf coverage lib",
+      "what": "Deletes the coverage report and the compiled lib of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/table",
+      "root": "packages/table",
+      "argv": [
+        "assert-package-layout"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table/package.json:27",
+      "has": "assert-package-layout",
+      "what": "Checks that the entry files the package.json names, such as main, types and style, exist after the build.",
+      "in_daodan": "not measured",
+      "note": "The dist script runs it too."
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/table",
+      "root": "packages/table",
+      "argv": [
+        "run-p",
+        "lint:scss",
+        "lint:es"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table/package.json:28",
+      "has": "run-p lint:scss lint:es",
+      "what": "Runs the ESLint and the Stylelint checks of the package in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/table",
+      "root": "packages/table",
+      "argv": [
+        "sass-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table/package.json:29",
+      "has": "sass-lint",
+      "what": "Lints the Sass files of the package with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/table",
+      "root": "packages/table",
+      "argv": [
+        "es-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table/package.json:30",
+      "has": "es-lint",
+      "what": "Lints the TypeScript files of src and test with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/table",
+      "root": "packages/table",
+      "argv": [
+        "es-lint",
+        "--fix",
+        "&&",
+        "sass-lint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table/package.json:31",
+      "has": "es-lint --fix && sass-lint --fix",
+      "what": "Corrects what ESLint and Stylelint can in the package.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/table",
+      "root": "packages/table",
+      "argv": [
+        "tsc",
+        "-p",
+        "./src/tsconfig.test.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table/package.json:33",
+      "has": "tsc -p ./src/tsconfig.test.json",
+      "what": "Checks the types of the sources and the tests of the package, with no output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/table",
+      "root": "packages/table",
+      "argv": [
+        "npm-run-all",
+        "compile",
+        "-p",
+        "dist",
+        "test",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table/package.json:37",
+      "has": "npm-run-all compile -p dist test lint",
+      "runner": "vitest",
+      "what": "Compiles the package, then runs its distribution step, its tests and its lint in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/labs",
+      "root": "packages/labs",
+      "argv": [
+        "rm",
+        "-rf",
+        "lib"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/labs/package.json:11",
+      "has": "rm -rf lib",
+      "what": "Deletes the compiled lib of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/labs",
+      "root": "packages/labs",
+      "argv": [
+        "run-p",
+        "lint:scss",
+        "lint:es"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/labs/package.json:20",
+      "has": "run-p lint:scss lint:es",
+      "what": "Runs the ESLint and the Stylelint checks of the package in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/labs",
+      "root": "packages/labs",
+      "argv": [
+        "sass-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/labs/package.json:22",
+      "has": "sass-lint",
+      "what": "Lints the Sass files of the package with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/labs",
+      "root": "packages/labs",
+      "argv": [
+        "es-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/labs/package.json:21",
+      "has": "es-lint",
+      "what": "Lints the TypeScript files of src and test with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/labs",
+      "root": "packages/labs",
+      "argv": [
+        "es-lint",
+        "--fix",
+        "&&",
+        "sass-lint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/labs/package.json:23",
+      "has": "es-lint --fix && sass-lint --fix",
+      "what": "Corrects what ESLint and Stylelint can in the package.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "tests",
+      "unit": "@blueprintjs/labs",
+      "root": "packages/labs",
+      "argv": [
+        "npm-run-all",
+        "compile",
+        "-p",
+        "dist",
+        "test",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/labs/package.json:27",
+      "has": "npm-run-all compile -p dist test lint",
+      "runner": "vitest",
+      "what": "Compiles the package, then runs its distribution step, its tests and its lint in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/docs-theme",
+      "root": "packages/docs-theme",
+      "argv": [
+        "rm",
+        "-rf",
+        "coverage",
+        "lib"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-theme/package.json:18",
+      "has": "rm -rf coverage lib",
+      "what": "Deletes the coverage report and the compiled lib of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/docs-theme",
+      "root": "packages/docs-theme",
+      "argv": [
+        "assert-package-layout"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-theme/package.json:27",
+      "has": "assert-package-layout",
+      "what": "Checks that the entry files the package.json names, such as main, types and style, exist after the build.",
+      "in_daodan": "not measured",
+      "note": "The dist script runs it too."
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/docs-theme",
+      "root": "packages/docs-theme",
+      "argv": [
+        "run-p",
+        "lint:scss",
+        "lint:es"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-theme/package.json:28",
+      "has": "run-p lint:scss lint:es",
+      "what": "Runs the ESLint and the Stylelint checks of the package in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/docs-theme",
+      "root": "packages/docs-theme",
+      "argv": [
+        "sass-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-theme/package.json:29",
+      "has": "sass-lint",
+      "what": "Lints the Sass files of the package with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/docs-theme",
+      "root": "packages/docs-theme",
+      "argv": [
+        "es-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-theme/package.json:30",
+      "has": "es-lint",
+      "what": "Lints the TypeScript files of src and test with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/docs-theme",
+      "root": "packages/docs-theme",
+      "argv": [
+        "es-lint",
+        "--fix",
+        "&&",
+        "sass-lint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-theme/package.json:31",
+      "has": "es-lint --fix && sass-lint --fix",
+      "what": "Corrects what ESLint and Stylelint can in the package.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/docs-theme",
+      "root": "packages/docs-theme",
+      "argv": [
+        "npm-run-all",
+        "compile",
+        "-p",
+        "dist",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-theme/package.json:32",
+      "has": "npm-run-all compile -p dist lint",
+      "what": "Compiles the package, then runs its distribution step and its lint in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/docs-data",
+      "root": "packages/docs-data",
+      "argv": [
+        "rm",
+        "-rf",
+        "src/generated"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-data/package.json:8",
+      "has": "rm -rf src/generated",
+      "what": "Deletes the generated files in src/generated of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/eslint-plugin",
+      "root": "packages/eslint-plugin",
+      "argv": [
+        "rm",
+        "-rf",
+        "lib"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/eslint-plugin/package.json:7",
+      "has": "rm -rf lib",
+      "what": "Deletes the compiled lib of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/eslint-plugin",
+      "root": "packages/eslint-plugin",
+      "argv": [
+        "es-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/eslint-plugin/package.json:9",
+      "has": "es-lint",
+      "what": "Lints the TypeScript files of src and test with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/eslint-plugin",
+      "root": "packages/eslint-plugin",
+      "argv": [
+        "es-lint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/eslint-plugin/package.json:10",
+      "has": "es-lint --fix",
+      "what": "Corrects what ESLint can in the package.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/stylelint-plugin",
+      "root": "packages/stylelint-plugin",
+      "argv": [
+        "rm",
+        "-rf",
+        "lib"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/stylelint-plugin/package.json:7",
+      "has": "rm -rf lib",
+      "what": "Deletes the compiled lib of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/stylelint-plugin",
+      "root": "packages/stylelint-plugin",
+      "argv": [
+        "es-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/stylelint-plugin/package.json:9",
+      "has": "es-lint",
+      "what": "Lints the TypeScript files of src and test with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/stylelint-plugin",
+      "root": "packages/stylelint-plugin",
+      "argv": [
+        "es-lint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/stylelint-plugin/package.json:10",
+      "has": "es-lint --fix",
+      "what": "Corrects what ESLint can in the package.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/tslint-config",
+      "root": "packages/tslint-config",
+      "argv": [
+        "rm",
+        "-rf",
+        "lib"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tslint-config/package.json:7",
+      "has": "rm -rf lib",
+      "what": "Deletes the compiled lib of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/test-commons",
+      "root": "packages/test-commons",
+      "argv": [
+        "rm",
+        "-rf",
+        "lib"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/test-commons/package.json:37",
+      "has": "rm -rf lib",
+      "what": "Deletes the compiled lib of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/test-commons",
+      "root": "packages/test-commons",
+      "argv": [
+        "run-p",
+        "lint:es"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/test-commons/package.json:39",
+      "has": "run-p lint:es",
+      "what": "Runs the ESLint check of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/test-commons",
+      "root": "packages/test-commons",
+      "argv": [
+        "es-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/test-commons/package.json:40",
+      "has": "es-lint",
+      "what": "Lints the TypeScript files of src and test with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/test-commons",
+      "root": "packages/test-commons",
+      "argv": [
+        "es-lint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/test-commons/package.json:41",
+      "has": "es-lint --fix",
+      "what": "Corrects what ESLint can in the package.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/docs-app",
+      "root": "packages/docs-app",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-app/package.json:9",
+      "has": "rm -rf dist",
+      "what": "Deletes the bundles in dist of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/docs-app",
+      "root": "packages/docs-app",
+      "argv": [
+        "run-p",
+        "lint:scss",
+        "lint:es"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-app/package.json:12",
+      "has": "run-p lint:scss lint:es",
+      "what": "Runs the ESLint and the Stylelint checks of the package in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/docs-app",
+      "root": "packages/docs-app",
+      "argv": [
+        "sass-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-app/package.json:13",
+      "has": "sass-lint",
+      "what": "Lints the Sass files of the package with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/docs-app",
+      "root": "packages/docs-app",
+      "argv": [
+        "es-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-app/package.json:14",
+      "has": "es-lint",
+      "what": "Lints the TypeScript files of src and test with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/docs-app",
+      "root": "packages/docs-app",
+      "argv": [
+        "es-lint",
+        "--fix",
+        "&&",
+        "sass-lint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-app/package.json:15",
+      "has": "es-lint --fix && sass-lint --fix",
+      "what": "Corrects what ESLint and Stylelint can in the package.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/docs-app",
+      "root": "packages/docs-app",
+      "argv": [
+        "run-p",
+        "dist",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs-app/package.json:17",
+      "has": "run-p dist lint",
+      "what": "Bundles and lints the app in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/demo-app",
+      "root": "packages/demo-app",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/demo-app/package.json:9",
+      "has": "rm -rf dist",
+      "what": "Deletes the bundles in dist of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/demo-app",
+      "root": "packages/demo-app",
+      "argv": [
+        "run-p",
+        "lint:scss",
+        "lint:es"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/demo-app/package.json:12",
+      "has": "run-p lint:scss lint:es",
+      "what": "Runs the ESLint and the Stylelint checks of the package in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/demo-app",
+      "root": "packages/demo-app",
+      "argv": [
+        "sass-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/demo-app/package.json:13",
+      "has": "sass-lint",
+      "what": "Lints the Sass files of the package with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/demo-app",
+      "root": "packages/demo-app",
+      "argv": [
+        "es-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/demo-app/package.json:14",
+      "has": "es-lint",
+      "what": "Lints the TypeScript files of src and test with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/demo-app",
+      "root": "packages/demo-app",
+      "argv": [
+        "es-lint",
+        "--fix",
+        "&&",
+        "sass-lint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/demo-app/package.json:15",
+      "has": "es-lint --fix && sass-lint --fix",
+      "what": "Corrects what ESLint and Stylelint can in the package.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/demo-app",
+      "root": "packages/demo-app",
+      "argv": [
+        "run-p",
+        "dist",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/demo-app/package.json:17",
+      "has": "run-p dist lint",
+      "what": "Bundles and lints the app in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/landing-app",
+      "root": "packages/landing-app",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/landing-app/package.json:8",
+      "has": "rm -rf dist",
+      "what": "Deletes the bundles in dist of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/landing-app",
+      "root": "packages/landing-app",
+      "argv": [
+        "run-p",
+        "lint:scss",
+        "lint:es"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/landing-app/package.json:11",
+      "has": "run-p lint:scss lint:es",
+      "what": "Runs the ESLint and the Stylelint checks of the package in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/landing-app",
+      "root": "packages/landing-app",
+      "argv": [
+        "sass-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/landing-app/package.json:12",
+      "has": "sass-lint",
+      "what": "Lints the Sass files of the package with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/landing-app",
+      "root": "packages/landing-app",
+      "argv": [
+        "es-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/landing-app/package.json:13",
+      "has": "es-lint",
+      "what": "Lints the TypeScript files of src and test with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/landing-app",
+      "root": "packages/landing-app",
+      "argv": [
+        "es-lint",
+        "--fix",
+        "&&",
+        "sass-lint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/landing-app/package.json:14",
+      "has": "es-lint --fix && sass-lint --fix",
+      "what": "Corrects what ESLint and Stylelint can in the package.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/landing-app",
+      "root": "packages/landing-app",
+      "argv": [
+        "run-p",
+        "dist",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/landing-app/package.json:16",
+      "has": "run-p dist lint",
+      "what": "Bundles and lints the app in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@blueprintjs/table-dev-app",
+      "root": "packages/table-dev-app",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table-dev-app/package.json:8",
+      "has": "rm -rf dist",
+      "what": "Deletes the bundles in dist of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/table-dev-app",
+      "root": "packages/table-dev-app",
+      "argv": [
+        "npm-run-all",
+        "-p",
+        "lint:scss",
+        "lint:es"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table-dev-app/package.json:11",
+      "has": "npm-run-all -p lint:scss lint:es",
+      "what": "Runs the ESLint and the Stylelint checks of the package in parallel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/table-dev-app",
+      "root": "packages/table-dev-app",
+      "argv": [
+        "sass-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table-dev-app/package.json:12",
+      "has": "sass-lint",
+      "what": "Lints the Sass files of the package with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/table-dev-app",
+      "root": "packages/table-dev-app",
+      "argv": [
+        "es-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table-dev-app/package.json:13",
+      "has": "es-lint",
+      "what": "Lints the TypeScript files of src and test with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@blueprintjs/table-dev-app",
+      "root": "packages/table-dev-app",
+      "argv": [
+        "es-lint",
+        "--fix",
+        "&&",
+        "sass-lint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table-dev-app/package.json:14",
+      "has": "es-lint --fix && sass-lint --fix",
+      "what": "Corrects what ESLint and Stylelint can in the package.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "builds",
+      "unit": "@blueprintjs/table-dev-app",
+      "root": "packages/table-dev-app",
+      "argv": [
+        "npm-run-all",
+        "-p",
+        "dist",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/table-dev-app/package.json:16",
+      "has": "npm-run-all -p dist lint",
+      "what": "Bundles and lints the app in parallel.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -4955,120 +6952,6 @@
       "unit": "@blueprintjs/root",
       "what": "a debug profile for the web apps, Storybook or the Vitest tests",
       "why": ".vscode/launch.json holds only compile-docs-data, and no script, document or other IDE file declares an inspector flag, an attach port or a browser profile"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@blueprintjs/root",
-      "what": "clean, format, format-check, lint, lint-fix, site:clean; CI: pnpm dedupe --check, pnpm store prune, pnpm format-check, pnpm lint, the test:typeCheck shard, the policy file validation, the deploy-preview job, the Preview Comment workflow, the checks of config-gh-pages.yml; lint-staged from .husky/pre-commit; scripts/revert-lerna-publish",
-      "why": "Local tooling, maintenance and checks. test:typeCheck is tsc without output on the tests. test index.html and test docs/index.html, the CI of the gh-pages branch (.circleci/config-gh-pages.yml:8-9), have a single argument, for which the shell's test is always true. deploy-preview only keeps the built apps and Storybook as CircleCI artifacts, whose links the Preview Comment workflow posts on the pull request: neither publishes a site"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@blueprintjs/core",
-      "what": "clean, dist:verify, lint, lint:scss, lint:es, lint-fix, test:typeCheck, verify",
-      "why": "lint, type check of the tests without output, check of the package layout, removal of the outputs, verify only groups commands listed here with the lint"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@blueprintjs/icons",
-      "what": "clean, dist:verify, icons:add, icons:format, icons:verify, lint, lint:scss, lint:es, lint-fix, test:typeCheck, verify; CI: pnpm --filter @blueprintjs/icons icons:verify and test:typeCheck",
-      "why": "checks and maintenance of the icon sources in the repository, lint, type check of the tests without output, check of the package layout, removal of the outputs, verify only groups commands listed here with the lint"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@blueprintjs/colors",
-      "what": "clean, lint, lint:scss, lint:es, lint-fix, verify",
-      "why": "lint, removal of the outputs, verify only groups commands listed here with the lint; it names a dist script the package does not have (packages/colors/package.json:26)"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@blueprintjs/datetime",
-      "what": "clean, dist:verify, lint, lint:scss, lint:es, lint-fix, test:typeCheck, verify",
-      "why": "lint, type check of the tests without output, check of the package layout, removal of the outputs, verify only groups commands listed here with the lint"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@blueprintjs/datetime2",
-      "what": "clean, dist:verify, lint, lint:scss, lint:es, lint-fix, verify",
-      "why": "lint, check of the package layout, removal of the outputs, verify only groups commands listed here with the lint"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@blueprintjs/select",
-      "what": "clean, dist:verify, lint, lint:scss, lint:es, lint-fix, test:typeCheck, verify",
-      "why": "lint, type check of the tests without output, check of the package layout, removal of the outputs, verify only groups commands listed here with the lint"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@blueprintjs/table",
-      "what": "clean, dist:verify, lint, lint:scss, lint:es, lint-fix, test:typeCheck, verify",
-      "why": "lint, type check of the tests without output, check of the package layout, removal of the outputs, verify only groups commands listed here with the lint"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@blueprintjs/labs",
-      "what": "clean, lint, lint:es, lint:scss, lint-fix, verify",
-      "why": "lint, removal of the outputs, verify only groups commands listed here with the lint"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@blueprintjs/docs-theme",
-      "what": "clean, dist:verify, lint, lint:scss, lint:es, lint-fix, verify",
-      "why": "lint, check of the package layout, removal of the outputs, verify only groups commands listed here with the lint"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@blueprintjs/docs-data",
-      "what": "clean",
-      "why": "removes src/generated"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@blueprintjs/eslint-plugin",
-      "what": "clean, lint, lint-fix",
-      "why": "lint, removal of the outputs"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@blueprintjs/stylelint-plugin",
-      "what": "clean, lint, lint-fix",
-      "why": "lint, removal of the outputs"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@blueprintjs/tslint-config",
-      "what": "clean",
-      "why": "removes lib"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@blueprintjs/test-commons",
-      "what": "clean, lint, lint:es, lint-fix",
-      "why": "lint, removal of the outputs"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@blueprintjs/docs-app",
-      "what": "clean, lint, lint:scss, lint:es, lint-fix, verify",
-      "why": "lint, removal of the outputs, verify only groups commands listed here with the lint"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@blueprintjs/demo-app",
-      "what": "clean, lint, lint:scss, lint:es, lint-fix, verify",
-      "why": "lint, removal of the outputs, verify only groups commands listed here with the lint"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@blueprintjs/landing-app",
-      "what": "clean, lint, lint:scss, lint:es, lint-fix, verify",
-      "why": "lint, removal of the outputs, verify only groups commands listed here with the lint"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@blueprintjs/table-dev-app",
-      "what": "clean, lint, lint:scss, lint:es, lint-fix, verify",
-      "why": "lint, removal of the outputs, verify only groups commands listed here with the lint"
     },
     {
       "class": "outside_repository",

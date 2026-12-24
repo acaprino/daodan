@@ -1782,6 +1782,242 @@
       },
       "note": "Runs only when release-please created a release in the same run, after the image build and the tests (ci.yml:114-115).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "rails",
+        "console"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/postal:40",
+      "has": "bundle exec rails console",
+      "what": "Opens the Rails console of the installation (postal console).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "ruby",
+        "script/default_dkim_record.rb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/postal:44",
+      "has": "bundle exec ruby script/default_dkim_record.rb",
+      "what": "Prints the DKIM record of the DNS for the signing key of the installation (postal default-dkim-record).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "ruby",
+        "script/test_app_smtp.rb",
+        "$2"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/postal:52",
+      "has": "bundle exec ruby script/test_app_smtp.rb $2",
+      "what": "Sends a test message through the SMTP server that the app uses for its own mail (postal test-app-smtp).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "ruby",
+        "script/version.rb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/postal:56",
+      "has": "bundle exec ruby script/version.rb",
+      "what": "Prints the version of Postal (postal version).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "rake",
+        "postal:generate_config_docs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/postal.rake:13",
+      "has": "generate_config_docs",
+      "also_in": [
+        "lib/postal/config_schema.rb:10"
+      ],
+      "what": "Writes again the pages of doc/config that list the environment variables and the YAML settings.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "rake",
+        "postal:generate_helm_env_vars"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/postal.rake:25",
+      "has": "generate_helm_env_vars",
+      "what": "Prints the environment variables of the settings in the form a Helm chart takes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "rake",
+        "type": "AnnotateRb::Core.load_rake_tasks"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/annotate_rb.rake:11",
+      "has": "AnnotateRb::Core.load_rake_tasks",
+      "what": "Writes the columns of the tables as comments in the models after the database tasks, in development only.",
+      "in_daodan": "not measured",
+      "note": "The variable ANNOTATERB_SKIP_ON_DB_TASKS turns it off."
+    },
+    {
+      "kind": "debug",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "script/insert-bounce.rb",
+        "[serverid]",
+        "[messageid]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "script/insert-bounce.rb:7",
+      "has": "insert-bounce.rb [serverid] [messageid]",
+      "what": "Puts in the database a message that looks like the bounce of a given message, to try how bounces are handled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "ruby",
+        "script/generate_tls_certificate.rb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "script/generate_tls_certificate.rb:9",
+      "has": "unless File.exist?(key_path)",
+      "what": "Creates a private key and a self signed certificate for the SMTP server, where there are none.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "ruby",
+        "script/queue_size.rb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "script/queue_size.rb:14",
+      "has": "SELECT COUNT(id) as size",
+      "what": "Prints how many messages of the queue are ready to be sent.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "ruby",
+        "script/send_html_email.rb",
+        "<from>",
+        "<to>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "script/send_html_email.rb:13",
+      "has": "ruby send-html-email.rb <from> <to>",
+      "what": "Sends a sample HTML message to the SMTP server on port 2525 of the same machine, to try the delivery by hand.",
+      "in_daodan": "not measured",
+      "note": "The usage line of the script names send-html-email.rb, which is not the name of the file."
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bin/rails",
+        "log:clear",
+        "tmp:clear"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/setup:32",
+      "has": "bin/rails log:clear tmp:clear",
+      "also_in": [
+        "bin/update:27"
+      ],
+      "what": "Empties the logs and the temporary files during the setup and the update.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bin/rails",
+        "restart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/setup:35",
+      "has": "bin/rails restart",
+      "also_in": [
+        "bin/update:30"
+      ],
+      "what": "Tells a running application server to restart.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/close.yml:13",
+      "has": "actions/stale@v9",
+      "what": "Marks as stale every day the issues with no activity for 30 days and the pull requests with none for 45, and closes them 5 and 10 days later.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -4274,7 +4510,10 @@
       "name": "GITHUB_REF",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": ".github/workflows/ci.yml:85",
       "required": false,
       "default_in": null,
@@ -4285,7 +4524,10 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/ci.yml:89",
         ".github/workflows/ci.yml:90",
@@ -4434,8 +4676,8 @@
     {
       "class": "other_kind",
       "unit": ".",
-      "what": "bin/postal console (bin/postal:39), bin/postal default-dkim-record (bin/postal:43), bin/postal test-app-smtp (bin/postal:51), bin/postal version (bin/postal:55), rake postal:generate_config_docs (lib/tasks/postal.rake:13), rake postal:generate_helm_env_vars (lib/tasks/postal.rake:25), rubocop (.rubocop.yml:1), annotaterb (lib/tasks/annotate_rb.rake:6), script/insert-bounce.rb, script/generate_tls_certificate.rb, script/queue_size.rb, script/send_html_email.rb, bin/rails log:clear tmp:clear & bin/rails restart (bin/setup:32,35), and .github/workflows/close.yml (daily closing of stale issues and pull requests)",
-      "why": "interactive console, operational diagnostics, doc/Helm generators, linting, schema annotation, maintenance scripts, and issue housekeeping are outside the six command kinds"
+      "what": "RuboCop, set up in .rubocop.yml and listed in the Gemfile.",
+      "why": "No script, workflow, hook or document runs it."
     },
     {
       "class": "no_test_account",

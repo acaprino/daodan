@@ -1291,6 +1291,190 @@
       "has": "\"start\": \"ng serve\"",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ionic-angular-conference-app",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "eslint",
+        "&&",
+        "npm",
+        "run",
+        "lint:sass",
+        "&&",
+        "npm",
+        "run",
+        "typecheck:e2e",
+        "&&",
+        "npm",
+        "run",
+        "prettier",
+        "--",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:11",
+      "has": "npm run eslint && npm run lint:sass && npm run typecheck:e2e && npm run prettier -- --check",
+      "also_in": [
+        ".github/workflows/CI.yml:29"
+      ],
+      "what": "Runs ESLint, Stylelint, the type check of the end-to-end tests and the format check.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ionic-angular-conference-app",
+      "root": ".",
+      "argv": [
+        "tsc",
+        "-p",
+        "tsconfig.e2e.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:12",
+      "has": "tsc -p tsconfig.e2e.json",
+      "what": "Type checks the end-to-end tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ionic-angular-conference-app",
+      "root": ".",
+      "argv": [
+        "stylelint",
+        "src/**/*.scss"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:13",
+      "has": "stylelint \\\"src/**/*.scss\\\"",
+      "what": "Lints the style sheets with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ionic-angular-conference-app",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "eslint",
+        "--",
+        "--fix",
+        "&&",
+        "npm",
+        "run",
+        "prettier",
+        "--",
+        "--write"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:14",
+      "has": "npm run eslint -- --fix && npm run prettier -- --write",
+      "what": "Writes the fixes of ESLint and of Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ionic-angular-conference-app",
+      "root": ".",
+      "argv": [
+        "ng",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:15",
+      "has": "ng lint",
+      "what": "Lints the app with ESLint through the Angular command.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ionic-angular-conference-app",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "**/*.{ts,html}",
+        "*.{js,mjs,cjs,mts}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:16",
+      "has": "prettier \\\"**/*.{ts,html}\\\" \\\"*.{js,mjs,cjs,mts}\\\"",
+      "what": "Runs Prettier on the sources; the lint script adds --check and the lint:fix script adds --write.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ionic-angular-conference-app",
+      "root": ".",
+      "argv": [
+        "ng",
+        "extract-i18n"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "angular.json:92",
+      "has": "\"extract-i18n\"",
+      "what": "Extracts the translatable strings of the app into a message file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/capacitor-sync.yml:51",
+      "has": "git push",
+      "also_in": [
+        ".github/workflows/capacitor-sync.yml:50"
+      ],
+      "what": "Commits the regenerated Android and iOS files and pushes them to the branch the workflow runs on.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ionic-angular-conference-app",
+      "root": ".",
+      "argv": [
+        "ionic",
+        "info"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/CONTRIBUTING.md:41",
+      "has": "ionic info",
+      "from_docs": true,
+      "what": "Prints the versions of the tools and of the project, for an issue report.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": "android",
+      "argv": [
+        "./gradlew",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "android/build.gradle:27",
+      "has": "task clean(type: Delete)",
+      "what": "Deletes the build folder of the Android project.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1466,14 +1650,8 @@
     {
       "class": "other_kind",
       "unit": "ionic-angular-conference-app",
-      "what": "ng (package.json:8), lint (package.json:11, .github/workflows/CI.yml:29), typecheck:e2e (package.json:12), lint:sass (package.json:13), lint:fix (package.json:14), eslint (package.json:15), prettier (package.json:16), extract-i18n (angular.json:92), plus the commit and push of the regenerated android/ and ios/ files (.github/workflows/capacitor-sync.yml:41-51) and `ionic info` for issue reports (.github/CONTRIBUTING.md:41)",
-      "why": "Linting, formatting, type-checking, CLI passthrough, i18n extraction and diagnostics are outside the command kinds. The push writes generated source back to the Renovate branch: it publishes and deploys nothing."
-    },
-    {
-      "class": "other_kind",
-      "unit": ":",
-      "what": "./gradlew clean (android/build.gradle:27)",
-      "why": "A clean task is outside the command kinds."
+      "what": "The ng script of package.json:8.",
+      "why": "It is the bare Angular command, which does nothing until a subcommand is given."
     },
     {
       "class": "port_not_declared",

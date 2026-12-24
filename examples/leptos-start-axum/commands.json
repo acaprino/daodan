@@ -536,6 +536,22 @@
       "targets": [
         "."
       ]
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:31",
+      "has": "cargo update",
+      "from_docs": true,
+      "what": "Moves the Rust dependencies to newer versions within the limits of Cargo.toml.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -730,12 +746,6 @@
       "unit": ".",
       "what": "a command that publishes or deploys the application",
       "why": "there is no workflow, container or hosting file; README.md:68-87 describes a copy by hand to a remote server and gives no command for the copy"
-    },
-    {
-      "class": "other_kind",
-      "unit": ".",
-      "what": "cargo update has no entry",
-      "why": "README.md:31 names it only in passing, as a cause of version trouble; it updates dependency versions and none of the command kinds covers it"
     }
   ]
 }

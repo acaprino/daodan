@@ -2818,6 +2818,163 @@
         }
       ],
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:88",
+      "has": "cargo fmt --all --check",
+      "what": "Checks the format of the Rust code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:41",
+      "has": "cargo fmt --all",
+      "from_docs": true,
+      "what": "Formats the Rust code before a pull request.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crate-ci/typos"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:91",
+      "has": "crate-ci/typos",
+      "what": "Checks the spelling of the repository with typos.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--profile",
+        "ci"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:119",
+      "has": "cargo clippy --profile ci",
+      "also_in": [
+        "CONTRIBUTING.md:41"
+      ],
+      "what": "Lints the Rust code with clippy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "component",
+        "add",
+        "rustfmt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:85",
+      "has": "rustup component add rustfmt",
+      "what": "Installs the formatter of Rust for the format check.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "component",
+        "add",
+        "clippy"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:106",
+      "has": "rustup component add clippy",
+      "what": "Installs clippy for the lint job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clean"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:71",
+      "has": "cargo clean",
+      "also_in": [
+        "Makefile:84"
+      ],
+      "what": "Deletes the build output, in CI to free space on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "make",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:76",
+      "has": "install: $(INSTALL)-native",
+      "also_in": [
+        "Makefile:79"
+      ],
+      "what": "Builds the disk image of the macOS application and opens it in Finder.",
+      "in_daodan": "not measured",
+      "note": "The person copies the application by hand."
+    },
+    {
+      "kind": "builds",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "make",
+        "install-universal"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:77",
+      "has": "install-universal: $(INSTALL)-native",
+      "what": "Does the same as make install, because it names the same target.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -4392,7 +4549,10 @@
       "name": "GITHUB_SHA",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/release.yml:37",
         ".github/workflows/release.yml:373"
@@ -4406,7 +4566,10 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/release.yml:37",
         ".github/workflows/release.yml:51"
@@ -4420,7 +4583,10 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/release.yml:40",
         ".github/workflows/release.yml:43",
@@ -4584,8 +4750,8 @@
     {
       "class": "other_kind",
       "unit": "lapce",
-      "what": "cargo fmt --all --check (ci.yml:88), crate-ci/typos (ci.yml:91), cargo clippy --profile ci (ci.yml:119) with the rustfmt and clippy components they install (ci.yml:85, :106), cargo fmt --all and cargo clippy (CONTRIBUTING.md:41), cargo clean (ci.yml:71, Makefile:84), make help and make all, which only runs it (Makefile:32, :30), make install and install-universal (Makefile:76, :77)",
-      "why": "Format, spelling, lint, cleaning, the help text and opening the built disk image in Finder are none of the kinds."
+      "what": "make help and make all (Makefile:32, :30)",
+      "why": "They only print the list of the targets."
     },
     {
       "class": "not_established",

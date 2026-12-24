@@ -1274,6 +1274,56 @@
           }
         ]
       }
+    },
+    {
+      "kind": "maintains",
+      "unit": "ui",
+      "root": "ui",
+      "argv": [
+        "react-scripts",
+        "eject"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:41",
+      "has": "react-scripts eject",
+      "what": "Copies the configuration of Create React App into the project, to change it there.",
+      "in_daodan": "not measured",
+      "note": "It cannot be undone."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/login-action@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-publish.yml:31",
+      "has": "docker/login-action@v1",
+      "what": "Signs in to Docker Hub before the image is published there.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:60",
+      "has": "github/codeql-action/analyze@v1",
+      "what": "Analyses the code with CodeQL, after the steps that set it up and build the code.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1751,18 +1801,6 @@
       "unit": "ui",
       "what": "No debug command for the console.",
       "why": "No debug configuration is declared; the console runs in the browser, whose developer tools are the way to debug it, and no attach convention applies."
-    },
-    {
-      "class": "other_kind",
-      "unit": "ui",
-      "what": "yarn eject (ui/package.json:41).",
-      "why": "Ejecting Create React App configuration does not run, build, test, prepare dependencies, debug or publish the app."
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/hibiken/asynqmon",
-      "what": "Docker Hub login before the image build and CodeQL initialization, autobuild and analysis.",
-      "why": "Authentication and security analysis are not distinct publication commands. The tar packaging and the image publication are listed separately."
     },
     {
       "class": "not_established",

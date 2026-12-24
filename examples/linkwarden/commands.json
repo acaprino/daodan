@@ -4470,7 +4470,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@linkwarden/extension",
       "root": "apps/extension",
       "argv": [
@@ -4546,7 +4546,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@linkwarden/web",
       "root": "apps/web",
       "argv": [
@@ -5011,6 +5011,213 @@
         ]
       },
       "what": "Prepares the source package for the review of Firefox Add-ons: the tracked files of the commit, without installed dependencies. The workflow only uploads it as a CI artifact (:165).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "linkwarden",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "workspaces",
+        "run",
+        "format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:24",
+      "has": "yarn workspaces run format",
+      "what": "Runs the format script of the workspaces.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "linkwarden",
+      "root": ".",
+      "argv": [
+        "npx",
+        "update-browserslist-db@latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:14",
+      "has": "npx update-browserslist-db@latest",
+      "what": "Updates the browser data that the lock file pins.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "rebase",
+        "--committer-date-is-author-date",
+        "--exec",
+        "git commit --amend --no-edit --allow-empty --author=\"LinkwardenBot <bot@linkwarden.app>\"",
+        "$BASE_SHA"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/locale-action.yml:39",
+      "has": "git rebase --committer-date-is-author-date --exec 'git commit --amend --no-edit --allow-empty --author=\"LinkwardenBot <bot@linkwarden.app>\"' \"$BASE_SHA\"",
+      "also_in": [
+        ".github/workflows/locale-action.yml:42"
+      ],
+      "what": "Rewrites the author of the translation commits of the i18n pull request; the next step force-pushes the branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "exit",
+        "1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check-branch.yml:17",
+      "has": "exit 1",
+      "what": "Fails a pull request to main that does not come from the dev branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/close-inactive-issues.yml:22",
+      "has": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+      "what": "Comments on and closes, each night, the issues with no activity for 30 days that are bugs, questions, installation problems or have no label.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/reopen-issues-on-comment.yml:19",
+      "has": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+      "what": "Reopens an issue closed for inactivity when a person who is not a maintainer comments on it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@linkwarden/web",
+      "root": "apps/web",
+      "argv": [
+        "next",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/web/package.json:13",
+      "has": "next lint",
+      "what": "Lints the web app with the ESLint rules of Next.js.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@linkwarden/web",
+      "root": "apps/web",
+      "argv": [
+        "prettier",
+        "--write",
+        "**/*.{ts,tsx,js,json,md}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/web/package.json:15",
+      "has": "prettier --write \\\"**/*.{ts,tsx,js,json,md}\\\"",
+      "what": "Formats the files of the web app with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@linkwarden/worker",
+      "root": "apps/worker",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/worker/package.json:7",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the worker with TypeScript.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@linkwarden/extension",
+      "root": "apps/extension",
+      "argv": [
+        "eslint",
+        ".",
+        "--ext",
+        "ts,tsx",
+        "--report-unused-disable-directives",
+        "--max-warnings",
+        "0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/extension/package.json:13",
+      "has": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+      "what": "Lints the extension with ESLint and accepts no warning.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@linkwarden/extension",
+      "root": "apps/extension",
+      "argv": [
+        "web-ext",
+        "lint",
+        "--source-dir",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/extension/package.json:14",
+      "has": "web-ext lint --source-dir dist",
+      "also_in": [
+        ".github/workflows/extension-build.yml:131"
+      ],
+      "what": "Checks the built extension against the rules of Firefox add-ons.",
+      "in_daodan": "not measured",
+      "note": "A failure does not stop the workflow."
+    },
+    {
+      "kind": "checks",
+      "unit": "@linkwarden/mobile",
+      "root": "apps/mobile",
+      "argv": [
+        "expo",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mobile/package.json:15",
+      "has": "expo lint",
+      "what": "Lints the mobile app with the ESLint rules of Expo.",
       "in_daodan": "not measured"
     }
   ],
@@ -15750,7 +15957,9 @@
       "name": "BASE_SHA",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/locale-action.yml:39"
       ],
@@ -15769,7 +15978,11 @@
       "name": "RUNNER_TEMP",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/e2e-tests.yml:69",
         ".github/workflows/e2e-tests.yml:70",
@@ -15810,7 +16023,11 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/e2e-tests.yml:83",
         ".github/workflows/extension-build.yml:51",
@@ -16847,36 +17064,6 @@
       "unit": "@linkwarden/extension",
       "what": "Listening port of vite preview (apps/extension/package.json:15)",
       "why": "Neither apps/extension/package.json nor apps/extension/vite.config.ts declares a preview port."
-    },
-    {
-      "class": "other_kind",
-      "unit": "linkwarden",
-      "what": "format (package.json:24), update:browserslist-db (package.json:14), and the repository automation workflows: .github/workflows/locale-action.yml:39,42 (rewrites the author of the translation commits and force-pushes the i18n branch), .github/workflows/check-branch.yml:15, .github/workflows/close-inactive-issues.yml:5 (every night) and .github/workflows/reopen-issues-on-comment.yml:19",
-      "why": "Formatting, dependency maintenance and issue management."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@linkwarden/web",
-      "what": "lint (apps/web/package.json:13) and format (apps/web/package.json:15)",
-      "why": "Linting and formatting are outside the command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@linkwarden/worker",
-      "what": "typecheck (tsc --noEmit at apps/worker/package.json:7)",
-      "why": "Static type-checking without emitting output is outside the command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@linkwarden/extension",
-      "what": "lint (apps/extension/package.json:13) and lint:firefox (apps/extension/package.json:14, .github/workflows/extension-build.yml:131)",
-      "why": "Linting is outside the command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@linkwarden/mobile",
-      "what": "lint (apps/mobile/package.json:15)",
-      "why": "Linting is a static check."
     },
     {
       "class": "secret_in_source",

@@ -1269,6 +1269,177 @@
         ]
       },
       "note": "Runs on the push of a tag v* or by hand (lines 5-6)."
+    },
+    {
+      "kind": "prepares",
+      "unit": "qbitwebui",
+      "root": ".",
+      "argv": [
+        "npx",
+        "only-allow",
+        "bun"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:11",
+      "has": "npx only-allow bun",
+      "what": "Refuses an installation made with a package manager other than Bun.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "qbitwebui",
+      "root": ".",
+      "argv": [
+        "tsc",
+        "-b",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:17",
+      "has": "tsc -b --noEmit",
+      "what": "Checks the types of the application.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "qbitwebui",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "eslint .",
+      "also_in": [
+        ".github/workflows/tests.yml:19"
+      ],
+      "what": "Lints the sources with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "qbitwebui",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        "src/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "prettier --write src/",
+      "what": "Formats the sources with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "qbitwebui",
+      "root": ".",
+      "argv": [
+        "cp",
+        "./data/qbitwebui.db",
+        "./backup/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/guide/configuration.md:96",
+      "has": "cp ./data/qbitwebui.db ./backup/",
+      "from_docs": true,
+      "what": "Copies the database file as a backup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "qbitwebui",
+      "root": ".",
+      "argv": [
+        "cp",
+        "./backup/qbitwebui.db",
+        "./data/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/guide/configuration.md:102",
+      "has": "cp ./backup/qbitwebui.db ./data/",
+      "from_docs": true,
+      "what": "Puts the saved copy of the database back in place.",
+      "in_daodan": "not measured",
+      "note": "It overwrites the current database."
+    },
+    {
+      "kind": "maintains",
+      "unit": "qbitwebui",
+      "root": ".",
+      "argv": [
+        "wget",
+        "-q",
+        "--spider",
+        "http://localhost:3000/api/config"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/guide/docker.md:339",
+      "has": "\"wget\", \"-q\", \"--spider\", \"http://localhost:3000/api/config\"",
+      "from_docs": true,
+      "what": "Asks the running container for its settings address, to tell Docker whether it is healthy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/mac-torreon/qbitwebui/net-agent",
+      "root": ".",
+      "argv": [
+        "docker",
+        "ps",
+        "|",
+        "grep",
+        "net-agent"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/guide/network-agent/index.md:163",
+      "has": "docker ps | grep net-agent",
+      "from_docs": true,
+      "what": "Shows whether the container of the agent is running.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/mac-torreon/qbitwebui/net-agent",
+      "root": ".",
+      "argv": [
+        "docker",
+        "logs",
+        "net-agent"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/guide/network-agent/index.md:168",
+      "has": "docker logs net-agent",
+      "from_docs": true,
+      "what": "Prints the logs of the agent.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/mac-torreon/qbitwebui/net-agent",
+      "root": ".",
+      "argv": [
+        "curl",
+        "http://your-host:9876/health"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/guide/network-agent/index.md:177",
+      "has": "curl http://your-host:9876/health",
+      "from_docs": true,
+      "what": "Asks the running agent for its health.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2247,12 +2418,6 @@
       "why": "net-agent/ contains only main.go, go.mod, Dockerfile, and README.md; CI only runs go build -o /dev/null ."
     },
     {
-      "class": "other_kind",
-      "unit": "qbitwebui",
-      "what": "preinstall (npx only-allow bun, package.json:11), check (tsc -b --noEmit, package.json:17), lint (eslint ., package.json:18 and bun run lint in .github/workflows/tests.yml:19), and format (prettier --write src/, package.json:19); the backup and the restore of the database by copying its file (docs/guide/configuration.md:96 and 102); the container health check on /api/config that the guide proposes (docs/guide/docker.md:339)",
-      "why": "A package manager guard that install runs by itself, type checking, linting, formatting, a file backup and a health check are none of the six command kinds."
-    },
-    {
       "class": "port_not_declared",
       "unit": "qbitwebui",
       "what": "ports of vite preview (package.json:20), vitepress dev docs (package.json:24), and vitepress preview docs (package.json:26)",
@@ -2263,12 +2428,6 @@
       "unit": "qbitwebui",
       "what": "live qBittorrent instance credentials (or IP bypass) and optional Prowlarr API key",
       "why": "torrent management, stats recording, cross-seeding, Prowlarr search, and net-agent SID verification depend on external self-hosted qBittorrent and Prowlarr services"
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/mac-torreon/qbitwebui/net-agent",
-      "what": "the troubleshooting commands docker ps, docker logs net-agent and curl on /health (docs/guide/network-agent/index.md:163, 168 and 177)",
-      "why": "They look at a running agent; they start, build or test nothing."
     },
     {
       "class": "outside_repository",

@@ -1081,6 +1081,270 @@
       "has": "gh release upload",
       "what": "Upload assets to the GitHub release.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "docs",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yml:42",
+      "has": "lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8",
+      "what": "Checks the internal links of the documentation with lychee.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "docs",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yml:49",
+      "has": "lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8",
+      "what": "Checks the external links of the documentation with lychee.",
+      "in_daodan": "not measured",
+      "note": "A broken external link does not block the job."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "+nightly",
+        "fmt",
+        "--all",
+        "--",
+        "--check",
+        "--color=always"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:41",
+      "has": "cargo +nightly fmt --all -- --check --color=always",
+      "what": "Checks the formatting of the Rust code of the workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "+nightly",
+        "fmt",
+        "--all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/format.sh:3",
+      "has": "cargo +nightly fmt --all",
+      "what": "Formats the Rust code of the workspace.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--profile",
+        "ci",
+        "--workspace",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:88",
+      "has": "cargo clippy --locked --profile ci --workspace --all-targets -- -D warnings",
+      "what": "Lints the Rust code of the workspace with Clippy and fails on a warning; line 91 does it again for Intel Macs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crate-ci/typos@276087d9a4f06398b3e04825487805e2d7375888"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/spell-check.yml:17",
+      "has": "crate-ci/typos@276087d9a4f06398b3e04825487805e2d7375888",
+      "what": "Checks the spelling of the repository with typos.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "rustsec/audit-check@69366f33c96575abad1ee0dba8212993eecbe998"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/security.yml:34",
+      "has": "rustsec/audit-check@69366f33c96575abad1ee0dba8212993eecbe998",
+      "what": "Looks for known vulnerabilities in the Rust dependencies, every day and when they change.",
+      "in_daodan": "not measured",
+      "note": "The job never blocks a change: continue-on-error is on."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "tarides/changelog-check-action@8f47e0becbfa549e4c82a3f562aa6f90d2c2ee8c"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/changelog.yml:16",
+      "has": "tarides/changelog-check-action@8f47e0becbfa549e4c82a3f562aa6f90d2c2ee8c",
+      "what": "Checks that a pull request that changes the code also changes CHANGELOG.md.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "halloy",
+      "root": ".",
+      "argv": [
+        "bash",
+        "scripts/sign-macos.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:174",
+      "has": "bash scripts/sign-macos.sh",
+      "also_in": [
+        ".github/workflows/nightly.yml:105"
+      ],
+      "what": "Signs the macOS app and has Apple notarize it before it is packaged.",
+      "in_daodan": "not measured",
+      "note": "It needs the certificate and the Apple account of the project."
+    },
+    {
+      "kind": "maintains",
+      "unit": "halloy",
+      "root": ".",
+      "argv": [
+        "scripts/release.sh",
+        "<version>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/release.sh:15",
+      "has": "printf '%s\\n' \"$version\" > \"$version_file\"",
+      "what": "Writes the new version in the changelog, the VERSION file, the Linux application data and the security page.",
+      "in_daodan": "not measured",
+      "note": "Run by hand before a release."
+    },
+    {
+      "kind": "maintains",
+      "unit": "halloy",
+      "root": "scripts",
+      "argv": [
+        "magick",
+        "$INPUT",
+        "-resize",
+        "${SIZE}x${SIZE}",
+        "-strip",
+        "PNG32:$TARGET_DIR/$IMAGE_NAME"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/generate-linux-icons.sh:20",
+      "has": "magick \"$INPUT\" -resize \"${SIZE}x${SIZE}\" -strip PNG32:\"$TARGET_DIR/$IMAGE_NAME\"",
+      "what": "The step of scripts/generate-linux-icons.sh that draws the Linux icons again, in nine sizes, from the logo.",
+      "in_daodan": "not measured",
+      "note": "Run by hand from the scripts folder."
+    },
+    {
+      "kind": "maintains",
+      "unit": "halloy",
+      "root": "scripts",
+      "argv": [
+        "iconutil",
+        "-c",
+        "icns",
+        "$ICONSET",
+        "-o",
+        "$OUTPUT"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/generate-macos-icns.sh:32",
+      "has": "iconutil -c icns \"$ICONSET\" -o \"$OUTPUT\"",
+      "what": "The step of scripts/generate-macos-icns.sh that puts together the macOS icon after resizing the logo.",
+      "in_daodan": "not measured",
+      "note": "Run by hand on a Mac from the scripts folder."
+    },
+    {
+      "kind": "maintains",
+      "unit": "halloy",
+      "root": "scripts",
+      "argv": [
+        "magick",
+        "${BASENAME}-512.png",
+        "${BASENAME}-256.png",
+        "${BASENAME}-128.png",
+        "${BASENAME}-64.png",
+        "${BASENAME}-48.png",
+        "${BASENAME}-32.png",
+        "${BASENAME}-16.png",
+        "$OUTPUT"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/generate-windows-ico.sh:26",
+      "has": "magick",
+      "what": "The step of scripts/generate-windows-ico.sh that puts together the Windows icon after resizing the logo.",
+      "in_daodan": "not measured",
+      "note": "Run by hand from the scripts folder."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "jmgilman/actions-generate-checksum@238073f4c02f2810adb91c96bdd1e276a5ae9ed6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/checksum.yml:22",
+      "has": "jmgilman/actions-generate-checksum@238073f4c02f2810adb91c96bdd1e276a5ae9ed6",
+      "what": "Computes the SHA-256 checksums of the files of a release, which the next step publishes.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1975,18 +2239,6 @@
       "unit": "halloy",
       "what": "IRC SASL/NickServ, IRCv3 filehost, SignPath, and Apple notarization accounts",
       "why": "authenticated IRC/filehost flows require user-owned external IRC credentials or certificates in config.toml/OS keyring, and CI release signing requires external SignPath and Apple Developer secrets"
-    },
-    {
-      "class": "other_kind",
-      "unit": "halloy",
-      "what": "cargo +nightly fmt --all (--check) (.github/workflows/build.yml:41, scripts/format.sh:3), cargo clippy --locked --profile ci --workspace --all-targets -- -D warnings (.github/workflows/build.yml:88,91), typos (.github/workflows/spell-check.yml:17), rustsec/audit-check (.github/workflows/security.yml:34), changelog check (.github/workflows/changelog.yml:16), scripts/sign-macos.sh, scripts/release.sh, scripts/generate-{linux-icons,macos-icns,windows-ico}.sh, gh release upload (.github/workflows/release.yml:249, .github/workflows/nightly.yml:193), and checksum.yml",
-      "why": "formatting, linting, security auditing, icon asset generation, signing, and release publishing are outside the five command kinds"
-    },
-    {
-      "class": "other_kind",
-      "unit": "docs",
-      "what": "lychee internal and external markdown link checks (.github/workflows/docs.yml:42,49)",
-      "why": "These validate documentation links."
     }
   ]
 }

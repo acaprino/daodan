@@ -3453,7 +3453,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "polar@server",
       "root": "server",
       "argv": [
@@ -3466,8 +3466,9 @@
       "grade": "dichiarato",
       "declared_in": "server/pyproject.toml:124",
       "has": "python -m scripts.db recreate",
-      "what": "Drops and creates the database.",
-      "in_daodan": "not measured"
+      "what": "Drops the database of the server, creates it again and applies all the migrations.",
+      "in_daodan": "not measured",
+      "note": "All the data of the database is lost. It refuses to run outside development and testing or on a host that is not local."
     },
     {
       "kind": "prepares",
@@ -3554,7 +3555,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "polar@server",
       "root": "server",
       "argv": [
@@ -3566,8 +3567,9 @@
       "grade": "dichiarato",
       "declared_in": "server/pyproject.toml:131",
       "has": "python -m scripts.enable_payments",
-      "what": "Enables payments of an organization.",
-      "in_daodan": "not measured"
+      "what": "Marks an organization of the local development database as active and approved, and the identity of its user as verified, so that it can take payments.",
+      "in_daodan": "not measured",
+      "note": "It writes made-up review and identity data straight into the database; it is meant for development only."
     },
     {
       "kind": "prepares",
@@ -3602,7 +3604,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "react-email-pkg",
       "root": "server/emails",
       "argv": [
@@ -3627,23 +3629,10 @@
       "declared_in": "server/emails/package.json:11",
       "has": "polar.email.schemas | openapi-typescript",
       "what": "Generates the types of the templates from the server.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "react-email-pkg",
-      "root": "server/emails",
-      "argv": [
-        "pnpm",
-        "run",
-        "types"
-      ],
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/openapi-generate-check.yml:114",
-      "has": "pnpm run types",
-      "what": "Generates the types of the templates from the server.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/openapi-generate-check.yml:114"
+      ]
     },
     {
       "kind": "prepares",
@@ -3768,7 +3757,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "polar@clients",
       "root": "clients",
       "argv": [
@@ -3785,22 +3774,9 @@
         "@polar-sh/client"
       ],
       "what": "Generates the API client.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "polar@clients",
-      "root": "clients",
-      "argv": [
-        "pnpm",
-        "generate"
-      ],
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/openapi-generate-check.yml:106",
-      "has": "pnpm generate",
-      "targets": [
-        "@polar-sh/client"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/openapi-generate-check.yml:106"
       ],
       "before": [
         {
@@ -3821,12 +3797,10 @@
           ],
           "declared_in": ".github/workflows/openapi-generate-check.yml:102"
         }
-      ],
-      "what": "Generates the API client to see whether it is up to date.",
-      "in_daodan": "not measured"
+      ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@polar-sh/client",
       "root": "clients/packages/client",
       "argv": [
@@ -3859,7 +3833,7 @@
         ]
       },
       "what": "Generates the API client from the OpenAPI document of the server.",
-      "note": "the line goes on with oxfmt on the generated file",
+      "note": "The line goes on with oxfmt on the src folder and then builds the package (pnpm run build).",
       "in_daodan": "not measured"
     },
     {
@@ -3990,7 +3964,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "orbit-playground",
       "root": "clients/apps/orbit",
       "argv": [
@@ -4005,7 +3979,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@polar-sh/cli",
       "root": "clients/packages/cli",
       "argv": [
@@ -4036,7 +4010,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@polar-sh/i18n",
       "root": "clients/packages/i18n",
       "argv": [
@@ -4055,7 +4029,7 @@
           }
         ]
       },
-      "what": "Writes the missing translations with a model.",
+      "what": "Translates with a model the texts that are new or whose English text changed, and removes the translations no longer in the source.",
       "in_daodan": "not measured"
     },
     {
@@ -4286,7 +4260,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "generator",
       "root": "sdk/generator",
       "argv": [
@@ -4312,7 +4286,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "generator",
       "root": "sdk/generator",
       "argv": [
@@ -4335,7 +4309,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@polar-sh/cli-commands",
       "root": "sdk/cli-commands",
       "argv": [
@@ -6389,7 +6363,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "dev/cli",
       "root": ".",
       "argv": [
@@ -6405,8 +6379,9 @@
       "targets": [
         "polar@server"
       ],
-      "what": "Deletes and creates the local database again.",
-      "in_daodan": "not measured"
+      "what": "Drops the local database, creates it again with all the migrations and empties the local Redis (FLUSHALL). It asks first, unless --force is given.",
+      "in_daodan": "not measured",
+      "note": "All the data of the local Postgres database and of every Redis database is lost."
     },
     {
       "kind": "prepares",
@@ -6485,7 +6460,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@polar-sh/i18n",
       "root": "clients",
       "argv": [
@@ -6506,7 +6481,7 @@
           }
         ]
       },
-      "what": "Writes the missing translations with a language model; the workflow commits them.",
+      "what": "Translates with a language model the interface texts that are missing or whose English source changed, and removes the translations whose source is gone; the workflow commits and pushes the result.",
       "in_daodan": "not measured"
     },
     {
@@ -6532,7 +6507,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "orbit-playground",
       "root": "clients/apps/orbit",
       "argv": [
@@ -6614,10 +6589,10 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "whole_system": true,
-      "root": ".",
+      "root": "clients",
       "argv": [
         "node",
         "scripts/update-sdk-dependencies.mjs",
@@ -6631,7 +6606,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "generator",
       "root": "sdk/generator",
       "argv": [
@@ -6646,11 +6621,12 @@
       "grade": "dichiarato",
       "declared_in": "sdk/generator/justfile:36",
       "has": "uv run -m cli release",
-      "what": "Writes the version and the changelog of a release of the SDKs; the workflow publishes it.",
-      "in_daodan": "not measured"
+      "what": "Prepares a release of the SDKs: writes the OpenAPI documents, both SDKs and the documentation schema again with the given version, moves the unreleased notes of sdk/CHANGELOG.md under it and creates a git commit.",
+      "in_daodan": "not measured",
+      "note": "It publishes nothing by itself: CI publishes both SDKs when the commit reaches main. --skip-commit leaves the commit out."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "generator",
       "root": "sdk/generator",
       "argv": [
@@ -6667,7 +6643,7 @@
       "grade": "dichiarato",
       "declared_in": "sdk/generator/justfile:39",
       "has": "--prerelease",
-      "what": "Does the same for a pre-release.",
+      "what": "Prepares a pre-release of the SDKs: writes the OpenAPI documents, both SDKs and the documentation schema again with the pre-release version and creates a git commit. It leaves the changelog as it is.",
       "in_daodan": "not measured"
     },
     {
@@ -6716,7 +6692,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "polar-docs",
       "root": "docs",
       "argv": [
@@ -6755,7 +6731,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "polar@server",
       "root": "server",
       "argv": [
@@ -6778,7 +6754,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "polar@server",
       "root": "server",
       "argv": [
@@ -6800,7 +6776,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "polar@server",
       "root": "server",
       "argv": [
@@ -6817,11 +6793,12 @@
       "has": "scripts.webhook_trigger",
       "from_docs": true,
       "configured_in": "server/scripts/webhook_trigger.py:1",
-      "what": "Sends again the webhooks not delivered since a day.",
-      "in_daodan": "not measured"
+      "what": "Queues for sending the webhook events created since a day that have no delivery attempt yet.",
+      "in_daodan": "not measured",
+      "note": "An event with a failed attempt is not picked up, although the page says that it retries every event."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "polar@server",
       "root": "server",
       "argv": [
@@ -6829,16 +6806,18 @@
         "run",
         "python",
         "-m",
-        "scripts.rehash_oauth2_client_secrets"
+        "scripts.rehash_oauth2_client_secrets",
+        "--execute"
       ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "handbook/engineering/oncall/rotate-secret.mdx:98",
-      "has": "scripts.rehash_oauth2_client_secrets",
+      "has": "scripts.rehash_oauth2_client_secrets --execute",
       "from_docs": true,
       "configured_in": "server/scripts/rehash_oauth2_client_secrets.py:1",
       "what": "Hashes the secrets of the OAuth clients again after the hash secret changes.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Without --execute it only counts the rows. It rewrites the hashes in the database."
     },
     {
       "kind": "deploys",
@@ -7426,6 +7405,2572 @@
       },
       "note": "a person syncs a blueprint by hand in the Render dashboard (handbook/engineering/oncall/deploy-infra.mdx:8); autoDeploy is off",
       "what": "Runs the Tailscale router as a worker on Render.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "polar@server",
+      "root": "server",
+      "argv": [
+        "ruff",
+        "format",
+        ".",
+        "&&",
+        "ruff",
+        "check",
+        "--fix",
+        ".",
+        "&&",
+        "task",
+        "lint_ast"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/pyproject.toml:117",
+      "has": "ruff format . && ruff check --fix . && task lint_ast",
+      "also_in": [
+        "DEVELOPMENT.md:322",
+        "server/AGENTS.md:12"
+      ],
+      "what": "Formats the server with ruff, fixes the lint findings it can and runs the custom rules.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "polar@server",
+      "root": "server",
+      "argv": [
+        "ruff",
+        "format",
+        "--check",
+        ".",
+        "&&",
+        "ruff",
+        "check",
+        ".",
+        "&&",
+        "task",
+        "lint_ast"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/pyproject.toml:118",
+      "has": "ruff format --check . && ruff check . && task lint_ast",
+      "also_in": [
+        ".github/workflows/test_server.yaml:94"
+      ],
+      "what": "Checks the format and the lint rules of the server with ruff and runs the custom rules, without changing files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "polar@server",
+      "root": "server",
+      "argv": [
+        "python",
+        "-m",
+        "scripts.linters"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/pyproject.toml:119",
+      "has": "python -m scripts.linters",
+      "what": "Runs all the project's own lint rules on the syntax tree of the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "polar@server",
+      "root": "server",
+      "argv": [
+        "python",
+        "-m",
+        "scripts.linters",
+        "--only",
+        "subquery"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/pyproject.toml:120",
+      "has": "python -m scripts.linters --only subquery",
+      "what": "Runs only the custom rule on subqueries that do not narrow their columns.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "polar@server",
+      "root": "server",
+      "argv": [
+        "python",
+        "-m",
+        "scripts.linters",
+        "--only",
+        "org-scope"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/pyproject.toml:121",
+      "has": "python -m scripts.linters --only org-scope",
+      "also_in": [
+        "server/AGENTS.md:88"
+      ],
+      "what": "Runs only the custom rule on organization filters that bypass the shared helper.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "polar@server",
+      "root": "server",
+      "argv": [
+        "mypy",
+        "--num-workers",
+        "2",
+        "polar",
+        "scripts",
+        "tests",
+        "benchmarks"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/pyproject.toml:122",
+      "has": "mypy --num-workers 2 polar scripts tests benchmarks",
+      "also_in": [
+        ".github/workflows/test_server.yaml:98",
+        "DEVELOPMENT.md:323",
+        "server/AGENTS.md:13"
+      ],
+      "what": "Checks the types of the server, its scripts, tests and benchmarks with mypy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "polar@server",
+      "root": "server",
+      "argv": [
+        "python",
+        "-m",
+        "scripts.db",
+        "reparent"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/pyproject.toml:125",
+      "has": "python -m scripts.db reparent",
+      "what": "Tries to repair two conflicting Alembic heads by giving the newest migration another parent.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "polar@server",
+      "root": "server",
+      "argv": [
+        "python",
+        "-m",
+        "scripts.check_migrations"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/pyproject.toml:126",
+      "has": "python -m scripts.check_migrations",
+      "also_in": [
+        ".github/workflows/test_server.yaml:382"
+      ],
+      "what": "Checks the heads and the file names of the migrations and the staged removal of columns.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "polar@server",
+      "root": "server",
+      "argv": [
+        "find",
+        "*",
+        "-name",
+        "*.pyc",
+        "-delete",
+        "&&",
+        "find",
+        "*",
+        "-name",
+        "__pycache__",
+        "-delete"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/pyproject.toml:128",
+      "has": "find * -name '*.pyc' -delete && find * -name '__pycache__' -delete",
+      "what": "Deletes the compiled Python files of the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "polar@server",
+      "root": "server",
+      "argv": [
+        "python",
+        "-m",
+        "polar.verify_github_app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/pyproject.toml:129",
+      "has": "python -m polar.verify_github_app",
+      "what": "Verifies that the GitHub App of the server is configured correctly.",
+      "in_daodan": "not measured",
+      "note": "The module polar.verify_github_app is not in the repository at this commit."
+    },
+    {
+      "kind": "checks",
+      "unit": "polar@server",
+      "root": "server",
+      "argv": [
+        "uv",
+        "run",
+        "alembic",
+        "check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test_server.yaml:510",
+      "has": "uv run alembic check",
+      "what": "Checks that the database after the migrations matches the models.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "polar@server",
+      "root": ".",
+      "argv": [
+        "python3",
+        "server/scripts/check_env_vars.py"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test_server.yaml:277",
+      "has": "python3 server/scripts/check_env_vars.py",
+      "also_in": [
+        "server/scripts/check_env_vars.py:11"
+      ],
+      "what": "Reports the POLAR_ variables that Terraform provides and nothing reads.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "polar@server",
+      "root": "server",
+      "argv": [
+        "uv",
+        "run",
+        "alembic",
+        "revision",
+        "--autogenerate",
+        "-m",
+        "description"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/AGENTS.md:16",
+      "has": "uv run alembic revision --autogenerate -m \"description\"",
+      "from_docs": true,
+      "also_in": [
+        "server/migrations/README.md:5"
+      ],
+      "what": "Writes a new database migration from the changes of the models.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-pkg",
+      "root": "server/emails",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist",
+        "bin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/emails/package.json:10",
+      "has": "rm -rf dist bin",
+      "what": "Deletes the build output of the e-mail templates.",
+      "in_daodan": "not measured",
+      "note": "The build script runs it first."
+    },
+    {
+      "kind": "checks",
+      "unit": "react-email-pkg",
+      "root": "server/emails",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/emails/package.json:13",
+      "has": "tsc --noEmit",
+      "also_in": [
+        ".github/workflows/test_server.yaml:130"
+      ],
+      "what": "Checks the types of the e-mail templates.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "react-email-pkg",
+      "root": "server/emails",
+      "argv": [
+        "oxfmt",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/emails/package.json:14",
+      "has": "oxfmt src",
+      "what": "Formats the sources of the e-mail templates with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "react-email-pkg",
+      "root": "server/emails",
+      "argv": [
+        "oxfmt",
+        "--check",
+        "src",
+        "&&",
+        "oxlint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/emails/package.json:15",
+      "has": "oxfmt --check src && oxlint .",
+      "also_in": [
+        ".github/workflows/test_server.yaml:126"
+      ],
+      "what": "Checks the format of the e-mail templates and lints them with oxlint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "image-resizer",
+      "root": "lambda/image-resizer",
+      "argv": [
+        "ruff",
+        "format",
+        ".",
+        "&&",
+        "ruff",
+        "check",
+        "--fix",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lambda/image-resizer/pyproject.toml:25",
+      "has": "ruff format . && ruff check --fix .",
+      "what": "Formats the image resizer with ruff and fixes the lint findings it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "image-resizer",
+      "root": "lambda/image-resizer",
+      "argv": [
+        "ruff",
+        "format",
+        "--check",
+        ".",
+        "&&",
+        "ruff",
+        "check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lambda/image-resizer/pyproject.toml:26",
+      "has": "ruff format --check . && ruff check .",
+      "also_in": [
+        ".github/workflows/test_lambda.yaml:68"
+      ],
+      "what": "Checks the format and the lint rules of the image resizer with ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "image-resizer",
+      "root": "lambda/image-resizer",
+      "argv": [
+        "mypy",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lambda/image-resizer/pyproject.toml:27",
+      "has": "mypy .",
+      "also_in": [
+        ".github/workflows/test_lambda.yaml:72"
+      ],
+      "what": "Checks the types of the image resizer with mypy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "web",
+      "root": "clients/apps/web",
+      "argv": [
+        "cp",
+        "src/app/(main)/(website)/(landing)/(mdx)/legal/acceptable-use-policy/page.mdx",
+        "src/app/(main)/onboarding/validate-description/acceptable-use-policy.mdx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/apps/web/package.json:6",
+      "has": "cp \\\"src/app/(main)/(website)/(landing)/(mdx)/legal/acceptable-use-policy/page.mdx\\\" \\\"src/app/(main)/onboarding/validate-description/acceptable-use-policy.mdx\\\"",
+      "what": "Copies the acceptable use policy next to the page that checks the description in onboarding.",
+      "in_daodan": "not measured",
+      "note": "The dev script and the script before the build run it."
+    },
+    {
+      "kind": "checks",
+      "unit": "web",
+      "root": "clients/apps/web",
+      "argv": [
+        "oxfmt",
+        "./src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/apps/web/package.json:11",
+      "has": "oxfmt ./src",
+      "what": "Formats the sources of the web app with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "web",
+      "root": "clients/apps/web",
+      "argv": [
+        "oxfmt",
+        "--check",
+        "./src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/apps/web/package.json:12",
+      "has": "oxfmt --check ./src",
+      "what": "Checks the format of the sources of the web app with oxfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "web",
+      "root": "clients/apps/web",
+      "argv": [
+        "oxlint",
+        "--type-aware",
+        "$(git diff --name-only --relative --diff-filter=ACMR HEAD | grep -E \\.(cjs|js|jsx|mjs|ts|tsx)$)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/apps/web/package.json:13",
+      "has": "oxlint --type-aware $(git diff --name-only --relative --diff-filter=ACMR HEAD | grep -E '\\\\.(cjs|js|jsx|mjs|ts|tsx)$')",
+      "what": "Lints with oxlint, using the types, only the files of the web app changed since the last commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "web",
+      "root": "clients/apps/web",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/apps/web/package.json:17",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the web app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@polar-sh/app",
+      "root": "clients/apps/app",
+      "argv": [
+        "node",
+        "./scripts/reset-project.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/apps/app/package.json:7",
+      "has": "node ./scripts/reset-project.js",
+      "what": "Runs the project reset script of the mobile app.",
+      "in_daodan": "not measured",
+      "note": "The script file is not in the repository at this commit."
+    },
+    {
+      "kind": "debug",
+      "unit": "@polar-sh/app",
+      "root": "clients/apps/app",
+      "argv": [
+        "node",
+        "tooling/push-notifications/send-push.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/apps/app/package.json:21",
+      "has": "node tooling/push-notifications/send-push.js",
+      "what": "Sends a sample push notification to the mobile app in the simulator.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/app",
+      "root": "clients/apps/app",
+      "argv": [
+        "oxfmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/apps/app/package.json:18",
+      "has": "oxfmt",
+      "what": "Formats the mobile app with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/app",
+      "root": "clients/apps/app",
+      "argv": [
+        "oxfmt",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/apps/app/package.json:19",
+      "has": "oxfmt --check",
+      "what": "Checks the format of the mobile app with oxfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/app",
+      "root": "clients/apps/app",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/apps/app/package.json:20",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the mobile app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@polar-sh/cli",
+      "root": "clients/packages/cli",
+      "argv": [
+        "bun",
+        "scripts/docs.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/cli/package.json:14",
+      "has": "bun scripts/docs.ts",
+      "what": "Regenerates the reference of the commands from the CLI itself.",
+      "in_daodan": "not measured",
+      "note": "docs:check runs the same script with --check and only compares."
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/cli",
+      "root": "clients/packages/cli",
+      "argv": [
+        "bun",
+        "scripts/docs.ts",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/cli/package.json:15",
+      "has": "bun scripts/docs.ts --check",
+      "also_in": [
+        ".github/workflows/test_client.yaml:138"
+      ],
+      "what": "Checks that the reference of the commands matches the CLI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/cli",
+      "root": "clients/packages/cli",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/cli/package.json:17",
+      "has": "tsc --noEmit",
+      "also_in": [
+        ".github/workflows/release_cli.yml:70"
+      ],
+      "what": "Checks the types of the CLI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/cli",
+      "root": "clients/packages/cli",
+      "argv": [
+        "pnpm",
+        "format:check",
+        "&&",
+        "pnpm",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/cli/package.json:19",
+      "has": "pnpm format:check && pnpm lint",
+      "what": "Checks the format of the CLI and lints it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/cli",
+      "root": "clients/packages/cli",
+      "argv": [
+        "oxfmt",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/cli/package.json:20",
+      "has": "oxfmt .",
+      "what": "Formats the CLI with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/cli",
+      "root": "clients/packages/cli",
+      "argv": [
+        "oxfmt",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/cli/package.json:21",
+      "has": "oxfmt --check .",
+      "also_in": [
+        ".github/workflows/release_cli.yml:68"
+      ],
+      "what": "Checks the format of the CLI with oxfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/cli",
+      "root": "clients/packages/cli",
+      "argv": [
+        "oxlint",
+        "--type-aware",
+        "--deny-warnings",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/cli/package.json:22",
+      "has": "oxlint --type-aware --deny-warnings .",
+      "also_in": [
+        ".github/workflows/release_cli.yml:69"
+      ],
+      "what": "Lints the CLI with oxlint, using the types; a warning is a failure.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/i18n",
+      "root": "clients/packages/i18n",
+      "argv": [
+        "tsx",
+        "scripts/validate.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/i18n/package.json:16",
+      "has": "tsx scripts/validate.ts",
+      "also_in": [
+        ".github/workflows/test_client.yaml:68"
+      ],
+      "what": "Checks the translations against the English texts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/i18n",
+      "root": "clients/packages/i18n",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/i18n/package.json:17",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the translations package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/sdk",
+      "root": "sdk/typescript",
+      "argv": [
+        "oxfmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sdk/typescript/package.json:213",
+      "has": "oxfmt",
+      "also_in": [
+        "sdk/typescript/justfile:14"
+      ],
+      "what": "Formats the TypeScript SDK with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/sdk",
+      "root": "sdk/typescript",
+      "argv": [
+        "oxfmt",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sdk/typescript/package.json:214",
+      "has": "oxfmt --check",
+      "also_in": [
+        "sdk/typescript/justfile:10"
+      ],
+      "what": "Checks the format of the TypeScript SDK with oxfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/sdk",
+      "root": "sdk/typescript",
+      "argv": [
+        "oxlint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sdk/typescript/package.json:215",
+      "has": "oxlint",
+      "also_in": [
+        "sdk/typescript/justfile:11"
+      ],
+      "what": "Lints the TypeScript SDK with oxlint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/sdk",
+      "root": "sdk/typescript",
+      "argv": [
+        "oxlint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sdk/typescript/package.json:216",
+      "has": "oxlint --fix",
+      "also_in": [
+        "sdk/typescript/justfile:15"
+      ],
+      "what": "Lints the TypeScript SDK with oxlint and fixes what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/sdk",
+      "root": "sdk/typescript",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sdk/typescript/package.json:217",
+      "has": "tsc --noEmit",
+      "also_in": [
+        "sdk/typescript/justfile:21"
+      ],
+      "what": "Checks the types of the TypeScript SDK.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "generator",
+      "root": "sdk/generator",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "format",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sdk/generator/justfile:7",
+      "has": "uv run ruff format .",
+      "what": "The recipe lint formats the generator with ruff, then fixes the lint findings it can and checks the types with ty.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "generator",
+      "root": "sdk/generator",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sdk/generator/justfile:12",
+      "has": "uv run ruff format --check .",
+      "also_in": [
+        ".github/workflows/test_sdk.yaml:93"
+      ],
+      "what": "The recipe lint-check checks the format of the generator with ruff, then its lint rules and its types with ty.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "generator",
+      "root": "sdk/generator",
+      "argv": [
+        "uv",
+        "run",
+        "-m",
+        "cli",
+        "release",
+        "--dry-run",
+        "{{version}}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sdk/generator/justfile:42",
+      "has": "uv run -m cli release --dry-run {{version}}",
+      "what": "Shows what a release of the SDKs would change, without making changes.",
+      "in_daodan": "not measured",
+      "note": "A dry run."
+    },
+    {
+      "kind": "maintains",
+      "unit": "generator",
+      "root": "sdk/generator",
+      "argv": [
+        "uv",
+        "run",
+        "-m",
+        "cli",
+        "release",
+        "--dry-run",
+        "{{version}}",
+        "--prerelease",
+        "{{prerelease}}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sdk/generator/justfile:45",
+      "has": "uv run -m cli release --dry-run {{version}} --prerelease {{prerelease}}",
+      "what": "Shows what a pre-release of the SDKs would change, without making changes.",
+      "in_daodan": "not measured",
+      "note": "A dry run."
+    },
+    {
+      "kind": "checks",
+      "unit": "polar-docs",
+      "root": "docs",
+      "argv": [
+        "mintlify",
+        "broken-links"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/package.json:10",
+      "has": "mintlify broken-links",
+      "also_in": [
+        ".github/workflows/docs_links.yaml:52"
+      ],
+      "what": "Looks for broken links in the documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "polar-handbook",
+      "root": "handbook",
+      "argv": [
+        "mintlify",
+        "broken-links"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "handbook/package.json:10",
+      "has": "mintlify broken-links",
+      "what": "Looks for broken links in the handbook.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": "terraform",
+      "argv": [
+        "terraform",
+        "fmt",
+        "-check",
+        "-recursive",
+        "-diff"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/terraform.yaml:31",
+      "has": "terraform fmt -check -recursive -diff",
+      "what": "Checks the format of all the Terraform files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": "terraform",
+      "argv": [
+        "tflint",
+        "--init"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/terraform.yaml:47",
+      "has": "tflint --init",
+      "what": "Installs the plugins of the Terraform linter.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": "terraform",
+      "argv": [
+        "tflint",
+        "--recursive",
+        "--format=compact"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/terraform.yaml:51",
+      "has": "tflint --recursive --format=compact",
+      "what": "Lints all the Terraform modules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": "terraform",
+      "argv": [
+        "terraform",
+        "init",
+        "-input=false"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/terraform_drift.yaml:63",
+      "has": "terraform init -input=false",
+      "what": "Gets the providers and the state of each Terraform workspace before the drift check.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": "terraform",
+      "argv": [
+        "terraform",
+        "plan",
+        "-input=false",
+        "-detailed-exitcode"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/terraform_drift.yaml:70",
+      "has": "terraform plan -input=false -detailed-exitcode",
+      "what": "Compares each deployed Terraform workspace with its files and reports the drift.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "uv",
+        "run",
+        "--with",
+        "ruff",
+        "ruff",
+        "check",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test_dev_cli.yaml:47",
+      "has": "uv run --with ruff ruff check .",
+      "what": "Lints the development CLI with ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "status"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/status.py:146",
+      "has": "def status(",
+      "also_in": [
+        "dev/cli/README.md:68"
+      ],
+      "what": "Shows the state of the whole development environment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "stop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/stop.py:12",
+      "has": "def stop(",
+      "also_in": [
+        "dev/cli/README.md:46"
+      ],
+      "what": "Stops the development services by closing their tmux session.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/down.py:12",
+      "has": "def down(",
+      "also_in": [
+        "dev/cli/README.md:36",
+        "dev/cli/README.md:37"
+      ],
+      "what": "Stops the local infrastructure.",
+      "in_daodan": "not measured",
+      "note": "With --volumes it also deletes the data."
+    },
+    {
+      "kind": "maintains",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "reset"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/reset.py:19",
+      "has": "def reset(",
+      "also_in": [
+        "dev/cli/README.md:38"
+      ],
+      "what": "Removes the containers, the volumes, the installed dependencies, the environment files and the web build.",
+      "in_daodan": "not measured",
+      "note": "It erases the local data; --force skips the question."
+    },
+    {
+      "kind": "maintains",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "logs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/logs.py:13",
+      "has": "def logs(",
+      "what": "Shows the logs of the infrastructure containers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "kill-ports"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/killports.py:31",
+      "has": "kill-ports",
+      "what": "Stops whatever listens on the development ports of the web app and the API.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "snap"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/snap.py:1029",
+      "has": "def snap(",
+      "also_in": [
+        "DEVELOPMENT.md:473",
+        "dev/cli/README.md:87"
+      ],
+      "runner": "playwright",
+      "what": "Takes screenshots of pages on two branches with Playwright and reports the visual differences.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "switch",
+        "<branch>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/switch.py:61",
+      "has": "def switch(",
+      "also_in": [
+        "dev/cli/README.md:52"
+      ],
+      "what": "Stops the web server, changes the Git branch, deletes the web build and starts the web server again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "intensify",
+        "<image>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/intensify.py:135",
+      "has": "def intensify(",
+      "what": "Makes an animated emoji for Slack from an image or an emoji.",
+      "in_daodan": "not measured",
+      "note": "A helper for the team, not for the product."
+    },
+    {
+      "kind": "maintains",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "enable-payments",
+        "<slug>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/enable_payments.py:9",
+      "has": "enable-payments",
+      "what": "Enables payments for an organization of the local database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "portal-urls"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/portal_urls.py:34",
+      "has": "portal-urls",
+      "also_in": [
+        "DEVELOPMENT.md:494"
+      ],
+      "what": "Prints the addresses of the customer portal with a new session, for use with dev snap.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "docker",
+        "down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/docker.py:790",
+      "has": "docker_app.command(\"down\")",
+      "also_in": [
+        "DEVELOPMENT.md:397",
+        "dev/cli/README.md:116"
+      ],
+      "what": "Stops the containers of this instance.",
+      "in_daodan": "not measured",
+      "note": "With --all it also stops the shared infrastructure."
+    },
+    {
+      "kind": "maintains",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "docker",
+        "logs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/docker.py:827",
+      "has": "docker_app.command(\"logs\")",
+      "also_in": [
+        "DEVELOPMENT.md:391"
+      ],
+      "what": "Shows the logs of an application or infrastructure container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "docker",
+        "ps"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/docker.py:854",
+      "has": "docker_app.command(\"ps\")",
+      "what": "Lists the running containers of the shared infrastructure and of this instance.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "docker",
+        "restart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/docker.py:865",
+      "has": "docker_app.command(\"restart\")",
+      "what": "Restarts the named containers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "docker",
+        "shell"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/docker.py:923",
+      "has": "docker_app.command(\"shell\")",
+      "also_in": [
+        "DEVELOPMENT.md:403"
+      ],
+      "what": "Opens a shell in a container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "docker",
+        "exec"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/docker.py:939",
+      "has": "\"exec\"",
+      "also_in": [
+        "dev/cli/README.md:115"
+      ],
+      "what": "Runs one command in a container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "docker",
+        "cleanup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/docker.py:965",
+      "has": "docker_app.command(\"cleanup\")",
+      "what": "Removes the containers of this instance and its data in Postgres, Redis and the object storage.",
+      "in_daodan": "not measured",
+      "note": "It erases data."
+    },
+    {
+      "kind": "maintains",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "docker",
+        "ports"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/docker.py:1043",
+      "has": "docker_app.command(\"ports\")",
+      "also_in": [
+        "DEVELOPMENT.md:441"
+      ],
+      "what": "Prints the ports and the names of the resources of this instance.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "docker",
+        "launch-json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/docker.py:1086",
+      "has": "docker_app.command(\"launch-json\")",
+      "what": "Writes .claude/launch.json with the ports of this instance.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "docker",
+        "set-instance",
+        "<n>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/docker.py:1149",
+      "has": "docker_app.command(\"set-instance\")",
+      "what": "Fixes the instance number of this worktree in its environment file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "docker",
+        "clear-instance"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/docker.py:1191",
+      "has": "docker_app.command(\"clear-instance\")",
+      "what": "Removes the fixed instance number of this worktree.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "docker",
+        "list"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/docker.py:1199",
+      "has": "docker_app.command(\"list\")",
+      "what": "Lists the known instances with their path, date and state.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "dev/cli",
+      "root": "dev/cli",
+      "argv": [
+        "dev",
+        "docker",
+        "prune"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/cli/commands/docker.py:1252",
+      "has": "docker_app.command(\"prune\")",
+      "what": "Forgets the instances whose folder no longer exists and removes their data.",
+      "in_daodan": "not measured",
+      "note": "It erases data; --force skips the question."
+    },
+    {
+      "kind": "checks",
+      "unit": "mcp",
+      "root": "clients/apps/mcp",
+      "argv": [
+        "pnpm",
+        "generate",
+        "&&",
+        "cf",
+        "workers",
+        "types",
+        "&&",
+        "tsc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/apps/mcp/package.json:11",
+      "has": "pnpm generate && cf workers types && tsc",
+      "what": "Checks the types of the MCP server, after generating the API description and the types of the worker.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "polar@clients",
+      "root": "clients",
+      "argv": [
+        "oxlint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/package.json:8",
+      "has": "oxlint .",
+      "also_in": [
+        ".github/workflows/test_client.yaml:65",
+        "DEVELOPMENT.md:345"
+      ],
+      "what": "Lints the workspace of the clients with oxlint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "polar@clients",
+      "root": "clients",
+      "argv": [
+        "oxlint",
+        "--fix",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/package.json:9",
+      "has": "oxlint --fix .",
+      "what": "Lints the workspace of the clients and fixes what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "polar@clients",
+      "root": "clients",
+      "argv": [
+        "turbo",
+        "run",
+        "typecheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/package.json:10",
+      "has": "turbo run typecheck",
+      "also_in": [
+        ".github/workflows/test_client.yaml:71",
+        "DEVELOPMENT.md:346"
+      ],
+      "what": "Checks the types of every package of the workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "polar@clients",
+      "root": "clients",
+      "argv": [
+        "oxfmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/package.json:13",
+      "has": "oxfmt",
+      "what": "Formats the workspace of the clients with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "polar@clients",
+      "root": "clients",
+      "argv": [
+        "oxfmt",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/package.json:14",
+      "has": "oxfmt --check",
+      "also_in": [
+        ".github/workflows/test_client.yaml:62"
+      ],
+      "what": "Checks the format of the workspace of the clients with oxfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "polar@clients",
+      "root": "clients",
+      "argv": [
+        "knip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/package.json:15",
+      "has": "knip",
+      "what": "Looks for unused files, exports and dependencies in the workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "polar@clients",
+      "root": "clients",
+      "argv": [
+        "npx",
+        "only-allow",
+        "pnpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/package.json:17",
+      "has": "npx only-allow pnpm",
+      "what": "Stops an installation of the workspace that does not use pnpm.",
+      "in_daodan": "not measured",
+      "note": "The package manager runs it before the installation."
+    },
+    {
+      "kind": "maintains",
+      "unit": "polar@clients",
+      "root": "clients",
+      "argv": [
+        "pnpm",
+        "changeset"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "handbook/engineering/guides/release-checkout.mdx:23",
+      "has": "pnpm changeset",
+      "from_docs": true,
+      "what": "Writes a new changeset that says which packages change and how, for the next release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/nuxt",
+      "root": "clients/adapters/nuxt",
+      "argv": [
+        "vue-tsc",
+        "--noEmit",
+        "&&",
+        "cd",
+        "playground",
+        "&&",
+        "vue-tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/adapters/nuxt/package.json:45",
+      "has": "vue-tsc --noEmit && cd playground && vue-tsc --noEmit",
+      "what": "Checks the types of the Nuxt adapter and of its playground.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/nuxt",
+      "root": "clients/adapters/nuxt",
+      "argv": [
+        "oxfmt",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/adapters/nuxt/package.json:41",
+      "has": "oxfmt .",
+      "what": "Formats the Nuxt adapter with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/nuxt",
+      "root": "clients/adapters/nuxt",
+      "argv": [
+        "oxfmt",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/adapters/nuxt/package.json:42",
+      "has": "oxfmt --check .",
+      "what": "Checks the format of the Nuxt adapter with oxfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "polar-sdk",
+      "root": "sdk/python",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "check",
+        "--fix",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sdk/python/justfile:7",
+      "has": "uv run ruff check --fix .",
+      "what": "The recipe lint fixes the lint findings of the Python SDK with ruff, then formats it and checks the types with ty.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "polar-sdk",
+      "root": "sdk/python",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sdk/python/justfile:12",
+      "has": "uv run ruff format --check .",
+      "what": "The recipe lint-check checks the format of the Python SDK with ruff, then its lint rules and its types with ty.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "api",
+        "--method",
+        "PUT",
+        "/repos/${{ github.repository }}/rulesets/${{ vars.DEPLOY_LOCK_RULESET_ID }}",
+        "-f",
+        "enforcement=active"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-lock.yml:28",
+      "has": "gh api --method PUT",
+      "what": "Locks the deployments by turning on a ruleset of the repository.",
+      "in_daodan": "not measured",
+      "note": "It runs only by hand."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "api",
+        "--method",
+        "PUT",
+        "/repos/${{ github.repository }}/rulesets/${{ vars.DEPLOY_LOCK_RULESET_ID }}",
+        "-f",
+        "enforcement=disabled"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-unlock.yml:23",
+      "has": "gh api --method PUT",
+      "what": "Unlocks the deployments by turning off the ruleset.",
+      "in_daodan": "not measured",
+      "note": "It runs only by hand."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "api",
+        "--method",
+        "PUT",
+        "/repos/${{ github.repository }}/rulesets/${{ vars.MIGRATIONS_LOCK_RULESET_ID }}",
+        "-f",
+        "enforcement=active"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/migrations-lock.yml:33",
+      "has": "gh api --method PUT",
+      "what": "Locks the migrations by turning on a ruleset, after setting the variable MIGRATIONS_LOCKED to true.",
+      "in_daodan": "not measured",
+      "note": "It runs only by hand."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "api",
+        "--method",
+        "PUT",
+        "/repos/${{ github.repository }}/rulesets/${{ vars.MIGRATIONS_LOCK_RULESET_ID }}",
+        "-f",
+        "enforcement=disabled"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/migrations-unlock.yml:23",
+      "has": "gh api --method PUT",
+      "what": "Unlocks the migrations by turning off the ruleset, then sets the variable MIGRATIONS_LOCKED to false.",
+      "in_daodan": "not measured",
+      "note": "It runs only by hand."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "./.github/actions/maintenance-mode"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/enable_maintenance_mode.yml:19",
+      "has": "./.github/actions/maintenance-mode",
+      "also_in": [
+        ".github/workflows/enable_maintenance_mode.yml:29"
+      ],
+      "what": "Turns on the maintenance rule of the web app and of the API at Cloudflare.",
+      "in_daodan": "not measured",
+      "note": "It runs only by hand."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "./.github/actions/maintenance-mode"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/disable_maintenance_mode.yml:19",
+      "has": "./.github/actions/maintenance-mode",
+      "also_in": [
+        ".github/workflows/disable_maintenance_mode.yml:29"
+      ],
+      "what": "Turns off the maintenance rule of the web app and of the API at Cloudflare.",
+      "in_daodan": "not measured",
+      "note": "It runs only by hand."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/emergency_merge.yml:85",
+      "has": "actions/github-script@v9",
+      "what": "Merges a pull request at once when an authorized person comments /emergency, without review and checks.",
+      "in_daodan": "not measured",
+      "note": "The other steps of the job check the rights, label the pull request and take the others out of the merge queue."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "calibreapp/image-actions@1.5.0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/compress_images.yaml:22",
+      "has": "calibreapp/image-actions@1.5.0",
+      "what": "Compresses the images a pull request adds or changes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/unapproved_merges_report.yml:17",
+      "has": "actions/github-script@v9",
+      "what": "Collects every week the pull requests merged without approval, for a report on Slack.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "python3",
+        ".github/scripts/deploy_timings.py",
+        "$RUN_ID"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-timings.yml:28",
+      "has": "python3 .github/scripts/deploy_timings.py \"$RUN_ID\"",
+      "what": "Sends the timing of a finished deployment to PostHog.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-notify.yml:29",
+      "has": "actions/github-script@v9",
+      "what": "Tells Slack how a deployment goes and ends.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "anthropics/claude-code-action"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/agentic-review.yml:63",
+      "has": "anthropics/claude-code-action",
+      "what": "Reviews every week with a model the usage dashboards of the CLI and of the MCP server, and a later job opens a draft pull request with the improvements.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": "terraform/scripts",
+      "argv": [
+        "./plan-diff.sh",
+        "[-w|--whitespace]",
+        "run-XXXXXXXX",
+        "[FILTER]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "terraform/scripts/plan-diff.sh:7",
+      "has": "./plan-diff.sh [-w|--whitespace] run-XXXXXXXX [FILTER]",
+      "what": "Prints what a plan of Terraform Cloud changes, value by value.",
+      "in_daodan": "not measured",
+      "note": "It shows values the web page hides as sensitive."
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/adapter-utils",
+      "root": "clients/adapters/adapter-utils",
+      "argv": [
+        "oxfmt",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/adapters/adapter-utils/package.json:29",
+      "has": "oxfmt .",
+      "what": "Formats the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/better-auth",
+      "root": "clients/adapters/better-auth",
+      "argv": [
+        "oxfmt",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/adapters/better-auth/package.json:45",
+      "has": "oxfmt .",
+      "what": "Formats the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/nextjs",
+      "root": "clients/adapters/nextjs",
+      "argv": [
+        "oxfmt",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/adapters/nextjs/package.json:29",
+      "has": "oxfmt .",
+      "what": "Formats the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/tanstack-start",
+      "root": "clients/adapters/tanstack-start",
+      "argv": [
+        "oxfmt",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/adapters/tanstack-start/package.json:29",
+      "has": "oxfmt .",
+      "what": "Formats the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/polar",
+      "root": "clients/packages/polar",
+      "argv": [
+        "oxfmt",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/polar/package.json:37",
+      "has": "oxfmt .",
+      "what": "Formats the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/adapter-utils",
+      "root": "clients/adapters/adapter-utils",
+      "argv": [
+        "oxfmt",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/adapters/adapter-utils/package.json:30",
+      "has": "oxfmt --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/better-auth",
+      "root": "clients/adapters/better-auth",
+      "argv": [
+        "oxfmt",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/adapters/better-auth/package.json:46",
+      "has": "oxfmt --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/nextjs",
+      "root": "clients/adapters/nextjs",
+      "argv": [
+        "oxfmt",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/adapters/nextjs/package.json:30",
+      "has": "oxfmt --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/tanstack-start",
+      "root": "clients/adapters/tanstack-start",
+      "argv": [
+        "oxfmt",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/adapters/tanstack-start/package.json:30",
+      "has": "oxfmt --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/polar",
+      "root": "clients/packages/polar",
+      "argv": [
+        "oxfmt",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/polar/package.json:38",
+      "has": "oxfmt --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "demo-app",
+      "root": "clients/apps/demo-app",
+      "argv": [
+        "oxfmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/apps/demo-app/package.json:6",
+      "has": "oxfmt",
+      "what": "Formats the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/orbit",
+      "root": "clients/packages/orbit",
+      "argv": [
+        "oxfmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/orbit/package.json:40",
+      "has": "oxfmt",
+      "what": "Formats the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "demo-app",
+      "root": "clients/apps/demo-app",
+      "argv": [
+        "oxfmt",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/apps/demo-app/package.json:7",
+      "has": "oxfmt --check",
+      "what": "Checks the format of the demo application with oxfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "orbit-playground",
+      "root": "clients/apps/orbit",
+      "argv": [
+        "oxfmt",
+        "./src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/apps/orbit/package.json:11",
+      "has": "oxfmt ./src",
+      "what": "Formats the sources of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/currency",
+      "root": "clients/packages/currency",
+      "argv": [
+        "oxfmt",
+        "./src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/currency/package.json:24",
+      "has": "oxfmt ./src",
+      "what": "Formats the sources of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/ui",
+      "root": "clients/packages/ui",
+      "argv": [
+        "oxfmt",
+        "./src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/ui/package.json:25",
+      "has": "oxfmt ./src",
+      "what": "Formats the sources of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "orbit-playground",
+      "root": "clients/apps/orbit",
+      "argv": [
+        "oxfmt",
+        "--check",
+        "./src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/apps/orbit/package.json:12",
+      "has": "oxfmt --check ./src",
+      "what": "Checks the format of the sources of the package with oxfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/currency",
+      "root": "clients/packages/currency",
+      "argv": [
+        "oxfmt",
+        "--check",
+        "./src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/currency/package.json:25",
+      "has": "oxfmt --check ./src",
+      "what": "Checks the format of the sources of the package with oxfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/ui",
+      "root": "clients/packages/ui",
+      "argv": [
+        "oxfmt",
+        "--check",
+        "./src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/ui/package.json:26",
+      "has": "oxfmt --check ./src",
+      "what": "Checks the format of the sources of the package with oxfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/adapter-utils",
+      "root": "clients/adapters/adapter-utils",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/adapters/adapter-utils/package.json:32",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/better-auth",
+      "root": "clients/adapters/better-auth",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/adapters/better-auth/package.json:47",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/nextjs",
+      "root": "clients/adapters/nextjs",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/adapters/nextjs/package.json:32",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/tanstack-start",
+      "root": "clients/adapters/tanstack-start",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/adapters/tanstack-start/package.json:32",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "orbit-playground",
+      "root": "clients/apps/orbit",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/apps/orbit/package.json:13",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/checkout",
+      "root": "clients/packages/checkout",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/checkout/package.json:16",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/client",
+      "root": "clients/packages/client",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/client/package.json:18",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/currency",
+      "root": "clients/packages/currency",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/currency/package.json:26",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/orbit",
+      "root": "clients/packages/orbit",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/orbit/package.json:41",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/ui",
+      "root": "clients/packages/ui",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/ui/package.json:27",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/sdk-e2e",
+      "root": "sdk/e2e",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sdk/e2e/package.json:11",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/polar",
+      "root": "clients/packages/polar",
+      "argv": [
+        "tsc",
+        "--noEmit",
+        "&&",
+        "tsc",
+        "--noEmit",
+        "-p",
+        "tsconfig.lint.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clients/packages/polar/package.json:40",
+      "has": "tsc --noEmit && tsc --noEmit -p tsconfig.lint.json",
+      "what": "Checks the types of the package, then those of its own lint rules in the folder lint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/sdk-e2e",
+      "root": "sdk/e2e",
+      "argv": [
+        "oxfmt",
+        "*.ts",
+        "package.json",
+        "tsconfig.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sdk/e2e/package.json:8",
+      "has": "oxfmt *.ts package.json tsconfig.json",
+      "what": "Formats the TypeScript scenarios of the SDK with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/sdk-e2e",
+      "root": "sdk/e2e",
+      "argv": [
+        "oxfmt",
+        "--check",
+        "*.ts",
+        "package.json",
+        "tsconfig.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sdk/e2e/package.json:9",
+      "has": "oxfmt --check *.ts package.json tsconfig.json",
+      "also_in": [
+        "sdk/e2e/justfile:18"
+      ],
+      "what": "Checks the format of the TypeScript scenarios of the SDK.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@polar-sh/sdk-e2e",
+      "root": "sdk/e2e",
+      "argv": [
+        "oxlint",
+        "*.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sdk/e2e/package.json:10",
+      "has": "oxlint *.ts",
+      "also_in": [
+        "sdk/e2e/justfile:19"
+      ],
+      "what": "Lints the TypeScript scenarios of the SDK with oxlint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "polar-sdk-e2e",
+      "root": "sdk/e2e",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sdk/e2e/justfile:16",
+      "has": "uv run ruff format --check .",
+      "also_in": [
+        "sdk/e2e/justfile:17",
+        ".github/workflows/test_sdk.yaml:114"
+      ],
+      "what": "Checks the format of the Python scenarios of the SDK with ruff, then their lint rules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "polar-sdk-e2e",
+      "root": "sdk/e2e",
+      "argv": [
+        "uv",
+        "run",
+        "ty",
+        "check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sdk/e2e/justfile:22",
+      "has": "uv run ty check .",
+      "also_in": [
+        ".github/workflows/test_sdk.yaml:115"
+      ],
+      "what": "Checks the types of the Python scenarios of the SDK with ty.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        ".claude/hooks/check-patterns.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".claude/settings.json:39",
+      "has": ".claude/hooks/check-patterns.sh",
+      "what": "Checks a file of the server against the conventions of the project before a coding agent changes it.",
       "in_daodan": "not measured"
     }
   ],
@@ -20517,7 +23062,12 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "release",
+        "checks",
+        "maintains"
+      ],
       "read_in": [
         ".github/actions/maintenance-mode/action.yml:30",
         ".github/actions/maintenance-mode/action.yml:31",
@@ -20537,7 +23087,12 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "release",
+        "checks",
+        "maintains"
+      ],
       "read_in": [
         ".github/actions/vercel-build/action.yml:33",
         ".github/workflows/agentic-review.yml:132",
@@ -20576,7 +23131,11 @@
       "name": "GITHUB_STEP_SUMMARY",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "release",
+        "checks",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/agentic-review.yml:129",
         ".github/workflows/release_packages.yml:65",
@@ -20594,7 +23153,9 @@
       "name": "GITHUB_RUN_NUMBER",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": ".github/workflows/agentic-review.yml:170",
       "required": false,
       "default_in": null,
@@ -20605,7 +23166,9 @@
       "name": "GITHUB_SHA",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "release"
+      ],
       "read_in": [
         ".github/workflows/deploy-environment.yml:94",
         ".github/workflows/deploy-environment.yml:179",
@@ -20624,7 +23187,10 @@
       "name": "RUNNER_TEMP",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "release",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/deploy.yml:550",
         ".github/workflows/deploy_image_resizer.yml:64",
@@ -20644,7 +23210,9 @@
       "name": "GITHUB_EVENT_NAME",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests"
+      ],
       "read_in": ".github/workflows/test_e2e.yaml:94",
       "required": false,
       "default_in": null,
@@ -20655,7 +23223,10 @@
       "name": "GITHUB_PATH",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "checks"
+      ],
       "read_in": [
         ".github/workflows/test_server.yaml:155",
         ".github/workflows/test_server.yaml:495"
@@ -20669,7 +23240,9 @@
       "name": "PATH",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "prepares"
+      ],
       "read_in": [
         "dev/cli/up_steps/02_setup_node.py:83"
       ],
@@ -21366,117 +23939,27 @@
     },
     {
       "class": "other_kind",
-      "unit": "polar@server",
-      "what": "lint, lint_check, lint_ast, lint_subquery, lint_org_scope, lint_types, db_reparent, check_migrations, clean, verify_github_app; in CI the alembic check (test_server.yaml:510), scripts/check_migrations.py and scripts/check_env_vars.py; in the documentation alembic revision",
-      "why": "lint, checks and helpers"
-    },
-    {
-      "class": "other_kind",
-      "unit": "react-email-pkg",
-      "what": "clean, typecheck, format, lint",
-      "why": "lint and format"
-    },
-    {
-      "class": "other_kind",
-      "unit": "image-resizer",
-      "what": "lint, lint_check, lint_types",
-      "why": "Lint checks."
-    },
-    {
-      "class": "other_kind",
-      "unit": "web",
-      "what": "copy-aup, format, format:check, lint:changed, typecheck",
-      "why": "lint and format; copy-aup is in prepares through prebuild"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@polar-sh/app",
-      "what": "reset-project, push:test, format, format:check, typecheck",
-      "why": "helpers, format and type checks"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@polar-sh/cli",
-      "what": "docs:generate, docs:check, typecheck, check, format, format:check, lint",
-      "why": "documentation and developer checks"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@polar-sh/i18n",
-      "what": "validate, typecheck",
-      "why": "checks"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@polar-sh/sdk",
-      "what": "fmt, fmt:check, lint, lint:fix, typecheck and the recipes lint, lint-fix and typecheck of sdk/typescript/justfile",
-      "why": "format, lint and type checks"
-    },
-    {
-      "class": "other_kind",
-      "unit": "generator",
-      "what": "lint, lint-check, release-dry, release-pre-dry",
-      "why": "lint and dry runs"
-    },
-    {
-      "class": "other_kind",
       "unit": "polar-docs",
-      "what": "broken-links and test, which only prints an error",
-      "why": "link check"
+      "what": "the declared test script",
+      "why": "It only prints an error and stops."
     },
     {
       "class": "other_kind",
       "unit": "polar-handbook",
-      "what": "broken-links and test, which only prints an error",
-      "why": "link check"
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "for the Terraform modules under terraform/: terraform fmt -check -recursive -diff, tflint --init, tflint --recursive --format=compact, terraform init and plan of the drift check",
-      "why": "format, lint and release"
+      "what": "the declared test script",
+      "why": "It only prints an error and stops."
     },
     {
       "class": "other_kind",
       "unit": "dev/cli",
-      "what": "uv run --with ruff ruff check . in CI; the other commands of the CLI: help, status, stop, down, reset, logs, kill-ports, snap, switch, intensify, enable-payments, portal-urls, and docker down, logs, ps, restart, shell, exec, cleanup, ports, launch-json, set-instance, clear-instance, list, prune",
-      "why": "lint and helpers of the local stack"
-    },
-    {
-      "class": "other_kind",
-      "unit": "mcp",
-      "what": "typecheck",
-      "why": "Static type checks."
+      "what": "dev help (dev/cli/cli.py:242)",
+      "why": "It only prints the list of the commands."
     },
     {
       "class": "outside_repository",
       "unit": null,
       "what": "the values of the production, sandbox and test environments",
       "why": "they are in Terraform Cloud variable sets, AWS Secrets Manager, GitHub secrets and the Vercel project"
-    },
-    {
-      "class": "other_kind",
-      "unit": "polar@clients",
-      "what": "workspace scripts lint, lint:fix, typecheck, format, format:check, knip, preinstall; pnpm changeset in the documentation",
-      "why": "lint, format, checks and release notes"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@polar-sh/nuxt",
-      "what": "test:types, format, format:check",
-      "why": "type checks and format"
-    },
-    {
-      "class": "other_kind",
-      "unit": "polar-sdk",
-      "what": "the lint and lint-check recipes of sdk/python/justfile",
-      "why": "lint"
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "the workflows that lock deployments and migrations, turn the maintenance mode on and off, merge in an emergency, compress images, report unapproved merges, time the deployments, tell Slack about them and review the dashboards; terraform/scripts/plan-diff.sh",
-      "why": "maintenance of the repository and of the running service, not of a build"
     },
     {
       "class": "port_not_declared",
@@ -21529,8 +24012,8 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "format, format:check, typecheck, lint and fmt of the other packages (the adapters, demo-app, orbit, checkout, client, currency, ui, polar, box-codemod, sdk/e2e, the backoffice assets); the script that makes a tech note of the handbook (handbook/README.md); the hook .claude/hooks/check-patterns.sh, which checks an edited file (.claude/settings.json)",
-      "why": "format, lint and type checks; the note is a text file"
+      "what": "the script ./tech-notes of handbook/README.md:13 and format or type check scripts of box-codemod and the backoffice assets",
+      "why": "The README names the script, but it is not in the repository at this commit; the manifests of the other two packages declare no such command."
     },
     {
       "class": "not_established",

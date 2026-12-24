@@ -2069,7 +2069,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "tailwind-merge",
       "root": "packages/tailwind-merge",
       "argv": [
@@ -2095,7 +2095,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@tailwind-merge/vite",
       "root": "packages/vite",
       "argv": [
@@ -2113,7 +2113,7 @@
       "note": "Given a version, patch, minor or major. No script pushes the commit and the tag."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@tailwind-merge/next",
       "root": "packages/next",
       "argv": [
@@ -2131,7 +2131,7 @@
       "note": "Given a version, patch, minor or major. No script pushes the commit and the tag."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "tailwind-merge",
       "root": "packages/tailwind-merge",
       "argv": [
@@ -2147,7 +2147,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@tailwind-merge/vite",
       "root": "packages/vite",
       "argv": [
@@ -2163,7 +2163,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@tailwind-merge/next",
       "root": "packages/next",
       "argv": [
@@ -2203,7 +2203,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "tailwind-merge",
       "root": "packages/tailwind-merge",
       "argv": [
@@ -2225,7 +2225,7 @@
           }
         ]
       },
-      "note": "npm receives the release later, when a person publishes the GitHub release."
+      "note": "The push to main starts the publication of the development builds on npm. npm receives the release itself later, when a person publishes the GitHub release."
     },
     {
       "kind": "prepares",
@@ -2446,6 +2446,398 @@
         ]
       },
       "note": "The action receives the token of the run as an input (.github/workflows/draft-release.yml:48)."
+    },
+    {
+      "kind": "checks",
+      "unit": "tailwind-merge-monorepo",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "--max-warnings",
+        "0",
+        ".",
+        "&&",
+        "pnpm",
+        "--recursive",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:8",
+      "has": "eslint --max-warnings 0 . && pnpm --recursive lint",
+      "also_in": [
+        ".github/workflows/test.yml:25",
+        ".github/workflows/npm-publish.yml:139",
+        "agents/tailwind-css-version-update.md:142"
+      ],
+      "what": "Lints the files of the root with ESLint, then runs the lint script of every package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tailwind-merge-monorepo",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--recursive",
+        "test:types"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:11",
+      "has": "pnpm --recursive test:types",
+      "also_in": [
+        ".github/workflows/test.yml:26"
+      ],
+      "what": "Runs the type check of every package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@tailwind-merge/configurator",
+      "root": "packages/configurator",
+      "argv": [
+        "eslint",
+        "--max-warnings",
+        "0",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/configurator/package.json:13",
+      "has": "eslint --max-warnings 0 .",
+      "what": "Lints the package with ESLint; a warning fails it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@tailwind-merge/next",
+      "root": "packages/next",
+      "argv": [
+        "eslint",
+        "--max-warnings",
+        "0",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/next/package.json:40",
+      "has": "eslint --max-warnings 0 .",
+      "what": "Lints the package with ESLint; a warning fails it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@tailwind-merge/plugin-core",
+      "root": "packages/plugin-core",
+      "argv": [
+        "eslint",
+        "--max-warnings",
+        "0",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/plugin-core/package.json:13",
+      "has": "eslint --max-warnings 0 .",
+      "what": "Lints the package with ESLint; a warning fails it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@tailwind-merge/vite",
+      "root": "packages/vite",
+      "argv": [
+        "eslint",
+        "--max-warnings",
+        "0",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vite/package.json:47",
+      "has": "eslint --max-warnings 0 .",
+      "what": "Lints the package with ESLint; a warning fails it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "eslint",
+        "--max-warnings",
+        "0",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tailwind-merge/package.json:67",
+      "has": "eslint --max-warnings 0 .",
+      "what": "Lints the package with ESLint; a warning fails it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tailwind-merge-monorepo",
+      "root": ".",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agents/tailwind-css-version-update.md:145",
+      "has": "git diff --check",
+      "from_docs": true,
+      "what": "Looks for spaces at the ends of lines and conflict marks in the changes not yet committed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "tsc",
+        "--noEmit",
+        "&&",
+        "tsc",
+        "--noEmit",
+        "--project",
+        "tests/tsconfig.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tailwind-merge/package.json:65",
+      "has": "tsc --noEmit && tsc --noEmit --project tests/tsconfig.json",
+      "what": "Checks the types of the sources and of the tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "node",
+        "node_modules/typescript-compat/bin/tsc",
+        "--project",
+        "scripts/typescript-compatibility/tsconfig.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tailwind-merge/package.json:66",
+      "has": "node node_modules/typescript-compat/bin/tsc --project scripts/typescript-compatibility/tsconfig.json",
+      "what": "Checks that the built type declarations work with TypeScript 3.8, the oldest version a user of the package may have.",
+      "in_daodan": "not measured",
+      "note": "It is also the last part of test:exports."
+    },
+    {
+      "kind": "checks",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "pnpm",
+        "tsc",
+        "--noEmit",
+        "-p",
+        "tests/tsconfig.json",
+        "--moduleResolution",
+        "bundler"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agents/tailwind-css-version-update.md:121",
+      "has": "pnpm tsc --noEmit -p tests/tsconfig.json --moduleResolution bundler",
+      "from_docs": true,
+      "what": "Checks the types of the tests with the module resolution of a bundler, after a change of the public types.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "pnpm",
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agents/tailwind-css-version-update.md:143",
+      "has": "pnpm tsc --noEmit",
+      "from_docs": true,
+      "what": "Checks the types of the sources of the library.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@tailwind-merge/configurator",
+      "root": "packages/configurator",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/configurator/package.json:16",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@tailwind-merge/next",
+      "root": "packages/next",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/next/package.json:43",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@tailwind-merge/plugin-core",
+      "root": "packages/plugin-core",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/plugin-core/package.json:16",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@tailwind-merge/vite",
+      "root": "packages/vite",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vite/package.json:50",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@v4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:41",
+      "has": "github/codeql-action/analyze@v4",
+      "also_in": [
+        ".github/workflows/codeql-analysis.yml:61"
+      ],
+      "what": "Looks for security problems in the JavaScript code and, in a second job, in the GitHub workflows with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "issue",
+        "edit",
+        "$ISSUE_NUMBER",
+        "--repo",
+        "$REPO_OWNER/$REPO_NAME",
+        "--add-label",
+        "$LABEL_NAME"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/label.yml:31",
+      "has": "gh issue edit \"$ISSUE_NUMBER\" --repo \"$REPO_OWNER/$REPO_NAME\" --add-label \"$LABEL_NAME\"",
+      "also_in": [
+        ".github/workflows/label.yml:37",
+        ".github/workflows/label.yml:51"
+      ],
+      "what": "Puts the label context-v3 on every new issue, pull request and discussion.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "release-drafter/release-drafter/autolabeler@c2e2804cc59f45f57076a99af580d0fedb697927"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/draft-release.yml:58",
+      "has": "release-drafter/release-drafter/autolabeler@c2e2804cc59f45f57076a99af580d0fedb697927",
+      "what": "Labels the pull requests by the rules of the release drafter.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "view",
+        "<tag>",
+        "--json",
+        "tagName,name,isDraft,body,url,createdAt,targetCommitish"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agents/release-workflow.md:135",
+      "has": "gh release view <tag> --json tagName,name,isDraft,body,url,createdAt,targetCommitish",
+      "from_docs": true,
+      "what": "Reads the draft of a release, for the person who writes the changelog.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "api",
+        "graphql",
+        "-f",
+        "query=query($login:String!){ user(login:$login){ sponsorshipsAsMaintainer(first:100, activeOnly:true, includePrivate:false, orderBy:{field:CREATED_AT, direction:ASC}){ nodes{ sponsorEntity{ ... on User{ login } ... on Organization{ login } } } } } }",
+        "-F",
+        "login=dcastil"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agents/release-workflow.md:141",
+      "has": "gh api graphql -f query='query($login:String!){ user(login:$login){ sponsorshipsAsMaintainer(first:100, activeOnly:true, includePrivate:false, orderBy:{field:CREATED_AT, direction:ASC}){ nodes{ sponsorEntity{ ... on User{ login } ... on Organization{ login } } } } } }' -F login=dcastil",
+      "from_docs": true,
+      "also_in": [
+        "agents/release-workflow.md:147"
+      ],
+      "what": "Reads the list of the active GitHub sponsors for the changelog; a second query tells whether some of them are private.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3148,7 +3540,9 @@
       "secret": false,
       "required": true,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/label.yml:31",
         ".github/workflows/label.yml:37",
@@ -3169,7 +3563,9 @@
       "secret": false,
       "required": true,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/label.yml:31",
         ".github/workflows/label.yml:37",
@@ -3190,7 +3586,9 @@
       "secret": false,
       "required": true,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/label.yml:31",
         ".github/workflows/label.yml:37",
@@ -3211,7 +3609,9 @@
       "secret": false,
       "required": true,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": ".github/workflows/label.yml:61",
       "default_in": null,
       "set_in": [
@@ -3228,7 +3628,9 @@
       "secret": false,
       "required": true,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": ".github/workflows/label.yml:62",
       "default_in": null,
       "set_in": [
@@ -3350,30 +3752,6 @@
     }
   ],
   "gaps": [
-    {
-      "class": "other_kind",
-      "unit": "tailwind-merge-monorepo",
-      "what": "lint and test:types of package.json; the lint script of the five packages; git diff --check of agents/tailwind-css-version-update.md:145.",
-      "why": "ESLint, type checks and whitespace checks have no kind among the commands. CI runs them at .github/workflows/test.yml:25 and :26 and .github/workflows/npm-publish.yml:139."
-    },
-    {
-      "class": "other_kind",
-      "unit": "tailwind-merge",
-      "what": "test:types and test:types:compat of packages/tailwind-merge/package.json; the pnpm tsc commands of agents/tailwind-css-version-update.md:121 and :143.",
-      "why": "Type checks have no kind among the commands. test:types:compat also runs as the last part of test:exports, which is listed. The other four packages have a test:types script with tsc --noEmit."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "The two CodeQL analyses, the labels of new issues, pull requests and discussions, and the release-drafter autolabeler (.github/workflows/codeql-analysis.yml:41, .github/workflows/label.yml:31, .github/workflows/draft-release.yml:58).",
-      "why": "Security analysis and repository labels neither test, start, build, prepare nor publish a module."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "gh release view and the two gh api graphql queries for sponsors in agents/release-workflow.md:135, :141 and :147.",
-      "why": "They only read GitHub while a person writes the changelog."
-    },
     {
       "class": "no_debug",
       "unit": null,

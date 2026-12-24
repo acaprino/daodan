@@ -1619,6 +1619,174 @@
       "configured_in": [
         ".github/workflows/nightly.yml:103"
       ]
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-f",
+        "$(BIN)",
+        "$(FRONTEND_ICONS)",
+        "static/public/static/altcha.umd.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:111",
+      "has": "rm -f \"$(BIN)\" \"$(FRONTEND_ICONS)\" static/public/static/altcha.umd.js",
+      "what": "Deletes the program and the generated files of the frontend; the next line deletes the build output of the e-mail builder and dist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "dev/docker-compose.yml",
+        "down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:156",
+      "has": "docker compose -f dev/docker-compose.yml down",
+      "what": "Stops the development services and keeps the database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "dev/docker-compose.yml",
+        "down",
+        "-v"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:161",
+      "has": "docker compose -f dev/docker-compose.yml down -v",
+      "what": "Removes the development services with their storage.",
+      "in_daodan": "not measured",
+      "note": "It erases the development database."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "-t",
+        "listmonk/listmonk:nightly",
+        "listmonk/listmonk:nightly-amd64",
+        "listmonk/listmonk:nightly-arm64v8",
+        "listmonk/listmonk:nightly-armv6",
+        "listmonk/listmonk:nightly-armv7"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:123",
+      "has": "docker buildx imagetools create -t listmonk/listmonk:nightly",
+      "what": "Publishes the nightly image for all the architectures under one name on Docker Hub; line 130 does it on the GitHub registry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "inspect",
+        "listmonk/listmonk:nightly"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:138",
+      "has": "docker buildx imagetools inspect listmonk/listmonk:nightly",
+      "what": "Prints the manifest of the nightly image just published on Docker Hub, and fails when it is not there; the next line does the same for the GitHub registry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "scripts",
+      "root": ".",
+      "argv": [
+        "python3",
+        "scripts/check-i18n.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/content/i18n.md:41",
+      "has": "python3 scripts/check-i18n.py",
+      "from_docs": true,
+      "what": "Checks the translation files against the English one and against the texts that the code uses.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "scripts",
+      "root": ".",
+      "argv": [
+        "python3",
+        "scripts/populate-dummy.py",
+        "--db",
+        "<address>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/populate-dummy.py:120",
+      "has": "p.add_argument(\"--db\"",
+      "what": "Fills a development database with generated lists, subscribers, campaigns, users and statistics, and replaces its mail server settings with a local mailhog.",
+      "in_daodan": "not measured",
+      "note": "No page or script names the command. It needs pg8000 from scripts/requirements.txt."
+    },
+    {
+      "kind": "maintains",
+      "unit": "scripts",
+      "root": ".",
+      "argv": [
+        "jq",
+        "-s",
+        "--indent",
+        "4",
+        "--sort-keys"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/refresh-i18n.sh:13",
+      "has": "jq -s --indent 4 --sort-keys",
+      "what": "The step of scripts/refresh-i18n.sh that gives every translation file the keys of the English one, with the English text where a translation is missing.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "scripts",
+      "root": ".",
+      "argv": [
+        "python3",
+        "scripts/translate-i18n.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/translate-i18n.py:36",
+      "has": "for f in glob(",
+      "what": "Has a language model of OpenAI translate the texts still in English in every translation file.",
+      "in_daodan": "not measured",
+      "note": "It needs $OPENAI_API_KEY and rewrites the files."
     }
   ],
   "environment": [
@@ -2754,18 +2922,6 @@
       "unit": "@listmonk/email-builder",
       "what": "ports of vite and vite preview",
       "why": "neither package.json nor vite.config.ts specifies a server port; Vite defaults apply"
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/knadh/listmonk",
-      "what": "Makefile targets clean (110), stop-dev-docker (155), rm-dev-docker (160) and the nightly release script (.github/workflows/nightly.yml:129-156).",
-      "why": "Cleanup, teardown and release-note generation are maintenance steps."
-    },
-    {
-      "class": "other_kind",
-      "unit": "scripts",
-      "what": "scripts/check-i18n.py, scripts/populate-dummy.py, scripts/refresh-i18n.sh, and scripts/translate-i18n.py",
-      "why": "translation validation, AI translation, and dummy database population helper scripts"
     },
     {
       "class": "secret_in_source",

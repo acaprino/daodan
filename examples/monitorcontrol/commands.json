@@ -343,6 +343,105 @@
       },
       "what": "Builds and launches MonitorControl.app under LLDB from Xcode with the shared scheme; the Debug configuration adds MonitorControlDebug.entitlements (disable-library-validation).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "MonitorControl",
+      "root": ".",
+      "argv": [
+        "swiftformat",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "MonitorControl.xcodeproj/project.pbxproj:543",
+      "has": "swiftformat .",
+      "what": "Formats the Swift sources with SwiftFormat in a phase of the build.",
+      "in_daodan": "not measured",
+      "note": "The phase only prints a warning when SwiftFormat is not installed."
+    },
+    {
+      "kind": "checks",
+      "unit": "MonitorControl",
+      "root": ".",
+      "argv": [
+        "swiftlint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "MonitorControl.xcodeproj/project.pbxproj:615",
+      "has": "swiftlint",
+      "what": "Lints the Swift sources with SwiftLint in a phase of the build.",
+      "in_daodan": "not measured",
+      "note": "The phase only prints a warning when SwiftLint is not installed."
+    },
+    {
+      "kind": "maintains",
+      "unit": "MonitorControl",
+      "root": ".",
+      "argv": [
+        "/usr/libexec/PlistBuddy",
+        "-c",
+        "Set :CFBundleVersion ${new_build_number}",
+        "${INFOPLIST_FILE}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "MonitorControl.xcodeproj/project.pbxproj:562",
+      "has": "Set :CFBundleVersion",
+      "what": "Raises the build number in the Info.plist files of the app and of its helper when a file of the project has changed.",
+      "in_daodan": "not measured",
+      "note": "It runs as a phase of every build."
+    },
+    {
+      "kind": "maintains",
+      "unit": "MonitorControl",
+      "root": ".",
+      "argv": [
+        "/usr/libexec/PlistBuddy",
+        "-c",
+        "Set :CFBundleShortVersionString ${version_number}",
+        "${INFOPLIST_FILE}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "MonitorControl.xcodeproj/project.pbxproj:581",
+      "has": "Set :CFBundleShortVersionString",
+      "what": "Copies the version number of the app into the Info.plist file of its helper.",
+      "in_daodan": "not measured",
+      "note": "It runs as a phase of every build."
+    },
+    {
+      "kind": "debug",
+      "unit": "MonitorControl",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "xcode",
+        "type": "ProfileAction"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "MonitorControl.xcodeproj/xcshareddata/xcschemes/MonitorControl.xcscheme:63",
+      "has": "ProfileAction",
+      "what": "Builds the app and profiles it with Instruments.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "MonitorControl",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "xcode",
+        "type": "AnalyzeAction"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "MonitorControl.xcodeproj/xcshareddata/xcschemes/MonitorControl.xcscheme:80",
+      "has": "AnalyzeAction",
+      "what": "Runs the static analyser of Xcode on the sources.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -459,8 +558,8 @@
     {
       "class": "other_kind",
       "unit": "MonitorControl",
-      "what": "SwiftFormat and SwiftLint build phases (project.pbxproj:543, 615), the skipped BartyCrouch localization phase (project.pbxproj:600), the build-number and version-sync phases (project.pbxproj:562, 581), and the Profile and Analyze actions of the scheme (MonitorControl.xcscheme:63, 80)",
-      "why": "formatting, linting, localization, version bookkeeping, profiling with Instruments and static analysis are none of the command kinds; the phases run inside every build"
+      "what": "The BartyCrouch build phase",
+      "why": "It only prints that the localization step is skipped; its commands are comments (MonitorControl.xcodeproj/project.pbxproj:600)."
     },
     {
       "class": "not_established",

@@ -1279,7 +1279,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "ResponsivelyApp",
       "root": "desktop-app/release/app",
       "argv": [
@@ -1305,7 +1305,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "ResponsivelyApp",
       "root": "desktop-app/release/app",
       "argv": [
@@ -1331,7 +1331,7 @@
       "shell": true
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "ResponsivelyApp",
       "root": "desktop-app/release/app",
       "argv": [
@@ -1502,7 +1502,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "Responsively-App",
       "root": "desktop-app",
       "argv": [
@@ -1710,6 +1710,147 @@
       "from_docs": true,
       "platform": "linux",
       "note": "The current build makes only an AppImage for Linux (desktop-app/package.json:200)."
+    },
+    {
+      "kind": "checks",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "eslint",
+        ".",
+        "--max-warnings",
+        "0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:32",
+      "has": "eslint . --max-warnings 0",
+      "also_in": [
+        ".github/workflows/test.yml:44"
+      ],
+      "what": "Lints the desktop app with ESLint; a warning fails it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "desktop-app/package.json:49",
+      "has": "tsc --noEmit",
+      "also_in": [
+        ".github/workflows/test.yml:45"
+      ],
+      "what": "Checks the types of the desktop app.",
+      "in_daodan": "not measured",
+      "note": "CI calls the compiler itself, with yarn exec tsc."
+    },
+    {
+      "kind": "checks",
+      "unit": "Responsively-Helper",
+      "root": "browser-extension",
+      "argv": [
+        "web-ext",
+        "lint",
+        "--source-dir=dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "browser-extension/package.json:9",
+      "has": "web-ext lint --source-dir=dist",
+      "also_in": [
+        ".github/workflows/publish-extension.yml:38"
+      ],
+      "what": "Checks the built browser extension with the linter of web-ext.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:75",
+      "has": "github/codeql-action/analyze@v3",
+      "what": "Looks for security problems in the JavaScript code with CodeQL.",
+      "in_daodan": "not measured",
+      "note": "It runs at each push and pull request on main, and every week."
+    },
+    {
+      "kind": "checks",
+      "unit": "Responsively-App",
+      "root": "desktop-app",
+      "argv": [
+        "node_modules/.bin/eslint",
+        "--fix",
+        "--max-warnings",
+        "0",
+        "{staged_files}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lefthook.yml:11",
+      "has": "node_modules/.bin/eslint --fix --max-warnings 0 {staged_files}",
+      "what": "The Git pre-commit hook that lints and fixes the staged scripts of the desktop app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": "desktop-app",
+      "argv": [
+        "node_modules/.bin/prettier",
+        "--write",
+        "{staged_files}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lefthook.yml:16",
+      "has": "node_modules/.bin/prettier --write {staged_files}",
+      "also_in": [
+        "lefthook.yml:21",
+        "lefthook.yml:32"
+      ],
+      "what": "The Git pre-commit hooks that format with Prettier the other staged files of the desktop app, of the MCP package and of the root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@responsively/mcp",
+      "root": ".",
+      "argv": [
+        "claude",
+        "mcp",
+        "add",
+        "responsively",
+        "--",
+        "npx",
+        "-y",
+        "@responsively/mcp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:113",
+      "has": "claude mcp add responsively -- npx -y @responsively/mcp",
+      "from_docs": true,
+      "also_in": [
+        "README.md:149"
+      ],
+      "what": "Registers the MCP server of the app in Claude Code.",
+      "in_daodan": "not measured",
+      "note": "The second form connects to the address of an app that is already running."
     }
   ],
   "environment": [
@@ -2711,11 +2852,6 @@
     }
   ],
   "gaps": [
-    {
-      "class": "other_kind",
-      "what": "Checks and registrations that no kind covers: yarn run lint (desktop-app/package.json:32, test.yml:44), yarn exec tsc (test.yml:45) and yarn run typecheck (package.json:49), npm run lint of the extension (browser-extension/package.json:9, publish-extension.yml:38), the CodeQL workflow (codeql-analysis.yml, also every week), the pre-commit lint and format of lefthook.yml, and claude mcp add (README.md:113, README.md:149).",
-      "why": "They check or format the code, or register the server in another program. They install, build, start, test or publish nothing."
-    },
     {
       "class": "no_login",
       "unit": "Responsively-App",

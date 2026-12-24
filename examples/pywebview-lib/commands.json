@@ -664,6 +664,179 @@
       "what": "Upload the release distributions.",
       "in_daodan": "not measured",
       "from_docs": true
+    },
+    {
+      "kind": "checks",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "pre-commit",
+        "run",
+        "--all-files",
+        "--show-diff-on-failure"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:32",
+      "has": "uv run pre-commit run --all-files --show-diff-on-failure",
+      "also_in": [
+        "docs/contributing/development.md:105"
+      ],
+      "what": "Runs the lint and format hooks of pre-commit on all the files.",
+      "in_daodan": "not measured",
+      "note": "Some hooks rewrite the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "-m",
+        "compileall",
+        "-q",
+        "examples",
+        "tests"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:36",
+      "has": "uv run python -m compileall -q examples tests",
+      "what": "Compiles the examples and the tests to bytecode, to find syntax errors.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-dev",
+        "--with",
+        "mypy",
+        "mypy",
+        "webview"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:115",
+      "has": "uv run --no-dev --with mypy mypy webview",
+      "what": "Checks the types of the package with mypy.",
+      "in_daodan": "not measured",
+      "note": "It is advisory: continue-on-error is on, so its errors do not stop the workflow."
+    },
+    {
+      "kind": "checks",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "pip-audit",
+        "--strict",
+        "--desc=auto",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:296",
+      "has": "pip-audit --strict --desc=auto .",
+      "what": "Looks for known vulnerabilities in the dependencies with pip-audit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "twine",
+        "check",
+        "--strict",
+        "dist/*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:35",
+      "has": "twine check --strict dist/*",
+      "what": "Checks the metadata of the built packages before the publication.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "ruff",
+        "check",
+        "--fix",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/contributing/development.md:103",
+      "has": "ruff check --fix .",
+      "from_docs": true,
+      "what": "Lints the Python sources with Ruff and corrects what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "ruff",
+        "format",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/contributing/development.md:104",
+      "has": "ruff format .",
+      "from_docs": true,
+      "what": "Formats the Python sources with Ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "docs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yaml:29",
+      "has": "git push origin docs",
+      "what": "Merges the master branch into the docs branch when a release is created, and pushes it.",
+      "in_daodan": "not measured",
+      "note": "The workflow does not say what publishes the docs branch."
+    },
+    {
+      "kind": "maintains",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-sfL",
+        "https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/${version}",
+        "-o",
+        "${workdir}/webview2.nupkg"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/update-webview2.yml:45",
+      "has": "curl -sfL \"https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/${version}\"",
+      "also_in": [
+        ".github/workflows/update-webview2.yml:129"
+      ],
+      "what": "Downloads the latest WebView2 package every week; the workflow then replaces the binaries in webview/lib, notes it in the changelog and opens a pull request.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1167,7 +1340,9 @@
       ],
       "default_in": null,
       "what": "GitHub Actions runner variable used by workflow steps.",
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "units": [],
       "set_in": []
     },
@@ -1340,12 +1515,6 @@
       "unit": "pywebview",
       "what": "no fixed HTTP port declared for tests/smoke_test/main.py",
       "why": "tests/smoke_test/main.py passes a Bottle WSGI app to webview.create_window() without http_port, so Window._create_server() binds an OS-assigned ephemeral loopback port rather than a fixed port."
-    },
-    {
-      "class": "other_kind",
-      "unit": "pywebview",
-      "what": "lint, format, type-check, compile-check, security audit, and release commands declared in CI and docs",
-      "why": "uv run pre-commit run --all-files --show-diff-on-failure (.github/workflows/ci.yml:32), uv run python -m compileall -q examples tests (.github/workflows/ci.yml:36), uv run --no-dev --with mypy mypy webview (.github/workflows/ci.yml:115), pip-audit --strict --desc=auto . (.github/workflows/ci.yml:296), twine check --strict dist/* (.github/workflows/release.yml:35), ruff check --fix . / ruff format . (docs/contributing/development.md:103-104), and PyPI/docs/WebView2 release workflows are outside the five command kinds."
     },
     {
       "class": "no_tests",

@@ -1022,6 +1022,220 @@
         "job": "dockerHubDescription",
         "conditional": true
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [
+        "npm-run-all",
+        "format:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:13",
+      "has": "npm-run-all 'format:*'",
+      "what": "Runs the two format scripts: ESLint with its corrections and the formatter of Bun (bun fmt).",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "--fix",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:14",
+      "has": "eslint --fix .",
+      "also_in": [
+        ".github/workflows/autofix.yml:28"
+      ],
+      "what": "Lints the sources with ESLint and corrects what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [
+        "bun",
+        "fmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:15",
+      "has": "bun fmt",
+      "also_in": [
+        ".github/workflows/autofix.yml:29"
+      ],
+      "what": "Formats the repository, under the name format:prettier.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [
+        "npm-run-all",
+        "lint:*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "npm-run-all 'lint:*'",
+      "also_in": [
+        ".github/workflows/check-lint.yml:33"
+      ],
+      "what": "Runs all the lint scripts: types, unused code, ESLint, format and cross-site scripting.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [
+        "bun",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "bun check",
+      "what": "Checks the types of the sources, under the name lint:tsc.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [
+        "knip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:24",
+      "has": "knip",
+      "what": "Looks for unused files, exports and dependencies with knip.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "eslint .",
+      "what": "Lints the sources with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [
+        "bun",
+        "fmt",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:26",
+      "has": "bun fmt --check",
+      "what": "Checks the format of the repository without changing it, under the name lint:prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [
+        "xss-scan"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:27",
+      "has": "xss-scan",
+      "what": "Scans the pages for cross-site scripting defects.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "autofix-ci/action@c5b2d67aa2274e7b5a18224e8171550871fc7e4a"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/autofix.yml:30",
+      "has": "autofix-ci/action@c5b2d67aa2274e7b5a18224e8171550871fc7e4a",
+      "what": "Commits to the pull request the corrections that the two format scripts have just made.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "inspect",
+        "ghcr.io/${{ env.REPO }}:${{ steps.meta.outputs.version }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-publish.yml:190",
+      "has": "docker buildx imagetools inspect 'ghcr.io/${{ env.REPO }}:${{ steps.meta.outputs.version }}'",
+      "what": "Reads back from the registry the image that the job has just published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ArchieAtkinson/remove-dockertag-action@v0.0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/remove-docker-tag.yml:18",
+      "has": "ArchieAtkinson/remove-dockertag-action@v0.0",
+      "what": "Deletes the tag master of the image from the GitHub container registry.",
+      "in_daodan": "not measured",
+      "note": "It runs only by hand."
+    },
+    {
+      "kind": "maintains",
+      "unit": "convertx-frontend",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "c4illin/autolabel@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/conventional-label.yml:13",
+      "has": "c4illin/autolabel@main",
+      "what": "Labels a pull request by the type written in its title.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1734,12 +1948,6 @@
       "unit": "convertx-frontend",
       "what": "Web app has no real-browser end-to-end UI test suite",
       "why": "tests/client/*.test.ts run client scripts in Happy DOM with mocked fetch/XHR and tests/pages/*.test.ts invoke Elysia app.handle in-process"
-    },
-    {
-      "class": "other_kind",
-      "unit": "convertx-frontend",
-      "what": "format, format:eslint, format:prettier, lint, lint:tsc, lint:knip, lint:eslint, lint:prettier, lint:xss, test:integration:update (package.json:13-32) and CI release/maintenance workflows (check-lint.yml, autofix.yml, docker-publish.yml merge/push, dockerhub-description.yml, remove-docker-tag.yml, conventional-label.yml)",
-      "why": "Linting, formatting, snapshot updating, PR labeling and image publishing commands are outside the five command kinds"
     },
     {
       "class": "secret_in_source",

@@ -5154,6 +5154,528 @@
       },
       "what": "Reserves a static address, creates a self-signed certificate and its Secret, then deploys the bank with an HTTPS ingress.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "make",
+        "checkstyle"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:75",
+      "has": "checkstyle:",
+      "also_in": [
+        "Makefile:76"
+      ],
+      "what": "Checks the style of the Java modules with Checkstyle and of frontend, contacts and userservice with Pylint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "make",
+        "upgrade-py-deps"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:93",
+      "has": "upgrade-py-deps:",
+      "also_in": [
+        "Makefile:97",
+        "docs/development.md:82"
+      ],
+      "what": "Moves the locked Python dependencies of frontend, contacts, userservice and loadgenerator to newer versions with uv lock --upgrade.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "uv",
+        "add",
+        "<package-name>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/development.md:77",
+      "has": "uv add <package-name>",
+      "from_docs": true,
+      "what": "Adds a dependency to the pyproject.toml and the lock file of one of the Python services.",
+      "in_daodan": "not measured",
+      "note": "It runs in the folder of the service that needs the package."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "./go/bin/addlicense",
+        "-ignore",
+        "src/frontend/templates/shared/**",
+        "./"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/cloudbuild/ci-pr.yaml:32",
+      "has": "./go/bin/addlicense -ignore 'src/frontend/templates/shared/**' ./",
+      "what": "Adds the missing licence headers; the build of the pull request then fails when a file has changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "delete",
+        "--namespace=$NAMESPACE",
+        "--profile=development"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/cloudbuild/ci-pr.yaml:89",
+      "has": "skaffold delete --namespace=$NAMESPACE --profile=development",
+      "what": "Removes the deployment of the pull request from its namespace when the build ends.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "delete",
+        "--profile",
+        "development"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/development.md:168",
+      "has": "skaffold delete --profile development",
+      "from_docs": true,
+      "what": "Removes the development deployment from the cluster.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "container",
+        "clusters",
+        "delete",
+        "bank-of-anthos",
+        "--project=${PROJECT_ID}",
+        "--region=${REGION}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:118",
+      "has": "gcloud container clusters delete bank-of-anthos",
+      "from_docs": true,
+      "what": "Deletes the GKE cluster of the quick start.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "create",
+        "--title",
+        "release/${NEW_VERSION}",
+        "--body",
+        "$PR_BODY",
+        "--head",
+        "release/${NEW_VERSION}",
+        "--base",
+        "main"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/make-release.yaml:109",
+      "has": "gh pr create",
+      "what": "Opens the pull request of a release towards main, after make-release.sh has pushed its branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "beta",
+        "container",
+        "backup-restore",
+        "backup-plans",
+        "create",
+        "standard-backup-plan",
+        "--location=us-central1",
+        "--cluster=projects/${PROJECT_ID}/locations/us-central1/clusters/source-cluster",
+        "--selected-namespaces=default",
+        "--include-secrets",
+        "--include-volume-data"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/backup/README.md:59",
+      "has": "gcloud beta container backup-restore backup-plans create \"standard-backup-plan\"",
+      "from_docs": true,
+      "what": "Creates the backup plan of the source cluster, with its secrets and its volume data.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "beta",
+        "container",
+        "backup-restore",
+        "backups",
+        "create",
+        "standard-backup",
+        "--location=us-central1",
+        "--backup-plan=standard-backup-plan",
+        "--wait-for-completion"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/backup/README.md:70",
+      "has": "gcloud beta container backup-restore backups create \"standard-backup\"",
+      "from_docs": true,
+      "what": "Backs up the source cluster, after its two databases are scaled to zero so that nothing is written.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "beta",
+        "container",
+        "backup-restore",
+        "restore-plans",
+        "create",
+        "autopilot-restore-plan",
+        "--location=us-east1",
+        "--backup-plan=projects/${PROJECT_ID}/locations/us-central1/backupPlans/standard-backup-plan",
+        "--cluster=projects/${PROJECT_ID}/locations/us-east1/clusters/destination-cluster",
+        "--namespaced-resource-restore-mode=delete-and-restore",
+        "--selected-namespaces=default",
+        "--transformation-rules-file=extras/backup/transformation-rules.yaml",
+        "--volume-data-restore-policy=restore-volume-data-from-backup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/backup/README.md:85",
+      "has": "gcloud beta container backup-restore restore-plans create \"autopilot-restore-plan\"",
+      "from_docs": true,
+      "what": "Creates the plan that restores the backup into the destination cluster.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "beta",
+        "container",
+        "backup-restore",
+        "restores",
+        "create",
+        "autopilot-restore",
+        "--location=us-east1",
+        "--restore-plan=autopilot-restore-plan",
+        "--backup=projects/${PROJECT_ID}/locations/us-central1/backupPlans/standard-backup-plan/backups/standard-backup",
+        "--wait-for-completion"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/backup/README.md:98",
+      "has": "gcloud beta container backup-restore restores create \"autopilot-restore\"",
+      "from_docs": true,
+      "what": "Restores the backup into the destination cluster.",
+      "in_daodan": "not measured",
+      "note": "The plan it uses deletes the namespaced resources of the destination before it restores them."
+    },
+    {
+      "kind": "checks",
+      "unit": "iac/tf-anthos-gke",
+      "root": "iac/tf-anthos-gke",
+      "argv": [
+        "terraform",
+        "validate"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/terraform-validate-ci.yaml:48",
+      "has": "terraform validate",
+      "what": "Checks that the Terraform configuration of the GKE sample is valid.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "iac/tf-anthos-gke",
+      "root": "iac/tf-anthos-gke",
+      "argv": [
+        "terraform",
+        "plan"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "iac/tf-anthos-gke/README.md:24",
+      "has": "terraform plan",
+      "from_docs": true,
+      "what": "Shows the changes that Terraform would make, without making them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "iac/tf-anthos-gke",
+      "root": "iac/tf-anthos-gke",
+      "argv": [
+        "terraform",
+        "destroy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "iac/tf-anthos-gke/README.md:32",
+      "has": "terraform destroy",
+      "from_docs": true,
+      "what": "Deletes the sample application and its cluster.",
+      "in_daodan": "not measured",
+      "note": "The project of Google Cloud stays."
+    },
+    {
+      "kind": "checks",
+      "unit": "iac/tf-multienv-cicd-anthos-autopilot",
+      "root": "iac/tf-multienv-cicd-anthos-autopilot",
+      "argv": [
+        "terraform",
+        "validate"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/terraform-validate-ci.yaml:48",
+      "has": "terraform validate",
+      "what": "Checks that the Terraform configuration of the multi-environment sample is valid.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "frontend",
+      "root": "src/frontend",
+      "argv": [
+        "uv",
+        "run",
+        "pylint",
+        "--rcfile=../../.pylintrc",
+        "*.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/frontend/skaffold.yaml:34",
+      "has": "uv run pylint --rcfile=../../.pylintrc *.py",
+      "also_in": [
+        "Makefile:78"
+      ],
+      "what": "Lints the Python files of the service with Pylint.",
+      "in_daodan": "not measured",
+      "note": "skaffold test runs it in the frontend pipeline (src/frontend/cloudbuild.yaml:35)."
+    },
+    {
+      "kind": "checks",
+      "unit": "userservice",
+      "root": "src/accounts/userservice",
+      "argv": [
+        "uv",
+        "run",
+        "pylint",
+        "--rcfile=../../../.pylintrc",
+        "*.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/accounts/userservice/skaffold.yaml:37",
+      "has": "uv run pylint --rcfile=../../../.pylintrc *.py",
+      "also_in": [
+        "Makefile:80"
+      ],
+      "what": "Lints the Python files of the service with Pylint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "contacts",
+      "root": "src/accounts/contacts",
+      "argv": [
+        "uv",
+        "run",
+        "pylint",
+        "--rcfile=../../../.pylintrc",
+        "*.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/accounts/contacts/skaffold.yaml:39",
+      "has": "uv run pylint --rcfile=../../../.pylintrc *.py",
+      "also_in": [
+        "Makefile:79"
+      ],
+      "what": "Lints the Python files of the service with Pylint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "balancereader",
+      "root": "src/ledger/balancereader",
+      "argv": [
+        "../../../mvnw",
+        "checkstyle:check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/balancereader/skaffold.yaml:39",
+      "has": "../../../mvnw checkstyle:check",
+      "what": "Checks the style of the Java sources with Checkstyle.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "balancereader",
+      "root": "src/ledger/balancereader",
+      "argv": [
+        "../../../mvnw",
+        "jacoco:report"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/balancereader/skaffold.yaml:50",
+      "has": "../../../mvnw jacoco:report",
+      "what": "Makes the coverage report from the results of the tests and prints the share of covered instructions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ledgerwriter",
+      "root": "src/ledger/ledgerwriter",
+      "argv": [
+        "../../../mvnw",
+        "checkstyle:check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/ledgerwriter/skaffold.yaml:39",
+      "has": "../../../mvnw checkstyle:check",
+      "what": "Checks the style of the Java sources with Checkstyle.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ledgerwriter",
+      "root": "src/ledger/ledgerwriter",
+      "argv": [
+        "../../../mvnw",
+        "jacoco:report"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/ledgerwriter/skaffold.yaml:50",
+      "has": "../../../mvnw jacoco:report",
+      "what": "Makes the coverage report from the results of the tests and prints the share of covered instructions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "transactionhistory",
+      "root": "src/ledger/transactionhistory",
+      "argv": [
+        "../../../mvnw",
+        "checkstyle:check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/transactionhistory/skaffold.yaml:39",
+      "has": "../../../mvnw checkstyle:check",
+      "what": "Checks the style of the Java sources with Checkstyle.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "transactionhistory",
+      "root": "src/ledger/transactionhistory",
+      "argv": [
+        "../../../mvnw",
+        "jacoco:report"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/transactionhistory/skaffold.yaml:50",
+      "has": "../../../mvnw jacoco:report",
+      "what": "Makes the coverage report from the results of the tests and prints the share of covered instructions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ledgermonolith",
+      "root": "src/ledgermonolith",
+      "argv": [
+        "scripts/delete-artifacts.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/ledgermonolith/README.md:69",
+      "has": "scripts/delete-artifacts.sh",
+      "from_docs": true,
+      "also_in": [
+        "src/ledgermonolith/scripts/delete-artifacts.sh:30"
+      ],
+      "what": "Deletes the build artifacts of the monolith from Google Cloud Storage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ledgermonolith",
+      "root": "src/ledgermonolith",
+      "argv": [
+        "scripts/teardown-monolith.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/ledgermonolith/README.md:67",
+      "has": "scripts/teardown-monolith.sh",
+      "from_docs": true,
+      "also_in": [
+        "src/ledgermonolith/scripts/teardown-monolith.sh:37",
+        "src/ledgermonolith/scripts/teardown-monolith.sh:51"
+      ],
+      "what": "Deletes the virtual machine of the monolith with its disks, and the firewall rule for port 80.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -8996,66 +9518,6 @@
       "unit": ".github/workflows/ui-tests",
       "what": "No interactive or remote debug command is declared for Cypress UI tests.",
       "why": "run_for_env.sh runs cypress run headlessly/headed for CI without cypress open."
-    },
-    {
-      "class": "other_kind",
-      "unit": "bank-of-anthos",
-      "what": "Lint, maintenance and clean-up commands: make checkstyle (Makefile:75), make upgrade-py-deps (Makefile:93), uv add (docs/development.md:77), addlicense (.github/cloudbuild/ci-pr.yaml:32), skaffold delete (.github/cloudbuild/ci-pr.yaml:89, docs/development.md:168), gcloud container clusters delete (README.md:118), gh pr create (.github/workflows/make-release.yaml:109), the backup and restore plans (extras/backup/README.md:59-102).",
-      "why": "Checking style and licences, updating dependencies, removing deployments, opening a pull request and backing up a cluster have no kind among tests, starts, builds, prepares, debug and deploys."
-    },
-    {
-      "class": "other_kind",
-      "unit": "iac/tf-anthos-gke",
-      "what": "terraform validate (.github/workflows/terraform-validate-ci.yaml:48), terraform plan and terraform destroy (iac/tf-anthos-gke/README.md:24,32).",
-      "why": "Validating, previewing and removing infrastructure have no kind of their own."
-    },
-    {
-      "class": "other_kind",
-      "unit": "iac/tf-multienv-cicd-anthos-autopilot",
-      "what": "terraform validate (.github/workflows/terraform-validate-ci.yaml:48).",
-      "why": "A check of the configuration has no kind of its own."
-    },
-    {
-      "class": "other_kind",
-      "unit": "frontend",
-      "what": "Lint command: uv run pylint --rcfile=../../.pylintrc *.py (src/frontend/skaffold.yaml:34, Makefile:78). It is all that skaffold test runs in the frontend pipeline (src/frontend/cloudbuild.yaml:35).",
-      "why": "Static code style check rather than unit/integration/UI test."
-    },
-    {
-      "class": "other_kind",
-      "unit": "userservice",
-      "what": "Lint command: uv run pylint --rcfile=../../../.pylintrc *.py (src/accounts/userservice/skaffold.yaml:37, Makefile:80).",
-      "why": "Static code style check rather than unit/integration/UI test."
-    },
-    {
-      "class": "other_kind",
-      "unit": "contacts",
-      "what": "Lint command: uv run pylint --rcfile=../../../.pylintrc *.py (src/accounts/contacts/skaffold.yaml:39, Makefile:79).",
-      "why": "Static code style check rather than unit/integration/UI test."
-    },
-    {
-      "class": "other_kind",
-      "unit": "balancereader",
-      "what": "Style and coverage commands: ../../../mvnw checkstyle:check and ../../../mvnw jacoco:report (src/ledger/balancereader/skaffold.yaml:39,50).",
-      "why": "Code style and coverage reporting have no kind of their own."
-    },
-    {
-      "class": "other_kind",
-      "unit": "ledgerwriter",
-      "what": "Style and coverage commands: ../../../mvnw checkstyle:check and ../../../mvnw jacoco:report (src/ledger/ledgerwriter/skaffold.yaml:39,50).",
-      "why": "Code style and coverage reporting have no kind of their own."
-    },
-    {
-      "class": "other_kind",
-      "unit": "transactionhistory",
-      "what": "Style and coverage commands: ../../../mvnw checkstyle:check and ../../../mvnw jacoco:report (src/ledger/transactionhistory/skaffold.yaml:39,50).",
-      "why": "Code style and coverage reporting have no kind of their own."
-    },
-    {
-      "class": "other_kind",
-      "unit": "ledgermonolith",
-      "what": "Clean-up scripts: src/ledgermonolith/scripts/delete-artifacts.sh and teardown-monolith.sh (src/ledgermonolith/README.md:67,69).",
-      "why": "Deleting the artifacts of the bucket and the VM has no kind of its own."
     },
     {
       "class": "environment_file",

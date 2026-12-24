@@ -255,7 +255,9 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/pipeline.yml:173",
       "has": "go test -shuffle=on -v",
-      "also_in": ".github/workflows/pipeline.yml:325",
+      "also_in": [
+        ".github/workflows/pipeline.yml:325"
+      ],
       "needs": {
         "tools": [
           {
@@ -1123,7 +1125,9 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/pipeline.yml:610",
       "has": "release/wix/build_msi.sh ${GITHUB_WORKSPACE} amd64",
-      "also_in": ".github/workflows/pipeline.yml:609",
+      "also_in": [
+        ".github/workflows/pipeline.yml:609"
+      ],
       "needs": {
         "tools": [
           {
@@ -1205,7 +1209,9 @@
       "grade": "dichiarato",
       "declared_in": "ui/package.json:7",
       "has": "\"build\": \"vite build\"",
-      "also_in": "Makefile:206",
+      "also_in": [
+        "Makefile:206"
+      ],
       "what": "Builds the UI bundle into ui/build.",
       "in_daodan": "not measured"
     },
@@ -1354,7 +1360,9 @@
       "has": "build --release --target $(RUST_TARGET)",
       "what": "Compiles the Rust example plugin to WebAssembly; make all-rust packs it as an .ndp.",
       "in_daodan": "not measured",
-      "also_in": "plugins/examples/Makefile:53"
+      "also_in": [
+        "plugins/examples/Makefile:53"
+      ]
     },
     {
       "kind": "builds",
@@ -1376,7 +1384,9 @@
       "has": "build --release --target $(RUST_TARGET)",
       "what": "Compiles the Rust example plugin to WebAssembly.",
       "in_daodan": "not measured",
-      "also_in": "plugins/examples/Makefile:53"
+      "also_in": [
+        "plugins/examples/Makefile:53"
+      ]
     },
     {
       "kind": "builds",
@@ -1398,7 +1408,9 @@
       "has": "build --release --target $(RUST_TARGET)",
       "what": "Compiles the Rust example plugin to WebAssembly.",
       "in_daodan": "not measured",
-      "also_in": "plugins/examples/Makefile:53"
+      "also_in": [
+        "plugins/examples/Makefile:53"
+      ]
     },
     {
       "kind": "builds",
@@ -1414,7 +1426,9 @@
       "grade": "dichiarato",
       "declared_in": "plugins/examples/coverartarchive-py/Makefile:9",
       "has": "extism-py plugin/__init__.py -o $(WASM_FILE)",
-      "also_in": "plugins/examples/Makefile:88",
+      "also_in": [
+        "plugins/examples/Makefile:88"
+      ],
       "needs": {
         "tools": [
           {
@@ -1440,7 +1454,9 @@
       "grade": "dichiarato",
       "declared_in": "plugins/examples/nowplaying-py/Makefile:9",
       "has": "extism-py plugin/__init__.py -o $(WASM_FILE)",
-      "also_in": "plugins/examples/Makefile:88",
+      "also_in": [
+        "plugins/examples/Makefile:88"
+      ],
       "needs": {
         "tools": [
           {
@@ -1476,7 +1492,9 @@
       "what": "Compiles a test plugin to WebAssembly; the same pattern rule builds each of the 19 Go modules of plugins/testdata (make all, line 9).",
       "note": "The plugin test suite runs the same go build itself (plugins/testdata_builder_test.go:77).",
       "in_daodan": "not measured",
-      "also_in": "plugins/testdata/Makefile:33"
+      "also_in": [
+        "plugins/testdata/Makefile:33"
+      ]
     },
     {
       "kind": "builds",
@@ -1513,7 +1531,9 @@
       "has": "go build -o ndpgen .",
       "what": "Builds the ndpgen code generator binary in CI after its tests.",
       "in_daodan": "not measured",
-      "also_in": ".github/workflows/pipeline.yml:326",
+      "also_in": [
+        ".github/workflows/pipeline.yml:326"
+      ],
       "note": "The Windows job builds it as ndpgen.exe (pipeline.yml:326)."
     },
     {
@@ -1596,7 +1616,9 @@
       "has": "setup: check_env download-deps install-golangci-lint setup-git",
       "what": "Downloads the Go modules, builds golangci-lint, installs the git hooks and runs npm ci in ui.",
       "in_daodan": "not measured",
-      "also_in": "Makefile:178"
+      "also_in": [
+        "Makefile:178"
+      ]
     },
     {
       "kind": "prepares",
@@ -1628,7 +1650,9 @@
       "declared_in": "Makefile:33",
       "has": "@(cd ./ui && npm ci)",
       "inside": "Makefile:31",
-      "also_in": "Dockerfile:35",
+      "also_in": [
+        "Dockerfile:35"
+      ],
       "what": "Installs the UI dependencies from package-lock.json.",
       "in_daodan": "not measured"
     },
@@ -1662,7 +1686,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/navidrome/navidrome",
       "targets": [
         "github.com/navidrome/navidrome",
@@ -1684,7 +1708,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/navidrome/navidrome",
       "root": ".",
       "argv": [
@@ -1696,7 +1720,9 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/pipeline.yml:115",
       "has": "go generate ./...",
-      "also_in": "Makefile:155",
+      "also_in": [
+        "Makefile:155"
+      ],
       "before": [
         {
           "root": ".",
@@ -1711,7 +1737,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/navidrome/navidrome/plugins/cmd/ndpgen",
       "targets": [
         "github.com/navidrome/navidrome/plugins/pdk/go",
@@ -1737,7 +1763,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/navidrome/navidrome/plugins/cmd/ndpgen",
       "targets": [
         "github.com/navidrome/navidrome"
@@ -1761,7 +1787,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/navidrome/navidrome/plugins/cmd/ndpgen",
       "targets": [
         "github.com/navidrome/navidrome/plugins/pdk/go",
@@ -1787,7 +1813,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/navidrome/navidrome/plugins/cmd/ndpgen",
       "targets": [
         "github.com/navidrome/navidrome/plugins/pdk/go",
@@ -1814,7 +1840,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/navidrome/navidrome/plugins/cmd/ndpgen",
       "targets": [
         "github.com/navidrome/navidrome"
@@ -1837,7 +1863,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/navidrome/navidrome",
       "root": ".",
       "argv": [
@@ -1852,7 +1878,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/navidrome/navidrome",
       "root": ".",
       "argv": [
@@ -1885,7 +1911,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/navidrome/navidrome",
       "root": ".",
       "argv": [
@@ -1898,7 +1924,9 @@
       "has": "wire: check_go_env",
       "what": "Regenerates the Wire dependency-injection code.",
       "in_daodan": "not measured",
-      "also_in": "cmd/wire_gen.go:3"
+      "also_in": [
+        "cmd/wire_gen.go:3"
+      ]
     },
     {
       "kind": "builds",
@@ -1945,7 +1973,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/navidrome/navidrome",
       "root": "plugins",
       "argv": [
@@ -1983,7 +2011,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/navidrome/navidrome",
       "root": ".",
       "argv": [
@@ -1998,7 +2026,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/navidrome/navidrome",
       "root": ".",
       "argv": [
@@ -2418,7 +2446,9 @@
       "grade": "dichiarato",
       "declared_in": "contrib/navidrome:4",
       "has": "command=\"/opt/navidrome/${RC_SVCNAME}\"",
-      "also_in": "contrib/navidrome:5",
+      "also_in": [
+        "contrib/navidrome:5"
+      ],
       "platform": "linux",
       "surface": "web",
       "port": 4533,
@@ -2457,7 +2487,9 @@
       "grade": "dichiarato",
       "declared_in": "contrib/freebsd_rc:45",
       "has": "${procname} --configfile ${navidrome_config}",
-      "also_in": "contrib/freebsd_rc:43",
+      "also_in": [
+        "contrib/freebsd_rc:43"
+      ],
       "surface": "web",
       "port": 4533,
       "port_in": "conf/configuration.go:991",
@@ -2550,7 +2582,9 @@
       "grade": "dichiarato",
       "declared_in": "release/wix/navidrome.wxs:74",
       "has": "Arguments='service execute --configfile",
-      "also_in": "release/wix/navidrome.wxs:76",
+      "also_in": [
+        "release/wix/navidrome.wxs:76"
+      ],
       "platform": "windows",
       "surface": "web",
       "port": 4533,
@@ -2649,7 +2683,9 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/pipeline.yml:163",
       "has": "go mod download",
-      "also_in": ".github/workflows/pipeline.yml:313",
+      "also_in": [
+        ".github/workflows/pipeline.yml:313"
+      ],
       "what": "Downloads the Go modules in CI, before the tests on Linux and on Windows.",
       "in_daodan": "not measured"
     },
@@ -2702,13 +2738,15 @@
       "grade": "dichiarato",
       "declared_in": "Makefile:288",
       "has": "./scripts/setup-worktree.sh $(WORKTREES_DIR)/${name}",
-      "also_in": "Makefile:286",
+      "also_in": [
+        "Makefile:286"
+      ],
       "configured_in": "scripts/setup-worktree.sh:31",
       "what": "Downloads the Go modules, runs npm ci in ui, creates the data folder and copies navidrome.toml into a worktree.",
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/navidrome/navidrome",
       "root": ".",
       "argv": [
@@ -2723,7 +2761,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/navidrome/navidrome",
       "targets": [
         "github.com/navidrome/navidrome",
@@ -3823,7 +3861,9 @@
           "declared_in": "plugins/examples/wikimedia/README.md:82"
         }
       ],
-      "also_in": "plugins/examples/README.md:69",
+      "also_in": [
+        "plugins/examples/README.md:69"
+      ],
       "what": "Asks the compiled Wikimedia plugin for the biography of an artist, against the real Wikidata and Wikipedia.",
       "in_daodan": "not measured"
     },
@@ -3904,7 +3944,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/navidrome/navidrome/plugins/cmd/ndpgen",
       "targets": [
         "github.com/navidrome/navidrome"
@@ -3926,6 +3966,672 @@
       "from_docs": true,
       "note": "ndpgen has its own go.mod, so from the root module this path is outside the main module; the make gen targets change folder first.",
       "what": "Generates the client wrappers of the host services, as the README of ndpgen says.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "make",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:135",
+      "has": "lint: install-golangci-lint",
+      "also_in": [
+        "Makefile:136"
+      ],
+      "what": "Lints the Go code with golangci-lint, built with the linters of tools/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "make",
+        "lintall"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:139",
+      "has": "lintall: lint",
+      "what": "Lints the Go code, then checks the format of the interface and lints it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "make",
+        "format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:144",
+      "has": "format:",
+      "what": "Formats the interface with Prettier and the Go code with goimports, and tidies go.mod.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "make",
+        "api-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:107",
+      "has": "api-lint:",
+      "also_in": [
+        "Makefile:108"
+      ],
+      "what": "Lints the OpenAPI specification with vacuum.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "make",
+        "api-diff"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:120",
+      "has": "api-diff:",
+      "also_in": [
+        "Makefile:129"
+      ],
+      "what": "Fails when the bundled OpenAPI specification has a breaking change against the base branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "make",
+        "rm-wt",
+        "name=feature-name"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:294",
+      "has": "rm-wt",
+      "what": "Removes a git worktree of .worktrees and leaves its branch.",
+      "in_daodan": "not measured",
+      "note": "It forces the removal, so uncommitted work in the worktree is lost."
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "make",
+        "ls-wt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:303",
+      "has": "ls-wt:",
+      "what": "Lists the git worktrees.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "make",
+        "stop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:44",
+      "has": "stop:",
+      "what": "Stops the development servers of the interface and of the backend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "make",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:310",
+      "has": "clean:",
+      "what": "Deletes the binaries, the packages and the build of the interface.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "make",
+        "check_env"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:330",
+      "has": "check_env:",
+      "also_in": [
+        "Makefile:333",
+        "Makefile:342"
+      ],
+      "what": "Checks that Go and Node.js are installed in the versions the project needs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pipeline.yml:82",
+      "has": "golangci/golangci-lint-action@v9",
+      "what": "Lints the Go code in CI with golangci-lint and the linters of tools/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "golang.org/x/tools/cmd/goimports@latest",
+        "-w",
+        "`find . -name *.go | grep -v _gen.go$ | grep -v .pb.go$`"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pipeline.yml:89",
+      "has": "go run golang.org/x/tools/cmd/goimports@latest -w `find . -name '*.go' | grep -v '_gen.go$' | grep -v '.pb.go$'`",
+      "what": "Formats the Go code in CI; a later step fails when a file has changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "tidy"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pipeline.yml:90",
+      "has": "go mod tidy",
+      "what": "Tidies go.mod and go.sum in CI; the next step fails when a file has changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "jq",
+        "empty",
+        "$file"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pipeline.yml:371",
+      "has": "jq empty \"$file\"",
+      "what": "Checks that each translation file is valid JSON.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "./.github/workflows/check-new-nolint.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nolint-gate.yml:31",
+      "has": "./.github/workflows/check-new-nolint.sh",
+      "what": "Fails when a pull request adds a //nolint directive, unless it has the label allow-nolint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "k1LoW/octocov-action@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coverage-on-pr.yml:53",
+      "has": "k1LoW/octocov-action@v1",
+      "also_in": [
+        ".github/workflows/pipeline.yml:239"
+      ],
+      "what": "Reports the test coverage as a comment on the pull request. In pipeline.yml the same action does not comment: it writes the summary of the run and, on the default branch, stores the report as an artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/download-link-on-pr.yml:11",
+      "has": "actions/github-script@v9",
+      "what": "Writes on the pull request the links to the binaries that its build made.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/review-attestation-label.yml:21",
+      "has": "actions/github-script@v9",
+      "what": "Adds or removes the label for a pull request whose author has not confirmed the review of the changes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@v10"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale.yml:31",
+      "has": "actions/stale@v10",
+      "also_in": [
+        ".github/workflows/stale.yml:15"
+      ],
+      "what": "Marks and closes stale issues and pull requests; an earlier step locks old threads.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ui",
+      "root": "ui",
+      "argv": [
+        "eslint",
+        ".",
+        "--ext",
+        "ts,tsx,js,jsx",
+        "--report-unused-disable-directives",
+        "--max-warnings",
+        "0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:13",
+      "has": "eslint . --ext ts,tsx,js,jsx --report-unused-disable-directives --max-warnings 0",
+      "also_in": [
+        ".github/workflows/pipeline.yml:350",
+        "Makefile:141"
+      ],
+      "what": "Lints the interface with ESLint and accepts no warning.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ui",
+      "root": "ui",
+      "argv": [
+        "prettier",
+        "--write",
+        "./src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:14",
+      "has": "prettier --write ./src",
+      "also_in": [
+        "Makefile:145"
+      ],
+      "what": "Formats the sources of the interface with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ui",
+      "root": "ui",
+      "argv": [
+        "prettier",
+        "-c",
+        "./src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:15",
+      "has": "prettier -c ./src",
+      "also_in": [
+        ".github/workflows/pipeline.yml:350",
+        "Makefile:140"
+      ],
+      "what": "Checks the format of the sources of the interface with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ui",
+      "root": "ui",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:12",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the interface with TypeScript.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        ".github/workflows/push-translations.sh",
+        "${{ steps.changed.outputs.files }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/push-translations.yml:32",
+      "has": ".github/workflows/push-translations.sh ${{ steps.changed.outputs.files }}",
+      "what": "Sends the changed translation files to POEditor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        ".github/workflows/update-translations.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/update-translations.yml:18",
+      "has": ".github/workflows/update-translations.sh",
+      "also_in": [
+        ".github/workflows/update-translations.yml:27"
+      ],
+      "what": "Fetches the translations from POEditor into the repository; a later step opens a pull request with them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "navidrome",
+        "scan"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/scan.go:39",
+      "has": "\"scan\"",
+      "what": "Scans the music folder and updates the library.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "navidrome",
+        "backup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/backup.go:42",
+      "has": "\"backup\"",
+      "also_in": [
+        "cmd/backup.go:49",
+        "cmd/backup.go:58",
+        "cmd/backup.go:67"
+      ],
+      "what": "Creates, prunes and restores backups of the database.",
+      "in_daodan": "not measured",
+      "note": "Its action is a subcommand: create, prune or restore, which overwrites the database."
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "navidrome",
+        "pls"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/pls.go:67",
+      "has": "\"pls\"",
+      "also_in": [
+        "cmd/pls.go:76",
+        "cmd/pls.go:84",
+        "cmd/pls.go:93"
+      ],
+      "what": "Exports a playlist; its subcommands list, export and import playlists in M3U format.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "navidrome",
+        "user"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/user.go:80",
+      "has": "\"user\"",
+      "also_in": [
+        "cmd/user.go:86",
+        "cmd/user.go:95",
+        "cmd/user.go:104",
+        "cmd/user.go:114"
+      ],
+      "what": "Creates, deletes, edits and lists the users.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "navidrome",
+        "plugin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/plugin.go:79",
+      "has": "\"plugin\"",
+      "also_in": [
+        "plugins/README.md:1195",
+        "cmd/plugin.go:370",
+        "cmd/plugin.go:544"
+      ],
+      "what": "Lists, describes, validates, enables, disables, edits and rescans the plugins.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "navidrome",
+        "service",
+        "uninstall"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "release/linux/preremove.sh:10",
+      "has": "navidrome service uninstall",
+      "also_in": [
+        "cmd/svc.go:174"
+      ],
+      "what": "Removes the system service when the deb or rpm package is removed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "navidrome",
+        "service",
+        "stop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/svc.go:202",
+      "has": "\"stop\"",
+      "also_in": [
+        "release/linux/postinstall.sh:28"
+      ],
+      "what": "Stops the system service.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "navidrome",
+        "service",
+        "status"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/svc.go:216",
+      "has": "\"status\"",
+      "what": "Shows the state of the system service.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "navidrome",
+        "doctor"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/doctor.go:19",
+      "has": "\"doctor\"",
+      "what": "Checks the database of an installation for corruption and broken references, and says how to recover.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "navidrome",
+        "artwork"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/artwork.go:70",
+      "has": "\"artwork\"",
+      "also_in": [
+        "cmd/artwork.go:75",
+        "cmd/artwork.go:88",
+        "cmd/artwork.go:100",
+        "cmd/artwork.go:109",
+        "cmd/artwork.go:125"
+      ],
+      "what": "Explains, refreshes, reprocesses and cancels the resolution of the artwork, and reports its queue.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "navidrome",
+        "missing"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/missing.go:34",
+      "has": "\"missing\"",
+      "also_in": [
+        "cmd/missing.go:40",
+        "cmd/missing.go:48"
+      ],
+      "what": "Lists the missing files of the library and maps one onto an existing file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "navidrome",
+        "search",
+        "rebuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/search.go:28",
+      "has": "\"rebuild\"",
+      "also_in": [
+        "cmd/search.go:23"
+      ],
+      "what": "Rebuilds the full-text search index of the database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "navidrome",
+        "inspect"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/inspect.go:30",
+      "has": "inspect",
+      "what": "Prints the tags of the given music files.",
       "in_daodan": "not measured"
     }
   ],
@@ -9804,14 +10510,8 @@
     {
       "class": "other_kind",
       "unit": "github.com/navidrome/navidrome",
-      "what": "make lint, lintall, format, api-lint, api-diff, rm-wt, ls-wt, stop, clean, docker-platforms, help and the check_* targets; the CI golangci-lint, goimports and go mod tidy checks (.github/workflows/pipeline.yml:82-90), the jq check of the translations (pipeline.yml:371) and the //nolint gate (.github/workflows/nolint-gate.yml); the workflows that report coverage, link the downloads, label the reviews and close stale issues.",
-      "why": "Lint, format, cleaning and repository upkeep are none of the kinds of command listed here."
-    },
-    {
-      "class": "other_kind",
-      "unit": "ui",
-      "what": "npm run lint, prettier, check-formatting and type-check (ui/package.json:12-15); CI lint at pipeline.yml:350.",
-      "why": "Lint, format and type-check commands are none of the kinds of command listed here."
+      "what": "make docker-platforms and make help (Makefile:208 and 369).",
+      "why": "They print a list of platforms and a help text and act on nothing."
     },
     {
       "class": "no_debug",
@@ -9854,18 +10554,6 @@
       "unit": "ui",
       "what": "vite preview (npm run serve) uses Vite's default preview port.",
       "why": "ui/vite.config.js sets server.port only, not preview.port."
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/navidrome/navidrome",
-      "what": "The translations sent to POEditor (.github/workflows/push-translations.sh) and those fetched from it into a pull request (.github/workflows/update-translations.sh).",
-      "why": "They move content between the repository and a service; they build, test, start or publish nothing of the product."
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/navidrome/navidrome",
-      "what": "The maintenance subcommands of the server binary: scan, backup, pls, user, plugin, service, doctor, artwork, missing, search and inspect (cmd/*.go).",
-      "why": "They work on an installed library and its database. Of service, install, start and execute are listed; the packages also run service uninstall when they are removed (release/linux/preremove.sh:10)."
     },
     {
       "class": "outside_repository",

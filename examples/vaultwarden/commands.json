@@ -870,7 +870,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "vaultwarden",
       "root": "docker",
       "argv": [
@@ -983,7 +983,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "vaultwarden",
       "root": "docker",
       "argv": [
@@ -1000,7 +1000,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "vaultwarden",
       "root": "docker",
       "argv": [
@@ -1551,7 +1551,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "vaultwarden",
       "root": ".",
       "argv": [
@@ -2127,6 +2127,255 @@
         ]
       },
       "what": "Pushes the provenance attestation of the image beside it on Docker Hub, and by the same step on ghcr.io and Quay.io",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--profile",
+        "ci",
+        "--features",
+        "sqlite,mysql,postgresql,enable_mimalloc,s3,unsafe_test_mode"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:185",
+      "has": "cargo clippy --profile ci --features sqlite,mysql,postgresql,enable_mimalloc,s3,unsafe_test_mode",
+      "what": "Lints the Rust code with clippy, with every backend turned on.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:194",
+      "has": "cargo fmt --all -- --check",
+      "also_in": [
+        ".pre-commit-config.yaml:31"
+      ],
+      "what": "Checks the format of the Rust code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "hadolint/hadolint-action"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/hadolint.yml:44",
+      "has": "hadolint/hadolint-action",
+      "also_in": [
+        ".github/workflows/hadolint.yml:49"
+      ],
+      "what": "Lints the two Dockerfiles with hadolint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "--check",
+        ".",
+        "-f",
+        "docker/Dockerfile.debian"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/hadolint.yml:58",
+      "has": "docker build --check . -f docker/Dockerfile.debian",
+      "also_in": [
+        ".github/workflows/hadolint.yml:60"
+      ],
+      "what": "Runs the build checks of Docker on the two Dockerfiles, without building them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crate-ci/typos"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/typos.yml:26",
+      "has": "crate-ci/typos",
+      "also_in": [
+        ".pre-commit-config.yaml:23"
+      ],
+      "what": "Checks the spelling of the repository with typos in CI; the pre-commit hook of the same tool also corrects the files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "zizmorcore/zizmor-action"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/zizmor.yml:27",
+      "has": "zizmorcore/zizmor-action",
+      "what": "Looks for security problems in the GitHub workflows with zizmor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "aquasecurity/trivy-action"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/trivy.yml:41",
+      "has": "aquasecurity/trivy-action",
+      "also_in": [
+        ".github/workflows/trivy.yml:53"
+      ],
+      "what": "Scans the repository for serious vulnerabilities with Trivy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "vaultwarden",
+      "root": "docker",
+      "argv": [
+        "git",
+        "diff",
+        "--exit-code"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check-templates.yml:34",
+      "has": "git diff --exit-code",
+      "also_in": [
+        ".pre-commit-config.yaml:59"
+      ],
+      "what": "Fails when the rendered Dockerfiles in the repository differ from their template, after rendering them again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "pre-commit/pre-commit-hooks"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:3",
+      "has": "pre-commit/pre-commit-hooks",
+      "what": "Checks before a commit the syntax of YAML, JSON and TOML files, line endings, name conflicts, private keys, links and submodules.",
+      "in_daodan": "not measured",
+      "note": "The hook end-of-file-fixer corrects the final newline of the files; the others only check."
+    },
+    {
+      "kind": "checks",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--features",
+        "sqlite,mysql,postgresql,enable_mimalloc,s3,unsafe_test_mode",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:47",
+      "has": "cargo clippy",
+      "also_in": [
+        ".pre-commit-config.yaml:49"
+      ],
+      "what": "Lints the Rust code before a commit; a warning is a failure.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "vaultwarden",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/delete-package-versions"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/releasecache-cleanup.yml:29",
+      "has": "actions/delete-package-versions",
+      "what": "Deletes every week the build cache images of the project on ghcr.io.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "scenarios",
+      "root": "playwright",
+      "argv": [
+        "npx",
+        "playwright",
+        "codegen",
+        "https://127.0.0.1:8000",
+        "--ignore-https-errors"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playwright/README.md:95",
+      "has": "npx playwright codegen \"https://127.0.0.1:8000\" --ignore-https-errors",
+      "from_docs": true,
+      "what": "Opens the Playwright recorder on a running server, to find the elements for a new scenario.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": "playwright",
+      "argv": [
+        "docker",
+        "compose",
+        "--profile",
+        "vaultwarden",
+        "down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playwright/README.md:177",
+      "has": "docker compose --profile vaultwarden down",
+      "from_docs": true,
+      "what": "Stops the local containers of Vaultwarden.",
       "in_daodan": "not measured"
     }
   ],
@@ -9301,12 +9550,6 @@
       "unit": "vaultwarden",
       "what": "No debugger configuration or attach command for the Rust server",
       "why": "No launch.json, .run or .idea file in the repository and no page that names gdb, lldb or a debug port; the dbg profile (Cargo.toml:302) is a build for profiling, listed as builds"
-    },
-    {
-      "class": "other_kind",
-      "unit": "vaultwarden",
-      "what": "Lint and format: cargo clippy (.github/workflows/build.yml:185), cargo fmt --all -- --check (:194), hadolint (hadolint.yml:43) and docker build --check (:58, :60), typos (typos.yml:26), zizmor (zizmor.yml:27), Trivy (trivy.yml:41), git diff on the rendered Dockerfiles (check-templates.yml:34) and the pre-commit hooks of .pre-commit-config.yaml (the file checks, typos :23, cargo fmt :31, cargo clippy :47). Others: the weekly deletion of the build cache on ghcr.io (releasecache-cleanup.yml:29), the Playwright recorder (playwright/README.md:95) and the stop of the local stack (:177)",
-      "why": "Checks, a scan, a cleanup, a recorder and a stop: none of the kinds"
     },
     {
       "class": "outside_repository",

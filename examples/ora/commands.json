@@ -324,12 +324,6 @@
       "why": "ora is an in-process terminal spinner library with no server, account or authentication."
     },
     {
-      "class": "other_kind",
-      "unit": "ora",
-      "what": "xo lint inside the test script (package.json:19)",
-      "why": "Linting is none of the command kinds; it runs as the first part of npm test, whose entry names it."
-    },
-    {
       "class": "not_established",
       "unit": "ora",
       "what": "how ora is released and published to npm",

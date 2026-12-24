@@ -1357,7 +1357,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@elk-zone/elk",
       "root": ".",
       "argv": [
@@ -1381,7 +1381,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@elk-zone/elk",
       "root": ".",
       "argv": [
@@ -1397,7 +1397,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@elk-zone/elk",
       "root": ".",
       "argv": [
@@ -1631,6 +1631,128 @@
       ],
       "what": "Netlify publishes the generated documentation site at docs.elk.zone.",
       "note": "docs/README.md:3 gives the address and docs/README.md:4 names Netlify. What starts a deployment is in the settings of the site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "--cache",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "eslint --cache .",
+      "also_in": [
+        ".github/workflows/ci.yml:40"
+      ],
+      "what": "Lints the repository with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "--cache",
+        "--fix",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "eslint --cache --fix .",
+      "what": "Lints the repository with ESLint and corrects what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [
+        "nuxt",
+        "typecheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "nuxt typecheck",
+      "what": "Checks the types of the application with Nuxt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [
+        "vue-tsc",
+        "-b",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "vue-tsc -b --noEmit",
+      "also_in": [
+        ".github/workflows/ci.yml:43"
+      ],
+      "what": "Checks the types of all the TypeScript projects of the repository, tests included, with vue-tsc.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [
+        "npx",
+        "nano-staged"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:163",
+      "has": "npx nano-staged",
+      "also_in": [
+        "package.json:166"
+      ],
+      "what": "Before a commit, runs ESLint with its corrections on the staged files.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "amannn/action-semantic-pull-request@v6.1.1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/semantic-pull-request.yml:22",
+      "has": "amannn/action-semantic-pull-request@v6.1.1",
+      "what": "Checks that the title of a pull request follows the conventional commits.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker.yml:102",
+      "has": "actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8",
+      "what": "Publishes the provenance attestation of the image that the job has just pushed.",
       "in_daodan": "not measured"
     }
   ],
@@ -2592,12 +2714,6 @@
       "interface": "Web app",
       "what": "no test drives the app in a browser",
       "why": "the seven test files are Vitest in the Nuxt environment of @nuxt/test-utils (vitest.config.ts:12) and check functions: neither Playwright nor Cypress is among the dependencies"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@elk-zone/elk",
-      "what": "declared commands that have no kind here",
-      "why": "lint and types: the scripts lint, lint:fix, typecheck and test:typecheck (package.json:18, 19, 20, 25), pnpm lint and pnpm test:typecheck in CI (ci.yml:40, 43), the pre-commit hook npx nano-staged (package.json:163); checks of the repository: the title of a pull request (semantic-pull-request.yml:22) and the attestation of the image (docker.yml:102)"
     },
     {
       "class": "port_not_declared",

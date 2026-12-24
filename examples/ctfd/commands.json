@@ -492,7 +492,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "ctfd",
       "root": ".",
       "argv": [
@@ -516,7 +516,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "ctfd",
       "root": ".",
       "argv": [
@@ -533,12 +533,12 @@
       "also_in": [
         "CTFd/utils/exports/__init__.py:523"
       ],
-      "what": "Replaces the content of the database and the uploads with those of a backup.",
-      "note": "The server launches it with --delete_import_on_finish for a backup sent from the admin panel (CTFd/utils/exports/__init__.py:522). The import function rejects SQLite databases (CTFd/utils/exports/__init__.py:131).",
+      "what": "Replaces the content of the database with that of a backup and writes the uploads of the backup.",
+      "note": "It erases data: the import drops the database and creates it again; upload files that are not in the backup stay. The server launches it with --delete_import_on_finish for a backup sent from the admin panel (CTFd/utils/exports/__init__.py:522). The import function rejects SQLite databases (CTFd/utils/exports/__init__.py:131).",
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "ctfd",
       "root": ".",
       "argv": [
@@ -550,8 +550,8 @@
       "grade": "dichiarato",
       "declared_in": "import.py:2",
       "has": "python import.py export.zip",
-      "what": "Loads a backup into the database.",
-      "note": "The older form of manage.py import_ctf: the script says it will be deleted in CTFd 4.0 (import.py:13). The import function rejects SQLite databases (CTFd/utils/exports/__init__.py:131).",
+      "what": "Replaces the content of the database with that of a backup and writes the uploads of the backup, the older form of manage.py import_ctf.",
+      "note": "It erases data: the import drops the database and creates it again before it loads the backup. The script says it will be deleted in CTFd 4.0 (import.py:13). The import function rejects SQLite databases (CTFd/utils/exports/__init__.py:131).",
       "in_daodan": "not measured"
     },
     {
@@ -1627,6 +1627,438 @@
       "what": "Publishes the folder of the core theme, with its history, to its own repository CTFd/core-theme.",
       "note": "The workflow runs on a push to the branch main or by hand; the test workflows name the branch master.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "admin",
+      "root": "CTFd/themes/admin",
+      "argv": [
+        "eslint",
+        "assets/",
+        "&&",
+        "prettier",
+        "--check",
+        "assets/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CTFd/themes/admin/package.json:10",
+      "has": "eslint assets/ && prettier --check assets/",
+      "also_in": [
+        "Makefile:6"
+      ],
+      "what": "Lints the assets of the admin theme with ESLint, then checks their formatting with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "admin",
+      "root": "CTFd/themes/admin",
+      "argv": [
+        "prettier",
+        "--write",
+        "assets/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CTFd/themes/admin/package.json:9",
+      "has": "prettier --write assets/",
+      "also_in": [
+        "Makefile:13"
+      ],
+      "what": "Formats the assets of the admin theme with Prettier.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "core-beta",
+      "root": "CTFd/themes/core",
+      "argv": [
+        "prettier",
+        "--check",
+        "assets/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CTFd/themes/core/package.json:9",
+      "has": "prettier --check assets/",
+      "also_in": [
+        "Makefile:7",
+        "CTFd/themes/core/.github/workflows/prettier.yml:21"
+      ],
+      "what": "Checks the formatting of the assets of the core theme with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "core-beta",
+      "root": "CTFd/themes/core",
+      "argv": [
+        "prettier",
+        "--write",
+        "assets/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CTFd/themes/core/package.json:8",
+      "has": "prettier --write assets/",
+      "also_in": [
+        "Makefile:14",
+        "CTFd/themes/core/.github/workflows/build.yml:23"
+      ],
+      "what": "Formats the assets of the core theme with Prettier.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "core-beta",
+      "root": ".",
+      "argv": [
+        "git",
+        "subtree",
+        "add",
+        "--prefix",
+        "CTFd/themes/core-beta",
+        "git@github.com:CTFd/core-beta.git",
+        "main",
+        "--squash"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CTFd/themes/core/README.md:10",
+      "has": "git subtree add --prefix CTFd/themes/core-beta git@github.com:CTFd/core-beta.git main --squash",
+      "from_docs": true,
+      "what": "Copies the repository of the theme into the themes folder as a git subtree.",
+      "in_daodan": "not measured",
+      "note": "The folder CTFd/themes/core-beta is no longer in this project."
+    },
+    {
+      "kind": "maintains",
+      "unit": "core-beta",
+      "root": ".",
+      "argv": [
+        "git",
+        "subtree",
+        "pull",
+        "--prefix",
+        "CTFd/themes/core-beta",
+        "git@github.com:CTFd/core-beta.git",
+        "main",
+        "--squash"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CTFd/themes/core/README.md:16",
+      "has": "git subtree pull --prefix CTFd/themes/core-beta git@github.com:CTFd/core-beta.git main --squash",
+      "from_docs": true,
+      "what": "Brings the last changes of the repository of the theme into its git subtree.",
+      "in_daodan": "not measured",
+      "note": "The folder CTFd/themes/core-beta is no longer in this project."
+    },
+    {
+      "kind": "checks",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "ruff",
+        "check",
+        "CTFd/",
+        "migrations/",
+        "tests/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:4",
+      "has": "ruff check CTFd/ migrations/ tests/",
+      "also_in": [
+        ".github/workflows/lint.yml:36"
+      ],
+      "what": "First step of make lint: ruff looks for errors in the Python code; the next lines check the formatting of the Python files, lint both themes and check the formatting of the Markdown files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "ruff",
+        "check",
+        "--select",
+        "I",
+        "--fix",
+        "CTFd/",
+        "migrations/",
+        "tests/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:11",
+      "has": "ruff check --select I --fix CTFd/ migrations/ tests/",
+      "what": "First step of make format: ruff sorts the imports of the Python code; the next lines format the Python files, both themes and the Markdown files.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "coverage",
+        "html",
+        "--show-contexts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:31",
+      "has": "coverage html --show-contexts",
+      "what": "Makes an HTML report of the coverage that the last tests measured.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "python",
+        "manage.py",
+        "shell"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:37",
+      "has": "python manage.py shell",
+      "what": "Opens a Python console with the app loaded.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "pybabel",
+        "init",
+        "-i",
+        "messages.pot",
+        "-d",
+        "CTFd/translations",
+        "-l",
+        "$(lang)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:41",
+      "has": "pybabel init -i messages.pot -d CTFd/translations -l $(lang)",
+      "what": "Creates the translation catalogue of a new language.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "pybabel",
+        "extract",
+        "-F",
+        "babel.cfg",
+        "-k",
+        "lazy_gettext",
+        "-k",
+        "_l",
+        "-o",
+        "messages.pot",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:44",
+      "has": "pybabel extract -F babel.cfg -k lazy_gettext -k _l -o messages.pot .",
+      "what": "Extracts the texts to translate into messages.pot.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "pybabel",
+        "update",
+        "--ignore-obsolete",
+        "-i",
+        "messages.pot",
+        "-d",
+        "CTFd/translations"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:47",
+      "has": "pybabel update --ignore-obsolete -i messages.pot -d CTFd/translations",
+      "what": "Brings the new texts of messages.pot into the translation catalogues.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "dennis-cmd",
+        "lint",
+        "CTFd/translations"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:53",
+      "has": "dennis-cmd lint CTFd/translations",
+      "also_in": [
+        ".github/workflows/lint.yml:51"
+      ],
+      "what": "Looks for errors in the translation catalogues.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "uv",
+        "lock",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yml:20",
+      "has": "uv lock --check",
+      "what": "Checks that uv.lock agrees with pyproject.toml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "hadolint/hadolint-action@2332a7b74a6de0dda2e2221d575162eba76ba5e5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yml:41",
+      "has": "hadolint/hadolint-action@2332a7b74a6de0dda2e2221d575162eba76ba5e5",
+      "what": "Lints the Dockerfile with hadolint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "docker-compose.yml",
+        "config"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yml:47",
+      "has": "docker compose -f docker-compose.yml config",
+      "what": "Checks that the Docker Compose file is valid.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "codecov/codecov-action@v5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sqlite.yml:43",
+      "has": "codecov/codecov-action@v5",
+      "also_in": [
+        ".github/workflows/mariadb.yml:55",
+        ".github/workflows/mysql.yml:55",
+        ".github/workflows/mysql8.yml:55",
+        ".github/workflows/postgres.yml:62"
+      ],
+      "what": "Sends the coverage report of the tests to Codecov, after each of the database workflows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "python",
+        "manage.py",
+        "get_config",
+        "<key>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CTFd/cli/__init__.py:34",
+      "has": "get_config",
+      "what": "Prints one setting of the instance from the database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "python",
+        "manage.py",
+        "set_config",
+        "<key>",
+        "<value>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CTFd/cli/__init__.py:40",
+      "has": "set_config",
+      "what": "Changes one setting of the instance in the database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "python",
+        "manage.py",
+        "export_ctf",
+        "<path>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CTFd/cli/__init__.py:54",
+      "has": "export_ctf",
+      "also_in": [
+        "export.py:12"
+      ],
+      "what": "Backs up the whole event, with the database and the uploads, in a zip file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ctfd",
+      "root": ".",
+      "argv": [
+        "python",
+        "export.py",
+        "<path>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "export.py:14",
+      "has": "backup = export_ctf()",
+      "what": "Backs up the whole event in a zip file, the older form of export_ctf.",
+      "in_daodan": "not measured",
+      "note": "Its message says that CTFd 4.0 will remove it."
     }
   ],
   "environment": [
@@ -4369,24 +4801,6 @@
       "unit": "core-beta",
       "what": "No debug command.",
       "why": "The module is not started."
-    },
-    {
-      "class": "other_kind",
-      "unit": "ctfd",
-      "what": "Makefile: lint, format, coverage (an HTML report), shell, translations-init, translations-extract, translations-update, translations-lint. Workflows: uv lock --check, uv run make lint, hadolint, docker compose config, uv run make translations-lint, the upload of the coverage report to Codecov (codecov/codecov-action@v5, such as .github/workflows/sqlite.yml:43). Command line: get_config, set_config, export_ctf, export.py, manage.py shell.",
-      "why": "Lint, format, reports, translation catalogues, single settings and backups have no kind in this register."
-    },
-    {
-      "class": "other_kind",
-      "unit": "admin",
-      "what": "Scripts lint and format.",
-      "why": "Lint and format."
-    },
-    {
-      "class": "other_kind",
-      "unit": "core-beta",
-      "what": "Scripts lint and format, also in the two workflows of the mirrored repository; git subtree add and git subtree pull (CTFd/themes/core/README.md:10 and 16).",
-      "why": "Lint and format. The workflow build.yml of the mirrored repository also runs yarn format before its build. The two subtree commands copy a repository into the folder CTFd/themes/core-beta, which this project no longer has."
     },
     {
       "class": "external_account_required",

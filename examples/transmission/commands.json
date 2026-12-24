@@ -3300,7 +3300,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "whole_system": true,
       "root": "build",
@@ -3323,7 +3323,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "whole_system": true,
       "root": "build",
@@ -5991,7 +5991,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "transmission",
       "root": "libtransmission",
       "argv": [
@@ -6054,6 +6054,290 @@
       "has": "xattr -rc Transmission.app",
       "platform": "macos",
       "what": "Removes the quarantine mark from the app downloaded from a CI run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "transmission-web",
+      "root": "web",
+      "argv": [
+        "run-p",
+        "--silent",
+        "lint:eslint",
+        "lint:stylelint",
+        "lint:prettier"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:11",
+      "has": "run-p --silent lint:eslint lint:stylelint lint:prettier",
+      "what": "Checks the sources of the web client with ESLint, Stylelint and Prettier at the same time.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "transmission-web",
+      "root": "web",
+      "argv": [
+        "run-s",
+        "lint:eslint:fix",
+        "lint:stylelint:fix",
+        "lint:prettier:fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:12",
+      "has": "run-s lint:eslint:fix lint:stylelint:fix lint:prettier:fix",
+      "also_in": [
+        ".github/workflows/webapp.yml:72"
+      ],
+      "what": "Corrects the sources of the web client with ESLint, Stylelint and Prettier, one after the other.",
+      "in_daodan": "not measured",
+      "note": "The workflow keeps the difference as an artifact."
+    },
+    {
+      "kind": "checks",
+      "unit": "transmission-web",
+      "root": "web",
+      "argv": [
+        "eslint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:13",
+      "has": "eslint",
+      "also_in": [
+        "web/package.json:14"
+      ],
+      "what": "Lints the scripts of the web client with ESLint; the script lint:eslint:fix also corrects them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "transmission-web",
+      "root": "web",
+      "argv": [
+        "prettier",
+        "--log-level",
+        "warn",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:15",
+      "has": "prettier --log-level warn --check .",
+      "also_in": [
+        "web/package.json:16"
+      ],
+      "what": "Checks the format of the web client with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "transmission-web",
+      "root": "web",
+      "argv": [
+        "stylelint",
+        "assets/css/*scss"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:17",
+      "has": "stylelint assets/css/*scss",
+      "also_in": [
+        "web/package.json:18"
+      ],
+      "what": "Lints the style sheets of the web client with Stylelint; the script lint:stylelint:fix also corrects them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "./code_style.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:44",
+      "has": "./code_style.sh",
+      "from_docs": true,
+      "also_in": [
+        "README.md:82",
+        ".github/workflows/actions.yml:110",
+        "code_style.sh:4"
+      ],
+      "what": "Formats the C and C++ sources, and the web client only when it has staged changes, and checks a few settings of the Xcode project; with --check it only judges them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "-t",
+        "check-format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CMakeLists.txt:988",
+      "has": "\"${PROJECT_SOURCE_DIR}/code_style.sh\" --check",
+      "what": "Checks the format of the sources through the target check-format, which runs code_style.sh --check.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "-t",
+        "format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CMakeLists.txt:991",
+      "has": "\"${PROJECT_SOURCE_DIR}/code_style.sh\"",
+      "what": "Formats the sources through the target format, which runs code_style.sh.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "exec",
+        "${root}/code_style.sh",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/pre-commit:6",
+      "has": "exec \"${root}/code_style.sh\" --check",
+      "what": "Checks the format of the sources before each commit.",
+      "in_daodan": "not measured",
+      "note": "CMake copies this Git hook into .git when it configures; TR_SKIP_HOOKS leaves it out."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@v4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql.yml:97",
+      "has": "github/codeql-action/analyze@v4",
+      "what": "Scans the code for security defects with CodeQL and uploads the result.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "grep",
+        "warning:",
+        "makelog"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/actions.yml:296",
+      "has": "if grep 'warning:' makelog; then exit 1; fi",
+      "also_in": [
+        ".github/workflows/actions.yml:404"
+      ],
+      "what": "Fails when the build with clang-tidy turned on printed a warning.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "FantasticFiasco/action-update-license-year@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/update-copyright.yml:15",
+      "has": "FantasticFiasco/action-update-license-year@v3",
+      "also_in": [
+        ".github/workflows/update-copyright.yml:22",
+        ".github/workflows/update-copyright.yml:30",
+        ".github/workflows/update-copyright.yml:41"
+      ],
+      "what": "Raises the copyright years in the licence, the sources and the resource files and opens a pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "transmission-gtk-po",
+      "root": ".",
+      "argv": [
+        "python3",
+        "release/find-broken-translations.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "release/find-broken-translations.py:16",
+      "has": "python3 release/find-broken-translations.py",
+      "what": "Looks in the translations for placeholders that the source text does not have, which would end the program.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "libtransmission-test",
+      "root": ".",
+      "argv": [
+        "tests/assets/benc2cpp.py",
+        "path/to/file.benc",
+        ">",
+        "out.cppfrag"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/assets/benc2cpp.py:16",
+      "has": "tests/assets/benc2cpp.py path/to/file.benc > out.cppfrag",
+      "what": "Turns a bencoded file into the C++ text that holds the same bytes, for the data of the tests.",
+      "in_daodan": "not measured",
+      "note": "It is run by hand."
+    },
+    {
+      "kind": "maintains",
+      "unit": "transmission-daemon",
+      "root": ".",
+      "argv": [
+        "killall",
+        "-HUP",
+        "transmission-daemon"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Editing-Configuration-Files.md:29",
+      "has": "killall -HUP transmission-daemon",
+      "from_docs": true,
+      "also_in": [
+        "docs/Editing-Configuration-Files.md:33"
+      ],
+      "what": "Makes the running daemon read its settings file again.",
       "in_daodan": "not measured"
     }
   ],
@@ -7051,7 +7335,9 @@
       "name": "GITHUB_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/update-copyright.yml:19",
         ".github/workflows/update-copyright.yml:25",
@@ -7816,7 +8102,9 @@
       "name": "GITHUB_REPOSITORY",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": [
         ".github/workflows/actions.yml:127",
         ".github/workflows/webapp.yml:91",
@@ -8166,7 +8454,10 @@
       "name": "GITHUB_ACTION_PATH",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "prepares"
+      ],
       "read_in": ".github/actions/detect-platform/action.yml:23",
       "required": false,
       "default_in": null,
@@ -8204,7 +8495,13 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "builds",
+        "prepares",
+        "checks",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/actions.yml:40",
         ".github/workflows/actions.yml:42",
@@ -8226,7 +8523,9 @@
       "name": "GITHUB_RUN_ID",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": [
         ".github/workflows/actions.yml:127",
         ".github/workflows/webapp.yml:91"
@@ -8387,18 +8686,6 @@
       "unit": "transmission",
       "what": "No seeded username or password exists when RPC Basic authentication is enabled",
       "why": "Authentication is off by default (libtransmission/session-settings.h:296) and no file seeds an account: the person chooses the user and password with --username and --password, in settings.json or in the preferences."
-    },
-    {
-      "class": "other_kind",
-      "unit": "transmission-web",
-      "what": "web/package.json declares lint, lint:fix, lint:eslint, lint:prettier and lint:stylelint",
-      "why": "Linting and formatting have no kind among the commands. webapp.yml:72 runs lint:fix and keeps the difference as an artifact."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "The repository declares formatting (./code_style.sh, the CMake targets check-format and format, the pre-commit hook of extras/), analysis (CodeQL upload, clang-tidy), the yearly copyright update (.github/workflows/update-copyright.yml), the check of translations (release/find-broken-translations.py), the converter of test data (tests/assets/benc2cpp.py) and the reload of the settings with killall -HUP transmission-daemon (docs/Editing-Configuration-Files.md:29)",
-      "why": "None of them installs, builds, tests, starts, debugs or publishes the project. CMake copies the pre-commit hook into .git when it configures (CMakeLists.txt:986)."
     },
     {
       "class": "no_tests",

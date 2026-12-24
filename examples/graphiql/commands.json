@@ -219,7 +219,7 @@
       "note": "it stops without a package@version argument (scripts/set-resolution.mts:51); pnpm-workspace.yaml is the only file it changes (scripts/set-resolution.mts:3)"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "graphiql-monorepo",
       "targets": [
         "example-graphiql-cdn"
@@ -4417,6 +4417,765 @@
       "runner": "benchmark",
       "what": "Benchmark of the online parser on two GraphQL fixtures, a kitchen-sink document and the GitHub schema.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/check-pnpm-lockfile.mts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:8",
+      "has": "node scripts/check-pnpm-lockfile.mts",
+      "also_in": [
+        ".github/workflows/pr.yml:50"
+      ],
+      "what": "Checks the pnpm lock file with the project's own script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "run",
+        "types:check",
+        "&&",
+        "tsc",
+        "--noEmit",
+        "-p",
+        "scripts/tsconfig.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:9",
+      "has": "turbo run types:check && tsc --noEmit -p scripts/tsconfig.json",
+      "what": "Checks the types of every package and of the scripts of the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/clean.mts",
+        "--bundles"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "node scripts/clean.mts --bundles",
+      "also_in": [
+        "package.json:38"
+      ],
+      "what": "Deletes the out and bundle folders of all the packages and examples, those of the VS Code extensions included, and the old bundle folders of packages/graphiql.",
+      "in_daodan": "not measured",
+      "note": "It also runs by itself before build-bundles."
+    },
+    {
+      "kind": "maintains",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/clean.mts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:21",
+      "has": "node scripts/clean.mts",
+      "also_in": [
+        "package.json:19"
+      ],
+      "what": "Deletes the build output of the packages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "oxlint",
+        "--max-warnings=0",
+        "--ignore-path",
+        ".eslintignore"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:32",
+      "has": "oxlint --max-warnings=0 --ignore-path .eslintignore",
+      "also_in": [
+        ".github/workflows/pr.yml:141"
+      ],
+      "what": "Lints the repository with oxlint; a warning is a failure.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "lint-fix",
+        "&&",
+        "pnpm",
+        "format",
+        "&&",
+        "pnpm",
+        "svgo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:33",
+      "has": "pnpm lint-fix && pnpm format && pnpm svgo",
+      "what": "Fixes the lint findings, formats the files and optimizes the SVG images.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "jsgl",
+        "--local",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:34",
+      "has": "jsgl --local .",
+      "also_in": [
+        ".github/workflows/pr.yml:235"
+      ],
+      "what": "Checks the licences of the dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "oxlint",
+        "&&",
+        "pnpm",
+        "format-check",
+        "&&",
+        "pnpm",
+        "lint-cspell"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:35",
+      "has": "pnpm oxlint && pnpm format-check && pnpm lint-cspell",
+      "what": "Lints the repository and checks its format and its spelling.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "cspell",
+        "--unique",
+        "--no-progress",
+        "--no-must-find-files"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:36",
+      "has": "cspell --unique --no-progress --no-must-find-files",
+      "also_in": [
+        ".github/workflows/pr.yml:37"
+      ],
+      "what": "Checks the spelling with cspell.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "oxlint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:37",
+      "has": "pnpm oxlint --fix",
+      "what": "Lints the repository with oxlint and fixes what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "tests",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "./scripts/prepublish.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:39",
+      "has": "./scripts/prepublish.sh",
+      "runner": "vitest",
+      "what": "Before a publication refuses to go on outside CI, then lints, builds and runs the tests and the end-to-end tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "oxfmt",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:40",
+      "has": "oxfmt --write .",
+      "what": "Formats the repository with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "oxfmt",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:41",
+      "has": "oxfmt --check .",
+      "also_in": [
+        ".github/workflows/pr.yml:51"
+      ],
+      "what": "Checks the format of the repository with oxfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "svgo",
+        "--pretty",
+        "--indent",
+        "2",
+        "--eol",
+        "lf",
+        "--final-newline",
+        "-r",
+        "-f",
+        ".",
+        "--exclude",
+        "node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:42",
+      "has": "svgo --pretty --indent 2 --eol lf --final-newline -r -f . --exclude node_modules",
+      "what": "Optimizes and formats all the SVG images of the repository.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "svgo",
+        "&&",
+        "git",
+        "diff",
+        "--exit-code",
+        "--",
+        "*.svg"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:43",
+      "has": "pnpm svgo && git diff --exit-code -- '*.svg'",
+      "also_in": [
+        ".github/workflows/pr.yml:52"
+      ],
+      "what": "Optimizes the SVG images and fails when one of them changes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "changeset",
+        "version",
+        "&&",
+        "pnpm",
+        "install",
+        "--no-frozen-lockfile",
+        "&&",
+        "pnpm",
+        "build",
+        "&&",
+        "pnpm",
+        "fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:44",
+      "has": "pnpm changeset version && pnpm install --no-frozen-lockfile && pnpm build && pnpm fix",
+      "also_in": [
+        ".github/workflows/release.yml:59"
+      ],
+      "what": "Moves the versions and the changelogs of the packages and refreshes the lock file, then builds and formats the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "manypkg",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:46",
+      "has": "manypkg check",
+      "what": "Checks that the manifests of the packages agree with each other.",
+      "in_daodan": "not measured",
+      "note": "repo:fix is the form that corrects them."
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "manypkg",
+        "fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:47",
+      "has": "manypkg fix",
+      "what": "Corrects the manifests of the packages that do not agree with each other.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "wgutils",
+        "agenda",
+        "gen"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:53",
+      "has": "wgutils agenda gen",
+      "what": "Writes the agenda of the working group meetings.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-monorepo",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "dedupe",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr.yml:65",
+      "has": "pnpm dedupe --check",
+      "what": "Checks that the lock file has no dependency that could be shared.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "cm6-graphql",
+      "root": "packages/cm6-graphql",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/cm6-graphql/package.json:11",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "codemirror-graphql",
+      "root": "packages/codemirror-graphql",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/codemirror-graphql/package.json:37",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql-e2e",
+      "root": "packages/graphiql-e2e",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphiql-e2e/package.json:8",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the end-to-end test package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@graphiql/plugin-code-exporter",
+      "root": "packages/graphiql-plugin-code-exporter",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphiql-plugin-code-exporter/package.json:32",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the plugin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@graphiql/plugin-code-exporter",
+      "root": "packages/graphiql-plugin-code-exporter",
+      "argv": [
+        "cp",
+        "src/graphiql-code-exporter.d.ts",
+        "dist/graphiql-code-exporter.d.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphiql-plugin-code-exporter/package.json:35",
+      "has": "cp src/graphiql-code-exporter.d.ts dist/graphiql-code-exporter.d.ts",
+      "what": "Copies the hand-written type declarations of the plugin into its build output.",
+      "in_daodan": "not measured",
+      "note": "The build script runs it."
+    },
+    {
+      "kind": "checks",
+      "unit": "@graphiql/plugin-collections",
+      "root": "packages/graphiql-plugin-collections",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphiql-plugin-collections/package.json:35",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the plugin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@graphiql/plugin-doc-explorer",
+      "root": "packages/graphiql-plugin-doc-explorer",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphiql-plugin-doc-explorer/package.json:35",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the plugin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@graphiql/plugin-history",
+      "root": "packages/graphiql-plugin-history",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphiql-plugin-history/package.json:34",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the plugin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@graphiql/plugin-query-builder",
+      "root": "packages/graphiql-plugin-query-builder",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphiql-plugin-query-builder/package.json:36",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the plugin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@graphiql/react",
+      "root": "packages/graphiql-react",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphiql-react/package.json:42",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@graphiql/toolkit",
+      "root": "packages/graphiql-toolkit",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphiql-toolkit/package.json:22",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphiql",
+      "root": "packages/graphiql",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphiql/package.json:41",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphql-language-service-cli",
+      "root": "packages/graphql-language-service-cli",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphql-language-service-cli/package.json:29",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphql-language-service-server",
+      "root": "packages/graphql-language-service-server",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphql-language-service-server/package.json:36",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "graphql-language-service",
+      "root": "packages/graphql-language-service",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/graphql-language-service/package.json:53",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "monaco-graphql",
+      "root": "packages/monaco-graphql",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/monaco-graphql/package.json:73",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "vscode-graphql",
+      "root": "packages/vscode-graphql",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vscode-graphql/package.json:175",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the extension.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "vscode-graphql",
+      "root": "packages/vscode-graphql",
+      "argv": [
+        "export",
+        "$(cat .envrc | xargs)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vscode-graphql/package.json:180",
+      "has": "export $(cat .envrc | xargs)",
+      "what": "Exports the variables of the local file .envrc, but only in the shell that runs this script, which ends at once.",
+      "in_daodan": "not measured",
+      "note": "The shell of the person does not get the variables, and no other script of the package calls it."
+    },
+    {
+      "kind": "checks",
+      "unit": "vscode-graphql-execution",
+      "root": "packages/vscode-graphql-execution",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vscode-graphql-execution/package.json:86",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the extension.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "vscode-graphql-syntax",
+      "root": "packages/vscode-graphql-syntax",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vscode-graphql-syntax/package.json:164",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the extension.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "example-cm6-graphql-legacy-parcel",
+      "root": "examples/cm6-graphql-legacy-parcel",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/cm6-graphql-legacy-parcel/package.json:10",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "example-cm6-graphql-parcel",
+      "root": "examples/cm6-graphql-parcel",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/cm6-graphql-parcel/package.json:11",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "example-graphiql-nextjs",
+      "root": "examples/graphiql-nextjs",
+      "argv": [
+        "next",
+        "typegen",
+        "&&",
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/graphiql-nextjs/package.json:6",
+      "has": "next typegen && tsc --noEmit",
+      "what": "Checks the types of the example, after Next.js generates its own types.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "example-monaco-graphql-nextjs",
+      "root": "examples/monaco-graphql-nextjs",
+      "argv": [
+        "next",
+        "typegen",
+        "&&",
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/monaco-graphql-nextjs/package.json:10",
+      "has": "next typegen && tsc --noEmit",
+      "what": "Checks the types of the example, after Next.js generates its own types.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -5118,141 +5877,9 @@
     },
     {
       "class": "other_kind",
-      "unit": "graphiql-monorepo",
-      "what": "check:lockfile, types:check, build-bundles-clean, build-clean, build:clean, prebuild-bundles, oxlint, fix, license-check, lint, lint-cspell, lint-fix, prepublishOnly, format, format-check, svgo, svgo-check, ci:version, repo:lint, repo:fix, gen-agenda; CI: pnpm dedupe --check",
-      "why": "Static checks, cleanup, lifecycle hooks and agenda generation. ci:version, which the Changesets action runs, only rewrites versions, changelogs and the lockfile before it builds and formats (package.json:44)."
-    },
-    {
-      "class": "other_kind",
-      "unit": "cm6-graphql",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
       "unit": "codemirror-graphql",
-      "what": "types:check; resources/checkgit.sh",
-      "why": "type checking; checkgit.sh asks before a release outside an up-to-date main, and no script, workflow or page calls it"
-    },
-    {
-      "class": "other_kind",
-      "unit": "graphiql-e2e",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@graphiql/plugin-code-exporter",
-      "what": "types:check, postbuild",
-      "why": "type checking and postbuild copy step"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@graphiql/plugin-collections",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@graphiql/plugin-doc-explorer",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@graphiql/plugin-history",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@graphiql/plugin-query-builder",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@graphiql/react",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@graphiql/toolkit",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "graphiql",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "graphql-language-service-cli",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "graphql-language-service-server",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "graphql-language-service",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "monaco-graphql",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "vscode-graphql",
-      "what": "types:check, env:source",
-      "why": "type checking and local .envrc shell helper"
-    },
-    {
-      "class": "other_kind",
-      "unit": "vscode-graphql-execution",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "vscode-graphql-syntax",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "example-cm6-graphql-legacy-parcel",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "example-cm6-graphql-parcel",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "example-graphiql-nextjs",
-      "what": "types:check",
-      "why": "type checking"
-    },
-    {
-      "class": "other_kind",
-      "unit": "example-monaco-graphql-nextjs",
-      "what": "types:check",
-      "why": "type checking"
+      "what": "resources/checkgit.sh",
+      "why": "The script asks before a release outside an up-to-date main, but no script, workflow or page of the project gives a command that runs it."
     },
     {
       "class": "outside_repository",

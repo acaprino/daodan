@@ -1848,6 +1848,108 @@
       "what": "Turns on the plugin of the delayed messages of RabbitMQ, which the notes call optional.",
       "note": "The code does not use it: the delay of an order comes from a queue whose expired messages pass to another exchange (RabbitMqConfig.java:51).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": "document/sh",
+      "argv": [
+        "docker",
+        "rm",
+        "${app_name}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/sh/run.sh:13",
+      "has": "docker rm ${app_name}",
+      "also_in": [
+        "document/sh/run.sh:11",
+        "document/sh/run.sh:15"
+      ],
+      "what": "Removes the container of the version before, between the line that stops it and the one that deletes its image; the script then builds and starts the new one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": "document/sh",
+      "argv": [
+        "docker",
+        "rm",
+        "${app_name}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/sh/mall-admin.sh:5",
+      "has": "docker rm ${app_name}",
+      "also_in": [
+        "document/sh/mall-admin.sh:3",
+        "document/sh/mall-search.sh:3",
+        "document/sh/mall-search.sh:5",
+        "document/sh/mall-portal.sh:3",
+        "document/sh/mall-portal.sh:5"
+      ],
+      "what": "Removes the container of the version before, after the line that stops it and before the one that starts the new one; the scripts of the Search and the Portal API do the same.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": "document/sh",
+      "argv": [
+        "docker",
+        "rmi",
+        "`docker images | grep none | awk {print $3}`"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/sh/mall-admin.sh:7",
+      "has": "docker rmi `docker images | grep none | awk '{print $3}'`",
+      "also_in": [
+        "document/sh/mall-search.sh:7",
+        "document/sh/mall-portal.sh:7"
+      ],
+      "what": "Deletes the images without a name that the builds before left on the machine.",
+      "in_daodan": "not measured",
+      "note": "It deletes every such image of the machine, not only the ones of the project."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "net",
+        "stop",
+        "MongoDB"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/reference/deploy-windows.md:59",
+      "has": "net stop MongoDB",
+      "from_docs": true,
+      "what": "Stops the MongoDB service on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "C:\\mongodb\\bin\\mongod.exe",
+        "--remove"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/reference/deploy-windows.md:60",
+      "has": "C:\\mongodb\\bin\\mongod.exe --remove",
+      "from_docs": true,
+      "what": "Removes the MongoDB service from Windows.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2328,12 +2430,6 @@
       "unit": "com.macro.mall:mall-admin",
       "what": "No test is ever built: PmsDaoTests, with two tests, is in src/test/com instead of src/test/java.",
       "why": "Maven compiles tests only from src/test/java and no configuration adds another folder."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "docker stop, docker rm and docker rmi in the four scripts of document/sh, net stop MongoDB and mongod --remove in the Windows notes (deploy-windows.md:59 and 60).",
-      "why": "They stop or remove what ran before and are none of the six kinds. No linter or formatter is configured."
     },
     {
       "class": "secret_in_source",

@@ -51,9 +51,10 @@ def test_a_command_names_what_is_wrong_and_a_line_that_does_not_hold_its_text(tm
                 "in_daodan": "not measured"}
     proposed = {"kind": "starts", "unit": "web", "root": ".", "argv": ["vite"], "source": "proposal", "grade": "proposto",
                 "rests_on": ["package.json:3"], "why": "No start script.", "what": "Starts it.", "in_daodan": "not measured"}
-    assert real_references._command_problems({**declared, "kind": "deploys"}, {"web"}, set()) == []
-    assert real_references._command_problems({**proposed, "kind": "deploys"}, {"web"}, set()) == [
-        "a deployment needs a declaration in the project"]
+    for kind in ("deploys", "checks", "maintains"):
+        assert real_references._command_problems({**declared, "kind": kind}, {"web"}, set()) == []
+        assert real_references._command_problems({**proposed, "kind": kind}, {"web"}, set()) == [
+            f"{kind} needs a declaration in the project"]
     wrong = [{**declared, "has": "jest"}, {**proposed, "grade": "dichiarato", "unit": "api"}, {**declared, "surface": "tv"},
              {**proposed, "rests_on": ["missing.json:1"]}]
     commands = {"schema": real_references.COMMANDS_SCHEMA, "case": "x", "commit": "c", "made": "d",
@@ -124,12 +125,13 @@ def test_a_unit_says_what_it_is_and_an_active_module_has_its_commands_or_says_wh
                 "commands": [{**command, "kind": "starts", "unit": "api"}, {**command, "kind": "prepares", "unit": "types"},
                              {**command, "kind": "tests", "unit": "api.tests", "runner": "xunit", "targets": ["shell"]},
                              {**command, "kind": "builds", "unit": None, "whole_system": True},
-                             {**command, "kind": "debug", "unit": "guide"}]}
+                             {**command, "kind": "debug", "unit": "guide"},
+                             {**command, "kind": "checks", "unit": "types"}, {**command, "kind": "maintains", "unit": "rules"}]}
     graph["modules"] = modules[:12]  # the units whose tags hold
     monkeypatch.setattr(real_references, "_commands", lambda case: commands)
     monkeypatch.setattr(real_references, "_system", lambda case: {"nodes": []})
     # api starts and says why it has no tests; shell is tested through the test unit's targets; core says why it has no
-    # command; the support units need none; a prepare, a debug or a command of the whole system is no module's own
+    # command; the support units need none; a prepare, a debug, a check, upkeep or a command of the whole system is no module's own
     assert real_references.commands_shape("x") == [
         "x: module shell: it runs, with no starts command and no gap of its own that says why",
         *(f"x: module {name}: no command builds or tests it, and no gap of its own that says why" for name in ("rules", "types"))]
@@ -138,8 +140,11 @@ def test_a_unit_says_what_it_is_and_an_active_module_has_its_commands_or_says_wh
 def test_registry_excludes_platform_and_release_only_vars_and_formats_read_in_lists(monkeypatch):
     commands = {
         "schema": real_references.COMMANDS_SCHEMA, "case": "x", "commit": "c", "made": "d",
-        "commands": [], "logins": [], "gaps": [],
+        "commands": [{"kind": kind, "unit": "web", "argv": [kind], "source": "project", "declared_in": "Makefile:1"}
+                     for kind in ("checks", "maintains", "maintains")], "logins": [], "gaps": [],
         "environment": [
+            {"name": "CROWDIN_TOKEN", "secret": True, "required": True, "units": [], "used_for": ["checks", "maintains"],
+             "read_in": "sync.sh:2", "default_in": None, "set_in": [], "what": "Exchanges the translations."},
             {"name": "TARGETARCH", "secret": False, "required": True, "units": [], "used_for": ["builds"],
              "read_in": "Dockerfile:2", "default_in": None, "set_in": [], "what": "BuildKit arch."},
             {"name": "GITHUB_TOKEN", "secret": True, "required": True, "units": [], "used_for": ["release"],
@@ -154,7 +159,9 @@ def test_registry_excludes_platform_and_release_only_vars_and_formats_read_in_li
     monkeypatch.setattr(real_references, "cases", lambda: ["x"])
     monkeypatch.setattr(real_references, "_commands", lambda case: commands)
     text = real_references.registry()
-    assert "| x | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 3 | 1 | 0 | 0 |" in text
+    assert "| x | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 0 | 5 | 4 | 1 | 0 | 0 |" in text
+    assert "| x | web | Checks | project | `checks` | `Makefile:1` |" in text
+    assert "| x | web | Maintains | project | `maintains` | `Makefile:1` |" in text
     assert "`a.py:1`, `b.py:2`" in text and "`['a.py:1'" not in text
 
 

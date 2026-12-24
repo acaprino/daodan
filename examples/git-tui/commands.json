@@ -502,6 +502,34 @@
       "has": "shogo82148/actions-upload-release-asset@v1",
       "what": "Upload GitHub release assets.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "git-tui",
+      "root": ".",
+      "argv": [
+        "./tools/format.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/format.sh:18",
+      "has": "clang-format -i $file",
+      "what": "Adds the licence notice to the C++ files that lack it and formats them all with clang-format.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "git-tui",
+      "root": ".",
+      "argv": [
+        "./tools/iwyu.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/iwyu.sh:1",
+      "has": "#!/bin/bash",
+      "what": "Puts right the includes of the C++ files with include-what-you-use, then formats them.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -548,8 +576,8 @@
     {
       "class": "other_kind",
       "unit": "git-tui",
-      "what": "Help, version and formatting commands.",
-      "why": "These inspect or format the workspace."
+      "what": "git-tui help (src/main.cpp:35) and git-tui version (src/main.cpp:32).",
+      "why": "They only print the help and the version of the program."
     }
   ]
 }

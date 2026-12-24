@@ -1152,6 +1152,60 @@
         ]
       },
       "note": "Runs on tags v*.*.* (line 6) with publish true and prerelease false (lines 28 and 29). The workflow does not wait for the tests and attaches no file."
+    },
+    {
+      "kind": "checks",
+      "unit": "gorm.io/gorm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@v7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/golangci-lint.yml:23",
+      "has": "golangci/golangci-lint-action@v7",
+      "what": "Lints the new Go code of the root module with golangci-lint; the separate module in tests is not covered.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "jinzhu/super-labeler-action@develop"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/labeler.yml:17",
+      "has": "jinzhu/super-labeler-action@develop",
+      "what": "Labels the issues and pull requests by the rules of the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale.yml:19",
+      "has": "actions/stale@v9",
+      "also_in": [
+        ".github/workflows/invalid_question.yml:19",
+        ".github/workflows/missing_playground.yml:19"
+      ],
+      "what": "Marks and closes the issues without activity, those marked as invalid questions and those without a playground link.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1849,7 +1903,9 @@
       "default_in": null,
       "what": "Asks GitHub Actions for debug output in the three jobs that close stale issues.",
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "secret": false,
       "required": false,
       "set_in": [
@@ -1986,12 +2042,6 @@
       "unit": "gorm.io/gorm",
       "what": "The library has no login of its own.",
       "why": "No code of the root module reads credentials or an environment variable. The calling application gives the library a dialect that already holds the connection; the logins listed here are those of the test databases."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Workflows that check code or manage issues are not commands here: golangci-lint v2.15.0 (.github/workflows/golangci-lint.yml:23), the issue labeler (.github/workflows/labeler.yml:17) and three scheduled jobs that close stale issues (invalid_question.yml:19, missing_playground.yml:19, stale.yml:19).",
-      "why": "Lint, labels and issue care have no kind in this register."
     },
     {
       "class": "other_kind",

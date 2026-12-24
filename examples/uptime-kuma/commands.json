@@ -2297,7 +2297,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "uptime-kuma",
       "root": ".",
       "argv": [
@@ -2308,8 +2308,9 @@
       "grade": "dichiarato",
       "declared_in": "package.json:66",
       "has": "extra/reset-migrate-aggregate-table-state.js",
-      "what": "Empties the uptime aggregate tables and clears their migration state, so that the next start migrates them again.",
-      "in_daodan": "not measured"
+      "what": "Deletes every row of the minutely, hourly and daily uptime statistics and clears their migration state, so that the next start computes them again from the heartbeats still in the database.",
+      "in_daodan": "not measured",
+      "note": "It erases uptime history: the server keeps ordinary heartbeats only for about 24 hours (or the last 100 of each monitor), so the older statistics cannot be computed again."
     },
     {
       "kind": "starts",
@@ -2497,7 +2498,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "uptime-kuma",
       "root": ".",
       "argv": [
@@ -2520,7 +2521,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "uptime-kuma",
       "root": ".",
       "argv": [
@@ -3232,6 +3233,745 @@
         ]
       },
       "what": "Writes the new version in the How to Update page and pushes it to the GitHub wiki; the job runs only for a final release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "--ext",
+        ".js,.vue",
+        "--ignore-path",
+        ".gitignore",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:13",
+      "has": "eslint --ext \\\".js,.vue\\\" --ignore-path .gitignore .",
+      "also_in": [
+        "package.json:14"
+      ],
+      "what": "Lints the JavaScript and Vue sources with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "--ext",
+        ".js,.vue",
+        "--fix",
+        "--ignore-path",
+        ".gitignore",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:15",
+      "has": "eslint --ext \\\".js,.vue\\\" --fix --ignore-path .gitignore .",
+      "also_in": [
+        ".github/workflows/autofix.yml:35"
+      ],
+      "what": "Lints the JavaScript and Vue sources with ESLint and corrects what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "stylelint",
+        "**/*.{vue,css,scss}",
+        "--ignore-path",
+        ".gitignore"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:16",
+      "has": "stylelint \\\"**/*.{vue,css,scss}\\\" --ignore-path .gitignore",
+      "what": "Lints the styles with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "stylelint",
+        "**/*.{vue,css,scss}",
+        "--fix",
+        "--ignore-path",
+        ".gitignore"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:17",
+      "has": "stylelint \\\"**/*.{vue,css,scss}\\\" --fix --ignore-path .gitignore",
+      "also_in": [
+        ".github/workflows/autofix.yml:39"
+      ],
+      "what": "Lints the styles with Stylelint and corrects what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "node",
+        "--run",
+        "lint:js",
+        "&&",
+        "node",
+        "--run",
+        "lint:style"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "node --run lint:js && node --run lint:style",
+      "what": "Lints the scripts and the styles, one after the other.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "node",
+        "--run",
+        "lint:js-prod",
+        "&&",
+        "node",
+        "--run",
+        "lint:style"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "node --run lint:js-prod && node --run lint:style",
+      "also_in": [
+        ".github/workflows/auto-test.yml:153"
+      ],
+      "what": "Lints the scripts and then the styles, with the same rules as the script lint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        "**/*.{js,ts,vue,css,scss,json,md,yml,yaml}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "prettier --write \\\"**/*.{js,ts,vue,css,scss,json,md,yml,yaml}\\\"",
+      "also_in": [
+        ".github/workflows/autofix.yml:43"
+      ],
+      "what": "Formats the files of the repository with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "npm",
+        "audit",
+        "--omit=dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:69",
+      "has": "npm audit --omit=dev",
+      "what": "Looks for known vulnerabilities in the production dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "node",
+        "./extra/check-lang-json.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/validate.yml:46",
+      "has": "node ./extra/check-lang-json.js",
+      "what": "Checks that the translation files are JSON formatted with four spaces.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "node",
+        "./extra/check-knex-filenames.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/validate.yml:49",
+      "has": "node ./extra/check-knex-filenames.mjs",
+      "what": "Checks the names of the database migration files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "node",
+        "./extra/check-package-json.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/validate.yml:52",
+      "has": "node ./extra/check-package-json.mjs",
+      "what": "Fails when a dependency in package.json has a version with a caret.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "GrantBirki/json-yaml-validate@9dbc6e6ff950c53200156e8afbc16ef1355f1c8d"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/validate.yml:27",
+      "has": "GrantBirki/json-yaml-validate@9dbc6e6ff950c53200156e8afbc16ef1355f1c8d",
+      "what": "Validates the JSON and YAML files of the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:45",
+      "has": "github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066",
+      "also_in": [
+        ".github/workflows/codeql-analysis.yml:37",
+        ".github/workflows/codeql-analysis.yml:42"
+      ],
+      "what": "Analyses the sources with CodeQL for security problems.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:61",
+      "has": "zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd",
+      "what": "Audits the security of the GitHub workflows with zizmor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "autofix-ci/action@c5b2d67aa2274e7b5a18224e8171550871fc7e4a"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/autofix.yml:50",
+      "has": "autofix-ci/action@c5b2d67aa2274e7b5a18224e8171550871fc7e4a",
+      "what": "Commits to the pull request the corrections that the linters and the formatter made.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "playwright",
+        "codegen",
+        "localhost:3000",
+        "--save-storage=./private/e2e-auth.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:36",
+      "has": "playwright codegen localhost:3000 --save-storage=./private/e2e-auth.json",
+      "what": "Opens a browser on the running app and records the actions as Playwright test code.",
+      "in_daodan": "not measured",
+      "note": "It keeps the login state in private/e2e-auth.json."
+    },
+    {
+      "kind": "maintains",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "playwright",
+        "show-report",
+        "./private/playwright-report"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:37",
+      "has": "playwright show-report ./private/playwright-report",
+      "what": "Opens the HTML report of the last Playwright run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "node",
+        "extra/coverage-report.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:71",
+      "has": "node extra/coverage-report.mjs",
+      "what": "Makes the coverage report from the raw coverage data of the tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "git",
+        "tag",
+        "-d"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:60",
+      "has": "git tag -d",
+      "what": "Deletes a local git tag, whose name is given after the command.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "node",
+        "./extra/release/generate-changelog.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:67",
+      "has": "node ./extra/release/generate-changelog.mjs",
+      "what": "Collects the pull requests merged since the previous version and prints the text for the changelog of a release.",
+      "in_daodan": "not measured",
+      "note": "It takes the tag of the previous version as argument; without the word generate it prints only the prompt for a language model."
+    },
+    {
+      "kind": "maintains",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "node",
+        "extra/release/prepare-release.mjs",
+        "--setup-branch"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-3.yml:78",
+      "has": "node extra/release/prepare-release.mjs --setup-branch",
+      "also_in": [
+        ".github/workflows/release.yml:74"
+      ],
+      "what": "Creates the release branch again, writes the new version, commits and force-pushes it, and opens the pull request of the release. If the pull request is already open it does nothing else.",
+      "in_daodan": "not measured",
+      "note": "It first deletes an existing remote and local branch release-<version>."
+    },
+    {
+      "kind": "maintains",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "node",
+        "extra/release/merge-pr.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-3.yml:115",
+      "has": "node extra/release/merge-pr.mjs",
+      "also_in": [
+        ".github/workflows/release.yml:110"
+      ],
+      "what": "Merges the pull request of the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "extra/healthcheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/dockerfile:48",
+      "has": "extra/healthcheck",
+      "what": "Asks the running server in the container whether it is healthy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "--package-lock-only"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-update.yml:47",
+      "has": "npm install --package-lock-only",
+      "what": "Refreshes package-lock.json on a schedule; the workflow then pushes the change and opens a pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "opencode",
+        "run",
+        "--auto",
+        "$(cat $RUNNER_TEMP/message.md)"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ai-review.yml:151",
+      "has": "opencode run --auto \"$(cat \"$RUNNER_TEMP/message.md\")\"",
+      "what": "Reviews a pull request with a language model through opencode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "opencode",
+        "run",
+        "-m",
+        "$model",
+        "$PROMPT"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/duplicate-issues.yml:100",
+      "has": "opencode run -m \"$model\" \"$PROMPT\"",
+      "also_in": [
+        ".github/workflows/duplicate-issues.yml:116"
+      ],
+      "what": "Looks for duplicates of a new issue with a language model, and the workflow then comments on the issue.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "node",
+        "extra/close-incorrect-issue.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/close-incorrect-issue.yml:29",
+      "has": "node extra/close-incorrect-issue.mjs",
+      "what": "Labels and closes a new issue that has no label because it does not follow a template.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ai-slop.yml:22",
+      "has": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+      "what": "Replaces the title and clears the text of an issue or a pull request that a maintainer labels ai-slop, and comments on it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deleted-pr.yml:22",
+      "has": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+      "what": "Replaces the title and clears the text of an issue or a pull request that a maintainer labels deleted.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "eps1lon/actions-label-merge-conflict@0273be72a0bbd58fcd71d0d6c02c209b50d1e5e1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/conflict-labeler.yml:29",
+      "has": "eps1lon/actions-label-merge-conflict@0273be72a0bbd58fcd71d0d6c02c209b50d1e5e1",
+      "what": "Labels the pull requests that have merge conflicts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "ready",
+        "${{ github.event.pull_request.number }}",
+        "--repo",
+        "${{ github.repository }}",
+        "--undo",
+        "||",
+        "true"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/mark-as-draft-on-requesting-changes.yml:49",
+      "has": "gh pr ready \"${{ github.event.pull_request.number }}\"",
+      "what": "Turns a pull request back into a draft when a review requests changes.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "plbstl/first-contribution@2c36bdb58684587f60549a69aaa3ec00b9d5f4fe"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/new-contributor-pr.yml:23",
+      "has": "plbstl/first-contribution@2c36bdb58684587f60549a69aaa3ec00b9d5f4fe",
+      "what": "Greets a first contributor in a comment of the pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-description-check.yml:22",
+      "has": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+      "what": "Checks that the description of a pull request keeps a phrase of the template, and closes the pull request when it is missing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "amannn/action-semantic-pull-request@2252a14e810aa9b85c2d560bd7070c802206ecf6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-title.yml:51",
+      "has": "amannn/action-semantic-pull-request@2252a14e810aa9b85c2d560bd7070c802206ecf6",
+      "what": "Checks that the title of a pull request follows the conventional commits.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "xalvarez/prevent-file-change-action@440fe0989b54093ce834a504af595ee55967da4d"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/prevent-file-change.yml:14",
+      "has": "xalvarez/prevent-file-change-action@440fe0989b54093ce834a504af595ee55967da4d",
+      "what": "Fails when a pull request changes a translation file other than the English one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale-bot.yml:18",
+      "has": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+      "also_in": [
+        ".github/workflows/stale-bot.yml:30"
+      ],
+      "what": "Marks as stale and closes the issues that have no activity.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "pm2",
+        "monit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:104",
+      "has": "pm2 monit",
+      "from_docs": true,
+      "what": "Watches the console output of the server that PM2 runs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "uptime-kuma",
+      "root": ".",
+      "argv": [
+        "pm2",
+        "startup",
+        "&&",
+        "pm2",
+        "save"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:107",
+      "has": "pm2 startup && pm2 save",
+      "from_docs": true,
+      "what": "Adds the PM2 process of the server to the start of the system.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "uptime-kuma",
+      "root": "extra/push-examples/csharp",
+      "argv": [
+        "C:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\csc.exe",
+        "index.cs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/push-examples/csharp/index.cs:6",
+      "has": "C:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\csc.exe index.cs",
+      "what": "Compiles the C# push example with the compiler of the .NET Framework.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "uptime-kuma",
+      "root": "extra/push-examples/csharp",
+      "argv": [
+        "index.exe"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/push-examples/csharp/index.cs:7",
+      "has": "index.exe",
+      "what": "Runs the compiled C# push example, which calls the push address of a monitor every minute.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "uptime-kuma",
+      "root": "extra/push-examples/java",
+      "argv": [
+        "javac",
+        "index.java"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/push-examples/java/index.java:5",
+      "has": "javac index.java",
+      "what": "Compiles the Java push example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "uptime-kuma",
+      "root": "extra/push-examples/java",
+      "argv": [
+        "java",
+        "Index"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/push-examples/java/index.java:6",
+      "has": "java Index",
+      "what": "Runs the compiled Java push example, which calls the push address of a monitor every minute.",
       "in_daodan": "not measured"
     }
   ],
@@ -6035,7 +6775,9 @@
       "units": [
         "uptime-kuma"
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         "extra/close-incorrect-issue.mjs:6",
         ".github/workflows/duplicate-issues.yml:54"
@@ -6067,7 +6809,9 @@
       "units": [
         "uptime-kuma"
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": "extra/close-incorrect-issue.mjs:7",
       "required": false,
       "default_in": null,
@@ -6084,7 +6828,10 @@
       "name": "GITHUB_REPOSITORY",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/ai-review.yml:51",
         ".github/workflows/ai-review.yml:100",
@@ -6109,7 +6856,12 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "release",
+        "checks",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/ai-review.yml:86",
         ".github/workflows/ai-review.yml:87",
@@ -6136,7 +6888,9 @@
       "name": "RUNNER_TEMP",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": [
         ".github/workflows/ai-review.yml:150",
         ".github/workflows/ai-review.yml:151"
@@ -6150,7 +6904,9 @@
       "name": "GITHUB_PATH",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests"
+      ],
       "read_in": ".github/workflows/auto-test.yml:60",
       "required": false,
       "default_in": null,
@@ -6286,14 +7042,14 @@
     {
       "class": "other_kind",
       "unit": "uptime-kuma",
-      "what": "Declared scripts and workflow steps with no kind of their own are not commands",
-      "why": "Checks and formatting: package.json:13-20 (lint and fmt), :69 audit, validate.yml:46-52 (translations, migration names, package.json), codeql-analysis.yml. Test helpers: :36 playwright-codegen, :37 playwright-show-report, :71 coverage:report. Release steps that publish nothing: :60 git-remove-tag, :67 generate-changelog, release-3.yml:78 prepare-release.mjs and :115 merge-pr.mjs, which open and merge the release pull request. Container probe: docker/dockerfile:48. Repository automation: npm-update, autofix, ai-review, duplicate-issues, close-incorrect-issue and the other workflows on pull requests and issues. README.md:104 and :107 watch the PM2 process and add it to the system start."
+      "what": "npm run tsc of the autofix workflow",
+      "why": "The step (.github/workflows/autofix.yml:47) runs a script that package.json does not define at this commit; it may fail without stopping the job."
     },
     {
       "class": "other_kind",
       "unit": "uptime-kuma",
-      "what": "Seven push examples have no manifest and no entry",
-      "why": "extra/push-examples holds bash-curl, csharp, go, java, php, powershell and python with one source file each; only csharp/index.cs:6 and java/index.java:5 say in a comment how to compile and run, and none is a module of the graph."
+      "what": "The bash-curl, go, php, powershell and python push examples",
+      "why": "Each folder has one source file, and neither the file nor a document writes a command for it."
     },
     {
       "class": "not_established",

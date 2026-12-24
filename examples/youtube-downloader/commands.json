@@ -351,6 +351,42 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "-t:CSharpierFormat",
+        "--configuration",
+        "Release",
+        "--no-restore"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:44",
+      "has": "dotnet build",
+      "what": "Checks the formatting of the C# code with CSharpier, through its build target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "YoutubeDownloader",
+      "root": ".",
+      "argv": [
+        "mv",
+        "YoutubeDownloader/bin/publish/YTD.app",
+        "YoutubeDownloader/bin/publish/YoutubeDownloader.app"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:94",
+      "has": "mv YoutubeDownloader/bin/publish/YTD.app YoutubeDownloader/bin/publish/YoutubeDownloader.app",
+      "what": "Gives the published macOS app its final name before it is packaged.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -602,12 +638,6 @@
       "unit": "YoutubeDownloader",
       "what": "No declared or plain CLI debug command for YoutubeDownloader",
       "why": "No .vscode/launch.json or CLI debug invocation is declared; attaching a .NET debugger relies on IDE tooling (MainViewModel.cs:53 inspects Debugger.IsAttached)."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "CSharpier format check and macOS bundle rename in .github/workflows/main.yml (lines 44 and 94).",
-      "why": "The former checks formatting and the latter renames an existing bundle."
     },
     {
       "class": "secret_in_source",

@@ -1292,6 +1292,107 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "make",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:194",
+      "has": "lint: lint-js lint-scss",
+      "also_in": [
+        "package.json:17",
+        ".buildkite/pipeline.yml:17"
+      ],
+      "what": "Lints the JavaScript and TypeScript sources and then the SCSS files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "npx",
+        "eslint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:202",
+      "has": "npx eslint",
+      "what": "Lints the JavaScript and TypeScript sources with ESLint (make lint-js).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "npx",
+        "stylelint",
+        "**/*.scss"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:198",
+      "has": "npx stylelint \"**/*.scss\"",
+      "what": "Lints the SCSS files with stylelint (make lint-scss).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "npx",
+        "prettier",
+        "--write",
+        "**/*.{js,jsx,json,sass,scss,ts,tsx}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:191",
+      "has": "npx prettier --write \"**/*.{js,jsx,json,sass,scss,ts,tsx}\"",
+      "also_in": [
+        "package.json:18"
+      ],
+      "what": "Formats the sources with Prettier (make format).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "npx",
+        "pretty-quick",
+        "--staged"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".githooks/pre-commit:1",
+      "has": "npx pretty-quick --staged",
+      "what": "Formats the staged files with Prettier before each commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "make",
+        "encrypt_conf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:231",
+      "has": "encrypt_conf:",
+      "what": "Encrypts the local configuration into the file kept in the repository, after asking for the password.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2030,15 +2131,9 @@
     },
     {
       "class": "other_kind",
-      "unit": "simplenote@.",
-      "what": "Linting (npm run lint, make lint, make lint-js, make lint-scss, Buildkite Lint step), formatting (npm run format, make format, .githooks/pre-commit pretty-quick), and config encryption (make encrypt_conf)",
-      "why": "Lint, formatting and configuration encryption."
-    },
-    {
-      "class": "other_kind",
       "unit": ".@bundler",
-      "what": "RuboCop Ruby linting (configured by Gemfile and .rubocop.yml)",
-      "why": "Linting is outside the five command kinds."
+      "what": "RuboCop (Gemfile:11, .rubocop.yml)",
+      "why": "The gem and its rules are configured, but no script, pipeline or page of the repository runs it."
     },
     {
       "class": "no_test_account",

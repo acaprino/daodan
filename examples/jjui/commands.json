@@ -691,7 +691,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/idursun/jjui",
       "root": ".",
       "argv": [
@@ -716,7 +716,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/idursun/jjui",
       "root": "internal/ui/actions",
       "argv": [
@@ -767,7 +767,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/idursun/jjui",
       "root": ".",
       "argv": [
@@ -919,7 +919,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/idursun/jjui",
       "root": ".",
       "argv": [
@@ -973,7 +973,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/idursun/jjui",
       "root": ".",
       "argv": [
@@ -1027,6 +1027,99 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [
+        "go",
+        "fmt",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/go.yml:19",
+      "has": "go fmt ./...",
+      "also_in": [
+        "Taskfile.yml:50",
+        ".github/workflows/go.yml:21"
+      ],
+      "what": "Formats the Go sources; the workflow fails when this changes a file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "tidy"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/go.yml:20",
+      "has": "go mod tidy",
+      "also_in": [
+        "Taskfile.yml:60"
+      ],
+      "what": "Puts the module files in order; the workflow fails when this changes them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [
+        "go",
+        "get",
+        "-u",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yml:32",
+      "has": "go get -u ./...",
+      "what": "Updates the Go dependencies to their latest versions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [
+        "nix",
+        "run",
+        ".#update-vendor-hash"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yml:74",
+      "has": "nix run .#update-vendor-hash",
+      "also_in": [
+        "Taskfile.yml:69",
+        "nix/utils.nix:5"
+      ],
+      "what": "Writes the hash of the Go dependencies again in nix/vendor-hash, inside a container with Nix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [
+        "zip",
+        "-j",
+        "release/jjui-$VERSION-${{ matrix.os }}-${{ matrix.arch }}.zip",
+        "release/jjui-$VERSION-${{ matrix.os }}-${{ matrix.arch }}${{matrix.extension}}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:38",
+      "has": "zip -j release/jjui-$VERSION-${{ matrix.os }}-${{ matrix.arch }}.zip release/jjui-$VERSION-${{ matrix.os }}-${{ matrix.arch }}${{matrix.extension}}",
+      "what": "Packs the built program of each platform in the archive that the release publishes.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1674,12 +1767,6 @@
       "unit": null,
       "what": "jjui has no application login or user account system",
       "why": "it is a local terminal UI operating on a local Jujutsu repository; Git/SSH credentials are only forwarded on demand via askpass when pushing to or fetching from authenticated remotes"
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/idursun/jjui",
-      "what": "declared lint, dependency-update, and release commands: go fmt ./... and go mod tidy (.github/workflows/go.yml:19-20, Taskfile.yml:50,60), go get -u ./... and task nix:update-vendor-hash (Taskfile.yml:29-34, 65-74; nix/utils.nix:5), and zip (.github/workflows/release.yml:38)",
-      "why": "formatting, dependency maintenance, and release packaging are outside the five command kinds"
     },
     {
       "class": "secret_in_source",

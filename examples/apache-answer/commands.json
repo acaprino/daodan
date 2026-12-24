@@ -1975,6 +1975,289 @@
       "what": "Installs the chart on a Kubernetes cluster: one replica of the published image, its service, its service account and a 5Gi volume for /data.",
       "note": "The ingress and the autoscaler are off by default (charts/values.yaml:134 and 162). The image is apache/answer:latest, not this checkout.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "answer-static",
+      "root": "ui",
+      "argv": [
+        "rm",
+        "-rf",
+        "node_modules",
+        "&&",
+        "rm",
+        "-rf",
+        "src/plugins/**/node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:13",
+      "has": "rm -rf node_modules && rm -rf src/plugins/**/node_modules",
+      "what": "Deletes the installed packages of the front end and of its plugins.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "answer-static",
+      "root": "ui",
+      "argv": [
+        "source-map-explorer",
+        "build/static/js/*.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:14",
+      "has": "source-map-explorer 'build/static/js/*.js'",
+      "what": "Shows how much each module weighs in the built JavaScript files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "answer-static",
+      "root": "ui",
+      "argv": [
+        "node",
+        "scripts/setup-eslint.js",
+        "&&",
+        "cd",
+        "..",
+        "&&",
+        "husky",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:15",
+      "has": "node scripts/setup-eslint.js && cd .. && husky install",
+      "what": "Writes the Git hook that lints the front end before a commit and installs it with husky.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "answer-static",
+      "root": "ui",
+      "argv": [
+        "eslint",
+        ".",
+        "--cache",
+        "--fix",
+        "--ext",
+        ".ts,.tsx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:16",
+      "has": "eslint . --cache --fix --ext .ts,.tsx",
+      "what": "Lints the TypeScript sources of the front end and corrects what ESLint can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "answer-static",
+      "root": "ui",
+      "argv": [
+        "prettier",
+        "--write",
+        "src/**/*.{ts,tsx,css,scss,md}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:17",
+      "has": "prettier --write \\\"src/**/*.{ts,tsx,css,scss,md}\\\"",
+      "what": "Formats the sources of the front end with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "answer-static",
+      "root": "ui",
+      "argv": [
+        "lint-staged"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:18",
+      "has": "lint-staged",
+      "what": "Corrects the staged TypeScript files of the front end with ESLint and formats the staged TypeScript, SCSS and Markdown files with Prettier.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the staged files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "make",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:51",
+      "has": "clean:",
+      "what": "Deletes the built program and what the Go tool left of earlier builds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "make",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:42",
+      "has": "check:",
+      "what": "Prints the versions of the generators mockgen and swag and the options of wire, to show that they are installed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "make",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:62",
+      "has": "lint:",
+      "also_in": [
+        ".github/workflows/lint.yml:52"
+      ],
+      "what": "Generates the code, writes the missing licence headers and formats the Go sources in place, then runs golangci-lint on them.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources: script/check-asf-header.sh runs hawkeye format in a container and gofmt -w, and the generate target runs go generate and go mod tidy. It needs Docker or Podman."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "make",
+        "lint-fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:66",
+      "has": "lint-fix:",
+      "what": "Generates the code, writes the missing licence headers and formats the Go sources in place, then runs golangci-lint and lets it repair what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "korandoru/hawkeye@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check-asf-header.yml:46",
+      "has": "korandoru/hawkeye@v3",
+      "what": "Checks that every source file carries the Apache licence header.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "answer",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/command.go:187",
+      "has": "check",
+      "what": "Checks the configuration file, the upload folder and the database connection the server needs before it starts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "answer",
+        "dump"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/command.go:166",
+      "has": "dump",
+      "what": "Backs up the data of an installed site into an SQL file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "answer",
+        "plugin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/command.go:241",
+      "has": "plugin",
+      "also_in": [
+        "script/build_plugin.sh:43"
+      ],
+      "what": "Prints the plugins packed into the program.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "answer",
+        "config"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/command.go:254",
+      "has": "config",
+      "what": "Changes the stored configuration of an installed site: allows login by password or turns a plugin off.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "answer",
+        "i18n"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/command.go:290",
+      "has": "i18n",
+      "what": "Overwrites the translation files with the original ones merged with those of the plugins.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/apache/answer",
+      "root": ".",
+      "argv": [
+        "answer",
+        "passwd"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/command.go:311",
+      "has": "passwd",
+      "also_in": [
+        "cmd/command.go:316"
+      ],
+      "what": "Resets the password of a user of an installed site.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2926,7 +3209,9 @@
       "units": [
         "github.com/apache/answer"
       ],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": "Makefile:13",
       "required": false,
       "default_in": "Makefile:13",
@@ -3669,18 +3954,6 @@
       "why": "ui/vite.config.mts sets server.port: 3000 for dev mode but does not configure preview.port (Vite defaults to 4173)."
     },
     {
-      "class": "other_kind",
-      "unit": "github.com/apache/answer",
-      "what": "Non-lifecycle commands in Makefile, CI workflows, and Cobra CLI",
-      "why": "Out of the command kinds: the Makefile targets clean, check (tool versions), lint and lint-fix; the workflows lint.yml and check-asf-header.yml; the answer subcommands check, dump (backup into SQL), plugin, config, i18n and passwd (new password for a user)."
-    },
-    {
-      "class": "other_kind",
-      "unit": "answer-static",
-      "what": "Lint, formatting, cleanup, and bundle analysis scripts in ui/package.json",
-      "why": "ui/package.json:13-18 declares clean, analyze, setup-lint, lint, prettier and lint-staged, which are outside the command kinds. setup-lint writes a Git hook that reads HUSKY, HUSKY_DEBUG and husky_skip_init (ui/scripts/setup-eslint.js:129-139)."
-    },
-    {
       "class": "outside_repository",
       "unit": "github.com/apache/answer",
       "what": "The two GitLab CI templates and the plugin repositories",
@@ -3707,8 +3980,8 @@
     {
       "class": "other_kind",
       "unit": "answer",
-      "what": "Installation of the chart from https://charts.answer.apache.org/",
-      "why": "charts/README.md:72-74 shows helm repo add, helm repo update and helm install apache/answer under TODO, and line 69 says it is not a valid installation option now. No workflow packages or publishes the chart."
+      "what": "The installation of the chart from https://charts.answer.apache.org/ with helm repo add, helm repo update and helm install apache/answer (charts/README.md:72-74)",
+      "why": "The page shows the three commands under TODO as an example and says that they are not a valid installation option now; no workflow packages or publishes the chart."
     }
   ]
 }

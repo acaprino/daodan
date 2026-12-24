@@ -540,6 +540,56 @@
       },
       "what": "Runs elia in Textual development mode, sending its log to a running textual console.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "elia_chat",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "https://github.com/pre-commit/pre-commit-hooks"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:4",
+      "has": "https://github.com/pre-commit/pre-commit-hooks",
+      "what": "Checks the syntax, the size, the conflict marks and the line endings of the changed files, before each commit.",
+      "in_daodan": "not measured",
+      "note": "Some hooks rewrite the files, such as end-of-file-fixer and trailing-whitespace."
+    },
+    {
+      "kind": "checks",
+      "unit": "elia_chat",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "https://github.com/pre-commit/pygrep-hooks"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:20",
+      "has": "https://github.com/pre-commit/pygrep-hooks",
+      "what": "Looks for discouraged forms in the changed Python files, before each commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "elia_chat",
+      "root": ".",
+      "argv": [
+        "pipx",
+        "uninstall",
+        "elia-chat"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:167",
+      "has": "pipx uninstall elia-chat",
+      "from_docs": true,
+      "what": "Removes the installed elia from the computer.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -693,8 +743,8 @@
     {
       "class": "other_kind",
       "unit": "elia_chat",
-      "what": "pre-commit hooks (check-ast, check-toml, end-of-file-fixer, trailing-whitespace, python-no-eval and others) and the black and mypy dev tools; pipx uninstall elia-chat of README.md:167",
-      "why": ".pre-commit-config.yaml declares the hooks and pyproject.toml has a [tool.mypy] section, but no file declares the command that runs them; they are lint and format, none of the kinds; an uninstall has no kind either"
+      "what": "The development packages black and mypy (pyproject.toml:35-36).",
+      "why": "They are only declared as dependencies, with a [tool.mypy] section; no file writes a command that runs them."
     },
     {
       "class": "not_established",

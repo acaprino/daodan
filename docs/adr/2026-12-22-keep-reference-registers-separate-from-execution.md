@@ -13,7 +13,7 @@ action. The stated-command log has one current command per slot and participates
 `tests/references/project_files.py` writes the [registers](../specs/project-file.md#the-apps-file-and-a-corpus-cases-file)
 as versioned, read-only `reference` records. The generator strips literal settings, account names and copied
 source fragments from registers and uses the offline secret scanner. It never reads `secrets.json`.
-Only the corpus vocabulary admits declared deployments. Local execution stays under the existing approval rules.
+Only the corpus vocabulary admits declared deployments, checks and upkeep. Local execution stays under the existing approval rules.
 
 ## Alternatives considered
 

@@ -2196,6 +2196,215 @@
       "surface": "web",
       "what": "Launch Identity.API on HTTPS and the additional HTTP endpoint on port 5223.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "eshop",
+      "root": ".",
+      "argv": [
+        "playwright",
+        "show-report"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:11",
+      "has": "playwright show-report",
+      "what": "Opens the HTML report of the last end to end test run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "eshop",
+      "root": ".",
+      "argv": [
+        "markdownlint",
+        "--ignore",
+        ".dotnet/",
+        "**/*.md"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/markdownlint.yml:26",
+      "has": "markdownlint --ignore '.dotnet/' '**/*.md'",
+      "what": "Checks the style of the Markdown files of the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "eshop",
+      "root": ".",
+      "argv": [
+        "npm",
+        "i",
+        "-g",
+        "markdownlint-cli"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/markdownlint.yml:25",
+      "has": "npm i -g markdownlint-cli",
+      "what": "Installs markdownlint-cli for the Markdown check.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "eShop.AppHost",
+      "root": ".",
+      "argv": [
+        "aspire",
+        "deploy",
+        "--list-steps"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:129",
+      "has": "aspire deploy --list-steps",
+      "from_docs": true,
+      "what": "Lists the steps of the Azure deployment without running them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "eShop.AppHost",
+      "root": ".",
+      "argv": [
+        "aspire",
+        "publish"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:142",
+      "has": "aspire publish",
+      "from_docs": true,
+      "what": "Writes the deployment artifacts of the system for inspection or for another deployment tool.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "eShop.AppHost",
+      "root": ".",
+      "argv": [
+        "aspire",
+        "destroy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:144",
+      "has": "aspire destroy",
+      "from_docs": true,
+      "what": "Deletes the Azure resource group of the deployment.",
+      "in_daodan": "not measured",
+      "note": "It also deletes the resources of the group that Aspire did not create."
+    },
+    {
+      "kind": "maintains",
+      "unit": "eShop.AppHost",
+      "root": ".",
+      "argv": [
+        "aspire",
+        "ps"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:67",
+      "has": "aspire ps",
+      "from_docs": true,
+      "what": "Lists the AppHosts that are running in the background.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "eShop.AppHost",
+      "root": ".",
+      "argv": [
+        "aspire",
+        "stop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:70",
+      "has": "aspire stop",
+      "from_docs": true,
+      "what": "Stops the AppHost started in the background with aspire start.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Catalog.API",
+      "root": "src/Catalog.API",
+      "argv": [
+        "dotnet",
+        "ef",
+        "migrations",
+        "add",
+        "--context",
+        "CatalogContext",
+        "[migration-name]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Catalog.API/Infrastructure/CatalogContext.cs:6",
+      "has": "dotnet ef migrations add --context CatalogContext [migration-name]",
+      "what": "Writes a new Entity Framework migration for the catalog database after a change of its model.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Ordering.Infrastructure",
+      "root": "src/Ordering.Infrastructure",
+      "argv": [
+        "dotnet",
+        "ef",
+        "migrations",
+        "add",
+        "--startup-project",
+        "Ordering.API",
+        "--context",
+        "OrderingContext",
+        "[migration-name]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Ordering.Infrastructure/OrderingContext.cs:8",
+      "has": "dotnet ef migrations add --startup-project Ordering.API --context OrderingContext [migration-name]",
+      "what": "Writes a new Entity Framework migration for the ordering database after a change of its model.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Identity.API",
+      "root": "src/Identity.API",
+      "argv": [
+        "dotnet",
+        "ef",
+        "migrations",
+        "add",
+        "[migration-name]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Identity.API/Data/ApplicationDbContext.cs:6",
+      "has": "dotnet ef migrations add [migration-name]",
+      "what": "Writes a new Entity Framework migration for the identity database after a change of its model.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Webhooks.API",
+      "root": "src/Webhooks.API",
+      "argv": [
+        "dotnet",
+        "ef",
+        "migrations",
+        "add",
+        "[migration-name]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Webhooks.API/Infrastructure/WebhooksContext.cs:6",
+      "has": "dotnet ef migrations add [migration-name]",
+      "what": "Writes a new Entity Framework migration for the webhooks database after a change of its model.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3412,42 +3621,6 @@
       "unit": "eShop.AppHost",
       "what": "The chat assistant, the semantic search and the deployment ask for an Azure subscription.",
       "why": "UseFoundry creates resources on Microsoft Foundry and aspire deploy on Azure Container Apps; the default start and the tests need none."
-    },
-    {
-      "class": "other_kind",
-      "unit": "eshop",
-      "what": "playwright show-report (the script test:e2e:report of package.json) and markdownlint --ignore '.dotnet/' '**/*.md' (the workflow Markdownlint, after npm i -g markdownlint-cli).",
-      "why": "The first opens the HTML report of the last run, the second is a style check of the Markdown files."
-    },
-    {
-      "class": "other_kind",
-      "unit": "eShop.AppHost",
-      "what": "aspire deploy --list-steps, aspire publish, aspire destroy, aspire ps and aspire stop in README.md.",
-      "why": "They deploy, publish and remove the system on Azure, or show the state and stop it."
-    },
-    {
-      "class": "other_kind",
-      "unit": "Catalog.API",
-      "what": "dotnet ef migrations add --context CatalogContext [migration-name], in a comment of CatalogContext.cs.",
-      "why": "It creates a new migration during development: it prepares no start, since the existing migrations apply themselves at start."
-    },
-    {
-      "class": "other_kind",
-      "unit": "Ordering.Infrastructure",
-      "what": "dotnet ef migrations add --startup-project Ordering.API --context OrderingContext [migration-name], in a comment of OrderingContext.cs.",
-      "why": "It creates a new migration during development: it prepares no start, since the existing migrations apply themselves at start."
-    },
-    {
-      "class": "other_kind",
-      "unit": "Identity.API",
-      "what": "dotnet ef migrations add [migration-name], in a comment of ApplicationDbContext.cs.",
-      "why": "It creates a new migration during development: it prepares no start, since the existing migrations apply themselves at start."
-    },
-    {
-      "class": "other_kind",
-      "unit": "Webhooks.API",
-      "what": "dotnet ef migrations add [migration-name], in a comment of WebhooksContext.cs.",
-      "why": "It creates a new migration during development."
     },
     {
       "class": "not_established",

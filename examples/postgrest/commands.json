@@ -3479,6 +3479,443 @@
       "platform": "linux",
       "what": "Creates the system user that runs the systemd service.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "treefmt",
+        "--ci"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check.yaml:34",
+      "has": "treefmt --ci",
+      "what": "Checks that every file is formatted and linted with the tools that treefmt runs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "hsie",
+        "check-aliases",
+        "src/library",
+        "src/executable"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check.yaml:36",
+      "has": "hsie check-aliases src/library src/executable",
+      "what": "Checks that the Haskell sources use one alias for each imported module.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-commitlint",
+        "--from",
+        "origin/$GITHUB_BASE_REF",
+        "--to",
+        "HEAD"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check.yaml:60",
+      "has": "postgrest-commitlint --from origin/\"$GITHUB_BASE_REF\" --to HEAD",
+      "also_in": [
+        "nix/tools/gitTools.nix:47",
+        "nix/tools/gitTools.nix:58"
+      ],
+      "what": "Checks the messages of the commits of a pull request with commitlint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "nix",
+        "flake",
+        "check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yaml:241",
+      "has": "nix flake check",
+      "what": "Checks that the Nix flake evaluates.",
+      "in_daodan": "not measured",
+      "note": "The flake declares no checks output, so it runs no test."
+    },
+    {
+      "kind": "checks",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "${weeder}/bin/weeder",
+        "--config=./test/weeder.toml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/tests.nix:193",
+      "has": "${weeder}/bin/weeder --config=./test/weeder.toml",
+      "what": "Looks for dead code in the Haskell sources with weeder, inside postgrest-coverage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "postgrest-docs",
+      "root": ".",
+      "argv": [
+        "postgrest-docs-spellcheck"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yaml:58",
+      "has": "postgrest-docs-spellcheck",
+      "also_in": [
+        "nix/tools/docs.nix:122",
+        "nix/README.md:208"
+      ],
+      "what": "Checks the spelling of the documentation with aspell and the dictionary postgrest.dict.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "postgrest-docs",
+      "root": ".",
+      "argv": [
+        "postgrest-docs-dictcheck"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yaml:60",
+      "has": "postgrest-docs-dictcheck",
+      "also_in": [
+        "nix/tools/docs.nix:146",
+        "nix/README.md:211"
+      ],
+      "what": "Looks for words of the dictionary postgrest.dict that the documentation no longer uses.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "postgrest-docs",
+      "root": ".",
+      "argv": [
+        "postgrest-docs-linkcheck"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linkcheck.yaml:26",
+      "has": "postgrest-docs-linkcheck",
+      "also_in": [
+        "nix/tools/docs.nix:168"
+      ],
+      "what": "Checks the external links of the documentation with Sphinx.",
+      "in_daodan": "not measured",
+      "note": "In CI it runs in a workflow of its own, which comments on an issue when a link is broken."
+    },
+    {
+      "kind": "checks",
+      "unit": "postgrest-docs",
+      "root": "docs",
+      "argv": [
+        "postgrest-docs-check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/docs.nix:181",
+      "has": "postgrest-docs-check",
+      "also_in": [
+        "nix/README.md:214"
+      ],
+      "what": "Builds the documentation, then checks its dictionary and its spelling.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/cabalTools.nix:25",
+      "has": "postgrest-clean",
+      "what": "Deletes the build output of Cabal, the coverage data and the .hie files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-watch",
+        "postgrest-with-all",
+        "postgrest-test-spec"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/README.md:230",
+      "has": "postgrest-watch postgrest-with-all postgrest-test-spec",
+      "from_docs": true,
+      "also_in": [
+        "nix/tools/devTools.nix:25"
+      ],
+      "runner": "hspec",
+      "what": "Runs the spec tests against every supported PostgreSQL version again at every change of a file.",
+      "in_daodan": "not measured",
+      "note": "postgrest-watch repeats any command it is given; this is the example of the page."
+    },
+    {
+      "kind": "starts",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-with-pgrst"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/withTools.nix:240",
+      "has": "postgrest-with-pgrst",
+      "what": "Builds PostgREST, starts it on a Unix socket in a temporary folder, runs the given command against it and stops it.",
+      "in_daodan": "not measured",
+      "note": "It needs a command as argument and a database in the PG variables; the load tests run through it. At the end it interrupts every process named postgrest on the machine, not only the one it started."
+    },
+    {
+      "kind": "debug",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-with-monitor"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/withTools.nix:321",
+      "has": "postgrest-with-monitor",
+      "what": "Runs the given command and writes its use of CPU and memory to a CSV file.",
+      "in_daodan": "not measured",
+      "note": "It needs the CSV file and a command as arguments."
+    },
+    {
+      "kind": "maintains",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-coverage-draft-overlay"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/tests.nix:266",
+      "has": "postgrest-coverage-draft-overlay",
+      "what": "Writes test/coverage.overlay, the list of code accepted as not covered, from the last coverage report.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-loadtest-report"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/loadtest.nix:304",
+      "has": "postgrest-loadtest-report",
+      "also_in": [
+        "nix/README.md:166",
+        ".github/workflows/test.yaml:178",
+        ".github/workflows/test.yaml:185",
+        ".github/workflows/test.yaml:190",
+        ".github/workflows/test.yaml:195"
+      ],
+      "what": "Makes a Markdown report of the results of the load tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-loadtest-report-load"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/loadtest.nix:324",
+      "has": "postgrest-loadtest-report-load",
+      "also_in": [
+        ".github/workflows/test.yaml:200"
+      ],
+      "what": "Makes a Markdown report of the CPU and memory used during the load tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-dump-minimal-imports"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/devTools.nix:93",
+      "has": "postgrest-dump-minimal-imports",
+      "what": "Compiles the sources in a temporary folder only to write the smallest import list of each module in a given folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-hsie-minimal-imports"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/devTools.nix:115",
+      "has": "postgrest-hsie-minimal-imports",
+      "what": "Runs the import tool hsie on a fresh dump of the smallest import lists.",
+      "in_daodan": "not measured",
+      "note": "It needs the arguments of hsie."
+    },
+    {
+      "kind": "maintains",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-hsie-graph-modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/devTools.nix:128",
+      "has": "postgrest-hsie-graph-modules",
+      "what": "Draws a PNG graph of the modules that the sources import from each other.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-hsie-graph-symbols"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/devTools.nix:139",
+      "has": "postgrest-hsie-graph-symbols",
+      "what": "Draws a PNG graph of the symbols that the modules import from each other.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-time-curl"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/devTools.nix:150",
+      "has": "postgrest-time-curl",
+      "what": "Repeats a request to a running server and reports the total and the average time.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-parallel-curl"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/devTools.nix:175",
+      "has": "postgrest-parallel-curl",
+      "what": "Sends a given number of requests at the same time to a running server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-gen-ctags"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/devTools.nix:199",
+      "has": "postgrest-gen-ctags",
+      "what": "Writes the tags file with which an editor finds the Haskell and Python definitions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-gen-jwt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/devTools.nix:211",
+      "has": "postgrest-gen-jwt",
+      "what": "Makes a signed JWT for a role, to call by hand a server that is running.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-gen-secret"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/devTools.nix:266",
+      "has": "postgrest-gen-secret",
+      "what": "Prints a new random secret for the JWTs of a server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-nixpkgs-upgrade"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/nixpkgsTools.nix:13",
+      "has": "postgrest-nixpkgs-upgrade",
+      "also_in": [
+        "nix/UPGRADE.md:8",
+        "nix/UPGRADE.md:27"
+      ],
+      "what": "Moves the flake lock to the newest nixpkgs and writes docs/requirements.txt again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "korthout/backport-action@ad272ff24e4a8593bf18a951a154ae6af93b26b8"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/backport.yaml:53",
+      "has": "korthout/backport-action@ad272ff24e4a8593bf18a951a154ae6af93b26b8",
+      "what": "Opens a pull request that carries a merged one to an older version branch, when a backport label asks for it.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -5243,7 +5680,9 @@
       "units": [
         "postgrest"
       ],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": [
         ".github/workflows/check.yaml:57",
         ".github/workflows/check.yaml:60"
@@ -6213,12 +6652,6 @@
   ],
   "gaps": [
     {
-      "class": "other_kind",
-      "unit": "postgrest",
-      "what": "Checks treefmt --ci (.github/workflows/check.yaml:34), hsie check-aliases (.github/workflows/check.yaml:36), postgrest-commitlint (.github/workflows/check.yaml:60), nix flake check (.github/workflows/test.yaml:241), weeder (nix/tools/tests.nix:193), the docs spellcheck and dictcheck (.github/workflows/docs.yaml:58 and :60), the weekly link check (.github/workflows/linkcheck.yaml:26) and postgrest-docs-check (nix/tools/docs.nix:181).",
-      "why": "Formatting, lint, spelling and link checks are not tests, builds or starts; the flake declares no checks output (flake.nix:39-64), so nix flake check only evaluates it."
-    },
-    {
       "class": "outside_repository",
       "unit": "postgrest",
       "what": "The NixOS test of the package (default.nix:216) lives in nixpkgs.",
@@ -6229,12 +6662,6 @@
       "unit": "postgrest",
       "what": "PGRST_APP_SETTINGS_* (src/library/PostgREST/Config.hs:376) and the libpq variables other than those listed (docs/references/configuration.rst:672) are open-ended.",
       "why": "Any suffix becomes an app.settings.* transaction setting, and libpq reads its own variables when db-uri does not say a parameter; only the names the repository writes are in the list."
-    },
-    {
-      "class": "other_kind",
-      "unit": "postgrest",
-      "what": "Wrapper and maintenance scripts of the Nix shell: postgrest-clean (nix/tools/cabalTools.nix:25), postgrest-watch (nix/tools/devTools.nix:25), postgrest-with-all (nix/tools/withTools.nix:187), postgrest-with-pgrst (nix/tools/withTools.nix:240), postgrest-with-monitor (nix/tools/withTools.nix:321), postgrest-coverage-draft-overlay (nix/tools/tests.nix:266), postgrest-loadtest-report (nix/tools/loadtest.nix:304), postgrest-loadtest-report-load (nix/tools/loadtest.nix:324), postgrest-dump-minimal-imports (nix/tools/devTools.nix:93), postgrest-hsie-minimal-imports (nix/tools/devTools.nix:115), postgrest-hsie-graph-modules (nix/tools/devTools.nix:128), postgrest-hsie-graph-symbols (nix/tools/devTools.nix:139), postgrest-time-curl (nix/tools/devTools.nix:150), postgrest-parallel-curl (nix/tools/devTools.nix:175), postgrest-gen-ctags (nix/tools/devTools.nix:199), postgrest-gen-jwt (nix/tools/devTools.nix:211), postgrest-gen-secret (nix/tools/devTools.nix:266), postgrest-nixpkgs-upgrade (nix/tools/nixpkgsTools.nix:13). The backport workflow (.github/workflows/backport.yaml:52) only opens a pull request.",
-      "why": "They wrap another command, draw graphs, clean, upgrade pins, make test tokens or print reports: none is a test, build, start, preparation, debug session or publication."
     },
     {
       "class": "not_established",

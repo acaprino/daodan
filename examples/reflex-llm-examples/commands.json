@@ -2719,6 +2719,292 @@
       },
       "what": "Starts the RAG with Docling Reflex web application locally.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "agentic_rag",
+      "root": "agentic_rag",
+      "argv": [
+        "docker",
+        "ps"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agentic_rag/README.md:58",
+      "has": "docker ps",
+      "from_docs": true,
+      "what": "Lists the running containers, to see that the pgvector one is up.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "find",
+        ".",
+        "-maxdepth",
+        "2",
+        "-type",
+        "f",
+        "-name",
+        "rxconfig.py",
+        "|",
+        "xargs",
+        "dirname",
+        "|",
+        "sed",
+        "s|^\\./||",
+        "|",
+        "jq",
+        "-R",
+        "-s",
+        "-c",
+        "split(\"\\n\")[:-1]"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/export.yml:22",
+      "has": "find . -maxdepth 2 -type f -name \"rxconfig.py\" | xargs dirname | sed 's|^\\./||' | jq -R -s -c 'split(\"\\n\")[:-1]'",
+      "what": "Lists the folders that hold a Reflex app, each of which the next job exports.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "browser_use_locally",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "browser_use_locally/README.md:19",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "chat_with_github",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "chat_with_github/README.md:12",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "chat_with_pdf_locally",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "chat_with_pdf_locally/README.md:19",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "multi_modal_ai_agent",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "multi_modal_ai_agent/README.md:16",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "deepseek_r1_rag",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deepseek_r1_rag/README.md:19",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "news_agent",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "news_agent/README.md:16",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "open_deep_researcher",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "open_deep_researcher/README.md:40",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "agentic_rag",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agentic_rag/README.md:21",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "deepseek_r1_chatui",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deepseek_r1_chatui/README.md:12",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "multi_modal_medical_agent",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "multi_modal_medical_agent/README.md:26",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "rag_with_docling",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rag_with_docling/README.md:19",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ai_stock_analyst_agent",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/reflex-dev/reflex-llm-examples.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ai_stock_analyst_agent/README.md:26",
+      "has": "git clone https://github.com/reflex-dev/reflex-llm-examples.git",
+      "from_docs": true,
+      "what": "Downloads the sources of the examples before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "multi_modal_ai_agent",
+      "root": "multi_modal_ai_agent",
+      "argv": [
+        "source",
+        "venv/bin/activate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "multi_modal_ai_agent/README.md:23",
+      "has": "source venv/bin/activate",
+      "from_docs": true,
+      "what": "Activates the virtual environment in the shell before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "news_agent",
+      "root": "news_agent",
+      "argv": [
+        "source",
+        "venv/bin/activate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "news_agent/README.md:23",
+      "has": "source venv/bin/activate",
+      "from_docs": true,
+      "what": "Activates the virtual environment in the shell before the installation.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3003,7 +3289,9 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds"
+      ],
       "read_in": ".github/workflows/export.yml:23",
       "required": false,
       "default_in": null,
@@ -3443,18 +3731,6 @@
       "unit": "multi_modal_ai_agent",
       "what": "a variable CLARIFAI_PAT appears only in the tracked bytecode multi_modal_ai_agent/multi_modal_agent/__pycache__/state.cpython-310.pyc",
       "why": "the repository holds no source for that file and no module imports it, so the variable is not listed under environment"
-    },
-    {
-      "class": "other_kind",
-      "unit": "agentic_rag",
-      "what": "docker ps at agentic_rag/README.md:58",
-      "why": "it only lets the person verify that the pgvector container is running: it prepares, builds, starts, tests and deploys nothing"
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "the shell pipeline of .github/workflows/export.yml:22, the git clone lines of 12 READMEs and the source venv/bin/activate lines of multi_modal_ai_agent/README.md:23 and news_agent/README.md:23",
-      "why": "the pipeline only lists the folders with an rxconfig.py for the matrix of the export job, and the others fetch the repository or change the shell of the person: none of them prepares, builds, starts, tests or deploys a module"
     }
   ]
 }

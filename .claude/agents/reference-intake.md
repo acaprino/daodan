@@ -51,6 +51,7 @@ runners, container and compose files, deployment manifests, the documentation of
 that runs, find what builds, tests and starts it, the port it listens on and the interface it opens, and every
 environment variable those commands read, with where it is read, defaulted and set. A line that only sets a variable is not
 where it is read: `read_in` is null when an outside program reads it, and `what` names that program.
+The commands that check the sources or maintain what exists are entries too, with their own kinds: a gap does not list them.
 
 ### Secrets (`secrets.json`)
 

@@ -489,7 +489,7 @@
       "what": "Installs the dependencies, the Supabase CLI included."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "root": ".",
       "argv": [
@@ -521,7 +521,7 @@
       "note": "It deletes the data of the local database. The tracked seed.sql is empty, so nothing is loaded until it is generated."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "root": ".",
       "argv": [
@@ -587,7 +587,7 @@
       "note": "It needs an account and a project of Supabase."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "root": ".",
       "argv": [
@@ -836,7 +836,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "root": ".",
       "argv": [
@@ -864,7 +864,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "root": ".",
       "argv": [
@@ -890,6 +890,69 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "next",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:7",
+      "has": "next lint",
+      "what": "Lints the app with the lint command of Next.js.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:8",
+      "has": "prettier --write .",
+      "what": "Rewrites the files of the repository in the Prettier format.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "npx",
+        "supabase",
+        "stop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:13",
+      "has": "npx supabase stop",
+      "what": "Stops the local Supabase stack.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "npx",
+        "supabase",
+        "status"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:14",
+      "has": "npx supabase status",
+      "what": "Shows the state, the addresses and the keys of the local Supabase stack.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1372,12 +1435,6 @@
       "unit": ".",
       "what": "The Web app has no interface test.",
       "why": "No browser driver among the dependencies and no test file."
-    },
-    {
-      "class": "other_kind",
-      "unit": ".",
-      "what": "next lint, prettier --write ., npx supabase stop and npx supabase status (package.json lines 7, 8, 13 and 14).",
-      "why": "These check code style, stop a local service or report its status."
     },
     {
       "class": "port_not_declared",

@@ -1017,7 +1017,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".@bundler",
       "root": ".",
       "argv": [
@@ -1034,7 +1034,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".@bundler",
       "root": ".",
       "argv": [
@@ -1255,6 +1255,122 @@
           }
         ]
       },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "rubocop"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:29",
+      "has": "bundle exec rubocop",
+      "what": "Lints the Ruby code with RuboCop.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "erb_lint",
+        "./app"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:54",
+      "has": "bundle exec erb_lint ./app",
+      "what": "Lints the ERB templates.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "brakeman",
+        "-q",
+        "--exit-on-warn"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:109",
+      "has": "bundle exec brakeman -q --exit-on-warn",
+      "what": "Scans the Rails code for security defects with Brakeman and fails on any warning.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-rf",
+        "pdfium-linux.zip",
+        "/tmp/pdfium-linux"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:158",
+      "has": "rm -rf pdfium-linux.zip /tmp/pdfium-linux",
+      "what": "Deletes the PDFium download once the library is installed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "annotate_rb",
+        "type": "AnnotateRb::Core.load_rake_tasks"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/annotate_rb.rake:9",
+      "has": "AnnotateRb::Core.load_rake_tasks",
+      "what": "Writes the columns of the tables as comments in the models after each database task in development.",
+      "in_daodan": "not measured",
+      "note": "ANNOTATERB_SKIP_ON_DB_TASKS turns it off."
+    },
+    {
+      "kind": "checks",
+      "unit": "docuseal",
+      "root": ".",
+      "argv": [
+        "./node_modules/eslint/bin/eslint.js",
+        "app/javascript/**/*.{js,vue}",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:73",
+      "has": "./node_modules/eslint/bin/eslint.js \\\"app/javascript/**/*.{js,vue}\\\" --fix",
+      "what": "Lints the scripts and the Vue components with ESLint and corrects what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "docuseal",
+      "root": ".",
+      "argv": [
+        "./node_modules/eslint/bin/eslint.js",
+        "app/javascript/**/*.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:81",
+      "has": "./node_modules/eslint/bin/eslint.js \"app/javascript/**/*.js\"",
+      "what": "Lints the scripts with ESLint in CI, without the Vue components.",
       "in_daodan": "not measured"
     }
   ],
@@ -3048,18 +3164,6 @@
       "unit": "docuseal",
       "what": "no debug command",
       "why": "nothing declares one and its code runs in the browser"
-    },
-    {
-      "class": "other_kind",
-      "unit": ".@bundler",
-      "what": "bundle exec rubocop, bundle exec erb_lint ./app, bundle exec brakeman -q --exit-on-warn (.github/workflows/ci.yml:29, :54, :109); the cleanup rm -rf of the CI (:158); the model annotations of annotate_rb after the database tasks (lib/tasks/annotate_rb.rake:9)",
-      "why": "lint, security scan, cleanup and source comments"
-    },
-    {
-      "class": "other_kind",
-      "unit": "docuseal",
-      "what": "the eslint script (package.json:73) and the ESLint step of the CI (.github/workflows/ci.yml:81)",
-      "why": "lint"
     },
     {
       "class": "port_not_declared",

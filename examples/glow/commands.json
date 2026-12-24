@@ -1038,6 +1038,137 @@
       },
       "from_docs": true,
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:9",
+      "has": "golangci-lint run",
+      "also_in": [
+        "Taskfile.yaml:6"
+      ],
+      "what": "Lints the Go code with golangci-lint; it is the task lint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@v9.3.0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yml:13",
+      "has": "golangci/golangci-lint-action@v9.3.0",
+      "what": "Lints the Go code with golangci-lint in CI.",
+      "in_daodan": "not measured",
+      "note": "It reports the problems and never fails for them."
+    },
+    {
+      "kind": "checks",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/govulncheck.yml@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:15",
+      "has": "charmbracelet/meta/.github/workflows/govulncheck.yml@main",
+      "what": "Looks for known vulnerabilities in the Go code and its dependencies, with a workflow of another repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/semgrep.yml@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:20",
+      "has": "charmbracelet/meta/.github/workflows/semgrep.yml@main",
+      "what": "Scans the code with Semgrep, with a workflow of another repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/ruleguard.yml@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:23",
+      "has": "charmbracelet/meta/.github/workflows/ruleguard.yml@main",
+      "what": "Checks the Go code with ruleguard, with a workflow of another repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "goveralls",
+        "-coverprofile=profile.cov",
+        "-service=github"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coverage.yml:24",
+      "has": "goveralls -coverprofile=profile.cov -service=github",
+      "what": "Sends the coverage of the tests to Coveralls.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/dependabot-sync.yml@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dependabot-sync.yml:13",
+      "has": "charmbracelet/meta/.github/workflows/dependabot-sync.yml@main",
+      "what": "Brings every week the shared Dependabot settings into the repository, with a workflow of another repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/lint-sync.yml@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint-sync.yml:13",
+      "has": "charmbracelet/meta/.github/workflows/lint-sync.yml@main",
+      "what": "Brings every week the shared lint settings into the repository, with a workflow of another repository.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1826,8 +1957,8 @@
     {
       "class": "other_kind",
       "unit": "charm.land/glow/v3",
-      "what": "Lint, scans, the coverage upload and the commands that only print have no command kind.",
-      "why": "Lint: task lint (Taskfile.yaml:6) and the golangci-lint action (.github/workflows/lint.yml:13). Scans of charmbracelet/meta: govulncheck, semgrep and ruleguard (.github/workflows/build.yml:15, 20, 23). Upload: goveralls (.github/workflows/coverage.yml:24). Print: glow --help (README.md:212), glow man (man_cmd.go:13) and the completion command that Cobra adds (main.go:465). Weekly settings jobs: dependabot-sync.yml:13 and lint-sync.yml:13."
+      "what": "glow --help (README.md:212), glow man (man_cmd.go:13) and the completion command that Cobra adds (main.go:465)",
+      "why": "They only print the help of the program, its manual page or a script for the shell."
     },
     {
       "class": "outside_repository",

@@ -2097,7 +2097,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "whole_system": true,
       "root": ".",
@@ -2187,6 +2187,95 @@
         "README.md:276",
         "README_KR.md:273"
       ]
+    },
+    {
+      "kind": "checks",
+      "unit": "pot@.",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "prettier",
+        "--write",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:117",
+      "has": "pnpm prettier --write .",
+      "also_in": [
+        ".github/workflows/package.yml:209",
+        ".github/workflows/package.yml:271"
+      ],
+      "what": "Formats the files of the checkout with Prettier before the build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "git"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:22",
+      "has": "sudo apt-get install -y git",
+      "also_in": [
+        ".github/workflows/package.yml:404",
+        ".github/workflows/package.yml:473"
+      ],
+      "what": "Installs git on the runner after the checkout, for the next step that reads the version from the tags with git describe. The job at line 404 installs curl too.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sudo",
+        "mv",
+        "src-tauri/target/aarch64-apple-darwin/release/bundle/macos/pot.app.tar.gz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:136",
+      "has": "sudo mv src-tauri/target/aarch64-apple-darwin/release/bundle/macos/pot.app.tar.gz",
+      "also_in": [
+        ".github/workflows/package.yml:137",
+        ".github/workflows/package.yml:141",
+        ".github/workflows/package.yml:142",
+        ".github/workflows/package.yml:283",
+        ".github/workflows/package.yml:284",
+        ".github/workflows/package.yml:285"
+      ],
+      "what": "Gives the built packages the names of the release before the upload.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sudo",
+        "xattr",
+        "-d",
+        "com.apple.quarantine",
+        "/Applications/pot.app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README_EN.md:240",
+      "has": "sudo xattr -d com.apple.quarantine /Applications/pot.app",
+      "from_docs": true,
+      "what": "Removes the quarantine mark of macOS from the installed app, so that it can open.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3093,7 +3182,10 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": ".github/workflows/package.yml:25",
       "required": false,
       "default_in": null,
@@ -3104,7 +3196,9 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "release"
+      ],
       "read_in": [
         ".github/workflows/package.yml:407",
         ".github/workflows/package.yml:443",
@@ -3439,12 +3533,6 @@
       "unit": "pot@.",
       "what": "No account to try the providers that ask for a key.",
       "why": "The credential fields of 25 provider adapters start empty (for example src/services/translate/openai/Config.jsx:35). Neither the README nor the workflow names a test account, so those adapters can be run only with a person's own account."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Formatting and runner upkeep.",
-      "why": "The build jobs run pnpm prettier --write . (.github/workflows/package.yml:117, 209, 271), which rewrites the checkout and has no command kind. Installing git and curl on the runner (lines 22, 404, 473), renaming the packages (136 to 142, 283 to 285) and removing the macOS quarantine flag by hand (README_EN.md:240) are left out for the same reason."
     },
     {
       "class": "port_not_declared",

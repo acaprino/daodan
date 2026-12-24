@@ -2315,6 +2315,98 @@
         ]
       },
       "note": "The step before writes the custom domain into target/doc/CNAME (.github/workflows/document.yml:34)."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check",
+        "--verbose"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/format.yml:12",
+      "has": "cargo fmt --all -- --check --verbose",
+      "what": "Checks the format of the workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "lint"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yml:17",
+      "has": "cargo lint",
+      "also_in": [
+        ".cargo/config.toml:2"
+      ],
+      "what": "Lints the workspace with clippy through the alias of .cargo/config.toml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "lint-fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".cargo/config.toml:3",
+      "has": "lint-fix = \"clippy --fix",
+      "what": "Lints the workspace with clippy and writes the fixes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "audit"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/audit.yml:18",
+      "has": "cargo audit",
+      "also_in": [
+        ".github/workflows/audit.yml:13",
+        ".github/workflows/audit.yml:16"
+      ],
+      "what": "Looks for known vulnerabilities in the dependencies on every push and every day; the steps before install cargo-audit and refresh the lock file with cargo update.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "python",
+        "docs/release_summary.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/release_summary.py:1",
+      "has": "import requests",
+      "what": "Prints the merged pull requests of a milestone and their authors, for the notes of a release.",
+      "in_daodan": "not measured",
+      "note": "No page declares how to run it, nor the requests package it needs."
     }
   ],
   "environment": [
@@ -2675,12 +2767,6 @@
       "unit": "iced",
       "what": "No configuration starts or attaches a native debugger.",
       "why": "No .vscode, .idea, .run or launch file is tracked and no page names gdb or lldb. The only debugging tool the project declares is the comet companion."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Format, lint, audit and release notes: cargo fmt (format.yml:12), cargo lint (lint.yml:17) and cargo lint-fix (.cargo/config.toml:3), cargo install cargo-audit, cargo update and cargo audit (audit.yml:13, 16 and 18, also every day at midnight), and the script docs/release_summary.py.",
-      "why": "They check or describe the code and have no kind here. cargo update only refreshes the lockfile inside the audit job. The script prints the merged pull requests of milestone 0.12, and no page or manifest declares how to run it or its requests dependency. The artifacts job of audit.yml is commented out."
     },
     {
       "class": "port_not_declared",

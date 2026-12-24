@@ -3293,7 +3293,7 @@
       "note": "The guard job lets it run when no changeset is pending and GitHub Pages is configured, or when force_deploy is set (.github/workflows/deploy_production.yml:27). The steps of the called workflow are in primer/.github."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "root": ".",
       "argv": [
@@ -3326,7 +3326,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "primer",
       "root": ".",
       "argv": [
@@ -4816,6 +4816,1175 @@
       "note": "The declared arguments end with an unpaired double quote.",
       "surface": "web",
       "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "maintains",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "clean",
+        "--workspaces",
+        "--if-present"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:14",
+      "has": "npm run clean --workspaces --if-present",
+      "what": "Deletes the build output of every workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "clean",
+        "&&",
+        "rimraf",
+        "node_modules",
+        "packages/*/node_modules",
+        "examples/*/node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:15",
+      "has": "npm run clean && rimraf node_modules packages/*/node_modules examples/*/node_modules",
+      "what": "Deletes the build output and the installed dependencies of the whole repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--cache",
+        "--write",
+        "**/*.{js,css,md,mdx,ts,tsx,yml}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:16",
+      "has": "prettier --cache --write '**/*.{js,css,md,mdx,ts,tsx,yml}'",
+      "also_in": [
+        ".github/workflows/lint-autofix.yml:115"
+      ],
+      "what": "Formats the repository with Prettier.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--cache",
+        "--list-different",
+        "**/*.{js,css,md,mdx,ts,tsx,yml}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:17",
+      "has": "prettier --cache --list-different '**/*.{js,css,md,mdx,ts,tsx,yml}'",
+      "also_in": [
+        ".github/workflows/ci.yml:34"
+      ],
+      "what": "Lists the files whose format differs from the one of Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "**/*.{js,ts,tsx,md,mdx}",
+        "--max-warnings=0",
+        "--cache"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "eslint '**/*.{js,ts,tsx,md,mdx}' --max-warnings=0 --cache",
+      "also_in": [
+        ".github/workflows/ci.yml:104"
+      ],
+      "what": "Lints the scripts and the Markdown with ESLint; a warning is a failure.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "lint",
+        "--",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:28",
+      "has": "npm run lint -- --fix",
+      "also_in": [
+        ".github/workflows/lint-autofix.yml:120"
+      ],
+      "what": "Lints with ESLint and fixes what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "stylelint",
+        "--rd",
+        "-q",
+        "--cache",
+        "**/*.css"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:26",
+      "has": "stylelint --rd -q --cache '**/*.css'",
+      "also_in": [
+        ".github/workflows/ci.yml:106"
+      ],
+      "what": "Lints the styles with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "lint:css",
+        "--",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:27",
+      "has": "npm run lint:css -- --fix",
+      "also_in": [
+        ".github/workflows/lint-autofix.yml:121"
+      ],
+      "what": "Lints the styles and fixes what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "markdownlint-cli2",
+        "**/*.{md,mdx}",
+        "!.github",
+        "!.changeset",
+        "!.agent",
+        "!.agents",
+        "!**/node_modules/**",
+        "!**/CHANGELOG.md"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:29",
+      "has": "markdownlint-cli2 \\\"**/*.{md,mdx}\\\" \\\"!.github\\\" \\\"!.changeset\\\" \\\"!.agent\\\" \\\"!.agents\\\" \\\"!**/node_modules/**\\\" \\\"!**/CHANGELOG.md\\\"",
+      "also_in": [
+        ".github/workflows/ci.yml:108"
+      ],
+      "what": "Lints the Markdown files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:31",
+      "has": "tsc --noEmit",
+      "what": "Checks the types from the root of the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "tsc",
+        "--noEmit",
+        "&&",
+        "turbo",
+        "run",
+        "type-check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:34",
+      "has": "tsc --noEmit && turbo run type-check",
+      "also_in": [
+        ".github/workflows/ci.yml:187"
+      ],
+      "what": "Checks the types from the root and then in every workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "size-limit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:38",
+      "has": "size-limit",
+      "what": "Measures the size of two browser bundles of the package.",
+      "in_daodan": "not measured",
+      "note": "The build does not write the two files it names."
+    },
+    {
+      "kind": "maintains",
+      "unit": "@primer/react-canvas",
+      "root": "packages/canvas",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/canvas/package.json:21",
+      "has": "rimraf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@primer/doc-gen",
+      "root": "packages/doc-gen",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/doc-gen/package.json:23",
+      "has": "rimraf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@primer/mcp",
+      "root": "packages/mcp",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/mcp/package.json:33",
+      "has": "rimraf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@primer/styled-react",
+      "root": "packages/styled-react",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styled-react/package.json:25",
+      "has": "rimraf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "rimraf",
+        "dist",
+        "generated"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:40",
+      "has": "rimraf dist generated",
+      "what": "Deletes the build output and the generated files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "example-nextjs",
+      "root": "examples/nextjs",
+      "argv": [
+        "rimraf",
+        ".next"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/nextjs/package.json:6",
+      "has": "rimraf .next",
+      "what": "Deletes the build output of the example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "example-theming",
+      "root": "examples/theming",
+      "argv": [
+        "rimraf",
+        ".next"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/theming/package.json:6",
+      "has": "rimraf .next",
+      "what": "Deletes the build output of the example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@primer/react-canvas",
+      "root": "packages/canvas",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/canvas/package.json:22",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@primer/doc-gen",
+      "root": "packages/doc-gen",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/doc-gen/package.json:25",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@primer/mcp",
+      "root": "packages/mcp",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/mcp/package.json:36",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "postcss-preset-primer",
+      "root": "packages/postcss-preset-primer",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/postcss-preset-primer/package.json:8",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@primer/react-compiler-check",
+      "root": "packages/react-compiler-check",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react-compiler-check/package.json:8",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:51",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "rolldown-plugin-import-css",
+      "root": "packages/rolldown-plugin-import-css",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/rolldown-plugin-import-css/package.json:11",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "rolldown-plugin-preserve-directives",
+      "root": "packages/rolldown-plugin-preserve-directives",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/rolldown-plugin-preserve-directives/package.json:11",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@primer/styled-react",
+      "root": "packages/styled-react",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styled-react/package.json:28",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "codesandbox",
+      "root": "examples/codesandbox",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/codesandbox/package.json:10",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "example-nextjs",
+      "root": "examples/nextjs",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/nextjs/package.json:10",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "example-theming",
+      "root": "examples/theming",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/theming/package.json:10",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "publint",
+        "--types"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:48",
+      "has": "publint --types",
+      "also_in": [
+        ".github/workflows/ci.yml:110"
+      ],
+      "what": "Checks with publint that the package is ready for npm.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@primer/styled-react",
+      "root": "packages/styled-react",
+      "argv": [
+        "publint",
+        "--types"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styled-react/package.json:26",
+      "has": "publint --types",
+      "also_in": [
+        ".github/workflows/ci.yml:110"
+      ],
+      "what": "Checks with publint that the package is ready for npm.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "node",
+        "script/lint-react-compiler.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:49",
+      "has": "node script/lint-react-compiler.ts",
+      "also_in": [
+        ".github/workflows/ci.yml:114"
+      ],
+      "what": "Checks that the files of the library already moved to the React Compiler still compile with it, and fails when one does not.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "node",
+        "script/check-package-release-age.mts",
+        "--diff",
+        "$BASE_REF"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:89",
+      "has": "node script/check-package-release-age.mts --diff \"$BASE_REF\"",
+      "what": "Checks how long ago the versions that a pull request adds to the lock file were published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@primer/react",
+      "root": ".",
+      "argv": [
+        "node",
+        "packages/react/script/get-export-sizes.cjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:269",
+      "has": "node packages/react/script/get-export-sizes.cjs",
+      "what": "Reports the size of every export of the built library.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "node",
+        "script/react-compiler-migration-status.mts",
+        ">>",
+        "$GITHUB_STEP_SUMMARY"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/migration-status.yml:19",
+      "has": "node script/react-compiler-migration-status.mts >> $GITHUB_STEP_SUMMARY",
+      "what": "Reports which files the React Compiler already accepts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "node",
+        "script/ts-docs-status.mts",
+        ">>",
+        "$GITHUB_STEP_SUMMARY"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/migration-status.yml:34",
+      "has": "node script/ts-docs-status.mts >> $GITHUB_STEP_SUMMARY",
+      "what": "Reports where the documentation of the components differs from their types.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "merge-reports",
+        "--reporter",
+        "html",
+        "./all-blob-reports"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/vrt-reports.yml:93",
+      "has": "npx playwright merge-reports --reporter html ./all-blob-reports",
+      "also_in": [
+        ".github/workflows/aat-reports.yml:83"
+      ],
+      "what": "Joins the partial reports of the visual and of the accessibility tests into one page.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "show-report",
+        ".playwright/report"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contributor-docs/testing.md:157",
+      "has": "npx playwright show-report .playwright/report",
+      "from_docs": true,
+      "what": "Shows the report of a test run in the browser.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "aw",
+        "compile",
+        "--validate"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:49",
+      "has": "gh aw compile --validate",
+      "what": "Compiles the agent workflows again and fails when the files in the repository are out of date.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@v4.39.4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql.yml:71",
+      "has": "github/codeql-action/analyze@v4.39.4",
+      "also_in": [
+        ".github/workflows/codeql.yml:45",
+        ".github/workflows/codeql.yml:58"
+      ],
+      "what": "Scans the code for security problems with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cleanup.yml:21",
+      "has": "actions/github-script",
+      "also_in": [
+        ".github/workflows/cleanup.yml:126"
+      ],
+      "what": "Every night deletes the preview environments of the pull requests that are no longer open. A second job deletes every unprotected branch whose pull request is closed or merged, and every one with no commit for six months, even when its pull request is open.",
+      "in_daodan": "not measured",
+      "note": "The deleted branches take with them the commits that were never merged. The default branch and the protected ones are kept."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "api",
+        "--method",
+        "PUT",
+        "-H",
+        "Accept: application/vnd.github+json",
+        "-H",
+        "X-GitHub-Api-Version: 2022-11-28",
+        "/repos/primer/react/rulesets/3801256",
+        "-f",
+        "enforcement=active"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lock-release.yml:43",
+      "has": "gh api",
+      "also_in": [
+        ".github/workflows/lock-release.yml:35",
+        ".github/workflows/lock-release.yml:67",
+        ".github/workflows/lock-release.yml:73",
+        ".github/workflows/lock-release.yml:87"
+      ],
+      "what": "Locks the main branch for a release through the rulesets of the repository; another job unlocks it and puts the waiting pull requests back in the queue.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-schedule.yml:37",
+      "has": "actions/github-script",
+      "what": "Every Monday opens the issue that tracks the release of the current shift, assigned to the person on duty, and closes the issue of the previous shift.",
+      "in_daodan": "not measured",
+      "note": "With the input dry it creates and closes nothing."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/assign_release_conductor.yml:29",
+      "has": "actions/github-script",
+      "what": "Assigns the release pull request to the person on duty.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "api",
+        "-X",
+        "POST",
+        "/repos/primer/react/statuses/$SHA",
+        "-f",
+        "state=success",
+        "-f",
+        "context=github-ui / ci",
+        "-f",
+        "description=Skipped",
+        "-f",
+        "target_url=$TARGET_URL"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/status-checks.yml:54",
+      "has": "gh api -X POST \"/repos/primer/react/statuses/$SHA\"",
+      "also_in": [
+        ".github/workflows/status-checks.yml:80",
+        ".github/workflows/status-checks.yml:119"
+      ],
+      "what": "Writes on a commit the states of the integration checks that do not run, also when a maintainer asks for it in a comment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "edit",
+        "-R",
+        "$GH_REPO",
+        "$PR_NUMBER",
+        "--add-label",
+        "$ADD_LABEL",
+        "--remove-label",
+        "$REMOVE_LABEL"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/integration-result.yml:103",
+      "has": "gh pr edit -R \"$GH_REPO\" \"$PR_NUMBER\"",
+      "what": "Labels a pull request with the result of the integration tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "stefanzweifel/git-auto-commit-action"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/update-snapshots.yml:113",
+      "has": "stefanzweifel/git-auto-commit-action",
+      "also_in": [
+        ".github/workflows/update-snapshots.yml:125"
+      ],
+      "what": "Commits the new reference images of the visual tests to a pull request, and a later step removes the label that asked for them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "stefanzweifel/git-auto-commit-action"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint-autofix.yml:125",
+      "has": "stefanzweifel/git-auto-commit-action",
+      "what": "Commits the format and lint fixes to a pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "masci/datadog"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codescan.yml:69",
+      "has": "masci/datadog",
+      "also_in": [
+        ".github/workflows/codescan.yml:24"
+      ],
+      "what": "Counts the lines of the old and of the new styles in the components and sends the counts to Datadog.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale.yml:11",
+      "has": "actions/stale",
+      "what": "Marks inactive issues and pull requests as stale, closes them and deletes the branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/report-workflow-failures.yml:25",
+      "has": "actions/github-script",
+      "also_in": [
+        ".github/workflows/report-workflow-failures.yml:170",
+        ".github/workflows/report-workflow-failures.yml:200"
+      ],
+      "what": "Opens or updates an issue when the Codespaces Prebuilds workflow fails, gives it to a coding agent, and closes it when that workflow passes again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "curl",
+        "-w",
+        "%{http_code}",
+        "-s",
+        "-X",
+        "POST",
+        "-H",
+        "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}",
+        "-H",
+        "Content-Type: application/json",
+        "-d",
+        "{\"query\": \"$(echo $QUERY | tr '\\n' ' ' | sed 's/\"/\\\\\"/g')\"}",
+        "-o",
+        "response.json",
+        "https://api.github.com/graphql"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/graphql-test.yml:351",
+      "has": "curl -w \"%{http_code}\" -s -X POST",
+      "what": "Sends to the GitHub API, only when started by hand, a trial query about fifteen commits of the repository and their pull requests, and prints the answer.",
+      "in_daodan": "not measured",
+      "note": "It tests nothing of the product."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "issue",
+        "edit",
+        "${{github.event.issue.html_url}}",
+        "--add-label",
+        "staff"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/add_staff_label.yml:21",
+      "has": "gh issue edit ${{github.event.issue.html_url}} --add-label staff",
+      "also_in": [
+        ".github/workflows/add_staff_label.yml:25"
+      ],
+      "what": "Labels the issues and the pull requests of the staff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pull_request.yml:22",
+      "has": "actions/github-script",
+      "what": "Writes on a release pull request the comment with the checklist of the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "api",
+        "--paginate",
+        "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files",
+        "--jq",
+        ".[].filename"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check_for_changeset.yml:35",
+      "has": "gh api --paginate \"repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files\" --jq '.[].filename'",
+      "what": "Fails when a pull request has no changeset and no label that excuses it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/recommend-integration-tests.yml:35",
+      "has": "actions/github-script",
+      "what": "Labels and comments a pull request that changes the sources, to recommend the integration tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/accessibility-alt-text-bot"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/accessibility-alt-text-bot.yml:26",
+      "has": "github/accessibility-alt-text-bot",
+      "what": "Looks for images without a text alternative in issues, pull requests and discussions and comments on them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/gh-aw-actions/setup"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cleanup-feature-flags.lock.yml:127",
+      "has": "github/gh-aw-actions/setup",
+      "also_in": [
+        ".github/workflows/cleanup-feature-flags.md:3"
+      ],
+      "what": "An agent opens every week a pull request that removes the feature flags no longer in use.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/gh-aw-actions/setup"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/fix-flaky-tests.lock.yml:130",
+      "has": "github/gh-aw-actions/setup",
+      "also_in": [
+        ".github/workflows/fix-flaky-tests.md:3"
+      ],
+      "what": "An agent keeps every day an issue for each unstable test and proposes a correction.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/gh-aw-actions/setup"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/issue-triage.lock.yml:125",
+      "has": "github/gh-aw-actions/setup",
+      "also_in": [
+        ".github/workflows/issue-triage.md:3"
+      ],
+      "what": "An agent labels new issues, looks for duplicates and asks for what is missing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npx",
+        "changeset"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contributor-docs/CONTRIBUTING.md:251",
+      "has": "npx changeset",
+      "from_docs": true,
+      "what": "Writes a new changeset for the next release, from the answers to its questions.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -5253,7 +6422,9 @@
       ],
       "secret": false,
       "required": false,
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         "packages/react/script/figma-connect-icons.ts:82"
       ],
@@ -5267,7 +6438,9 @@
       ],
       "secret": false,
       "required": false,
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         "packages/react/script/figma-connect-icons.ts:83"
       ],
@@ -5398,7 +6571,10 @@
       ],
       "secret": true,
       "required": false,
-      "used_for": [],
+      "used_for": [
+        "checks",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/cleanup.yml:19",
         ".github/workflows/cleanup.yml:124",
@@ -5437,7 +6613,10 @@
       ],
       "secret": true,
       "required": false,
-      "used_for": [],
+      "used_for": [
+        "checks",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/cleanup.yml:20",
         ".github/workflows/cleanup.yml:125",
@@ -5476,7 +6655,9 @@
       ],
       "secret": true,
       "required": false,
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": [
         ".github/workflows/status-checks.yml:35"
       ],
@@ -5586,7 +6767,9 @@
       ],
       "secret": true,
       "required": false,
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/report-workflow-failures.yml:166",
         ".github/workflows/issue-triage.lock.yml:2454"
@@ -5613,7 +6796,9 @@
       ],
       "secret": true,
       "required": false,
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/cleanup-feature-flags.lock.yml:2348",
         ".github/workflows/fix-flaky-tests.lock.yml:2354"
@@ -5640,7 +6825,9 @@
       ],
       "secret": true,
       "required": false,
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/cleanup-feature-flags.lock.yml:241",
         ".github/workflows/fix-flaky-tests.lock.yml:242",
@@ -5673,7 +6860,9 @@
       ],
       "secret": true,
       "required": false,
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/cleanup-feature-flags.lock.yml:242",
         ".github/workflows/fix-flaky-tests.lock.yml:243",
@@ -5706,7 +6895,9 @@
       ],
       "secret": true,
       "required": false,
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/cleanup-feature-flags.lock.yml:78",
         ".github/workflows/fix-flaky-tests.lock.yml:83",
@@ -5739,7 +6930,9 @@
       ],
       "secret": true,
       "required": false,
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/cleanup-feature-flags.lock.yml:83",
         ".github/workflows/fix-flaky-tests.lock.yml:88",
@@ -5799,7 +6992,9 @@
       ],
       "secret": false,
       "required": false,
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": [
         ".github/workflows/ci.yml:88",
         ".github/workflows/ci.yml:89"
@@ -5821,7 +7016,9 @@
       ],
       "secret": false,
       "required": false,
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/release-schedule.yml:65"
       ],
@@ -5902,7 +7099,10 @@
       ],
       "default_in": null,
       "what": "GitHub Actions runner variable used by workflow steps.",
-      "used_for": [],
+      "used_for": [
+        "checks",
+        "maintains"
+      ],
       "units": [],
       "set_in": []
     },
@@ -5920,7 +7120,10 @@
       ],
       "default_in": null,
       "what": "GitHub Actions runner variable used by workflow steps.",
-      "used_for": [],
+      "used_for": [
+        "checks",
+        "maintains"
+      ],
       "units": [],
       "set_in": []
     },
@@ -6142,7 +7345,9 @@
       ],
       "default_in": null,
       "what": "GitHub Actions runner variable used by workflow steps.",
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "units": [],
       "set_in": [
         {
@@ -6175,7 +7380,9 @@
       ],
       "default_in": null,
       "what": "GitHub Actions runner variable used by workflow steps.",
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "units": [],
       "set_in": []
     },
@@ -6193,7 +7400,9 @@
       ],
       "default_in": null,
       "what": "GitHub Actions runner variable used by workflow steps.",
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "units": [],
       "set_in": []
     },
@@ -6217,7 +7426,9 @@
       ],
       "default_in": null,
       "what": "GitHub Actions runner variable used by workflow steps.",
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "units": [],
       "set_in": []
     },
@@ -6241,7 +7452,9 @@
       ],
       "default_in": null,
       "what": "GitHub Actions runner variable used by workflow steps.",
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "units": [],
       "set_in": []
     },
@@ -6280,7 +7493,9 @@
       ],
       "default_in": null,
       "what": "GitHub Actions runner variable used by workflow steps.",
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "units": [],
       "set_in": []
     },
@@ -6295,7 +7510,9 @@
       ],
       "default_in": null,
       "what": "GitHub Actions runner variable used by workflow steps.",
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "units": [],
       "set_in": []
     },
@@ -6310,7 +7527,9 @@
       ],
       "default_in": null,
       "what": "GitHub Actions runner variable used by workflow steps.",
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "units": [],
       "set_in": []
     },
@@ -6325,7 +7544,9 @@
       ],
       "default_in": null,
       "what": "GitHub Actions runner variable used by workflow steps.",
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "units": [],
       "set_in": []
     },
@@ -6340,7 +7561,9 @@
       ],
       "default_in": null,
       "what": "GitHub Actions runner variable used by workflow steps.",
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "units": [],
       "set_in": []
     },
@@ -6355,7 +7578,9 @@
       ],
       "default_in": null,
       "what": "GitHub Actions runner variable used by workflow steps.",
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "units": [],
       "set_in": []
     },
@@ -6391,7 +7616,9 @@
       ],
       "default_in": null,
       "what": "GitHub Actions runner variable used by workflow steps.",
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "units": [],
       "set_in": []
     },
@@ -6402,7 +7629,9 @@
       "read_in": ".github/workflows/issue-triage.lock.yml:1047",
       "default_in": null,
       "what": "GitHub Actions runner variable used by workflow steps.",
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "units": [],
       "set_in": []
     },
@@ -6413,7 +7642,9 @@
       "read_in": ".github/workflows/issue-triage.lock.yml:1053",
       "default_in": null,
       "what": "GitHub Actions runner variable used by workflow steps.",
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "units": [],
       "set_in": []
     },
@@ -6424,7 +7655,9 @@
       "read_in": ".github/workflows/issue-triage.lock.yml:1054",
       "default_in": null,
       "what": "GitHub Actions runner variable used by workflow steps.",
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "units": [],
       "set_in": []
     }
@@ -6637,11 +7870,6 @@
       "unit": "example-theming",
       "what": "Theme example account",
       "why": "The example persists a color preference cookie without an account."
-    },
-    {
-      "class": "other_kind",
-      "what": "Commands with no kind of this register: format, lint, type checks, reports, cleaning and repository automation",
-      "why": "Root scripts clean, clean:all, format, format:diff, lint, lint:fix, lint:css, lint:css:fix, lint:md, test:type-check, type-check and size (package.json:14-38; the size paths name browser bundles the Rolldown configuration does not write). Workspace scripts clean, type-check, lint:npm, lint:react-compiler and the bare storybook. CI checks and reports: script/check-package-release-age.mts, get-export-sizes.cjs, react-compiler-migration-status.mts, ts-docs-status.mts, playwright merge-reports and show-report, gh aw compile, CodeQL. Workflows that only touch issues, labels, statuses, branches or metrics: cleanup, lock-release, release-schedule, assign_release_conductor, status-checks, integration-result, update-snapshots, lint-autofix, codescan, stale, report-workflow-failures, graphql-test, add_staff_label, pull_request, check_for_changeset, recommend-integration-tests, accessibility-alt-text-bot and the three agent workflows. npx changeset, which writes a changeset by hand (contributor-docs/CONTRIBUTING.md:251)."
     },
     {
       "class": "outside_repository",

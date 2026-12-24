@@ -1743,6 +1743,175 @@
         }
       ],
       "note": "v[X.Y.Z] stands for the version. The workflows start on v*.*.* tags (.github/workflows/cd.yml:6, .github/workflows/docker.yml:8)."
+    },
+    {
+      "kind": "checks",
+      "unit": "gpg-tui",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check",
+        "--verbose"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:39",
+      "has": "cargo fmt --all -- --check --verbose",
+      "from_docs": true,
+      "also_in": [
+        ".github/workflows/ci.yml:47"
+      ],
+      "what": "Checks that the Rust code is formatted.",
+      "in_daodan": "not measured",
+      "note": "CI runs it through actions-rs/cargo, without --all."
+    },
+    {
+      "kind": "checks",
+      "unit": "gpg-tui",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--verbose",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:40",
+      "has": "cargo clippy --verbose -- -D warnings",
+      "from_docs": true,
+      "also_in": [
+        ".github/workflows/ci.yml:59"
+      ],
+      "what": "Lints the Rust code, with every warning an error.",
+      "in_daodan": "not measured",
+      "note": "CI adds --tests."
+    },
+    {
+      "kind": "checks",
+      "unit": "gpg-tui",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "lycheeverse/lychee-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:91",
+      "has": "lycheeverse/lychee-action@v2",
+      "what": "Checks that the links of the Markdown pages still work.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "gpg-tui",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions-rs/audit-check@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/audit.yml:17",
+      "has": "actions-rs/audit-check@v1",
+      "what": "Looks for known vulnerabilities in the dependencies, every week.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "gpg-tui",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "codecov/codecov-action@v7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:75",
+      "has": "codecov/codecov-action@v7",
+      "what": "Sends the coverage report of the tests to Codecov.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "gpg-tui",
+      "root": ".",
+      "argv": [
+        "sha512sum",
+        "gpg-tui-${{env.RELEASE_VERSION}}-${{matrix.TARGET}}.tar.gz",
+        ">",
+        "gpg-tui-${{env.RELEASE_VERSION}}-${{matrix.TARGET}}.tar.gz.sha512"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:45",
+      "has": "sha512sum gpg-tui-${{env.RELEASE_VERSION}}-${{matrix.TARGET}}.tar.gz",
+      "what": "Writes the SHA-512 checksum of the release archive.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "gpg-tui",
+      "root": ".",
+      "argv": [
+        "gpg",
+        "--pinentry-mode=loopback",
+        "--passphrase-fd",
+        "0",
+        "--import",
+        "private.key"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:51",
+      "has": "--passphrase-fd 0 --import private.key",
+      "what": "Imports the key that signs the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "gpg-tui",
+      "root": ".",
+      "argv": [
+        "gpg",
+        "--pinentry-mode=loopback",
+        "--passphrase-fd",
+        "0",
+        "--detach-sign",
+        "gpg-tui-${{env.RELEASE_VERSION}}-${{matrix.TARGET}}.tar.gz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:53",
+      "has": "--passphrase-fd 0 --detach-sign",
+      "what": "Signs the release archive before it is published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "gpg-tui",
+      "root": ".",
+      "argv": [
+        "demo/rec.sh",
+        "<name of the recording>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "demo/rec.sh:5",
+      "has": "rec.sh <name of the recording>",
+      "also_in": [
+        "demo/README.md:3"
+      ],
+      "what": "Records a part of the screen into the demo GIF files kept in the repository.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2488,8 +2657,8 @@
     {
       "class": "other_kind",
       "unit": "gpg-tui",
-      "what": "Formatting, lints, link check, dependency audit, coverage upload, release signing, changelog generation and demo recording.",
-      "why": "They are declared and have no kind here: cargo fmt (ci.yml:47, CONTRIBUTING.md:39), cargo clippy (ci.yml:59, CONTRIBUTING.md:40), lychee (ci.yml:91), cargo-audit (audit.yml:17), Codecov (ci.yml:75), gpg import and signature with sha512sum (cd.yml:45-54), git-cliff with the configuration cliff.toml and no declared command, demo/rec.sh for the GIF files (demo/README.md:3)."
+      "what": "git-cliff, which cliff.toml configures.",
+      "why": "The repository has the configuration of the changelog but writes no command that runs it."
     },
     {
       "class": "no_login",

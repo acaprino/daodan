@@ -1457,7 +1457,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "localsend_app",
       "root": ".",
       "argv": [
@@ -1757,7 +1757,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "localsend_isolates",
       "targets": [
         "localsend_isolates",
@@ -1779,7 +1779,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "localsend_isolates",
       "root": "packages/localsend_isolates",
       "argv": [
@@ -4137,6 +4137,667 @@
       "what": "Publishes the Windows program of the release on WinGet as LocalSend.LocalSend.CLI.",
       "note": "Runs when a release is published, or by hand with its tag.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "dart",
+        "format",
+        "--set-exit-if-changed",
+        "lib",
+        "test"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:35",
+      "has": "dart format --set-exit-if-changed lib test",
+      "also_in": [
+        "AGENTS.md:55"
+      ],
+      "what": "Formats the Dart code of the app and fails when a file was not in the right format.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files: there is no --output=none."
+    },
+    {
+      "kind": "checks",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "flutter",
+        "analyze"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:56",
+      "has": "flutter analyze",
+      "also_in": [
+        "AGENTS.md:56"
+      ],
+      "what": "Lints the Dart code of the app and checks its types.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "[",
+        "$pubspec_version",
+        "!=",
+        "$inno_version",
+        "]"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:139",
+      "has": "[ \"$pubspec_version\" != \"$inno_version\" ]",
+      "what": "Fails when the version differs between the pubspec, the Inno Setup script, the terminal client, the MSIX helper and the AppImage recipes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "[",
+        "$APP_COPYRIGHT",
+        "!=",
+        "$CLI_COPYRIGHT",
+        "]"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:164",
+      "has": "[ \"$APP_COPYRIGHT\" != \"$CLI_COPYRIGHT\" ]",
+      "also_in": [
+        ".github/workflows/ci.yml:168"
+      ],
+      "what": "Fails when the copyright lines of the programs differ or the licences end in another year.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "[",
+        "$ROOT_TOOLCHAIN",
+        "!=",
+        "$PLUGIN_TOOLCHAIN",
+        "]"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:179",
+      "has": "[ \"$ROOT_TOOLCHAIN\" != \"$PLUGIN_TOOLCHAIN\" ]",
+      "what": "Fails when the two rust-toolchain.toml files name different versions of Rust.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "fvm",
+        "flutter",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_windows_zip.ps1:7",
+      "has": "fvm flutter clean",
+      "also_in": [
+        "support/scripts/compile_windows_exe.ps1:7",
+        "support/scripts/compile_windows_msix_store.ps1:5",
+        "support/scripts/compile_windows_msix_signed.ps1:11",
+        "support/scripts/compile_android_appbundle.ps1:6",
+        "support/scripts/compile_ios.sh:6",
+        "support/scripts/compile_mac_dmg.sh:8",
+        "support/scripts/compile_mac_appstore.sh:6",
+        "support/scripts/compile_linux_appimage.sh:21"
+      ],
+      "what": "Deletes the build output of the app before a local package is built.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "flutter",
+        "doctor"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:202",
+      "has": "flutter doctor",
+      "from_docs": true,
+      "what": "Checks the Flutter installation and the tools of the machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "rm",
+        "-rf",
+        "lib/gen"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:32",
+      "has": "rm -rf lib/gen",
+      "what": "Deletes the generated Dart files, so that the format check skips them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "Copy-Item",
+        "../support/build/windows/x64/msvcp140.dll",
+        "build/windows/x64/runner/Release/"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_windows_zip_x64.yml:93",
+      "has": "Copy-Item ../support/build/windows/x64/msvcp140.dll build/windows/x64/runner/Release/",
+      "also_in": [
+        ".github/workflows/build_windows_zip_arm64.yml:115",
+        ".github/workflows/build_windows_zip_x64.yml:101",
+        ".github/workflows/build_windows_zip_arm64.yml:123"
+      ],
+      "what": "Copies the Visual C++ libraries beside the Windows program and removes the files of the MSIX helper, before the zip is made.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "Copy-Item",
+        "-Path",
+        "app\\build\\windows\\x64\\runner\\Release\\*",
+        "-Destination",
+        "${{ runner.temp }}\\inno",
+        "-Recurse"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_windows_exe.yml:102",
+      "has": "Copy-Item -Path \"app\\build\\windows\\x64\\runner\\Release\\*\" -Destination \"${{ runner.temp }}\\inno\"",
+      "also_in": [
+        ".github/workflows/build_windows_exe_unsigned.yml:58",
+        "support/scripts/compile_windows_exe.ps1:13"
+      ],
+      "what": "Gathers the Windows program, its icon and its libraries in the folder the installer is made from.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "cp",
+        "-r",
+        "app/build/linux/x64/release/bundle/*",
+        "AppDir/"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_linux_appimage_x64.yml:66",
+      "has": "cp -r app/build/linux/x64/release/bundle/* AppDir/",
+      "also_in": [
+        ".github/workflows/build_linux_appimage_arm64.yml:67",
+        "support/scripts/compile_linux_appimage.sh:30"
+      ],
+      "what": "Gathers the Linux program and its icons in the folder the AppImage is made from.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "cp",
+        "apk-result/*.apk",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:105",
+      "has": "cp apk-result/*.apk .",
+      "also_in": [
+        ".github/workflows/release.yml:148",
+        ".github/workflows/release.yml:171",
+        ".github/workflows/release.yml:191",
+        ".github/workflows/release.yml:211",
+        ".github/workflows/release.yml:231",
+        ".github/workflows/release.yml:281",
+        ".github/workflows/release.yml:301",
+        ".github/workflows/release.yml:321"
+      ],
+      "what": "Copies the packages that the build workflows made to the names under which the release uploads them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "codesign",
+        "--deep",
+        "--force",
+        "--verbose",
+        "--options",
+        "runtime",
+        "--preserve-metadata=entitlements",
+        "--sign",
+        "$SIGN_ID",
+        "build/macos/Build/Products/Release/LocalSend.app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_mac_dmg.sh:17",
+      "has": "codesign --deep --force --verbose --options runtime --preserve-metadata=entitlements --sign \"$SIGN_ID\"",
+      "also_in": [
+        "support/scripts/compile_mac_dmg.sh:38"
+      ],
+      "what": "Signs the macOS app, and later its disk image, with the identity of the developer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "xcrun",
+        "notarytool",
+        "submit",
+        "$DMG",
+        "--wait",
+        "--apple-id",
+        "$DEV_EMAIL",
+        "--password",
+        "$APP_PASSWORD",
+        "--team-id",
+        "$TEAM_ID"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_mac_dmg.sh:48",
+      "has": "xcrun notarytool submit \"$DMG\" --wait --apple-id $DEV_EMAIL --password \"$APP_PASSWORD\" --team-id \"$TEAM_ID\"",
+      "also_in": [
+        "support/scripts/compile_mac_dmg.sh:54"
+      ],
+      "what": "Has Apple notarize the disk image; a later step staples the ticket to it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "azure/trusted-signing-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_windows_zip_x64.yml:69",
+      "has": "azure/trusted-signing-action@v2",
+      "also_in": [
+        ".github/workflows/build_windows_zip_arm64.yml:89",
+        ".github/workflows/build_windows_exe.yml:62",
+        ".github/workflows/build_windows_exe.yml:88"
+      ],
+      "what": "Signs the Windows program and the MSIX helper with Azure Trusted Signing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "$($signtool.FullName)",
+        "sign",
+        "/v",
+        "/fd",
+        "SHA256",
+        "/tr",
+        "http://timestamp.acs.microsoft.com",
+        "/td",
+        "SHA256",
+        "/dlib",
+        "$dlib",
+        "/dmdf",
+        "$dir\\metadata.json",
+        "%1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_windows_exe.yml:126",
+      "has": "\"$($signtool.FullName)\" sign /v /fd SHA256 /tr http://timestamp.acs.microsoft.com /td SHA256 /dlib \"$dlib\"",
+      "what": "Writes the signing command that the installer compiler runs with signtool on the installer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "&",
+        "$signtool.FullName",
+        "verify",
+        "/pa",
+        "/v",
+        "app\\build\\windows\\x64\\runner\\Release\\localsend_app.exe"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_windows_zip_x64.yml:84",
+      "has": "$signtool.FullName verify /pa /v",
+      "also_in": [
+        ".github/workflows/build_windows_zip_arm64.yml:104",
+        ".github/workflows/build_windows_exe.yml:77",
+        ".github/workflows/build_windows_exe.yml:139"
+      ],
+      "what": "Checks the signature of the Windows program, of the MSIX helper and of the installer.",
+      "in_daodan": "not measured",
+      "note": "A failure does not stop the workflow."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "Mattraks/delete-workflow-runs@998b89248266543a3c7827da0a73cf49d0131222"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/clear_workflows.yml:48",
+      "has": "Mattraks/delete-workflow-runs@998b89248266543a3c7827da0a73cf49d0131222",
+      "what": "Deletes old workflow runs of the repository.",
+      "in_daodan": "not measured",
+      "note": "It runs only by hand."
+    },
+    {
+      "kind": "checks",
+      "unit": "localsend",
+      "root": "packages/core",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--features",
+        "full",
+        "--all-targets"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:85",
+      "has": "cargo clippy --features full --all-targets",
+      "also_in": [
+        "AGENTS.md:68"
+      ],
+      "what": "Lints the core crate with Clippy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "packages/localsend_isolates/rust",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "check",
+        "--package",
+        "rust_lib_localsend_app",
+        "--package",
+        "localsend-cli"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:92",
+      "has": "cargo check --package rust_lib_localsend_app --package localsend-cli",
+      "also_in": [
+        "AGENTS.md:69"
+      ],
+      "what": "Checks that the crate of the app and the terminal client compile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "localsend-cli",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "check",
+        "--package",
+        "rust_lib_localsend_app",
+        "--package",
+        "localsend-cli"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:92",
+      "has": "cargo check --package rust_lib_localsend_app --package localsend-cli",
+      "also_in": [
+        "AGENTS.md:69"
+      ],
+      "what": "Checks that the terminal client and the crate of the app compile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend-cli",
+      "root": ".",
+      "argv": [
+        "codesign",
+        "--force",
+        "--verbose",
+        "--options",
+        "runtime",
+        "--sign",
+        "$SIGN_ID",
+        "$ARM_NAME/localsend-cli"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_mac_cli.sh:24",
+      "has": "codesign --force --verbose --options runtime --sign \"$SIGN_ID\" \"$ARM_NAME/localsend-cli\"",
+      "also_in": [
+        "support/scripts/compile_mac_cli.sh:25"
+      ],
+      "what": "Signs the two macOS builds of the terminal client.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend-cli",
+      "root": ".",
+      "argv": [
+        "xcrun",
+        "notarytool",
+        "submit",
+        "$ARM_NAME.zip",
+        "--wait",
+        "--apple-id",
+        "$DEV_EMAIL",
+        "--password",
+        "$APP_PASSWORD",
+        "--team-id",
+        "$TEAM_ID"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_mac_cli.sh:37",
+      "has": "xcrun notarytool submit \"$ARM_NAME.zip\" --wait --apple-id $DEV_EMAIL --password \"$APP_PASSWORD\" --team-id \"$TEAM_ID\"",
+      "also_in": [
+        "support/scripts/compile_mac_cli.sh:38"
+      ],
+      "what": "Has Apple notarize the two macOS builds of the terminal client.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend-cli",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "azure/trusted-signing-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_windows_cli_exe.yml:61",
+      "has": "azure/trusted-signing-action@v2",
+      "what": "Signs the Windows terminal client with Azure Trusted Signing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "localsend-cli",
+      "root": ".",
+      "argv": [
+        "&",
+        "$signtool.FullName",
+        "verify",
+        "/pa",
+        "/v",
+        "target\\release\\LocalSend-CLI-${{ needs.build.outputs.version }}-windows-${{ matrix.suffix }}.exe"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_windows_cli_exe.yml:76",
+      "has": "$signtool.FullName verify /pa /v",
+      "what": "Checks the signature of the Windows terminal client.",
+      "in_daodan": "not measured",
+      "note": "A failure does not stop the workflow."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": "support/scripts",
+      "argv": [
+        "fvm",
+        "dart",
+        "run",
+        "release.dart",
+        "1.18.1+61"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/release.dart:5",
+      "has": "fvm dart run release.dart 1.18.1+61",
+      "what": "Writes a new version in all the files whose versions CI compares.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "dart",
+        "run",
+        "support/scripts/contributions_digester.dart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/contributions_digester.dart:6",
+      "has": "void main()",
+      "what": "Shortens the list of contributions in contributions.txt for the text of a release.",
+      "in_daodan": "not measured",
+      "note": "No page or script calls it."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "&",
+        "$signtoolPath",
+        "verify",
+        "build\\windows\\runner\\Release\\localsend_app.exe"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/verify_exe_signature.ps1:2",
+      "has": "$signtoolPath verify",
+      "what": "Checks the signature of a locally built Windows program.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        ".\\support\\scripts\\msix\\msix_downloader.ps1",
+        "-StoreURL",
+        "https://www.microsoft.com/store/productId/9NCB4Z0TZ6RR"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/download_windows_msix.ps1:4",
+      "has": "msix_downloader.ps1 -StoreURL",
+      "what": "Downloads the package that Microsoft has signed from the store, to publish it elsewhere.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "d2",
+        "--theme",
+        "4",
+        "--dark-theme",
+        "200",
+        "--layout",
+        "elk",
+        "--pad",
+        "32",
+        "support/docs/dependency-hierarchy.d2",
+        "support/docs/dependency-hierarchy.svg"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/docs/README.md:6",
+      "has": "d2 --theme 4 --dark-theme 200 --layout elk --pad 32 support/docs/dependency-hierarchy.d2 support/docs/dependency-hierarchy.svg",
+      "from_docs": true,
+      "what": "Draws the dependency diagram of the documentation again from its source.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "build_tool",
+      "root": "packages/localsend_isolates/rust_builder/cargokit/build_tool",
+      "argv": [
+        "dart",
+        "run",
+        "build_tool",
+        "precompile-binaries"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/build_tool.dart:142",
+      "has": "precompile-binaries",
+      "what": "Builds the Rust libraries and uploads them to the GitHub releases.",
+      "in_daodan": "not measured",
+      "note": "It comes with the vendored Cargokit: no script or workflow calls it and no cargokit.yaml configures it."
     }
   ],
   "environment": [
@@ -5692,7 +6353,10 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/build_android_apk.yml:24",
         ".github/workflows/build_linux_appimage_arm64.yml:26",
@@ -5722,7 +6386,9 @@
       "name": "GITHUB_PATH",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds"
+      ],
       "read_in": [
         ".github/workflows/build_linux_appimage_arm64.yml:44",
         ".github/workflows/build_linux_deb_arm64.yml:41",
@@ -5737,7 +6403,9 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": [
         ".github/workflows/ci.yml:104",
         ".github/workflows/ci.yml:111",
@@ -6142,36 +6810,6 @@
       "why": "None is declared."
     },
     {
-      "class": "other_kind",
-      "unit": "localsend_app",
-      "what": "dart format and flutter analyze (CI, AGENTS.md:55), the comparison of the versions, of the copyright lines and of the toolchains (.github/workflows/ci.yml:137, 151 and 174), flutter clean, flutter doctor, the removal of the generated folder, the copies of files, codesign, the notarization and stapler steps, signtool, the signing actions and the removal of old workflow runs (.github/workflows/clear_workflows.yml:48).",
-      "why": "They lint, format, compare, clean, sign or maintain: none of the kinds fits."
-    },
-    {
-      "class": "other_kind",
-      "unit": "localsend",
-      "what": "cargo clippy --features full --all-targets (CI, AGENTS.md:68).",
-      "why": "It lints."
-    },
-    {
-      "class": "other_kind",
-      "unit": "packages/localsend_isolates/rust",
-      "what": "cargo check --package rust_lib_localsend_app --package localsend-cli (.github/workflows/ci.yml:92).",
-      "why": "It checks that the two crates compile and builds nothing to run."
-    },
-    {
-      "class": "other_kind",
-      "unit": "localsend-cli",
-      "what": "The same cargo check, codesign, notarization and the signing actions.",
-      "why": "They check or sign."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "support/scripts/release.dart, contributions_digester.dart, verify_exe_signature.ps1, download_windows_msix.ps1 and the d2 command of support/docs/README.md.",
-      "why": "release.dart (usage at line 5) writes a new version in the files that CI compares, contributions_digester.dart shortens a list of contributions, the others check a signature, download the store package and draw a diagram: no kind fits."
-    },
-    {
       "class": "not_established",
       "unit": "localsend_app",
       "what": "Whether the app runs in a browser (app/web).",
@@ -6218,12 +6856,6 @@
       "unit": "server",
       "what": "The signaling server asks no credential.",
       "why": "Any client opens the WebSocket (server/src/main.rs:32); it only limits connections and requests per group of addresses (server/src/controller/ws_controller.rs:122)."
-    },
-    {
-      "class": "other_kind",
-      "unit": "build_tool",
-      "what": "The Cargokit command precompile-binaries (packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/build_tool.dart:142), which publishes compiled libraries on GitHub Releases.",
-      "why": "Vendored with the tool: no script or workflow calls it and no cargokit.yaml is tracked to configure it."
     }
   ]
 }

@@ -2980,6 +2980,138 @@
       },
       "what": "Publishes the SHA-256 file of the source archive as an asset of the same GitHub release.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "make",
+        "cppcheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile.am:529",
+      "has": "cppcheck:",
+      "also_in": [
+        "Makefile.am:530"
+      ],
+      "what": "Analyses the C sources with cppcheck.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "make",
+        "lcov"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile.am:545",
+      "has": "lcov:",
+      "also_in": [
+        "Makefile.am:547",
+        "Makefile.am:548"
+      ],
+      "what": "Makes an HTML coverage report from the data that a coverage build of htop left when it ran.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "./check-pcp-style.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:436",
+      "has": "./check-pcp-style.sh",
+      "what": "Checks the style of the configuration files for Performance Co-Pilot.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "make",
+        "-k",
+        "-s",
+        "CC=$IWYU",
+        "CFLAGS=-Xiwyu --no_comments -Xiwyu --no_fwd_decl -Xiwyu --mapping_file='$SCRIPTDIR/htop.imp' $PKG_NL3"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "iwyu/run_iwyu.sh:15",
+      "has": "make -k -s CC=\"$IWYU\" CFLAGS=\"-Xiwyu --no_comments -Xiwyu --no_fwd_decl -Xiwyu --mapping_file='$SCRIPTDIR/htop.imp' $PKG_NL3\"",
+      "what": "Checks the include lines of the sources with include-what-you-use, after a fresh configure and make clean.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "git",
+        "diff-tree",
+        "--check",
+        "$(git hash-object -t tree /dev/null)",
+        "HEAD"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:427",
+      "has": "git diff-tree --check $(git hash-object -t tree /dev/null) HEAD",
+      "what": "Looks for whitespace errors in all the files of the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "htop",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@v4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:51",
+      "has": "github/codeql-action/analyze@v4",
+      "also_in": [
+        ".github/workflows/codeql-analysis.yml:32"
+      ],
+      "what": "Scans the code for security defects with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "curl",
+        "--form",
+        "token=${TOKEN}",
+        "--form",
+        "email=$EMAIL",
+        "--form",
+        "file=@htop.tgz",
+        "--form",
+        "version=${GITHUB_SHA}",
+        "https://scan.coverity.com/builds?project=htop.dev"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coverity.yml:38",
+      "has": "curl",
+      "also_in": [
+        ".github/workflows/coverity.yml:43"
+      ],
+      "what": "Sends the data of the Coverity build to Coverity Scan, which analyses it.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3912,8 +4044,8 @@
     {
       "class": "other_kind",
       "unit": "htop",
-      "what": "make cppcheck (Makefile.am:529), make lcov (Makefile.am:545), make target (Makefile.am:517), ./check-pcp-style.sh (.github/workflows/ci.yml:436), ./iwyu/run_iwyu.sh (iwyu/run_iwyu.sh:15), git diff-tree --check (.github/workflows/ci.yml:427), the CodeQL analysis (.github/workflows/codeql-analysis.yml:51) and the submission to Coverity Scan (.github/workflows/coverity.yml:38)",
-      "why": "Static analysis, style checks, a coverage report, a listing of the sources and an upload to an analysis service neither prepare, build, start, test, debug nor publish htop."
+      "what": "make target (Makefile.am:517).",
+      "why": "It only prints the list of the source files of the program."
     },
     {
       "class": "not_established",

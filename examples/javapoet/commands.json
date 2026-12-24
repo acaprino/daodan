@@ -190,6 +190,25 @@
       "note": "A maintainer types mvn-release (RELEASING.md:7), a shell alias kept in the .rc file, and answers the prompts for the versions and the GPG passphrase (RELEASING.md:8-11). The staged artifacts are then promoted by hand on Sonatype Nexus (RELEASING.md:12).",
       "shell": true,
       "interactive": true
+    },
+    {
+      "kind": "checks",
+      "unit": "com.squareup:javapoet",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "maven",
+        "type": "maven-checkstyle-plugin"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pom.xml:120",
+      "has": "maven-checkstyle-plugin",
+      "also_in": [
+        "pom.xml:138"
+      ],
+      "what": "Checks the style of the Java sources with Checkstyle in the verify phase of Maven.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -273,12 +292,6 @@
       "unit": "com.squareup:javapoet",
       "what": "the library has no login of a user or a client",
       "why": "JavaPoet is an in-process Java library with no UI, HTTP server or authentication layer; the two logins listed are Maven's, for publication."
-    },
-    {
-      "class": "other_kind",
-      "unit": "com.squareup:javapoet",
-      "what": "Checkstyle goal bound to verify (pom.xml:136-139)",
-      "why": "The goal checks code style."
     },
     {
       "class": "outside_repository",

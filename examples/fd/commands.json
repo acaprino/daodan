@@ -993,6 +993,133 @@
         ]
       },
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:52",
+      "has": "cargo fmt -- --check",
+      "what": "Checks the format of the Rust code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-Dwarnings"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:64",
+      "has": "cargo clippy --all-targets --all-features -- -Dwarnings",
+      "what": "Lints the Rust code with clippy; a warning is an error.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--all-targets",
+        "${MSRV_FEATURES}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:82",
+      "has": "cargo clippy --locked --all-targets \"${MSRV_FEATURES}\"",
+      "what": "Lints the Rust code with clippy on the oldest supported version of Rust.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "metadata",
+        "--no-deps",
+        "--format-version",
+        "1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:31",
+      "has": "cargo metadata --no-deps --format-version 1",
+      "what": "Reads the version of the crate from its manifest and, in the next lines, its maintainer, homepage and oldest Rust version, for the jobs that build and package fd.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "scripts/version-bump.sh",
+        "<version>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/release-checklist.md:8",
+      "has": "scripts/version-bump.sh",
+      "from_docs": true,
+      "what": "Creates the branch release-<version>, or resets it if it exists, writes the new version in Cargo.toml and puts it as the title of the upcoming release in CHANGELOG.md.",
+      "in_daodan": "not measured",
+      "note": "It also has a line meant to put the minimum Rust version, not the new version, in README.md, but its pattern no longer matches the text there."
+    },
+    {
+      "kind": "maintains",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "gawk",
+        "-i",
+        "inplace",
+        "-f",
+        "scripts/update-help.awk",
+        "README.md"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/release-checklist.md:27",
+      "has": "gawk -i inplace -f scripts/update-help.awk README.md",
+      "from_docs": true,
+      "what": "Replaces the list of options in README.md with the help text of the current source.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "svg-term",
+        "--command=bash doc/screencast.sh",
+        "--out",
+        "doc/screencast.svg",
+        "--padding=10"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/screencast.sh:3",
+      "has": "svg-term --command=\"bash doc/screencast.sh\" --out doc/screencast.svg --padding=10",
+      "what": "Records the animation of the README again; the sed of line 5 then enlarges its text.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1792,18 +1919,6 @@
       "unit": "fd-find",
       "what": "File search has no login step.",
       "why": "The CLI works on local files and standard streams."
-    },
-    {
-      "class": "other_kind",
-      "unit": "fd-find",
-      "what": "Formatting and lint: cargo fmt -- --check (.github/workflows/CICD.yml:52), cargo clippy (.github/workflows/CICD.yml:64,82). Metadata: cargo metadata (.github/workflows/CICD.yml:31-34).",
-      "why": "They check or read the source and are none of the command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "fd-find",
-      "what": "Upkeep of the repository: scripts/version-bump.sh <version> (doc/release-checklist.md:8), gawk -i inplace -f scripts/update-help.awk README.md (doc/release-checklist.md:27) and the README animation, svg-term with doc/screencast.sh (doc/screencast.sh:3).",
-      "why": "They edit the manifest, the README, the changelog or a picture. They do not install, build, start or publish fd."
     },
     {
       "class": "no_debug",

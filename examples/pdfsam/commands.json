@@ -1590,6 +1590,167 @@
       "has": "softprops/action-gh-release@3d0d9888cb7fd7b750713d6e236d1fcb99157228",
       "what": "Publish the release assets on GitHub.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "org.pdfsam:pdfsam-i18n",
+      "root": "pdfsam-i18n",
+      "argv": [
+        "xgettext",
+        "-ktr",
+        "-L",
+        "Java",
+        "-o",
+        "po/pdfsam.pot"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pdfsam-i18n/extract-pot.sh:2",
+      "has": "xgettext -ktr -L Java -o po/pdfsam.pot",
+      "what": "Extracts the texts to translate from the Java sources into the template po/pdfsam.pot, kept in the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "org.pdfsam:pdfsam-basic",
+      "root": "pdfsam-basic",
+      "argv": [
+        "gpg",
+        "--armor",
+        "--detach-sign",
+        "*.msi"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pdfsam-basic/src/detached-sign.sh:18",
+      "has": "gpg --armor --detach-sign *.msi",
+      "what": "Writes the detached GPG signatures of the Windows installers; the next line signs the macOS images.",
+      "in_daodan": "not measured",
+      "note": "No build file or workflow calls the script."
+    },
+    {
+      "kind": "prepares",
+      "unit": "org.pdfsam:pdfsam-basic",
+      "root": "pdfsam-basic",
+      "argv": [
+        "signtool.exe",
+        "sign",
+        "/v",
+        "/fd",
+        "sha256",
+        "/tr",
+        "http://timestamp.acs.microsoft.com",
+        "/td",
+        "sha256"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pdfsam-basic/src/msi/SignExe.cmd:15",
+      "has": "\"signtool.exe\" sign /v /fd sha256 /tr http://timestamp.acs.microsoft.com /td sha256",
+      "also_in": [
+        "pdfsam-basic/pom.xml:325"
+      ],
+      "what": "Signs with Azure Trusted Signing the programs of the application image, then its libraries, before the MSI installer is built.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "org.pdfsam:pdfsam-basic",
+      "root": "pdfsam-basic",
+      "argv": [
+        "signtool.exe",
+        "sign",
+        "/v",
+        "/fd",
+        "sha256",
+        "/tr",
+        "http://timestamp.acs.microsoft.com",
+        "/td",
+        "sha256"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pdfsam-basic/src/msi/SignDll.cmd:5",
+      "has": "\"signtool.exe\" sign /v /fd sha256 /tr http://timestamp.acs.microsoft.com /td sha256",
+      "what": "Signs with Azure Trusted Signing the library AddLine.CA.dll that the MSI installer runs.",
+      "in_daodan": "not measured",
+      "note": "No build file or workflow calls the script."
+    },
+    {
+      "kind": "prepares",
+      "unit": "org.pdfsam:pdfsam-basic",
+      "root": "pdfsam-basic",
+      "argv": [
+        "xcrun",
+        "notarytool",
+        "submit",
+        "--apple-id",
+        "$APPLEID",
+        "--password",
+        "$APPLEIDPASS",
+        "--team-id",
+        "$TEAMID",
+        "$TARGET_FILE"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pdfsam-basic/src/dmg/notarize_dmg.sh:26",
+      "has": "xcrun notarytool submit --apple-id",
+      "also_in": [
+        "pdfsam-basic/pom.xml:621"
+      ],
+      "what": "Gives the macOS image its release name and submits it to Apple for notarization.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "org.pdfsam:pdfsam-parent",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "maven",
+        "type": "maven-release-plugin"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pom.xml:124",
+      "has": "maven-release-plugin",
+      "what": "Moves the versions of all the modules and tags a release as v and its version, after a clean install.",
+      "in_daodan": "not measured",
+      "note": "It is configured in the release profile; no page or workflow writes a command that runs it."
+    },
+    {
+      "kind": "prepares",
+      "unit": "org.pdfsam:pdfsam-parent",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "maven",
+        "type": "maven-gpg-plugin"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pom.xml:136",
+      "has": "maven-gpg-plugin",
+      "what": "Signs the artifacts with the GPG key of the project in the verify phase of a release build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "org.pdfsam:pdfsam-parent",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "maven",
+        "type": "central-publishing-maven-plugin"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pom.xml:152",
+      "has": "central-publishing-maven-plugin",
+      "what": "Publishes the Maven artifacts to Maven Central when a release build is deployed.",
+      "in_daodan": "not measured",
+      "note": "It is configured in the release profile; no page or workflow writes a command that runs it."
     }
   ],
   "environment": [
@@ -2027,24 +2188,6 @@
       "unit": "org.pdfsam:pdfsam-core",
       "what": "Hardcoded AES key constant T_KEY at pdfsam-core/src/main/java/org/pdfsam/core/support/EncryptionUtils.java:41",
       "why": "Used to encrypt optional PDF passwords stored in workspace JSON files; its literal value was masked and not read."
-    },
-    {
-      "class": "other_kind",
-      "unit": "org.pdfsam:pdfsam-i18n",
-      "what": "pdfsam-i18n/extract-pot.sh runs xgettext to regenerate po/pdfsam.pot from Java sources",
-      "why": "Translation catalog maintenance command, outside the five command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "org.pdfsam:pdfsam-basic",
-      "what": "Release signing and notarization scripts: pdfsam-basic/src/detached-sign.sh (gpg), pdfsam-basic/src/msi/SignExe.cmd, pdfsam-basic/src/msi/SignDll.cmd (signtool), and pdfsam-basic/src/dmg/notarize_dmg.sh (xcrun notarytool)",
-      "why": "Release signing and notarization commands, outside the five command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "org.pdfsam:pdfsam-parent",
-      "what": "Maven release and Central publishing plugins (maven-release-plugin, maven-gpg-plugin, central-publishing-maven-plugin in pom.xml:124-158) and GitHub Release upload (softprops/action-gh-release in .github/workflows/release.yml:95)",
-      "why": "Release publication actions, outside the five command kinds."
     },
     {
       "class": "external_account_required",

@@ -3807,6 +3807,694 @@
       "what": "Publishes the 13 crates of the workspace on crates.io, one after the other in the order of their dependencies.",
       "note": "The script runs it in crates/<crate>, after a confirmation, and skips it for a prerelease. The registry login is the one cargo keeps: no file names a token variable.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "atuin-server",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "check",
+        "-p",
+        "atuin-server"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/pipeline.yml:228",
+      "has": "cargo check -p atuin-server",
+      "also_in": [
+        ".buildkite/pipeline.yml:249",
+        ".buildkite/scripts/windows.sh:22",
+        "devenv.nix:260"
+      ],
+      "what": "Checks the types of the server crate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "atuin-server",
+      "root": "crates/atuin-server",
+      "argv": [
+        "atuin-server",
+        "admin",
+        "user",
+        "set-password",
+        "alice"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/self-hosting/server-setup.md:164",
+      "has": "atuin-server admin user set-password alice",
+      "from_docs": true,
+      "what": "Sets a new password for an account of the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "atuin-server",
+      "root": "crates/atuin-server",
+      "argv": [
+        "atuin-server",
+        "admin",
+        "user",
+        "delete",
+        "alice"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/self-hosting/server-setup.md:165",
+      "has": "atuin-server admin user delete alice",
+      "from_docs": true,
+      "what": "Deletes an account of the server.",
+      "in_daodan": "not measured",
+      "note": "It erases the account."
+    },
+    {
+      "kind": "deploys",
+      "unit": "atuin-cli-docs",
+      "root": "docs",
+      "argv": [
+        "uv",
+        "run",
+        "mike",
+        "set-default",
+        "--push",
+        "latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/docs-deploy-stable/action.yml:27",
+      "has": "uv run mike set-default --push latest",
+      "what": "Makes the latest stable version the one that the address of the documentation site opens, and pushes the change to gh-pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "atuin-cli-docs",
+      "root": "docs",
+      "argv": [
+        "uv",
+        "run",
+        "mike",
+        "delete",
+        "--push",
+        "$STALE"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/docs-deploy-stable/action.yml:34",
+      "has": "uv run mike delete --push $STALE",
+      "also_in": [
+        ".github/actions/docs-deploy-prerelease/action.yml:30"
+      ],
+      "what": "Deletes from the documentation site the prerelease versions that the new one supersedes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "atuin-cli-docs",
+      "root": "docs",
+      "argv": [
+        "uv",
+        "run",
+        "mike",
+        "list",
+        "--json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/docs-deploy-stable/action.yml:31",
+      "has": "uv run mike list --json",
+      "also_in": [
+        ".github/actions/docs-deploy-prerelease/action.yml:27"
+      ],
+      "what": "Lists the published versions of the documentation; docs/scripts/filter_dead_vers.py picks those to delete.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "atuin-cli-docs",
+      "root": "docs",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "scripts/parse_version.py",
+        "--require",
+        "stable",
+        "$VERSION"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/docs-deploy-stable/action.yml:22",
+      "has": "uv run python scripts/parse_version.py --require stable \"$VERSION\"",
+      "also_in": [
+        ".github/actions/docs-deploy-prerelease/action.yml:22"
+      ],
+      "what": "Checks the version of the documentation to publish and writes it in its canonical form.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "atuin-cli-docs",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--project",
+        "docs",
+        "python",
+        "docs/scripts/gen_legacy_stubs.py",
+        "docs/mkdocs.yml",
+        "gh-pages-wt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/docs-root-files/action.yml:34",
+      "has": "uv run --project docs python docs/scripts/gen_legacy_stubs.py",
+      "what": "Writes the pages that redirect the old addresses of the documentation, before the root files of the site are published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "check",
+        "--all-features",
+        "--workspace"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/pipeline.yml:246",
+      "has": "cargo check --all-features --workspace",
+      "also_in": [
+        ".buildkite/scripts/windows.sh:19"
+      ],
+      "what": "Checks the types of the whole workspace with every feature.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "check",
+        "--no-default-features",
+        "--workspace"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/pipeline.yml:226",
+      "has": "cargo check --no-default-features --workspace",
+      "also_in": [
+        ".buildkite/pipeline.yml:247",
+        ".buildkite/scripts/windows.sh:20",
+        "devenv.nix:258"
+      ],
+      "what": "Checks the types of the whole workspace without any feature.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "check",
+        "--no-default-features",
+        "--features",
+        "sync",
+        "--workspace"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/pipeline.yml:227",
+      "has": "cargo check --no-default-features --features sync --workspace",
+      "also_in": [
+        ".buildkite/pipeline.yml:248",
+        ".buildkite/scripts/windows.sh:21",
+        "devenv.nix:259"
+      ],
+      "what": "Checks the types of the whole workspace with the feature sync only.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "check",
+        "--no-default-features",
+        "--features",
+        "client",
+        "--workspace"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/pipeline.yml:229",
+      "has": "cargo check --no-default-features --features client --workspace",
+      "also_in": [
+        ".buildkite/pipeline.yml:250",
+        ".buildkite/scripts/windows.sh:23",
+        "devenv.nix:261"
+      ],
+      "what": "Checks the types of the whole workspace with the feature client only.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "check",
+        "--workspace",
+        "--locked",
+        "--release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/pipeline.yml:230",
+      "has": "cargo check --workspace --locked --release",
+      "also_in": [
+        ".buildkite/pipeline.yml:251",
+        ".buildkite/scripts/windows.sh:24",
+        "devenv.nix:262"
+      ],
+      "what": "Checks the types of the whole workspace with the release profile and the locked dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "check",
+        "--locked",
+        "--workspace",
+        "--all-features"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/pipeline.yml:271",
+      "has": "cargo check --locked --workspace --all-features",
+      "also_in": [
+        "devenv.nix:350"
+      ],
+      "what": "Checks that the workspace compiles with the oldest Rust version it supports, 1.95.0.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--all-features",
+        "--lib",
+        "--bins",
+        "--tests",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/pipeline.yml:290",
+      "has": "cargo clippy --all-features --lib --bins --tests -- -D warnings",
+      "also_in": [
+        "devenv.nix:266"
+      ],
+      "what": "Lints the libraries, the programs and the tests with Clippy; a warning fails it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "doc",
+        "--document-private-items",
+        "--no-deps",
+        "--workspace"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/pipeline.yml:303",
+      "has": "cargo doc --document-private-items --no-deps --workspace",
+      "also_in": [
+        "devenv.nix:336",
+        "AGENTS.md:163"
+      ],
+      "what": "Builds the Rust documentation only to check it: a broken link or another warning fails it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/pipeline.yml:316",
+      "has": "cargo fmt -- --check",
+      "also_in": [
+        "devenv.nix:326"
+      ],
+      "what": "Checks the format of the Rust code with the nightly rustfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "deny",
+        "--log-level",
+        "warn",
+        "--all-features",
+        "check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/pipeline.yml:329",
+      "has": "cargo deny --log-level warn --all-features check",
+      "also_in": [
+        "devenv.nix:329"
+      ],
+      "what": "Checks the advisories, the licences, the sources and the banned crates of the dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "deny",
+        "--log-level",
+        "warn",
+        "--manifest-path",
+        "crates/atuin-common/Cargo.toml",
+        "--all-features",
+        "check",
+        "bans"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/pipeline.yml:332",
+      "has": "cargo deny --log-level warn --manifest-path crates/atuin-common/Cargo.toml --all-features check bans",
+      "also_in": [
+        ".buildkite/pipeline.yml:333",
+        ".buildkite/pipeline.yml:334",
+        ".buildkite/pipeline.yml:335",
+        "devenv.nix:331"
+      ],
+      "what": "Checks that four library crates (atuin-common, atuin-history, atuin-domain and atuin-pty-proxy) do not depend on eyre or anyhow.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "nix",
+        "flake",
+        "check",
+        "--print-build-logs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/pipeline.yml:403",
+      "has": "nix flake check --print-build-logs",
+      "what": "Checks the Nix flake.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "nix",
+        "fmt",
+        "--",
+        "--ci",
+        "--tree-root",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/pipeline.yml:441",
+      "has": "nix fmt -- --ci --tree-root .",
+      "what": "Checks the format of the Nix files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "codespell",
+        "--count",
+        "--exclude-file",
+        "CHANGELOG.md"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/pipeline.yml:450",
+      "has": "codespell --count --exclude-file CHANGELOG.md",
+      "also_in": [
+        "devenv.nix:342"
+      ],
+      "what": "Checks the spelling of the repository with codespell.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        ".buildkite/scripts/shellcheck.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/pipeline.yml:461",
+      "has": ".buildkite/scripts/shellcheck.sh",
+      "also_in": [
+        "devenv.nix:346",
+        ".buildkite/scripts/shellcheck.sh:31"
+      ],
+      "what": "Lints every shell script with ShellCheck.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        ".buildkite/scripts/vale.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".buildkite/pipeline.yml:476",
+      "has": ".buildkite/scripts/vale.sh",
+      "also_in": [
+        "devenv.nix:339",
+        ".buildkite/scripts/vale.sh:14"
+      ],
+      "what": "Checks the prose of the documentation with Vale.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "dist",
+        "${{ (!github.event.pull_request && format(host --steps=create --tag={0}, github.ref_name)) || plan }}",
+        "--output-format=json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:80",
+      "has": "dist ${{ (!github.event.pull_request && format('host --steps=create --tag={0}', github.ref_name)) || 'plan' }} --output-format=json",
+      "what": "Works out with cargo-dist which archives and installers a release has; the build jobs read its answer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "dist",
+        "host",
+        "${{ needs.plan.outputs.tag-flag }}",
+        "--steps=upload",
+        "--steps=release",
+        "--output-format=json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:279",
+      "has": "dist host ${{ needs.plan.outputs.tag-flag }} --steps=upload --steps=release --output-format=json",
+      "what": "Collects the built archives and writes the manifest of the release, with its title and its notes, before the step that creates the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "gsed",
+        "-i",
+        "s/$version_pattern/$NEW_VERSION/g"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/release.sh:210",
+      "has": "gsed -i \"s/$version_pattern/$NEW_VERSION/g\"",
+      "also_in": [
+        ".github/workflows/beta-release.yml:117",
+        ".github/workflows/beta-release.yml:118"
+      ],
+      "what": "Moves the version in every Cargo.toml and in Cargo.lock.",
+      "in_daodan": "not measured",
+      "note": "The script asks for the version and for a confirmation; the beta workflow computes it."
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "git-cliff",
+        "${cliff_args[@]}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/release.sh:265",
+      "has": "git-cliff \"${cliff_args[@]}\"",
+      "also_in": [
+        ".github/workflows/beta-release.yml:128"
+      ],
+      "what": "Writes the section of the new version in CHANGELOG.md from the commits.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "git",
+        "log",
+        "--format=%aN <%aE>",
+        "|",
+        "grep",
+        "-vE",
+        "\\[bot\\]|^atuin-bot ",
+        "|",
+        "LC_ALL=C",
+        "sort",
+        "-uf",
+        ">",
+        "CONTRIBUTORS"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/release.sh:332",
+      "has": "git log --format='%aN <%aE>'",
+      "what": "Writes the file CONTRIBUTORS again from the authors of the commits.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "create",
+        "--title",
+        "chore(release): prepare for release $NEW_VERSION",
+        "--body",
+        "$pr_body",
+        "--repo",
+        "atuinsh/atuin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/release.sh:393",
+      "has": "gh pr create",
+      "also_in": [
+        ".github/workflows/beta-release.yml:156"
+      ],
+      "what": "Opens the pull request that prepares a release, after the commit and the push of its branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "DeterminateSystems/update-flake-lock@v29"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/update-nix-deps.yml:17",
+      "has": "DeterminateSystems/update-flake-lock@v29",
+      "what": "Moves flake.lock to the newest inputs and opens a pull request with it.",
+      "in_daodan": "not measured",
+      "note": "It runs every month."
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "vendor/vendor.sh",
+        "update",
+        "<name>",
+        "<ref>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "vendor/vendor.sh:19",
+      "has": "update <name> <ref>",
+      "also_in": [
+        "vendor/README.md:8"
+      ],
+      "what": "Replaces a repository copied under vendor/ with another version of it; add copies a new one and list shows those there are.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "atuin-dev-reset"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "devenv.nix:225",
+      "has": "atuin-dev-reset",
+      "what": "Stops the development daemon, deletes the sandbox profile of the development shell and makes it again.",
+      "in_daodan": "not measured",
+      "note": "It erases the history and the settings of the sandbox, not those of the person."
     }
   ],
   "environment": [
@@ -8143,20 +8831,8 @@
     {
       "class": "other_kind",
       "unit": ".",
-      "what": "cargo check in six forms on Linux and macOS and in windows.sh (pipeline.yml:226-230, 246-251, windows.sh:19-24), cargo check for the oldest Rust (271), cargo clippy (290), cargo doc (303), cargo fmt (316), cargo deny check and its bans (329-335), nix flake check (403), nix fmt (441), codespell (450), shellcheck (461), vale (476), the devenv scripts ci-check, ci-clippy, ci-fmt, ci-deny, ci-docs, ci-vale, ci-codespell, ci-shellcheck and ci-msrv, dist plan and dist host, the version bump, changelog and pull request steps of scripts/release.sh and beta-release.yml, the monthly update of the Nix lock (update-nix-deps.yml), vendor/vendor.sh, atuin-dev-reset and atuin-real.",
-      "why": "Checks, linters, formatting, the preparation of a release and maintenance of the sandbox and of the lock files are none of the six kinds; the publications themselves are deploys entries."
-    },
-    {
-      "class": "other_kind",
-      "unit": "atuin-server",
-      "what": "cargo check -p atuin-server (pipeline.yml:228) and atuin-server admin user set-password and delete.",
-      "why": "Static checks and operator account management."
-    },
-    {
-      "class": "other_kind",
-      "unit": "atuin-cli-docs",
-      "what": "uv run mike set-default, list and delete (.github/actions), and the scripts of docs/scripts.",
-      "why": "Documentation version selection and maintenance."
+      "what": "the devenv script atuin-real",
+      "why": "It only runs the command it is given with the real profile in place of the sandbox: it has no command of its own."
     },
     {
       "class": "not_established",

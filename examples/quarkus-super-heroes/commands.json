@@ -7848,6 +7848,481 @@
           }
         ]
       }
+    },
+    {
+      "kind": "maintains",
+      "unit": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
+      "root": "ui-super-heroes/src/main/webui",
+      "argv": [
+        "react-scripts",
+        "eject"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui-super-heroes/src/main/webui/package.json:19",
+      "has": "react-scripts eject",
+      "what": "Copies the hidden configuration of react-scripts into the project and removes the dependency.",
+      "in_daodan": "not measured",
+      "note": "It cannot be undone."
+    },
+    {
+      "kind": "tests",
+      "unit": "io.quarkus.sample.super-heroes:event-statistics",
+      "root": "event-statistics",
+      "argv": [
+        "./mvnw",
+        "-B",
+        "clean",
+        "verify",
+        "org.sonarsource.scanner.maven:sonar-maven-plugin:sonar",
+        "-Pit-coverage",
+        "-Dquarkus.http.host=0.0.0.0",
+        "-Dmaven.compiler.release=${{ env.BASE_JAVA_VERSION }}",
+        "-Dquarkus.package.write-transformed-bytecode-to-build-output=true",
+        "-Dsonar.host.url=${{ env.SONAR_HOST_URL }}",
+        "-Dsonar.organization=${{ env.SONAR_ORG }}",
+        "-Dsonar.projectKey=${{ env.SONAR_ORG }}_${{ matrix.project }}",
+        "-Dsonar.coverage.jacoco.xmlReportPaths=target/jacoco-report/jacoco.xml",
+        "-Dsonar.junit.reportPaths=target/surefire-reports,target/failsafe-reports"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sonar-scan.yml:57",
+      "has": "./mvnw -B clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Pit-coverage",
+      "runner": "maven",
+      "what": "Runs the unit and integration tests of the service with their coverage and sends the result with a Sonar analysis of the sources.",
+      "in_daodan": "not measured",
+      "note": "Needs the token of the Sonar server."
+    },
+    {
+      "kind": "tests",
+      "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "root": "rest-fights",
+      "argv": [
+        "./mvnw",
+        "-B",
+        "clean",
+        "verify",
+        "org.sonarsource.scanner.maven:sonar-maven-plugin:sonar",
+        "-Pit-coverage",
+        "-Dquarkus.http.host=0.0.0.0",
+        "-Dmaven.compiler.release=${{ env.BASE_JAVA_VERSION }}",
+        "-Dquarkus.package.write-transformed-bytecode-to-build-output=true",
+        "-Dsonar.host.url=${{ env.SONAR_HOST_URL }}",
+        "-Dsonar.organization=${{ env.SONAR_ORG }}",
+        "-Dsonar.projectKey=${{ env.SONAR_ORG }}_${{ matrix.project }}",
+        "-Dsonar.coverage.jacoco.xmlReportPaths=target/jacoco-report/jacoco.xml",
+        "-Dsonar.junit.reportPaths=target/surefire-reports,target/failsafe-reports"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sonar-scan.yml:57",
+      "has": "./mvnw -B clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Pit-coverage",
+      "runner": "maven",
+      "what": "Runs the unit and integration tests of the service with their coverage and sends the result with a Sonar analysis of the sources.",
+      "in_daodan": "not measured",
+      "note": "Needs the token of the Sonar server."
+    },
+    {
+      "kind": "tests",
+      "unit": "io.quarkus.sample.super-heroes:rest-heroes",
+      "root": "rest-heroes",
+      "argv": [
+        "./mvnw",
+        "-B",
+        "clean",
+        "verify",
+        "org.sonarsource.scanner.maven:sonar-maven-plugin:sonar",
+        "-Pit-coverage",
+        "-Dquarkus.http.host=0.0.0.0",
+        "-Dmaven.compiler.release=${{ env.BASE_JAVA_VERSION }}",
+        "-Dquarkus.package.write-transformed-bytecode-to-build-output=true",
+        "-Dsonar.host.url=${{ env.SONAR_HOST_URL }}",
+        "-Dsonar.organization=${{ env.SONAR_ORG }}",
+        "-Dsonar.projectKey=${{ env.SONAR_ORG }}_${{ matrix.project }}",
+        "-Dsonar.coverage.jacoco.xmlReportPaths=target/jacoco-report/jacoco.xml",
+        "-Dsonar.junit.reportPaths=target/surefire-reports,target/failsafe-reports"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sonar-scan.yml:57",
+      "has": "./mvnw -B clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Pit-coverage",
+      "runner": "maven",
+      "what": "Runs the unit and integration tests of the service with their coverage and sends the result with a Sonar analysis of the sources.",
+      "in_daodan": "not measured",
+      "note": "Needs the token of the Sonar server."
+    },
+    {
+      "kind": "tests",
+      "unit": "io.quarkus.sample.super-heroes:rest-villains",
+      "root": "rest-villains",
+      "argv": [
+        "./mvnw",
+        "-B",
+        "clean",
+        "verify",
+        "org.sonarsource.scanner.maven:sonar-maven-plugin:sonar",
+        "-Pit-coverage",
+        "-Dquarkus.http.host=0.0.0.0",
+        "-Dmaven.compiler.release=${{ env.BASE_JAVA_VERSION }}",
+        "-Dquarkus.package.write-transformed-bytecode-to-build-output=true",
+        "-Dsonar.host.url=${{ env.SONAR_HOST_URL }}",
+        "-Dsonar.organization=${{ env.SONAR_ORG }}",
+        "-Dsonar.projectKey=${{ env.SONAR_ORG }}_${{ matrix.project }}",
+        "-Dsonar.coverage.jacoco.xmlReportPaths=target/jacoco-report/jacoco.xml",
+        "-Dsonar.junit.reportPaths=target/surefire-reports,target/failsafe-reports"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sonar-scan.yml:57",
+      "has": "./mvnw -B clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Pit-coverage",
+      "runner": "maven",
+      "what": "Runs the unit and integration tests of the service with their coverage and sends the result with a Sonar analysis of the sources.",
+      "in_daodan": "not measured",
+      "note": "Needs the token of the Sonar server."
+    },
+    {
+      "kind": "tests",
+      "unit": "io.quarkus.sample.super-heroes:rest-narration",
+      "root": "rest-narration",
+      "argv": [
+        "./mvnw",
+        "-B",
+        "clean",
+        "verify",
+        "org.sonarsource.scanner.maven:sonar-maven-plugin:sonar",
+        "-Pit-coverage",
+        "-Dquarkus.http.host=0.0.0.0",
+        "-Dmaven.compiler.release=${{ env.BASE_JAVA_VERSION }}",
+        "-Dquarkus.package.write-transformed-bytecode-to-build-output=true",
+        "-Dsonar.host.url=${{ env.SONAR_HOST_URL }}",
+        "-Dsonar.organization=${{ env.SONAR_ORG }}",
+        "-Dsonar.projectKey=${{ env.SONAR_ORG }}_${{ matrix.project }}",
+        "-Dsonar.coverage.jacoco.xmlReportPaths=target/jacoco-report/jacoco.xml",
+        "-Dsonar.junit.reportPaths=target/surefire-reports,target/failsafe-reports"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sonar-scan.yml:57",
+      "has": "./mvnw -B clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Pit-coverage",
+      "runner": "maven",
+      "what": "Runs the unit and integration tests of the service with their coverage and sends the result with a Sonar analysis of the sources.",
+      "in_daodan": "not measured",
+      "note": "Needs the token of the Sonar server."
+    },
+    {
+      "kind": "tests",
+      "unit": "io.quarkus.sample.super-heroes:grpc-locations",
+      "root": "grpc-locations",
+      "argv": [
+        "./mvnw",
+        "-B",
+        "clean",
+        "verify",
+        "org.sonarsource.scanner.maven:sonar-maven-plugin:sonar",
+        "-Pit-coverage",
+        "-Dquarkus.http.host=0.0.0.0",
+        "-Dmaven.compiler.release=${{ env.BASE_JAVA_VERSION }}",
+        "-Dquarkus.package.write-transformed-bytecode-to-build-output=true",
+        "-Dsonar.host.url=${{ env.SONAR_HOST_URL }}",
+        "-Dsonar.organization=${{ env.SONAR_ORG }}",
+        "-Dsonar.projectKey=${{ env.SONAR_ORG }}_${{ matrix.project }}",
+        "-Dsonar.coverage.jacoco.xmlReportPaths=target/jacoco-report/jacoco.xml",
+        "-Dsonar.junit.reportPaths=target/surefire-reports,target/failsafe-reports"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sonar-scan.yml:57",
+      "has": "./mvnw -B clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Pit-coverage",
+      "runner": "maven",
+      "what": "Runs the unit and integration tests of the service with their coverage and sends the result with a Sonar analysis of the sources.",
+      "in_daodan": "not measured",
+      "note": "Needs the token of the Sonar server."
+    },
+    {
+      "kind": "tests",
+      "unit": "io.quarkus.sample.super-heroes:ui-super-heroes",
+      "root": "ui-super-heroes",
+      "argv": [
+        "./mvnw",
+        "-B",
+        "clean",
+        "verify",
+        "org.sonarsource.scanner.maven:sonar-maven-plugin:sonar",
+        "-Pit-coverage",
+        "-Dquarkus.http.host=0.0.0.0",
+        "-Dmaven.compiler.release=${{ env.BASE_JAVA_VERSION }}",
+        "-Dquarkus.package.write-transformed-bytecode-to-build-output=true",
+        "-Dquarkus.quinoa.package-manager-command.test=run coverage",
+        "-Dsonar.host.url=${{ env.SONAR_HOST_URL }}",
+        "-Dsonar.organization=${{ env.SONAR_ORG }}",
+        "-Dsonar.projectKey=${{ env.SONAR_ORG }}_${{ matrix.project }}",
+        "-Dsonar.coverage.jacoco.xmlReportPaths=target/jacoco-report/jacoco.xml",
+        "-Dsonar.junit.reportPaths=target/surefire-reports,target/failsafe-reports",
+        "-Dsonar.test.inclusions=**/*.test.js",
+        "-Dsonar.exclusions=**/*.test.js",
+        "-Dsonar.coverage.exclusions=src/test/java/**/*",
+        "-Dsonar.javascript.lcov.reportPaths=src/main/webui/coverage/lcov.info",
+        "-Dsonar.sources=src/main/java,src/test/java,src/main/webui/src"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sonar-scan.yml:74",
+      "has": "./mvnw -B clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Pit-coverage",
+      "runner": "maven",
+      "what": "Runs the unit and integration tests of the service with their coverage and sends the result with a Sonar analysis of the sources.",
+      "in_daodan": "not measured",
+      "note": "Needs the token of the Sonar server."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "save",
+        "${{ inputs.image }}",
+        "-o",
+        "/tmp/${{ steps.artifact-name.outputs.name }}.tar"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/save-container-image/action.yml:21",
+      "has": "docker save \"${{ inputs.image }}\" -o \"/tmp/${{ steps.artifact-name.outputs.name }}.tar\"",
+      "what": "Saves a built container image in a tar file that the workflow hands to its publication job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "load",
+        "-i",
+        "/tmp/${{ steps.artifact-name.outputs.name }}.tar"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/load-container-image/action.yml:27",
+      "has": "docker load -i \"/tmp/${{ steps.artifact-name.outputs.name }}.tar\"",
+      "what": "Loads a container image saved by an earlier job, before it is pushed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "curl",
+        "-Ls",
+        "https://sh.jbang.dev",
+        "|",
+        "bash",
+        "-s",
+        "-",
+        ".github/calculateModules.java",
+        "${{ needs.check-commit-count.outputs.timeframe }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-push-container-images.yml:101",
+      "has": "curl -Ls https://sh.jbang.dev | bash -s - .github/calculateModules.java \"${{ needs.check-commit-count.outputs.timeframe }}\"",
+      "what": "Runs with JBang the program that lists the services changed in the period, whose images the workflow then builds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "log",
+        "--oneline",
+        "--since",
+        "${{ env.DEFAULT_TIMEFRAME }} ago",
+        "|",
+        "wc",
+        "-l"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-push-container-images.yml:67",
+      "has": "git log --oneline --since '${{ env.DEFAULT_TIMEFRAME }} ago' | wc -l",
+      "what": "Counts the recent commits, so that a scheduled run builds images only when there are some.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "curl",
+        "--verbose",
+        "--fail",
+        "--show-error",
+        "--location",
+        "--request",
+        "POST",
+        "https://api.github.com/repos/$GITHUB_REPOSITORY/dispatches",
+        "--header",
+        "Authorization: token $WEBHOOK_SECRET"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-push-container-images.yml:353",
+      "has": "curl --verbose --fail --show-error --location --request POST \"https://api.github.com/repos/$GITHUB_REPOSITORY/dispatches\" --header \"Authorization: token $WEBHOOK_SECRET\"",
+      "what": "Sends the event that starts the workflow that deletes the artifacts of this run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "api",
+        "-X",
+        "DELETE",
+        "repos/${PARENT_REPO}/actions/artifacts/${ARTIFACT_ID}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/delete-artifacts.yml:20",
+      "has": "gh api -X DELETE \"repos/${PARENT_REPO}/actions/artifacts/${ARTIFACT_ID}\"",
+      "also_in": [
+        ".github/workflows/delete-artifacts.yml:17"
+      ],
+      "what": "Deletes each artifact of the workflow run that asked for it, after listing them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "create",
+        "--base",
+        "${{ env.BRANCH }}",
+        "--title",
+        "${PR_TITLE}",
+        "--body",
+        "${PR_BODY}",
+        "--label",
+        "Generated Resources"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/create-deploy-resources.yml:95",
+      "has": "gh pr create",
+      "what": "Opens the pull request with the regenerated deployment files, after committing and pushing them on a new branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "api",
+        "--method",
+        "PUT",
+        "repos/${{ github.repository }}/pulls/${{ steps.create-pr.outputs.pr_number }}/merge",
+        "-f",
+        "merge_method=squash"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/create-deploy-resources.yml:110",
+      "has": "gh api --method PUT repos/${{ github.repository }}/pulls/${{ steps.create-pr.outputs.pr_number }}/merge",
+      "what": "Merges the pull request with the regenerated deployment files and then deletes its branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "merge",
+        "--auto",
+        "--squash",
+        "$PR_URL"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dependabot-automerge.yml:26",
+      "has": "gh pr merge --auto --squash \"$PR_URL\"",
+      "also_in": [
+        ".github/workflows/dependabot-automerge.yml:25"
+      ],
+      "what": "Approves a Dependabot pull request and sets it to merge by itself.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "scripts/watch-services.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/watch-services.sh:1",
+      "has": "#!/bin/bash -e",
+      "what": "Asks the health address of each service started by Docker Compose until all are up or the tries are over.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "port-forward",
+        "svc/grafana",
+        "3000:3000"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/deploying.md:50",
+      "has": "kubectl port-forward svc/grafana 3000:3000",
+      "from_docs": true,
+      "what": "Opens Grafana of the cluster on a local port.",
+      "in_daodan": "not measured",
+      "note": "The guide names svc/grafana, while the service of monitoring/k8s/kubernetes.yml is called otel-lgtm."
+    },
+    {
+      "kind": "maintains",
+      "unit": "io.quarkus.sample.super-heroes:jmeter-scripts",
+      "root": "scripts/jmeter",
+      "argv": [
+        "./mvnw",
+        "jmeter:configure",
+        "jmeter:gui",
+        "-DguiTestFile=src/test/jmeter/fight.jmx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/jmeter/README.md:8",
+      "has": "./mvnw jmeter:configure jmeter:gui -DguiTestFile=src/test/jmeter/fight.jmx",
+      "from_docs": true,
+      "what": "Opens the load test plan in the JMeter window to look at it, without running it.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -10479,7 +10954,11 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release",
+        "maintains"
+      ],
       "read_in": [
         ".github/actions/load-container-image/action.yml:17",
         ".github/actions/save-container-image/action.yml:17",
@@ -10507,7 +10986,11 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/build-push-container-images.yml:142",
         ".github/workflows/build-push-container-images.yml:144",
@@ -10551,18 +11034,6 @@
       "unit": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
       "what": "No debug command of the front end.",
       "why": "None is declared, and it is debugged in the browser."
-    },
-    {
-      "class": "other_kind",
-      "unit": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
-      "what": "The script eject (package.json:19).",
-      "why": "It rewrites the configuration of the project."
-    },
-    {
-      "class": "other_kind",
-      "unit": "io.quarkus.sample:super-heroes",
-      "what": "The Sonar analysis (sonar-scan.yml:57 and :74, which also runs the tests of each service with the profile it-coverage), docker save and docker load of the two composite actions, the gh, git and curl commands of the workflows (pull requests, merges, deletion of artifacts), the JBang run of .github/calculateModules.java that chooses the images to rebuild (build-push-container-images.yml:101, with the installer of sh.jbang.dev), scripts/watch-services.sh (health of the running services), kubectl port-forward (deploying.md:50, which names svc/grafana while the service is otel-lgtm at monitoring/k8s/kubernetes.yml:5).",
-      "why": "Analysis, housekeeping of the repository and watching are none of the kinds; the same tests without Sonar are at simple-build-test.yml:98."
     },
     {
       "class": "not_established",
@@ -10653,12 +11124,6 @@
       "unit": null,
       "what": "The RUN lines of the Dockerfiles (crypto policies in Dockerfile.jvm:87, folder rights in Dockerfile.native:22) are not entries.",
       "why": "They set up the image and build nothing of the project."
-    },
-    {
-      "class": "other_kind",
-      "unit": "io.quarkus.sample.super-heroes:jmeter-scripts",
-      "what": "./mvnw jmeter:configure jmeter:gui -DguiTestFile=src/test/jmeter/fight.jmx (scripts/jmeter/README.md:8) opens the JMeter GUI to view the test plan.",
-      "why": "It runs no test; ./mvnw clean verify (README.md:9) runs the load test."
     },
     {
       "class": "no_tests",

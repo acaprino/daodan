@@ -2099,7 +2099,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/henrygd/beszel",
       "root": ".",
       "argv": [
@@ -2116,7 +2116,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/henrygd/beszel",
       "root": ".",
       "argv": [
@@ -2137,7 +2137,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/henrygd/beszel",
       "root": ".",
       "argv": [
@@ -2163,7 +2163,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/henrygd/beszel",
       "root": ".",
       "argv": [
@@ -3097,6 +3097,344 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:52",
+      "has": "golangci-lint run",
+      "what": "Lints the Go code with golangci-lint (make lint).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "golang.org/x/vuln/cmd/govulncheck@latest"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/vulncheck.yml:25",
+      "has": "go install golang.org/x/vuln/cmd/govulncheck@latest",
+      "what": "Installs govulncheck, which the next step of the workflow runs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "govulncheck",
+        "-show",
+        "verbose",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/vulncheck.yml:28",
+      "has": "govulncheck -show verbose ./...",
+      "what": "Looks for known vulnerabilities in the Go code and its dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "go",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:48",
+      "has": "go clean",
+      "what": "Removes the files of the Go build; the next line of make clean deletes the build folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "klaasnicolaas/action-inactivity-lock@v2.0.1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/inactivity-actions.yml:18",
+      "has": "klaasnicolaas/action-inactivity-lock@v2.0.1",
+      "what": "Locks, every day, the issues that have been inactive for 14 days.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@v11"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/inactivity-actions.yml:32",
+      "has": "actions/stale@v11",
+      "what": "Marks as stale, every day, the issues that wait for their author for 14 days, and closes them 7 days later.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "beszel",
+      "root": "internal/site",
+      "argv": [
+        "lingui",
+        "extract",
+        "--overwrite",
+        "--clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "internal/site/package.json:11",
+      "has": "lingui extract --overwrite --clean",
+      "what": "Extracts the messages into the translation catalogues again and removes the ones no longer used, without compiling them.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the catalogues kept in the repository."
+    },
+    {
+      "kind": "maintains",
+      "unit": "beszel",
+      "root": "internal/site",
+      "argv": [
+        "lingui",
+        "extract",
+        "--overwrite",
+        "--clean",
+        "&&",
+        "lingui",
+        "compile"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "internal/site/package.json:12",
+      "has": "lingui extract --overwrite --clean && lingui compile",
+      "what": "Extracts the messages into the translation catalogues again, removes the ones no longer used and compiles the catalogues.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the catalogues kept in the repository."
+    },
+    {
+      "kind": "checks",
+      "unit": "beszel-hub",
+      "root": ".",
+      "argv": [
+        "helm",
+        "lint",
+        "${{ matrix.chart.path }}",
+        "--set",
+        "env.KEY=ci-placeholder"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/helm-charts.yml:69",
+      "has": "helm lint \"${{ matrix.chart.path }}\" --set env.KEY=ci-placeholder",
+      "what": "Lints the chart when it changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "beszel-agent",
+      "root": ".",
+      "argv": [
+        "helm",
+        "lint",
+        "${{ matrix.chart.path }}",
+        "--set",
+        "env.KEY=ci-placeholder"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/helm-charts.yml:69",
+      "has": "helm lint \"${{ matrix.chart.path }}\" --set env.KEY=ci-placeholder",
+      "what": "Lints the chart when it changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "beszel-hub",
+      "root": ".",
+      "argv": [
+        "helm",
+        "template",
+        "${{ matrix.chart.name }}",
+        "${{ matrix.chart.path }}",
+        "--set",
+        "env.KEY=ci-placeholder",
+        ">",
+        "/dev/null"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/helm-charts.yml:72",
+      "has": "helm template \"${{ matrix.chart.name }}\" \"${{ matrix.chart.path }}\" --set env.KEY=ci-placeholder > /dev/null",
+      "what": "Renders the chart when it changed, to prove that its templates are valid.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "beszel-agent",
+      "root": ".",
+      "argv": [
+        "helm",
+        "template",
+        "${{ matrix.chart.name }}",
+        "${{ matrix.chart.path }}",
+        "--set",
+        "env.KEY=ci-placeholder",
+        ">",
+        "/dev/null"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/helm-charts.yml:72",
+      "has": "helm template \"${{ matrix.chart.name }}\" \"${{ matrix.chart.path }}\" --set env.KEY=ci-placeholder > /dev/null",
+      "what": "Renders the chart when it changed, to prove that its templates are valid.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beszel-hub",
+      "root": ".",
+      "argv": [
+        "helm",
+        "registry",
+        "login",
+        "ghcr.io",
+        "--username",
+        "$GITHUB_ACTOR",
+        "--password-stdin"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/helm-charts.yml:94",
+      "has": "helm registry login ghcr.io --username \"$GITHUB_ACTOR\" --password-stdin",
+      "what": "Signs in to the GitHub container registry, before the chart is published there.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beszel-agent",
+      "root": ".",
+      "argv": [
+        "helm",
+        "registry",
+        "login",
+        "ghcr.io",
+        "--username",
+        "$GITHUB_ACTOR",
+        "--password-stdin"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/helm-charts.yml:94",
+      "has": "helm registry login ghcr.io --username \"$GITHUB_ACTOR\" --password-stdin",
+      "what": "Signs in to the GitHub container registry, before the chart is published there.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "beszel-hub",
+      "root": ".",
+      "argv": [
+        "helm",
+        "show",
+        "chart",
+        "$chart",
+        "--version",
+        "$CHART_VERSION"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/helm-charts.yml:102",
+      "has": "helm show chart \"$chart\" --version \"$CHART_VERSION\"",
+      "what": "Stops the job when the registry already has this version of the chart.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "beszel-agent",
+      "root": ".",
+      "argv": [
+        "helm",
+        "show",
+        "chart",
+        "$chart",
+        "--version",
+        "$CHART_VERSION"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/helm-charts.yml:102",
+      "has": "helm show chart \"$chart\" --version \"$CHART_VERSION\"",
+      "what": "Stops the job when the registry already has this version of the chart.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "beszel-hub",
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "create",
+        "--base",
+        "main",
+        "--head",
+        "$BRANCH",
+        "--title",
+        "$title",
+        "--body",
+        "$body"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/update-helm-charts.yml:100",
+      "has": "gh pr create --base main --head \"$BRANCH\" --title \"$title\" --body \"$body\"",
+      "what": "Opens the pull request that moves the chart to the version of a new release, after the previous steps wrote, committed and pushed the change; if one is open it is updated.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "beszel-agent",
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "create",
+        "--base",
+        "main",
+        "--head",
+        "$BRANCH",
+        "--title",
+        "$title",
+        "--body",
+        "$body"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/update-helm-charts.yml:100",
+      "has": "gh pr create --base main --head \"$BRANCH\" --title \"$title\" --body \"$body\"",
+      "what": "Opens the pull request that moves the chart to the version of a new release, after the previous steps wrote, committed and pushed the change; if one is open it is updated.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -8420,27 +8758,9 @@
     },
     {
       "class": "other_kind",
-      "unit": "github.com/henrygd/beszel",
-      "what": "Declared commands that are none of the command kinds: golangci-lint run (Makefile:52), go install golang.org/x/vuln/cmd/govulncheck@latest and govulncheck -show verbose ./... (.github/workflows/vulncheck.yml:25 and :28), go clean (Makefile:48), and the issue maintenance of .github/workflows/inactivity-actions.yml",
-      "why": "Lint, vulnerability scan, clean-up and issue handling; the closed command kinds have none for them."
-    },
-    {
-      "class": "other_kind",
       "unit": "beszel",
-      "what": "Declared scripts that are none of the command kinds: sync_no_compile and sync_and_purge (internal/site/package.json:11 and :12), which only extract or purge translation catalogues; Biome is configured (internal/site/biome.json) with no script",
-      "why": "Translation maintenance and formatting have no kind in the closed list."
-    },
-    {
-      "class": "other_kind",
-      "unit": "beszel-hub",
-      "what": "helm lint and helm template of each changed chart (.github/workflows/helm-charts.yml:69 and :72), helm registry login (:94), helm show chart as a check that the version is unpublished (:102), and the pull request that updates the chart versions after a release (.github/workflows/update-helm-charts.yml:94, :98 and :100)",
-      "why": "They validate the chart, sign in or propose a change before publication; the closed command kinds have none for them. The registry login is a need of the helm push entry."
-    },
-    {
-      "class": "other_kind",
-      "unit": "beszel-agent",
-      "what": "helm lint and helm template of each changed chart (.github/workflows/helm-charts.yml:69 and :72), helm registry login (:94), helm show chart as a check that the version is unpublished (:102), and the pull request that updates the chart versions after a release (.github/workflows/update-helm-charts.yml:94, :98 and :100)",
-      "why": "They validate the chart, sign in or propose a change before publication; the closed command kinds have none for them. The registry login is a need of the helm push entry."
+      "what": "Biome is configured in internal/site/biome.json.",
+      "why": "No script, workflow or document runs it."
     },
     {
       "class": "no_tests",
