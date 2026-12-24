@@ -1323,8 +1323,9 @@ def _driver_names(name: str) -> frozenset[str] | None:
 
 def _redact(item, hide: Callable[[str], str], named: frozenset[str] | None = None):
     """`named` (`_driver_names`) says `item` is a record of Daodan's own driver: a key of those names stays, and so
-    does what is no text (a counter, a boolean, a null), which the driver counted. Every text is replaced as in any
-    other output, and so is a key that a page or the program gave."""
+    does what is no text: a counter, a boolean or a null of the driver, and the response code the browser read, which
+    is a number of the program's. Every text is replaced as in any other output, and so is a key that a page or the
+    program gave."""
     if isinstance(item, str):
         return hide(item)
     if isinstance(item, (list, tuple)):
@@ -1376,13 +1377,16 @@ def public_requests(rows: list[dict]) -> list[dict]:
 
 
 def scrubbed(paths: list[str], hide: Callable[[str], str] | None, values: dict[str, dict[str, str]],
-             root) -> tuple[list[str], list[dict]]:
-    """Check staged text, JSON and JSONL together. Never patch a binary that contains a private value."""
+             root, asked: bool = False) -> tuple[list[str], list[dict]]:
+    """Check staged text, JSON and JSONL together. Never patch a binary that contains a private value. `asked` says
+    the file is one Daodan requested by its exact name (`output_requests`): only then can it be a record of Daodan's
+    own driver (`_driver_names`). In a folder brought back whole a file of that name is whatever a program wrote."""
     labels = _labels(values)
     gaps, pending, contents = [], [], []
 
     def flush() -> None:
-        records = {place: names for place, (path, *_) in enumerate(pending) if (names := _driver_names(path.name)) is not None}
+        records = {place: names for place, (path, *_) in enumerate(pending)
+                   if asked and (names := _driver_names(path.name)) is not None}
         checked = _checked_output(contents, hide, gaps, records)
         for index, (path, mode, editable, jsonl_flags) in enumerate(pending):
             if checked is None:
@@ -2039,7 +2043,7 @@ def fetch(engine: Engine, box: str, path: str, out_dir: Path, budget: int, *,
                             active.gaps.append({"kind": "output_withheld", "detail": "Unsafe output path."})
                             return [], total
                         paths = [str(fresh / entry.name) for entry in members if entry.isfile()]
-                        _, withheld = scrubbed(paths, active.hide, active.values, fresh)
+                        _, withheld = scrubbed(paths, active.hide, active.values, fresh, asked=single_file)
                         active.gaps.extend(withheld)
                         members = [entry for entry in members if (fresh / entry.name).is_file()]
                     for item in sorted(fresh.iterdir()):

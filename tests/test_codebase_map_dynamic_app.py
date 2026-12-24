@@ -2528,7 +2528,14 @@ def test_a_short_private_value_leaves_the_driver_s_counters_and_words_in_its_rec
     written = {"explore-0.json": explored(given), "window-0.json": window(given), "report.json": explored(given)}
     for name, record in written.items():
         (tmp_path / name).write_text(json.dumps(record), encoding="utf-8")
-    _, gaps = container.scrubbed([str(tmp_path / name) for name in written], container.masker(values), values, tmp_path)
+    # in a folder brought back whole a file of the driver's name is whatever a program wrote: the rule of every output
+    whole = tmp_path / "whole"
+    whole.mkdir()
+    (whole / "explore-0.json").write_text(json.dumps({"count": 2, "on": False, "en": 1, "es": 1}), encoding="utf-8")
+    container.scrubbed([str(whole / "explore-0.json")], container.masker(values), values, tmp_path)
+    assert json.loads((whole / "explore-0.json").read_text(encoding="utf-8")) != {"count": 2, "on": False, "en": 1, "es": 1}
+    _, gaps = container.scrubbed([str(tmp_path / name) for name in written], container.masker(values), values, tmp_path,
+                                 asked=True)
     label = "[user:SHOP_SETTING]"
     assert gaps == []
     assert app._exploration(tmp_path, 0) == explored(label)
@@ -2537,7 +2544,7 @@ def test_a_short_private_value_leaves_the_driver_s_counters_and_words_in_its_rec
     assert json.loads((tmp_path / "report.json").read_text(encoding="utf-8")) != explored(label)
 
 
-@pytest.mark.parametrize("written, why", [("[]", "explore-0.json is not"), (None, "no explore-0.json")])
+@pytest.mark.parametrize("written, why", [("[]", "explore-0.json is not"), (None, "no explore-0.json came back")])
 def test_an_exploration_dropped_with_no_word_of_the_driver_says_what_became_of_its_record(tmp_path, written, why):
     files = {"app-0.json": result(), **({"explore-0.json": written} if written else {})}
     seen = observe(tmp_path, Played(files, {"execute.log": "DAODAN-APP 0 exit 0 40\n"}), explore=True)

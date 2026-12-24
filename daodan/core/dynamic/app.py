@@ -902,7 +902,8 @@ def _explore_extra_outcome(one: dict, number: int, found: dict, back: Path) -> t
     if explored is None or not isinstance(explored.get("totals"), dict):
         record = f"explore-{number}.json"
         # where the driver said nothing, what the host found of its record
-        unread = f"{record} is not a record the driver writes" if (back / record).is_file() else f"the driver left no {record}"
+        # the host withholds a record it cannot check (`output_withheld`, beside this gap): not always the driver's doing
+        unread = f"{record} is not a record the driver writes" if (back / record).is_file() else f"no {record} came back"
         return {}, [{
             "kind": "explore_failed",
             "path": one["declared_in"],

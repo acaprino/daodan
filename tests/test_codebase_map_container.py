@@ -382,6 +382,19 @@ class FakeEngineTest(unittest.TestCase):
                                  "refused SHOP_SETTING: [user:SHOP_SETTING]")
                 self.assertNotIn(given.encode(), b"".join(p.read_bytes() for p in self.out.rglob("*") if p.is_file()))
 
+    def test_a_number_stays_only_in_a_record_of_the_driver_that_daodan_asked_for_by_name(self):
+        """The driver's counters stay (`_redact`) where the run asked for that one file. A file of the same name in
+        a folder brought back whole is a program's: its number is replaced as in every output."""
+        record = {"pages": [], "totals": {"pages": 2}, "gaps": []}
+        for number, (outputs, kept) in enumerate(((["/out"], {"pages": "[user:SHOP_SETTING]"}),
+                                                 ({"/out": ["explore-0.json"]}, {"pages": 2}))):
+            self.out = self.out.with_name(f"out-{number}")
+            with self.subTest(outputs=outputs), mock.patch.object(secret_mask, "masked", lambda text, name: {"text": text, "found": 0}):
+                result = self.run_operation(["emit", "/out/explore-0.json", json.dumps(record)], outputs=outputs,
+                                            secret_env={"SHOP_SETTING": "2"})
+                self.assertEqual(result["state"], "done")
+                self.assertEqual(json.loads((self.out / "out/explore-0.json").read_text(encoding="utf-8"))["totals"], kept)
+
     def test_a_variable_chosen_and_not_given_is_a_gap_with_its_remedy_and_not_an_error_of_the_mask(self):
         """`dynamic.resolve_env` gives None for a variable the person chose to supply and did not: the mask is
         built before the run's own check, and has nothing to register for it."""
