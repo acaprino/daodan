@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 import posixpath
 
-from .base import IN, JAVA_PROXY, JDK_IN, T, TEMURIN, UNPACK_JDK, failure_marker, guarded, roots_of, runs, unpacked
+from .base import IN, JDK_IN, T, TEMURIN, UNPACK_JDK, failure_marker, guarded, roots_of, runs, unpacked
 
 # Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
 PLANNING = {
@@ -47,7 +47,7 @@ def restores(project: Path, apps: list[dict]) -> list[str]:
         for root in _roots(one):
             lines.setdefault(
                 root,
-                guarded("sbt", root, f"{JAVA_PROXY}; {ENV}; sbt -batch -no-colors -Dsbt.server.forcestart=false"
+                guarded("sbt", root, f"{ENV}; sbt -batch -no-colors -Dsbt.server.forcestart=false"
                                      " -Dsbt.supershell=false update compile", scoped=root in scoped_roots),
             )
     return list(lines.values())

@@ -422,7 +422,7 @@ in the same Dockerfile. Opening TLS in the proxy would change the
 `docker/alpine.Dockerfile:25` runs an installer that uses `wget` where `curl` is missing
 ([record](../blind-discovery/results/linkding-mistral-5-nano.json): `github.com` allowed, then refused). The proxy now
 makes such a request itself, and tunnels stay blind
-([ADR](../../docs/adr/2026-12-24-use-daodans-own-egress-proxy-and-fetch-for-clients-that-open-no-tunnel.md)).
+([ADR](../../docs/adr/2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md)).
 
 The same `wget`, with the proxy in the image Daodan pins for it, now downloads the file. It waits for a person's answer,
 follows a redirect to a second host, gets 403 on a no and 502 where the certificate names another host. That trial was
@@ -1032,7 +1032,7 @@ the five-project totals.
 two windows and two HTTP responses.** The control without a model again, at
 [`6b2966fe0`](https://github.com/acaprino/daodan/commit/6b2966fe038f2eb3400cc6def22eb60a784f18ce), for two changes: the
 [start a systemd service declares](../../docs/adr/2026-12-24-start-a-cargo-binary-with-the-subcommand-its-systemd-service-gives.md)
-and the [proxy that downloads for `wget`](../../docs/adr/2026-12-24-use-daodans-own-egress-proxy-and-fetch-for-clients-that-open-no-tunnel.md).
+and the [proxy that downloads for `wget`](../../docs/adr/2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md).
 Same five revisions and settings as at [`a0b26b36f`](#pilot-after-the-catalogue-review). The commits between the two
 hold other work as well.
 

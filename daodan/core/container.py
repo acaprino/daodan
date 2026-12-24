@@ -17,7 +17,8 @@ project and the dynamic reviews share. Its guarantees:
    declared outputs come back through `cp <container>:<path> -` into a folder outside it.
 3. Every phase that runs the project's code (the preparation, the lifecycle scripts, the
    execution) is on the run's internal network, whose only way out is a proxy that reaches
-   port 443 of the hosts `egress` allows (`PROXY_SCRIPT`, `start_proxy`); an
+   port 443 of the hosts `egress` allows, and an apt archive's files at port 80 (`PROXY_SCRIPT`,
+   `start_proxy`): it answers every name with its own address (`name_resolver`), so no program is told about it; an
    optional preparation runs before the execution. The preparation hands execution only two named volumes, the copy at `/work`
    and the state at `/daodan/state` (`HOME` is there unless the caller gives one), made for
    the run and removed by name; execution starts from the same image, so anything else the
@@ -25,8 +26,8 @@ project and the dynamic reviews share. Its guarantees:
    name is on record in Daodan's cache before the volume exists, and so is the name of each
    container and network of the run (`hold`): the next run removes by name those a killed run
    left, its containers still running among them, never what a listing finds. Memory, swap, processes and time are
-   limited, and no host variable reaches the container: only the `env` given, and the proxy
-   variables set explicitly so the CLI's own proxy configuration adds none.
+   limited, and no host variable reaches the container: only the `env` given, with no proxy
+   variable among them.
 4. Every phase appends a record (command, image, engine, limits, copy digest, duration,
    outcome) to `container-runs.jsonl` in the output folder.
 5. Without an engine that can run, the operation returns a declared gap with cause and
@@ -64,6 +65,7 @@ from functools import lru_cache
 import graphlib
 import hashlib
 import io
+import ipaddress
 import json
 import lzma
 import mmap
@@ -112,7 +114,7 @@ HOME = STATE + "/home"
 # `sweep` removes of those a killed run left. A name is no source text: a regular expression reads it.
 RUN_NAME = re.compile(r"daodan-(?:(?P<kind>[a-z]+)-)?[0-9a-f]{12}(?P<service>-[0-9]+)?")
 IMAGE_NAME = re.compile(r"daodan-prepared-[0-9a-f]{12}")  # a preparation kept for its execution (`keep_root`)
-VOLUMES = {"work", "state"}  # a run's volumes
+VOLUMES = {"work", "state", "dns"}  # a run's volumes: the project, its state, the file that names its gateway
 # The containers of a run (a phase's, the proxy, the pod and its services, the reader of the .env files, BuildKit's
 # two) and its network.
 CONTAINERS = {None, "proxy", "pod", "dotenv", "bkd", "bctl", "svc"}
@@ -159,10 +161,8 @@ UNSAFE_PART = re.compile(r'(?is)(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?|.*[\x
 # Daodan's canonical registries (`package-managers.json`), defined in `egress` and passed explicitly to `egress_proxy`
 # (`egress_proxy` holds no default whitelist). An `http://<host>` entry is an apt archive (`egress_proxy`).
 REGISTRIES = egress.REGISTRIES
-# Set on every container, empty when closed: the CLI adds its configured proxies only to unset names.
-PROXY_VARIABLES = egress_proxy.PROXY_VARIABLES
 PROXY_IMAGE = "python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e"
-PROXY_PORT = egress_proxy.DEFAULT_PORT
+PROXY_PORT = egress_proxy.TUNNEL_PORT  # where Daodan's own passive route, which has no network, asks for a tunnel
 NOBODY = "65532:65532"  # the user and group a container of Daodan's own code runs as: no account of any image
 CAPLESS = ("--cap-drop", "ALL")
 UNPRIVILEGED = (*CAPLESS, "--user", NOBODY, "--security-opt", "no-new-privileges")  # Daodan's containers
@@ -199,6 +199,15 @@ SERVICE_STATE = "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{
 BESIDE = contextvars.ContextVar("beside", default=None)  # `beside`'s services, variables, steps and `Said`
 BESIDE_ENV = contextvars.ContextVar("beside_env", default=((), {}, {}))
 HELD = contextvars.ContextVar("held", default=None)  # the run in course: its registry entry and what it names (`hold`)
+# No program of a run is told about its proxy: every name it asks for resolves to the proxy's own address, which
+# relays by that name (`egress_proxy`). Kiri's resolver answers no outside name on an internal network, with `--dns`
+# too (0.3.2, its `internal_only_containers_refuse_external_udp_and_tcp_queries_even_with_custom_dns`), and refuses
+# `--dns` to a container that joins another's network: the run's resolver is a file of its own volume, mounted
+# read-only as each container's `/etc/resolv.conf` (`resolver`). The network, or `container:<pod>` on it -> the volume.
+# Each key is one run's own network or pod, set and removed by that run alone, and nothing reads the table whole: runs
+# in parallel never meet on a key.
+RESOLVERS: dict[str, str] = {}
+RESOLV_CONF = "resolv.conf"
 PHASE_REPORT = contextvars.ContextVar("phase_report", default=None)
 
 
@@ -1454,9 +1463,6 @@ def filled(service: dict, values: dict[str, dict[str, str]]) -> dict:
             **({"pull": image} if image != (service.get("image") or "") else {})}
 
 
-proxy_environment = egress_proxy.proxy_environment
-
-
 def append_record(record: Path, row: dict) -> None:
     with record.open("a", encoding="utf-8", newline="\n") as handle:
         handle.write(json.dumps(row, sort_keys=True) + "\n")
@@ -1488,9 +1494,17 @@ def record_volumes(entry: Path, engine: str, pid: int, names: list[str], images:
     os.replace(partial, entry)
 
 
+def resolver(network: str) -> list[str]:
+    """The words that give a new container on `network` the run's proxy as its resolver (`RESOLVERS`): none on a
+    network that has no proxy, where Kiri's own resolver stays."""
+    volume = RESOLVERS.get(network)
+    return ["--mount", f"type=volume,src={volume},dst=/etc/{RESOLV_CONF},volume-subpath={RESOLV_CONF},readonly"
+            ] if volume else []
+
+
 def hold(kind: str, name: str) -> None:
-    """`name`, a container (`kind` `containers`) or a network (`networks`) the run in course (`HELD`) is about to
-    create, put on its registry entry first: the `finally` that removes it never runs in a process that is killed,
+    """`name`, a container (`kind` `containers`), a network (`networks`) or a volume (`names`) the run in course
+    (`HELD`) is about to create, put on its registry entry first: the `finally` that removes it never runs in a process that is killed,
     and `sweep` then removes it by this name. Nothing outside a run."""
     held = HELD.get()
     if held is not None and name not in held[1][kind]:
@@ -1545,6 +1559,8 @@ def remove_volumes(engine: Engine, entry: Path, pid: int, names: list[str], imag
 def clean_run(engine: Engine, run: tuple[Path, dict], *, keep_images=(), keep_volumes=()) -> None:
     """Retry registered cleanup, keeping ownership only while a caller still uses an image or volume."""
     entry, held = run
+    for name in (*held["networks"], *(f"container:{box}" for box in held["containers"])):
+        RESOLVERS.pop(name, None)
     try:
         remove_volumes(engine, entry, held["pid"] if keep_images or keep_volumes else 0,
                        [name for name in held["names"] if name not in keep_volumes],
@@ -1684,6 +1700,7 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
     args += variables
     for mount in volumes:
         args += ["-v", mount]
+    args += resolver(network)
     if entrypoint is not None:
         args += ["--entrypoint", entrypoint]
     row = {"phase": name, "engine": engine.name, "image": image, "command": list(command), "network": network,
@@ -2005,12 +2022,16 @@ def internal_network(engine: Engine, network: str) -> None:
 
 def start_proxy(engine: Engine, box: str, network: str, registries: tuple[str, ...], project: str,
                 ask: bool = False) -> None:
-    """The proxy of a run, open to the `registries` that `egress.decide` allows the project (`egress.name`):
-    any other host is refused, and what it was asked is in the proxy's log (`PROXY_SCRIPT`), where the host reads it
-    as a request or a `host_denied` gap. The hosts the user approved for the project, always or for this analysis,
+    """The proxy of a run, the gateway of its `network`, open to the `registries` that `egress.decide` allows the
+    project (`egress.name`): any other host is refused, and what it was asked is in the proxy's log (`PROXY_SCRIPT`),
+    where the host reads it as a request or a `host_denied` gap. No container is told about it: each one on `network`
+    asks it for every name (`name_resolver`) and reaches it at the address it answers. The hosts the user approved for the project, always or for this analysis,
     are open too: the run that asked for one, run again after the answer, reaches it. Every host the proxy gets is one
     `egress.decide` allows: a blocked host is never open, whatever list holds it. With `ask` (a person answers,
-    `egress.answerable`), a host it does not open is held for the answer `Asked` copies in, not refused."""
+    `egress.answerable`), a host it does not open is held for the answer `Asked` copies in, not refused. It takes
+    ports 53, 80 and 443 as user 65532 with no capability: Kiri lets a process of a container listen at any port, as
+    Docker does (`net.ipv4.ip_unprivileged_port_start=0` in the container's own network namespace, its `hostopts.rs`).
+    A proxy that could not take them never says `ready`, and the run fails with that cause."""
     state, answers = egress.load(project), egress.session(project)
     allowed = tuple(host for host in dict.fromkeys([*registries, *state["always"], *answers["allow"]])
                     if egress.decide(host, project, state, answers) == "allow")
@@ -2018,14 +2039,41 @@ def start_proxy(engine: Engine, box: str, network: str, registries: tuple[str, .
     checked(cli(engine, "create", "--name", box, *UNPRIVILEGED, "--memory", str(128 * 2**20), "--pids-limit",
                 str(PROXY_PIDS),
                 *(("-e", f"{egress_proxy.ASK_ENV}={ANSWER_DIR}") if ask else ()),
-                PROXY_IMAGE, *egress_proxy.container_exec_command(PROXY_PORT, allowed)), "create of the proxy")
+                PROXY_IMAGE, *egress_proxy.container_exec_command(allowed)), "create of the proxy")
     checked(cli(engine, "network", "connect", "--alias", "proxy", network, box), "network connect of the proxy")
     checked(cli(engine, "start", box), "start of the proxy")
     for _ in range(50):
         if b"ready" in cli(engine, "logs", box).stdout:
+            name_resolver(engine, box, network)
             return
         time.sleep(0.2)
     raise RuntimeError("the registry proxy did not start")
+
+
+def name_resolver(engine: Engine, box: str, network: str) -> None:
+    """The volume whose one file names the proxy `box` as the resolver of `network` (`RESOLVERS`), held on the run in
+    course: the address the engine gave the proxy there, written by `cp` into a container that never starts.
+    RuntimeError where the engine says no address: a run whose names nobody answers reaches nothing, and says why."""
+    said = checked(cli(engine, "inspect", "--format",
+                       f'{{{{(index .NetworkSettings.Networks "{network}").IPAddress}}}}', box, timeout=30),
+                   "inspect of the proxy").stdout.decode("utf-8", "replace").strip()
+    try:
+        address = ipaddress.IPv4Address(said)
+    except ValueError:
+        raise RuntimeError(f"the engine gave the proxy no address on {network}") from None
+    volume, writer = f"daodan-dns-{uuid.uuid4().hex[:12]}", f"daodan-{uuid.uuid4().hex[:12]}"
+    hold("names", volume)
+    checked(cli(engine, "volume", "create", volume), "volume create of the resolver")
+    hold("containers", writer)
+    try:
+        checked(cli(engine, "create", "--name", writer, *UNPRIVILEGED, "--network", "none", "-v", f"{volume}:/dns",
+                    PROXY_IMAGE, "true"), "create of the resolver's writer")
+        with supplied_tar({f"/dns/{RESOLV_CONF}": f"nameserver {address}\n".encode("ascii")}) as files:
+            checked(cli(engine, "cp", "-", f"{writer}:/", stdin=files), "cp of the resolver")
+    finally:
+        if _removed(engine, "container", writer):
+            forget_container(writer)
+    RESOLVERS[network] = volume
 
 
 class Asked:
@@ -2500,7 +2548,9 @@ def start_services(run: Callable, services: list[dict], network: str, limits: di
         try:
             if not created:
                 hold("containers", box)
-                checked(run("create", "--name", box, *SERVICE, "--network", network, "--memory",
+                checked(run("create", "--name", box, *SERVICE, "--network", network,
+                            # only the app Daodan starts as a service asks the outside: a project's service none
+                            *(resolver(network) if service.get("proxied") else ()), "--memory",
                             str(limits["memory"]), "--memory-swap", str(limits["memory"]),
                             *(("--cpus", str(limits["cpus"])) if limits.get("cpus") else ()),
                             "--pids-limit", str(limits["pids"]), "--security-opt", "no-new-privileges",
@@ -2524,7 +2574,8 @@ def start_services(run: Callable, services: list[dict], network: str, limits: di
 def start_pod(engine: Engine, services: list[dict], network: str, token: str, seconds: float
               ) -> tuple[str | None, str | None]:
     """The pod of `services`: a container that holds their network namespace on `network` (the run's internal one,
-    whose way out is its proxy), with a host per name they are reached by, started and held on the run registry.
+    whose way out is its proxy), with a host per name they are reached by, started and held on the run registry. The
+    names of the services are in its hosts file, which every joiner reads before it asks the resolver.
     `(pod, None)`, or `(None, cause)`."""
     pod = f"daodan-pod-{token}"
     hosts = sorted({f"--add-host={name}:127.0.0.1" for s in services
@@ -2536,6 +2587,8 @@ def start_pod(engine: Engine, services: list[dict], network: str, token: str, se
                     "python3", "-I", "-c", "import signal; signal.pause()"),
                 "create of the pod")
         checked(cli(engine, "start", pod), "start of the pod")
+        if network in RESOLVERS:  # a container that joins the pod mounts the resolver itself: its files are its own
+            RESOLVERS[f"container:{pod}"] = RESOLVERS[network]
         return pod, None
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
         return None, str(error)
@@ -2913,18 +2966,12 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             run_copy, mounts, env = copy, [], {"HOME": HOME, **(env or {})} if prepare else dict(env or {})
             joined, said_steps, steps = None, [], list(steps)
             network, proxy = f"daodan-net-{token}", f"daodan-proxy-{token}"
-            local = ("localhost", "127.0.0.1", "::1", *sorted({name for s in pinned for name in (
-                s.get("host"), *s.get("aliases", ())) if name and name != "localhost"}))
-            pod_proxy = proxy_environment(f"http://proxy:{PROXY_PORT}", local)
-            pinned = [{**item, "env": {**(item.get("env") or {}), **pod_proxy}}
-                      if item.get("proxied") else item for item in pinned]
-            proxied = {**prepare_values, **env, **pod_proxy}
-            execution_env = {**env, **login, **pod_proxy} if app_service else {
-                **exported_values, **env, **merged_secrets, **pod_proxy}
+            prepare_env = {**prepare_values, **env}
+            execution_env = {**env, **login} if app_service else {**exported_values, **env, **merged_secrets}
 
             def firewall() -> None:
-                """The run's internal network and its proxy, its only way out, made once: every phase that runs the
-                project's code is on it, and the proxy stays until the run ends."""
+                """The run's internal network and its proxy, its only way out and the resolver of every name, made
+                once: every phase that runs the project's code is on it, and the proxy stays until the run ends."""
                 if walled:
                     return
                 walled.append(network)
@@ -3022,7 +3069,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     prepare_copy = None
                 firewall()
                 if split and tools.get("lines"):
-                    made = tool_phase(found, image, tools, network, proxied, mounts[1], limits, prepare_timeout,
+                    made = tool_phase(found, image, tools, network, prepare_env, mounts[1], limits, prepare_timeout,
                                       out_dir, paused=paused())
                     append_record(record, made)
                     if made["outcome"] != "exited" or made["exit_code"] != 0:
@@ -3046,7 +3093,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 folded = steps and not generate  # with `generate`, the steps run after it, in a phase of their own
                 row = phase(found, "prepare", image=image, network=joined or network,
                             command=["sh", "-c", steps_script(steps, timeout, token, workers), "sh", *prepare] if folded
-                            else prepare, env=proxied, limits=limits,
+                            else prepare, env=prepare_env, limits=limits,
                             timeout=prepare_timeout + (timeout if folded else 0), copy=prepare_copy, outputs=[],
                             out_dir=out_dir, volumes=mounts, commit=prepared_image, flags=user, log="prepare",
                             paused=paused(), entrypoint=entrypoint)
@@ -3055,9 +3102,9 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 if generate and row["outcome"] == "exited" and row["exit_code"] == 0 and (
                         not kept_image or "committed" in row):
                     for name, net, argv, seconds, given in (
-                            ("generate", network, ["sh", "-c", generate], prepare_timeout, proxied),
+                            ("generate", network, ["sh", "-c", generate], prepare_timeout, prepare_env),
                             *((("steps", joined or network, ["sh", "-c", steps_script(steps, timeout, token, workers), "sh",
-                                                             "true"], timeout, proxied),) if steps else ())):
+                                                             "true"], timeout, prepare_env),) if steps else ())):
                         row = phase(found, name, image=prepared_image or image, network=net, command=argv, env=given,
                                     limits=limits, timeout=seconds, copy=None, outputs=[], out_dir=out_dir,
                                     volumes=mounts, commit=kept_image if name == "steps" else None, flags=user,
@@ -3121,7 +3168,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     with supplied_tar(secret_files) as files:
                         run_copy.write_bytes(files.read())
                 row = phase(found, "execute", image=image, command=before_start if checking else command,
-                            network=joined or network, env=proxied if checking else execution_env,
+                            network=joined or network, env=prepare_env if checking else execution_env,
                             limits=limits, timeout=timeout, copy=run_copy, outputs=outputs, out_dir=folder,
                             volumes=mounts, flags=execute_flags, paused=paused(), entrypoint=entrypoint,
                             **({"exchange": exchange} if not checking and exchange is not None else {}))
@@ -3149,7 +3196,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     "services": [{key: item[key] for key in ("name", "host", "aliases") if key in item}
                                  for item in pinned],
                     "boxes": [f"daodan-svc-{token}-{number}" for number in range(len(started))],
-                    "egress": pod_proxy["HTTP_PROXY"], "limits": limits, "out_dir": out_dir, "project": project,
+                    "egress": f"http://proxy:{PROXY_PORT}", "limits": limits, "out_dir": out_dir, "project": project,
                     "paused": paused(), "passive_turns": passive_turns}))
             elif after_execute and unpodded and row.get("outcome") == "exited":  # no pod to join: the hook says why
                 result.update(after_execute({"out_dir": out_dir, "cause": f"the run's pod did not start: {unpodded}"}))
@@ -3500,19 +3547,14 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
                 asking.append(Asked(found, proxy, egress.name(project)))
                 asking[0].start()
 
-            proxy_ip_out = cli(found, "inspect", "--format",
-                               f'{{{{(index .NetworkSettings.Networks "{network}").IPAddress}}}}', proxy, timeout=30)
-            proxy_ip = proxy_ip_out.stdout.decode("utf-8", "replace").strip() if proxy_ip_out.returncode == 0 else ""
-            proxy_host = proxy_ip or "proxy"
-            proxy_url = f"http://{proxy_host}:{PROXY_PORT}"
-
-            bk_env = proxy_environment(proxy_url, ("localhost", "127.0.0.1"))
+            # BuildKit's daemon pulls the base images, and gives each `RUN` the resolver of its own resolv.conf
+            # (its `executor/oci/resolvconf.go` keeps every nameserver that is not a loopback address): the run's.
             cpu_args = ("--cpus", str(cpus)) if cpus else ()
             hold("containers", bk_box)
             checked(cli(found, "create", "--name", bk_box, *BUILDKIT_FLAGS, "--network", network,
+                        *resolver(network),
                         "--memory", str(int(memory)), "--memory-swap", str(int(memory)), *cpu_args,
                         "--pids-limit", str(int(pids)),
-                        *(word for k, v in bk_env.items() for word in ("-e", f"{k}={v}")),
                         BUILDKIT_IMAGE, *BUILDKIT_ARGS, timeout=60), "create of buildkitd")
             checked(cli(found, "start", bk_box, timeout=60), "start of buildkitd")
             for _ in range(40):
@@ -3531,8 +3573,9 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
 
             bk_ip_out = cli(found, "inspect", "--format",
                             f'{{{{(index .NetworkSettings.Networks "{network}").IPAddress}}}}', bk_box, timeout=20)
-            bk_ip = bk_ip_out.stdout.decode("utf-8", "replace").strip() if bk_ip_out.returncode == 0 else ""
-            bk_host = bk_ip or bk_box
+            bk_host = bk_ip_out.stdout.decode("utf-8", "replace").strip() if bk_ip_out.returncode == 0 else ""
+            if not bk_host:  # its name is one the run's resolver does not answer
+                raise RuntimeError(f"the engine gave buildkitd no address on {network}")
 
             df_dir, df_name = posixpath.dirname(df_posix), posixpath.basename(df_posix)
             ctx_path = WORKDIR if ctx_posix in (".", "") else f"{WORKDIR}/{ctx_posix}"
@@ -3540,9 +3583,6 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             bctl_args = [
                 "--addr", f"tcp://{bk_host}:1234", "build", "--progress=plain", "--frontend", "dockerfile.v0",
                 "--local", f"context={ctx_path}", "--local", f"dockerfile={df_path}", "--opt", f"filename={df_name}",
-                "--opt", f"build-arg:HTTP_PROXY={proxy_url}", "--opt", f"build-arg:HTTPS_PROXY={proxy_url}",
-                "--opt", f"build-arg:http_proxy={proxy_url}", "--opt", f"build-arg:https_proxy={proxy_url}",
-                "--opt", "build-arg:NO_PROXY=localhost,127.0.0.1", "--opt", "build-arg:no_proxy=localhost,127.0.0.1",
             ]
             if target := spec.get("target"):
                 bctl_args += ["--opt", f"target={target}"]
@@ -3550,12 +3590,12 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
                 bctl_args += ["--opt", f"build-arg:{k}={v}"]
             bctl_args += ["--output", f"type=docker,name={tag}"]
 
-            bctl_env = {"HOME": "/tmp", **proxy_environment(proxy_url, ("localhost", "127.0.0.1", bk_host))}
+            bctl_env = {"HOME": "/tmp"}
             run[1]["images"] = [tag]
             record_volumes(reg_entry, **run[1])
             hold("containers", bctl_box)
             checked(cli(found, "create", "--name", bctl_box, *UNPRIVILEGED, "--network", network,
-                        "--memory", str(int(memory)), "--memory-swap", str(int(memory)), *cpu_args,
+                        *resolver(network), "--memory", str(int(memory)), "--memory-swap", str(int(memory)), *cpu_args,
                         "--pids-limit", str(int(pids)), "--entrypoint", "/usr/bin/buildctl",
                         *(word for k, v in bctl_env.items() for word in ("-e", f"{k}={v}")),
                         BUILDKIT_IMAGE, *bctl_args, timeout=60), "create of buildctl")

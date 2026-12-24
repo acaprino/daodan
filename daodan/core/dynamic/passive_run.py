@@ -197,11 +197,9 @@ class Visits:
         return row
 
     def ordinary(self, run: dict, number: int, app: dict, work: Path, cause: str) -> dict:
-        """The one visit on the pod's network behind the run's own proxy, and the gap with its cause; a served app's
-        marks go straight to its mark port in the pod."""
-        hosts = sorted({name for service in run["services"] for name in (service.get("host"),
-                        *(service.get("aliases") or ())) if name})
-        env = container.proxy_environment(run["egress"], ("localhost", "127.0.0.1", *hosts))
+        """The one visit on the pod's network, whose way out is the run's own proxy, and the gap with its cause; a
+        served app's marks go straight to its mark port in the pod."""
+        env = {}
         if app.get("marks"):
             env.update(DAODAN_MARKS=f"127.0.0.1:{app['marks']}", DAODAN_RECORDER="1" if app.get("recorded") else "0")
         self.browser(run, number, app, work, run["network"], env, None)

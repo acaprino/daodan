@@ -39,7 +39,7 @@ from daodan.core import preparation  # noqa: E402
 from daodan.core import resolve_edges  # noqa: E402
 import test_codebase_map_code_graph as graph_tests  # noqa: E402
 from daodan.core.indexers import csharp  # noqa: E402
-from test_codebase_map_container import FAKE_CLI  # noqa: E402
+from test_codebase_map_container import FAKE_CLI, PROXY  # noqa: E402
 from test_codebase_map_indexers_jvm import PLAY, Recorder, digest, log  # noqa: E402
 
 GLOBAL_JSON = {"tool": "dotnet", "version": "8.0.404", "declared_in": "global.json"}
@@ -228,7 +228,8 @@ class RunTest(unittest.TestCase):
     def created(self) -> list[list[str]]:
         path = self.state / "calls.jsonl"
         calls = [json.loads(row) for row in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
-        return [call for call in calls if call[0] == "create"]
+        # but the one that only receives the run's resolver file and never starts (`container.name_resolver`)
+        return [call for call in calls if call[0] == "create" and call[-1] != "true"]
 
     def arrived(self, phase: int = 1) -> Path:
         """The file system of a created container (0 is the proxy, 1 the preparation)."""
@@ -278,7 +279,7 @@ class RunTest(unittest.TestCase):
         proxy, prepare, execute = self.created()
         for phase in (prepare, execute):
             self.assertIn("DOTNET_PROCESSOR_COUNT", " ".join(phase))
-        routed = proxy[proxy.index(str(container.PROXY_PORT)) + 1:]
+        routed = proxy[proxy.index(PROXY) + 1:]
         self.assertIn("api.nuget.org", routed)
         self.assertIn("mise-versions.jdx.dev", routed)
         self.assertLessEqual(set(routed), {"api.nuget.org", *preparation.MISE_OWN, *preparation.MISE_HOSTS["dotnet"]})

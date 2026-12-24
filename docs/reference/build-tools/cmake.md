@@ -98,8 +98,9 @@ cmake --build /daodan/state/build/cmake-<key>                                   
    not read, a computed compiler, or a File API reply missing a project name or directory.
 2. In step 5 FetchContent downloads nothing. A root that needs a download is `unavailable`
    (`download-outside-registries`) with the hosts CMake recorded; hosts nobody decided give `approval_required`,
-   refused ones `host_denied`. The proxy opens only `https` URLs at port 443: git's scp form (`git@host:path`) is
-   never opened. `file(DOWNLOAD)` and `ExternalProject` are not recorded.
+   refused ones `host_denied`. Daodan takes a host only from an `https` URL at port 443 (`clang_run._host`): for
+   any other URL, git's scp form (`git@host:path`) among them, it asks for nothing and the root stays `unavailable`.
+   `file(DOWNLOAD)` and `ExternalProject` are not recorded.
 3. A configure that reads a git submodule not checked out makes its unit `unavailable` (`submodule-absent`).
 4. After a configure alone CTest lists the tests without their program, so every `EXECUTABLE` target is then a
    possible start, tests' programs included.

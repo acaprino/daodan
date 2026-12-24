@@ -31,7 +31,14 @@ def engine(tmp_path, monkeypatch):
     monkeypatch.setattr(container, "find_engine", lambda: fake)
     monkeypatch.setattr(container, "free_memory", lambda: 16 * 2**30)
     monkeypatch.setattr(container, "volume_registry", lambda: tmp_path / "registry")
-    monkeypatch.setattr(container, "start_proxy", lambda *args: None)
+    def start_proxy(engine_, _box, network, *rest):
+        """As the proxy's start ends (`container.name_resolver`): a volume of the run in course is the resolver of its
+        network. The run removes it at its end: the seed keeps its own two volumes, not this one."""
+        volume = f"daodan-dns-{network[-12:]}"
+        container.hold("names", volume)
+        container.cli(engine_, "volume", "create", volume)
+        monkeypatch.setitem(container.RESOLVERS, network, volume)
+    monkeypatch.setattr(container, "start_proxy", start_proxy)
     def cli(_engine, *args, **options):
         if args[:2] == ("volume", "create"):
             states[args[2]] = set()
@@ -74,7 +81,9 @@ def engine(tmp_path, monkeypatch):
             work.add("node_modules/restored")
         elif name == "node-generate":  # the lifecycle scripts, behind the restore's proxy, as 65532 (`T3.A.6d`, `T1.F.3`)
             assert network.startswith("daodan-net-") and copy is None and opts["flags"] == container.RESTORE
-            assert opts["env"]["HTTPS_PROXY"] == f"http://proxy:{container.PROXY_PORT}"
+            _, mount = container.resolver(network)  # told of no proxy: its names are asked to its network's
+            assert "volume-subpath=resolv.conf" in mount and mount.endswith(",readonly")
+            assert not any("_proxy" in key.lower() for key in opts["env"])
             assert work == {"node_modules/restored"} and "npm rebuild" in command[-1]
         elif name == "clone-node":
             assert network == "none" and all(v.endswith(":ro") for v in volumes[2:])
@@ -202,8 +211,8 @@ def test_failed_node_seed_is_removed_before_the_consumer_can_start(tmp_path, mon
 
 def _refusing(monkeypatch, lines):
     """The proxies started, each with the project it serves; the first, the seed's, says `lines` in its log."""
-    started, cli = [], container.cli
-    monkeypatch.setattr(container, "start_proxy", lambda *args: started.append(args))
+    started, cli, start = [], container.cli, container.start_proxy
+    monkeypatch.setattr(container, "start_proxy", lambda *args: started.append(args) or start(*args))
     monkeypatch.setattr(container, "cli", lambda engine, *args, **options: subprocess.CompletedProcess(
         args, 0, "".join(f"{egress.MARK}{line}\n" for line in lines).encode(), b"")
         if args[:1] == ("logs",) and started and args[1] == started[0][1] else cli(engine, *args, **options))

@@ -214,7 +214,7 @@ def _seed(engine, image, request, limits, timeout, out_dir, shared, lock, owner,
     lease = lock.parent / f"{token}.lease"
     network, proxy = f"daodan-net-{token}", f"daodan-proxy-{token}"
     lease.touch()
-    run[1].update(pid=owner, names=names)
+    run[1].update(pid=owner, names=list(names))  # a list of its own: what the run creates later is not kept with these
     container.record_volumes(entry, **run[1])
     logged = []  # the proxy whose refusals are still to read
 
@@ -242,7 +242,7 @@ def _seed(engine, image, request, limits, timeout, out_dir, shared, lock, owner,
             asking.append(asked)
         paused = asking[0].waiting if asking else None
         script = request["script"]  # dotenv_copy masked the checkout before the seed was split
-        env = {**preparation.ENV, **container.proxy_environment(f"http://proxy:{container.PROXY_PORT}")}
+        env = dict(preparation.ENV)
         mounts = [f"{names[0]}:{container.WORKDIR}", f"{names[1]}:{container.STATE}"]
         (out_dir / "node-restore.log").unlink(missing_ok=True)  # the tools, then the restore, write it
         # the copy given to `NOBODY`, Node installed as root without /work, the restore as `NOBODY` (`T3.A.6b`)

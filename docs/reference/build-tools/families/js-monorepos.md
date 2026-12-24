@@ -60,7 +60,7 @@ How step 4 joins the facets: [step 4](../../../architecture/steps/04-find-module
 | Step 4, Turborepo | `TURBO_TELEMETRY_DISABLED=1` | no telemetry |
 | Step 7, recorded tests | see the next section | tests run live |
 | Step 7, builds, starts and verified suites whose argv names `nx` | `NX_DAEMON=false NX_NO_CLOUD=true` (`preparation.NX_ENV`) | as above |
-| Step 7, the same whose argv names `turbo` | `TURBO_TELEMETRY_DISABLED=1 TURBO_ENV_MODE=loose` (`preparation.TURBO_ENV`) | a task keeps the run's proxy variables |
+| Step 7, the same whose argv names `turbo` | `TURBO_TELEMETRY_DISABLED=1 TURBO_ENV_MODE=loose` (`preparation.TURBO_ENV`) | a task keeps the run's variables: `HOME`, the `PATH` of the installed tools, the test recorder's |
 
 ## Recorded tests run live, never from the cache
 

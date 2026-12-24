@@ -62,15 +62,9 @@ UNPACK_JDK = unpacked(JDK_IN, JDK_HOME, "bin/java")
 # What a recipe of `NEEDS` needs as root beside `CHOWN` (`container.tool_phase`), measured by
 # `https://github.com/acaprino/daodan/blob/3e5513e9/benchmarks/egress/modal_hardening.py` (T3.A.5): `tar` from root sets the archive's owners and modes; the others none.
 TAR = ("CHOWN", "FOWNER")
-# The JVM ignores HTTPS_PROXY: Java tools get the preparation's proxy as system properties, Maven also in its
-# settings (the same lines as `indexers.jvm.PREPARE`).
-JAVA_PROXY = (r'if [ -n "${HTTPS_PROXY:-}" ]; then a=${HTTPS_PROXY#*://}; a=${a%%/*}; h=${a%:*}; p=${a##*:};'
-              r' export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Duser.home=$HOME -Dhttps.proxyHost=$h'
-              r' -Dhttps.proxyPort=$p -Dhttp.proxyHost=$h -Dhttp.proxyPort=$p"; mkdir -p "$HOME/.m2";'
-              r' printf "%s\n" "<settings><proxies>"'
-              r' "<proxy><id>https</id><protocol>https</protocol><host>$h</host><port>$p</port></proxy>"'
-              r' "<proxy><id>http</id><protocol>http</protocol><host>$h</host><port>$p</port></proxy>"'
-              r' "</proxies></settings>" > "$HOME/.m2/settings.xml"; fi')
+# The JVM takes user.home from the password database, where the run's user has no entry, and not from HOME: Java
+# tools are given HOME, so Maven's repository and Gradle's home lie where the run can write and keeps them.
+JAVA_USER_HOME = 'export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Duser.home=$HOME"'
 LOG = "/tmp/daodan-restore.log"  # where a restore line keeps its output (`guarded`)
 
 

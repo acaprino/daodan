@@ -47,7 +47,7 @@ def scopes(inventory, documents):
 
 
 def command(root, manager, *, workspace=True):
-    env = {"DAODAN_WORKSPACE": manager, "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0", "NODE_USE_ENV_PROXY": "1",
+    env = {"DAODAN_WORKSPACE": manager, "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0",
            "PATH": f"{preparation.T}/corepack/bin:{preparation.T}/bun/bin:{preparation.PATH}"}
     # A pnpm lock or version pin can belong to a single project. Recursive discovery
     # outside a declared workspace also visits unrelated nested packages.

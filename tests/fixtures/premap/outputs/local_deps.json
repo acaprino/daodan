@@ -168,7 +168,6 @@
     "env": {
      "DAODAN_WORKSPACE": "yarn",
      "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0",
-     "NODE_USE_ENV_PROXY": "1",
      "PATH": "/daodan/state/tools/corepack/bin:/daodan/state/tools/bun/bin:/daodan/state/tools/bin:/daodan/state/tools/node/bin:/daodan/state/tools/npm/bin:/daodan/state/tools/go/bin:/daodan/state/tools/rust/bin:/daodan/state/tools/cmake/bin:/daodan/state/jdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/daodan/state/tools/bun/bin:/daodan/state/go/bin:/daodan/state/cargo/bin:/daodan/state/home/.local/bin:/daodan/state/home/.dotnet/tools"
     },
     "argv": [
@@ -193,7 +192,6 @@
     "env": {
      "DAODAN_WORKSPACE": "pnpm",
      "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0",
-     "NODE_USE_ENV_PROXY": "1",
      "PATH": "/daodan/state/tools/corepack/bin:/daodan/state/tools/bun/bin:/daodan/state/tools/bin:/daodan/state/tools/node/bin:/daodan/state/tools/npm/bin:/daodan/state/tools/go/bin:/daodan/state/tools/rust/bin:/daodan/state/tools/cmake/bin:/daodan/state/jdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/daodan/state/tools/bun/bin:/daodan/state/go/bin:/daodan/state/cargo/bin:/daodan/state/home/.local/bin:/daodan/state/home/.dotnet/tools"
     },
     "argv": [
@@ -221,7 +219,6 @@
     "env": {
      "DAODAN_WORKSPACE": "yarn",
      "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0",
-     "NODE_USE_ENV_PROXY": "1",
      "PATH": "/daodan/state/tools/corepack/bin:/daodan/state/tools/bun/bin:/daodan/state/tools/bin:/daodan/state/tools/node/bin:/daodan/state/tools/npm/bin:/daodan/state/tools/go/bin:/daodan/state/tools/rust/bin:/daodan/state/tools/cmake/bin:/daodan/state/jdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/daodan/state/tools/bun/bin:/daodan/state/go/bin:/daodan/state/cargo/bin:/daodan/state/home/.local/bin:/daodan/state/home/.dotnet/tools"
     },
     "argv": [

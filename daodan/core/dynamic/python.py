@@ -75,8 +75,10 @@ MEMORY = 3 * 2**30
 LIMIT = 3600  # the seconds one run of the tests may take: the recorder costs 6 to 10 times the suite's time
 OUT, SITE = "/daodan/out", "/daodan/site"
 IN, VENVS = preparation.IN, preparation.VENVS
+# The last is the run's gateway refusing a host: the TLS alert access_denied, as Python's ssl names it.
 UNREACHABLE = re.compile(r"ConnectionRefusedError|Connection refused|Network is unreachable|"
-                         r"Temporary failure in name resolution|Name or service not known")
+                         r"Temporary failure in name resolution|Name or service not known|"
+                         r"TLSV1_ALERT_ACCESS_DENIED")
 MARK = re.compile(r"^DAODAN-DYNAMIC (\d+) (\S+) ?(.*)$", re.M)
 COLLECTING = re.compile(r"^_+ ERROR collecting (.+?) _+$", re.M)  # pytest's header of a module it could not collect
 # The runners' text logs can contain arbitrary project output. Bound counts before converting to integers.

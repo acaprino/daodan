@@ -195,7 +195,7 @@ The pass emits each gap as a `gap` event of `link_calls` and keeps it in the sta
 | state `unavailable` | No container engine (the build runs only in a container), the snapshot parsed no file of the language, or the stage's module cannot be imported; the event carries what to install |
 | state `failed` | Not enough free memory, a stage after an out-of-memory, a stage that ended without a report, or a store that would break `sites = answered + holes` |
 | `approval_required` | A host the project declares that nobody decided: the stage does not start (`egress.preflight`). Where a person can answer, the stage waits for the answer instead. Also a run of the stage that asked for a host nobody decided (`egress.approval_gap`) |
-| `host_denied` | A run of the stage reached a host the person refused, or an allowed host on a port the proxy does not open (`egress.requests`) |
+| `host_denied` | A run of the stage reached a host the person refused, or an allowed host whose connection the proxy refused (`egress.requests`) |
 | `host_unreachable` | A failed restore names a declared host it could not reach (`preparation.unreached`) |
 | `build_not_indexed` | A build, unit or run of the indexer gave no index while another kept the language fresh |
 | `language_not_indexed` | The index holds none of a language's files while another language of the same analyzer is fresh |
