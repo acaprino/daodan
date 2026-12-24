@@ -1048,11 +1048,12 @@ stops later and asks for the password. The start still fails, for a cause a pers
 | Healthchecks | HTTP 400 on port 8000, `not_verified`. `coverage` is still missing | Same |
 | NormCap | Window opened, two controls read. 398 tests passed, three failed and 13 skipped | Same, now on Python 3.14.6 |
 
-**The two changes.** The server asks for its secret, which a person gives with «Aggiungi variabile». In the image the
-proxy refused nothing (`host_denied` is gone). The driver keeps only the two ends of a log, without the line of the
-command that failed, so the step is read from its exit code. It is 2, as `gpg --recv-keys` gives when it cannot reach
-its key server, where BusyBox's `wget` gives 1. That gap has its
-[row in the register](../../docs/upstream-gaps.md#register-of-forks-and-gaps).
+**The two changes.** The server stops and names the variable of its secret. The App now
+[asks the person for such a variable](../../docs/adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md), a
+change that reached `develop` after this run. In the image the proxy refused nothing (`host_denied` is gone). The
+driver keeps only the two ends of a log, without the line of the command that failed, so the step is read from its exit
+code. It is 2, as `gpg --recv-keys` gives when it cannot reach its key server, where BusyBox's `wget` gives 1. That gap
+has its [row in the register](../../docs/upstream-gaps.md#register-of-forks-and-gaps).
 
 **The two losses.** Neither comes from the two changes. Both commits were already on `develop`.
 

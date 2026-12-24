@@ -75,8 +75,8 @@ no start. The reader stays.
 
 ## Consequences
 
-- A server that needs the word its service gives gets past its usage. What it asks for next, such as a secret, the
-  person writes with «Aggiungi variabile».
+- A server that needs the word its service gives gets past its usage. What it asks for next, such as a secret, is the
+  person's: the App [asks for a variable](2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md) the program names.
 - A binary that needs a subcommand no service names still ends with its usage. The model can propose the word.
 - A value in the place of the subcommand (`shopd eth0`) reads as one: nothing in the file tells them apart.
 - A service that starts the program through another one (`env`, `sh -c`) is not seen, whatever its word.
