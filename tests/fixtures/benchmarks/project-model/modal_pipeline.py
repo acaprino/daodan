@@ -221,8 +221,9 @@ def _bundle() -> str:
 
 
 def _docker(box):
-    """Docker's command line in `box`, answered as `container.cli` answers; `stdin` a file it reads."""
-    def run(*args, timeout=300, stdin=None):
+    """Docker's command line in `box`, answered as `container.cli` answers; `stdin` a file it reads. With `stderr`
+    (`STDOUT`, `container.log_end`) both streams come as one, the first before the second."""
+    def run(*args, timeout=300, stdin=None, stderr=None):
         process = box.exec(f"{ENGINE}/docker", *args, timeout=int(timeout), text=False)
         if stdin is not None:
             process.stdin.write(stdin.read())
@@ -232,7 +233,7 @@ def _docker(box):
         code = process.wait()
         if code == -1:
             raise subprocess.TimeoutExpired([f"{ENGINE}/docker", *args], timeout)
-        return subprocess.CompletedProcess(list(args), code, out, err)
+        return subprocess.CompletedProcess(list(args), code, *((out + err, None) if stderr else (out, err)))
     return run
 
 

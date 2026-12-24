@@ -116,8 +116,11 @@ La specifica è in [Prima dell'approvazione](../specs/module-preparation-and-sta
   versioni e il file della chiave. Nessun avvio è stato eseguito in questa misura.
 - **File mancanti dall'App.** Accanto a ogni file che i manifesti nominano la persona sceglie quello da usare. Daodan lo
   tiene su questo PC, lo mette solo nel container dell'avvio e ne registra solo il percorso. La regola è nel
-  [suo ADR](../adr/2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md). Da provare con un
-  avvio vero: il frontend di Bank of Anthos, con la chiave scelta e `PUB_KEY_PATH` impostata.
+  [suo ADR](../adr/2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md).
+  **Esito del 24 dicembre 2026.** Nella [prova con un avvio vero](../../benchmarks/start-recipe/README.md#24-december-2026-the-frontend-of-bank-of-anthos-with-the-file-a-person-supplies)
+  il frontend di Bank of Anthos risponde sulla porta 8080 con la chiave, `PUB_KEY_PATH`, i tre indirizzi del ledger e
+  `ENABLE_TRACING=false`. Con `ENABLE_TRACING=true`, il valore dei manifesti, non risponde. Gli altri servizi non sono
+  stati avviati.
 
 La classificazione dei segreti è quella di Daodan. Il campo `secret` dei riferimenti in `examples/` serve solo a
 verificarla. Il motore riconosce la forma di una credenziale e lascia fuori quelle deboli, come

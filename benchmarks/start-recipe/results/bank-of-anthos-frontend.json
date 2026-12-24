@@ -1,0 +1,181 @@
+{
+ "case": "bank-of-anthos",
+ "commit": "db35fea9fd090150e2398106aadb475576f80d94",
+ "start": "src/frontend/Dockerfile",
+ "port": [
+  8080,
+  "skaffold.yaml"
+ ],
+ "named_files": [
+  "/tmp/.ssh/publickey",
+  "/var/run/secrets/tokens/gcp-ksa/google-application-credentials.json",
+  "/var/run/secrets/tokens/gcp-ksa/token"
+ ],
+ "before": {
+  "state": "to_verify",
+  "reasons": [
+   "variable_not_selected: BALANCES_API_ADDR",
+   "variable_not_selected: DEFAULT_PASSWORD",
+   "variable_not_selected: GOOGLE_APPLICATION_CREDENTIALS",
+   "variable_not_selected: HISTORY_API_ADDR",
+   "variable_not_selected: PUB_KEY_PATH",
+   "variable_not_selected: TRANSACTIONS_API_ADDR",
+   "deployment_file_missing: /tmp/.ssh/publickey",
+   "deployment_file_missing: /var/run/secrets/tokens/gcp-ksa/google-application-credentials.json",
+   "deployment_file_missing: /var/run/secrets/tokens/gcp-ksa/token"
+  ]
+ },
+ "seconds": 286,
+ "tries": [
+  {
+   "file": "/tmp/.ssh/publickey",
+   "chosen": {
+    "BALANCES_API_ADDR": "kubernetes:skaffold.yaml (development) frontend/front",
+    "HISTORY_API_ADDR": "kubernetes:skaffold.yaml (development) frontend/front",
+    "PUB_KEY_PATH": "kubernetes:skaffold.yaml (development) frontend/front",
+    "TRANSACTIONS_API_ADDR": "kubernetes:skaffold.yaml (development) frontend/front"
+   },
+   "predicted": {
+    "state": "to_verify",
+    "reasons": [
+     "variable_not_selected: DEFAULT_PASSWORD",
+     "variable_not_selected: GOOGLE_APPLICATION_CREDENTIALS",
+     "deployment_file_missing: /var/run/secrets/tokens/gcp-ksa/google-application-credentials.json",
+     "deployment_file_missing: /var/run/secrets/tokens/gcp-ksa/token"
+    ]
+   },
+   "apps": [
+    {
+     "root": "src/frontend",
+     "mode": "image",
+     "declared_in": "src/frontend/Dockerfile",
+     "state": "not_started",
+     "port": 8080,
+     "address": "http://localhost:[src/ledgermonolith/init/ledgermonolith.env:PORT]/",
+     "tests": [],
+     "voices": [
+      {
+       "voice": "environment",
+       "state": "not_run"
+      },
+      {
+       "voice": "start",
+       "state": "failed",
+       "gap": "not_ready"
+      }
+     ]
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "host_denied",
+     "host": "metadata.google.internal",
+     "detail": "metadata.google.internal:80 was refused: the proxy opens an allowed host at port 443 only (an apt archive at 80, for its files)"
+    },
+    {
+     "kind": "host_denied",
+     "host": "169.254.169.254",
+     "detail": "169.254.169.254:80 was refused: the user blocked it or said no to it"
+    },
+    {
+     "kind": "not_ready",
+     "detail": "image:src/frontend/Dockerfile in src/frontend: readiness check failed on port 8080 after 90 s: "
+    }
+   ],
+   "ended": [
+    {
+     "state": "not_started",
+     "stopped_at": "readiness",
+     "causes": [
+      "not_ready"
+     ],
+     "environment": [
+      "host_denied"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "/tmp/.ssh/publickey",
+   "chosen": {
+    "BALANCES_API_ADDR": "kubernetes:skaffold.yaml (development) frontend/front",
+    "HISTORY_API_ADDR": "kubernetes:skaffold.yaml (development) frontend/front",
+    "PUB_KEY_PATH": "kubernetes:skaffold.yaml (development) frontend/front",
+    "TRANSACTIONS_API_ADDR": "kubernetes:skaffold.yaml (development) frontend/front",
+    "ENABLE_TRACING": "user"
+   },
+   "predicted": {
+    "state": "to_verify",
+    "reasons": [
+     "variable_not_selected: DEFAULT_PASSWORD",
+     "variable_not_selected: GOOGLE_APPLICATION_CREDENTIALS",
+     "deployment_file_missing: /var/run/secrets/tokens/gcp-ksa/google-application-credentials.json",
+     "deployment_file_missing: /var/run/secrets/tokens/gcp-ksa/token"
+    ]
+   },
+   "apps": [
+    {
+     "root": "src/frontend",
+     "mode": "image",
+     "declared_in": "src/frontend/Dockerfile",
+     "probe": {
+      "status": 200,
+      "path": "/"
+     },
+     "state": "ready",
+     "address": "http://localhost:[src/ledgermonolith/init/ledgermonolith.env:PORT]/",
+     "port": null,
+     "seconds": 27,
+     "stopped": "external",
+     "explored": {
+      "pages": 3,
+      "controls": 22,
+      "pressed": 6,
+      "skipped": 16,
+      "failed": 0
+     },
+     "tests": [],
+     "voices": [
+      {
+       "voice": "environment",
+       "state": "not_run"
+      },
+      {
+       "voice": "start",
+       "state": "passed"
+      }
+     ]
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "host_denied",
+     "host": "metadata.google.internal",
+     "detail": "metadata.google.internal:80 was refused: the proxy opens an allowed host at port 443 only (an apt archive at 80, for its files)"
+    },
+    {
+     "kind": "output_withheld",
+     "detail": "Network request withheld to protect private settings."
+    },
+    {
+     "kind": "calls_unmapped",
+     "detail": "2 scripts of the app ran with no source map: their functions are named by script, not by file"
+    },
+    {
+     "kind": "login_not_passed",
+     "detail": "2 of the 3 pages reached show a login (2 by one [src/ledgermonolith/init/ledgermonolith.env:POSTGRES_PASSWORD,src/ledgermonolith/init/ledgermonolith.env:SPRING_DATASOURCE_PASSWORD] field that no token marks as a sign-in: it may be another secret's), 0 routes are sent to one and 0 controls lead to an identity provider (form): what only a signed-in user sees is not explored"
+    }
+   ],
+   "ended": [
+    {
+     "state": "ready",
+     "stopped_at": null,
+     "causes": [],
+     "environment": [
+      "host_denied"
+     ]
+    }
+   ]
+  }
+ ]
+}

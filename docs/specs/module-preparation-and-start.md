@@ -173,7 +173,7 @@ The HTTP record keeps the status and path of the probe. A failed required check 
   each successful response. A declared or printed port may select one of several listeners
   owned by those processes. A listener shared with another process or without proof of ownership
   cannot give readiness. The driver reports `not_ready` at the deadline. Kiri image starts
-  use `--pod` and have no local process to verify.
+  use `--pod` and have no local process to verify: their `not_ready` ends with what the container printed last.
 - The exploration, when the module has one, uses the started process. The driver then stops every process group of
   the session (`SIGTERM`, `SIGKILL` after 10 s). A process that outlives the stop is the gap `app_not_stopped`.
 - Chromium distinguishes visits by path and query in memory. The structured HTTP addresses
@@ -428,7 +428,7 @@ When it prints the URL, the published log shows `database=[.env:DATABASE_URL]`.
    content and report `output_withheld`. If an approval would reveal a destination containing a private
    value, keep the connection closed and omit the prompt. Of a file that takes a ConfigMap's place only the
    credentials are [private](../adr/2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md#delivery). A hidden port must not turn a successful start
-   into a failure. Model input, App and MCP results, the graph, `.daodan` and exports
+   into a failure, and a start's own address keeps the port that its plan showed. Model input, App and MCP results, the graph, `.daodan` and exports
    inherit the checked output. Keep the reverse mapping private. See the [limits of literal matching](../architecture/services/secrets-and-masking.md#how-daodan-checks-a-runs-output).
 
 ## Control during the preparation

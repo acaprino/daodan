@@ -110,6 +110,19 @@ def test_a_start_that_exits_gives_its_code_to_its_voice(tmp_path):
                                                                            gaps)[-1]
 
 
+def test_a_start_shows_its_real_port_when_a_private_setting_has_the_same_number(tmp_path):
+    from daodan.core import container
+
+    driver = {"state": "ready", "port": 8080, "address": "http://localhost:8080/"}
+    values, path = {"PORT": "8080"}, tmp_path / "app-0.json"
+    for more, shown, port, address in (({}, [8080], 8080, "http://localhost:8080/"),
+                                       ({"BASE": "/"}, [8080], 8080, "http://localhost:8080[ledger/.env:BASE]"),
+                                       ({}, [], None, "http://localhost:[ledger/.env:PORT]/")):
+        path.write_text(json.dumps(container._redact(driver, container.masker({"ledger/.env": {**values, **more}}, shown))))
+        entry, gaps = runner.outcome({**START, "port": 8080}, 0, None, "ended", tmp_path)
+        assert (entry["state"], entry["port"], entry["address"], gaps) == ("ready", port, address, [])
+
+
 @pytest.mark.parametrize("status", [200, 500])
 def test_private_digits_in_a_probe_preserve_the_start_without_claiming_health(tmp_path, status):
     from daodan.core import container

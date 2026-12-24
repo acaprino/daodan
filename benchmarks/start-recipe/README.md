@@ -106,8 +106,38 @@ nothing, so the measure does not say how common the case is.
 - The three lldap commands count as «external cause» for the refused download of another start of the same run. They
   stopped for their arguments.
 
+### 24 December 2026, the frontend of Bank of Anthos with the file a person supplies
+
+[supplied.py](supplied.py) makes the choices a person makes in the App, over the image start of `src/frontend`, and asks the
+run as the App does: `/` must answer and is visited. Daodan `73d21d4f`, one VM, 286 seconds,
+[the result](results/bank-of-anthos-frontend.json). The command is at the top of the script.
+
+| Choices | Foreseen | Outcome |
+| --- | --- | --- |
+| `/tmp/.ssh/publickey` from the project's demo Secret, `PUB_KEY_PATH` and the three ledger addresses from the manifests | `to_verify` | No answer on port 8080 in 90 seconds |
+| The same and `ENABLE_TRACING=false` | `to_verify` | HTTP 200 on `/`, port 8080, 3 pages visited, 6 controls pressed |
+
+- **The file and the port are enough to go past the first stop.** The request to `metadata.google.internal` comes in
+  `frontend.py` after the line that opens the key, so the key was read in both tries. The port comes from `skaffold.yaml`.
+- **`ENABLE_TRACING` is what stopped the first try**: it is the only choice that changes. With `true`, the value of the
+  manifests, the program sets up Google Cloud Trace at its start. The exact error is not known, because the run kept no
+  output of the program.
+- **An open port proves little.** An earlier run of the same day asked for the port alone and said «ready» with
+  `ENABLE_TRACING=true`: gunicorn opens the port before it loads the program. The App asks a web start for an answer.
+
+**Two faults found, corrected after this run.** Tests cover both corrections. This run was not repeated, so its result
+still shows them.
+
+- The gap of an image start that did not answer ended without the output of its container («readiness check failed on
+  port 8080 after 90 s: »), so the person did not learn why. It now ends with the last lines the program printed,
+  as does the gap of a start whose port never opens.
+- The address of the start read `http://localhost:[src/ledgermonolith/init/ledgermonolith.env:PORT]/` and `port` was
+  empty when it started: that tracked file gives `PORT` the same value, and every value of a tracked `.env` file is
+  masked. A start's own address now keeps the port its plan showed.
+
 ## Limits
 
+- The start of the frontend ran alone. What a signed-in customer sees needs the other services.
 - The projects of the pilot are a first look, not an estimate for every project.
 - `ready` and failed has two readings: a cause Daodan could have known, and a variable that only the code of the program
   names. A person reads those runs one by one.
