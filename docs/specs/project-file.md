@@ -103,7 +103,22 @@ inside (`daodan/core/sealing.py`):
 
 `project_file.unlock` makes the key from the password. With it `open_project` opens the file in memory, after the same
 checks as above. Without it the answer is `project_file.Protected`. What is committed is sealed again as the connection
-closes. Only the App opens a protected file.
+closes: the sealed bytes are flushed to the disk before they take the old file's place, and the replacement is tried
+again while another program holds the file open. Only the App opens a protected file.
+
+The App keeps the protected file sealed in its work folder, edits included. A new start of the App asks for the password
+again. Its state then has `locked_file_edited: true` beside `locked_file`: the copy that waits may hold changes made since
+the file was opened, which the server cannot tell without the password. The window says so, Escape and a click outside
+do nothing, and only «Abbandona le modifiche» forgets the copy.
+
+**Example.** Bob opens the shop's protected file, renames a group and closes the App. The next day the App says that
+Daodan started again and that the file holds the changes made since he opened it. He types the password and finds the
+group with its new name. Had he pressed «Abbandona le modifiche», the App would have forgotten that copy, and the file
+Ada sent him would be as she sent it.
+
+Of a protected file the page writes in the browser's storage nothing that names things of the project: the module
+selected or searched, the groups opened, the deployment profile, the file and line read, the requests closed. They stay
+in the page's memory and are lost at a reload.
 
 ```python
 key = project_file.unlock(path, password)     # sealing.WrongPassword where the password is another

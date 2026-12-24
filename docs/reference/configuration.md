@@ -213,7 +213,7 @@ of a login, the files of a start. A password the person chooses encrypts it. The
 | --- | --- |
 | Where | `secrets.daodan-vault` in the shared folder (`DAODAN_SHARED_DIR` above). «Cassaforte…», in the palette of the App, shows its path |
 | Format | JSON with `schema` (`daodan.vault/1`), `scrypt` (the cost and the salt of the key) and `content`, sealed with Fernet (`daodan/core/sealing.py`) |
-| Content | The values and the files by project, then by the folder of the command. A checkout of the App is known by its repository (`owner/name`), every other project by its folder |
+| Content | The values and the files by project, then by the folder of the command. A checkout of the App is known by its repository (`owner/name`, in lower case: `Acme/Shop` and `acme/shop` find the same values), every other project by its folder |
 | Opened by | The App: at its start, in the window «Cassaforte», or when an analysis asks for the password in the conversation. It closes with the App |
 | Read and written by | `daodan/core/commands.py`, through `daodan/core/vault.py` |
 
@@ -222,10 +222,24 @@ of a login, the files of a start. A password the person chooses encrypts it. The
 - **A forgotten password.** «Password dimenticata» starts from an empty vault. The old file stays in the same folder with a
   name that ends in `.old`. If the password is found, give the file its name back.
 - **A closed vault, or a file that cannot be read.** The starts run without the values and the files it holds, and the App
-  says so. MCP and the command line never open it: a command whose choice names a value of the person stops with the cause
-  `missing selected value for` and the name of the variable.
-- **Before the vault.** `command-env-values.json` and `start-files.json` held the same things in the clear. Their content
-  moves into the vault the first time it opens, and they are deleted.
+  says so. A start whose choice names a value of the person then stops with the cause `missing selected value for` and
+  the name of the variable; an app with a login is explored as a visitor. MCP and the command line never open the vault.
+  In the App's conversation an analysis asks for the password before a value the vault may hold. A vault that stays
+  closed, or can no longer be written, is said once («La cassaforte resta chiusa: i valori che dai valgono solo per
+  questa analisi.») and the analysis goes on with the values in memory.
+- **«Più tardi».** The window «Cassaforte» that opens with the App can be put off. It then stays closed for that run
+  of the App, also after a reload or a return from the map. The palette and whatever needs the vault still open it.
+- **The fields.** Every field that hides a value is `autocomplete="new-password"`, so a browser offers none of its saved
+  passwords there; the vault's own password alone is `current-password`. A paste that goes on after a line break is not
+  taken: the field says that a value of several lines goes in a file of the start.
+- **Before the vault.** `command-env-values.json` and `start-files.json` held the same things in the clear. Until the
+  vault opens they are still read, under what the vault keeps. Their content moves into the vault the first time it
+  opens, and they are deleted. They kept the values by checkout and without a date. Of several checkouts of one
+  repository the value of the checkout written last moves. A value the vault already has stays, unless the plain file
+  was written after the vault (an older Daodan used again): then the plain value takes its place.
+
+  **Example.** The shop was analysed at two commits, and `SHOP_API_KEY` was renewed in December for the second. When
+  the vault opens for the first time, the shop gets December's key: the first commit's checkout is the older folder.
 
 ## Per-surface configuration
 

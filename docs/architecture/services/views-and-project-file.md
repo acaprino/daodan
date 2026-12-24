@@ -229,6 +229,8 @@ one off the request: checkout, then a `MapService` beside the checkout and the r
 repository is selected». Opening a `.daodan` file replaces the selection with a context that has no service: views
 come from `ViewCache.for_project_file`, and the source of a file cannot be read. One that a password protects does not
 replace it yet: its name is `locked_file` in the App's state until `project/unlock` brings the password or leaves it closed.
+`locked_file_edited` beside it is true for the copy restored after a restart of the server, which may hold edits, and
+false for a file just opened. `{"forget": true}` asked when no file waits is no error.
 
 **After the pass.** When the selected run's pass ends `fresh`, `_follow` finds the links, maps the system, then
 `_record` passes the cached envelope to `project_recording.record`. After the delivery and freshness checks and
