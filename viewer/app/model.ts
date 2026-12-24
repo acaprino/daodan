@@ -28,7 +28,7 @@ import { createServer } from './server.ts';
 import type { AppState, Checked, Command, CommandKind, Cursors, DialoguePage, Engine, EnvProfile, EventsFrame, Foreseen, HarnessCatalog, Host, HostGroup, ModelCatalog, RunEvent } from './server.ts';
 import { ctx, isOpenedFile, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
 import type { Asked, EngineDraft, EngineWork, Entry, PathPage, PathResult, PremapFound, Snapshot, Source, Symbols, Unlinked } from './snapshot.ts';
-import { readKept, STORAGE } from './storage.ts';
+import { OF_THE_RUN, readKept, STORAGE } from './storage.ts';
 import type { CodeMode, Kept, Place, Stage } from './storage.ts';
 import { asksFirst, isShut } from './vault.ts';
 import type { VaultView } from './vault.ts';
@@ -85,7 +85,11 @@ export function createModel(host: Host) {
   let foreseeTimer: ReturnType<typeof setTimeout> | undefined, foreseeAsked = 0;
   let vaultWaited: ((open: boolean) => void) | undefined;  // what needs the vault goes on once its window closes
 
-  function save() { try { host.storage().setItem(STORAGE, JSON.stringify(now.kept)); } catch { storageAvailable = false; } }
+  // Nothing of a protected file is written in the clear: where the person was in it, and what asked in it, stay in the page's memory.
+  function save() {
+    const kept = ctx(now)?.protected ? { ...now.kept, ...OF_THE_RUN, requestsClosed: [] } : now.kept;
+    try { host.storage().setItem(STORAGE, JSON.stringify(kept)); } catch { storageAvailable = false; }
+  }
   function set(patch: Partial<Snapshot>) {
     // The same words said twice are two outcomes of the engine's form: the count tells them apart.
     now = { ...now, ...patch, ...(patch.engineSaid && { engineSaidAt: now.engineSaidAt + 1 }) };
@@ -173,8 +177,7 @@ export function createModel(host: Host) {
     const first = firstStep({ server: found });  // the first step of the plan, once the state has one
     if (c && kept.runId !== c.run_id) {  // what the browser kept belongs to another run
       kept = { ...kept, analysisStage: kept.runId && kept.analysisStage !== REPOSITORY ? first ?? REPOSITORY : kept.analysisStage,
-        runId: c.run_id, treeSelected: '', treeOpen: {}, chosen: {}, graphSearch: '', graphRoot: '', graphOpen: [], graphProfile: null, codeFile: '', codeLine: 0,
-        graphAround: [], graphDepth: kept.graphDepth === 'near' ? 'all' : kept.graphDepth };  // no part of a graph nobody asked it of
+        runId: c.run_id, ...OF_THE_RUN, graphDepth: kept.graphDepth === 'near' ? 'all' : kept.graphDepth };  // no part of a graph nobody asked it of
     }
     if (!c && kept.runId) kept = { ...kept, runId: '', codeFile: '', codeLine: 0 };
     if (now.selecting && !choosing && found.job?.state !== 'preparing') {  // until the choice is answered, a frame is of what was before it

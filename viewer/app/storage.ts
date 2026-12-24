@@ -39,6 +39,11 @@ export const DEFAULTS: Kept = {
   graphMinimap: true, codeMode: 'files', codeFile: '', codeLine: 0,
 };
 
+// What names things of the run in view, empty: what is kept when another run takes its place, and of a file that a password protects.
+export const OF_THE_RUN = {
+  treeSelected: '', treeOpen: {}, chosen: {}, graphSearch: '', graphRoot: '', graphOpen: [], graphAround: [], graphProfile: null, codeFile: '', codeLine: 0,
+} satisfies Partial<Kept>;
+
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const isChosen = (value: unknown) => isRecord(value)
   && Object.values(value).every(step => isRecord(step) && Object.values(step).every(text => typeof text === 'string'));

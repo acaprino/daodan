@@ -1494,3 +1494,19 @@ test('the conversation goes with the run it is of: a file opened after it shows 
   await turn();
   assert.deepEqual(texts(), []);
 });
+
+test('of a file that a password protects, nothing that names its things is written in the storage of the browser', () => {
+  const looked = { graphRoot: 'module:billing', graphSearch: 'billing', graphOpen: ['module:billing'], graphAround: ['module:billing'], graphProfile: 'prod-eu',
+    treeSelected: 'billing', treeOpen: { billing: true }, chosen: { find_entry_points: { path: 'billing' } }, codeFile: 'billing/pay.ts', codeLine: 7,
+    requestsClosed: ['answers [["billing.example","always","ada@pc-of-ada"]]'] };
+  for (const locked of [true, false]) {
+    const { model, sources, now, keptNow } = setup();
+    model.start();
+    sources[0].send('app', { ...none, context: { ...context, opened_file: 'sent.daodan', run_id: 'file-1', protected: locked } });
+    model.keep(looked);
+    model.navigate('graph');  // what says nothing of the file is kept as before
+    assert.deepEqual([now().kept.graphRoot, now().kept.codeLine, keptNow().screen, keptNow().runId], ['module:billing', 7, 'graph', 'file-1']);
+    // A search on the stored text, which has no grammar to read here: every name above holds one of these words.
+    assert.equal(/billing|prod-eu|ada|"codeLine":7/.test(JSON.stringify(keptNow())), !locked);
+  }
+});
