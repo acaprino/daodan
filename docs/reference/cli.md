@@ -191,7 +191,7 @@ The proxy is described in [Container & Egress](../architecture/services/containe
 
 ## Delegated tasks
 
-`daodan delegate TASK SOURCE [--root DIR] [--engine JSON] [--input | --prompt]` (alias: `daodan box`)
+`daodan delegate TASK SOURCE [--root DIR] [--engine JSON] [--input | --prompt]`
 
 | Argument or option | Default | Meaning |
 |---|---|---|

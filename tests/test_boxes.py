@@ -114,35 +114,28 @@ def test_a_box_without_an_engine_is_a_stub_that_says_how_to_set_one():
     assert record["gaps"][0]["kind"] == "box_engine_unavailable" and "DAODAN_TASK_COMMANDS" in record["gaps"][0]["remedy"]
 
 
-def test_delegate_and_legacy_box_cli_share_the_python_contract(tmp_path, monkeypatch, capsys):
+def test_delegate_cli_shares_the_python_contract(tmp_path, monkeypatch, capsys):
     from daodan.__main__ import main
-    from daodan.core import boxes as legacy
-    from daodan.core.boxes.commands import BOX
 
-    for key in ("DAODAN_TASK_COMMANDS", "DAODAN_BOX_COMMANDS", "DAODAN_TASK", "DAODAN_BOX"):
+    for key in ("DAODAN_TASK_COMMANDS", "DAODAN_TASK"):
         monkeypatch.delenv(key, raising=False)
     source = tmp_path / "input.json"
     source.write_text(json.dumps(given()), encoding="utf-8")
-    assert legacy.Box is delegated_tasks.Task and BOX is box.TASK
-    record = legacy.run(box=BOX, given=given())
+    record = delegated_tasks.run(task=box.TASK, given=given())
     assert (record["schema"], record["box"], record["state"]) == ("daodan/box/v1", "commands", "stub")
-    for verb in ("delegate", "box"):
-        with pytest.raises(SystemExit) as exited:
-            main([verb, "commands", str(source)])
-        assert exited.value.code == 0
-        assert json.loads(capsys.readouterr().out) == record
+    with pytest.raises(SystemExit) as exited:
+        main(["delegate", "commands", str(source)])
+    assert exited.value.code == 0
+    assert json.loads(capsys.readouterr().out) == record
 
 
-def test_existing_settings_and_snapshot_survive_the_rename(tmp_path):
+def test_existing_snapshot_record_stays_fresh_under_daodan_task(tmp_path):
     import hashlib
 
     raw = '{"engine":"codex"}'
-    old = {"DAODAN_BOX_COMMANDS": raw}
     new = {"DAODAN_TASK_COMMANDS": raw}
-    assert delegated_tasks.setting("commands", {"DAODAN_BOX": raw}) == {"engine": "codex"}
-    assert delegated_tasks.raw_setting("commands", {**old, "DAODAN_TASK": "default"}) == raw
-    assert delegated_tasks.raw_setting("commands", {**new, "DAODAN_BOX_COMMANDS": "old"}) == raw
-    assert delegated_tasks.raw_setting("runnable", {"DAODAN_BOX": "old", "DAODAN_TASK": raw}) == raw
+    assert delegated_tasks.setting("commands", {"DAODAN_TASK": raw}) == {"engine": "codex"}
+    assert delegated_tasks.raw_setting("commands", {**new, "DAODAN_TASK": "default"}) == raw
 
     path = tmp_path / "commands-box.json"
     key = hashlib.sha256(json.dumps(["daodan/box/v1", "commands", box.VERSION, "sources", raw]).encode()).hexdigest()

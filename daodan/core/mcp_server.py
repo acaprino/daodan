@@ -56,7 +56,7 @@ def _mcp_task_environment() -> dict[str, str]:
     from daodan.core import engines, repository
 
     env: dict[str, str] = {}
-    if os.environ.get("DAODAN_TASK") or os.environ.get("DAODAN_BOX"):
+    if os.environ.get("DAODAN_TASK"):
         return env
     if (os.environ.get(engines.PROFILE_ENV) or "").strip():
         payload = engines.profile_task_setting(os.environ)
