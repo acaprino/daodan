@@ -1,10 +1,11 @@
 """A copy that a password protects, in the App: «Salva una copia» writes it, «Apri un file» waits for the password, and
 nothing of the project it holds is written in the clear on the computer that opens it."""
+import os
 from contextlib import closing
 
 import pytest
 
-from daodan.core import app, project_file, project_rows, sealing
+from daodan.core import app, egress, project_file, project_rows, sealing
 
 PASSWORD = "correct horse"
 
@@ -77,6 +78,23 @@ def test_a_protected_file_is_changed_and_saved_again_without_a_copy_in_the_clear
         assert project_file.protected(path) is (key is not None)
         with closing(project_file.open_project(path, key=key)) as db:
             assert project_file.read(db, project_file.find(db, "module:api"))["name"] == "Cassa"
+
+
+def test_an_edit_of_a_protected_file_waits_for_the_reading_that_holds_it_open(work, sent, monkeypatch):
+    with closing(app.App(work, {})) as one:
+        one.project_open({"path": str(sent)})
+        one.project_unlock({"password": PASSWORD})
+        refused, replace = [], os.replace
+
+        def moved(source, target):  # Windows, while a view of the page reads the file: refused twice, then done
+            if len(refused) < 2:
+                refused.append(target)
+                raise PermissionError(13, "The process cannot access the file because it is being used by another process")
+            replace(source, target)
+        monkeypatch.setattr(os, "replace", moved)
+        monkeypatch.setattr(egress, "REPLACE_WAIT", 0, raising=False)
+        one.project_edit({"ref": "module:api", "field": "name", "value": "Cassa"})
+        assert len(refused) == 2 and one.project_history({})["head"] == 2
 
 
 def test_a_password_is_asked_for_a_copy_to_protect(work, shop, tmp_path):

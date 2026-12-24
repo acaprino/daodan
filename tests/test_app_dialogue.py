@@ -1,5 +1,6 @@
 """The whole way of the conversation: the exploration asks through the channel and waits in its own thread, the App's
 routes show the request and take the person's answer, and the exploration goes on with it."""
+import os
 import threading
 import time
 
@@ -61,6 +62,26 @@ def test_a_secret_answered_through_the_routes_reaches_the_exploration_and_is_nev
         asking.join(10)
         assert got == {"state": "answered", "value": "s3greta"}
         assert "s3greta" not in str(served.dialogue({"after": "0"}))
+
+
+def test_a_question_written_while_the_app_reads_the_conversation_is_asked_all_the_same(served, monkeypatch):
+    refused, replace = [], os.replace
+
+    def moved(source, target):  # Windows, while the App has the conversation open to read it: refused once for each write
+        if os.path.basename(target) == ui_dialogue.FILE and refused.count(source) < 1:
+            refused.append(source)
+            raise PermissionError(13, "The process cannot access the file because it is being used by another process")
+        replace(source, target)
+    monkeypatch.setattr(os, "replace", moved)
+    monkeypatch.setattr(egress, "REPLACE_WAIT", 0, raising=False)
+    got = {}
+    with ui_dialogue.conversation("demo") as talk:
+        asking = threading.Thread(target=lambda: got.update(talk.ask({"kind": "input", "question": "Quale indirizzo?"}, seconds=10)))
+        asking.start()
+        _, ask = _waiting(served)
+        served.dialogue_reply({"ask": ask, "value": "via Roma 1"})
+        asking.join(10)
+    assert got == {"state": "answered", "value": "via Roma 1"} and refused
 
 
 @pytest.fixture

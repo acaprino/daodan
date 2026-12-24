@@ -86,6 +86,16 @@ def opened(sealed: Sealed, key: Key) -> bytes:
         raise WrongPassword("the password does not open the file") from None
 
 
+def put(staging, target) -> None:
+    """The file written whole at `staging` takes the place of `target`, once it is on the disk: a power cut leaves the
+    old file or the new one, never an empty one. A `target` that another process holds open is waited for
+    (`egress.replace`)."""
+    from daodan.core import egress  # here: a project file is read without all that `egress` imports
+    with open(staging, "rb+") as written:
+        os.fsync(written.fileno())
+    egress.replace(staging, target)
+
+
 def seal(content: bytes, key: Key, schema: str) -> str:
     """The text of the file of `schema` that holds `content` for whoever has the password of `key`."""
     return json.dumps({"schema": schema, "scrypt": {**key.cost, "salt": base64.b64encode(key.salt).decode("ascii")},

@@ -71,7 +71,7 @@ def _write(salt: bytes, cost: dict, key: bytes, content: dict) -> None:
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(text)
-        os.replace(staging, target)
+        sealing.put(staging, target)
     finally:
         with contextlib.suppress(FileNotFoundError):
             os.unlink(staging)
@@ -135,7 +135,7 @@ def restart() -> Path | None:
         if not path().exists():
             return None
         aside = path().with_name(f"{FILE}.{datetime.now(timezone.utc):%Y%m%dT%H%M%S%f}.old")
-        os.replace(path(), aside)
+        egress.replace(path(), aside)
         return aside
 
 

@@ -187,3 +187,27 @@ def test_a_file_that_cannot_be_read_for_an_instant_is_never_written_over(shared,
             except OSError:
                 pass
         assert commands.env_values(str(tmp_path))[commands.env_slot_key("starts", ".")]["TOKEN"] == VALUE, refused
+
+
+def _held_by_another(monkeypatch):
+    """`os.replace` as Windows has it while another process holds the target open: refused twice, then done. What was
+    called, in order."""
+    done, flush, replace = [], os.fsync, os.replace
+
+    def moved(source, target):
+        done.append("move")
+        if done.count("move") < 3:
+            raise PermissionError(13, "The process cannot access the file because it is being used by another process")
+        replace(source, target)
+    monkeypatch.setattr(os, "fsync", lambda descriptor: done.append("flush") or flush(descriptor))
+    monkeypatch.setattr(os, "replace", moved)
+    monkeypatch.setattr(egress, "REPLACE_WAIT", 0, raising=False)
+    return done
+
+
+def test_the_vault_is_on_the_disk_before_it_takes_its_place_and_waits_for_who_holds_the_file(shared, monkeypatch):
+    done = _held_by_another(monkeypatch)
+    vault.unlock(PASSWORD)
+    assert done == ["flush", "move", "move", "move"] and vault.state() == "open"
+    done.clear()
+    assert vault.restart().is_file() and done == ["move", "move", "move"] and vault.state() == "none"
