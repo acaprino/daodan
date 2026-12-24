@@ -30,9 +30,12 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
 from daodan.core import container  # noqa: E402
 from daodan.core import egress  # noqa: E402
+from daodan.core import egress_proxy  # noqa: E402
 from daodan.core import secret_mask  # noqa: E402
 
 RESOLVE = egress.resolve  # the real lookup: the tests replace it with none
+PROXY = egress_proxy.container_exec_command()[2]  # as its container gets it: Windows takes no command line as long as
+# the source
 
 FAKE_CLI = r'''
 import io, json, shutil, sys, tarfile, time
@@ -1426,7 +1429,7 @@ class FakeEngineTest(unittest.TestCase):
             self.assertNotIn(host, hosts)  # generic hosts and the azureedge ones ask (owner, 27 November 2026)
 
     def test_proxy_refuses_every_host_outside_the_registries(self):
-        server = subprocess.Popen([sys.executable, "-I", "-c", container.PROXY_SCRIPT, "0", "registry.npmjs.org",
+        server = subprocess.Popen([sys.executable, "-I", "-c", PROXY, "0", "registry.npmjs.org",
                                    "localhost"], stdout=subprocess.PIPE, text=True)
         self.addCleanup(server.wait)
         self.addCleanup(server.kill)
@@ -1473,7 +1476,7 @@ class FakeEngineTest(unittest.TestCase):
         """Closed as before, and said: a build that opens more connections than the proxy holds sees them reset
         (Gradle then leaves the repository out for the whole build: `https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/gradle-restore`)."""
         none = "import threading\ndef start(self):\n    raise RuntimeError\nthreading.Thread.start = start\n"
-        server = subprocess.Popen([sys.executable, "-I", "-c", none + container.PROXY_SCRIPT, "0"],
+        server = subprocess.Popen([sys.executable, "-I", "-c", none + PROXY, "0"],
                                   stdout=subprocess.PIPE, text=True)
         self.addCleanup(server.wait)
         self.addCleanup(server.kill)
@@ -1512,7 +1515,7 @@ class FakeEngineTest(unittest.TestCase):
         folder = self.scratch / "answers"
         folder.mkdir()
         named = lambda host: folder / hashlib.sha256(host.encode("utf-8")).hexdigest()  # noqa: E731
-        server = subprocess.Popen([sys.executable, "-I", "-c", container.PROXY_SCRIPT, "0", "registry.npmjs.org"],
+        server = subprocess.Popen([sys.executable, "-I", "-c", PROXY, "0", "registry.npmjs.org"],
                                   stdout=subprocess.PIPE, text=True, env={**os.environ, "DAODAN_ASK": str(folder)})
         self.addCleanup(server.wait)
         self.addCleanup(server.kill)
@@ -1725,7 +1728,7 @@ class FakeEngineTest(unittest.TestCase):
         threading.Thread(target=archive.serve_forever, daemon=True).start()
         self.addCleanup(archive.server_close)
         self.addCleanup(archive.shutdown)
-        server = subprocess.Popen([sys.executable, "-I", "-c", container.PROXY_SCRIPT, "0", "registry.npmjs.org",
+        server = subprocess.Popen([sys.executable, "-I", "-c", PROXY, "0", "registry.npmjs.org",
                                    "http://127.0.0.1"], stdout=subprocess.PIPE, text=True)
         self.addCleanup(server.wait)
         self.addCleanup(server.kill)
@@ -2347,7 +2350,7 @@ def test_on_modal_the_proxy_opens_an_allowed_host_at_the_global_address_it_resol
     """`T3.A`: the proxy resolves an allowed host, checks the address and connects to it: a TLS handshake through
     the tunnel reaches the registry under its own name."""
     import ssl
-    server = subprocess.Popen([sys.executable, "-I", "-c", container.PROXY_SCRIPT, "0", "registry.npmjs.org"],
+    server = subprocess.Popen([sys.executable, "-I", "-c", PROXY, "0", "registry.npmjs.org"],
                               stdout=subprocess.PIPE, text=True)
     try:
         port = int(server.stdout.readline().split()[1])
@@ -2366,7 +2369,7 @@ def test_on_modal_the_proxy_opens_an_allowed_host_at_the_global_address_it_resol
 def test_on_modal_apt_updates_and_downloads_from_debian_s_plain_http_archive_through_the_proxy(tmp_path):
     """Debian's own apt, its sources plain HTTP as the image names them, through the proxy with deb.debian.org given
     as `http://deb.debian.org`: the signed indexes and a package come, and the proxy refuses nothing apt asks."""
-    server = subprocess.Popen([sys.executable, "-I", "-c", container.PROXY_SCRIPT, "0", "http://deb.debian.org"],
+    server = subprocess.Popen([sys.executable, "-I", "-c", PROXY, "0", "http://deb.debian.org"],
                               stdout=subprocess.PIPE, text=True)
     try:
         port = int(server.stdout.readline().split()[1])
@@ -2395,7 +2398,7 @@ def test_on_modal_the_git_recipe_installs_from_debian_s_archive_through_a_proxy_
     from daodan.core import preparation
     hosts = preparation.NEEDS["git"]["hosts"]
     assert all(egress.decide(host, "/work/p", egress.load("/work/p")) == "allow" for host in hosts)
-    server = subprocess.Popen([sys.executable, "-I", "-c", container.PROXY_SCRIPT, "0", *hosts],
+    server = subprocess.Popen([sys.executable, "-I", "-c", PROXY, "0", *hosts],
                               stdout=subprocess.PIPE, text=True)
     try:
         port = int(server.stdout.readline().split()[1])
