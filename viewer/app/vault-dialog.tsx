@@ -63,7 +63,7 @@ export function VaultDialog() {
       {form && vault.plain && <Note tone="warning" announce={false} title="Una parte è ancora in chiaro su questo PC.">
         <Text>Appena la cassaforte è aperta Daodan la sposta lì dentro e cancella i file in chiaro.</Text></Note>}
       {form && <PasswordForm key={form} view={form} refused={error} />}
-      {form === 'locked' && <Cluster><Button variant="ghost" size="xs" edge="start" disabled={busy} onClick={() => model.showVault('restart')}>Password dimenticata</Button></Cluster>}
+      {form === 'locked' && <Cluster><Button variant="link" size="inline" disabled={busy} onClick={() => model.showVault('restart')}>Password dimenticata</Button></Cluster>}
       {form === 'none' && <Fold label="Hai già una cassaforte su un altro PC?"><Place path={vault.path} text={ELSEWHERE.none} /></Fold>}
       {view === 'open' && <Place path={vault.path} text={ELSEWHERE.open} />}
       {view === 'unreadable' && <>
