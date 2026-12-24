@@ -273,6 +273,23 @@ def test_the_gaps_of_the_pages_seen_as_a_visitor_leave_with_the_run_that_passed_
 
 # --- what the vault holds, and a vault that stays closed ----------------------------------------------------------------
 
+@pytest.mark.parametrize("first, answers, names", [(stopped("SHOP_JWT_SECRET"), ["jwt-value"], {"SHOP_JWT_SECRET"}),
+                                                   (wall(), list(PAIR.values()), set(PAIR))])
+def test_what_the_vault_holds_reaches_the_next_analyses_without_a_saved_choice(person, first, answers, names):
+    vault.close()
+    person.answers = [*answers, "long enough", "long enough"]
+    play(person, [first, READY])
+    assert commands.chosen(person.project) is None  # the person never pressed the button of the list
+    person.asked = []
+    _, _, given = play(person, [READY])
+    assert person.asked == [] and [got for got, _ in given] == [names]
+    vault.close()  # the next day: what the first run lacks can be in the closed vault, so its password comes first
+    person.answers = ["long enough"]
+    _, _, given = play(person, [first, READY])
+    assert [text for _, text, *_ in person.asked] == ["Password della cassaforte di Daodan"]
+    assert [got for got, _ in given] == [set(), names] and set(given[1][1]) == names
+
+
 def test_the_first_question_of_an_analysis_starts_its_conversation(person):
     ui_dialogue.begin(person.project)
     ui_dialogue.say(person.project, "the analysis before")

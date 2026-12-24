@@ -228,6 +228,18 @@ def keep(talk: Talk, project: str, choices: list[dict] | None, start: dict, valu
     return chosen(choices, start, values)
 
 
+def _held(record: dict, project: str, choices: list[dict] | None, starts: Iterable[dict]) -> list[dict] | None:
+    """`choices` where each of `starts` gets from the person the names the vault holds for it; `choices` itself where
+    they are all there. For who saved no choice: the values kept reach the next analysis without one."""
+    needs = Needs(record, project, choices)
+    for start in starts:
+        folder = dynamic.slot(start)[0]
+        asked = ((needs.choice(folder) or {}).get("env") or {}).items()
+        if names := set(needs.values(folder)) - {name for name, source in asked if source == dynamic.USER_ENV}:
+            choices = chosen(choices, start, sorted(names))
+    return choices
+
+
 def _place(start: dict) -> str:
     folder = dynamic.slot(start)[0]
     return "progetto" if folder == "." else folder
@@ -245,14 +257,17 @@ def _said(seen: dict, start: dict, kinds: Iterable[str]) -> list[dict]:
     return [gap for gap in seen["gaps"] if gap["kind"] in kinds and _its(gap, start)]
 
 
-def _of_stop(talk: Talk, needs: Needs, start: dict, seen: dict, settled: set[str], sources) -> dict[str, str]:
-    """What the person gives a start that stopped, among the names its output has."""
+def _stop(needs: Needs, start: dict, seen: dict, settled: set[str], sources) -> tuple[str, list[str]] | None:
+    """What a start that stopped printed and, of the names its output has, those not settled; None where there is none."""
     folder = dynamic.slot(start)[0]
     printed = "\n".join(str(gap.get("detail") or "") for gap in _said(seen, start, STOPPED))
     left = [name for name in named(printed, (item["name"] for item in needs.variables(folder)["items"]), sources)
             if name not in settled]
-    if not left:
-        return {}
+    return (printed, left) if left else None
+
+
+def _of_stop(talk: Talk, start: dict, printed: str, left: list[str], settled: set[str]) -> dict[str, str]:
+    """What the person gives a start that stopped, among the names `left` of its output."""
     talk.say(f"L’avvio di {_place(start)} si è fermato.")
     values = {}
     context = f"Il programma ha scritto:\n{printed[-1200:]}"
@@ -315,11 +330,14 @@ def explore(run: Callable[[list[dict], list[dict] | None], dict], record: dict, 
     talk = Talk(project)
     settled = {id(start): set() for start in picks}  # the names given or refused, for each start
     logins = {id(start): 0 for start in picks}
+    own = choices is None  # the person saved no choice: what the vault holds for a start is its choice (`_held`)
     try:
         needs = Needs(record, project, choices)
         if _state() == "locked" and any(missing(needs, start) or deployment.manual(record, start)["files"]
                                         for start in picks):
             opened(talk)  # what lacks a value can have it there
+        if own:
+            choices = _held(record, project, choices, picks)
         for start in picks:
             values = {}
             for name, why in missing(Needs(record, project, choices), start).items():
@@ -338,13 +356,22 @@ def explore(run: Callable[[list[dict], list[dict] | None], dict], record: dict, 
             answered = []
             for start in picks:
                 state = states.get(dynamic.slot(start)[0])
-                if state == "not_started":
-                    values = _of_stop(talk, Needs(record, project, choices), start, seen, settled[id(start)], sources)
-                elif state in module_runtime.STARTED and logins[id(start)] < 2 and (met := walls(seen, start)):
+                stop = state == "not_started" and _stop(Needs(record, project, choices), start, seen, settled[id(start)],
+                                                        sources)
+                met = state in module_runtime.STARTED and logins[id(start)] < 2 and walls(seen, start)
+                if not (stop or met):
+                    continue
+                if _state() == "locked":
+                    opened(talk)  # what the start lacks can be there: its password comes before a value it may hold
+                if own and (held := _held(record, project, choices, [start])) is not choices:
+                    choices = held  # the vault had it: the start runs again without a question
+                    answered.append(start)
+                    continue
+                if stop:
+                    values = _of_stop(talk, start, *stop, settled[id(start)])
+                else:
                     values = _of_login(talk, start, met[0], bool(logins[id(start)]))
                     logins[id(start)] += 1 if values else 2  # a slip of the hand has a second try, a refusal none
-                else:
-                    values = {}
                 if values:
                     opened(talk)
                     choices = keep(talk, project, choices, start, values)
