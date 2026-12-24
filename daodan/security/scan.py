@@ -229,8 +229,9 @@ def snapshot(manifest: Path):
         from daodan.core import premap, technologies
         confinement.reject_link_chain(technologies.path(manifest))
         facts = premap.current(manifest)
-        if technologies.state(manifest, facts=facts) != "fresh":
+        tech = technologies.fresh(manifest, facts=facts)
+        if tech is None:
             return _unavailable("stale dependency evidence, refresh the snapshot first")
-        return _analyze(path, manifest, technologies.recorded(manifest), facts)
+        return _analyze(path, manifest, tech, facts)
     except Exception as error:
         return _unavailable(f"{type(error).__name__}: {error}")

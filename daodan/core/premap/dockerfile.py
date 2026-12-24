@@ -176,7 +176,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             for build in answer["builds"]:
                 names = dict(build.get("dotenv") or {})  # the variables of tracked .env files it reads, by file
                 build = compose._named(build, names)
-                dockerfile = _under(folder, build["dockerfile"])
+                dockerfile = _under(folder, build.get("dockerfile") or "Dockerfile")
                 ctx = _under(folder, build["context"])
                 service = build["service"]
                 if not primary and (rel, service) not in services:
@@ -210,7 +210,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                                              **({"dotenv": names} if names else {})}})
             for error in answer.get("errors") or ():
                 error = compose._named(error, {})
-                dockerfile = _under(folder, error["dockerfile"])
+                dockerfile = _under(folder, error.get("dockerfile") or "Dockerfile")
                 if not primary and (rel, error["service"]) not in services:
                     continue
                 built.add(dockerfile)
@@ -234,17 +234,21 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                              "detail": f"{NAME}: `{line}` {said}: what it builds is not written, and Daodan does not "
                                        "read it"})
                 if answer and not command.get("folder"):  # the Dockerfile Buildx found: no build of Daodan's own
-                    built.add(_under(command["cwd"], answer["dockerfile"]))
+                    built.add(_under(command["cwd"], answer.get("dockerfile") or "Dockerfile"))
                 continue
             if answer is None:
                 gaps.append({"kind": "model_failed", "path": step,
                              "detail": f"{NAME}: `{line}`: {quoted(result['stderr'])[-400:]}"})
                 continue
-            dockerfile, ctx = _under(command["cwd"], answer["dockerfile"]), _under(command["cwd"], answer["context"])
+            dockerfile = _under(command["cwd"], answer.get("dockerfile") or "Dockerfile")
+            ctx = _under(command["cwd"], answer["context"])
+            target = answer.get("target") or ""
             built.add(dockerfile)
-            if not any(fact["dockerfile"] == dockerfile and fact["context"] == ctx for fact in facts):
+            if not any(fact["dockerfile"] == dockerfile and fact["context"] == ctx
+                       and (fact.get("target") or "") == target for fact in facts):
                 facts.append({"dockerfile": dockerfile, "context": ctx, "args": answer["args"],
                               "stages": answer["stages"], "declared_in": step,
+                              **({"target": target} if target else {}),
                               **_ignored(answer, "" if command["cwd"] == "." else command["cwd"])})
             # the image the step builds is a start, as a Compose service's build is: the CI states its context
             if not answer.get("target") and not any(start["image"].get("dockerfile") == dockerfile

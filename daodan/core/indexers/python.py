@@ -831,6 +831,14 @@ def _boxed(
                 "path": (stated or {}).get("declared_in") or prefix or ".",
                 "detail": str(meta["python_unavailable"]),
             })
+    elif environment is None and (read_manifests["manifests"] or "Traceback" in prep_text or result.get("cause")):
+        cause = result.get("cause") or " ".join(prep_text.splitlines()[-5:])[:300] or "no env-meta.json written"
+        gaps.append({
+            "kind": "restore_failed",
+            "manager": "uv",
+            "path": prefix or ".",
+            "detail": f"Python environment preparation wrote no env-meta.json ({cause})",
+        })
 
     gaps.extend(
         {

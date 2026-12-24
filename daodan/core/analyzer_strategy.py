@@ -25,9 +25,6 @@ class ContainerPolicy:
     """Isolation contract for an analyzer stage."""
 
     required: bool = True
-    cap_drop_all: bool = True
-    unprivileged: bool = False
-    entrypoint: str | None = None
 
 
 @dataclass(frozen=True)

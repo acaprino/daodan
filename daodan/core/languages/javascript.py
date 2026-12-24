@@ -8,7 +8,6 @@ http.*, mysql/pg/mongoose/sequelize, kafkajs/amqplib/redis, child_process).
 
 from __future__ import annotations
 
-import threading
 from typing import Any
 
 from ._treesitter import (
@@ -98,47 +97,25 @@ _APIS = {
 # ---------------------------------------------------------------------------
 
 
-class _ThreadLocalErrorHolder:
-    def __init__(self) -> None:
-        self._local = threading.local()
-
-    def __setitem__(self, key: str, value: str) -> None:
-        d = getattr(self._local, "data", None)
-        if d is None:
-            d = {}
-            self._local.data = d
-        d[key] = value
-
-    def pop(self, key: str, default: str | None = None) -> str | None:
-        d = getattr(self._local, "data", None)
-        if d is None:
-            return default
-        return d.pop(key, default)
-
-
-_TS_ERROR_HOLDER = _ThreadLocalErrorHolder()
-
-
 def _ts_parse(
     content: str,
     language: str = _LANGUAGE_NAME,
     *,
     pre_parsed: tuple[Any, bytes] | None = None,
-) -> ParseResult | None:
+) -> tuple[ParseResult | None, str | None]:
     if pre_parsed is not None:
         tree, src = pre_parsed
     else:
         pair = get_parser(language)
         if pair is None:
-            return None
+            return None, None
         parser, _lang = pair
         src = content.encode("utf-8")
         try:
             tree = parser.parse(src)
         except Exception as e:
-            # Tree-sitter MAY raise on extreme input. Signal caller via None.
-            _TS_ERROR_HOLDER["last"] = f"{type(e).__name__}: {e}"
-            return None
+            # Tree-sitter MAY raise on extreme input. Return error for caller.
+            return None, f"{type(e).__name__}: {e}"
 
     def text(n: Any) -> str:
         return node_text(n, src)
@@ -496,7 +473,7 @@ def _ts_parse(
         notes=notes,
         default_export=default_export,
         semantic=semantic,
-    )
+    ), None
 
 
 # ---------------------------------------------------------------------------
@@ -506,10 +483,9 @@ class _JavaScriptAdapter(LanguageAdapter):
     language = _LANGUAGE_NAME
 
     def parse_source(self, content: str, file_path: str) -> ParseResult:
-        _TS_ERROR_HOLDER.pop("last", None)
-        result = _ts_parse(content, self.language)
+        result, error = _ts_parse(content, self.language)
         if result is None:
-            result = unread(self.language, self.language, _TS_ERROR_HOLDER.pop("last", None))
+            result = unread(self.language, self.language, error)
         result.file_path = file_path
         return result
 

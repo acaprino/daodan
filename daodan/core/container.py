@@ -2180,7 +2180,7 @@ def qualified(image: str) -> str:
     """`image` with the registry Docker reads into a short name (Docker Hub, `library/` for an official image), so
     the name pulled never rests on how the engine resolves a short one, which is not yet measured on Kiri."""
     first, slash, _rest = image.partition("/")
-    if slash and ("." in first or ":" in first or first == "localhost"):
+    if slash and ("." in first or ":" in first or first.lower() == "localhost"):
         return image
     return f"docker.io/{image}" if slash else f"docker.io/library/{image}"
 

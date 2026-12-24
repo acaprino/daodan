@@ -330,3 +330,23 @@ def test_each_row_carries_the_path_schema_as_rest_reads_it_and_the_page_mark_fro
     assert "page" not in by_file["app/layout.tsx"]
     from daodan.core.entry_points import nextjs
     assert nextjs._next_path("/docs/[...slug]") is None and nextjs._next_path("/a/[[...x]]") is None
+
+
+def test_next_14_without_typegen_records_version_command_unavailable_and_masked_diagnostic(tmp_path):
+    from secret_formats import BY_NAME
+
+    token = BY_NAME["github-classic-pat"].value("nextjs/typegen")
+    files = {
+        **SHOP,
+        "package.json": '{"name": "old-next", "dependencies": {"next": "14.2.3", "react": "18.3.1"}}\n',
+    }
+    raw_error = f"⨯ Invalid project directory provided, no such directory: /work/typegen (token {token})"
+    record, [gap], _ = read(tmp_path, files, {".": failed(raw_error)})
+    assert gap["kind"] == "model_failed" and gap["path"] == "."
+    assert (gap["stage"], gap["exit"]) == ("typegen", 1)
+    assert gap["version"] == "14.2.3"
+    assert gap["command_available"] is False
+    assert "unavailable" in gap["detail"] and "14.2.3" in gap["detail"] and "15.5.0" in gap["detail"]
+    assert "no such directory: /work/typegen" in gap["detail"]
+    assert token not in gap["detail"]
+    assert "framework_entries" not in record

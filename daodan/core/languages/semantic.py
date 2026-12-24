@@ -141,7 +141,9 @@ def _py_trivial(node):
         return not body
     if isinstance(body[0], ast.Raise):
         raised = body[0].exc.func if isinstance(body[0].exc, ast.Call) else body[0].exc
-        return isinstance(raised, ast.Name) and raised.id == "NotImplementedError"
+        return ((isinstance(raised, ast.Name) and raised.id == "NotImplementedError")
+                or (isinstance(raised, ast.Attribute) and raised.attr == "NotImplementedError"
+                    and bool(_py_parts(raised.value))))
     return isinstance(body[0], ast.Pass) or (isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant)
                                              and body[0].value.value is ...)
 
@@ -414,20 +416,27 @@ class _PythonEvidence(ast.NodeVisitor, _Evidence):
 def python_semantics(tree):
     evidence = _PythonEvidence()
     evidence.visit(tree)
+    decl_keys = {(d["scope"], d["name"]) for d in evidence.data["declarations"]}
+    imp_keys = {(i["scope"], i["local"]) for i in evidence.data["imports"]}
+    marked: set[tuple[str, str]] = set()
     for name, scope, span in evidence.nonlocal_bindings:
         parent = evidence.scope_by_id[scope]["parent"]
         while parent and parent != "module":
-            if any(d["scope"] == parent and d["name"] == name for d in evidence.data["declarations"]) or any(
-                    i["scope"] == parent and i["local"] == name for i in evidence.data["imports"]):
-                evidence.declaration(name, "unknown", span, parent)
+            if (parent, name) in decl_keys or (parent, name) in imp_keys:
+                if (parent, name) not in marked:
+                    evidence.declaration(name, "unknown", span, parent)
+                    decl_keys.add((parent, name))
+                    marked.add((parent, name))
                 break
             parent = evidence.scope_by_id[parent]["parent"]
     for name, scope, span in evidence.namespace_writes:
         parent = scope
         while parent is not None:
-            if any(d["scope"] == parent and d["name"] == name for d in evidence.data["declarations"]) or any(
-                    i["scope"] == parent and i["local"] == name for i in evidence.data["imports"]):
-                evidence.declaration(name, "unknown", span, parent)
+            if (parent, name) in decl_keys or (parent, name) in imp_keys:
+                if (parent, name) not in marked:
+                    evidence.declaration(name, "unknown", span, parent)
+                    decl_keys.add((parent, name))
+                    marked.add((parent, name))
                 break
             parent = evidence.scope_by_id[parent]["parent"]
     names = evidence.explicit_exports
@@ -729,6 +738,11 @@ class _JavaScriptEvidence(_Evidence):
             self.note("wildcard/namespace export is unresolved")
         self.walk(declaration)
 
+    _CONTRACT_CONTAINERS = frozenset({
+        "interface_body", "object_type", "intersection_type", "union_type",
+        "parenthesized_type", "readonly_type", "property_signature", "type_annotation",
+    })
+
     def contracts(self, node):
         """Declare the callable members of an interface or a type alias, which an engine can answer with.
 
@@ -742,7 +756,8 @@ class _JavaScriptEvidence(_Evidence):
         owner = self.text(node.child_by_field_name("name")) or "(type)"
         body = node.child_by_field_name("body") or node.child_by_field_name("value")
         owned: set[int] = set()
-        for item in descendants(body, named=True) if body is not None else ():
+        walk = descendants(body, named=True, descend=lambda item: item.type in self._CONTRACT_CONTAINERS)
+        for item in walk if body is not None else ():
             name = item.child_by_field_name("name")
             named = name is not None and name.type in ("property_identifier", "private_property_identifier")
             if item.type == "method_signature" and named:
@@ -783,7 +798,7 @@ class _JavaScriptEvidence(_Evidence):
                     return "signatures", signatures
         return None, []
 
-    def function(self, node, assigned=None, binding_scope=None, assigned_node=None):
+    def function(self, node, assigned=None, binding_scope=None, assigned_node=None, kind=None, lexical=None):
         name = node.child_by_field_name("name")
         defining_scope = self.scope
         if name is not None and name.type == "computed_property_name":
@@ -796,7 +811,7 @@ class _JavaScriptEvidence(_Evidence):
                 self.walk(child)
         # Method property names are not lexical bindings in the surrounding
         # scope. Their IDs still own calls made by the method body.
-        kind = "method" if node.type == "method_definition" else "function"
+        kind = kind or ("method" if node.type == "method_definition" else "function")
         # Where an engine says this function is declared: the bound variable, else its own name.
         named = assigned_node if assigned is not None else name
         extra = {"name_span": self.span(named)} if named is not None and named.type in (
@@ -812,9 +827,9 @@ class _JavaScriptEvidence(_Evidence):
             extra["signature_spans"] = overloads
         identity = self.declaration(assigned or self.text(name) or "(anonymous)", kind, self.span(node), binding_scope,
                                     extra)
-        if kind == "method" or (assigned is None and node.type in (
+        if lexical is False or kind == "method" or (assigned is None and node.type in (
                 "function_expression", "function", "generator_function", "arrow_function")):
-            self.data["declarations"][-1]["lexical"] = False
+            self.declaration_by_id[identity]["lexical"] = False
         if node.type in ("function_declaration", "generator_function_declaration") and self.scope_by_id[self.scope]["kind"] == "block":
             ancestor = self.scope
             strict = False
@@ -891,6 +906,26 @@ class _JavaScriptEvidence(_Evidence):
                  "generator_function", "arrow_function", "method_definition"):
             self.function(node)
             return
+        if t == "abstract_method_signature":
+            name = node.child_by_field_name("name")
+            if name is not None and name.type in ("property_identifier", "private_property_identifier"):
+                extra = {"name_span": self.span(name), "contract": True, "lexical": False}
+                overloads = self.signatures.pop((self.scope, self.text(name)), None)
+                if overloads:
+                    extra["signature_spans"] = overloads
+                self.declaration(self.text(name), "method", self.span(node), extra=extra)
+            return
+        if t in ("public_field_definition", "field_definition"):
+            name = node.child_by_field_name("name") or node.child_by_field_name("property")
+            value = node.child_by_field_name("value")
+            if name is not None and name.type in ("property_identifier", "private_property_identifier") and (
+                    value is not None and value.type in (
+                        "arrow_function", "function_expression", "function", "generator_function")):
+                for child in node.named_children:
+                    if child.type == "decorator":
+                        self.walk(child)
+                self.function(value, self.text(name), self.scope, name, kind="method", lexical=False)
+                return
         if t == "method_signature":
             name = node.child_by_field_name("name")
             if name is not None:
@@ -1150,11 +1185,15 @@ _TS_CALLABLE_NODES = frozenset({
     "method_declaration", "constructor_declaration", "compact_constructor_declaration",
     "function_item", "function_declaration",
     "lambda_expression", "closure_expression", "func_literal",
+    "lambda_literal", "anonymous_function", "secondary_constructor",
+    "local_function_statement", "accessor_declaration", "delegate_declaration",
 })
 _TS_ANON_CALLABLES = {
     "lambda_expression": "(lambda)",
     "closure_expression": "(closure)",
     "func_literal": "(func)",
+    "lambda_literal": "(lambda)",
+    "anonymous_function": "(anonymous)",
 }
 # The names the readers give a function written with none (`(anonymous)` where a name is missing, `(lambda)` of Python and C++);
 # not `(constructor)`, which is a function's own role.
@@ -1397,8 +1436,18 @@ class _TreeSitterEvidence(_Evidence):
             return
         for param in params.named_children:
             pt = param.type
-            if pt == "identifier":
+            if pt in ("identifier", "simple_identifier"):
                 self._bind_pattern(param, "parameter")
+            elif pt == "variable_declaration":
+                vname = param.child_by_field_name("name") or next(
+                    (c for c in param.named_children if c.type in ("simple_identifier", "identifier")), None)
+                self._bind_pattern(vname, "parameter")
+            elif pt == "multi_variable_declaration":
+                for sub in param.named_children:
+                    if sub.type == "variable_declaration":
+                        vname = sub.child_by_field_name("name") or next(
+                            (c for c in sub.named_children if c.type in ("simple_identifier", "identifier")), None)
+                        self._bind_pattern(vname, "parameter")
             elif pt == "self_parameter":
                 self.declaration("self", "parameter", self.span(param))
             elif pt in ("parameter", "class_parameter", "function_value_parameter"):
@@ -1624,9 +1673,18 @@ class _TreeSitterEvidence(_Evidence):
             return
         if t in _TS_CALLABLE_NODES:
             anon = _TS_ANON_CALLABLES.get(t)
-            name_node = node.child_by_field_name("name") or next(
-                (c for c in node.named_children if c.type in ("simple_identifier", "identifier")),
+            body_node = node.child_by_field_name("body") or next(
+                (c for c in node.named_children
+                 if c.type in ("function_body", "block", "arrow_expression_clause", "statements")),
                 None,
+            )
+            if t == "accessor_declaration" and body_node is None:
+                return
+            name_node = None if t == "secondary_constructor" else (
+                node.child_by_field_name("name") or next(
+                    (c for c in node.named_children if c.type in ("simple_identifier", "identifier")),
+                    None,
+                )
             )
             receiver = node.child_by_field_name("receiver") if self.language == "go" and t == "method_declaration" else None
             if anon:
@@ -1639,20 +1697,16 @@ class _TreeSitterEvidence(_Evidence):
                 name = f"{rname}.{mname}" if rname else mname
             else:
                 name = self.text(name_node) if name_node is not None else "(constructor)"
-            non_lexical = bool(anon or receiver is not None or (
+            non_lexical = bool(anon or receiver is not None or t in ("accessor_declaration", "secondary_constructor") or (
                 self.language == "rust" and self.scope_by_id[self.scope]["kind"] == "class"
             ))
             # Where an engine names this callable; an anonymous one has no name to answer with.
             named = {"name_span": self.span(name_node)} if name_node is not None and not anon else None
-            body_node = node.child_by_field_name("body") or next(
-                (c for c in node.named_children if c.type in ("function_body", "block", "arrow_expression_clause")),
-                None,
-            )
             if named and body_node is None and not node.has_error:  # an interface's, an abstract or a native one
                 named["contract"] = True
             identity = self.declaration(name, "function", self.span(node), extra=named)
             if non_lexical:
-                self.data["declarations"][-1]["lexical"] = False
+                self.declaration_by_id[identity]["lexical"] = False
             if not anon and (receiver is not None or not non_lexical) and self._is_exported(node, name):
                 self.data["exports"].append({"exported": name, "local": name})
             scope = self.new_scope("function", self.span(node), caller=identity)
@@ -1660,10 +1714,15 @@ class _TreeSitterEvidence(_Evidence):
             self.scope, self.caller = scope, identity
             self._bind_params(receiver)
             params_node = node.child_by_field_name("parameters") or next(
-                (c for c in node.named_children if c.type in ("function_value_parameters", "parameter_list")),
+                (c for c in node.named_children
+                 if c.type in ("function_value_parameters", "parameter_list", "lambda_parameters")),
                 None,
             )
             self._bind_params(params_node)
+            if t == "secondary_constructor":
+                for child in node.named_children:
+                    if child.type == "constructor_delegation_call":
+                        self.walk(child)
             self.walk(body_node, create_block=False)
             self.scope, self.caller = previous
             return

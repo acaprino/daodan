@@ -11,7 +11,7 @@ import json
 
 from daodan.core.analysis_services import FactContext, FactResult
 
-from daodan.core import confinement
+from daodan.core import confinement, source_files
 from daodan.core.manifest_syntax import tree
 
 NAME, VERSION, RANK = "gitmodules", "daodan/premap/v2", "reader"
@@ -49,10 +49,12 @@ def _paths(text: str) -> dict[str, str | None]:
 
 
 def run(context: FactContext) -> FactResult | None:
-    path = context.root / ".gitmodules"
-    confinement.reject_link_chain(path)
-    if not path.is_file():
+    raw_path = context.root / ".gitmodules"
+    confinement.reject_link_chain(raw_path)
+    if not raw_path.is_file():
         return None
+    root = context.root.resolve()
+    path = root / ".gitmodules"
     excluded, gaps = [], []
 
     def unread(detail: str) -> None:
@@ -60,8 +62,13 @@ def run(context: FactContext) -> FactResult | None:
                      "remedy": "Check the Git config grammar installation and give each submodule a literal path."})
 
     try:
-        paths = _paths(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as error:
+        loaded = confinement.read_source(root, path, source_files.MAX_FILE_BYTES)
+        if loaded is None:
+            unread(f".gitmodules exceeds the {source_files.MAX_FILE_BYTES}-byte limit")
+            paths = {}
+        else:
+            paths = _paths(loaded[1].decode("utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError) as error:
         unread(str(error))
         paths = {}
     for name, folder in sorted(paths.items()):

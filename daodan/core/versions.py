@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from itertools import takewhile
 from pathlib import PurePosixPath
-from string import ascii_letters, digits
+from string import ascii_letters, ascii_lowercase, digits
 
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import Version as PythonVersion
@@ -130,6 +130,24 @@ def python_series(text: str) -> str | None:
     return None
 
 
+def python_minor(spec: str) -> tuple[int, int] | None:
+    """`(major, minor)` of a virtualenv/tox Python spec (`py313`, `3.11`, `cpython-3.11`, `pypy-3.10`, `python3.12`,
+    `cpython3.12-64`), or None when no minor is stated or the spec is a path."""
+    if not isinstance(spec, str) or len(spec) > MAX_LENGTH:
+        return None
+    token = next(iter(spec.split()), "").lower()
+    rest = token.lstrip(ascii_lowercase)
+    if rest != token:
+        rest = rest.removeprefix("-")
+    lead = rest[:len(rest) - len(rest.lstrip(digits + "."))]
+    parts = lead.split(".")
+    if 2 <= len(parts) <= 3 and all(p.isascii() and p.isdigit() for p in parts):
+        return int(parts[0]), int(parts[1])
+    if len(parts) == 1 and parts[0].isascii() and parts[0].isdigit() and int(parts[0]) > 9:
+        return int(parts[0][0]), int(parts[0][1:])
+    return None
+
+
 def python_specs(text, *, tool=False):
     """Return alternative PEP 440 intersections. Poetry owns its extra syntax, including unions."""
     text = _text(text)
@@ -163,14 +181,18 @@ def _cargo(text):
     Cargo metadata is authoritative for resolutions. Only translate the shared SemVer subset
     for offline candidates. Never give an npm union or hyphen range Cargo semantics.
     """
-    if "|" in text or " - " in text or text.startswith("v"):
+    if "|" in text or " - " in text:
         raise ValueError("unsupported Cargo requirement")
     terms = []
     for term in text.split(","):
         term = term.strip()
-        if not term or len(term.lstrip("<>=~^").strip().split()) != 1:
+        body = term.lstrip("<>=~^").strip()
+        if not term or len(body.split()) != 1:
             raise ValueError("invalid Cargo comparator")
-        if term[0].isdigit() and not {"*", "x", "X"}.intersection(term.split(".")):
+        if body.startswith(("v", "V")):
+            raise ValueError("unsupported Cargo requirement")
+        core = term.partition("-")[0].partition("+")[0]
+        if term[0].isdigit() and not {"*", "x", "X"}.intersection(core.split(".")):
             term = "^" + term
         terms.append(term)
     return " ".join(terms)
@@ -213,7 +235,10 @@ class Requirement:
             starts.update(SemVer.parse(str(c.semver)) for c in arm if c.semver is not ANY)
         for start in starts:
             after = start.replace(prerelease=start.prerelease + ".0") if start.prerelease else start.bump_patch()
-            for value in (start, after, start.finalize_version()):
+            candidates = (start, after, start.finalize_version())
+            if start.prerelease:
+                candidates = (*candidates, start.replace(prerelease="0", build=None))
+            for value in candidates:
                 if self._allows(value):
                     yield value
 
@@ -346,7 +371,9 @@ def npm_major(stated: str, *, locked: str = "") -> int | None:
             return None
         major, = majors
         # Open ranges may also admit later majors without having a comparator there.
-        return None if constraint.accepts(str(SemVer(major + 1))) else major
+        if constraint.accepts(str(SemVer(major + 1))) or constraint.accepts(f"{major + 1}.0.0-0"):
+            return None
+        return major
     except (ValueError, TypeError, OverflowError):
         return None
 
@@ -398,9 +425,10 @@ def constrain_tool(tool: str, selected: str, stated: str) -> str:
             return "conflict"
         # Let mise install a prefix directly only when one entire comparator set admits the series.
         from nodesemver import ANY
+        upper_floor = end.replace(prerelease="0")
         for arm in asked.npm.set:
             if all(c.semver is ANY or (c.operator in (">", ">=") and c.test(str(low)))
-                   or (c.operator in ("<", "<=") and SemVer.parse(str(c.semver)) >= end) for c in arm):
+                   or (c.operator in ("<", "<=") and SemVer.parse(str(c.semver)) >= upper_floor) for c in arm):
                 return "keep"
         return "resolve"
     except (ValueError, TypeError, OverflowError):

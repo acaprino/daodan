@@ -1491,11 +1491,11 @@ class CoverageTests(unittest.TestCase):
         coverage = resolve_edges.language_coverage(
             [self.site(1), self.site(2, "read"), self.site(3, lexical=True), self.site(4)],
             [self.edge(1, "project-callable"), self.edge(1, "dead-end"), self.edge(2, "external", external=package),
-             self.edge(4, "project-callable", "uncertain")],
+             self.edge(4, "project-callable")],
             [{"reference_id": 3, "class": "not-asked"}], self.FILES)
         self.assertEqual(coverage["state"], "complete")
         self.assertEqual(coverage["answered"], {"external": 1, "lexical": 1, "project-callable": 2})
-        self.assertEqual((coverage["sites"], coverage["holes"], coverage["uncertain"]), (4, {}, 1))
+        self.assertEqual((coverage["sites"], coverage["holes"], coverage["uncertain"]), (4, {}, 0))
         self.assertEqual((coverage["externals"], coverage["files"]), ({"gomod std@go1.24": 1}, self.FILES))
         self.assertNotIn("violations", coverage)
 
@@ -1508,6 +1508,11 @@ class CoverageTests(unittest.TestCase):
             "hole": ([], [{"reference_id": 1, "class": "no-occurrence"}], self.FILES,
                      {"holes": {"no-occurrence": {"count": 1, "examples": ["a.go:1 f"]}}}),
             "missing file": ([self.edge(1, "project-callable")], [], missing, {"files": missing}),
+            "uncertain": ([self.edge(1, "project-callable", "uncertain")], [], self.FILES, {"uncertain": 1}),
+            "no files": ([self.edge(1, "project-callable")], [], None, {"files": None}),
+            "observed-closed hole": ([self.edge(1, "project-callable", "observed")],
+                                     [{"reference_id": 1, "class": "no-occurrence"}], self.FILES,
+                                     {"answered": {"observed": 1}, "holes": {}}),
         }
         for name, (edges, holes, files, expected) in cases.items():
             with self.subTest(name):
@@ -1978,6 +1983,51 @@ class IndexerStageTests(unittest.TestCase):
         _result, started, _indexed = self.run_stage(
             "scip-go", manifest, lambda project_dir, work_dir, files=None, **given: self.contract("go"))
         self.assertEqual(started, [])
+
+    def test_build_not_indexed_marks_language_partial_in_store_and_states(self):
+        _project, manifest = self.project("go")
+
+        def partial_contract(project_dir, work_dir, files=None, **given):
+            return {**self.contract("go"),
+                    "builds": [{"root": ".", "state": "done"},
+                               {"root": "sub", "state": "failed", "reason": "go build failed"}]}
+
+        result, _started, _indexed = self.run_stage("scip-go", manifest, partial_contract)
+        self.assertEqual(result["languages"]["go"]["state"], "partial")
+        self.assertIn("sub: failed: go build failed", result["languages"]["go"]["reason"])
+        self.assertEqual(resolve_edges.edge_state(manifest)["languages"]["go"]["state"], "partial")
+        with open_snapshot(manifest) as store:
+            _edges, binding, reason = resolve_edges.read_edge_store(resolve_edges.default_edge_store(manifest), store)
+        self.assertIsNone(reason)
+        self.assertEqual(binding["languages"]["go"]["state"], "partial")
+
+    def test_memory_exhausted_detects_memory_limit_reached_gap_and_detail(self):
+        from daodan.core import engine_pass
+
+        log = Path(self.temp.name) / "unused.log"
+        self.assertTrue(engine_pass._memory_exhausted(
+            {"gaps": [{"kind": "memory_limit_reached", "detail": "killed"}]}, log, None))
+        self.assertTrue(engine_pass._memory_exhausted(
+            {"gaps": [{"kind": "build_failed", "detail": "cgroup memory limit exceeded"}]}, log, None))
+        self.assertTrue(engine_pass._memory_exhausted(
+            {"reason": "container hit memory limit"}, log, None))
+        self.assertFalse(engine_pass._memory_exhausted(
+            {"reason": "syntax error", "gaps": [{"kind": "build_failed", "detail": "exit 1"}]}, log, None))
+
+    def test_whole_pass_handles_assemble_graph_failure_without_key_error(self):
+        import contextlib
+        import io
+        from daodan.core import pipeline
+
+        _project, manifest = self.project("go")
+        failed = {pipeline.LinkCalls.NAME: {"available": True, "languages": {}},
+                  pipeline.AssembleGraph.NAME: {"failed": "assembly boom"}}
+        stderr = io.StringIO()
+        with mock.patch.object(pipeline, "run", return_value=failed), contextlib.redirect_stderr(stderr):
+            code = resolve_edges.main([str(manifest), "--whole-pass"])
+        self.assertEqual(code, 1)
+        self.assertIn("assembly boom", stderr.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

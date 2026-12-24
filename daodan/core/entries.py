@@ -228,23 +228,29 @@ def _assignments(assigned: dict, file: str, source: bytes, root) -> list[tuple[s
     return assigned[file]
 
 
-def _bound_receiver(node, source: bytes, member: str) -> bool:
-    """ECMAScript Function.prototype.bind preserves the target. An index typically sees an
-    assignment of a call result here, without the identity of its bound target."""
+def _bind_call(node, source: bytes) -> tuple[str, int] | None:
+    """For `this.<member>.bind(this, ...)`, return `(member, arg_count)`; else None."""
     if node.type != "call_expression" or node.has_error:
-        return False
+        return None
     callee = node.child_by_field_name("function")
     if callee is None or callee.type != "member_expression":
-        return False
+        return None
     method = callee.child_by_field_name("object")
     bind = callee.child_by_field_name("property")
     if method is None or method.type != "member_expression" or bind is None or _text(source, bind) != "bind":
-        return False
+        return None
     obj = method.child_by_field_name("object")
     prop = method.child_by_field_name("property")
     arguments = _arguments(node, source)
-    return (obj is not None and obj.type == "this" and prop is not None and _text(source, prop) == member
-            and len(arguments) == 1 and arguments[0][1].type == "this")
+    if obj is not None and obj.type == "this" and prop is not None and arguments and arguments[0][1].type == "this":
+        return _text(source, prop), len(arguments)
+    return None
+
+
+def _bound_receiver(node, source: bytes, member: str) -> bool:
+    """ECMAScript Function.prototype.bind preserves the target. An index typically sees an
+    assignment of a call result here, without the identity of its bound target."""
+    return _bind_call(node, source) == (member, 1)
 
 
 def _held(node, source: bytes, grammar: str) -> bool:
@@ -277,6 +283,16 @@ def _function(facts: flows.Facts, classes: dict, anonymous: set, parsed: tuple, 
     variable that shares its name with a function is none (`len(items)`)."""
     (source, root, grammar), file = parsed, ref["file"]
     text, line, column = _text(source, node), node.start_point[0] + 1, node.start_point[1]
+    if node.type == "call_expression" and grammar in ("javascript", "typescript", "tsx"):
+        bound = _bind_call(node, source)
+        if bound is not None:
+            bound_member, arg_count = bound
+            caller = facts.node(ref.get("caller")) or f"{file}::{flows.MODULE}"
+            if arg_count == 1:
+                symbol, why = _method(facts, classes, file, line, bound_member)
+                return (symbol, None, "classe") if symbol else (caller, f"handler {text} not resolved: {why}", None)
+            return (caller,
+                    f"handler {text} not resolved: bound method with extra arguments is not resolved statically", None)
     receiver = node.child_by_field_name("object")
     member = node.child_by_field_name("property") or node.child_by_field_name("attribute")
     places = [member, node] if member is not None else [node] if node.named_child_count == 0 else []
@@ -285,11 +301,16 @@ def _function(facts: flows.Facts, classes: dict, anonymous: set, parsed: tuple, 
         owner = _holder(classes, file, line)
         values = [value for target, at, value in _assignments(assigned, file, source, root) if owner
                   and target == text and owner["line"] <= at[0] <= (owner["end"] or owner["line"])]
-        if (values and receiver.type == "this" and grammar in ("javascript", "typescript", "tsx")
-                and all(_bound_receiver(value, source, name) for value in values)):
-            symbol, why = _method(facts, classes, file, line, name)
-            if symbol:
-                return symbol, None, "classe"
+        if values and receiver.type == "this" and grammar in ("javascript", "typescript", "tsx"):
+            if all(_bound_receiver(value, source, name) for value in values):
+                symbol, why = _method(facts, classes, file, line, name)
+                if symbol:
+                    return symbol, None, "classe"
+            elif any((bound := _bind_call(value, source)) is not None and bound[0] == name and bound[1] > 1
+                     for value in values):
+                return (facts.node(ref.get("caller")) or f"{file}::{flows.MODULE}",
+                        f"handler {text} not resolved: bound method with extra arguments is not resolved statically",
+                        None)
         if values:
             # A type index may identify the declared method even when an instance field shadows it.
             if grammar == "python":

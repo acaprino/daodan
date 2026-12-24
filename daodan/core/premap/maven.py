@@ -101,6 +101,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     from daodan.core.premap import jvm_files
 
     units, workspaces, packages, gaps, seen_pkgs, central, starts = [], [], [], [], set(), {}, []
+    seen_roots: set[str] = set()
+    pom_folders = {_folder(p) for p in getattr(getattr(context, "inventory", None), "files", ())
+                   if PurePosixPath(p).name == FILE}
     for command, result in zip(commands, results):
         root = result.get("root") or "/"
         text = result["stdout"] or ""
@@ -108,7 +111,12 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             gaps.append({"kind": "model_failed", "path": command["cwd"],
                          "detail": f"mvn help:effective-pom: {quoted(result['stderr'] or text)[-300:]}"})
             continue
-        tree = ET.fromstring(text[text.index("<"):], ET.XMLParser(target=ET.TreeBuilder(insert_comments=True)))
+        try:
+            tree = ET.fromstring(text[text.index("<"):], ET.XMLParser(target=ET.TreeBuilder(insert_comments=True)))
+        except (ET.ParseError, ValueError) as error:
+            gaps.append({"kind": "model_failed", "path": command["cwd"],
+                         "detail": f"mvn help:effective-pom invalid XML: {error}"})
+            continue
         projects = [tree] if tree.tag == f"{NS}project" else tree.findall(f"{NS}project")
 
         def rel(path: str | None) -> str | None:
@@ -117,14 +125,33 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             value = posixpath.relpath(posixpath.normpath(path), root)
             return None if value.startswith("..") else value
 
-        found = {}
+        raw_projects = []
         for project in projects:
             key = f"{_text(project, f'{NS}groupId')}:{_text(project, f'{NS}artifactId')}"
-            folder = rel(posixpath.dirname(_text(project, f"{NS}build/{NS}directory") or ""))
+            build_dir = _text(project, f"{NS}build/{NS}directory") or ""
+            raw_projects.append((project, key, rel(posixpath.dirname(build_dir)) if build_dir else None))
+        direct_candidates = {cand for _, _, cand in raw_projects if cand is not None}
+
+        def project_folder(candidate: str | None) -> str | None:
+            if candidate is None or not pom_folders or candidate in pom_folders:
+                return candidate
+            cur = candidate
+            while cur != ".":
+                cur = _folder(cur)
+                if cur in pom_folders and cur not in direct_candidates:
+                    return cur
+            return candidate
+
+        found = {}
+        for project, key, candidate in raw_projects:
+            folder = project_folder(candidate)
             if folder is not None:
                 found[key] = (project, folder)
         folders = {folder for _, folder in found.values()}
         for key, (project, folder) in found.items():
+            if folder in seen_roots:
+                continue
+            seen_roots.add(folder)
             manifest = posixpath.join(folder, FILE).removeprefix("./")
             # Maven has already folded active profiles into the direct <modules> of each effective POM.
             members = set()
@@ -143,12 +170,16 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 workspaces.append({"tool": "maven", "root": folder, "members": sorted(members)})
             sources = [rel(_text(project, f"{NS}build/{NS}{tag}"))
                        for tag in ("sourceDirectory", "testSourceDirectory")]
-            for plugin in project.findall(f"{NS}build/{NS}plugins/{NS}plugin"):  # the folders a plugin compiles
+            plugin_nodes = project.findall(f"{NS}build/{NS}plugins/{NS}plugin")
+            excludes = {}
+            plugins = {}
+            for plugin in plugin_nodes:
+                artifact_id = _text(plugin, f"{NS}artifactId")
+                if artifact_id is not None:
+                    plugins[artifact_id] = plugin
                 sources += [rel((node.text or "").strip()) for held, tag in PLUGIN_SOURCES
                             for node in plugin.iterfind(f".//{NS}{held}/{NS}{tag}")]
-            excludes = {}
-            for plugin in project.findall(f"{NS}build/{NS}plugins/{NS}plugin"):
-                if _text(plugin, f"{NS}artifactId") != "maven-compiler-plugin":
+                if artifact_id != "maven-compiler-plugin":
                     continue
                 for held, tag, where in EXCLUDES:  # the plugin's configuration and its executions'
                     compiled = rel(_text(project, f"{NS}build/{NS}{where}"))
@@ -157,12 +188,14 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                         excludes.setdefault(compiled, set()).update(patterns - {""})
             registries = {origin(_text(repository, f"{NS}url")) for held, tag in REPOSITORIES
                           for repository in project.findall(f"{NS}{held}/{NS}{tag}")} - {None}
-            all_deps = {f"{_text(d, f'{NS}groupId')}:{_text(d, f'{NS}artifactId')}"
-                        for d in project.findall(f"{NS}dependencies/{NS}dependency")
-                        if _text(d, f"{NS}groupId") and _text(d, f"{NS}artifactId")}
+            dep_nodes: dict[str, ET.Element] = {}
+            for dep in project.findall(f"{NS}dependencies/{NS}dependency"):
+                gid, aid = _text(dep, f"{NS}groupId"), _text(dep, f"{NS}artifactId")
+                if gid and aid:
+                    dep_nodes.setdefault(f"{gid}:{aid}", dep)
+            all_deps = set(dep_nodes)
             for coord in sorted(all_deps - set(found)):
-                node = next(d for d in project.findall(f"{NS}dependencies/{NS}dependency")
-                            if f"{_text(d, f'{NS}groupId')}:{_text(d, f'{NS}artifactId')}" == coord)
+                node = dep_nodes[coord]
                 model, line = _location(node, "version")
                 written = found.get(":".join(model.split(":")[:2])) if model else None
                 if written is not None and written[0] is not project:  # another reactor pom writes the version
@@ -176,8 +209,6 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 elif (coord.casefold(), manifest) not in seen_pkgs:
                     seen_pkgs.add((coord.casefold(), manifest))
                     packages.append({"ecosystem": "maven", "name": coord, "declared_in": manifest})
-            plugins = {_text(plugin, f"{NS}artifactId"): plugin
-                       for plugin in project.findall(f"{NS}build/{NS}plugins/{NS}plugin")}
             for artifact, goals, needs in STARTS:
                 plugin = plugins.get(artifact)
                 if plugin is None or (needs and not _text(plugin, f"{NS}configuration/{NS}{needs}")):

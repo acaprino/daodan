@@ -12,7 +12,7 @@ function stop(message, code) {
   process.stderr.write(`daodan-angular-workspace: ${message}\n`);
   process.exit(code);
 }
-const first = (error) => String(error?.message ?? error).split('\n')[0].slice(0, 300);
+const first = (error) => String(error?.message ?? error).split('\n')[0];
 
 const folder = process.cwd();
 const from = createRequire(`${folder}/`);

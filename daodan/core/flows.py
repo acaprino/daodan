@@ -1393,6 +1393,8 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         members = {id(rule): facts.property_functions(rule["actions_in"]) for rule in rules if rule.get("actions_in")}
         plain, sent, heard = [], [], []
         undecided: dict[tuple, dict] = {}  # the calls whose destination the static analysis leaves open, once per site
+        from daodan.core import link_strategies
+        link_router = link_strategies.default_link_router()
         for ref in view["references"]:
             target = facts.named(ref.get("target_id")) if ref["resolution"] == "resolved" else None
             named = facts.node(ref.get("caller"))
@@ -1418,9 +1420,8 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                         "node": (facts.node(named_callback[0]) if len(named_callback) == 1 else None) or caller})
             # Delegate cross-boundary IPC calls (e.g. Tauri invoke -> Rust command) to the registered link router.
             native = None
-            from daodan.core import link_strategies
-            for ipc_match, ipc_gap in link_strategies.default_link_router().match_ref(ref, facts, caller, site):
-                if ipc_match is not None:
+            for ipc_match, ipc_gap in link_router.match_ref(ref, facts, caller, site):
+                if ipc_match is not None and ipc_match.kind == "ipc_command":
                     native = ipc_match.attributes["native"]
                     calls.append({"from": ipc_match.source, "to": ipc_match.target, "site": ipc_match.site,
                                   "target_site": ipc_match.attributes["target_site"],
@@ -1775,11 +1776,15 @@ def _links_reader_digest() -> str:
     digest = hashlib.sha256()
     for path in (Path(__file__), SCRIPT_DIR / "binder.py", SCRIPT_DIR / "edge_view.py", SCRIPT_DIR / "edge_store.py", SCRIPT_DIR / "entries.py",
                  SCRIPT_DIR / "entry_points" / "__init__.py", SCRIPT_DIR / "entry_points" / "flow_entries.py",
+                 SCRIPT_DIR / "entry_points" / "frameworks.py",
                  SCRIPT_DIR / "entry_points" / "desktop.py", SCRIPT_DIR / "script_discovery" / "launchers.py",
                  SCRIPT_DIR / "stack_recognition.py", SCRIPT_DIR.parent / "data" / "service-registry.json",
                  SCRIPT_DIR / "entry_points" / "noir.py", SCRIPT_DIR / "link_types.py", SCRIPT_DIR / "link_strategies.py",
                  *(Path(source.__file__) for source in (*FRAMEWORK_SOURCES, *TEMPLATE_SOURCES)),
-                 SCRIPT_DIR / "entry_points" / "angular_templates.mjs", SCRIPT_DIR / "technologies.py",
+                 SCRIPT_DIR / "entry_points" / "angular_templates.mjs",
+                 SCRIPT_DIR / "entry_points" / "astro_templates.mjs",
+                 SCRIPT_DIR / "entry_points" / "nuxt_pages.mjs",
+                 SCRIPT_DIR / "technologies.py",
                  SCRIPT_DIR / "premap" / "python_build.py", SCRIPT_DIR / "languages" / "rust.py",
                  SCRIPT_DIR / "engine_pass.py", SCRIPT_DIR.parent / "data" / "entry-queries.json",
                  SCRIPT_DIR / "http_wrappers.py", SCRIPT_DIR / "memory_stores.py",

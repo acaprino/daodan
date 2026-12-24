@@ -171,7 +171,13 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             value = posixpath.relpath(posixpath.normpath(path), root)
             return None if value.startswith("..") else value
 
-        records = [json.loads(line[1:]) for line in (result["stdout"] or "").split("\n") if line.startswith(SEPARATOR)]
+        try:
+            records = [json.loads(line[1:]) for line in (result["stdout"] or "").split("\n")
+                       if line.startswith(SEPARATOR)]
+        except ValueError as error:
+            gaps.append({"kind": "model_failed", "path": command["cwd"],
+                         "detail": f"gradle model output unreadable: {error}"})
+            continue
         builds, scripted = [r for r in records if r["kind"] == "build"], []
         detail = quoted(result["stderr"])[-400:]
         if not builds and command["cwd"] not in seen:  # one an earlier command printed is that command's build

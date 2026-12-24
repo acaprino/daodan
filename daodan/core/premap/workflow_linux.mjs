@@ -74,42 +74,87 @@ function literal(value) {
   return typeof value === 'number' || typeof value === 'boolean';
 }
 
-function ubuntu(job, eligible) {
+const EXPR = /\$\{\{(?:[^'$}]|\$(?!\{\{)|'[^']*'|\}(?!\}))*\}\}/g;
+
+function resolveLabel(label, inputs) {
+  if (!label.includes('${{')) return label;
+  const trimmed = label.trim();
+  if (trimmed.startsWith('${{') && trimmed.endsWith('}}')) {
+    const matches = [...trimmed.matchAll(EXPR)];
+    if (matches.length === 1 && matches[0][0] === trimmed) {
+      return expression(trimmed, inputs);
+    }
+  }
+  let replaced = false;
+  const out = label.replace(EXPR, match => {
+    replaced = true;
+    const value = expression(match, inputs);
+    if (typeof value !== 'string' && typeof value !== 'number' && typeof value !== 'boolean') {
+      throw new Error('unresolved CI label expression');
+    }
+    return String(value);
+  });
+  if (!replaced || out.includes('${{')) throw new Error('unresolved CI label expression');
+  return out;
+}
+
+function ubuntu(job, eligible, ubuntuRows) {
   const allowed = condition(job.if, {github});
   if (allowed === false) return false;
   if (job.container || allowed !== true) return;
   const labels = job['runs-on'];
   const label = Array.isArray(labels) && labels.length === 1 ? labels[0] : labels;
   if (typeof label !== 'string') return;
-  if (label.startsWith('windows-') || label.startsWith('macos-')) return false;
+  if (!label.includes('${{') && (label.startsWith('windows-') || label.startsWith('macos-'))) return false;
   const matrix = job.strategy?.matrix;
-  let choice, preferred;
+  let choice, preferred, sawForeign = false, sawUnresolved = false;
   const candidates = matrix === undefined ? [null] : rows(matrix);
+  if (matrix !== undefined && !candidates.length) return;
   for (const [index, row] of candidates.entries()) {
     let os;
     try {
-      os = label.startsWith('${{') ? expression(label, {matrix: row}) : label;
-    } catch { continue; }
-    if (typeof os !== 'string' || !os.startsWith('ubuntu-')) continue;
+      os = resolveLabel(label, {matrix: row});
+    } catch { sawUnresolved = true; continue; }
+    if (typeof os !== 'string' || !os) { sawUnresolved = true; continue; }
+    if (os.startsWith('windows-') || os.startsWith('macos-')) { sawForeign = true; continue; }
+    if (!os.startsWith('ubuntu-')) { sawUnresolved = true; continue; }
+    ubuntuRows.push(row);
     if (row && Object.values(row).every(literal)) eligible.set(index, row);
     if (os === 'ubuntu-24.04') preferred ??= {matrix: row, os};
-    if (!choice || os === 'ubuntu-latest') choice = {matrix: row, os};
+    else if (os === 'ubuntu-latest') { if (choice?.os !== 'ubuntu-latest') choice = {matrix: row, os}; }
+    else choice ??= {matrix: row, os};
   }
-  return preferred ?? choice;
+  if (preferred || choice) return preferred ?? choice;
+  if (sawForeign && !sawUnresolved) return false;
+}
+
+function stepApplies(stepIf, matrix, ubuntuRows) {
+  if (!matrix) return matrix ?? null;
+  if (ubuntuRows.length > 1) {
+    let allFalse = true;
+    for (const row of ubuntuRows) {
+      const verdict = condition(stepIf, {matrix: row, github, runner: {os: 'Linux'}});
+      if (verdict === true) return true;
+      if (verdict !== false) allFalse = false;
+    }
+    return allFalse ? false : null;
+  }
+  return condition(stepIf, {...matrix, github, runner: {os: 'Linux'}});
 }
 
 for (const job of Object.values(doc?.jobs ?? {})) {
   if (!job || typeof job !== 'object') continue;
   delete job.daodanMatrix;
   const eligible = new Map();
-  const matrix = ubuntu(job, eligible);
+  const ubuntuRows = [];
+  const matrix = ubuntu(job, eligible, ubuntuRows);
   job.daodanUbuntu = matrix ? true : (matrix ?? null);
   job.daodanRunner = matrix?.os ?? null;
   if (!Array.isArray(job.steps)) continue;
   for (const step of job.steps) {
     if (!step || typeof step !== 'object') continue;
     delete step.daodanRows;
-    step.daodanUbuntu = matrix ? condition(step.if, {...matrix, github, runner: {os: 'Linux'}}) : (matrix ?? null);
+    step.daodanUbuntu = stepApplies(step.if, matrix, ubuntuRows);
     const shell = step.shell ?? job.defaults?.run?.shell ?? doc.defaults?.run?.shell ?? 'bash';
     if (!eligible.size || !['bash', 'sh'].includes(shell) || typeof step.run !== 'string'
         || !step.run.includes('${{')) continue;

@@ -25,16 +25,10 @@ class Router(Generic[K, T]):
         self._by_key[key] = target
         return target
 
-    def get(self, key: K, default: T | None = None) -> T | None:
-        return self._by_key.get(key, default)
-
     def require(self, key: K) -> T:
         if key not in self._by_key:
             raise KeyError(f"{self.name}: unknown route {key!r} (registered: {', '.join(map(str, self._by_key))})")
         return self._by_key[key]
-
-    def keys(self) -> tuple[K, ...]:
-        return tuple(self._by_key)
 
     def values(self) -> tuple[T, ...]:
         """Unique registered targets in registration order."""
@@ -49,9 +43,6 @@ class Router(Generic[K, T]):
 
     def __contains__(self, key: object) -> bool:
         return key in self._by_key
-
-    def __len__(self) -> int:
-        return len(self._by_key)
 
 
 class CatalogRouter(Generic[T]):

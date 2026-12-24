@@ -175,9 +175,14 @@ def _plan(context) -> dict:
     """`{"jobs": {folder: [(job, [component, ...]), ...]}, "gaps": [...]}`: the templates to read in each folder, one job
     for each (file, range) with the components that use it, in the order the folder's command lists them; and the gaps
     of what cannot be read before the compiler runs."""
+    cached = getattr(context, "_angular_plan", None)
+    if cached is not None:
+        return cached
     folders, gaps, by_folder = frameworks.nearest_first(frameworks.folders(context, PACKAGES)), [], {}
     if not folders:
-        return {"jobs": {}, "gaps": []}
+        plan = {"jobs": {}, "gaps": []}
+        context._angular_plan = plan
+        return plan
     for file in context.inventory.files:
         header = context.inventory.headers[file]
         if header.get("language") != "typescript":
@@ -195,7 +200,9 @@ def _plan(context) -> dict:
                 jobs = by_folder.setdefault(folder, {})
                 jobs.setdefault((relative["f"], tuple(relative.get("r", ()))), (relative, []))[1].append(
                     {"file": file, "class": component["class"], "line": component["line"], "template": template["f"]})
-    return {"jobs": {folder: [pair for _, pair in sorted(by_folder[folder].items())] for folder in sorted(by_folder)}, "gaps": gaps}
+    plan = {"jobs": {folder: [pair for _, pair in sorted(by_folder[folder].items())] for folder in sorted(by_folder)}, "gaps": gaps}
+    context._angular_plan = plan
+    return plan
 
 
 def commands(context: FactContext) -> list[NativeCommand] | None:

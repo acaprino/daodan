@@ -164,7 +164,9 @@ def _build_target_kinds(store: SnapshotStore, sem_db) -> dict[str, str]:
                 for text in signature.get(key) or ()}
 
     protocols = {decl_id for decl_id in set(owners.values()) if (decl := declarations.get(decl_id))
-                 and "bases_complete" in decl and written(decl, "bases") & _PROTOCOLS}
+                 and "bases_complete" in decl
+                 and not (decl.get("bases") == [] and decl.get("bases_complete") is True)
+                 and written(decl, "bases") & _PROTOCOLS}
     kinds = {}
     for decl_id, decl in declarations.items():
         if decl.get("contract"):
@@ -188,6 +190,16 @@ def classify_target_kind(store: SnapshotStore, target_id: str | None) -> str | N
         return None
     with semantic_store.semantic_reader(store) as sem_db:
         return _build_target_kinds(store, sem_db).get(target_id, "concrete")
+
+
+_SIBLING_LANGUAGES = {
+    "typescript": ("typescript", "javascript"),
+    "javascript": ("typescript", "javascript"),
+    "java": ("java", "kotlin"),
+    "kotlin": ("java", "kotlin"),
+    "c": ("c", "cpp"),
+    "cpp": ("c", "cpp"),
+}
 
 
 def _store_answer(rows, target_kinds: dict, *, complete: bool = True) -> dict | None:
@@ -230,6 +242,8 @@ def _store_answer(rows, target_kinds: dict, *, complete: bool = True) -> dict | 
         elif not direct and len(implemented) == 1 and not external:
             if not complete:
                 return {"target": None, "row": reached[0], "candidate": "partial-index"}
+            if target_kinds[implemented[0]] != "concrete":
+                return {"target": None, "row": reached[0], "candidate": "declaration-only"}
             target = implemented[0]
     if target is not None:
         return {"target": target, "row": next(row for row in reached if row["target_id"] == target),
@@ -358,6 +372,7 @@ def load_edge_view(
 
         engine_pass = None
         languages_covered: dict[str, dict] = {}
+        missing: set[str] = set()
         types_added: dict[str, list] = {}  # the type packages a language's indexer installed (`name@version`)
         environments = {}
         if not edge_path.is_file():
@@ -414,6 +429,16 @@ def load_edge_view(
         conflicts: list[dict] = []
         disagreements = 0
 
+        def _language_complete(language: str) -> bool:
+            if languages_covered.get(language, {}).get("state") != "complete":
+                return False
+            for sibling in _SIBLING_LANGUAGES.get(language, (language,)):
+                if sibling in missing:
+                    return False
+                if sibling in languages_covered and languages_covered[sibling].get("state") != "complete":
+                    return False
+            return True
+
         rows = sem_db.execute(
             "SELECT id, kind, file, caller, target_id, resolution, payload FROM sem_references "
             "WHERE kind IN ('call','read') ORDER BY file, l0, c0, id"
@@ -464,7 +489,7 @@ def load_edge_view(
                 if ends:
                     record["observations"] = [ends[key] for key in sorted(ends)]
             static = [row for row in found_rows if row["confidence"] != OBSERVED]
-            complete = all(languages_covered.get(row["language"], {}).get("state") == "complete" for row in static)
+            complete = all(_language_complete(row["language"]) for row in static)
             answer = _store_answer(static, target_kinds, complete=complete)
             if answer is None:
                 # No proven answer from the store: the lexical one stands, and a hole says why the store has
@@ -472,7 +497,9 @@ def load_edge_view(
                 if ref_id in holes:
                     record["hole"] = holes[ref_id]
                 if res_state != "resolved":
-                    answer = _store_answer([row for row in found_rows if row["confidence"] == OBSERVED], target_kinds)
+                    observed = _store_answer([row for row in found_rows if row["confidence"] == OBSERVED], target_kinds)
+                    if observed is not None and "candidate" not in observed:
+                        answer = observed
             if answer is not None:
                 found, row = answer["target"], answer["row"]
                 eng_resolver = row.get("resolver")
@@ -525,8 +552,10 @@ def load_edge_view(
                                       confidence=None, provenance=[], target_kind=None,
                                       reason=eng_reason or answer["candidate"])
                 else:
+                    obs_conf = OBSERVED if row.get("confidence") == OBSERVED else None
                     record.update(target_id=None, resolution="unresolved", resolver=eng_resolver,
-                                  confidence=None, provenance=[], target_kind=None, reason=answer["reason"])
+                                  confidence=obs_conf, provenance=[eng_resolver] if obs_conf else [],
+                                  target_kind=None, reason=answer["reason"])
                     if answer.get("binding_id"):
                         record["binding_id"] = answer["binding_id"]
                     value_id = answer.get("value_id")

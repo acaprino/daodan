@@ -175,7 +175,12 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         data = shown[rel]
         name = PurePosixPath(rel).name
         cwd = _parent(rel)
-        lines = command_nodes.json_lines(context.inventory.text(rel) or "{}")
+        try:
+            lines, partial = command_nodes.json_lines(context.inventory.text(rel) or "{}"), False
+        except (ValueError, LookupError):
+            lines, partial = {}, True
+            gaps.append({"kind": "model_partial", "path": rel,
+                         "detail": "JSON declaration lines unavailable for tsconfig."})
         refs = [r.get("path", "") for r in (data.get("references") or []) if isinstance(r, dict) and r.get("path")]
         if refs:
             label = "build" if name == "tsconfig.json" else f"build:{name}"
@@ -190,7 +195,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             argv = [*CLI, "--noEmit", "-p", name] if no_emit else [*CLI, "-p", name]
             line = lines.get(("compilerOptions",)) or 1
             node = command_nodes.tool_node(rel, rel, line, label, argv)
-        listings.append({"path": rel, "nodes": [{**node, "root": cwd}], "partial": False})
+        listings.append({"path": rel, "nodes": [{**node, "root": cwd}], "partial": partial})
 
     builds.sort(key=lambda item: (item["root"], item["declared_in"]))
     facts = {k: v for k, v in (("units", list(units.values())), ("builds", builds), ("command_files", listings)) if v}

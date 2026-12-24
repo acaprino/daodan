@@ -35,9 +35,10 @@ MAX_HEAP_MIB = 1024  # V8 old space on the host. A killed Node is a failed check
 HEAP_OPTION = f"--max-old-space-size={MAX_HEAP_MIB}"
 MAX_OUTPUT_BYTES = 16 * 1024 * 1024  # bound the JSON before expanding it into Python objects
 MAX_ITEMS = 100_000  # all lists across the whole component tree, before normalization
-UNSET = "NODE_"  # what Node reads as its own options or module paths
+UNSET = ("NODE_", "NPM_CONFIG_")  # what Node and npm read as options, module paths or config
 _failed: dict[str, Gap] = {}  # an install that failed, by tool: it is not tried again in this process
 _failed_lock = threading.Lock()
+_INSTALL_LOCK = threading.Lock()
 
 
 def _remembered(function):
@@ -113,7 +114,7 @@ def node(project: Path) -> Path:
 def _installed(project: Path) -> tuple[Path, Path]:
     """`cli()` and `node(project)`, the release first: without it Node is not downloaded. A first install's lines go to
     stderr: the stdio MCP server and `snapshot.py hook` reach a run, and their stdout is a protocol stream."""
-    with contextlib.redirect_stdout(sys.stderr):
+    with _INSTALL_LOCK, contextlib.redirect_stdout(sys.stderr):
         script = cli()
         return script, node(project)
 
@@ -159,15 +160,20 @@ def _folder():
     except OSError as error:
         raise Gap(f"stack-analyser's folder could not be made: {error}",
                   f"free space on the drive of {tempfile.gettempdir()}, then analyze again") from error
+    failed = False
     try:
         # The folder's own name: Windows may give TEMP as a short one (`RUNNER~1`), which `read_source` takes for a swap.
         yield Path(made.name).resolve()
+    except BaseException:
+        failed = True
+        raise
     finally:
         try:
             made.cleanup()
         except OSError as error:
-            raise Gap("stack-analyser's temporary files could not be removed",
-                      f"check permissions and remove {made.name}") from error
+            if not failed:
+                raise Gap("stack-analyser's temporary files could not be removed",
+                          f"check permissions and remove {made.name}") from error
 
 
 def _start(argv: list[str], folder: Path) -> subprocess.CompletedProcess:

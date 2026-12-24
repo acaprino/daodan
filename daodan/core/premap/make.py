@@ -39,7 +39,6 @@ from daodan.core.paths import inside
 NAME, VERSION, RANK = "make", "4.3", "model"  # GNU Make of the container's image (Ubuntu 24.04)
 CACHE_KEYS = ("make-command-files-v6",)
 COMMAND_NODES = True
-DOWNLOAD = ()  # the image's own
 MAKEFILES = ("GNUmakefile", "makefile", "Makefile")  # what GNU Make reads in a folder, in that order
 # Only file names distinguish these dialects, among the files no dry run read. The pattern never reads a makefile.
 OTHERS = re.compile(r"(?i)^(makefile\..+|.+\.(mak|mms)|descrip\.mms)$")  # makefiles GNU Make does not read
@@ -72,9 +71,15 @@ def own_configure(has) -> bool:
 def configured(context) -> set[str]:
     """The folders of the snapshot whose Makefile a configure of the project's own writes (`own_configure`), each file
     looked for on disk as the preparation looks, none read."""
+    from daodan.core.premap import autotools
     folders = {_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name == "Makefile.in"}
-    return {folder for folder in folders
-            if own_configure(lambda name, folder=folder: (Path(context.root) / folder / name).is_file())}
+
+    def present(folder: str, name: str) -> bool:
+        path = Path(context.root) / folder / name
+        # A linked configure.ac/configure.in still marks an Autotools folder (never read on the host).
+        return path.is_file() and (name in autotools.CONFIGURES or not path.is_symlink())
+
+    return {folder for folder in folders if own_configure(lambda name, folder=folder: present(folder, name))}
 
 
 def commands(context: FactContext) -> list[NativeCommand] | None:
@@ -82,7 +87,7 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
     folders = sorted({_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name in MAKEFILES} | own,
                      key=lambda f: (f.count("/"), f))
     configure = (f"{{ {CONFIGURE} ; }} > /tmp/daodan-configure.log 2>&1"
-                 " || { tail -n 20 /tmp/daodan-configure.log >&2; exit 3; }; exec " + " ".join(DRY_RUN))
+                 ' || { rc=$?; tail -n 20 /tmp/daodan-configure.log >&2; exit "$rc"; }; exec ' + " ".join(DRY_RUN))
     return [{"tool": "make", "argv": ["sh", "-c", configure] if folder in own else list(DRY_RUN), "cwd": folder,
              "env": {"LC_ALL": "C"}, "phase": "execute"} for folder in folders] or None
 
@@ -236,7 +241,7 @@ def _writes(name: str, entry: dict) -> bool:
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     from daodan.core.container import WORKDIR
     files, own = set(context.inventory.files), configured(context)
-    units, command_files, gaps, places, read_files = [], [], [], {}, set()
+    units, command_files, gaps, read_files = [], [], [], set()
     for command, result in zip(commands, results):
         folder, stdout = command["cwd"], result["stdout"] or ""
         ran = "./configure, then make -pn" if folder in own else "make -pn"
@@ -288,7 +293,6 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             manifest = path(rules[name]["from"] or "Makefile")
             if folder in own and manifest == path("Makefile"):  # the Makefile the configure wrote from it
                 manifest = path("Makefile.in")
-            places[path(name)] = name
             units.append({"name": name, "kind": "make-target", "root": folder, "manifest": manifest,
                           "source_roots": sorted({_folder(s) for s in sources}), "depends_on": sorted(edges),
                           "config": {"sources": sorted(sources),

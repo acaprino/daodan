@@ -615,9 +615,14 @@ def main(argv: list[str]) -> int:
                           "diagnostics": _diagnostics(output)})
             if (WORK / "index.scip").is_file():
                 record.update(state="indexed", index=f"index-{number}.scip")
+                if code != 0:
+                    ended = "timed out" if code is None else f"ended with exit code {code}"
+                    cause = f"scip-clang {ended}"
+                    record["cause"] = f"{record['cause']}; {cause}" if record.get("cause") else cause
                 shutil.move(str(WORK / "index.scip"), str(out / record["index"]))
             else:
-                record.update(state="failed", cause="scip-clang wrote no index")
+                ended = "timed out" if code is None else f"ended with exit code {code}"
+                record.update(state="failed", cause=f"scip-clang wrote no index ({ended})")
         results.append(record)
     (out / "result.json").write_text(json.dumps({"units": results, "peak_mb": _peak()}, indent=1) + "\n",
                                      encoding="utf-8")

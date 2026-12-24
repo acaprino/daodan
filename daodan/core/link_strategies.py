@@ -82,10 +82,14 @@ class IpcCommandAdapter:
         declaration = facts.declarations.get(lexical) if facts is not None else None
         if (command and declaration and declaration["file"].endswith(".rs") and not edge_view.uncertainty(ref)
                 and (ref.get("target_id") == lexical or edge_view.into_command_sdk(ref))):
+            target = facts.node(lexical)
+            if target is None:
+                return None, {"site": site, "symbol": caller,
+                              "reason": "Tauri invoke: target function has no graph node"}
             return LinkMatch(
                 kind=self.kind,
                 source=caller,
-                target=facts.node(lexical),
+                target=target,
                 site=site,
                 confidence="dedotto",
                 resolver="tauri-invoke",

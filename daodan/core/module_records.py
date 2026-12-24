@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import tempfile
 from pathlib import Path
 
@@ -198,10 +197,26 @@ def _evidence(inventory: _Inventory, text: str) -> dict:
         return {"path": path, "line": cited_line, "resolved": True}
     record = {"path": path, "line": None, "resolved": True}
     if anchor:
-        for number, line in enumerate(inventory.text(path).split("\n"), 1):
-            match = re.match(r"^#{1,6}\s+(.*?)\s*#*\s*$", line)
-            if match and slug(re.sub(r"[`*]", "", match.group(1))) == slug(anchor):
-                record["line"] = number
+        from daodan.core.manifest_syntax import tree
+        try:
+            root, said, picked = tree("markdown", inventory.text(path), strict=False)
+        except (ValueError, LookupError) as error:
+            record.update(resolved=False, reason=str(error))
+            return record
+        target = slug(anchor)
+        for heading in picked(root, ("atx_heading", "setext_heading")):
+            content = (heading.child_by_field_name("heading_content")
+                       or next((c for c in heading.named_children
+                                if c.type in ("inline", "paragraph", "heading_content")), None))
+            if content is None:
+                continue
+            heading_text = said(content).strip()
+            if heading.type == "atx_heading" and heading_text.endswith("#"):
+                stripped = heading_text.rstrip("#")
+                if not stripped or stripped[-1] in (" ", "\t"):
+                    heading_text = stripped.strip()
+            if slug(heading_text.replace("`", "").replace("*", "")) == target:
+                record["line"] = heading.start_point[0] + 1
                 break
         else:
             record.update(resolved=False, reason=f"heading #{anchor} not found in {path}")

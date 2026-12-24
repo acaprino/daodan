@@ -26,29 +26,46 @@ function component(text) {
     out.blocks.push({ line: style.loc.start.line, lang: (style.lang || "css").toLowerCase(), scoped: Boolean(style.scoped),
       module: name, text: style.content });
   }
-  for (const script of [descriptor.script, descriptor.scriptSetup]) {
+  let compiled = null;
+  if (descriptor.scriptSetup || descriptor.script) {
+    try {
+      compiled = sfc.compileScript(descriptor, { id: "daodan" });
+    } catch (error) {
+      out.bindingsError = String(error.message || error).slice(0, 200);
+    }
+  }
+  for (const [script, ast] of [
+    [descriptor.script, compiled && compiled.scriptAst],
+    [descriptor.scriptSetup, compiled && compiled.scriptSetupAst],
+  ]) {
     if (!script) continue;
     const base = script.loc.start.line - 1;
+    if (Array.isArray(ast)) {
+      for (const node of ast) {
+        if (node.type !== "ImportDeclaration" || node.importKind === "type" || !node.source || typeof node.source.value !== "string") continue;
+        const line = base + (node.loc ? node.loc.start.line : 1);
+        const names = (node.specifiers || [])
+          .filter((s) => s.importKind !== "type" && s.local && s.local.name)
+          .map((s) => s.local.name);
+        out.imports.push({ line, spec: node.source.value, names });
+      }
+      continue;
+    }
     for (const m of script.content.matchAll(/^\s*import\s+(?:([\w$]+)\s*,?\s*)?(?:\{([^}]*)\}\s*)?(?:from\s+)?['"]([^'"]+)['"]/gm)) {
       const line = base + script.content.slice(0, m.index + m[0].indexOf("import")).split("\n").length;
       const names = [m[1], ...(m[2] || "").split(",").map((x) => x.trim().split(/\s+as\s+/).pop())].filter(Boolean);
       out.imports.push({ line, spec: m[3], names });
     }
   }
-  if (descriptor.scriptSetup || descriptor.script) {
-    try {
-      const compiled = sfc.compileScript(descriptor, { id: "daodan" });
-      const block = descriptor.scriptSetup || descriptor.script;
-      const base = block.loc.start.line - 1;
-      for (const node of compiled.scriptSetupAst || compiled.scriptAst || []) {
-        const line = base + node.loc.start.line;
-        if (node.type === "VariableDeclaration")
-          for (const d of node.declarations) if (d.id.type === "Identifier") out.bindings.push({ name: d.id.name, line: base + d.loc.start.line });
-        if (node.type === "FunctionDeclaration" && node.id) out.bindings.push({ name: node.id.name, line });
-        if (node.type === "ImportDeclaration") for (const s of node.specifiers) out.bindings.push({ name: s.local.name, line });
-      }
-    } catch (error) {
-      out.bindingsError = String(error.message || error).slice(0, 200);
+  if (compiled) {
+    const block = descriptor.scriptSetup || descriptor.script;
+    const base = block.loc.start.line - 1;
+    for (const node of compiled.scriptSetupAst || compiled.scriptAst || []) {
+      const line = base + node.loc.start.line;
+      if (node.type === "VariableDeclaration")
+        for (const d of node.declarations) if (d.id.type === "Identifier") out.bindings.push({ name: d.id.name, line: base + d.loc.start.line });
+      if (node.type === "FunctionDeclaration" && node.id) out.bindings.push({ name: node.id.name, line });
+      if (node.type === "ImportDeclaration") for (const s of node.specifiers) out.bindings.push({ name: s.local.name, line });
     }
   }
   if (!descriptor.template || !descriptor.template.ast) return out;

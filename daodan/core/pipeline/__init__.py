@@ -252,6 +252,7 @@ class FindModules(Step[Context]):
     def fresh(context: Context) -> dict | None:
         """The summary of the records when the module graph, the pre-map (with `run`'s runner), the technologies,
         `runnable` and `ui.json` are fresh and the graph holds this pre-map; else None."""
+        from daodan.core import delegated_tasks
         from daodan.core import modules
         from daodan.core import premap
         from daodan.core import technologies
@@ -271,13 +272,15 @@ class FindModules(Step[Context]):
         tech = technologies.fresh(manifest, facts=record)
         if not tech or stack_review.state(manifest, records=(tech, record, synced)) != "fresh":
             return None
+        if delegated_tasks.raw_setting(hosts.NAME) is not None and hosts.state(manifest, record=tech) != "fresh":
+            return None
         if runnable.state(manifest, graph=synced, premap_record=record) != "fresh":
             return None
         if ui_context.state(manifest, graph=synced, tech_record=tech) != "fresh":
             return None
         if context.runner is not None:
             premap.ask_again(record)
-        # The optional review can supply partial findings. It never determines whether the build model is fresh.
+        # In offline/stub mode hosts stays optional; when a non-stub engine is configured, freshness was verified above.
         review = hosts.recorded(manifest, tech)
         run_rec = runnable.recorded(manifest)
         return {**FindModules.summary(manifest, {**graph, "action": "none"}, synced, record, tech),
@@ -322,7 +325,7 @@ class FindEntryPoints(Step[Context]):
 
         # on the pre-map, with `find_modules`'s runner; `write` binds the routes (`entry_points.bound`) once the snapshot is read
         found = entry_points.ensure(manifest, runner=context.runner, report=source)
-        for gap in found.get("gaps", []):
+        for gap in (*found.get("gaps", ()), *found.get("declaration_gaps", ())):
             bus.emit("gap", gap.get("detail") or gap["kind"], step=FindEntryPoints.NAME, gap=gap)
         if not context.fast_scan:
             from daodan.core import graph_consolidation
@@ -355,7 +358,8 @@ class FindEntryPoints(Step[Context]):
                 and "python" in flows._links_languages(manifest)):
             if entries._stored_rows(manifest, cached_only=cached_only) is None:
                 return None
-        return {"entry_points": str(entry_points.path(manifest)), "gaps": len(found["gaps"])}
+        return {"entry_points": str(entry_points.path(manifest)),
+                "gaps": len(found["gaps"]) + len(found.get("declaration_gaps", ()))}
 
 
 def _runner(manifest: Path) -> CommandRunner:
@@ -927,6 +931,7 @@ def _run_steps(context: Context, chosen: tuple) -> None:
             bus.emit("step.failed", failure.cause, step=step.NAME, level="error", cause=failure.cause,
                      remedy=failure.remedy)
             results[step.NAME] = {"failed": failure.cause, "remedy": failure.remedy}
+            context.views[step.NAME] = ("failed", {})
             context.stopped = True
             _continue_after_failure(step, context, chosen)
             break
@@ -936,6 +941,7 @@ def _run_steps(context: Context, chosen: tuple) -> None:
                 remedy = "an error the step does not foresee: report it with its cause"
                 bus.emit("step.failed", cause, step=step.NAME, level="error", cause=cause, remedy=remedy)
                 results[step.NAME] = {"failed": cause, "remedy": remedy}
+                context.views[step.NAME] = ("failed", {})
                 context.stopped = True
                 _continue_after_failure(step, context, chosen)
                 raise
@@ -943,10 +949,12 @@ def _run_steps(context: Context, chosen: tuple) -> None:
                      remedy=step.WITHOUT)
             failed = cause
             results[step.NAME] = {"failed": cause, "remedy": step.WITHOUT}
+            context.views[step.NAME] = ("failed", {})
         except BaseException as stop:  # an interruption: the step says it ends here, then the run leaves
             cause = f"interrupted: {type(stop).__name__}"
             bus.emit("step.failed", cause, step=step.NAME, level="error", cause=cause,
                      remedy="run the analysis again: this step did not end")
+            context.views[step.NAME] = ("failed", {})
             raise
         said = results[step.NAME]
         outputs = list(context.views[step.NAME][1]) if step.NAME in context.views else []
@@ -979,11 +987,6 @@ def _fresh(step, context: Context) -> dict | None:
         return step.checked(result, views=context.views) if result is not None else None
     except (OSError, ValueError, KeyError, TypeError):
         return None
-
-
-def follow(manifest: Path, after: int = 0, limit: int | None = None) -> tuple[list[dict], int]:
-    """The run's events from the cursor `after`, for a listener in another process."""
-    return events.read(Path(manifest).resolve().with_name(events.JOURNAL), after, limit)
 
 
 # The gaps of `assemble_graph` that say what a run did not observe (`AssembleGraph.observed`).

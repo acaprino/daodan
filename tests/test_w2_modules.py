@@ -381,3 +381,104 @@ def test_independent_code_outside_a_workspace_survives_without_inventing_links(t
     for folder in ("vendor/run", "extras/tool", "another"):
         assert units[folder]["config"]["independent"] and not units[folder].get("depends_on")
         assert any(g.get("path") == folder for g in report["gaps"])
+
+
+def test_non_build_tools_do_not_veto_premap_routes_and_declarations_activate_scripts_and_tests():
+    from daodan.core import stack_analyser
+
+    selected, reasons = premap.routes(None, ["docker", "eslint"], {})
+    assert selected == premap.SOURCES
+    assert reasons["uv"]["via"] == "fallback"
+    assert reasons["npm"]["via"] == "fallback"
+
+    stack = {"ran": ["stack-analyser"], "tools": ["golang"], "package_source": stack_analyser.VERSION,
+             "packages": [{"name": "alpha", "ecosystem": "npm", "declared_in": "web/package.json#L4"},
+                          {"name": "demo", "ecosystem": "pypi", "declared_in": "api/requirements.txt#L1"}]}
+    selected, reasons = premap.routes(None, stack["tools"], stack)
+    names = {source.NAME for source in selected}
+    assert {"npm-start", "npm-tests", "python-tests", "tox"} <= names
+    for reader in ("npm-start", "npm-tests", "python-tests", "tox"):
+        assert reasons[reader]["via"] == "declaration"
+
+
+def test_requirements_unit_survives_nested_python_sources_but_not_nested_project(tmp_path):
+    manifest = project(tmp_path, {
+        "api/requirements.txt": "fastapi==0.115.2\n",
+        "api/app/main.py": "from fastapi import FastAPI\n",
+        "parent/requirements.txt": "requests==2.32.0\n",
+        "parent/child/pyproject.toml": '[project]\nname = "child"\nversion = "0.1.0"\n',
+        "parent/child/a.py": "x = 1\n",
+    })
+    facts = premap.write(manifest, (premap.module_graph, premap.requirements))
+    graph = modules.sync_with_premap(manifest, facts)
+    py_roots = sorted(m["members"][0]["path"] for m in graph["modules"] if m["kind"] == "python-project")
+    assert py_roots == ["api", "parent/child"]
+
+
+def test_workspace_skips_missing_member_with_partial_gap_and_upgrades_pnpm_root_kind(tmp_path):
+    from daodan.core.premap import node_workspaces
+
+    docs = {".": {"name": "root"},
+            "packages/web": {"name": "@acme/web", "dependencies": {"@acme/lib": "workspace:*"}},
+            "packages/lib": {"name": "@acme/lib"}}
+    rows = [{"location": ".", "workspaceDependencies": []},
+            {"location": "packages/web", "workspaceDependencies": ["packages/lib"]},
+            {"location": "packages/lib", "workspaceDependencies": []},
+            {"location": "packages/excluded", "workspaceDependencies": []}]
+    command = node_workspaces.command(".", "yarn")
+    members, gaps = node_workspaces.read(
+        command, {"returncode": 0, "stdout": "\n".join(map(json.dumps, rows))}, docs, None)
+    assert members == {".": [], "packages/web": ["@acme/lib"], "packages/lib": []}
+    assert any(g["kind"] == "model_partial" and g["path"] == "packages/excluded" for g in gaps)
+
+    manifest = project(tmp_path, {
+        "pnpm-workspace.yaml": "packages:\n  - packages/*\n",
+        "package.json": '{"name":"acme-root"}\n',
+        "packages/web/package.json": '{"name":"@acme/web"}\n',
+    })
+    facts = {"units": [
+        {"kind": "npm-package", "root": ".", "name": "acme-root", "manifest": "package.json",
+         "sources": ["npm@fixture"]},
+        {"kind": "npm-package", "root": "packages/web", "name": "@acme/web",
+         "manifest": "packages/web/package.json", "sources": ["npm@fixture"]},
+    ], "workspace": [{"tool": "pnpm", "root": ".", "manifest": "pnpm-workspace.yaml",
+                      "members": ["packages/web"]}]}
+    graph = modules.sync_with_premap(manifest, facts)
+    root_mod = next(m for m in graph["modules"] if m["provenance"] == "build" and m["members"][0]["path"] == ".")
+    assert root_mod["kind"] == "npm-package"
+    assert "npm" in root_mod["ecosystems"]
+
+
+def test_npm_lock_v1_emits_lock_format_unsupported_and_tracks_stack_inputs(tmp_path):
+    from daodan.core.premap import npm_lock, stack_packages
+
+    assert npm_lock.stack_inputs is stack_packages.stack_inputs
+    manifest = project(tmp_path, {
+        "package.json": '{"name":"legacy","dependencies":{"lodash":"^4.17.21"}}\n',
+        "package-lock.json": json.dumps({"name": "legacy", "lockfileVersion": 1,
+                                         "dependencies": {"lodash": {"version": "4.17.21"}}}),
+    })
+    record = premap.write(manifest, sources=(npm_lock,))
+    assert any(g["kind"] == "lock_format_unsupported" and g["path"] == "package-lock.json" for g in record["gaps"])
+
+
+def test_tox_env_rank_uses_shared_python_version_policy():
+    from daodan.core.premap import tox
+
+    assert tox._env_rank("cpython-3.11", "cpython-3.11") is None
+    assert tox._env_rank("pypy-3.10", "pypy-3.10") is None
+    r313 = tox._env_rank("py313", "py313")
+    r312 = tox._env_rank("py312", "py312")
+    assert r313 is not None and r312 is not None and r313 < r312
+
+
+def test_used_preserves_non_group_site_metadata():
+    central = {"ecosystem": "npm", "name": "react", "declared_in": "pnpm-workspace.yaml",
+               "catalog": "catalog:default", "version": "^19.0.0", "used_in": ["web/package.json"],
+               "sources": ["renovate@1"]}
+    use = {"ecosystem": "npm", "name": "react", "declared_in": "web/package.json#L4",
+           "catalog": "catalog:default", "package_name": "preact-compat", "optional": True,
+           "sources": ["npm-files@1"]}
+    [folded] = premap._used([central, use])
+    assert folded["use_sites"]["web/package.json"] == [{
+        "declared_in": "web/package.json#L4", "package_name": "preact-compat", "optional": True}]

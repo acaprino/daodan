@@ -56,3 +56,25 @@ def test_buildkit_stages_and_ci_services_do_not_become_runtime_contacts():
     assert registries[0]["host"] == "docker.io" and registries[0]["path"] == "ci.yml"
     assert registries[1] == {"host": "ghcr.io", "path": "api/Dockerfile", "line": 2, "basis": "explicit"}
     assert "private" not in str(registries)
+
+
+def test_localhost_case_null_build_port_zero_and_compose_service_dedup():
+    facts = {
+        "configured_services": [
+            {"name": "local", "image": "LOCALHOST/org/app:1", "declared_in": "compose.yml#L2", "image_line": 3},
+            {"name": "nobuild", "image": "ghcr.io/org/app:1", "build": None, "declared_in": "compose.yml#L5", "image_line": 6},
+            {"name": "falsebuild", "image": "quay.io/org/app:1", "build": False, "declared_in": "compose.yml#L8", "image_line": 9},
+            {"name": "zero", "image": "registry.example:0/org/app:1", "declared_in": "compose.yml#L11", "image_line": 12},
+            {"name": "db", "image": "postgres:16", "declared_in": "compose.yml#L14", "image_line": 15},
+        ],
+        "services": [
+            {"name": "db", "image": "postgres:16", "declared_in": "compose.yml.services.db"},
+        ],
+    }
+    sites = service_registry.image_registries(facts, ())
+    assert [(r["host"], r["basis"], r.get("service"), r.get("line")) for r in sites] == [
+        ("localhost", "explicit", "local", 3),
+        ("ghcr.io", "explicit", "nobuild", 6),
+        ("quay.io", "explicit", "falsebuild", 9),
+        ("docker.io", "default", "db", 15),
+    ]

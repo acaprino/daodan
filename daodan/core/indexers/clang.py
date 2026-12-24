@@ -49,6 +49,11 @@ defined where a constructor or a macro is referenced as an alias: only a using-d
 range. `classify` names namespaces and the package of an external symbol. `refine` marks an edge `uncertain`
 when its symbol has bodies at several places, each place a candidate. `unanswered` names the cause of a site in a branch of
 `#if` where the index has no occurrence at all: the build's configuration does not compile it (`INACTIVE`).
+
+Container runs receive their memory and CPU budget from `preparation.resources(preparation.cmake, preparation.meson, ...)`
+(capped by `cpus` only when explicitly passed): `DAODAN_CPUS`, `CMAKE_BUILD_PARALLEL_LEVEL`, `MESON_TESTTHREADS`,
+taskset affinity, and `--jobs` for `scip-clang` and `make` all follow that budget. Past the container's cgroup limit
+the kernel kills the process (`memory_limit_reached`, reported in the run's failure).
 """
 from __future__ import annotations
 
@@ -404,11 +409,19 @@ def _branch(directives: dict[int, str], line: int) -> tuple[int, int, int] | Non
     return None
 
 
+def _source_lines(index, rel: str) -> list[bytes]:
+    """Read and cache the raw line bytes of `rel` on `index` to avoid repeated disk reads per site."""
+    cache = index.__dict__.setdefault("_clang_source_lines", {})
+    if rel not in cache:
+        cache[rel] = (index.root / rel).read_bytes().split(b"\n")
+    return cache[rel]
+
+
 def _dropped(index, rel: str) -> dict[tuple[int, int], str]:
     """Each identifier, by `(line, byte column)`, in the arguments of a macro whose name holds no symbol of that
     identifier's name (`macro_arguments` placed the others): the expansion drops it (`DROPPED`); or two or more
     (`AMBIGUOUS`): the expansion's own and the argument's, which `macro_arguments` does not tell apart."""
-    source = (index.root / rel).read_bytes().split(b"\n")
+    source = _source_lines(index, rel)
     groups = collections.defaultdict(list)
     for item in index.documents.get(rel, ()):
         if not item.definition and item.end_line == item.line:
@@ -484,7 +497,7 @@ def unanswered(index):
             dropped[rel] = _dropped(index, rel)
         if (line, column) in dropped[rel]:
             return dropped[rel][(line, column)]
-        source = (index.root / rel).read_bytes().split(b"\n")
+        source = _source_lines(index, rel)
         directives = _directives(index, rel)
         if directives.get(line) in CONDITIONS:
             return UNDEFINED
@@ -922,7 +935,7 @@ def restores(project_dir: Path, roots, consumer: str = "Release") -> dict[str, d
 
 def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, units: list[dict] | None = None,
           workspace: list[dict] | None = None, toolchains=(), absent=(), engine=None, memory: int = MIN_FREE,
-          cpus: int = 1, timeout: float = 3600, declared: dict | None = None, docker=()) -> IndexResult:
+          cpus: int | None = None, timeout: float = 3600, declared: dict | None = None, docker=()) -> IndexResult:
     """The index of each configured root, with its runs and each root's state; `units`, `workspace` and the
     submodules not checked out (`absent`) are the pre-map's (`files` is not used: a unit's compilation database
     decides what is indexed). `cpus` is the container's share, as the caller gives it: its limit and scip-clang's
@@ -970,7 +983,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
 
 
 def _run(project_dir: Path, work_dir: Path, chosen: list[dict], restored: dict, *, toolchains, declared, engine,
-         memory: int, cpus: int, timeout: float, states: list[dict], hosts: tuple[str, ...] = ()) -> tuple[dict, list]:
+         memory: int, cpus: int | None, timeout: float, states: list[dict], hosts: tuple[str, ...] = ()) -> tuple[dict, list]:
     """One container run of the units `chosen` (`clang_run.py`): a preparation, through the proxy, when a toolchain,
     a restore, a download or a `fetch` configure (open to `hosts`) needs one, then the execution, behind the same
     proxy. The contract after the `states` of the units it does not run (`_contract`), and the gaps: what the preparation
@@ -1003,7 +1016,6 @@ def _run(project_dir: Path, work_dir: Path, chosen: list[dict], restored: dict, 
              *([shlex.join(["python3", f"{TOOLS}/clang_run.py", "prepare", f"{TOOLS}/units.json", *mise]) + " || true"]
                if fetches or any(item.get("fetch") for item in chosen) else [])]
     from daodan.core.container_runner import TOOLS as RUNNERS
-    command = ["python3", f"{TOOLS}/clang_run.py", f"{TOOLS}/units.json", OUT, str(cpus), *mise]
     options = {"prepare": ["sh", "-c", "\n".join([f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']}", *lines])],
                "registries": tuple(dict.fromkeys([*(container.REGISTRIES if managers or fetches else ()),
                                                   *chains["hosts"],
@@ -1014,10 +1026,12 @@ def _run(project_dir: Path, work_dir: Path, chosen: list[dict], restored: dict, 
         memory = max(memory, int(RUNNERS["bazel"]["memory"] * 2**30))
     budget = preparation.resources(preparation.cmake, preparation.meson, project=project_dir,
                                    least=memory, max_cpus=cpus, env=options.pop("env"))
+    jobs = cpus if cpus is not None else budget["workers"]["count"]
+    command = ["python3", f"{TOOLS}/clang_run.py", f"{TOOLS}/units.json", OUT, str(jobs), *mise]
     (out_dir / "prepare.log").unlink(missing_ok=True)
     result = container.run_in_container(
         project_dir, command, image=IMAGE, out_dir=out_dir, outputs=[OUT], timeout=timeout,
-        **budget, pids=PIDS, cpus=cpus, engine=engine,
+        **budget, pids=PIDS, cpus=jobs, engine=engine,
         **({"keep_engine": True} if isinstance(engine, container.Engine) else {}), **options,
         inputs=lambda: {**tools(kinds), f"{TOOLS}/units.json": plan,
                         **{f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)
@@ -1028,7 +1042,9 @@ def _run(project_dir: Path, work_dir: Path, chosen: list[dict], restored: dict, 
         result.get("gaps") or ())  # and what the copy left out (`container.copy_perimeter`)
     if result.get("asked") and not any(gap.get("kind") == "approval_required" for gap in gaps):
         gaps += egress.approval_gap(result["asked"], "ran")  # a preparation that went on past a refusal
-    return _contract(result, back, work_dir, states), gaps
+    contract = _contract(result, back, work_dir, states)
+    gaps += contract.pop("gaps", ())
+    return contract, gaps
 
 
 def approved(states, project: str) -> tuple[dict[str, list[str]], list[dict]]:
@@ -1132,7 +1148,46 @@ HEADERS = f"{preparation.T}/clang/include"  # clang's builtin headers in the sta
 # `-print-resource-dir`), `-nobuiltininc -isystem HEADERS -idirafter <its include folder>`, on a musl target
 # `-idirafter HEADERS`, after the C library's headers, where clang's own driver puts them (Linux.cpp of
 # llvmorg-21.1.8); a command with -nostdinc or -nobuiltininc keeps its builtin headers as they are.
-COMPDB = r"""rules=/tmp/daodan-compdb.sed
+COMPDB = r"""if command -v python3 >/dev/null 2>&1; then
+python3 - "$db" "$out" "HEADERS" <<'PY'
+import json, os, shlex, subprocess, sys
+db, out, headers = sys.argv[1], sys.argv[2], sys.argv[3]
+entries = json.loads(open(db, encoding="utf-8").read())
+asked = {}
+for entry in entries:
+    is_args = "arguments" in entry
+    words = list(entry["arguments"]) if is_args else shlex.split(entry.get("command", ""))
+    if not words:
+        continue
+    c = words[0]
+    if c not in asked:
+        r = subprocess.run([c, "-dumpmachine"], capture_output=True, text=True)
+        if r.returncode != 0:
+            sys.exit(4)
+        t = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else ""
+        extra = []
+        if subprocess.run([c, "-print-resource-dir"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode != 0:
+            extra = ["-nobuiltininc", "-idirafter" if "musl" in t else "-isystem", headers]
+            inc = subprocess.run([c, "-print-file-name=include"], capture_output=True, text=True)
+            folder = (inc.stdout.strip().splitlines() or [""])[-1]
+            if inc.returncode == 0 and os.path.isabs(folder) and os.path.isdir(folder):
+                extra += ["-idirafter", folder]
+        asked[c] = (t, extra)
+    t, extra = asked[c]
+    add = [f"--target={t}"]
+    if extra and "-nostdinc" not in words and "-nobuiltininc" not in words:
+        add += extra
+    words[1:1] = add
+    if is_args:
+        entry["arguments"] = words
+    else:
+        entry["command"] = shlex.join(words)
+with open(out, "w", encoding="utf-8") as fh:
+    json.dump(entries, fh, indent=1)
+    fh.write("\n")
+PY
+else
+rules=/tmp/daodan-compdb.sed
 : > "$rules"
 for c in $(sed -n 's/^ *"command": "\([^ ]*\) .*/\1/p' "$db" | sort -u); do
   t=$("$c" -dumpmachine) || exit 4
@@ -1145,6 +1200,7 @@ for c in $(sed -n 's/^ *"command": "\([^ ]*\) .*/\1/p' "$db" | sort -u); do
   printf 's|"command": "%s |"command": "%s --target=%s |\n' "$c" "$c" "$t" >> "$rules"
 done
 sed -f "$rules" "$db" > "$out"
+fi
 """.replace("HEADERS", HEADERS)
 
 
@@ -1169,7 +1225,7 @@ def _stage_script(build: list[str], jobs: int) -> str:
 
 
 def _docker(project_dir: Path, work_dir: Path, roots: list[str], contract: dict, builds, *, memory: int,
-            cpus: int, engine, timeout: float) -> tuple[dict, list[dict]]:
+            cpus: int | None, engine, timeout: float) -> tuple[dict, list[dict]]:
     """The contract with each CMake root the run here did not index built and indexed in the stage of a
     Dockerfile that copies in its CMakeLists.txt (`docker_build.plan`): the stage's steps in the preparation on
     its base by digest, with scip-clang and, on a musl base, glibc's libraries where only glibc's loader looks
@@ -1217,14 +1273,18 @@ def _docker(project_dir: Path, work_dir: Path, roots: list[str], contract: dict,
 
 
 def _staged(project_dir: Path, work_dir: Path, build: dict, plan: dict, root: str, indexes: list, runs: list,
-            compiled: collections.Counter, gaps: list, *, memory: int, cpus: int, engine, timeout: float) -> dict:
+            compiled: collections.Counter, gaps: list, *, memory: int, cpus: int | None, engine, timeout: float) -> dict:
     """The run of `plan`'s stage for `root` (`_docker`): what the unit's state becomes; its index, run, compiled
     files and gaps added to the lists given."""
     from daodan.core import docker_build
     from daodan.core.indexers.clang_run import _diagnostics  # scip-clang's diagnostics, as the main route counts them
+    budget = preparation.resources(preparation.cmake, preparation.meson, project=project_dir,
+                                   least=max(memory, STAGE_MEMORY), max_cpus=cpus)
+    budget.pop("env", None)  # docker_build.run sets env={"HOME": "/root"}
+    jobs = cpus if cpus is not None else budget["workers"]["count"]
     out_dir, started = work_dir / f"docker-{len(runs)}", time.monotonic()
     result = docker_build.run(
-        project_dir, out_dir, plan, ["sh", "-c", _stage_script(plan["build"]["argv"], cpus)],
+        project_dir, out_dir, plan, ["sh", "-c", _stage_script(plan["build"]["argv"], jobs)],
         setup=[f"mkdir -p {preparation.T}/bin", f"if [ -e {MUSL} ]; then tar -xf {preparation.IN}/glibc.tar -C / ; fi",
                f"cp {preparation.IN}/scip-clang {preparation.T}/bin/scip-clang && chmod 755 {preparation.T}/bin/scip-clang",
                f"mkdir -p {posixpath.dirname(HEADERS)} && tar -xf {preparation.IN}/clang-headers.tar"
@@ -1232,7 +1292,7 @@ def _staged(project_dir: Path, work_dir: Path, build: dict, plan: dict, root: st
         carried=lambda: {f"{preparation.IN}/scip-clang": tools()[f"{TOOLS}/scip-clang"],
                          f"{preparation.IN}/glibc.tar": docker_build.glibc(),
                          f"{preparation.IN}/clang-headers.tar": clang_headers()},
-        outputs=[STAGE_OUT], memory=max(memory, STAGE_MEMORY), cpus=cpus, pids=PIDS, engine=engine, timeout=timeout,
+        outputs=[STAGE_OUT], **budget, cpus=jobs, pids=PIDS, engine=engine, timeout=timeout,
         prepare_timeout=3600)
     logs = {name: (out_dir / f"{name}.log").read_text(encoding="utf-8", errors="replace")
             if (out_dir / f"{name}.log").is_file() else "" for name in ("prepare", "execute")}
@@ -1263,8 +1323,17 @@ def _staged(project_dir: Path, work_dir: Path, build: dict, plan: dict, root: st
     written, target = out_dir / "out" / "index.scip", work_dir / f"scip-clang-docker-{len(indexes)}.scip"
     if written.is_file() and docker_build.rewritten(written, plan, target):
         indexes.append([str(target), ""])
+        causes = []
+        if code:
+            causes.append(f"{built} ended with exit code {code}")
+            gaps.append({"kind": "build_failed", "path": root, "detail": causes[-1]})
+        scip_code = result.get("exit_code")
+        if scip_code not in (0, None):
+            detail = f"scip-clang in {plan['dockerfile']}:{plan['stage']} exited with code {scip_code}"
+            causes.append(detail)
+            gaps.append({"kind": "analysis_failed", "path": root, "detail": detail})
         return {"state": "indexed", "docker": provenance,
-                **({"cause": f"{built} ended with exit code {code}"} if code else {})}
+                **({"cause": "; ".join(causes)} if causes else {})}
     said = f"; {result['cause']}" if result.get("cause") else ""  # the engine's own words
     return {"state": "failed", "cause": f"scip-clang in its Dockerfile's build stage wrote no index of the checkout's "
                                         f"files (exit code {result.get('exit_code')}{said}): "
@@ -1280,12 +1349,17 @@ def _contract(result: dict, back: Path, work_dir: Path, states: list[dict]) -> d
     if result["state"] != "done" or not report.is_file():
         return failed(result.get("cause") or f"the container run ended {result['state']}", [])
     data = json.loads(report.read_text(encoding="utf-8"))
-    indexes, runs, compiled = [], [], collections.Counter()
+    indexes, runs, compiled, step_gaps = [], [], collections.Counter(), []
     for unit in data["units"]:
         for step in unit["steps"]:
             runs.append({"unit": unit["root"], "step": step["step"], "returncode": step["returncode"],
                          "seconds": step["seconds"], "peak_mb": data.get("peak_mb"), "stderr_tail": step["tail"],
                          **({"diagnostics": step["diagnostics"]} if "diagnostics" in step else {})})
+            if unit.get("state") == "indexed" and step.get("returncode") != 0:
+                ended = "timed out" if step.get("returncode") is None else f"exited with code {step['returncode']}"
+                kind = "analysis_failed" if step["step"] == "index" else "build_failed"
+                step_gaps.append({"kind": kind, "path": unit["root"],
+                                  "detail": f"{unit['root']}: {step['step']} {ended}"})
         states.append({key: unit[key] for key in ("root", "build", "state", "kind", "cause", "fetched", "error")
                        if key in unit})
         compiled.update(unit["compiled"])
@@ -1294,7 +1368,8 @@ def _contract(result: dict, back: Path, work_dir: Path, states: list[dict]) -> d
             target.unlink(missing_ok=True)
             shutil.move(str(back / unit["index"]), str(target))
             indexes.append([str(target), ""])
-    return _assembled(indexes, runs, compiled, states)
+    assembled = _assembled(indexes, runs, compiled, states)
+    return {**assembled, "gaps": step_gaps} if step_gaps else assembled
 
 
 def _assembled(indexes: list, runs: list[dict], compiled: collections.Counter, states: list[dict]) -> dict:

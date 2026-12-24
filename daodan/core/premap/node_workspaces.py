@@ -153,11 +153,16 @@ def read(command, answer, manifests, inventory):
         raise ValueError("empty workspace")
     if root in manifests:
         raw.setdefault(".", [])
-    paths, names = {}, {}
+    paths, names, gaps = {}, {}, []
     for relative in raw:
-        path = _join(root, relative)
-        if relative.startswith("/") or posixpath.normpath(relative) != relative or ".." in relative.split("/") or path not in manifests:
+        if (not isinstance(relative, str) or relative.startswith("/")
+                or posixpath.normpath(relative) != relative or ".." in relative.split("/")):
             raise ValueError("unavailable member")
+        path = _join(root, relative)
+        if path not in manifests:
+            gaps.append({"kind": "model_partial", "path": path,
+                         "detail": f"{manager} listed a member outside this workspace's readable manifests."})
+            continue
         paths[relative] = path
         name = manifests[path].get("name")
         if name:
@@ -166,9 +171,13 @@ def read(command, answer, manifests, inventory):
             # The manager identifies members by path. The graph resolves dependencies by
             # name, so only that name becomes ineligible when two paths share it.
             names[name] = None if name in names else path
-    members, gaps = {}, []
+    if not paths:
+        raise ValueError("unavailable member")
+    members = {}
     bun_links = set(lock["links"]) if manager == "bun" else set()
     for relative, edges in raw.items():
+        if relative not in paths:
+            continue
         path = paths[relative]
         own = manifests[path].get("name")
         if own and names[own] is None:

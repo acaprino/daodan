@@ -12,9 +12,9 @@ project shows of the registry's technologies is recognized by `stack_recognition
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+import functools
 import json
 import re
-import sys
 import threading
 from pathlib import Path, PurePosixPath
 
@@ -119,10 +119,23 @@ class Marks:
         self._fetch.shutdown(wait=False, cancel_futures=True)
 
 
+@functools.lru_cache(maxsize=64)
+def _excluded_set(left_out: tuple[str, ...]) -> frozenset[str]:
+    return frozenset(path.rstrip("/") for path in left_out if path)
+
+
 def _is_excluded(rel: str | None, left_out: tuple[str, ...]) -> bool:
-    if not rel:
+    if not rel or not left_out:
         return False
-    return any(rel == path.rstrip("/") or rel.startswith(path.rstrip("/") + "/") for path in left_out if path)
+    exact = _excluded_set(left_out if isinstance(left_out, tuple) else tuple(left_out))
+    if rel in exact:
+        return True
+    pos = rel.find("/")
+    while pos != -1:
+        if rel[:pos] in exact:
+            return True
+        pos = rel.find("/", pos + 1)
+    return False
 
 
 def _split_declared_in(declared_in: str | None) -> tuple[str | None, int | None]:
@@ -151,15 +164,21 @@ def package_declarations(raw) -> list[tuple[str, str, str | None, int | None, di
     """Expand only recorded declarations and their central use sites. No snapshot or project access."""
     out: list[tuple[str, str, str | None, int | None, dict]] = []
     for item in raw or ():
+        emitted_sites: set[str | None] = set()
+        emitted_plain: set[tuple[str | None, int | None]] = set()
         for place in dict.fromkeys((item.get("declared_in"), *(item.get("used_in") or ()))):  # a catalog's file can use it too
             path, line = _split_declared_in(place)
             sites = (item.get("use_sites") or {}).get(path)
             if sites:
+                if path in emitted_sites:
+                    continue
+                emitted_sites.add(path)
                 for site in sites:
                     use_path, use_line = _split_declared_in(site["declared_in"])
                     out.append((item["ecosystem"], item["name"], use_path, use_line,
                                 {**item, **site, "version_from": item["declared_in"]}))
-            else:
+            elif (path, line) not in emitted_plain:
+                emitted_plain.add((path, line))
                 out.append((item["ecosystem"], item["name"], path, line, item))
     return out
 
@@ -205,7 +224,7 @@ def image_registries(facts: dict, excluded: tuple[str, ...]) -> list[dict]:
             policy = service.get("pull_policy")
             if policy in ("never", "build") or (policy and (not isinstance(policy, str) or "$" in policy)):
                 continue
-            if (service.get("has_build") or "build" in service) and policy != "always":
+            if (service.get("has_build") or bool(service.get("build"))) and policy != "always":
                 continue
             path, line = service_site(service)
             yield service.get("image"), path, service.get("image_line") or line, service
@@ -222,13 +241,16 @@ def image_registries(facts: dict, excluded: tuple[str, ...]) -> list[dict]:
         reference = container.qualified(image)
         host = reference.partition("/")[0].lower()
         # Parse only the authority. Never project credentials, query strings or invalid ports as contacts.
-        if any(c in host for c in "@?#$\\") or origin(f"https://{host}") != f"https://{host}":
+        if any(c in host for c in "@?#$\\") or host.endswith(":0") or origin(f"https://{host}") != f"https://{host}":
             continue
         basis = "explicit" if reference == image else "default"
         site = service["declared_in"] if service else path
-        sites[host, path, line, site] = {
+        key = (host, path, service["name"]) if service else (host, path, line, None)
+        entry = {
             "host": host, "basis": basis, "path": path, **({"line": line} if line else {}),
             **({"service": service["name"], "declared_in": site} if service else {})}
+        if key not in sites or (line and not sites[key].get("line")):
+            sites[key] = entry
     return list(sites.values())
 
 

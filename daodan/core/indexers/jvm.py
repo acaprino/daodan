@@ -32,6 +32,12 @@ the language is `unavailable`, with the gap's cause and remedy.
 
 A phase is one bash script (`script`). Each step prints `DAODAN_STEP` lines into the phase log, read back by
 `steps` as the runs of the contract, with the container's memory peak (cgroup `memory.peak`).
+
+Container runs receive the memory and CPU budget `preparation.resources(preparation.jvm, ...)` grants (`pids=PIDS`);
+`preparation.jvm.HEAD` configures HotSpot with `-XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport` and, when
+`DAODAN_CPUS` is set, `-XX:ActiveProcessorCount=$DAODAN_CPUS -Dorg.gradle.workers.max=$DAODAN_CPUS` so heap and
+worker pools follow the container's shape. Past its heap the JVM fails with `OutOfMemoryError`; past the cgroup limit
+the kernel kills it (`memory_limit_reached`).
 """
 from __future__ import annotations
 

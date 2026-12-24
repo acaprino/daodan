@@ -211,3 +211,19 @@ def test_box_context_benchmark_needed_and_scoped_npm_unit_keys(monkeypatch, tmp_
         [{"unit": "@scope/web@packages/web", "root": "packages/web"}],
     )
     assert (known, right) == (1, 1)
+
+
+def test_msbuild_family_alignment_and_indexed_duplicate_checks():
+    from daodan.core import build_units
+
+    assert mt.ecosystem_family("msbuild") == build_units._family("msbuild") == "dotnet"
+    mixed = [
+        {"name": None, "root": "foo", "tool": "go"},
+        {"name": "foo", "root": "bar", "tool": "cargo"},
+        {"name": "dup", "root": "x", "tool": "npm"},
+        {"name": "dup", "root": "x", "tool": "pnpm"},
+    ]
+    assert mt.unit_key(None, "foo", "go", all_units=mixed) == "foo@go"
+    assert mt.unit_key("foo", "bar", "cargo", all_units=mixed) == "foo@bar"
+    errors = mt.duplicate_unit_identities(mixed)
+    assert any("duplicate same-ecosystem unit" in err for err in errors)

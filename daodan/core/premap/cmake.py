@@ -202,22 +202,31 @@ def _declared(top: str, files: dict, configuration: dict, folders: list, reached
     tested = [test for test in listed.get("tests") or () if test.get("name")]
     # CTest gives a test's program (`command`) only once it exists: after a configure alone, none of the targets
     programs = {test["command"][0] for test in tested if test.get("command")}
-    nodes, starts, folders_built, gaps = [], [], set(), []
+    nodes, starts, pending, folders_built, gaps = [], [], [], set(), []
     for ref in configuration["targets"]:
+        if ref["jsonFile"] not in files:
+            continue
         target = files[ref["jsonFile"]]
         folder = folders[ref["directoryIndex"]]
         if target["type"] != "EXECUTABLE" or reached.get(folder) != top or not target.get("artifacts"):
             continue
         where, line = _site(target.get("backtraceGraph") or {}, target.get("backtrace"), top, rel)
-        nodes.append(command_nodes.tool_node(entry, where or entry, line, target["name"],
+        site = where or entry
+        nodes.append(command_nodes.tool_node(entry, site, line, target["name"],
                                              ["cmake", "--build", "build", "--target", target["name"]]))
         artifact = target["artifacts"][0]["path"]
         if any(program == artifact or program.endswith("/" + artifact) for program in programs):
             continue  # a test's program: CTest runs it
-        starts.append({"root": folder, "mode": "run", "runner": NAME, "declared_in": where or entry,
+        pending.append((folder, site, target["name"], line, artifact))
+        folders_built.add(folder)
+    site_counts: dict[str, int] = {}
+    for _, site, _, _, _ in pending:
+        site_counts[site] = site_counts.get(site, 0) + 1
+    for folder, site, target_name, line, artifact in pending:
+        declared_in = f"{site}#{target_name}" if site_counts[site] > 1 else site
+        starts.append({"root": folder, "mode": "run", "runner": NAME, "declared_in": declared_in,
                        **({"line": line} if line else {}), "port": None, "needs_build": True,
                        "argv": [posixpath.join(build_folder(top), artifact)]})
-        folders_built.add(folder)
     graph = listed.get("backtraceGraph") or {}
     for test in tested:
         where, line = _site(graph, test.get("backtrace"), top, rel)
@@ -276,7 +285,8 @@ def _compilers(context, top: str, gaps: list) -> list[str]:
     """The needs that bring the compilers the toolchain files of `top`'s presets set, whichever of them CMake lists."""
     presets = {p["name"]: p for p in _preset_data(context, top).get("configurePresets", [])}
     files = {posixpath.normpath(posixpath.join(top, file.replace("${sourceDir}", ".").lstrip("/")))
-             for name in presets for file in [_preset_field(presets, name, "toolchainFile")] if file}
+             for name in presets for file in [_preset_field(presets, name, "toolchainFile")]
+             if isinstance(file, str) and file}
     found = set()
     for rel in sorted(files & set(context.inventory.headers)):
         try:
@@ -298,8 +308,9 @@ def _manager(context, top: str) -> tuple[str | None, str | None]:
                                            for f in m[1])]
     if len(declared) < 2:
         return (declared[0] if declared else None), None
-    named = {str(p.get("cacheVariables", {}).get("CMAKE_TOOLCHAIN_FILE", ""))
-             for p in _preset_data(context, top).get("configurePresets", [])}
+    named = {str(cv.get("CMAKE_TOOLCHAIN_FILE", ""))
+             for p in _preset_data(context, top).get("configurePresets", [])
+             for cv in [p.get("cacheVariables")] if isinstance(cv, dict)}
     chosen = next((m for m in declared if any(m[0] in value for value in named)), declared[0])
     return chosen, f"{' and '.join(m[0] for m in declared)} declared: {chosen[0]} prepares the configure"
 
@@ -387,7 +398,10 @@ def replies(stdout: str) -> dict[str, dict]:
     out = {}
     for record in stdout.split(SEPARATOR)[1:]:
         name, _, text = record.partition("\n")
-        out[name.strip()] = json.loads(text)
+        try:
+            out[name.strip()] = json.loads(text)
+        except ValueError:
+            continue
     return out
 
 
@@ -422,7 +436,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     def rel(path: str, base: str) -> str | None:
         full = posixpath.normpath(path if posixpath.isabs(path) else posixpath.join(root, base, path))
         value = posixpath.relpath(full, root)
-        return None if value.startswith("..") else "." if value == "." else value
+        return None if value == ".." or value.startswith("../") else "." if value == "." else value
 
     for command, result in [pair for answer in zip(commands, results) for pair in _listed(*answer, gaps)]:
         if command["argv"][3] == "prepare":
@@ -442,7 +456,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         files = replies(result["stdout"]) if result["returncode"] == 0 else {}
         index = next((files[n] for n in sorted(files) if n.startswith("index-")), None)
         entry = next((o for o in (index or {}).get("objects", []) if o.get("kind") == "codemodel"), None)
-        if entry is None:
+        if entry is None or entry.get("jsonFile") not in files:
             gaps.append({"kind": "model_failed", "path": top, **variant,
                          "detail": f"cmake configure: {_error(result['stderr'])}",
                          "remedy": "Check the CMake diagnostics and rerun configure in the container."})
@@ -478,7 +492,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 projects.setdefault(folder, {"name": project["name"], "kind": "cmake-project", "root": folder,
                                              "manifest": posixpath.join(folder, FILE).removeprefix("./")})
         refs = [r for r in configuration["targets"] + configuration.get("abstractTargets", [])
-                if files[r["jsonFile"]]["type"] != "UTILITY" and not files[r["jsonFile"]].get("imported")]
+                if r["jsonFile"] in files and files[r["jsonFile"]]["type"] != "UTILITY"
+                and not files[r["jsonFile"]].get("imported")]
         names = {r["id"]: r["name"] for r in refs}
         for ref in refs:
             target, folder = files[ref["jsonFile"]], folders[ref["directoryIndex"]]
@@ -496,10 +511,11 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 node = graph["nodes"][standard["backtraces"][0]] if standard.get("backtraces") else None
                 if tool and standard.get("standard") and node is not None:
                     where = rel(graph["files"][node["file"]], top)
-                    toolchain = {"tool": tool, "version": standard["standard"], "line": node.get("line"),
-                                 "declared_in": f"{where}#{group['language']}_STANDARD"}
-                    if toolchain not in toolchains:
-                        toolchains.append(toolchain)
+                    if where is not None:
+                        toolchain = {"tool": tool, "version": standard["standard"], "line": node.get("line"),
+                                     "declared_in": f"{where}#{group['language']}_STANDARD"}
+                        if toolchain not in toolchains:
+                            toolchains.append(toolchain)
             if includes:
                 config["include_dirs"] = includes
             if defines:
@@ -580,8 +596,9 @@ def _vcpkg(context, top: str, answers: dict) -> dict | None:
     def node(spec: str) -> dict:
         item, more = listed[spec], info.get(spec) or {}
         port = item.get("port_version") or 0
+        version = item.get("version")
         return {"name": item.get("package_name") or spec.partition(":")[0],
-                "version": f"{item.get('version')}#{port}" if port else item.get("version"),
+                "version": f"{version}#{port}" if version and port else version,
                 "dependencies": [{"to": at[dep]} for dep in sorted(set(more.get("dependencies") or ())) if dep in at]}
 
     version = next((str(data[key]) for key in vcpkg.VERSIONS if data.get(key)), None)

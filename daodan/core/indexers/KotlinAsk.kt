@@ -10,15 +10,6 @@
 // JSON object per line, paths relative to the tasks' source root: {"kind": "ref", "file", "line", "column"
 // (UTF-16 units), "targets"} or {"kind": "overridden", "file", "line", "targets"}, each target {"file", "line"}
 // in the project's sources.
-//
-// `KotlinAsk <kotlin-configs>`: questions on standard input, for https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/inference-audit/adapters/
-// kotlin_analysis.py. It prints READY TAB <files> TAB <modules> TAB <source root>, then answers each query
-// <id> TAB <mode> TAB <absolute file> TAB <1-based line> TAB <column in UTF-16 units>:
-//   ref         the reference at the position (the occurrence of a name)
-//   implicit    every implicit operator call on the line (`x[k]`, `x[k] = v`, `for`, `by`, destructuring)
-//   overridden  what the declaration at the position overrides
-// with one JSON object per line, {"id", "elements": [{"role", "line", "column", "text", "targets"}], "error"};
-// each target names its symbol, parameters, origin, source position or jar, and module.
 package daodan
 
 import com.intellij.openapi.util.Disposer
@@ -371,49 +362,13 @@ fun main(args: Array<String>) {
     }
     val files = session.modulesWithFiles.values.flatten().filterIsInstance<KtFile>()
         .associateBy { File(it.virtualFile.path).canonicalPath }
-    if (args.size >= 3 && args[1] == "--across") {
-        across(files, owners, File(root).canonicalFile, File(args[2]))
+    if (args.size < 3 || args[1] != "--across") {
+        System.err.println("usage: KotlinAsk <kotlin-configs> --across <answers>")
         Disposer.dispose(disposable)
-        exitProcess(0)
+        exitProcess(2)
     }
-    println("READY\t${files.size}\t${modules.size}\t$root")
-    System.out.flush()
-    val input = System.`in`.bufferedReader()
-    while (true) {
-        val query = input.readLine() ?: break
-        if (query.isBlank()) continue
-        val fields = query.split("\t")
-        val id = fields[0]
-        val answer = try {
-            val (mode, path, line, column) = fields.drop(1)
-            val file = files[File(path).canonicalPath] ?: throw IllegalArgumentException("not a source file: $path")
-            val offset = lineStarts(file)[line.toInt() - 1] + column.toInt()
-            val elements = when (mode) {
-                "ref" -> {
-                    val reference = file.findElementAt(offset)?.getParentOfType<KtReferenceExpression>(false)
-                        ?: throw IllegalArgumentException("no reference at $line:$column")
-                    val targets = analyze(reference) { reference.mainReference.resolveToSymbols().map { describe(it) } }
-                    listOf(element(file, reference, "ref", reference.textOffset, targets))
-                }
-                "implicit" -> implicit(file, line.toInt())
-                "overridden" -> {
-                    val declaration = file.findElementAt(offset)?.getParentOfType<KtCallableDeclaration>(false)
-                        ?: throw IllegalArgumentException("no declaration at $line:$column")
-                    val targets = analyze(declaration) {
-                        (declaration.symbol as? KaCallableSymbol)?.allOverriddenSymbols?.toList().orEmpty().map { describe(it, 1) }
-                    }
-                    listOf(element(file, declaration, "overridden", declaration.textOffset, targets))
-                }
-                else -> throw IllegalArgumentException("unknown mode $mode")
-            }
-            "{\"id\":${q(id)},\"elements\":[${elements.joinToString(",")}],\"error\":null}"
-        } catch (error: Throwable) {
-            "{\"id\":${q(id)},\"elements\":[],\"error\":${q(error.toString().take(300))}}"
-        }
-        println(answer)
-        System.out.flush()
-    }
+    across(files, owners, File(root).canonicalFile, File(args[2]))
     Disposer.dispose(disposable)
-    // The platform leaves non-daemon threads behind; the process ends with its input.
+    // The platform leaves non-daemon threads behind; exit explicitly once the batch finishes.
     exitProcess(0)
 }

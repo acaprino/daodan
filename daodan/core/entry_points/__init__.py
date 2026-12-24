@@ -54,20 +54,41 @@ def _reader(source) -> str:
     return Path(source.__file__).resolve().relative_to(SCRIPT_DIR).as_posix()
 
 
+from daodan.core.registry_build import READERS as _REGISTRY_READERS  # noqa: E402
+from daodan.core.router import CatalogRouter  # noqa: E402
+
+_READER_ROUTER = CatalogRouter(
+    "entry_points.readers",
+    {ident: (reader,) for ident, reader in _REGISTRY_READERS.items()},
+    _reader,
+)
+_INPUT_FILES = (
+    Path(__file__).resolve().with_name("angular_templates.mjs"),
+    Path(__file__).resolve().with_name("astro_templates.mjs"),
+    Path(__file__).resolve().with_name("nuxt_pages.mjs"),
+    SCRIPT_DIR.parent / "data" / "entry-queries.json",
+)
+
+
+def _asset_digests() -> dict[str, str]:
+    """Content digests of the helper scripts and query catalog so edits invalidate `entry-points.json`."""
+    return {
+        file.name: hashlib.sha256(file.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        for file in _INPUT_FILES
+    }
+
+
 def _chosen(sources, found, stated=None) -> tuple:
     """Keep framework readers proved by a direct package declaration even with an incomplete stack."""
-    from daodan.core.registry_build import READERS
-    from daodan.core.router import CatalogRouter
     from daodan.core.service_registry import package_declarations
     sources = SOURCES if sources is None else fact_sources(*sources)
-    catalog = {ident: (reader,) for ident, reader in READERS.items()}
     declared = {package.get("package_name") or local
                 for eco, local, file, _, package in package_declarations((stated or {}).get("packages"))
                 if eco == "npm" and file and os.path.basename(file) == "package.json"
                 and package.get("group") in (None, "dependencies", "devDependencies")}
     matches = {_reader(source): {"npm"} for source in sources
                if declared.intersection(getattr(source, "PACKAGES", ()))}
-    return CatalogRouter("entry_points.readers", catalog, _reader).plan(sources, found, declarations=matches)[0]
+    return _READER_ROUTER.plan(sources, found, declarations=matches)[0]
 
 
 def _found(manifest: Path, digest: str):
@@ -77,7 +98,7 @@ def _found(manifest: Path, digest: str):
 
 
 def _inputs(digest, root, premap_digest, sources) -> str:
-    value = [digest, root, premap_digest, source_inputs(sources), SCHEMA]
+    value = [digest, root, premap_digest, source_inputs(sources), _asset_digests(), SCHEMA]
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 

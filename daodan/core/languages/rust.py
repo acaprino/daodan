@@ -18,7 +18,6 @@ Comment doc-block detection (`///`, `//!`, `/*!`) is handled by
 from __future__ import annotations
 
 from pathlib import Path
-import threading
 from typing import Any
 
 from daodan.core import graph_algorithms
@@ -293,38 +292,16 @@ def _vis_from_modifier(raw: str | None) -> str | None:
 # ---------------------------------------------------------------------------
 
 
-class _ThreadLocalErrorHolder:
-    def __init__(self) -> None:
-        self._local = threading.local()
-
-    def __setitem__(self, key: str, value: str) -> None:
-        d = getattr(self._local, "data", None)
-        if d is None:
-            d = {}
-            self._local.data = d
-        d[key] = value
-
-    def pop(self, key: str, default: str | None = None) -> str | None:
-        d = getattr(self._local, "data", None)
-        if d is None:
-            return default
-        return d.pop(key, default)
-
-
-_TS_ERROR_HOLDER = _ThreadLocalErrorHolder()
-
-
-def _ts_parse(content: str, file_path: str) -> ParseResult | None:
+def _ts_parse(content: str, file_path: str) -> tuple[ParseResult | None, str | None]:
     pair = get_parser("rust")
     if pair is None:
-        return None
+        return None, None
     parser, _lang = pair
     src = content.encode("utf-8")
     try:
         tree = parser.parse(src)
     except Exception as e:
-        _TS_ERROR_HOLDER["last"] = f"{type(e).__name__}: {e}"
-        return None
+        return None, f"{type(e).__name__}: {e}"
 
     def text(n: Any) -> str:
         return node_text(n, src)
@@ -597,7 +574,7 @@ def _ts_parse(content: str, file_path: str) -> ParseResult | None:
         notes=notes,
         semantic=semantic,
         tauri=_tauri_bridge(root, src, semantic, file_path),
-    )
+    ), None
 
 
 # ---------------------------------------------------------------------------
@@ -607,10 +584,9 @@ class _RustAdapter(LanguageAdapter):
     language = _LANGUAGE_NAME
 
     def parse_source(self, content: str, file_path: str) -> ParseResult:
-        _TS_ERROR_HOLDER.pop("last", None)
-        result = _ts_parse(content, file_path)
+        result, error = _ts_parse(content, file_path)
         if result is None:
-            result = unread(_LANGUAGE_NAME, _LANGUAGE_NAME, _TS_ERROR_HOLDER.pop("last", None))
+            result = unread(_LANGUAGE_NAME, _LANGUAGE_NAME, error)
         result.file_path = file_path
         return result
 

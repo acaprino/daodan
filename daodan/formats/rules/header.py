@@ -32,7 +32,11 @@ PARSER: Callable[[str], Any] | None = None
 # The only expressions left, on text with no tree to read: comments and strings, and the directives of Objective-C,
 # which the pack's Objective-C grammar takes C and C++ headers for (R2o and R3 of the benchmark lose 525 symbols to it).
 # No pattern has a way back (possessive `*+`, a comment never closed runs to the end), so each costs in line with the text.
-_C_NOISE_RE = re.compile(r'//[^\n]*|/\*.*?(?:\*/|\Z)|(?<!\\)"(?:\\.|[^"\\\n])*+"|(?<!\\)\'(?:\\.|[^\'\\\n])*+\'', re.DOTALL)
+_C_NOISE_RE = re.compile(
+    r'//[^\n]*|/\*.*?(?:\*/|\Z)|(?<![A-Za-z0-9_])(?:u8|[LuU])?R"([^\s()\\]{0,16}+)\(.*?(?:\)\1"|\Z)'
+    r'|(?<!\\)"(?:\\.|[^"\\\n])*+"|(?<!\\)\'(?:\\.|[^\'\\\n])*+\'',
+    re.DOTALL,
+)
 _OBJC_HEADER_RE = re.compile(r"^[ \t]*@(?:interface|implementation|protocol|class|property|end)\b", re.MULTILINE)
 
 # What C cannot declare: the nodes of the C++ grammar that C has not, at the level of a declaration, and three that need a look
@@ -75,11 +79,76 @@ def _cpp_declared(root) -> bool:
             return True
         field = _BLOCK_HEAD.get(node.type)
         head = node.child_by_field_name(field) if field else None
-        if not (head is not None and b"__cplusplus" in head.text) and cursor.goto_first_child():
+        if not (head is not None and (b"__cplusplus" in head.text or b"__OBJC__" in head.text)) and cursor.goto_first_child():
             continue
         while not cursor.goto_next_sibling():
             if not cursor.goto_parent():
                 return False
+
+
+def _has_objc_token(cond: str) -> bool:
+    """Whether a preprocessor condition names the `__OBJC__` identifier."""
+    start = 0
+    while True:
+        idx = cond.find("__OBJC__", start)
+        if idx < 0:
+            return False
+        before_ok = idx == 0 or not (cond[idx - 1].isalnum() or cond[idx - 1] == "_")
+        after = idx + 8
+        after_ok = after == len(cond) or not (cond[after].isalnum() or cond[after] == "_")
+        if before_ok and after_ok:
+            return True
+        start = idx + 1
+
+
+def _objc_guard_lines(stripped: str) -> set[int]:
+    """0-based indices of body lines inside `#ifdef __OBJC__` / `#if defined(__OBJC__)` blocks (and the `#else` of
+    `#ifndef __OBJC__`), keeping preprocessor directives so `#if`/`#else`/`#endif` nesting stays balanced."""
+    if "__OBJC__" not in stripped:
+        return set()
+    skipped: set[int] = set()
+    stack: list[str] = []
+    for idx, line in enumerate(stripped.splitlines()):
+        s = line.lstrip(" \t")
+        if s.startswith("#"):
+            rest = s[1:].lstrip(" \t")
+            end = 0
+            while end < len(rest) and rest[end].isalpha():
+                end += 1
+            directive = rest[:end]
+            cond = rest[end:]
+            if directive == "ifdef":
+                stack.append("objc_skip" if _has_objc_token(cond) else "other")
+            elif directive == "ifndef":
+                stack.append("objc_else" if _has_objc_token(cond) else "other")
+            elif directive == "if":
+                if _has_objc_token(cond):
+                    negated = cond.lstrip().startswith("!") and "&&" not in cond and "||" not in cond
+                    stack.append("objc_else" if negated else "objc_skip")
+                else:
+                    stack.append("other")
+            elif directive == "elif" and stack:
+                if _has_objc_token(cond):
+                    negated = cond.lstrip().startswith("!") and "&&" not in cond and "||" not in cond
+                    stack[-1] = "objc_else" if negated else "objc_skip"
+                else:
+                    stack[-1] = "other"
+            elif directive == "else" and stack:
+                if stack[-1] == "objc_skip":
+                    stack[-1] = "other"
+                elif stack[-1] == "objc_else":
+                    stack[-1] = "objc_skip"
+            elif directive == "endif" and stack:
+                stack.pop()
+        elif "objc_skip" in stack:
+            skipped.add(idx)
+    return skipped
+
+
+def _drop_lines(text: str, skipped: set[int]) -> str:
+    if not skipped:
+        return text
+    return "".join(line for idx, line in enumerate(text.splitlines(keepends=True)) if idx not in skipped)
 
 
 def _head(content: str) -> str:
@@ -207,9 +276,11 @@ class HeaderLanguage:
         return _parse("cpp", b"int a;") is not None and _parse("c", b"int a;") is not None
 
     def decide(self, text: str) -> str | None:
-        if _OBJC_HEADER_RE.search(_C_NOISE_RE.sub(" ", text)):
+        stripped = _C_NOISE_RE.sub(lambda m: "\n" * m.group(0).count("\n") or " ", text)
+        objc_lines = _objc_guard_lines(stripped)
+        if _OBJC_HEADER_RE.search(_drop_lines(stripped, objc_lines)):
             return "Objective-C"
-        source = _head(text).encode("utf-8", "replace")
+        source = _drop_lines(_head(text), objc_lines).encode("utf-8", "replace")
         cpp = _parse("cpp", source)
         if cpp is None:
             return None

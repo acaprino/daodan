@@ -193,9 +193,6 @@ def test_setup_cfg_console_scripts_give_a_start_and_an_entry_or_a_gap(tmp_path):
 CI = ".github/workflows/ci.yml"
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "An APT package whose CI step runs in a folder below a module (`backend/tests` under `backend`) is scoped to no "
-    "module, with no gap, since its root must be a module's root exactly (C04.1, R1-G.2)"))
 def test_an_apt_package_of_a_folder_inside_a_module_belongs_to_that_module():
     """`libpq-dev` installed by a step whose folder is `backend/tests`; the module `backend`. Correct: it belongs to
     `backend`."""
@@ -226,9 +223,6 @@ def test_an_optional_ci_install_is_not_shown_as_declared():
     assert len(rows) == 1 and rows[0]["optional"] is True
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A setup.py whose name is computed gets two `not_executed` gaps on the same file, one per source that reads it, "
-    "where a finding has one source and one remedy (R1-G.6)"))
 def test_a_setup_py_that_needs_running_has_one_gap(tmp_path):
     """`setup(name=NAME)` with `NAME = open('n').read()`. Correct: one `not_executed` gap on setup.py."""
     project = tmp_path / "project"
@@ -243,9 +237,6 @@ def test_a_setup_py_that_needs_running_has_one_gap(tmp_path):
     assert len(found) == 1, found
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The APT package name `graphviz` joins a module's `dependencies`, and the runnable task reads it as a use of the "
-    "project's own module named `graphviz` (C11.2, R1-G.8)"))
 def test_an_apt_package_is_not_a_use_of_a_module_with_its_name(tmp_path):
     """`api` (Python) runs its tests after `apt install graphviz`; the project also has an npm package `graphviz`.
     Correct: `api` uses no module."""

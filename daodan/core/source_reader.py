@@ -23,19 +23,17 @@ from contextlib import ExitStack
 from collections import Counter
 from pathlib import Path
 
-SCRIPT_DIR = Path(__file__).resolve().parent
-
-from daodan import secrets  # noqa: E402
-from daodan.core import snapshot  # noqa: E402
-from daodan.core.snapshot_store import SnapshotStore, file_headers, open_snapshot  # noqa: E402
-from daodan.core.tree_scope import Perimeter  # noqa: E402
+from daodan import secrets
+from daodan.core import confinement, snapshot
+from daodan.core.snapshot_store import SnapshotStore, file_headers, open_snapshot
+from daodan.core.tree_scope import Perimeter
 
 __all__ = ["outline_manifest", "read_packet", "graph_packet"]
 
 SCHEMA = "xray/source-reading/v1"
 # Languages whose callables end on a closing brace that may share a line with
 # other declarations: their boundary lines are kept as context.
-_BRACED_LANGUAGES = frozenset({"java", "javascript", "typescript", "rust", "go"})
+_BRACED_LANGUAGES = frozenset({"java", "javascript", "typescript", "rust", "go", "kotlin", "csharp", "c", "cpp"})
 
 
 def _files(manifest: dict) -> dict:
@@ -308,9 +306,12 @@ def read_packet(manifest: dict, requests: list[dict], *, mask_named: bool = Fals
         entry, path = plan["entry"], plan["path"]
         _source_path(rel, root, target, perimeter)
         try:
-            data = path.read_bytes()
-        except OSError as exc:
+            read = confinement.read_source(root, path, snapshot.MAX_FILE_BYTES)
+        except (OSError, ValueError) as exc:
             raise ValueError(f"source is missing or inaccessible: {rel}") from exc
+        if read is None:
+            raise ValueError(f"source exceeds size limit for {rel}; refresh the manifest")
+        _, data = read
         metrics["source_bytes_read"] += len(data)
         raw_hash = entry.get("raw_hash")
         if raw_hash is not None and hashlib.sha256(data).hexdigest() != raw_hash:
@@ -454,10 +455,11 @@ def graph_packet(manifest: dict, paths: list[str] | None = None,
     for rel, entry in permitted.items():
         path = root / rel
         try:
-            data = path.read_bytes() if path.stat().st_size <= snapshot.MAX_FILE_BYTES else None
-        except OSError as exc:
+            read = confinement.read_source(root, path, snapshot.MAX_FILE_BYTES)
+        except (OSError, ValueError) as exc:
             raise ValueError(f"cannot verify graph source {rel}; refresh the manifest") from exc
-        if data is not None:
+        if read is not None:
+            _, data = read
             if hashlib.sha256(data).hexdigest() != entry.get("raw_hash"):
                 raise ValueError(f"source identity changed or is missing for {rel}; refresh the manifest")
             lines = data.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n").split("\n")

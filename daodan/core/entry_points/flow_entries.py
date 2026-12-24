@@ -113,6 +113,7 @@ def evidence(manifest):
     from daodan.core.entry_points import noir
     manifest = Path(manifest)
     try:
+        # `load_record` validates schema and snapshot binding while still accepting caller-selected source subsets and legacy records.
         report = premap.load_record(manifest)
     except (OSError, KeyError, TypeError, ValueError) as error:
         return [], [noir.unavailable(error), {"kind": "declared_entries_unavailable", "source": "manifesto",

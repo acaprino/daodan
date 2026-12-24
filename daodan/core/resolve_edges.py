@@ -154,12 +154,14 @@ def main(argv: list[str] | None = None) -> int:
                                    run_commands=args.run_commands, allow_all_hosts=args.allow_all_hosts)
 
         report = results.get(pipeline.LinkCalls.NAME) or {}
-        if pipeline.AssembleGraph.NAME not in results:
-            cause = next((value["failed"] for value in results.values() if "failed" in value),
+        assembled = results.get(pipeline.AssembleGraph.NAME)
+        if not isinstance(assembled, dict) or "assembly" not in assembled:
+            cause = next((value["failed"] for value in results.values()
+                          if isinstance(value, dict) and "failed" in value),
                          "the pipeline ended before assemble_graph")
             print(f"the analysis failed: {cause}", file=sys.stderr)
             return 1
-        assembly = results[pipeline.AssembleGraph.NAME]["assembly"]
+        assembly = assembled["assembly"]
         print(json.dumps({"available": report.get("available", False), "languages": report.get("languages", {}),
                           "assembly": assembly}, indent=2, sort_keys=True))
         return 0 if assembly["state"] != "failed" and (report.get("available") or not report.get("languages")) else 1

@@ -8,21 +8,120 @@ from daodan.core.analysis_services import memory_gb, quoted
 from daodan.core.paths import inside
 
 
+_DEP_SECTIONS = ("dependencies", "devDependencies")
+
+
+def _alias_target(spec: object) -> tuple[str, str | None] | None:
+    """Parse an npm alias spec (`npm:<pkg>[@<version>]`) into `(package_name, version_spec)`, or None if invalid."""
+    from daodan.core.premap import npm_lock
+
+    if not npm_lock.is_alias(spec):
+        return None
+    rest = spec.strip()[4:]
+    if not rest or rest.startswith((".", "/", "~")) or "://" in rest:
+        return None
+    if rest.startswith("@"):
+        slash = rest.find("/")
+        if slash <= 1:
+            return None
+        at = rest.find("@", slash + 1)
+        pkg, ver = (rest[:at], rest[at + 1:]) if at > 0 else (rest, "")
+        scope, _, name = pkg[1:].partition("/")
+        if not scope or not name or "/" in name or any(ch.isspace() or ch in ":@" for ch in pkg):
+            return None
+    else:
+        at = rest.find("@")
+        pkg, ver = (rest[:at], rest[at + 1:]) if at > 0 else (rest, "")
+        if not pkg or "/" in pkg or any(ch.isspace() or ch in ":@" for ch in pkg):
+            return None
+    if ver and npm_lock.is_alias(ver):
+        return None
+    return pkg, ver or None
+
+
+def _manifest_packages(manifest: dict) -> list[tuple[str, str | None]]:
+    """Declared `(registry_package_name, version_spec)` pairs from `dependencies` and `devDependencies`."""
+    from daodan.core.premap import npm_lock
+
+    declared: list[tuple[str, str | None]] = []
+    for section in _DEP_SECTIONS:
+        table = manifest.get(section)
+        if not isinstance(table, dict):
+            continue
+        for local, spec in table.items():
+            if not isinstance(local, str) or not local:
+                continue
+            if npm_lock.is_alias(spec):
+                target = _alias_target(spec)
+                if target is not None:
+                    declared.append(target)
+            else:
+                declared.append((local, spec.strip() or None if isinstance(spec, str) else None))
+    return declared
+
+
+def _stated_packages(context) -> dict[str, list[tuple[str, str | None]]]:
+    """Direct npm declarations from `context.stated['packages']` keyed by `package.json` relative path."""
+    stated = getattr(context, "stated", None)
+    raw = stated.get("packages") if isinstance(stated, dict) else None
+    if not raw:
+        return {}
+    from daodan.core import service_registry
+
+    by_file: dict[str, list[tuple[str, str | None]]] = {}
+    for eco, local, file, _, package in service_registry.package_declarations(raw):
+        if eco != "npm" or not file or PurePosixPath(file).name != "package.json":
+            continue
+        if package.get("group") not in (None, *_DEP_SECTIONS):
+            continue
+        name = package.get("package_name") or local
+        if isinstance(name, str) and name:
+            ver = package.get("version")
+            by_file.setdefault(file, []).append((name, ver.strip() or None if isinstance(ver, str) else None))
+    return by_file
+
+
 def folders(context, names) -> list[str]:
-    """The folders whose `package.json` declares any of `names` in `dependencies` or `devDependencies`, in the inventory's order;
-    one that is not valid JSON, or not an object, is skipped: `npm-files` reports it."""
+    """The folders whose `package.json` declares any of `names` in `dependencies` or `devDependencies` (including npm
+    aliases such as `"my-next": "npm:next@^15"`), in the inventory's order; one that is not valid JSON, or not an
+    object, is skipped: `npm-files` reports it."""
+    wanted = set(names)
+    stated = _stated_packages(context)
     found = []
     for rel in context.inventory.files:
         if PurePosixPath(rel).name != "package.json":
+            continue
+        if any(pkg in wanted for pkg, _ in stated.get(rel, ())):
+            found.append(PurePosixPath(rel).parent.as_posix())
             continue
         try:
             manifest = json.loads(context.inventory.text(rel))
         except ValueError:
             continue
-        if isinstance(manifest, dict) and any(isinstance(manifest.get(section), dict) and name in manifest[section]
-                                              for section in ("dependencies", "devDependencies") for name in names):
+        if isinstance(manifest, dict) and any(pkg in wanted for pkg, _ in _manifest_packages(manifest)):
             found.append(PurePosixPath(rel).parent.as_posix())
     return found
+
+
+def package_version(context, folder: str, names) -> str | None:
+    """Declared npm version spec for any package in `names` within `folder`'s `package.json`, or None."""
+    wanted = set(names)
+    rel = "package.json" if folder in ("", ".") else f"{folder}/package.json"
+    for pkg, ver in _stated_packages(context).get(rel, ()):
+        if pkg in wanted and ver:
+            return ver
+    if rel not in context.inventory.files:
+        return None
+    try:
+        manifest = json.loads(context.inventory.text(rel))
+    except (OSError, ValueError, KeyError):
+        return None
+    if not isinstance(manifest, dict):
+        return None
+    for pkg, ver in _manifest_packages(manifest):
+        if pkg in wanted and ver:
+            return ver
+    return None
 
 
 def nearest_first(folders: list[str]) -> list[str]:

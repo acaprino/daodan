@@ -44,6 +44,7 @@ from daodan.core import modules  # noqa: E402
 from daodan.core import preparation  # noqa: E402
 from daodan.core.paths import holders, inside, outermost  # noqa: E402
 from daodan.core import python_manifests  # noqa: E402
+from daodan.core.router import CatalogRouter  # noqa: E402
 from daodan.core import test_runners  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
@@ -66,6 +67,10 @@ SOURCES = fact_sources(module_graph, python_build, requirements, python_tests, n
 # (`daodan/data/build-tools.json`); its coherence with the registry and `SOURCES` is a test of the pre-map. A source it
 # names can also receive a current package declaration through ecosystems.REGISTRY in routes().
 BUILD_TOOLS = json.loads((SCRIPT_DIR.parent / "data" / "build-tools.json").read_text(encoding="utf-8"))
+_BUILD_TOOLS_ROUTER = CatalogRouter("premap.build_tools", BUILD_TOOLS, lambda source: source.NAME)
+_BUILTIN_SOURCE_IDS = frozenset(id(source) for source in SOURCES)
+# Native sources whose `commands(context)` reads `context.stated` before running in the container.
+_STATED_BEFORE_COMMANDS = frozenset({"compose", "dockerfile", "turbo", "uv-pip"})
 IDENTITY = {  # the fields that make two entries one fact, from the strictest to the loosest
     "excluded": (("path",),),
     "node_installations": (("root",),),
@@ -248,8 +253,9 @@ def _used(packages: list[dict]) -> list[dict]:
             out.append(entry)
             continue
         fold(target, entry, [place])
-        if entry.get("group"):
-            details = {k: entry[k] for k in ("group", "target", "alias", "marker") if k in entry}
+        details = {k: entry[k] for k in ("group", "package_name", "target", "alias", "marker", "optional", "root")
+                   if k in entry}
+        if details:
             target.setdefault("use_sites", {}).setdefault(_file(place), []).append({"declared_in": place, **details})
     return out
 
@@ -427,8 +433,11 @@ def _run_facts(record: dict, context: Context, reported: list[dict]) -> list[dic
     """Each unit's `run`: whether its model or index runs project code, and why; and the gap of what Daodan
     reads without running it."""
     gaps = []
-    # Keep the specific declaration that computes its dependencies. One source and remedy per finding.
-    requirements = {gap["path"]: gap for gap in reported if gap.get("cause") == "computed requirements"}
+    # Keep any specific `not_executed` finding already reported on a file. One source and remedy per finding.
+    not_executed: dict[str, list[dict]] = {}
+    for gap in reported:
+        if gap.get("kind") == "not_executed" and gap.get("path"):
+            not_executed.setdefault(gap["path"], []).append(gap)
     for unit in record["units"]:
         why = EXECUTES.get(unit["kind"])
         unit["run"] = {"executes_project_code": bool(why),
@@ -441,8 +450,15 @@ def _run_facts(record: dict, context: Context, reported: list[dict]) -> list[dic
                                    "generates and the cfg flags it sets are unknown"})
         setup = modules._join(unit["root"], "setup.py")
         if unit["kind"] == "python-project" and setup in context.inventory.headers:
-            if setup in requirements:
-                requirements[setup].setdefault("unit", name)
+            try:
+                is_setup = python_manifests.document(context.inventory, setup, context.inventory.text(setup)) is not None
+            except ValueError:
+                is_setup = False
+            if not is_setup:
+                continue
+            if setup in not_executed:
+                for gap in not_executed[setup]:
+                    gap.setdefault("unit", name)
                 continue
             gaps.append({"kind": "not_executed", "unit": name, "path": setup, "source": RULE,
                          "cause": "setup.py requires execution for dynamic metadata",
@@ -709,7 +725,7 @@ def _killed(commands: list[dict], results: list[dict]) -> list[dict]:
 
 
 def _run(source: NativeSource | StaticSource, context: Context, runner: CommandRunner | None, toolchains=(), refused=(),
-         identity: dict = IDENTITY) -> tuple[dict, dict | None, list[dict]]:
+         identity: dict = IDENTITY, *, prepare=None) -> tuple[dict, dict | None, list[dict]]:
     started = time.monotonic()
     status = {"source": label(source), "rank": source.RANK}
     try:
@@ -729,6 +745,8 @@ def _run(source: NativeSource | StaticSource, context: Context, runner: CommandR
                                                  "Daodan's container",
                                        "remedy": module_graph.REMEDIES["not_run"]}]
             else:
+                if prepare is not None:
+                    toolchains, refused = prepare()
                 try:
                     given = {name: value for name, value in (("toolchains", toolchains), ("refused", refused))
                              if _takes(runner, name)}
@@ -772,7 +790,6 @@ def _run(source: NativeSource | StaticSource, context: Context, runner: CommandR
 def routes(sources, tools, stack):
     """Use only the current inventory's scanner evidence. An absent or empty result cannot veto a model."""
     from daodan.core import ecosystems
-    from daodan.core.router import CatalogRouter
     sources = SOURCES if sources is None else fact_sources(*sources)
     declared = {}
     if tools:
@@ -780,8 +797,9 @@ def routes(sources, tools, stack):
                     if isinstance(row, dict) and isinstance(row.get("ecosystem"), str) and row.get("declared_in")}:
             for reader in ecosystems.describe(eco).readers:
                 declared.setdefault(reader, set()).add(eco)
-    router = CatalogRouter("premap.build_tools", BUILD_TOOLS, lambda source: source.NAME)
-    return router.plan(sources, tools or None, declarations=declared)
+    build_tools = [t for t in (tools or ()) if t in BUILD_TOOLS]
+    active_tools = None if (tools is None or (not build_tools and not declared)) else build_tools
+    return _BUILD_TOOLS_ROUTER.plan(sources, active_tools, declarations=declared)
 
 
 def _chosen(sources, tools) -> tuple:
@@ -833,15 +851,29 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     # Stable partition. Keep declaration order for equal-ranked facts during the join.
     ordered = sorted(enumerate(sources), key=lambda item: isinstance(item[1], NativeSource))
     dirty = True
-    for i, source in ordered:
-        if dirty and isinstance(source, NativeSource):
+
+    def refresh_stated():
+        nonlocal dirty
+        if dirty:
             context.stated = join([part for _, part, _ in ran.values() if part], for_model=True)
             dirty = False
-        toolchains = context.stated.get("toolchains", ())
+
+    def prepare_run():
+        refresh_stated()
         # the `yarn.lock` entries outside the copy the sources before it refused: a restore its runner makes skips them
-        refused = preparation.refusals({"gaps": [gap for _, _, found in ran.values() for gap in found]})
-        ran[i] = _run(source, context, runner, toolchains, refused)
-        dirty = dirty or ran[i][1] is not None
+        return (context.stated.get("toolchains", ()),
+                preparation.refusals({"gaps": [gap for _, _, found in ran.values() for gap in found]}))
+
+    for i, source in ordered:
+        if isinstance(source, NativeSource):
+            if source.NAME in _STATED_BEFORE_COMMANDS or id(source) not in _BUILTIN_SOURCE_IDS:
+                refresh_stated()
+            ran[i] = _run(source, context, runner, prepare=prepare_run)
+        else:
+            ran[i] = _run(source, context, runner)
+        part = ran[i][1]
+        if part and (part.get("covers") or any(facet != "packages" for facet in (part.get("facts") or ()))):
+            dirty = True
         if report is not None:  # `report(status, done, total)`: each source as it ends
             report(ran[i][0], len(ran), len(sources))
     statuses, parts, gaps = [], [], []
@@ -957,7 +989,7 @@ def _validate(record: dict) -> None:
 
 def load_record(manifest: Path) -> dict:
     """Read one snapshot-bound record, including records from a caller-selected set of sources."""
-    manifest = Path(manifest).absolute()
+    manifest = Path(manifest).resolve()
     target = path(manifest)
     confinement.reject_link_chain(target)
     try:
@@ -974,7 +1006,7 @@ def load_record(manifest: Path) -> dict:
 
 def _current(manifest: Path, sources, runner) -> tuple[dict, dict]:
     """Also check the selected sources and their inputs. Only the producer supplies a runner for retry decisions."""
-    manifest = Path(manifest).absolute()
+    manifest = Path(manifest).resolve()
     record = load_record(manifest)
     binding = record["binding"]
     digest = binding["inventory_digest"]
@@ -999,7 +1031,7 @@ def current(manifest: Path, sources=None, runner=None) -> dict:
 
 def state(manifest: Path, sources=None, runner=None) -> dict:
     """Describe reuse without running sources, publishing records or collecting network requests."""
-    manifest = Path(manifest).absolute()
+    manifest = Path(manifest).resolve()
     report = {"premap": str(path(manifest)), "manifest": str(manifest)}
     try:
         _, status = _current(manifest, sources, runner)

@@ -21,6 +21,12 @@ the reverse one on the overridden member (`is_implementation` and `is_reference`
   symbol: `classify` keeps it a project symbol only under a package path where the index defines `. .`
   symbols, else an external with manager `unknown` and the Kotlin package path; a namespace symbol (`package`
   and `import` lines, never defined) is a namespace.
+
+Container runs receive the memory and CPU budget `preparation.resources(preparation.jvm, ...)` grants (`jvm.run`,
+with HotSpot `-XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport`, `-XX:ActiveProcessorCount=$DAODAN_CPUS` and
+`-Dorg.gradle.workers.max=$DAODAN_CPUS`); `KotlinAsk` scales its compiler and session `-Xmx` from that container
+memory budget (`_ask_run`). Past its heap a JVM exits with `OutOfMemoryError` (`analysis_failed` / `failed`); past
+the container's cgroup limit the kernel kills it (`memory_limit_reached`).
 """
 from __future__ import annotations
 
@@ -258,22 +264,36 @@ fi
 ASK = "/daodan/state/kotlin-ask"
 SOURCE = Path(__file__).with_name("KotlinAsk.kt")
 ASK_HEAP_MB = 3072  # 1,043 MB resident on klaxon with a 3 GB heap (https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/inference-audit, 14 November 2026)
-ASK_RUN = rf'''ask={ASK}
+
+
+def _ask_run(memory: int) -> str:
+    """Scale KotlinAsk's compiler and session JVM heaps from the container's memory budget."""
+    avail_mb = max(512, memory // 2**20)
+    compile_mb = max(512, min(2048, avail_mb // 2))
+    ask_mb = max(512, avail_mb * 3 // 4)
+    return rf'''ask={ASK}
 if [ -d "$OUT/kotlin-configs" ] && [ -f "$ask/KotlinAsk.kt" ]; then
   jar="${{TMPDIR:-/tmp}}/daodan-kotlin-ask.jar"
-  step ask-compile /daodan/state/jdk/bin/java -Xmx1g -cp "$ask/compiler/*" \
+  step ask-compile /daodan/state/jdk/bin/java -Xmx{compile_mb}m -cp "$ask/compiler/*" \
     org.jetbrains.kotlin.cli.jvm.K2JVMCompiler "$ask/KotlinAsk.kt" \
     -classpath "$(ls -d "$ask"/runtime/*.jar | paste -sd: -)" -d "$jar" -jvm-target 17 -no-stdlib -no-reflect \
     -Xskip-prerelease-check {" ".join(f"-opt-in=org.jetbrains.kotlin.analysis.api.{name}" for name in KOTLIN_OPT_INS)} \
     < /dev/null \
-  && step ask /daodan/state/jdk/bin/java -Xmx{ASK_HEAP_MB}m -Djava.awt.headless=true -cp "$jar:$ask/runtime/*" \
+  && step ask /daodan/state/jdk/bin/java -Xmx{ask_mb}m -Djava.awt.headless=true -cp "$jar:$ask/runtime/*" \
     daodan.KotlinAskKt "$OUT/kotlin-configs" --across "$OUT/kotlin-answers.jsonl" < /dev/null
 fi
 '''
-EXECUTE = r'''if [ -d build/scip-targetroot/kotlin-configs ]; then
+
+
+def _execute(memory: int) -> str:
+    return r'''if [ -d build/scip-targetroot/kotlin-configs ]; then
   step configs cp -r build/scip-targetroot/kotlin-configs "$OUT/kotlin-configs"
 fi
-''' + ASK_RUN + "exit 0\n"
+''' + _ask_run(memory) + "exit 0\n"
+
+
+ASK_RUN = _ask_run(MIN_FREE)
+EXECUTE = _execute(MIN_FREE)
 
 
 def ask_inputs() -> dict[str, Path]:
@@ -308,6 +328,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     reaches the hosts the project declares (`declared`, `preparation.declared`). Without a container,
     `unavailable`; without an index, `failed`. When the Kotlin `files` are all the build's own (`build_logic`),
     which the pre-map reads through Gradle and no Kotlin compile task compiles, nothing is built: `unavailable`."""
+    from daodan.core import preparation
     from daodan.core.indexers import jvm
     if files is not None and all(build_logic(rel) for rel in files):
         return jvm.unavailable(f"the build's own Kotlin only ({len(files)} Gradle scripts and buildSrc files): the "
@@ -315,12 +336,14 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
                                "nothing to do: they are the build's definition, not the program's code")
     project_dir, work_dir = Path(project_dir).resolve(), Path(work_dir).resolve()
     work_dir.mkdir(parents=True, exist_ok=True)
+    budget = preparation.resources(preparation.jvm, project=project_dir, least=memory)
+    execute_script = _execute(budget["memory"])
 
     def one(folder: Path, work: Path, tool: str | None) -> dict:
         root = jvm.build_root(project_dir, folder)
         prepare = (jvm.modules_line(modules, root) + jvm.tool_line(tool)
                    + jvm.raise_line(toolchains, root, jvm.JDK, "all") + PREPARE)
-        result, runs, out = jvm.run(folder, work, prepare, EXECUTE, memory=memory, engine=engine,
+        result, runs, out = jvm.run(folder, work, prepare, execute_script, memory=memory, engine=engine,
                                     toolchains=jvm.for_tool(toolchains, tool), hosts=(declared or {}).get("hosts", ()),
                                     checkout=project_dir, inputs=ask_inputs)
         part = finish(work, result, runs, out)

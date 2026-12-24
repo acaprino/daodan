@@ -175,13 +175,13 @@ def test_the_files_the_index_does_not_hold_are_a_gap_of_the_union(tmp_path):
 
 
 def test_a_build_that_gave_no_index_is_a_gap_of_the_stage_beside_the_one_that_did(tmp_path):
-    """Two builds, one failed and one indexed: the language is fresh from the one, and the other's cause is a gap
-    of the stage's report, said on the bus."""
+    """Two builds, one failed and one indexed: the language is partial because one build gave no index, and the
+    other's cause is a gap of the stage's report, said on the bus."""
     _project_dir, manifest = _project(tmp_path)
     builds = [{"root": "", "state": "done"},
               {"root": "legacy", "state": "failed", "reason": "scip-java wrote no index (exit code 1): boom"}]
     result, seen = _run(manifest, lambda project_dir, work_dir, files=None, **given: _contract(builds=builds))
-    assert result["link_calls"]["languages"]["go"]["state"] == "fresh"
+    assert result["link_calls"]["languages"]["go"]["state"] == "partial"
     [gap] = _gaps(seen, "link_calls", "build_not_indexed")
     assert gap["path"] == "legacy" and gap["state"] == "failed" and "boom" in gap["detail"]
     assert result["link_calls"]["engines"]["scip-go"]["gaps"] == [gap]

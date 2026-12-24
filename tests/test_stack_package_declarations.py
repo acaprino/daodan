@@ -33,7 +33,7 @@ def test_only_sited_declarations_cross_the_stack_boundary():
                           {**item, "type": "unknown"}, {**item, "version": []}]},
         {"entries": []}, {"package.json", "vendor/package.json"}, ("vendor",), packages=packages)
     assert packages == [{"ecosystem": "npm", "name": "unknown", "declared_in": "package.json"}]
-    assert {"kind": "evidence_malformed", "count": 6} in gaps
+    assert {"kind": "evidence_malformed", "count": 5} in gaps
 
 
 def test_recovery_invalidates_the_pre_map_even_with_unchanged_tool_ids(tmp_path, monkeypatch):

@@ -19,6 +19,7 @@ from pathlib import PurePosixPath
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core.paths import inside
+from daodan.core.premap import origins
 
 NAME, VERSION, RANK = "go", "1.27.3", "model"  # the Go release Daodan pins (`resolve_edges.GO_VERSION`)
 CACHE_KEYS = ("go-starts-and-requirements-v2",)
@@ -80,7 +81,17 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         return result["stdout"]
 
     proxy = answer(".", "go env -json GOPROXY", None)
-    registries = None if proxy is None else         [entry for entry in json.loads(proxy).get("GOPROXY", "").replace("|", ",").split(",") if entry and entry != "off"]
+    if proxy is None:
+        registries = None
+    else:
+        registries = []
+        for entry in json.loads(proxy).get("GOPROXY", "").replace("|", ",").split(","):
+            entry = entry.strip()
+            if not entry or entry in ("off", "direct"):
+                continue
+            cleaned = origins.origin(entry)
+            if cleaned and cleaned not in registries:
+                registries.append(cleaned)
     declarations = []
     work_data = {}
     for cwd, argv, _mode in [k for k in answers if k[1] == "go work edit -json"]:
@@ -103,11 +114,15 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             active[mod] = nearest["root"]
     mode_of = {mod: None if mod in active else "off" for mod in mods}
     mains = {}  # module path -> folder: from go.mod as written, else from the go command
+    list_failed = set()
     for mod in mods:
         edit = answer(mod, "go mod edit -json", "off", report=False)
         if edit is not None and (json.loads(edit).get("Module") or {}).get("Path"):
             mains[json.loads(edit)["Module"]["Path"]] = mod
-        for module in _stream(answer(mod, "go list -m -json", mode_of[mod]) or ""):
+        listed_mod = answer(mod, "go list -m -json", mode_of[mod])
+        if listed_mod is None:
+            list_failed.add(mod)
+        for module in _stream(listed_mod or ""):
             if isinstance(module, dict) and module.get("Dir"):
                 mains.setdefault(module["Path"], rel(module["Dir"]))
     every_path_known = set(mods) <= set(mains.values())
@@ -116,7 +131,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         module = next((m for m in _stream(answer(mod, "go list -m -json", mode, report=False) or "")
                        if isinstance(m, dict) and m.get("Dir") and rel(m["Dir"]) == mod), None)
         if module is None:
-            gaps.append({"kind": "model_failed", "path": mod, "detail": "no go command named this module"})
+            if mod not in list_failed:
+                gaps.append({"kind": "model_failed", "path": mod, "detail": "no go command named this module"})
             continue
         edit = answer(mod, "go mod edit -json", "off")
         written = json.loads(edit) if edit is not None else None  # None: go.mod unread, so no requirement is known
@@ -145,13 +161,16 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             if requirement.get("Indirect"):
                 continue
             name = requirement["Path"]
-            local = None
+            local, remote = None, None
             for folder, data in [(mod, written), (active.get(mod), work_data.get(active.get(mod)))]:
                 matches = [r for r in (data or {}).get("Replace") or [] if r["Old"]["Path"] == name
                            and (not r["Old"].get("Version") or r["Old"]["Version"] == requirement.get("Version"))]
                 if matches:
                     new = max(matches, key=lambda r: bool(r["Old"].get("Version")))["New"]
-                    local = None if new.get("Version") else posixpath.normpath(posixpath.join(folder, new["Path"]))
+                    if new.get("Version"):
+                        local, remote = None, (new["Path"], new["Version"])
+                    else:
+                        local, remote = posixpath.normpath(posixpath.join(folder, new["Path"])), None
             if local is not None:
                 if local in mods:
                     depends.add(name if mains.get(name) == local else local)
@@ -159,6 +178,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     gaps.append({"kind": "model_partial", "path": manifest,
                                  "detail": f"{name} is replaced by a folder outside the known modules: {local}",
                                  "remedy": "Include the replacement module in the snapshot."})
+            elif remote is not None:
+                declarations.append({"ecosystem": "go", "name": remote[0], "declared_in": manifest,
+                                     "version": remote[1]})
             elif name in mains and mod in active and active.get(mains[name]) == active[mod]:
                 depends.add(name)
             else:

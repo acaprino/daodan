@@ -14,6 +14,7 @@ function's body, which runs only where the script calls it.
 """
 from __future__ import annotations
 
+import functools
 import posixpath
 import re
 
@@ -47,9 +48,10 @@ def _word(node, source: bytes) -> str:
     if node.type == "word":
         return _unescape(text)
     if node.type == "raw_string":
-        return text[1:-1]
+        return text[1:-1] if len(text) >= 2 and text[0] == text[-1] else text.removeprefix("'")
     if node.type == "string":
-        return _unescape(text[1:-1], QUOTED)
+        body = text[1:-1] if len(text) >= 2 and text[0] == text[-1] else text.removeprefix('"')
+        return _unescape(body, QUOTED)
     if node.type in ("concatenation", "command_name"):
         return "".join(_word(child, source) for child in node.children)
     return text  # an expansion, a substitution, a number, an ANSI-C string
@@ -65,14 +67,13 @@ def written(script: str, *, strict: bool = False, single: bool = False) -> list[
     continuations joined (a `\\` and a newline are a space), as a gap names it; `whole` false where the tree has an
     error or a missing node in it. A single argument vector must occupy the entire input."""
     sites = command_sites(script, strict=strict, single=single)
-    return None if sites is None else [row for _node, row in sites]
+    return None if sites is None else [(dict(assigned), list(words), line, whole)
+                                        for _node, (assigned, words, line, whole) in sites]
 
 
-def command_sites(script: str, *, strict: bool = False, single: bool = False):
-    """The same command vectors, retaining their AST nodes for statement scope and source locations."""
+@functools.lru_cache(maxsize=512)
+def _command_sites_cached(script: str, strict: bool, single: bool, _parser_id: int) -> tuple:
     loaded = _treesitter.get_parser("bash")
-    if loaded is None:
-        return None
     source = script.encode("utf-8")
     root = loaded[0].parse(source).root_node
     if strict and (error := _treesitter.check_syntax_errors(root)):
@@ -94,7 +95,15 @@ def command_sites(script: str, *, strict: bool = False, single: bool = False):
         words = _words(node, source)
         line = "\n".join(rows[node.start_point[0]:node.end_point[0] + 1]).replace("\\\n", " ").strip()
         found.append((node, (assigned, words, line, not node.has_error)))
-    return found
+    return tuple(found)
+
+
+def command_sites(script: str, *, strict: bool = False, single: bool = False):
+    """The same command vectors, retaining their AST nodes for statement scope and source locations."""
+    loaded = _treesitter.get_parser("bash")
+    if loaded is None:
+        return None
+    return _command_sites_cached(script, strict, single, id(loaded[0]))
 
 
 def run_lines(script: str) -> list[tuple[int, str]] | None:
@@ -174,11 +183,25 @@ def exports(script: str, stop=None) -> list[tuple[str, str | None, bool]]:
         while parent.type == "list" and parent.start_byte == node.start_byte:
             parent = parent.parent
         runs = parent.type == "program"
-        options = "".join(_word(part, source) for part in node.named_children if part.type == "word")
-        if "f" in options:  # a function's name, no variable's
+        options, option_bytes = [], set()
+        for part in node.named_children:
+            if part.type == "comment":
+                continue
+            if part.type == "word":
+                word = _word(part, source)
+                if word == "--":
+                    option_bytes.add(part.start_byte)
+                    break
+                if word.startswith("-"):
+                    options.append(word[1:])
+                    option_bytes.add(part.start_byte)
+                    continue
+            break
+        flags = "".join(options)
+        if "f" in flags:  # a function's name, no variable's
             continue
         for part in node.named_children:
-            if part.type in ("word", "comment"):
+            if part.type == "comment" or part.start_byte in option_bytes:
                 continue
             written = part.child_by_field_name("value") if part.type == "variable_assignment" else None
             word = _word(part, source)
@@ -186,7 +209,7 @@ def exports(script: str, stop=None) -> list[tuple[str, str | None, bool]]:
             name = target.removesuffix("+")
             if not (name.isascii() and name.isidentifier()):
                 found.append((word, word, False))
-            elif node.children[0].type == "unset" or "n" in options:
+            elif node.children[0].type == "unset" or "n" in flags:
                 found.append((name, None, runs))
             elif given:
                 text = text if part.type != "variable_assignment" else "" if written is None else _word(written, source)
@@ -198,26 +221,24 @@ def exports(script: str, stop=None) -> list[tuple[str, str | None, bool]]:
     return found
 
 
-def direct_commands(script: str, *, prefix: bool = False):
-    """Top-level commands grouped by &&. A prefix stops at the first unsupported statement. Both stop at one that holds
-    a GitHub expression, whose text can change how the shell reads what follows."""
+@functools.lru_cache(maxsize=512)
+def _direct_commands_cached(script: str, prefix: bool, _parser_id: int) -> tuple:
     loaded = _treesitter.get_parser("bash")
-    if loaded is None:
-        return
     source = masked(script).encode("utf-8")
     root = loaded[0].parse(source).root_node
     if root.has_error:
-        return
+        return ()
     expression = EXPRESSION.search(script)
     certain = len(script[:expression.start()].encode("utf-8")) if expression else len(source)
+    groups = []
     for node in root.named_children:
         if node.end_byte > certain:
-            return
+            return tuple(groups)
         if node.type == "comment":
             continue
         if node.type not in ("command", "list") or (node.next_sibling and node.next_sibling.type == "&"):
             if prefix:
-                return
+                return tuple(groups)
             continue
         group = []
         for part in _treesitter.descendants(node, descend=lambda n: n.type == "list"):
@@ -228,12 +249,22 @@ def direct_commands(script: str, *, prefix: bool = False):
                     or any(c.type == "variable_assignment" and c.child_by_field_name("name").text != ASKS
                            for c in part.named_children)):
                 if prefix:
-                    return
+                    return tuple(groups)
                 break
             group.append((part, _words(part, source)))
         else:
             if group:
-                yield group
+                groups.append(tuple(group))
+    return tuple(groups)
+
+
+def direct_commands(script: str, *, prefix: bool = False) -> tuple:
+    """Top-level commands grouped by &&. A prefix stops at the first unsupported statement. Both stop at one that holds
+    a GitHub expression, whose text can change how the shell reads what follows."""
+    loaded = _treesitter.get_parser("bash")
+    if loaded is None:
+        return ()
+    return _direct_commands_cached(script, prefix, id(loaded[0]))
 
 
 def chdir(words, cwd):
@@ -244,11 +275,69 @@ def chdir(words, cwd):
     return None if target == ".." or target.startswith("../") else target
 
 
+SAFE_LEADING = frozenset({"set", "true", ":"})
+FOLDER_CHANGERS = frozenset({"cd", "pushd", "popd"})
+SKIPPED_LEADING = frozenset({"comment", "declaration_command", "unset_command", "variable_assignment"})
+
+
+def _has_chdir(node, source: bytes) -> bool:
+    for cmd in _treesitter.descendants(node, descend=lambda n: n.type != "function_definition"):
+        if cmd.type == "command" and (name := cmd.child_by_field_name("name")) is not None:
+            if _word(name, source) in FOLDER_CHANGERS:
+                return True
+    return False
+
+
+def _and_commands(node) -> list | None:
+    """Plain commands (and leading env declarations) chained only by `&&`; None on other operators or compounds."""
+    chain = []
+    for part in _treesitter.descendants(node, descend=lambda n: n.type == "list"):
+        if part.type in ("list", "&&") or part.type in SKIPPED_LEADING:
+            continue
+        if part.type != "command" or part.child_by_field_name("name") is None:
+            return None
+        chain.append(part)
+    return chain
+
+
 def folder(script, cwd):
-    """The leading literal directory changes in this shell. A computed target cannot bind a suite."""
-    for group in direct_commands(script):
-        for _, words in group:
-            if words[:1] != ["cd"]:
-                return cwd
-            cwd = chdir(words, cwd)
+    """The leading literal directory changes in this shell. A computed target or syntax error cannot bind a suite."""
+    if cwd is None:
+        return None
+    loaded = _treesitter.get_parser("bash")
+    if loaded is None:
+        return None
+    source = masked(script).encode("utf-8")
+    root = loaded[0].parse(source).root_node
+    if root.has_error:
+        return None
+    expression = EXPRESSION.search(script)
+    certain = len(script[:expression.start()].encode("utf-8")) if expression else len(source)
+    children = root.named_children
+    for index, node in enumerate(children):
+        if node.end_byte > certain:
+            return None if any(_has_chdir(later, source) for later in children[index:]) else cwd
+        if node.type in SKIPPED_LEADING:
+            continue
+        if node.type in ("command", "list") and not (node.next_sibling and node.next_sibling.type == "&"):
+            chain = _and_commands(node)
+            if chain is not None:
+                for cmd in chain:
+                    words = _words(cmd, source)
+                    if words[0] == "cd":
+                        if any(c.type == "variable_assignment" for c in cmd.named_children):
+                            return None
+                        cwd = chdir(words, cwd)
+                        if cwd is None:
+                            return None
+                    elif words[0] in ("pushd", "popd"):
+                        return None
+                    elif words[0] in SAFE_LEADING:
+                        continue
+                    else:
+                        return cwd
+                continue
+        if _has_chdir(node, source):
+            return None
+        return cwd
     return cwd
