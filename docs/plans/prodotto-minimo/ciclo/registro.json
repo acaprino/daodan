@@ -13,7 +13,32 @@
    "mvp": true,
    "dopo": [],
    "cancello": "Release su GitHub con wheel e zip della stessa versione; test di release verde",
-   "stato": "aperto"
+   "stato": "passato",
+   "giudizio": {
+    "giro": 111,
+    "data": "2026-12-24",
+    "passato": true,
+    "parti": [
+     {
+      "testo": "Test di release su develop e main",
+      "stato": "provata",
+      "prova": "https://github.com/acaprino/daodan/actions/runs/50874371929 · https://github.com/acaprino/daodan/actions/runs/50876202023"
+     },
+     {
+      "testo": "Riapertura nella finestra Windows e collaudo dei pacchetti",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/w0.md · https://github.com/acaprino/daodan/actions/runs/51536913466 · https://github.com/acaprino/daodan/actions/runs/51536508946/job/159274967318"
+     },
+     {
+      "testo": "Tag, note e due pacchetti scaricabili della versione 0.0.7",
+      "stato": "provata",
+      "prova": "https://github.com/acaprino/daodan/releases/tag/v0.0.7 · benchmarks/minimum-product/w0.md"
+     }
+    ],
+    "comando_corsa": "",
+    "domande": [],
+    "risposte": []
+   }
   },
   {
    "sigla": "W1",
@@ -273,29 +298,35 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "attende",
-   "attende": {
-    "che": "risposta",
-    "testo": "Il proprietario ha sospeso la pre-release. Attendere una sua nuova indicazione prima di avviarla.",
-    "comando": "gh workflow run release.yml --ref develop"
-   },
-   "nota": "21 dicembre 2026. Pre-release in attesa su indicazione del proprietario. Manca una corsa su develop con la correzione di /orders. D13.3 resta dipendente da D18.1.",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "24 dicembre 2026. La pre-release dev-791769c del 21 dicembre include 82a0cbdd7. Tutti e quattro i job verdi, incluso il controllo di /orders dopo la fine del passo.",
    "criteri": [
     {
      "testo": "Una corsa di release.yml su develop è verde in tutti i job",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "https://github.com/acaprino/daodan/actions/runs/50874371929 · 4/4 job verdi"
     },
     {
      "testo": "Riporta il link",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "https://github.com/acaprino/daodan/actions/runs/50874371929/job/157029577942"
     }
    ],
    "prove": [
-    "https://github.com/acaprino/daodan/pull/140"
+    "https://github.com/acaprino/daodan/pull/140",
+    "https://github.com/acaprino/daodan/actions/runs/50874371929",
+    "benchmarks/minimum-product/w0.md"
    ],
-   "madre": null
+   "madre": null,
+   "storia": [
+    {
+     "giro": 111,
+     "data": "2026-12-24",
+     "stato": "fatta",
+     "riga": "24 dicembre 2026. La pre-release dev-791769c del 21 dicembre include 82a0cbdd7. Tutti e quattro i job verdi, incluso il controllo di /orders dopo la fine del passo."
+    }
+   ]
   },
   {
    "codice": "D13.3",
@@ -310,18 +341,31 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. In Daodan.exe 0.0.7 la stessa finestra recupera il file selezionato con un solo server sostitutivo. Sei viste controllate prima e dopo. Prova manuale in piano.md, D13.3.",
    "criteri": [
     {
      "testo": "Il test copre riapertura del progetto giusto e assenza di un secondo server, la corsa è verde, e la prova manuale è scritta",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/w0.md · https://github.com/acaprino/daodan/actions/runs/51536913466"
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/actions/runs/51536913466",
+    "tests/test_daodan_desktop.py",
+    "docs/plans/prodotto-minimo/piano.md",
+    "benchmarks/minimum-product/w0.md"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 111,
+     "data": "2026-12-24",
+     "stato": "fatta",
+     "riga": "24 dicembre 2026. In Daodan.exe 0.0.7 la stessa finestra recupera il file selezionato con un solo server sostitutivo. Sei viste controllate prima e dopo. Prova manuale in piano.md, D13.3."
+    }
+   ]
   },
   {
    "codice": "D18.2",
@@ -336,18 +380,30 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Wheel in ambiente pulito e Python dello ZIP dev-791769c alla 0.0.7. Entrambi aprono la mappa, recuperano gli stessi nodi senza avviare un’analisi e lasciano vuota una nuova sessione.",
    "criteri": [
     {
      "testo": "I due pacchetti riportano la stessa versione, la CLI apre la mappa, e ogni controllo ha il comando e l'esito scritti",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/w0.md · https://github.com/acaprino/daodan/actions/runs/51536508946/job/159274967318 · https://github.com/acaprino/daodan/actions/runs/51536913466"
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/actions/runs/51536508946/job/159274967318",
+    "https://github.com/acaprino/daodan/actions/runs/51536913466",
+    "benchmarks/minimum-product/w0.md"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 111,
+     "data": "2026-12-24",
+     "stato": "fatta",
+     "riga": "24 dicembre 2026. Wheel in ambiente pulito e Python dello ZIP dev-791769c alla 0.0.7. Entrambi aprono la mappa, recuperano gli stessi nodi senza avviare un’analisi e lasciano vuota una nuova sessione."
+    }
+   ]
   },
   {
    "codice": "D18.3",
@@ -362,18 +418,30 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. La PR #154 ha pubblicato v0.0.7 dal merge dff6d4f99. Tag e note presenti, wheel e ZIP scaricati con versione e impronte verificate.",
    "criteri": [
     {
      "testo": "La pagina Releases mostra tag, note, wheel e zip della stessa versione, scaricabili, con il link alla corsa",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "https://github.com/acaprino/daodan/releases/tag/v0.0.7 · https://github.com/acaprino/daodan/actions/runs/50876202023 · benchmarks/minimum-product/w0.md"
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/actions/runs/50876202023",
+    "https://github.com/acaprino/daodan/releases/tag/v0.0.7",
+    "benchmarks/minimum-product/w0.md"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 111,
+     "data": "2026-12-24",
+     "stato": "fatta",
+     "riga": "24 dicembre 2026. La PR #154 ha pubblicato v0.0.7 dal merge dff6d4f99. Tag e note presenti, wheel e ZIP scaricati con versione e impronte verificate."
+    }
+   ]
   },
   {
    "codice": "D28.1",
@@ -7713,6 +7781,20 @@
    "testa": "eaaccc1345e895b6bf01626303bd8d10b57c8512",
    "eseguite": [
     "D20.3"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 111,
+   "data": "2026-12-24",
+   "testa": "c7a5dae4e3e28a281cb2d0d66a8c123d18f3307c",
+   "eseguite": [
+    "D18.1",
+    "D13.3",
+    "D18.2",
+    "D18.3"
    ],
    "chiuse": [],
    "riparazione": false,

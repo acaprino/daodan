@@ -4,9 +4,9 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 **Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json), i [difetti e le verifiche di W2](#difetti-e-verifiche-di-w2) e il [confronto delle 20 chiamate](#confronto-delle-20-chiamate). La [verifica D03.2b](../../../benchmarks/stack-coverage/ownership.md) distingue i moduli osservati in Kiri dalle attribuzioni della scansione rapida. La sezione 3 riporta la sequenza delle attività principali.
 
-**Avanzamento al 22 dicembre 2026.** Il [registro](ciclo/registro.json) conta 54 attività principali completate su 60. W1, W2 e W4 hanno superato le verifiche di uscita. W4 ha verificato in anticipo i [due flussi guidati](../../../benchmarks/minimum-product/web-flows.md) e il [confronto delle 20 chiamate](../../../benchmarks/minimum-product/w4-calls.md). W3 ha completato le sue 13 attività, ma il suo cancello resta aperto: ai cinque progetti del pilota [mancano ancora obiettivi di D07.1](../../../benchmarks/minimum-product/pilot.md#still-open-for-d074). Restano quattro attività di pubblicazione in W0 e due attività in W5.
+**Avanzamento al 24 dicembre 2026.** Il [registro](ciclo/registro.json) conta 58 attività principali completate su 60. [W0](../../../benchmarks/minimum-product/w0.md), W1, W2 e W4 hanno superato le verifiche di uscita. W4 ha verificato in anticipo i [due flussi guidati](../../../benchmarks/minimum-product/web-flows.md) e il [confronto delle 20 chiamate](../../../benchmarks/minimum-product/w4-calls.md). W3 ha completato le sue 13 attività, ma il suo cancello resta aperto: ai cinque progetti del pilota [mancano ancora obiettivi di D07.1](../../../benchmarks/minimum-product/pilot.md#still-open-for-d074). Restano D28.3 e D28.5 in W5. D28.3 richiede il superamento della verifica di W3.
 
-**Riepilogo storico del 21 dicembre 2026.** W0 attende la pre-release. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. W2 ha completato 8 attività principali su 12. La [PR #155](https://github.com/acaprino/daodan/pull/155) documenta i [risultati sui moduli](../../../benchmarks/module-discovery/w2/README.md) e le [prove sui passi 4–6](../../../benchmarks/minimum-product/w2.md). La [PR #158](https://github.com/acaprino/daodan/pull/158) completa D04.6. La [PR #159](https://github.com/acaprino/daodan/pull/159) completa D05.2. Restano quattro verifiche sui moduli. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 applica la definizione di modulo del proprietario. In W6 resta da verificare la prova indipendente dei due casi di D17.1. D17.2 deve poi produrre e verificare i rapporti prima che partano D17.3 e D17.4.
+**Riepilogo storico del 21 dicembre 2026.** W0 era in attesa della pre-release, poi pubblicata lo stesso giorno. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. W2 ha completato 8 attività principali su 12. La [PR #155](https://github.com/acaprino/daodan/pull/155) documenta i [risultati sui moduli](../../../benchmarks/module-discovery/w2/README.md) e le [prove sui passi 4–6](../../../benchmarks/minimum-product/w2.md). La [PR #158](https://github.com/acaprino/daodan/pull/158) completa D04.6. La [PR #159](https://github.com/acaprino/daodan/pull/159) completa D05.2. Restano quattro verifiche sui moduli. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 applica la definizione di modulo del proprietario. In W6 resta da verificare la prova indipendente dei due casi di D17.1. D17.2 deve poi produrre e verificare i rapporti prima che partano D17.3 e D17.4.
 
 **Che cosa contiene.** Su 110 attività in dodici wave, 60 portano al prodotto minimo (W0–W5) e 50 vengono dopo (W6–W11). Ci sono 61 prompt pronti da incollare e 23 decisioni tue, di cui 18 ancora aperte.
 
@@ -161,16 +161,16 @@ D04.8 applica la [definizione di modulo](../../concepts/modules.md) alle cinque 
 
 Se porti avanti una sola sessione per volta, segui i numeri da 1 a 60. Ogni numero rispetta tutte le dipendenze: quando arrivi a una riga, ciò che le serve è già chiuso. Il prompt è nella scheda della wave, sotto il titolo con lo stesso codice.
 
-Le decisioni che la sequenza chiedeva prima del 30, del 44 e del 49 sono prese, in gran parte su tua delega (sezione 2). Nessuna di quelle aperte ferma il prodotto minimo. Le righe 4 e 60 chiedono a te la pull request verso `main`. Le righe 36 e 41 sono le due corse a pagamento del pilota.
+Le decisioni che la sequenza chiedeva prima del 30, del 44 e del 49 sono prese, in gran parte su tua delega (sezione 2). Nessuna di quelle aperte ferma il prodotto minimo. La PR [#154](https://github.com/acaprino/daodan/pull/154) copre la riga 4. La PR verso `main` per la riga 60 resta al proprietario. Le righe 36 e 41 sono le due corse a pagamento del pilota.
 
 I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine delle wave da W6 a W11. L’ordine intero è controllato da uno script: nessuna attività viene prima di una da cui dipende.
 
 | N. | Attività | Wave | Funzione | Viene dopo | Corsa a pagamento | Stato |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | D18.1 Verificare la correzione di `/orders` | W0 | verifica | Nessuna |  | In attesa della pre-release |
-| 2 | D13.3 Riapertura del progetto nella finestra Windows | W0 | verifica | D18.1 |  |  |
-| 3 | D18.2 Collaudare i due pacchetti | W0 | verifica | D13.3 |  |  |
-| 4 | D18.3 Controllare la pubblicazione | W0 | rilascio | D18.2 |  |  |
+| 1 | D18.1 Verificare la correzione di `/orders` | W0 | verifica | Nessuna |  | Fatta |
+| 2 | D13.3 Riapertura del progetto nella finestra Windows | W0 | verifica | D18.1 |  | Fatta |
+| 3 | D18.2 Collaudare i due pacchetti | W0 | verifica | D13.3 |  | Fatta |
+| 4 | D18.3 Controllare la pubblicazione | W0 | rilascio | D18.2 |  | Fatta |
 | 5 | D28.1 Scheda del prodotto minimo | W1 | misura | Nessuna |  | Fatta |
 | 6 | D28.2 Inventario dei rilievi aperti | W1 | misura | Nessuna |  | Fatta |
 | 7 | D01.1 Casi limite dell’inventario | W1 | misura | Nessuna |  | Fatta |
@@ -445,7 +445,7 @@ Stato dell'area nel foglio: Operativo. Attività: 3, di cui 3 nel prodotto minim
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 2 | D13.3 Riapertura del progetto nella finestra Windows | W0 | verifica | D18.1 | Da fare |
+| 2 | D13.3 Riapertura del progetto nella finestra Windows | W0 | verifica | D18.1 | Fatta |
 | 56 | D13.1 Limite di disposizione dei grafi densi | W5 | misura | Nessuna | Fatta · PR #162 |
 | 57 | D13.2 Recupero quando il grafo supera il limite | W5 | correzione | D13.1 | Fatta · PR #163 e #167 |
 
@@ -495,9 +495,9 @@ Stato dell'area nel foglio: Bloccato. Attività: 3, di cui 3 nel prodotto minimo
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
-| 1 | D18.1 Verificare la correzione di `/orders` | W0 | verifica | Nessuna | In attesa della pre-release |
-| 3 | D18.2 Collaudare i due pacchetti | W0 | verifica | D13.3 | Da fare |
-| 4 | D18.3 Controllare la pubblicazione | W0 | rilascio | D18.2 | Da fare |
+| 1 | D18.1 Verificare la correzione di `/orders` | W0 | verifica | Nessuna | Fatta |
+| 3 | D18.2 Collaudare i due pacchetti | W0 | verifica | D13.3 | Fatta |
+| 4 | D18.3 Controllare la pubblicazione | W0 | rilascio | D18.2 | Fatta |
 
 ### 19 Piano di avvio con IA · `daodan-piano-ia`
 
@@ -638,7 +638,10 @@ Stato dell'area nel foglio: Nuova. Attività: 4, di cui 0 nel prodotto minimo.
 
 ## 6. W0 · Si pubblica
 
-W0 riporta Daodan a pubblicare: quattro attività in fila, circa un giorno, nessuna corsa a pagamento. Può correre insieme a W1.
+Il [collaudo di W0](../../../benchmarks/minimum-product/w0.md) riguarda la versione 0.0.7.
+La pre-release `dev-791769c` e la [release su main](https://github.com/acaprino/daodan/releases/tag/v0.0.7)
+hanno gli stessi sorgenti. I controlli del 24 dicembre usano quei pacchetti già pubblicati.
+Il rilascio del prodotto minimo resta in D28.5.
 
 **Cancello di uscita.** Su GitHub c’è una release con wheel e zip Windows della stessa versione, scaricabili, e il test di release è verde.
 
@@ -649,7 +652,7 @@ W0 riporta Daodan a pubblicare: quattro attività in fila, circa un giorno, ness
 | D18.2 Collaudare i due pacchetti | `daodan-release` | D13.3 | D18.3 |
 | D18.3 Controllare la pubblicazione | `daodan-release` | D18.2 | W5, D28.5 |
 
-Le schede seguono l'ordine della sequenza unica.
+**W0 chiusa il 24 dicembre 2026 · 4 su 4.** I prompt delle quattro schede descrivono il lavoro previsto in origine.
 
 ### 1 · D18.1 · Verificare la correzione di /orders nel flusso di release
 
@@ -663,7 +666,7 @@ Le schede seguono l'ordine della sequenza unica.
 | Viene dopo | Nessuna |
 | Sblocca | D13.3 |
 | Corsa a pagamento | No |
-| Stato al 21 dicembre | Il proprietario ha chiesto di lasciare in attesa la pre-release. Manca la verifica di `/orders` su `develop`. |
+| Stato al 24 dicembre | Fatta. La [corsa su develop](https://github.com/acaprino/daodan/actions/runs/50874371929) include la correzione di `/orders` e supera tutti e quattro i job. |
 | Nel foglio Jira | Sì: livello 1, priorità Highest |
 
 **Obiettivo.** Dimostrare che il test di release del viewer passa su develop, oppure correggerlo.
@@ -695,8 +698,8 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Una corsa di release.yml su develop è verde in tutti i job
-- [ ] Riporta il link
+- [x] Una corsa di release.yml su develop è verde in tutti i job
+- [x] [Esito del test nel browser](https://github.com/acaprino/daodan/actions/runs/50874371929/job/157029577942)
 
 **Scheda originale del foglio Jira.** Titolo: Verificare la correzione di /orders nel flusso Release. Bloccata da: Nessuno. Sblocca: D13.3.
 
@@ -715,7 +718,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | D18.1 Verificare la correzione di `/orders`: serve «pacchetto Windows della prova di rilascio» |
 | Sblocca | D18.2 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. |
+| Stato al 24 dicembre | Fatta. La [prova su Windows](https://github.com/acaprino/daodan/actions/runs/51536913466) recupera lo stesso progetto con un solo server sostitutivo. Tutte le sei viste si aprono prima e dopo. |
 | Nel foglio Jira | Sì: livello 2, priorità Highest |
 
 **Obiettivo.** Sapere se, nello zip Windows della corsa verde di D18.1, la finestra riapre il progetto selezionato dopo il riavvio del server locale.
@@ -747,7 +750,15 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Il test copre riapertura del progetto giusto e assenza di un secondo server, la corsa è verde, e la prova manuale è scritta
+- [x] Il test copre riapertura del progetto giusto e assenza di un secondo server, la corsa è verde, e la prova manuale è scritta
+
+**Prova manuale facoltativa con lo ZIP della 0.0.7**
+
+1. Estrai lo ZIP in una cartella vuota e apri `Daodan.exe`.
+2. In Analisi apri un file `.daodan` già salvato. Annota il nome in «File aperto» e controlla il grafo.
+3. In Gestione attività individua il solo `python.exe` figlio di Daodan. Verifica il percorso `Daodan\runtime\python.exe` e la riga di comando `-m daodan app --desktop`. Se è ambiguo, fermati.
+4. Termina solo quel processo, lasciando aperta la finestra. Attendi che Daodan mostri di nuovo il progetto.
+5. Verifica lo stesso file e grafo, nessuna nuova analisi e un solo server della finestra con un nuovo PID.
 
 **Scheda originale del foglio Jira.** Titolo: Controllare la riapertura del progetto nella finestra Windows. Bloccata da: D18.1. Sblocca: D18.2.
 
@@ -766,7 +777,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | D13.3 Riapertura del progetto nella finestra Windows: serve «prova di riapertura sul pacchetto Windows della stessa revisione» |
 | Sblocca | D18.3 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. |
+| Stato al 24 dicembre | Fatta. La [wheel e lo ZIP di dev-791769c](../../../benchmarks/minimum-product/w0.md#package-checks-on-24-december-2026) aprono e recuperano la mappa senza eseguire il progetto. |
 | Nel foglio Jira | Sì: livello 3, priorità Highest |
 
 **Obiettivo.** Provare che wheel e zip Windows della pre-release dev-<commit> prodotta in D18.1 e D13.3 sono installabili e coerenti.
@@ -793,7 +804,7 @@ Chiudi con: corse ed esiti, ciò che non hai verificato, stato (completo, incomp
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] I due pacchetti riportano la stessa versione, la CLI apre la mappa, e ogni controllo ha il comando e l'esito scritti
+- [x] I due pacchetti riportano la stessa versione, la CLI apre la mappa, e ogni controllo ha il comando e l'esito scritti
 
 **Scheda originale del foglio Jira.** Titolo: Collaudare i due pacchetti della stessa revisione. Bloccata da: D13.3. Sblocca: D18.3.
 
@@ -812,7 +823,7 @@ Chiudi con: corse ed esiti, ciò che non hai verificato, stato (completo, incomp
 | Viene dopo | D18.2 Collaudare i due pacchetti: serve «collaudo dei pacchetti superato» |
 | Sblocca | W5, D28.5 |
 | Corsa a pagamento | No |
-| Stato al 20 dicembre | Da fare. |
+| Stato al 24 dicembre | Fatta. La [corsa su main](https://github.com/acaprino/daodan/actions/runs/50876202023) ha pubblicato [v0.0.7](https://github.com/acaprino/daodan/releases/tag/v0.0.7). Verificati tag, note, versione e impronte dei due download. |
 | Nel foglio Jira | Sì: livello 4, priorità Highest |
 
 **Obiettivo.** Una release pubblicata su GitHub con tag, note, wheel e zip della stessa versione.
@@ -844,7 +855,7 @@ Chiudi con: corse ed esiti, ciò che non hai verificato, stato (completo, incomp
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] La pagina Releases mostra tag, note, wheel e zip della stessa versione, scaricabili, con il link alla corsa
+- [x] La pagina Releases mostra tag, note, wheel e zip della stessa versione, scaricabili, con il link alla corsa
 
 **Scheda originale del foglio Jira.** Titolo: Controllare la pubblicazione dopo il passaggio a main. Bloccata da: D18.2. Sblocca: Nessuna.
 
