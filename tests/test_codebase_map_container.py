@@ -334,14 +334,34 @@ class FakeEngineTest(unittest.TestCase):
             self.assertNotIn(value, "".join(scans))
             self.assertNotIn(value.encode(), retained)
 
+    def test_a_private_value_given_with_white_space_around_it_is_also_replaced_without_it(self):
+        """A pasted value keeps a space nobody sees, and a reader of Daodan's that trims a line (`app.cjs`, `tail`)
+        gives the value without it: the program still gets it as given."""
+        given = "-".join(("invented", "pair", "7"))
+        for number, around in enumerate((f"{given} ", f"{given}\t", f" {given}\n")):
+            self.out = self.out.with_name(f"out-{number}")
+            with self.subTest(around=around), mock.patch.object(secret_mask, "masked", lambda text, name: {"text": text, "found": 0}), \
+                    mock.patch.object(container, "cli", wraps=container.cli) as cli:
+                result = self.run_operation(["emit", "/out/driver-0.log", f"refused SHOP_SETTING: {given}"],
+                                            outputs=["/out"], secret_env={"SHOP_SETTING": around})
+                self.assertEqual(result["state"], "done")
+                handed = [word for call in cli.call_args_list
+                          for word in (*call.args[1:], *(call.kwargs.get("given", ("", b""))[1].decode().splitlines(True)))]
+                self.assertTrue({f"SHOP_SETTING={around}", f"SHOP_SETTING={around}\n"} & set(handed))
+                self.assertEqual((self.out / "out/driver-0.log").read_text(encoding="utf-8"),
+                                 "refused SHOP_SETTING: [user:SHOP_SETTING]")
+                self.assertNotIn(given.encode(), b"".join(p.read_bytes() for p in self.out.rglob("*") if p.is_file()))
+
     def test_the_user_of_a_login_that_is_a_word_of_the_project_does_not_hide_its_pages(self):
         (self.project / "admin").mkdir()
         (self.project / "admin/orders.js").write_text("fetch('/api/orders')\n", encoding="utf-8")
-        for user, said in (("admin", "/admin/orders by admin, "), ("ada", "/admin/orders by [user:DAODAN_LOGIN_USER], ")):
-            self.out = self.out.with_name(f"out-{user}")
+        hidden = "/admin/orders by [user:DAODAN_LOGIN_USER], "
+        # with a space at its end, as a paste leaves it: the page shows the user without it (`_labels`)
+        for user, said in (("admin", "/admin/orders by admin, "), ("ada", hidden), ("admin ", "/admin/orders by admin, "), ("ada ", hidden)):
+            self.out = self.out.with_name(f"out-{len(user)}")
             with self.subTest(user=user), mock.patch.object(secret_mask, "masked", lambda text, name: {"text": text, "found": 0}):
                 result = self.run_operation(
-                    ["emit", "/out/explore.json", json.dumps({"seen": f"/admin/orders by {user}, orders.js admin-pass"})], outputs=["/out"],
+                    ["emit", "/out/explore.json", json.dumps({"seen": f"/admin/orders by {user.strip()}, orders.js admin-pass"})], outputs=["/out"],
                     secret_env={container.LOGIN_USER: user, container.LOGIN_PASSWORD: "admin-pass"})
                 self.assertEqual(result["state"], "done")
                 self.assertEqual(json.loads((self.out / "out/explore.json").read_text(encoding="utf-8"))["seen"],

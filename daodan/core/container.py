@@ -1218,8 +1218,11 @@ def _labels(values: dict[str, dict[str, str]]) -> dict[str, list[str]]:
     labels: dict[str, list[str]] = {}
     for path, found in values.items():
         for name, value in found.items():
-            if value:
-                labels.setdefault(value, []).append(f"{path}:{name}")
+            # also without the white space around it: a paste leaves a space nobody sees, and a reader that trims a
+            # line (`app.cjs`, `tail`) then shows the value without it
+            for form in dict.fromkeys((value, value.strip())):
+                if form:
+                    labels.setdefault(form, []).append(f"{path}:{name}")
     return labels
 
 
@@ -2870,7 +2873,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             # what the person wrote or supplied may be a secret: masked in logs/outputs, never recorded
             hidden_values = {**hidden_values, **{kind: dict(found) for kind, found in given_values.items() if found}}
             hide = masker(hidden_values, shown_ports)
-            if login.get(LOGIN_USER) and in_project(copy, login[LOGIN_USER]):
+            if (user := login.get(LOGIN_USER, "").strip()) and in_project(copy, user):  # as masked: `_labels`
                 # `admin` is a word of many projects: masked, it takes away the pages and the files the login is given for
                 hide = masker({**hidden_values, "user": {**hidden_values["user"], LOGIN_USER: ""}}, shown_ports)
             output_mark = RUN_OUTPUT.set(RunOutput(Path(scratch), hidden_values, hide, withheld, bool(private or hide)))
