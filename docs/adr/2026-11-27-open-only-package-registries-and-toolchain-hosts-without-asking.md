@@ -5,7 +5,7 @@
 
 ## Context
 
-The egress proxy ([Use Daodan's own zero-dependency egress proxy](2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md)) lets a few hosts through without a question so that dependency restores work; every
+The egress proxy ([Use Daodan's own egress proxy, and fetch for clients that open no tunnel](2026-12-24-use-daodans-own-egress-proxy-and-fetch-for-clients-that-open-no-tunnel.md)) lets a few hosts through without a question so that dependency restores work; every
 other host asks ([Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)). That list must be small, explainable and not chosen case by case. Wikipedia's list
 names package managers but gives no hosts. Daodan's tools also fetched toolchains from hosts outside the registries,
 and some hosts take arbitrary uploads (GitHub and its download hosts, container registries), which would make an
@@ -58,7 +58,7 @@ project only by entering this file.
 
 ## Related
 
-- [Use Daodan's own zero-dependency egress proxy](2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md)
+- [Use Daodan's own egress proxy, and fetch for clients that open no tunnel](2026-12-24-use-daodans-own-egress-proxy-and-fetch-for-clients-that-open-no-tunnel.md)
 - [Relay TLS tunnels without interception](2026-12-09-relay-tls-tunnels-without-interception.md)
 - [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)
 - [Keep network answers as a log in the project's `.daodan`, applied only where the person approved them](2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md)

@@ -16,8 +16,8 @@ project and the dynamic reviews share. Its guarantees:
    The project is never mounted or written;
    declared outputs come back through `cp <container>:<path> -` into a folder outside it.
 3. Every phase that runs the project's code (the preparation, the lifecycle scripts, the
-   execution) is on the run's internal network, whose only way out is a proxy that opens
-   CONNECT on port 443 to the hosts `egress` allows (`PROXY_SCRIPT`, `start_proxy`); an
+   execution) is on the run's internal network, whose only way out is a proxy that reaches
+   port 443 of the hosts `egress` allows (`PROXY_SCRIPT`, `start_proxy`); an
    optional preparation runs before the execution. The preparation hands execution only two named volumes, the copy at `/work`
    and the state at `/daodan/state` (`HOME` is there unless the caller gives one), made for
    the run and removed by name; execution starts from the same image, so anything else the

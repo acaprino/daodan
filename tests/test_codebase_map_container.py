@@ -2593,6 +2593,7 @@ class RealEngineSmokeTest(unittest.TestCase):
         digest = tree_digest(project)
         script = ("mkdir -p /out; "
                   "if wget -q -T 3 -O /dev/null http://example.com; then echo open; else echo refused; fi > /out/network.txt; "
+                  "wget -q -T 30 -O /out/page.html https://pypi.org/simple/pip/; "
                   "echo changed > /work/package.json && cat /work/package.json > /out/write.txt; "
                   "ls /work > /out/listing.txt")
         started = time.monotonic()
@@ -2601,6 +2602,7 @@ class RealEngineSmokeTest(unittest.TestCase):
         print(json.dumps({"engine": engine.name, "seconds": round(time.monotonic() - started, 1), **result}))
         self.assertEqual(result["state"], "done", result)
         self.assertEqual((scratch / "out" / "out" / "network.txt").read_text().strip(), "refused")
+        self.assertIn(".whl", (scratch / "out" / "out" / "page.html").read_text())  # BusyBox's wget opens no tunnel
         self.assertEqual((scratch / "out" / "out" / "write.txt").read_text().strip(), "changed")
         self.assertEqual((scratch / "out" / "out" / "listing.txt").read_text().split(), ["package.json", "src"])
         self.assertEqual(tree_digest(project), digest)

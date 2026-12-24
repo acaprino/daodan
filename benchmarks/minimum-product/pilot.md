@@ -417,6 +417,24 @@ then refused. The saved build log is cut before `wget`'s own line, so this cause
 in the same Dockerfile. Opening TLS in the proxy would change the
 [relay decision](../../docs/adr/2026-12-09-relay-tls-tunnels-without-interception.md): count the projects affected first.
 
+**Counted and fixed on 24 December 2026.** The `wget` of Alpine 3.22 (BusyBox 1.37.0), run against this proxy, gets that
+403 for an allowed host, so the cause is proven. Two unrelated projects stop there. The other is linkding, whose
+`docker/alpine.Dockerfile:25` runs an installer that uses `wget` where `curl` is missing
+([record](../blind-discovery/results/linkding-mistral-5-nano.json): `github.com` allowed, then refused). The proxy now
+makes such a request itself, and tunnels stay blind
+([ADR](../../docs/adr/2026-12-24-use-daodans-own-egress-proxy-and-fetch-for-clients-that-open-no-tunnel.md)).
+
+The same `wget`, with the proxy in the image Daodan pins for it, now downloads the file. It waits for a person's answer,
+follows a redirect to a second host, gets 403 on a no and 502 where the certificate names another host. That trial was
+by hand. [`tests/test_egress_proxy.py`](../../tests/test_egress_proxy.py) repeats each case with a client that behaves
+like `wget`, and the smoke test `test_one_container_on_this_machine` has the real one, for the next run on Modal.
+
+The image was not built again. The step that stopped it also runs `gpg --recv-keys`, whose `dirmngr` ignores the proxy
+variables ([register](../../docs/upstream-gaps.md#register-of-forks-and-gaps)), so the build is expected to stop there.
+The server that printed its usage now starts with the subcommand of the project's systemd service
+([ADR](../../docs/adr/2026-12-24-start-a-cargo-binary-with-the-subcommand-its-systemd-service-gives.md)). No start was
+run with it either.
+
 **Timing.** `seconds` is the driver's own time and has no `kiri_seconds`. It does not compare with the Modal records.
 
 ## Repetition on Modal at 2134b6c2 on 22 December 2026

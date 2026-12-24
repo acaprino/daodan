@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standalone, zero-dependency HTTP CONNECT (:443) and apt archive (:80) egress proxy.
+"""Standalone, zero-dependency egress proxy: HTTP CONNECT and `https://` fetches (:443), apt archives (:80).
 
 Autonomous and reusable outside Daodan:
 - Standard library only; zero imports from `daodan` and zero regular expressions.
@@ -26,6 +26,7 @@ import os
 from pathlib import Path
 import selectors
 import socket
+import ssl
 import sys
 import tarfile
 import threading
@@ -36,8 +37,10 @@ import zlib
 
 DEFAULT_PORT = 3128
 # Measured for parallel package restores (e.g. Gradle opens up to 82 concurrent tunnels; 256 active
-# connections stay bounded in memory at ~28 MiB RSS).
+# connections stay bounded in memory at ~28 MiB RSS, and 250 fetches at ~32 MiB).
 MAX_CONNECTIONS = 256
+# Ends a connection whose client acknowledges nothing for so long. Linux's own, as the proxy's container is.
+USER_TIMEOUT = getattr(socket, "TCP_USER_TIMEOUT", None)
 ANSWER_DIR = "/tmp/daodan-answers"
 ASK_ENV = "DAODAN_ASK"
 
@@ -62,16 +65,15 @@ MARK_FULL = "@@daodan-full"
 NAT64_WELL_KNOWN = ipaddress.IPv6Network("64:ff9b::/96")
 IPAddress = ipaddress.IPv4Address | ipaddress.IPv6Address
 
-HOP_BY_HOP_HEADERS = frozenset({
+BODY_HEADERS = frozenset({b"content-length", b"transfer-encoding"})  # a request that has a body has one of them
+HOP_BY_HOP_HEADERS = BODY_HEADERS | {
     b"connection",
     b"proxy-connection",
     b"keep-alive",
     b"proxy-authorization",
     b"te",
     b"upgrade",
-    b"content-length",
-    b"transfer-encoding",
-})
+}
 HEADER_TOKEN_BYTES = frozenset(
     b"!#$%&'*+-.^_`|~0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 )
@@ -451,7 +453,7 @@ def relay(a: socket.socket, b: socket.socket, initial: bytes = b"") -> None:
 
 
 class EgressProxy:
-    """HTTP CONNECT (:443) and apt archive (:80) forward proxy with zero default whitelist."""
+    """Forward proxy to allowed hosts (:443) and apt archives (:80), with zero default whitelist."""
 
     def __init__(
         self,
@@ -488,6 +490,7 @@ class EgressProxy:
         self._server: socket.socket | None = None
         self._stopping = threading.Event()
         self._thread: threading.Thread | None = None
+        self._tls: ssl.SSLContext | None = None
 
     def _emit(self, line: str) -> None:
         with self._emit_lock:
@@ -556,17 +559,25 @@ class EgressProxy:
         except (OSError, ValueError):
             return ""
 
-    def hold(self, client: socket.socket, host: str) -> bool | None:
-        """Hold an unapproved CONNECT `:443` socket until answered (`True` allow, `False` deny, `None` client left)."""
+    def hold(self, client: socket.socket, host: str, fetch: bool = False) -> bool | None:
+        """Hold a request to an unapproved host until answered (`True` allow, `False` deny, `None` client left)."""
         said = self.answer_for(host)
         if said not in ("allow", "deny"):
             self._emit_event(MARK_ASKED, host, "443")
+        if fetch and USER_TIMEOUT:
+            client.setsockopt(socket.IPPROTO_TCP, USER_TIMEOUT, 5000)
         with selectors.DefaultSelector() as selector:
             selector.register(client, selectors.EVENT_READ)
             while said not in ("allow", "deny") and not self._stopping.is_set():
                 if selector.select(timeout=0.25):
                     try:
                         left = not client.recv(1, socket.MSG_PEEK)
+                        if left and fetch:
+                            # BusyBox's `wget` closes its side once it has asked, and skips interim answers: a client
+                            # that left resets the connection at the first one, or never acknowledges it where its
+                            # container ended, and a later `sendall` fails.
+                            client.sendall(b"HTTP/1.1 100 Continue\r\n\r\n")
+                            left = False
                     except OSError:
                         left = True
                     if left:
@@ -578,6 +589,8 @@ class EgressProxy:
         if self._stopping.is_set() and said not in ("allow", "deny"):
             client.close()
             return None
+        if fetch and USER_TIMEOUT:  # a client can take its time to read the download
+            client.setsockopt(socket.IPPROTO_TCP, USER_TIMEOUT, 0)
         return said == "allow"
 
     def refuse(self, client: socket.socket, words: list[bytes]) -> None:
@@ -592,8 +605,8 @@ class EgressProxy:
                 host = f"[{raw_host}]" if ":" in raw_host else raw_host
                 default_port = 443 if parts.scheme.lower() == "https" else 80
                 port = str(parts.port or default_port)
-            except ValueError:
-                host, port = target, ""
+            except ValueError:  # it names no host, and the rest of the address can hold a secret
+                host, port = "", ""
         self._emit_event(MARK_REFUSED, host, port)
         try:
             client.sendall(b"HTTP/1.1 403 Forbidden\r\n\r\n")
@@ -611,15 +624,17 @@ class EgressProxy:
             return socket.create_connection((str(parsed), 80), timeout=30)
         return connect_public(host, 80)
 
-    def fetch_archive(
+    def fetch(
         self,
         client: socket.socket,
-        method: bytes,
+        words: list[bytes],
         host: str,
         path: str,
         head: bytes,
+        tls: bool = False,
     ) -> None:
-        """Forward a single `GET`/`HEAD` request to an allowed apt archive on port 80 and close."""
+        """Forward a single `GET`/`HEAD` request to an allowed apt archive on port 80 and close; with `tls`, to an
+        allowed host on port 443, once its certificate is verified."""
         raw_headers = head.split(b"\r\n\r\n", 1)[0].split(b"\r\n")[1:]
         lines: list[bytes] = []
         for line in raw_headers:
@@ -638,7 +653,7 @@ class EgressProxy:
             if name.lower() not in HOP_BY_HOP_HEADERS | {b"host"}:
                 lines.append(name + b": " + value.strip(b" \t"))
         request = b"\r\n".join([
-            method + b" " + path.encode("latin-1") + b" HTTP/1.1",
+            words[0] + b" " + path.encode("latin-1") + b" HTTP/1.1",
             b"Host: " + host.encode("latin-1"),
             *lines,
             b"Connection: close",
@@ -646,12 +661,17 @@ class EgressProxy:
             b"",
         ])
         try:
-            upstream = self._connect_archive_upstream(host)
+            upstream = connect_public(host, 443) if tls else self._connect_archive_upstream(host)
             if upstream is None:
-                self.refuse(client, [method, b"http://" + host.encode("latin-1") + path.encode("latin-1")])
+                self.refuse(client, words)
                 return
-        except OSError:
-            client.sendall(b"HTTP/1.1 502 Bad Gateway\r\n\r\n")
+            if tls:
+                with self._state_lock:  # the system's authorities, read once: each reading keeps about 0.7 MB
+                    self._tls = self._tls or ssl.create_default_context()
+                upstream = self._tls.wrap_socket(upstream, server_hostname=host.strip("[]"))
+        except OSError as error:  # only this line can tell the client that a certificate was the cause
+            reason = " ".join(str(error).split()).encode("ascii", "replace")
+            client.sendall(b"HTTP/1.1 502 " + reason + b"\r\n\r\n")
             client.close()
             return
         try:
@@ -703,13 +723,17 @@ class EgressProxy:
             _, archive_host, valid_archive = _parse_host_entry(place)
             path = "/" + tail
             if valid_archive and archive_host in self.archives and is_apt_archive_path(path):
-                self.fetch_archive(client, words[0], archive_host, path, head)
+                self.fetch(client, words, archive_host, path, head)
                 return
-        raw_host, port = (
-            _parse_connect_authority(words[1].decode("latin-1"))
-            if len(words) == 3 and words[0] == b"CONNECT"
-            else ("", "")
-        )
+        raw_host, port, path = "", "", ""
+        if len(words) == 3 and words[0] == b"CONNECT":
+            raw_host, port = _parse_connect_authority(words[1].decode("latin-1"))
+        elif len(words) == 3 and words[0] in (b"GET", b"HEAD") and words[1][:8].lower() == b"https://" and not (
+                {line.partition(b":")[0].lower() for line in head_part.split(b"\r\n")} & BODY_HEADERS):
+            # BusyBox's `wget` opens no tunnel: it asks its proxy for the https address itself, a post with `GET` too.
+            place, _, tail = words[1][8:].decode("latin-1").partition("/")
+            raw_host, port = _parse_connect_authority(place)
+            port, path = port or "443", "/" + tail
         if len(raw_host) > 255:
             self.refuse(client, words)
             return
@@ -721,12 +745,15 @@ class EgressProxy:
             if not self.ask_dir:
                 self.refuse(client, words)
                 return
-            opened = self.hold(client, canonical_host)
+            opened = self.hold(client, canonical_host, fetch=bool(path))
             if opened is None:
                 return
             if not opened:
                 self.refuse(client, words)
                 return
+        if path:
+            self.fetch(client, words, canonical_host, path, head, tls=True)
+            return
         try:
             upstream = connect_public(canonical_host, 443)
             if upstream is None:
@@ -806,7 +833,7 @@ def container_exec_command(port: int = DEFAULT_PORT, allowed: Iterable[str] = ()
 
 def main(argv: list[str] | None = None) -> int:
     """CLI entrypoint: `egress_proxy.py [port] [allowed_host ...]`, with zero default whitelist."""
-    parser = argparse.ArgumentParser(description="Unprivileged HTTP CONNECT (:443) and apt (:80) egress proxy.")
+    parser = argparse.ArgumentParser(description="Unprivileged HTTPS (:443) and apt (:80) egress proxy.")
     parser.add_argument("port", nargs="?", type=int, default=DEFAULT_PORT, help="TCP port to listen on (0 for ephemeral)")
     parser.add_argument("allowed", nargs="*", help="Allowed hosts (bare host for :443, http://<host> for apt :80)")
     args = parser.parse_args(argv)

@@ -5,7 +5,7 @@
 
 ## Context
 
-The egress proxy ([Use Daodan's own zero-dependency egress proxy](2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md)) decides on the host name of a `CONNECT` and then relays the TLS tunnel. Canonical
+The egress proxy ([Use Daodan's own egress proxy, and fetch for clients that open no tunnel](2026-12-24-use-daodans-own-egress-proxy-and-fetch-for-clients-that-open-no-tunnel.md)) decides on the host name of a `CONNECT` and then relays the TLS tunnel. Canonical
 registries such as `registry.npmjs.org` and `pypi.org` also accept uploads, so in principle a malicious dependency
 could `PUT` or `POST` data to an allowed registry inside the tunnel. Seeing that traffic would need TLS interception, a
 CA inside the container, or a read-only mirror run by Daodan. TLS interception had already been set aside when the
@@ -37,7 +37,7 @@ instead: no host file enters the container, tracked `.env` values become placeho
 
 ## Related
 
-- [Use Daodan's own zero-dependency egress proxy](2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md)
+- [Use Daodan's own egress proxy, and fetch for clients that open no tunnel](2026-12-24-use-daodans-own-egress-proxy-and-fetch-for-clients-that-open-no-tunnel.md)
 - [Open only package registries and toolchain hosts without asking](2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)
 - [Accept hardening gaps inside the container perimeter, never at the host boundary](2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md)
 - [Leave no project file out for its name; mask secrets with Secretlint, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)
