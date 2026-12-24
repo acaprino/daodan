@@ -455,7 +455,7 @@ def into_vault() -> None:
             if not isinstance(projects, dict):
                 continue
             moved: dict = {}
-            for project in sorted(projects, key=lambda project: _written(Path(project))):
+            for project in sorted(projects, key=lambda checkout: _written(Path(checkout))):
                 for slot, given in _slots(projects[project]).items():
                     moved.setdefault(_vault_key(project), {}).setdefault(slot, {}).update(given)
             later = _written(path) > _written(vault.path())

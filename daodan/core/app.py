@@ -793,7 +793,7 @@ class App:
         with self._lock:
             service, context = self.service, self.context
         status = service.status(context["run_id"], delivery=False) if service is not None and context is not None else {}
-        if status:
+        if status and context.get("path"):
             self._end_unread(service, context, status.get("state") or {})  # before `_held` reads the conversation
         engine = status.get("engine") or {}
         pass_state = {key: engine.get(key) for key in ("state", "reason", "memory")}

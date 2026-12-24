@@ -80,7 +80,7 @@ def _add(project: str, message: dict) -> dict:
         row = _row(shared, project)
         message = {"n": row["next"], "at": _now(), **message}
         if message["kind"] == "ask":
-            message["id"] = f"{row['token']}-{message['n']}"  # in this write: the page reads without the lock, and answers by the id
+            message["id"] = f"{row['token']}-{message['n']}"  # in this write: the page reads without the lock
         row["next"] += 1
         row["messages"].append(message)
         extra = len(row["messages"]) - MESSAGES
