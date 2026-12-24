@@ -1,8 +1,7 @@
 // The vault: the one encrypted file of the values and the files the person gives to the starts (`daodan/core/vault.py`). Here is when
-// its window opens by itself, what it says in each state and what is wrong in its form. It draws nothing.
+// its window opens by itself and what it says in each state. It draws nothing.
 import type { Vault } from './server.ts';
 
-export const LEAST_PASSWORD = 8;  // the server's (`vault.LEAST_PASSWORD`), which checks it again
 // Where a value or a file the person gives goes.
 export const VAULTED = 'Va nella cassaforte, cifrato su questo PC: non entra nel file .daodan.';
 
@@ -32,14 +31,6 @@ export const ELSEWHERE: Partial<Record<VaultView, string>> = {
   open: 'Per avere gli stessi valori su un altro PC copia lì questo file, dove dice questa finestra su quel PC, e usa la stessa password.',
   none: 'Se hai già una cassaforte su un altro PC, copia il suo file in questa posizione: Daodan ti chiederà la sua password.',
 };
-
-export type VaultErrors = { password?: string; again?: string };
-// What is wrong in the form when it is sent. A new password is written twice: a slip of the hand would lose what it protects.
-export function vaultErrors(view: VaultView, password: string, again: string): VaultErrors {
-  if (view === 'locked') return password ? {} : { password: 'Scrivi la password.' };
-  if ([...password.normalize('NFC')].length < LEAST_PASSWORD) return { password: `Servono almeno ${LEAST_PASSWORD} caratteri.` };  // counted as the server does
-  return password === again ? {} : { again: 'Le due password non sono uguali.' };
-}
 
 // What the list of the commands says while the vault is shut on what it holds.
 export const vaultNote = (vault: Vault | undefined): { title: string; text: string; action: string } | null =>

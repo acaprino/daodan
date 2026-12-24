@@ -186,6 +186,10 @@ Daodan treats the two uses separately.
   [one file that only your password opens](../reference/configuration.md#the-vault). Daodan gives a value to the program
   in Kiri, and a login to the browser that explores its pages. No model receives them. The program itself can still print or
   show what it received ([examples](../adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md)).
+- **When you pass a project file on.** Whoever has a `.daodan` reads the whole map. As you save the copy, **Proteggi con una
+  password** makes it open only with the password you choose
+  ([example](../adr/2026-12-24-protect-a-saved-copy-of-the-project-file-with-a-password.md#decision)). The project on your PC stays
+  as readable as before.
 - **When a run prints a value.** In a private run Daodan replaces the values of variables and environment files, including
   short PINs, and what a file the person supplied keeps private, with references such as `[.env:DATABASE_URL]`. The secret check reads what every run says, its log, record, result and
   gaps, before Daodan keeps or shows it, and a private run's files too. Another run brings its files back as printed,

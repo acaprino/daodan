@@ -4,10 +4,9 @@ The file (`FILE`, in the per-user shared folder, never in a project nor in its `
 computer, where the same password opens it. Without the password nobody reads it, Daodan included: a forgotten one
 means writing the values again (`restart`, which sets the old file aside).
 
-The encryption is `cryptography`'s, none of it ours: scrypt (RFC 7914) with the cost OWASP asks makes the key from the
-password, Fernet (AES-128-CBC and HMAC-SHA256, its recipe for data at rest) seals the content. The password is not kept.
-The key stays in the memory of this process (`unlock`), and the app gives it to the analyses it starts as it gives them
-the engine's key, in the environment of the child, which takes it out before it starts anything (`handed`, `take`).
+How a password seals it is `sealing`'s. The key stays in the memory of this process (`unlock`), and the app gives it to
+the analyses it starts as it gives them the engine's key, in the environment of the child, which takes it out before it
+starts anything (`handed`, `take`).
 The operating system's own vault was not chosen: its content does not open on another computer (the owner, 24 December
 2026).
 
@@ -24,21 +23,14 @@ import contextlib
 import json
 import os
 import tempfile
-import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 
-from cryptography.fernet import Fernet, InvalidToken
-from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
-
-from daodan.core import egress
+from daodan.core import egress, sealing
+from daodan.core.sealing import LEAST_PASSWORD, WrongPassword  # noqa: F401 - of the vault's password too, for its callers
 
 FILE, SCHEMA = "secrets.daodan-vault", "daodan.vault/1"
-COST = {"n": 2**17, "r": 8, "p": 1}  # OWASP's Password Storage Cheat Sheet, scrypt
-MOST = {"n": 2**20, "r": 16, "p": 4}  # a file from elsewhere cannot ask for more
-LEAST_PASSWORD = 8  # characters
 KEY_ENV = "DAODAN_VAULT_KEY"
-SALT = 16  # bytes
 
 _held: dict = {}  # `key` with the `salt` it was made with, or `memory`: this process's own content
 
@@ -47,29 +39,19 @@ class Locked(ValueError):
     """The vault is closed, or there is none yet."""
 
 
-class WrongPassword(ValueError):
-    """The password does not open the vault."""
-
-
 def path() -> Path:
     return egress.shared_cache_dir() / FILE
 
 
-def _sealed() -> dict | None:
+def _sealed() -> sealing.Sealed | None:
     """The file as it is written; None where there is none. One that is not a vault is a ValueError, never an empty one."""
     try:
         text = path().read_text(encoding="utf-8")
     except FileNotFoundError:
         return None
     try:
-        found = json.loads(text)
-        cost = {name: found["scrypt"][name] for name in COST}
-        if found["schema"] != SCHEMA or not isinstance(found["content"], str) or any(
-                type(value) is not int or not 0 < value <= MOST[name] for name, value in cost.items()):
-            raise ValueError
-        return {"salt": base64.b64decode(found["scrypt"]["salt"], validate=True), "cost": cost,
-                "content": found["content"]}
-    except (ValueError, KeyError, TypeError):
+        return sealing.read(text, SCHEMA)
+    except ValueError:
         raise ValueError(f"{path()} is not a vault this version of Daodan reads") from None
 
 
@@ -78,15 +60,13 @@ def state() -> str:
     if "memory" in _held:
         return "memory"
     sealed = _sealed()
-    return "none" if sealed is None else "open" if sealed["salt"] == _held.get("salt") else "locked"
+    return "none" if sealed is None else "open" if sealed.salt == _held.get("salt") else "locked"
 
 
 def _write(salt: bytes, cost: dict, key: bytes, content: dict) -> None:
     target = path()
     target.parent.mkdir(parents=True, exist_ok=True)
-    token = Fernet(key).encrypt(json.dumps(content).encode("utf-8")).decode("ascii")
-    text = json.dumps({"schema": SCHEMA, "scrypt": {**cost, "salt": base64.b64encode(salt).decode("ascii")},
-                       "content": token})
+    text = sealing.seal(json.dumps(content).encode("utf-8"), sealing.Key(salt, cost, key), SCHEMA)
     descriptor, staging = tempfile.mkstemp(prefix=f".{FILE}-", dir=target.parent)  # 0600
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
@@ -99,24 +79,13 @@ def _write(salt: bytes, cost: dict, key: bytes, content: dict) -> None:
 
 def unlock(password: str) -> None:
     """Open the vault with `password` for this process, or make it with that password where there is none."""
-    if not isinstance(password, str) or not password:
-        raise ValueError("a password is required")
-    password = unicodedata.normalize("NFC", password)  # an accent has more than one form, and each keyboard its own (RFC 8265)
     with egress.locked():
         sealed = _sealed()
-        if sealed is None and len(password) < LEAST_PASSWORD:
-            raise ValueError(f"the password has at least {LEAST_PASSWORD} characters")
-        salt, cost = (sealed["salt"], sealed["cost"]) if sealed else (os.urandom(SALT), COST)
-        key = base64.urlsafe_b64encode(Scrypt(salt=salt, length=32, **cost).derive(password.encode("utf-8")))
+        key = sealing.key_of(password, sealed)
         if sealed is None:
-            _write(salt, cost, key, {})
-        else:
-            try:
-                Fernet(key).decrypt(sealed["content"])
-            except InvalidToken:
-                raise WrongPassword("the password does not open the vault") from None
+            _write(key.salt, key.cost, key.secret, {})
         _held.clear()
-        _held.update(key=key, salt=salt)
+        _held.update(key=key.secret, salt=key.salt)
 
 
 def only_here() -> None:
@@ -137,9 +106,9 @@ def read() -> dict:
         sealed = _sealed()
     except (OSError, ValueError):
         return {}
-    if sealed is None or sealed["salt"] != _held.get("salt"):
+    if sealed is None or sealed.salt != _held.get("salt"):
         return {}
-    return json.loads(Fernet(_held["key"]).decrypt(sealed["content"]))
+    return json.loads(sealing.opened(sealed, sealing.Key(sealed.salt, sealed.cost, _held["key"])))
 
 
 @contextlib.contextmanager
@@ -151,7 +120,7 @@ def changed():
         content = read()
         yield content
         if now == "open":
-            _write(_held["salt"], _sealed()["cost"], _held["key"], content)
+            _write(_held["salt"], _sealed().cost, _held["key"], content)
 
 
 def restart() -> Path | None:

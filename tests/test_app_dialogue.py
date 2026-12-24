@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from daodan.core import app, commands, egress, vault
+from daodan.core import app, commands, egress, sealing, vault
 from daodan.core.dynamic import ui_dialogue
 
 
@@ -67,7 +67,7 @@ def test_a_secret_answered_through_the_routes_reaches_the_exploration_and_is_nev
 def closed(served, tmp_path, monkeypatch):
     """The App with a vault, closed, whose password is `long enough`."""
     monkeypatch.setattr(commands, "shared_cache_dir", lambda: tmp_path)
-    monkeypatch.setattr(vault, "COST", {"n": 2**4, "r": 8, "p": 1})
+    monkeypatch.setattr(sealing, "COST", {"n": 2**4, "r": 8, "p": 1})
     monkeypatch.setattr(served, "service", None, raising=False)
     monkeypatch.setattr(served, "context", None, raising=False)
     monkeypatch.setattr(served, "_commands_rev", 0, raising=False)

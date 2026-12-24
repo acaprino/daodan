@@ -68,7 +68,7 @@ The last column is the step's `EXECUTES` (`no` or `container`). No step runs any
 |---|---|---|
 | Pipeline orchestration: the runner, the plan, the journal, the routers that gate sources | [Pipeline orchestration](services/pipeline-orchestration.md) | `daodan/core/pipeline/`, `router.py`, `pipeline_tree.py` |
 | Container isolation and egress firewall | [Container and egress](services/container-and-egress.md) | `daodan/core/container.py`, `kiri_linux.py`, `container_runner.py`, `preparation/`, `docker_build.py`, `egress.py`, `egress_proxy.py`, `network_guard.py` |
-| Secrets and masking | [Secrets and masking](services/secrets-and-masking.md) | `daodan/secrets/`, `daodan/core/secret_mask.py`, `review_guard.py` |
+| Secrets and masking | [Secrets and masking](services/secrets-and-masking.md) | `daodan/secrets/`, `daodan/core/secret_mask.py`, `vault.py`, `sealing.py`, `review_guard.py` |
 | AI touchpoints: every place a model enters | [AI touchpoints](services/ai-touchpoints.md) | `daodan/core/engines.py`, `llm_orchestrator.py`, `delegated_tasks/`, `ui_context.py` |
 | Views and the project file | [Views and project file](services/views-and-project-file.md) | `daodan/core/visual.py`, `app_view.py`, `view_cache.py`, `project_file.py`, `project_rows.py` |
 | How filtered views preserve connections and their evidence | [Arrows through hidden nodes](services/hidden-node-projection.md) | `daodan/core/app_view.py`, `system_levels.py`, `graph_algorithms.py` |

@@ -9,6 +9,7 @@ import hashlib
 import json
 import sqlite3
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
 
@@ -18,6 +19,7 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 from daodan.core import node_model
 from daodan.core import project_file
 from daodan.core import project_rows
+from daodan.core import sealing
 from daodan.core.project_file import ProjectError
 
 
@@ -1258,6 +1260,114 @@ def test_portable_card_keeps_a_conflict_and_a_reason_across_publication_retries(
 def portable_token():
     """The standalone file-format suite runs without conftest.py on GitHub."""
     return "ghp_" + hashlib.sha256(b"synthetic portable record").hexdigest()[:36]
+
+
+@pytest.fixture
+def protected(tmp_path, monkeypatch):
+    """An analysed project, a copy of it that a password protects, and the key the password makes."""
+    monkeypatch.setattr(sealing, "COST", {"n": 2**4, "r": 8, "p": 1})  # the cost of a real one is not what is tried here
+    path, sent = _analysed(tmp_path), tmp_path / "sent" / "demo.daodan"
+    key = sealing.key_of("correct horse")
+    project_file.copy(path, sent, sealed_with=key)
+    return path, sent, key
+
+
+def _names(sent) -> list[str]:
+    return [item.name for item in sent.parent.iterdir()]
+
+
+def test_a_protected_copy_opens_only_with_its_password_and_shows_nothing_in_the_clear(protected):
+    path, sent, _ = protected
+    assert b"Pagamento" in path.read_bytes() and not project_file.protected(path)
+    assert project_file.protected(sent) and _names(sent) == ["demo.daodan"]
+    assert not any(word in sent.read_bytes() for word in (b"Pagamento", b"SQLite", b"correct horse"))
+    with pytest.raises(project_file.Protected, match="protetto da una password"):
+        project_file.open_project(sent)
+    with pytest.raises(sealing.WrongPassword):
+        project_file.unlock(sent, "another password")
+    key = project_file.unlock(sent, "correct horse")
+    with closing(project_file.open_project(path)) as db, closing(project_file.open_project(sent, key=key)) as same:
+        assert _dump(same) == _dump(db) and project_file.path_of(same) == sent.resolve()
+        with pytest.raises(sqlite3.OperationalError, match="readonly"):
+            same.execute("DELETE FROM project")
+    with pytest.raises(project_file.Protected):  # the same password, but the key of another file
+        project_file.open_project(sent, key=sealing.key_of("correct horse"))
+
+
+def test_a_change_in_a_protected_copy_is_sealed_again_and_leaves_nothing_in_the_clear(protected):
+    _, sent, key = protected
+    with closing(project_file.open_project(sent, write=True, key=key)) as db:
+        project_file.edit(db, object_id=_object(db, "module:core"), field_path="/name", value="Cassa", author="ada", base_rev=1)
+        assert _names(sent) == ["demo.daodan"]
+    assert b"Cassa" not in sent.read_bytes() and _names(sent) == ["demo.daodan"]
+    with closing(project_file.open_project(sent, key=project_file.unlock(sent, "correct horse"))) as db:
+        assert project_file.head(db) == 2
+        assert project_file.read(db, _object(db, "module:core"))["name"] == "Cassa"
+
+
+def test_a_protected_copy_keeps_only_what_was_committed_and_survives_a_write_that_fails(protected, monkeypatch):
+    _, sent, key = protected
+    with closing(project_file.open_project(sent, write=True, key=key)) as db:
+        db.execute("BEGIN")
+        db.execute("INSERT INTO network_answers (host, answer, author, answered_at) VALUES ('a.test', 'always', 'ada', 'now')")
+    with closing(project_file.open_project(sent, key=key)) as db:
+        assert project_file.answers(db) == []
+    before = sent.read_bytes()
+    with monkeypatch.context() as full:
+        full.setattr(project_file.os, "replace", lambda *_: (_ for _ in ()).throw(OSError("no space left")))
+        with pytest.raises(OSError, match="no space left"), closing(project_file.open_project(sent, write=True, key=key)) as db:
+            project_file.keep_answer(db, "a.test", "always", "ada")
+    assert sent.read_bytes() == before and _names(sent) == ["demo.daodan"]
+    with closing(project_file.open_project(sent, write=True, key=key)) as db:  # the failed one holds nothing
+        project_file.keep_answer(db, "b.test", "always", "ada")
+        assert [row["host"] for row in project_file.answers(db)] == ["b.test"]
+
+
+def test_changes_made_together_in_a_protected_copy_are_all_kept(protected):
+    _, sent, key = protected
+
+    def answer(number):
+        with closing(project_file.open_project(sent, write=True, key=key)) as db:
+            project_file.keep_answer(db, f"h{number}.test", "always", "ada")
+
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(answer, range(12)))
+    with closing(project_file.open_project(sent, key=key)) as db:
+        assert len(project_file.answers(db)) == 12
+
+
+def test_a_protected_copy_is_copied_in_the_clear_or_under_another_password(protected, tmp_path):
+    path, sent, key = protected
+    clear, other = tmp_path / "clear.daodan", tmp_path / "other.daodan"
+    project_file.copy(sent, clear, key=key)
+    project_file.copy(sent, other, key=key, sealed_with=sealing.key_of("battery staple"))
+    with pytest.raises(sealing.WrongPassword):
+        project_file.unlock(other, "correct horse")
+    with (closing(project_file.open_project(path)) as db, closing(project_file.open_project(clear)) as one,
+          closing(project_file.open_project(other, key=project_file.unlock(other, "battery staple"))) as two):
+        assert _dump(one) == _dump(db) == _dump(two)
+    with pytest.raises(project_file.Protected):
+        project_file.copy(sent, clear)
+    assert project_file.started(sent, key=key)
+
+
+def test_a_damaged_protected_copy_and_one_that_holds_no_project_are_refused(protected):
+    _, sent, key = protected
+    whole = sent.read_text(encoding="utf-8")
+    sent.write_text(whole[:-40], encoding="utf-8")
+    for attempt in (lambda: project_file.open_project(sent, key=key), lambda: project_file.unlock(sent, "correct horse")):
+        with pytest.raises(ProjectError, match="rovinato"):
+            attempt()
+    sent.write_text(whole[:-40] + "A" * 38 + '"}', encoding="utf-8")
+    with pytest.raises(ProjectError, match="rovinato"):
+        project_file.open_project(sent, key=key)
+    sent.write_text(sealing.seal(b"no database, only some bytes" * 40, key, project_file.PROTECTED), encoding="utf-8")
+    with pytest.raises(ProjectError, match="non è un file di progetto"):
+        project_file.open_project(sent, key=key)
+    with pytest.raises(ProjectError, match="non è un file di progetto"):
+        project_file.open_project(sent, write=True, key=key)
+    sent.write_text(whole, encoding="utf-8")
+    project_file.open_project(sent, write=True, key=key).close()  # a refused opening holds nothing
 
 
 def test_an_imported_card_cannot_put_a_secret_in_the_portable_copy(tmp_path, portable_token):

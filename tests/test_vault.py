@@ -4,7 +4,7 @@ import os
 
 import pytest
 
-from daodan.core import commands, container, egress, vault
+from daodan.core import commands, container, egress, sealing, vault
 
 PASSWORD, VALUE = "correct horse", "s3cret-value-of-the-shop"
 
@@ -14,7 +14,7 @@ def shared(tmp_path, monkeypatch):
     folder = tmp_path / "shared"
     monkeypatch.setattr(egress, "shared_cache_dir", lambda: folder)
     monkeypatch.setattr(commands, "shared_cache_dir", lambda: folder)
-    monkeypatch.setattr(vault, "COST", {"n": 2**4, "r": 8, "p": 1})  # the cost of a real one is not what is tried here
+    monkeypatch.setattr(sealing, "COST", {"n": 2**4, "r": 8, "p": 1})  # the cost of a real one is not what is tried here
     monkeypatch.delenv(vault.KEY_ENV, raising=False)
     vault.close()
     return folder

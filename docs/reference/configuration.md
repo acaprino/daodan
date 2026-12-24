@@ -212,7 +212,7 @@ of a login, the files of a start. A password the person chooses encrypts it. The
 | | |
 | --- | --- |
 | Where | `secrets.daodan-vault` in the shared folder (`DAODAN_SHARED_DIR` above). «Cassaforte…», in the palette of the App, shows its path |
-| Format | JSON with `schema` (`daodan.vault/1`), `scrypt` (the cost and the salt of the key) and `content`, sealed with Fernet |
+| Format | JSON with `schema` (`daodan.vault/1`), `scrypt` (the cost and the salt of the key) and `content`, sealed with Fernet (`daodan/core/sealing.py`) |
 | Content | The values and the files by project, then by the folder of the command. A checkout of the App is known by its repository (`owner/name`), every other project by its folder |
 | Opened by | The App: at its start, in the window «Cassaforte», or when an analysis asks for the password in the conversation. It closes with the App |
 | Read and written by | `daodan/core/commands.py`, through `daodan/core/vault.py` |
@@ -231,7 +231,7 @@ of a login, the files of a start. A password the person chooses encrypts it. The
 
 | Surface | What it reads |
 | --- | --- |
-| The App (`daodan app`) | The work folder: `--work DIR`, default `.daodan/app` in the home folder. It holds `settings.sqlite`, the folders `repositories/`, `opened/`, `uploads/` and `engine/` (where an engine is probed and asked). `--port N` names the port on `127.0.0.1`, default a free one |
+| The App (`daodan app`) | The work folder: `--work DIR`, default `.daodan/app` in the home folder. It holds `settings.sqlite`, the folders `repositories/`, `opened/` (a copy of the `.daodan` file opened last, still sealed if a password protects it), `uploads/` and `engine/` (where an engine is probed and asked). `--port N` names the port on `127.0.0.1`, default a free one |
 | The window | Its application data folder holds `server.log`, `server-port` (the port kept between starts) and `mukade/`. It starts, in that folder, `daodan app --desktop --port N` with its own Python (`-I`), removes `PYTHONHOME` and `PYTHONPATH`, and sets `PYTHONNOUSERSITE=1`, `DAODAN_TOOLS_DIR`, `MUKADE_DATA_DIR` and `MUKADE_INTENT_DIR` (`apps/desktop/src-tauri/src/life.rs`) |
 | The MCP server (`daodan mcp`) | `--project DIR`, else `CLAUDE_PROJECT_DIR` |
 | The `codebase-map` plugin | `plugins/codebase-map/.mcp.json` and the `[[mcp.servers]]` entry of `plugins/codebase-map/plugin.toml` both declare the server `codebase-map` as the command `daodan` with the arguments `mcp --project ${CLAUDE_PROJECT_DIR}`; the host fills the variable |
