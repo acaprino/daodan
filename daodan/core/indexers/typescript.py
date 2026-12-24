@@ -717,10 +717,11 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
         {
             "kind": "checker_not_run",
             "path": ".",
-            "detail": f"TypeScript's unbound-member pass ended with code {code} in the container: a member the index "
+            "detail": f"TypeScript's unbound-member pass ended with code {parts[1]} in the container: a member the index "
                       "names nothing at keeps no cause",
         }
-        for code in re.findall(r"DAODAN_UNBOUND (\d+)", exec_text)
+        for line in exec_text.splitlines()
+        if line.startswith("DAODAN_UNBOUND ") and len(parts := line.split()) >= 2 and parts[1].isdigit()
     ]
     output = work_dir / "scip-typescript-0.scip"
     if result["state"] == "done" and result.get("exit_code") == 0 and (out_dir / "out/index.scip").is_file():
