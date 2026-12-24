@@ -18,7 +18,6 @@ detail behind the [safety model](../../overview/safety-model.md); environment-fi
 | [`daodan/core/container.py`](../../../daodan/core/container.py) | The run (`run_in_container`, `run_once`, `run_commands`, `build_image`), the copy (`copy_perimeter`), phases, the proxy and pod containers, the run registry, and Kiri in WSL 2 on Windows |
 | [`daodan/core/kiri_linux.py`](../../../daodan/core/kiri_linux.py) | Kiri on Linux as root: host checks, engine root, namespaces, entry checks |
 | [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py) | The launcher of the commands of steps 4 and 6 (`runner`, `TOOLS`, `IMAGE`) |
-| [`daodan/core/sandbox_factory.py`](../../../daodan/core/sandbox_factory.py) | `SandboxSession`: preflight, then one engine lease shared by several runs |
 | [`daodan/core/preparation/`](../../../daodan/core/preparation/), `node_preparation.py`, `docker_build.py` | Toolchains and dependency restores, the Node restore shared by one analysis, a Dockerfile's build stage replayed as a preparation |
 | [`daodan/core/egress.py`](../../../daodan/core/egress.py) | The host policy: canonical list, kept and session answers, pending requests, `preflight` |
 | [`daodan/core/egress_proxy.py`](../../../daodan/core/egress_proxy.py) | The proxy itself, the gateway of a run's network, [standalone](#standalone-egress-proxy-egress_proxypy) |

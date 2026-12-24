@@ -39,7 +39,7 @@ A task module exposes `TASK` (a `Task`: `name`, `version`, `schema`, `asked`, `c
 A task's engine is a JSON object with an `engine` field, read from `DAODAN_TASK_<NAME>` (for example
 `DAODAN_TASK_COMMANDS`), else from `DAODAN_TASK`, else from a named AI profile (`DAODAN_PROFILE` or `--profile`,
 resolved through `engines.profile_task_setting` against `settings.sqlite`, Mukade `endpoints.json` and Vago local
-harnesses), else from `DAODAN_ENGINE`. `DAODAN_BOX_<NAME>` and `DAODAN_BOX` are accepted as alternative names.
+harnesses), else from `DAODAN_ENGINE`.
 The setting never holds a key: `api_key_env` names the variable that does, or `profile_id` selects the isolated keyring
 slot (`openai-api-key:<profile_id>`).
 
@@ -252,8 +252,7 @@ daodan delegate stack_review <manifest.sqlite> --prompt
 
 For commands and runnable, `SOURCE` is a manifest (a path ending in `.sqlite`) or an input JSON file (`-` for standard input); an input file's
 record is printed and not written. `--engine` takes the place of the environment's setting. The exit code is 0 with the
-JSON on standard output, and 2 with the cause on standard error for an unreadable source or setting. `daodan box` is
-accepted as another name of the command, and `daodan.core.boxes` as another import name of the package.
+JSON on standard output, and 2 with the cause on standard error for an unreadable source or setting.
 
 ## Other modules, tests and limits
 

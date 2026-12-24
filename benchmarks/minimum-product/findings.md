@@ -177,3 +177,50 @@ the decisions by the first wave that needs them.
 | W7 | D13 | Placement and measurement of host and runnable tasks |
 | W7 | D20 | **Decided.** [Gateway access verified on 21 December](https://github.com/acaprino/daodan/commit/bc142f78b). The three model checks and token costs remain W7 work. |
 | W7 | D23 | Authority to reject a UI target |
+
+## D28.3 · Refreshed simplification inventory at `bd184b6bb` (24 December 2026)
+
+Per the 24 December revision of [D28.3](../../docs/plans/prodotto-minimo/piano.md#58--d283--semplificazione), the
+13 December list (`F.1`, `I10`, `S6`) was audited against current `develop` (`bd184b6bb`, after PR #221) before the
+first removal. Each confirmed zero-behavior / dead-code item was removed in its own commit:
+
+### Removed in D28.3 (9 commits, `daodan/` `+150 / -608` = `-458` net lines; repo total `+331 / -1,060` = `-729` net lines)
+
+| Commit | Item (`F.1` / `S6`) | `daodan/` diff | Total diff | Notes |
+| --- | --- | ---: | ---: | --- |
+| `327f166ea` | `daodan/core/sandbox_factory.py` (`ContainerRuntimeFactory`, `SandboxSession`, `SandboxConfig`) | `+83 / -190` (`-107`) | `+99 / -203` (`-104`) | Replaced directly with `container.lease` and `egress.preflight` before engine acquisition in `engine_pass.py`, `indexers/css.py`, `indexers/python.py` |
+| `52b710b88` | `daodan/core/boxes/` compatibility package (5 files), `daodan box` CLI verb, `DAODAN_BOX*` env aliases (`S6-boxes`) | `+8 / -63` (`-55`) | `+22 / -85` (`-63`) | Zero production callers; `daodan/box/v1` JSON record schema preserved |
+| `19e765d34` | `daodan/core/indexers/runtime.py` host project mirror (`build_mirror`, `mirrored`, `link_directory`, `remove_mirror`, `real`, `REAL`) and host npm package installers (`_npm_cli`, `npm_install`, `npm_package`, `npm_lockfile`) | `+9 / -172` (`-163`) | `+46 / -397` (`-351`) | All indexers run in Kiri; Daodan no longer launches `npm` on the host (`isolation.md` updated) |
+| `4eb8d9a5c` | `daodan/core/engine_tools.py` dead host wheel-installation branch of `python_environment`, `_declared_requirements`, and `_inert` | `+19 / -96` (`-77`) | `+90 / -173` (`-83`) | Container indexing uses `indexers/python_prep.py`; `python_environment(python)` builds only the bare interpreter venv for `languages/python_newer.py` |
+| `fd8e70192` | `daodan/secrets/__init__.py` unused `find_env_shell` helper | `+3 / -12` (`-9`) | `+9 / -25` (`-16`) | Zero production callers (`secrets.check` stays: used by `daodan secrets check`) |
+| `ead561dea` | `daodan/core/entries.py` unused `residual` reader (`RESIDUAL`, `CALLS`, `_first`, `_is_test_ref`, `R3-16`) | `+8 / -40` (`-32`) | `+17 / -79` (`-62`) | Never called in production (`entries.cached_syntax` is the production path) |
+| `68a7be8f8` | `daodan/core/analyzer_strategy.py` single-boolean `ContainerPolicy` wrapper | `+8 / -15` (`-7`) | `+9 / -16` (`-7`) | Replaced with `AnalyzerDescriptor.needs_container: bool` |
+| `db416266f` | `daodan/core/stack_analyser.py` unused `declarations` parameter (`S6-declarations`) | `+9 / -16` (`-7`) | `+35 / -77` (`-42`) | Step 3 runs before Step 4 and never passes `--declarations` |
+| `0eb2d1492` | `daodan/core/preparation/python.py` unused `exists` parameter (`S6-exists`) and dead `step.get("root")` fallback (`S6-root`) | `+3 / -4` (`-1`) | `+4 / -5` (`-1`) | Callers pass `python_locks(files, read)` explicitly; CI steps carry `cwd` |
+
+No entry of [`docs/architecture/algorithms.md`](../../docs/architecture/algorithms.md) («Graph algorithms», «Syntax tree
+walks») disappeared in these removals; [`docs/architecture/services/container-and-egress.md`](../../docs/architecture/services/container-and-egress.md)
+was updated to drop the deleted `sandbox_factory.py` row.
+
+### Already closed or active in the pipeline on 24 December 2026
+
+| Item | Lines (13 Dec report) | Status on 24 December |
+| --- | ---: | --- |
+| `docker_build.pinned` HTTP registry duplicate | ~48 | Removed in `D28.4` (`DR-D22`, 22 December 2026) |
+| `delegated_tasks/module_commands.py` and `module_graph.py` | 812 | Active in Step 7 pipeline (`ADR 2026-12-23`; kept in `daodan/core/delegated_tasks/` per 24 December plan revision; `out["prepares"]` contract tested by `tests/test_findings_model_tasks.py:343-380`) |
+| `commands.declared` `proposed_by == PROPOSED_BY` filter (`S6-proposedby`) | ~2 | Active idempotence contract over merged records (`tests/test_boxes.py:639`: `assert box.declared(merged) == found`) |
+| `egress_proxy.py` and `egress.resolve` | ~60 | Rewritten and hardened as the standalone zero-whitelist transparent gateway in PR #221 (24 December 2026); frozen under `DR-D28` |
+| `secrets.check()` | ~45 | Active CLI validation entrypoint (`daodan secrets check`, `daodan/secrets/__init__.py:258`) |
+
+### Deferred removals and blocking decisions
+
+| Deferred removal | Estimated lines | Blocking decision or wave |
+| --- | ---: | --- |
+| Offline OSV comparison vs `daodan/security/` (`9` files) | ~1,277 | **`DR-D17`** (decided: keep verified local catalog and centralized version matching in `daodan/security/`; optional `osv-scanner` export deferred to W8 `D09.4`–`D09.5`) |
+| Playwright DOM coverage tuples (`control_coverage.js`, `playwright_controls.cjs`) and ZAP passive reader (`passive.py`, `passive_run.py`) | ~528 | **`DR-D16`** (decided: keep webview support; DOM tuples measure coverage without proving gestures; ZAP retains its own passive report data for W8 `D25.1`–`D25.4`) |
+| GitLab CI interpreter in `premap/renovate.py` | ~272 | **`DR-D18`** (decided: measured across projects in `D04.6` PR #158 with unproven parts flagged, not reduced to a single gap) |
+| Dict-manifest reference branch of `source_reader.graph_packet` and `_no_links` | ~195 | **`DR-D28`** (candidate freeze: 30+ parity tests in `tests/test_xray_source_reader.py` and `tests/test_codebase_map_storage_queries.py` use the dict branch as the reference oracle against SQLite `SnapshotStore`; defer test-oracle migration until after the candidate release) |
+| `docker_build.plan` replacement with `BuildKit --target` | ~300 | Architectural evaluation and Modal equivalence proof required first (`F14` / `R1-15`, post-MVP) |
+| `preparation/node._workspaces` replacement with pre-map workspace facts | ~200 | Depends on full workspace unification across package managers (`F7` follow-up, post-MVP) |
+| `stack_recognition.perimeter` (`skipDirs` vs `IGNORED_DIVE_PATHS`) | ~60 | Requires Modal benchmark verification on `IGNORED_DIVE_PATHS` (`R3-11`, post-MVP) |
+| `delegated_tasks/hosts.py` in `fast_scan` and remaining cache-fingerprint unification | ~120 | **`DR-D13`** / W7 (`D19.2`, `F10`, `I8`/`I9` after candidate release under `DR-D28`) |

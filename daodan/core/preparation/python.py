@@ -294,12 +294,11 @@ def python_locks(files, exists) -> list[str]:
     return sorted(lock for lock in locks - set(files) if exists(lock))
 
 
-def python_environments(files, exists=None) -> dict[str, str]:
+def python_environments(files) -> dict[str, str]:
     """`{folder: manager}` of the Python virtual environments restored across `files`."""
-    all_files = [*files, *(python_locks(files, exists) if exists else ())]
     return {
         env_folder: manager
-        for manager, folders in restores_for(RESTORES, requirements_only(all_files)).items()
+        for manager, folders in restores_for(RESTORES, requirements_only(files)).items()
         for env_folder in folders
     }
 
@@ -402,7 +401,7 @@ def install_steps(steps, interpreters: dict[str, str]) -> list[dict]:
 
     def bind(step):
         script = step.get("run")
-        root = posixpath.normpath(step.get("root") or step.get("cwd") or ".")
+        root = posixpath.normpath(step.get("cwd") or ".")
         if not script:
             return step
         commands = list(_installers(script))
@@ -758,7 +757,7 @@ def checks(one: dict, own: dict | None = None) -> list[str]:
 
 
 def version_lines(one: dict, number: int, own: dict) -> list[str]:
-    """Emit `DAODAN-VERSION` probes for `python` and `pip` in `one`'s prepared virtual environment."""
+    """Emit `DAODAN-VERSION` probes for `python`, `pip`, and `uv` in `one`'s prepared virtual environment."""
     interpreters = own.get("interpreters") or {}
     python_bin = interpreters.get(one["root"]) or interpreters.get(posixpath.normpath(one.get("root") or "."))
     if not python_bin:
@@ -768,4 +767,6 @@ def version_lines(one: dict, number: int, own: dict) -> list[str]:
         f' && printf "DAODAN-VERSION {number} python %s\\n" "$v"',
         f"""v=$({python_bin} -I -c 'from importlib.metadata import version; print(version("pip"))' 2>/dev/null)"""
         f' && printf "DAODAN-VERSION {number} pip %s\\n" "$v"',
+        """v=$(uv --version 2>/dev/null | awk '{print $2}')"""
+        f' && [ -n "$v" ] && printf "DAODAN-VERSION {number} uv %s\\n" "$v" || true',
     ]

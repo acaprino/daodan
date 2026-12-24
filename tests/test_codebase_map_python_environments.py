@@ -13,7 +13,7 @@ from daodan.core.dynamic import python as dynamic  # noqa: E402
 
 def held(files, locks=()):
     """The folder -> manager of what the restore makes, the lockfiles being the ones the checkout holds (`locks`)."""
-    return preparation.python_environments(files, lambda rel: rel in locks)
+    return preparation.python_environments([*files, *preparation.python_locks(files, lambda rel: rel in locks)])
 
 
 def test_a_plain_root_project_has_the_environment_of_the_root_and_every_folder_below_it_runs_in_it():

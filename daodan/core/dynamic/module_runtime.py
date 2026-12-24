@@ -20,7 +20,7 @@ MARK, VERSION_MARK, ENVIRONMENT_MARK = "DAODAN-MODULE", "DAODAN-VERSION", "DAODA
 STEPS = ("build", "test", "start")
 # A command may finish or stay alive without serving HTTP. A required check can leave any start unverified.
 STARTED = ("ready", "completed", "running", "not_verified")
-VERSION_TOOLS = ("node", "npm", "bun", "pnpm", "yarn", "java", "python", "pip")
+VERSION_TOOLS = ("node", "npm", "bun", "pnpm", "yarn", "java", "python", "pip", "uv", "rustc", "cargo")
 VERSION_LETTERS = frozenset(string.ascii_letters + string.digits + "._+-")
 PREPARATION = {b"DAODAN-PREPARE toolchains": "toolchains", b"DAODAN-PREPARE dependencies": "dependencies",
                b"DAODAN-PREPARE jvm": "jvm"}  # a marker of the preparation -> the phase it opens

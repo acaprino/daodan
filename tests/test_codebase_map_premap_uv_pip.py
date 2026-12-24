@@ -192,7 +192,7 @@ def test_included_requirements_keep_their_site_and_share_the_indexers_environmen
 def test_a_new_resolution_of_the_same_requirements_invalidates_the_edges_and_the_index(tmp_path, monkeypatch):
     """Replay uv and SCIP. A second package first appears in the index, outside the requirements graph."""
     from contextlib import nullcontext
-    from daodan.core import edge_view, engine_pass, sandbox_factory
+    from daodan.core import container, edge_view, engine_pass
     from test_codebase_map_code_graph import document, occurrence
 
     manifest = project(tmp_path, {"requirements.txt": "idna>=3\n", "app.py":
@@ -208,7 +208,7 @@ def test_a_new_resolution_of_the_same_requirements_invalidates_the_edges_and_the
             occurrence(3, 9, 12, "scip-python python requests 2.32.3 `requests.api`/get().")]))
         return {"indexes": [[str(path), ""]], "runs": [], "indexer": {"name": python.NAME, "version": python.VERSION}}
 
-    monkeypatch.setattr(sandbox_factory.ContainerRuntimeFactory, "acquire", lambda: nullcontext("fixture"))
+    monkeypatch.setattr(container, "lease", lambda engine=None: nullcontext("fixture"))
     monkeypatch.setattr(python, "index", index)
     monkeypatch.setattr(premap, "SOURCES", (requirements, uv_pip))
     for version in ("3.10", "3.10", "3.11"):

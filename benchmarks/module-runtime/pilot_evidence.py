@@ -101,7 +101,8 @@ def project(case, revision, row, *, assisted=False):
     for obs in row.get("test_only", []):
         runs = []
         for run in obs.get("runs", []):
-            item = fields(run, "root", "declared_in", "runner", "state", "exit_code", "seconds", *args)
+            item = fields(run, "root", "declared_in", "runner", "state", "exit_code", "seconds",
+                          "python", "python_request", "versions", *args)
             if not assisted:
                 item.update(fields(run, "processes"))
             if isinstance(run.get("tests"), dict):
@@ -109,8 +110,11 @@ def project(case, revision, row, *, assisted=False):
             runs.append(item)
         observers.append({**fields(obs, "runner", "state"), "runs": runs,
                           "gaps": sorted({gap["kind"] for gap in obs.get("gaps", [])})})
+    toolchains = [fields(item, "tool", "version", "declared_in")
+                  for item in row.get("declared_toolchains", []) if isinstance(item, dict) and item.get("tool")]
     return {"case": case, "daodan": revision, **fields(row, "commit", "state", "phase", "seconds", "kiri_seconds"),
             "planned": commands, "apps": launches(case, row), "other_tests": observers,
+            **({"declared_toolchains": toolchains} if toolchains else {}),
             **({"planner": planner(case, row)} if assisted else {}),
             "gaps": sorted({gap["kind"] for gap in row.get("gaps", [])})}
 

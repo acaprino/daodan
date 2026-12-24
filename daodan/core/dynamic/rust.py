@@ -162,6 +162,8 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
     execute = ["# dynamic-rust execute", "set -u", *(f"export {key}={value}" for key, value in ENV.items()),
                f"export {RUNNER_VARIABLE}={shlex.quote(runner)}", f"OUT={OUT}", "mkdir -p $OUT",
                f'export DAODAN_PKG_CONFIG_MISSING="$OUT/{pkgconfig.RECORD}"',
+               'rustc -V 2>/dev/null | awk \'NF>=2{print "rustc " $2}\' > $OUT/versions.txt || true',
+               'cargo -V 2>/dev/null | awk \'NF>=2{print "cargo " $2}\' >> $OUT/versions.txt || true',
                *callgrind.recorder("$OUT"), 'if [ "$(cat $OUT/recorder.code)" = 0 ]; then']
     for number, run in enumerate(planned["runs"]):
         folder = shlex.quote(posixpath.normpath(f"{WORK}/{run['root']}"))
@@ -262,10 +264,17 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
     if failed:
         return {"state": "ran", "sites": [], "runs": [], "gaps": [*gaps, failed], "facts": {}}
     entries = []
+    tool_versions = {
+        words[0]: words[1]
+        for line in _text(back / "versions.txt").splitlines()
+        if len(words := line.split()) == 2 and words[0] in ("rustc", "cargo")
+    }
     for number, run in enumerate(runs):
         entry, own = _outcome(run, dynamic.read_code(back / f"tests-{number}.code", codes),
                               _text(back / f"tests-{number}.log"), result["state"],
                               result.get("memory", MEMORY))
+        if tool_versions:
+            entry["versions"] = dict(tool_versions)
         entries.append(entry)
         gaps += own
     sites, facts = callgrind.read(back, project)

@@ -69,7 +69,7 @@ def declared() -> dict:
     for strategy in analyzer_strategy.strategies():
         d = strategy.descriptor
         analyzers.append({"module": d.indexer, "name": d.name, "languages": list(d.emits_languages),
-                          "container": d.policy.required})
+                          "container": d.needs_container})
         version = d.release or strategy.version()
         if version:
             versions[d.name] = str(version)

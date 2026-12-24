@@ -153,7 +153,7 @@ def plan(rows) -> dict:
                                                         if files[language]]
         nodes.append(_node(LINK_CALLS, analyzer.name, analyzer.release,
                            {"languages": mine, "files": sum(files[language] for language in {*mine, *sources}),
-                            "unit_kinds": sorted(analyzer.unit_kinds)}, bool(analyzer.policy.required), needs))
+                            "unit_kinds": sorted(analyzer.unit_kinds)}, bool(analyzer.needs_container), needs))
         resolved += mine
     watched = set()
     for observer in observer_registry(dynamic.observers()).values():

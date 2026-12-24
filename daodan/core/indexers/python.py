@@ -1,7 +1,7 @@
 """scip-python for Python: how it runs, and what its index leaves to the reader.
 
 `index` runs scip-python (npm, without install scripts, on Daodan's Node) exclusively inside Daodan's container
-(`NEEDS_CONTAINER = True`, `SandboxSession`, `container.run_in_container`, `IMAGE`), never on the host: without a
+(`NEEDS_CONTAINER = True`, `container.lease`, `container.run_in_container`, `IMAGE`), never on the host: without a
 container engine Python is `unavailable`, and nothing is downloaded.
 
 For each Python project it is given (`units`; the whole checkout when none is), preparation runs behind Daodan's
@@ -638,8 +638,10 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, env
     """The scip-python index of each Python project of `units` (`root`: its folder from the checkout's root, ''
     for the root; `name`, else the one its `pyproject.toml` declares, else its folder's; `manifests` and
     `source_roots` as the pre-map states them), the whole checkout when none is given. Runs exclusively inside
-    Daodan's container (`SandboxSession`, `egress.preflight`), never on the host."""
-    from daodan.core import sandbox_factory
+    Daodan's container (`container.lease`, `egress.preflight`), never on the host."""
+    import contextlib
+    from daodan.core import container
+    from daodan.core import egress
     from daodan.core.indexers import runtime
     project_dir, work_dir = Path(project_dir).resolve(), Path(work_dir).resolve()
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -650,21 +652,26 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, env
         return runtime.refused("scip-python", VERSION, error)
     declared_hosts = tuple(dict.fromkeys((declared or {}).get("hosts") or ()))
     runtime.clear(work_dir, "scip-python")
-    with sandbox_factory.SandboxSession(project_dir, tool=NAME, engine=engine) as session:
-        asked, said = session.preflight(declared_hosts)
-        if asked:
-            return {
-                "state": "unavailable",
-                "indexer": code_graph.indexer("scip-python", VERSION, []),
-                "reason": said[0]["detail"],
-                "gaps": said,
-                "indexes": [],
-                "runs": [],
-                "configs": [unit["root"] for unit in units],
-            }
+    with egress.asking(NAME), contextlib.ExitStack() as stack:
+        if declared_hosts:
+            asked, said = egress.preflight(egress.name(project_dir), declared_hosts)
+            if asked:
+                return {
+                    "state": "unavailable",
+                    "indexer": code_graph.indexer("scip-python", VERSION, []),
+                    "reason": said[0]["detail"],
+                    "gaps": said,
+                    "indexes": [],
+                    "runs": [],
+                    "configs": [unit["root"] for unit in units],
+                }
+        try:
+            leased = stack.enter_context(container.lease(engine))
+        except container.Gap as gap:
+            leased = gap
         try:
             runs = [
-                _boxed(session, project_dir, unit, number, work_dir, environment, declared_hosts)
+                _boxed(leased, project_dir, unit, number, work_dir, environment, declared_hosts)
                 for number, unit in enumerate(units)
             ]
         except runtime.Unavailable as error:
@@ -673,7 +680,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, env
 
 
 def _boxed(
-    session,
+    leased,
     project_dir: Path,
     unit: dict,
     number: int,
@@ -681,9 +688,8 @@ def _boxed(
     environment: Path | None,
     declared_hosts: tuple[str, ...],
 ) -> dict:
-    """One project's run inside `session` (`IMAGE`, `prepare` + `BOX`), with zero host execution."""
+    """One project's run inside `leased` (`IMAGE`, `prepare` + `BOX`), with zero host execution."""
     from daodan.core import container
-    from daodan.core import sandbox_factory
     from daodan.core import versions
     from daodan.core.indexers import runtime
     prefix = unit["root"]
@@ -760,22 +766,24 @@ def _boxed(
     budget = preparation.resources(preparation.python, preparation.node, project=project_dir, least=CONTAINER_MEMORY)
     # One Node process at a time holds the project's types: its heap follows the container, as scip-typescript's does.
     budget["env"]["NODE_OPTIONS"] = f"--max-old-space-size={preparation.node.heap_mb(budget['memory'])}"
-    config = sandbox_factory.SandboxConfig(
-        image=IMAGE,
-        memory=budget.pop("memory"),
-        timeout=3000,
-        prepare_timeout=1800,
-        registries=registries,
-    )
-    result = session.run(
-        command,
-        config=config,
-        out_dir=out,
-        prepare=["bash", "-c", prepare_script],
-        outputs=[OUT],
-        **budget,
-        inputs=inputs,
-    )
+    if isinstance(leased, container.Gap):
+        result = {"state": "gap", "cause": leased.cause, "remedy": leased.remedy, "outputs": []}
+    else:
+        result = container.run_in_container(
+            project_dir,
+            command,
+            image=IMAGE,
+            out_dir=out,
+            prepare=["bash", "-c", prepare_script],
+            outputs=[OUT],
+            **budget,
+            timeout=3000,
+            prepare_timeout=1800,
+            registries=registries,
+            inputs=inputs,
+            engine=leased,
+            keep_engine=True,
+        )
     if result["state"] == "gap":
         cause = f"scip-python {VERSION} runs only in a container: {result['cause']}"
         raise runtime.Unavailable(cause, result["remedy"])

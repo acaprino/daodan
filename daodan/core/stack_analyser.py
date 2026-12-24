@@ -3,8 +3,8 @@
 The release is a Node program (`package/dist/cli.mjs` of its `.tgz`): the recogniser of the project's technologies,
 based on Specfy's. A project's files are its data, so it runs in a folder of its own outside every project, in
 Daodan's own pinned Node, with the project named only by its argument and without the caller's `NODE_` variables
-(`NODE_OPTIONS` and `NODE_PATH` lead Node to code of the caller's choosing). The declarations Daodan already read go
-in files of that folder, not on the command line. Nothing of the folder outlives the run.
+(`NODE_OPTIONS` and `NODE_PATH` lead Node to code of the caller's choosing). The perimeter Daodan computed goes in a
+file of that folder, not on the command line. Nothing of the folder outlives the run.
 """
 from __future__ import annotations
 
@@ -119,13 +119,10 @@ def _installed(project: Path) -> tuple[Path, Path]:
         return script, node(project)
 
 
-def command(node: Path, cli: Path, project: Path, output: Path, declarations: Path | None,
-            perimeter: Path) -> list[str]:
+def command(node: Path, cli: Path, project: Path, output: Path, perimeter: Path) -> list[str]:
     """The command line of one run. `perimeter` names the file of the folders to skip and the paths to ignore."""
-    argv = [str(node), HEAP_OPTION, str(cli), str(project), "--output", str(output), "--evidence-only"]
-    if declarations is not None:
-        argv += ["--declarations", str(declarations)]
-    return argv + ["--perimeter", str(perimeter)]
+    return [str(node), HEAP_OPTION, str(cli), str(project), "--output", str(output), "--evidence-only",
+            "--perimeter", str(perimeter)]
 
 
 def _environment() -> dict:
@@ -222,19 +219,15 @@ def _check_size(answer: dict) -> None:
                     pending.extend(items)
 
 
-def run(project: Path, *, declarations: list[dict] = (), skip_dirs: tuple[str, ...] = (),
-        ignore: tuple[str, ...] = ()) -> dict:
-    """The release's JSON for `project`. `declarations` and the perimeter (`skip_dirs`, always passed, and `ignore`)
-    are written as UTF-8 JSON in the run's own folder. On a failure, a timeout or an output that is not a JSON object:
-    `Gap`."""
+def run(project: Path, *, skip_dirs: tuple[str, ...] = (), ignore: tuple[str, ...] = ()) -> dict:
+    """The release's JSON for `project`. The perimeter (`skip_dirs`, always passed, and `ignore`) is written as UTF-8
+    JSON in the run's own folder. On a failure, a timeout or an output that is not a JSON object: `Gap`."""
     project = Path(project).resolve()
     script, program = _installed(project)
     with _folder() as folder:
         output = folder / "output.json"
-        declared = _write(folder / "declarations.json", declarations, "declarations") if declarations else None
         perimeter = _write(folder / "perimeter.json", {"skipDirs": list(skip_dirs), "ignore": list(ignore)}, "perimeter")
-        answer = _answer(_start(command(program, script, project, output, declared, perimeter), folder),
-                         output)
+        answer = _answer(_start(command(program, script, project, output, perimeter), folder), output)
         if not isinstance(answer, dict):
             raise Gap("stack-analyser's output is not JSON: expected a JSON object",
                       "remove the release in Daodan's tool folder to install it again")

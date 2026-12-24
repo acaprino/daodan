@@ -437,16 +437,16 @@ class EngineSpec(NamedTuple):
     @property
     def descriptor(self) -> analyzer_strategy.AnalyzerDescriptor:
         d = self.strategy.descriptor
-        if (d.name, d.emits_languages, d.policy.required) == (self.name, self.languages, self.needs_container):
+        if (d.name, d.emits_languages, d.needs_container) == (self.name, self.languages, self.needs_container):
             return d
         reads = tuple(dict.fromkeys((*self.languages, *d.snapshot_languages)))
         return replace(d, name=self.name, emits_languages=self.languages, reads_languages=reads,
-                       policy=replace(d.policy, required=self.needs_container))
+                       needs_container=self.needs_container)
 
     @classmethod
     def of(cls, strategy: analyzer_strategy.CodeGraphStrategy) -> EngineSpec:
         d = strategy.descriptor
-        return cls(d.name, d.emits_languages, d.parser, d.install or INDEXER_INSTALL, d.indexer, d.policy.required)
+        return cls(d.name, d.emits_languages, d.parser, d.install or INDEXER_INSTALL, d.indexer, d.needs_container)
 
 
 @cache
@@ -749,7 +749,6 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
     from daodan.core import egress
     egress.declare(egress.name(project_root), declared["where"])  # the requests of its runs name the files
     import contextlib
-    from daodan.core import sandbox_factory
     cache = Path(manifest).parent / INDEX_CACHE / spec.name
     with contextlib.ExitStack() as stack:
         snap = stack.enter_context(code_graph.Snapshot(manifest))
@@ -768,7 +767,7 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
                 if asked:  # a host the project declares that nobody decided: the stage does not start
                     return {"available": False, "engine": spec.name, "reason": said[0]["detail"], "gaps": said}
             try:
-                options["engine"] = stack.enter_context(sandbox_factory.ContainerRuntimeFactory.acquire())
+                options["engine"] = stack.enter_context(container.lease())
             except container.Gap as gap:
                 if options.get("roots") or options.get("units") or options.get("files"):  # with nothing to build, the indexer says that
                     return {"available": False, "engine": spec.name,

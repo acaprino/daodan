@@ -122,13 +122,14 @@ def test_the_lock_pins_every_group_with_its_markers_and_leaves_out_what_is_no_re
     expected = sorted(pins)
     assert python_prep._declared_requirements(tmp_path, ["poetry.lock"], "uv", {}) == expected
     (tmp_path / "pyproject.toml").write_text(PYPROJECT, encoding="utf-8")
-    assert engine_tools._declared_requirements(tmp_path, ["pyproject.toml"], "uv") == expected
+    assert python_prep._declared_requirements(
+        tmp_path, uv="uv", env={}, **engine_tools.python_inputs(tmp_path, ["pyproject.toml"])
+    ) == expected
     assert python_prep._declared_requirements(tmp_path, ["pyproject.toml"], "uv", {}) == expected
     (tmp_path / "poetry.lock").unlink()
-    # Without a lock, Poetry's constraints still bind both wheel environments.
+    # Without a lock, Poetry's constraints still bind the wheel environment.
     inputs = engine_tools.python_inputs(tmp_path, ["pyproject.toml"])
-    host = engine_tools._declared_requirements(tmp_path, ["pyproject.toml"], "uv")
-    assert host == python_prep._declared_requirements(tmp_path, uv="uv", env={}, **inputs)
+    host = python_prep._declared_requirements(tmp_path, uv="uv", env={}, **inputs)
     assert set(map(Requirement, host)) == {Requirement("pytest>=8,<9"), Requirement("requests>=2.31,<3.0")}
 
 
@@ -162,5 +163,7 @@ def test_a_lock_with_only_non_registry_packages_does_not_fall_back_to_project_de
     lock = "".join(f'[[package]]\nname = "pkg-{kind}"\nversion = "1"\n[package.source]\ntype = "{kind}"\n'
                    for kind in ("git", "directory", "file", "url", "legacy"))
     (tmp_path / "poetry.lock").write_text(lock, encoding="utf-8")
-    assert engine_tools._declared_requirements(tmp_path, ["pyproject.toml"], "uv") == []
+    assert python_prep._declared_requirements(
+        tmp_path, uv="uv", env={}, **engine_tools.python_inputs(tmp_path, ["pyproject.toml"])
+    ) == []
     assert python_prep._declared_requirements(tmp_path, ["pyproject.toml"], "uv", {}) == []

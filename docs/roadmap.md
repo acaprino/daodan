@@ -6,12 +6,12 @@
 elenca anche i gestori senza supporto, con lo stato per fase e le prove che mancano.
 
 **Che cosa manca al prodotto minimo, e in che ordine?** Il [piano attivo](plans/prodotto-minimo/README.md)
-segue 110 attività: le 60 del prodotto minimo e le 50 successive. Il [registro](plans/prodotto-minimo/ciclo/registro.json)
-riporta le prove raccolte, le dipendenze e le decisioni aperte.
-Il [collaudo della 0.0.7](../benchmarks/minimum-product/w0.md) chiude W0 per il commit del 21 dicembre e si ripete sulla release del prodotto minimo.
-Il cancello di W3 è aperto e dal 24 dicembre si giudica su esiti, cause classificate e conservazione. Quel giorno passano
+segue 113 attività: le 63 del prodotto minimo (61 già completate al 24 dicembre: restano la corsa unica di misura della candidata D28.6 su Modal e il rilascio D28.5) e le 50 successive. Il [registro](plans/prodotto-minimo/ciclo/registro.json)
+riporta le prove raccolte, le dipendenze e le decisioni.
+Il [collaudo della 0.0.7](../benchmarks/minimum-product/w0.md) chiude W0 per il commit del 21 dicembre e si ripete sulla release del prodotto minimo con il driver automatico della finestra Windows ripristinato in `release.yml` (DR-D30).
+Il cancello di W3 è aperto e dal 24 dicembre si giudica su esiti, cause classificate e conservazione ([D07.9](../benchmarks/minimum-product/pilot.md#d079--classification-of-the-21-pilot-targets-and-candidate-run-profile)). Quel giorno passano
 [3 suite su 15 e 1 avvio verificato su 6](../benchmarks/minimum-product/pilot.md#pilot-on-24-december-2026) sui cinque progetti del pilota.
-La [revisione del 24 dicembre](plans/prodotto-minimo/piano.md#15-revisione-del-24-dicembre-2026) descrive la strada che resta, propone quattro attività e apre sette [decisioni](plans/prodotto-minimo/piano.md#2-decisioni-tue), da DR-D24 a DR-D30. DR-D24 e DR-D29 sono decise.
+La [revisione del 24 dicembre](plans/prodotto-minimo/piano.md#15-revisione-del-24-dicembre-2026) descrive la strada che resta, le sette [decisioni](plans/prodotto-minimo/piano.md#2-decisioni-tue) DR-D24–DR-D30 (tutte decise il 24 dicembre) e la corsa unica di candidatura [D28.6](plans/prodotto-minimo/piano.md#59a--d286--misurare-la-candidata-al-rilascio).
 
 Per gli altri filoni lo stato di ogni voce si aggiorna nel [piano attivo di refactoring](plans/refactoring.md)
 o nel [backlog differito](backlog.md). La [documentazione tecnica](architecture/README.md) descrive i passi in uso.

@@ -243,7 +243,7 @@ def test_code_config_and_files_named_as_secrets_are_no_environment_file(name: st
     assert secrets.is_env_file(name) is False
 
 
-def test_filter_env_paths_and_find_env_shell():
+def test_filter_env_paths():
     rels = [
         "app.py",
         "sub/service.env",
@@ -261,9 +261,6 @@ def test_filter_env_paths_and_find_env_shell():
         ("sub/service.env", False),
         ("sub/template.env", True),
     ]
-    shell_cmd = secrets.find_env_shell(".")
-    for pat in secrets.ENV_PATTERNS:
-        assert pat in shell_cmd
 
 
 # ---------------------------------------------------------------------------

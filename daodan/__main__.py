@@ -45,9 +45,9 @@ def main(argv: list[str] | None = None) -> None:
         from daodan import ui
         from daodan.core import llm_orchestrator  # the secret check of every prompt to a model, which `ui` cannot import
         raise SystemExit(ui.main(words[1:], prog="daodan ui", mask=llm_orchestrator.mask_prompt))
-    if name in ("delegate", "box"):
+    if name == "delegate":
         from daodan.core import delegated_tasks
-        raise SystemExit(delegated_tasks.main(words[1:], prog=f"daodan {name}"))
+        raise SystemExit(delegated_tasks.main(words[1:], prog="daodan delegate"))
     script = CORE / f"{name}.py"
     if not NAME.fullmatch(name) or not script.is_file():
         print(__doc__, file=sys.stderr)

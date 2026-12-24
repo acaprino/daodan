@@ -80,8 +80,7 @@ def named(head: str, names: list[str]) -> list[str]:
 def raw_setting(name: str, environment=os.environ) -> str | None:
     """The text of the setting of the task `name`, as the environment holds it: its own, else every task's,
     else `DAODAN_PROFILE`, else `DAODAN_ENGINE` (`engines.task_setting`, with keys never copied into JSON)."""
-    explicit = (environment.get(f"{ENV}{name.upper()}") or environment.get(f"DAODAN_BOX_{name.upper()}")
-                or environment.get(ENV_EVERY) or environment.get("DAODAN_BOX") or None)
+    explicit = environment.get(f"{ENV}{name.upper()}") or environment.get(ENV_EVERY) or None
     if explicit is not None:
         return explicit
     from daodan.core import engines

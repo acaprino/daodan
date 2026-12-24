@@ -49,7 +49,7 @@ assistant that asks Daodan for them reads the example as it is, and of `.env` on
 check finds a key in the example, Daodan withholds that whole file, the port too.
 
 `daodan/secrets/__init__.py` classifies a bare file name (`classify`, `is_env_file`, `is_env_example`,
-`filter_env_paths`, `find_env_shell`). `ENV_PATTERNS` is the list in `daodan/secrets/data/secret-files.json` (`.env`,
+`filter_env_paths`). `ENV_PATTERNS` is the list in `daodan/secrets/data/secret-files.json` (`.env`,
 `.env.*`, `.env-*`, `.env_*`, `.flaskenv`, `.flaskenv.*`) plus the names and extensions of Linguist's `Dotenv` entry
 (`daodan.formats`), which adds `*.env`. A file is an example when the deciding segment of its name is `example`,
 `sample`, `template` or `dist`. The snapshot records the file (`source_files.is_inventory_path`).

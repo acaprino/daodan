@@ -1403,7 +1403,7 @@ class App:
         if payload is None:
             return env
         raw = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-        if not (self.environment.get("DAODAN_TASK") or self.environment.get("DAODAN_BOX")):
+        if not self.environment.get("DAODAN_TASK"):
             env["DAODAN_TASK"] = raw
         if not self.environment.get("DAODAN_UI_ENGINE"):
             env["DAODAN_UI_ENGINE"] = raw

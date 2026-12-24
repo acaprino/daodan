@@ -7,21 +7,19 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**24 dicembre 2026 · giro 112.** Sono chiuse 58 attività principali su 60. Le sette sotto-attività di D03.2 si contano a parte.
-[W0 è chiusa](../../../benchmarks/minimum-product/w0.md) con quattro verifiche sulla 0.0.7, che è il commit `791769c78` del 21 dicembre e contiene i giri 1–11.
-Nella finestra Windows un solo nuovo server recupera la mappa. Le sei viste si aprono prima e dopo il riavvio. La prova usa lo zip della pre-release: i controlli di W0 si ripetono sulla release del prodotto minimo.
-Restano D28.3 (semplificazione) e D28.5 (rilascio del prodotto minimo) in W5.
-Il cancello di W3 è aperto: il 24 dicembre passano [3 suite su 15 e 1 avvio verificato su 6](../../../benchmarks/minimum-product/pilot.md#pilot-on-24-december-2026), e nessuna attività aperta possiede il lavoro che manca.
+**24 dicembre 2026 · giro 118.** Sono chiuse 61 attività principali su 63 del prodotto minimo (59 su 60 originali più D07.9 e D16.4; le sette sotto-attività di D03.2 si contano a parte).
+[W0 è chiusa](../../../benchmarks/minimum-product/w0.md) con quattro verifiche sulla 0.0.7, che è il commit `791769c78` del 21 dicembre e contiene i giri 1–11; il driver automatico di riapertura nella finestra Windows (`viewer/test/window-recovery.mjs`) è rimesso in `.github/workflows/release.yml` (DR-D30).
+D07.9 ([tabella dei 21 obiettivi e profilo della candidata](../../../benchmarks/minimum-product/pilot.md#d079--classification-of-the-21-pilot-targets-and-candidate-run-profile)), D16.4 ([valori della conversazione nei canali protetti](../../../benchmarks/minimum-product/README.md#d164--values-given-in-the-conversation-across-the-protected-channels)) e D28.3 ([inventario rifatto e 9 rimozioni atomiche](../../../benchmarks/minimum-product/findings.md#d283--refreshed-simplification-inventory-at-bd184b6bb-24-december-2026)) sono chiuse.
+Restano solo D28.6 (corsa unica di misura della candidata su Modal, su tua richiesta) e D28.5 (rilascio del prodotto minimo) in W5.
+Il cancello di W3 resta aperto in attesa della corsa di candidatura D28.6.
 
 **Revisione del 24 dicembre.** Ogni esito di W0–W4 è stato riletto contro codice, test e misure, senza nuove corse.
 La [sezione 1.5 del piano](piano.md#15-revisione-del-24-dicembre-2026) dice che cosa regge, propone la strada fino al rilascio
 e aggiorna le attività dopo il prodotto minimo. Le scelte che cambiano un cancello, il perimetro o l’ordine sono
 [decisioni tue](piano.md#2-decisioni-tue), da DR-D24 a DR-D30.
-**DR-D24 è decisa dal 24 dicembre:** il cancello di W3 si giudica su esiti, cause classificate e conservazione, e D07.9 è nel prodotto minimo ed è la prima attività libera di partire.
-**DR-D29 è decisa lo stesso giorno:** D28.3 parte dopo D07.9 e prima della corsa di candidatura, senza aspettare il cancello di W3.
-Quattro attività sono proposte, con il numero a lettera, e restano ferme finché non rispondi: D07.9 classifica gli obiettivi aperti del pilota,
-D16.4 prova i valori dati nella conversazione nei canali protetti, D28.6 misura la candidata al rilascio una volta sola, D20.4 rifà le due mappe con una regola scritta prima.
-Il registro le porta dal giro 113, che non ha eseguito attività.
+**DR-D24–DR-D30 sono tutte decise il 24 dicembre:** il cancello di W3 si giudica su esiti, cause classificate e conservazione, e D07.9 è nel prodotto minimo ed è la prima attività libera di partire (DR-D24); D28.3 parte dopo D07.9 e prima della corsa di candidatura, senza aspettare il cancello di W3 (DR-D29); una sola corsa di candidatura D28.6 misura la candidata sui riferimenti di oggi e ripete l’isolamento sul gateway trasparente, congelando `develop` alle sole correzioni chieste dalla corsa (DR-D25, DR-D28); le funzioni del 23–24 dicembre restano nella release dichiarate senza misura con la prova D16.4 sui canali protetti (DR-D27); la release dichiara numero assoluto e limite per promessa con la promessa 4 come prova guidata (DR-D26); il driver automatico della finestra Windows torna nel flusso di release (DR-D30).
+Delle quattro attività nate dalla revisione, D07.9, D16.4 e D28.6 sono accettate nel prodotto minimo; D20.4 (rifare le due mappe con una regola scritta prima) resta proposta in W7.
+Il registro porta le nuove attività dal giro 113, le risposte al giro 117 e le chiusure di D07.9, D16.4 e D28.3 al giro 118.
 Lo stesso giorno una [review di W10](fonti/review-w10-2026-12-24.md) ha letto le otto schede del metagrafo e della mappa del flusso.
 Ha corretto le frasi inesatte nell'introduzione della wave e nelle schede di D29.1 e D29.3 e aggiunto cinque criteri a D31.1 e D29.1 (giro 116).
 Ordine, immagine della schermata e D29.4 restano proposte nel [blocco di W10](piano.md#w10--metagrafo-e-mappa-del-flusso).
@@ -235,7 +233,7 @@ Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo s
 
 ## Limiti
 
-- Restano al proprietario l'ordine delle wave e nove decisioni aperte: quattro della deep review (DR-D11, DR-D13, DR-D19 e DR-D23) e cinque della revisione del 24 dicembre (DR-D25, DR-D26, DR-D27, DR-D28 e DR-D30). Quattordici sono state prese su sua delega il 21 e 22 dicembre.
+- Restano al proprietario l'ordine delle wave e quattro decisioni aperte della deep review (DR-D11, DR-D13, DR-D19 e DR-D23). Le sette decisioni della revisione del 24 dicembre (da DR-D24 a DR-D30) sono decise lo stesso giorno; quattordici sono state prese su sua delega il 21 e 22 dicembre.
 - Le 23 attività aggiunte il 20 dicembre (sicurezza, esploratori UI e intake degli strumenti, metagrafo e mappa del
   flusso, guida finale, analisi white-hat) hanno lavoro e criteri proposti, senza una specifica. D04.7 e D04.8 sono proposte nate dalla misura del
   passo 4 in `benchmarks/module-discovery/`.

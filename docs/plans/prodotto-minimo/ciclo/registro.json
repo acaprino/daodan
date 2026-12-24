@@ -3354,38 +3354,50 @@
     "DR-D24"
    ],
    "corsa": "su-richiesta",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": "24 dicembre 2026. Nasce dal rilievo R-0002 nella revisione dopo W0–W4. Accettata dal proprietario il 24 dicembre con DR-D24. Nessuna corsa completa: un obiettivo si rifà da solo con `--only`, al massimo due volte per correzione.",
+   "nota": "24 dicembre 2026. Fatta: tabella dei 21 obiettivi compilata dai record salvati (benchmarks/minimum-product/pilot.md), nessuna causa comune a due progetti (ogni causa di un solo progetto è registrata con casi: 1), decisioni scritte su Healthchecks e Alacritty ci.yml:21, comando --only paperless-ngx pronto e versioni di uv/rustc/cargo registrate nei record con test in Verify.",
    "criteri": [
     {
      "testo": "La tabella dei 21 obiettivi ha esito, causa, classe e record per ogni riga",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/pilot.md#complete-21-target-table"
     },
     {
      "testo": "I fallimenti del backend di Paperless-ngx hanno la causa letta dai log, oppure «non leggibile dai due capi del log» con il comando `--only paperless-ngx` pronto",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/pilot.md#paperless-ngx-backend-failures-criterion-2"
     },
     {
      "testo": "L’avvio perso di Healthchecks e la suite 4 di Alacritty hanno una decisione scritta",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/pilot.md#written-decisions-on-the-two-lost-objectives-criterion-3"
     },
     {
      "testo": "Ogni causa vista in due progetti ha una correzione e un test; ogni causa di un solo progetto è una lacuna con `casi: 1`",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/pilot.md#complete-21-target-table (R-0012..R-0016 con casi: 1)"
     },
     {
      "testo": "Il profilo della corsa di candidatura è scritto prima della corsa, con le versioni degli strumenti nel record",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/pilot.md#candidate-run-profile-criterion-5-for-d286; tests/test_w3_critical_fixes.py::test_d079_pilot_records_retain_rust_uv_and_observer_tool_versions"
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/minimum-product/pilot.md#d079--classification-of-the-21-pilot-targets-and-candidate-run-profile",
+    "tests/test_w3_critical_fixes.py::test_d079_pilot_records_retain_rust_uv_and_observer_tool_versions",
+    "8fb6a2d93"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 118,
+     "data": "2026-12-24",
+     "stato": "fatta",
+     "riga": "24 dicembre 2026. Fatta: tabella dei 21 obiettivi compilata dai record salvati (benchmarks/minimum-product/pilot.md), nessuna causa comune a due progetti (ogni causa di un solo progetto è registrata con casi: 1), decisioni scritte su Healthchecks e Alacritty ci.yml:21, comando --only paperless-ngx pronto e versioni di uv/rustc/cargo registrate nei record con test in Verify."
+    }
+   ]
   },
   {
    "codice": "D08.1",
@@ -3914,23 +3926,36 @@
     "DR-D27"
    ],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": "24 dicembre 2026. Nasce dal rilievo R-0005 nella revisione dopo W0–W4. Proposta: resta ferma finché il proprietario non risponde a DR-D27.",
+   "nota": "24 dicembre 2026. Fatta: test_secrets_channels.py segue i canarini di D16.2 e una chiave opaca data nella conversazione attraverso start_dialogue, cassaforte, ui-dialogue.json, log e record di Kiri, attempts.jsonl, prompt, rapporto HTML, .daodan, copia in chiaro, visual.json e copia protetta con password; aggiunto a .github/verify.json e citato in benchmarks/minimum-product/README.md.",
    "criteri": [
     {
      "testo": "Il test dei canali di D16.2 segue con gli stessi canarini un valore dato nella conversazione fino a prompt, log, record, `attempts.jsonl`, rapporti, file `.daodan` e copia protetta",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "tests/test_secrets_channels.py::test_a_value_given_in_the_conversation_never_leaves_any_channel_or_sealed_file_in_clear"
     },
     {
      "testo": "I quattro test già in Verify restano verdi e sono citati nella scheda del prodotto minimo",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": ".github/verify.json; benchmarks/minimum-product/README.md#d164--values-given-in-the-conversation-across-the-protected-channels"
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "tests/test_secrets_channels.py::test_a_value_given_in_the_conversation_never_leaves_any_channel_or_sealed_file_in_clear",
+    ".github/verify.json",
+    "benchmarks/minimum-product/README.md#d164--values-given-in-the-conversation-across-the-protected-channels",
+    "fae5522bb"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 118,
+     "data": "2026-12-24",
+     "stato": "fatta",
+     "riga": "24 dicembre 2026. Fatta: test_secrets_channels.py segue i canarini di D16.2 e una chiave opaca data nella conversazione attraverso start_dialogue, cassaforte, ui-dialogue.json, log e record di Kiri, attempts.jsonl, prompt, rapporto HTML, .daodan, copia in chiaro, visual.json e copia protetta con password; aggiunto a .github/verify.json e citato in benchmarks/minimum-product/README.md."
+    }
+   ]
   },
   {
    "codice": "D16.3",
@@ -4324,33 +4349,44 @@
     "DR-D29"
    ],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": "24 dicembre 2026. Revisione dopo W0–W4: l'inventario del 13 dicembre va rifatto prima della prima rimozione. Con DR-D29, decisa dal proprietario il 24 dicembre, l'attività parte dopo D07.9, senza aspettare il cancello di W3.",
+   "nota": "24 dicembre 2026. Fatta: inventario rifatto in benchmarks/minimum-product/findings.md; 9 commit atomici (327f166ea..0eb2d1492) rimuovono sandbox_factory.py, daodan/core/boxes/ e DAODAN_BOX*, il mirror sull'host e npm_* di indexers/runtime.py, il ramo wheel sull'host di engine_tools.python_environment, secrets.find_env_shell, entries.residual, analyzer_strategy.ContainerPolicy e i parametri morti declarations, exists e step.get('root') (-608/+150 = -458 righe nette in daodan/, -1060/+331 = -729 totali). Elencate le rimozioni rimandate con la decisione che le blocca.",
    "criteri": [
     {
      "testo": "Le righe certe sono rimosse o spostate con il conteggio nel messaggio finale",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/findings.md#removed-in-d283-9-commits-daodan-150---608---458-net-lines-repo-total-331---1060---729-net-lines (327f166ea..0eb2d1492)"
     },
     {
      "testo": "Nessun test prima verde è rosso",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "9 commit atomici 327f166ea..0eb2d1492 con test aggiornati nello stesso commit e Verify su GitHub Actions"
     },
     {
      "testo": "Verify è verde",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": ".github/verify.json (Verify linux e windows sul ramo di chiusura prima del merge in develop)"
     },
     {
      "testo": "Le rimozioni rimandate sono elencate con la decisione che le blocca",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/findings.md#deferred-removals-and-blocking-decisions"
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/minimum-product/findings.md#d283--refreshed-simplification-inventory-at-bd184b6bb-24-december-2026",
+    "327f166ea..0eb2d1492"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 118,
+     "data": "2026-12-24",
+     "stato": "fatta",
+     "riga": "24 dicembre 2026. Fatta: inventario rifatto in benchmarks/minimum-product/findings.md; 9 commit atomici (327f166ea..0eb2d1492) rimuovono sandbox_factory.py, daodan/core/boxes/ e DAODAN_BOX*, il mirror sull'host e npm_* di indexers/runtime.py, il ramo wheel sull'host di engine_tools.python_environment, secrets.find_env_shell, entries.residual, analyzer_strategy.ContainerPolicy e i parametri morti declarations, exists e step.get('root') (-608/+150 = -458 righe nette in daodan/, -1060/+331 = -729 totali). Elencate le rimozioni rimandate con la decisione che le blocca."
+    }
+   ]
   },
   {
    "codice": "D28.4",
@@ -4443,7 +4479,7 @@
    "corsa": "si",
    "stato": "da-fare",
    "attende": null,
-   "nota": "24 dicembre 2026. Nasce dal rilievo R-0003 nella revisione dopo W0–W4. Proposta: resta ferma finché il proprietario non risponde a DR-D25 e DR-D28. Una corsa completa; un caso perso si rifà da solo con `--only`, al massimo due volte.",
+   "nota": "24 dicembre 2026. Nasce dal rilievo R-0003 nella revisione dopo W0–W4. Accettata dal proprietario il 24 dicembre con DR-D25 e DR-D28: è nel prodotto minimo. Una corsa completa; un caso perso si rifà da solo con `--only`, al massimo due volte; ripete le prove di isolamento D10.1 e D10.2 sul gateway trasparente.",
    "criteri": [
     {
      "testo": "Ogni riga della scheda ha numeratore, denominatore, commit e corsa",
@@ -4554,7 +4590,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": "24 dicembre 2026. Revisione dopo W0–W4: la release viene dopo le tre attività proposte D07.9, D16.4 e D28.6. Se il proprietario ne rifiuta una, il direttore la parcheggia e la toglie da `dopo`.",
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: la release viene dopo D07.9, D16.4, D28.3 e D28.6 (accettate il 24 dicembre). La scheda porta numero assoluto e limite per ogni promessa (DR-D26) e il flusso di release Windows esegue il driver automatico della finestra (DR-D30).",
    "criteri": [
     {
      "testo": "La scheda è tutta verde con una prova per riga",
@@ -4573,6 +4609,16 @@
     },
     {
      "testo": "Il controllo «version and changelog» passerebbe",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "La scheda porta per ogni promessa numero assoluto, denominatore, limite e commit della candidata (DR-D26)",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il flusso di release Windows esegue il driver automatico di riapertura nella finestra (DR-D30)",
      "stato": "aperto",
      "prova": null
     }
@@ -6732,8 +6778,8 @@
    "blocca": [
     "D28.6"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Sì: una sola corsa di candidatura (D28.6) su un commit fermo con Verify verde giudica W3 e riconferma W2 e W4, misura le 45 mappe dei moduli sui riferimenti di oggi e non ripete Atuin e GeoLibre. D28.6 entra nel prodotto minimo. (scelta del proprietario, 24 dicembre 2026)"
   },
   {
    "sigla": "DR-D26",
@@ -6743,8 +6789,8 @@
    "blocca": [
     "D28.5"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "La promessa 4 resta una e si dichiara come prova guidata; ogni promessa porta numero assoluto e limite; le lacune si contano sui record della corsa di candidatura. (scelta del proprietario, 24 dicembre 2026)"
   },
   {
    "sigla": "DR-D27",
@@ -6755,8 +6801,8 @@
     "D16.4",
     "D28.5"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Le funzioni entrate in develop il 23 e 24 dicembre restano nella release dichiarate senza misura, più la prova D16.4 sui canali protetti dei valori privati. D16.4 entra nel prodotto minimo. (scelta del proprietario, 24 dicembre 2026)"
   },
   {
    "sigla": "DR-D28",
@@ -6766,8 +6812,8 @@
    "blocca": [
     "D28.6"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Dal commit della candidata alla release entrano in develop solo le correzioni che la corsa di candidatura chiede; la PR 221 è già unita e la corsa di candidatura ripete le prove di isolamento sul gateway trasparente. (scelta del proprietario, 24 dicembre 2026)"
   },
   {
    "sigla": "DR-D29",
@@ -6788,8 +6834,8 @@
    "blocca": [
     "D28.5"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Il driver automatico di riapertura nella finestra Windows torna nel flusso di release (job desktop di release.yml). (scelta del proprietario, 24 dicembre 2026)"
   }
  ],
  "rilievi": [
@@ -6946,6 +6992,76 @@
    "proposta": "Due criteri in più su D29.1 (voci C2, C3 e C16 del rapporto).",
    "classe": "verifica",
    "destinazione": "D29.1"
+  },
+  {
+   "id": "R-0012",
+   "giro": 118,
+   "da": "D07.9",
+   "tipo": "lacuna",
+   "testo": "LLDAP nel profilo automatico `base-1`: `cargo test --workspace --no-fail-fast` fallisce 5 test di integrazione su 175 per timeout sotto Callgrind (`rustc 1.99.1`), i passi T11–T15 (`bin/lldap healthcheck` e quattro query `ldapsearch` in `docker-build-static.yml`) sono specifici del progetto, `lldap -- run` attende `LLDAP_JWT_SECRET` e il `Dockerfile` si ferma a `gpg --recv-keys`.",
+   "prova": "benchmarks/minimum-product/results/pilot-2026-12-24-base.jsonl",
+   "dove": "benchmarks/minimum-product/pilot.md#complete-21-target-table",
+   "casi": 1,
+   "blocca_cancello": false,
+   "proposta": "Nessun codice per un solo progetto: resta lacuna classificata con casi: 1.",
+   "classe": "lacuna",
+   "destinazione": "parcheggio"
+  },
+  {
+   "id": "R-0013",
+   "giro": 118,
+   "da": "D07.9",
+   "tipo": "lacuna",
+   "testo": "Paperless-ngx nel profilo automatico `base-1`: pytest del backend usciva con codice 4 su Python 3.15.3 (corretto nella PR #220 a 3.14.6) mentre i 142/143 fallimenti su Python 3.12 non sono leggibili dai due capi del log (`--only paperless-ngx` pronto); i test Angular (1.785) e Playwright (31) passano; l'avvio del server backend è fuori dalle quattro fonti programmatiche e chiede il gruppo `webserver` e una chiave.",
+   "prova": "benchmarks/minimum-product/results/pilot-2026-12-24-base.jsonl",
+   "dove": "benchmarks/minimum-product/pilot.md#paperless-ngx-backend-failures-criterion-2",
+   "casi": 1,
+   "blocca_cancello": false,
+   "proposta": "Verificare l'effetto del Python dichiarato nella corsa D28.6 o con --only paperless-ngx; nessun overfitting per progetto.",
+   "classe": "lacuna",
+   "destinazione": "parcheggio"
+  },
+  {
+   "id": "R-0014",
+   "giro": 118,
+   "da": "D07.9",
+   "tipo": "lacuna",
+   "testo": "Healthchecks nel profilo automatico `base-1`: la suite `coverage.yml` dichiara Ubuntu 26.04 (saltata per DR-D1) e il servizio Compose da immagine risponde HTTP 400 in 1 s ma resta `not_verified` perché la suite non gira nell'immagine distribuita (DR-D3).",
+   "prova": "benchmarks/minimum-product/results/pilot-2026-12-24-base.jsonl",
+   "dove": "benchmarks/minimum-product/pilot.md#written-decisions-on-the-two-lost-objectives-criterion-3",
+   "casi": 1,
+   "blocca_cancello": false,
+   "proposta": "Resta lacuna classificata con casi: 1; l'esecuzione esplicita della suite Django è già provata a parte.",
+   "classe": "lacuna",
+   "destinazione": "parcheggio"
+  },
+  {
+   "id": "R-0015",
+   "giro": 118,
+   "da": "D07.9",
+   "tipo": "lacuna",
+   "testo": "NormCap nel profilo automatico `base-1`: 398 test passati, 3 falliti e 13 saltati sotto Xvfb headless (manca `org.freedesktop.portal.Screenshot`), e l'avvio desktop resta osservato (`not_verified`) in `base-1` (`explore=False`; la visita desktop attiva preme «Show Menu» con chiamate collegate).",
+   "prova": "benchmarks/minimum-product/results/pilot-2026-12-24-base.jsonl",
+   "dove": "benchmarks/minimum-product/pilot.md#complete-21-target-table",
+   "casi": 1,
+   "blocca_cancello": false,
+   "proposta": "Resta lacuna classificata con casi: 1; l'interazione desktop attiva è nel lancio separato KIRI_EXPLORE=1 del profilo D28.6.",
+   "classe": "lacuna",
+   "destinazione": "parcheggio"
+  },
+  {
+   "id": "R-0016",
+   "giro": 118,
+   "da": "D07.9",
+   "tipo": "lacuna",
+   "testo": "Alacritty nel profilo automatico `base-1`: `cargo test --release` supera 267 test; `ci.yml:21` dichiara solo Windows e macOS; le suite T8/T9 in `.builds/linux.yml` sono su SourceHut (fuori dalle quattro fonti programmatiche, 82 test verdi con selezione esplicita); la finestra X11 arriva a `ready` con `controls: 0` sulla superficie OpenGL.",
+   "prova": "benchmarks/minimum-product/results/pilot-2026-12-24-base.jsonl",
+   "dove": "benchmarks/minimum-product/pilot.md#written-decisions-on-the-two-lost-objectives-criterion-3",
+   "casi": 1,
+   "blocca_cancello": false,
+   "proposta": "Resta lacuna classificata con casi: 1; visita desktop attiva inclusa fuori dai totali base-1 in D28.6.",
+   "classe": "lacuna",
+   "destinazione": "parcheggio"
   }
  ],
  "giri": [
@@ -8277,6 +8393,28 @@
    "chiuse": [],
    "riparazione": false,
    "nota": "Review di W10 (D31.1–D31.4, D29.1–D29.4), senza attività eseguite: frasi inesatte corrette nell'introduzione della wave e nelle schede di D29.1 e D29.3, tre criteri aggiunti a D31.1 e due a D29.1 (R-0010, R-0011). Ordine delle attività, immagine della schermata e D29.4 restano proposte scritte nelle schede. Nulla è stato compilato, provato o lanciato."
+  },
+  {
+   "n": 117,
+   "data": "2026-12-24",
+   "testa": "bd184b6bbf34fec540099c122f246039b6c5a5b5",
+   "eseguite": [],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": "Risposte del proprietario a DR-D25, DR-D26, DR-D27, DR-D28 e DR-D30: D16.4 e D28.6 entrano nel prodotto minimo, la release dichiara numeri assoluti e limiti con la promessa 4 come prova guidata, develop si congela dal commit della candidata alle sole correzioni chieste dalla corsa, e il driver automatico della finestra torna nel flusso di release Windows. Nessuna attività eseguita."
+  },
+  {
+   "n": 118,
+   "data": "2026-12-24",
+   "testa": "0eb2d1492d6c7c18b132194d85f124a4705e04a2",
+   "eseguite": [
+    "D07.9",
+    "D16.4",
+    "D28.3"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": "Chiusura locale di W3/W5 prima della corsa unica di candidatura: completate D07.9 (tabella dei 21 obiettivi, decisioni sui due obiettivi persi, versioni strumenti nei record e 5 lacune single-project R-0012..R-0016 con casi: 1), D16.4 (valori della conversazione in test_secrets_channels.py in Verify) e D28.3 (inventario rifatto dopo PR #221 e 9 rimozioni atomiche 327f166ea..0eb2d1492, -458 righe nette in daodan/, -729 totali), più ripristino di viewer/test/window-recovery.mjs in release.yml (DR-D30)."
   }
  ]
 }

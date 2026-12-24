@@ -819,7 +819,7 @@ def detached_profile(profile: str | None):
 
     key = engines.PROFILE_ENV
     previous = os.environ.get(key)
-    if not profile and not any(os.environ.get(k) for k in ("DAODAN_TASK", "DAODAN_BOX", key, "DAODAN_ENGINE")):
+    if not profile and not any(os.environ.get(k) for k in ("DAODAN_TASK", key, "DAODAN_ENGINE")):
         folder = engines._work_folder()
         if folder and (folder / engines.STORE).is_file():
             profile = engines.recalled(folder).get("profile_id")
