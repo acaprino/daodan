@@ -116,6 +116,14 @@ def missing(needs: Needs, start: dict) -> dict[str, str]:
     return found
 
 
+def beside(needs: Needs, start: dict) -> list[str]:
+    """The CI steps that run beside an image, by the names the list of commands shows. With them the run refuses the
+    image's private values (`container.not_isolated`, as `recipe._undeliverable` predicts): nothing is asked of it."""
+    if not start.get("image"):
+        return []
+    return [step.get("name") or step["declared_in"] for step in needs.of(start).get("steps") or ()]
+
+
 def named(text: str, known: Iterable[str], sources: Callable[[], Iterable[str]]) -> list[str]:
     """The variables `text`, the end of a program's output, names: a `known` one, or a word with the form of a name
     that the project's `sources` hold too. In the order of the text."""
@@ -235,12 +243,14 @@ def keep(talk: Talk, project: str, choices: list[dict] | None, start: dict, valu
 
 def _held(record: dict, project: str, choices: list[dict] | None, starts: Iterable[dict]) -> list[dict] | None:
     """`choices` where each of `starts` gets from the person the names the vault holds for it; `choices` itself where
-    they are all there. For who saved no choice: the values kept reach the next analysis without one."""
+    they are all there. For who saved no choice: the values kept reach the next analysis without one. An image beside
+    a CI step gets none: the run would refuse it whole (`beside`)."""
     needs = Needs(record, project, choices)
     for start in starts:
         folder = dynamic.slot(start)[0]
         asked = ((needs.choice(folder) or {}).get("env") or {}).items()
-        if names := set(needs.values(folder)) - {name for name, source in asked if source == dynamic.USER_ENV}:
+        names = set(needs.values(folder)) - {name for name, source in asked if source == dynamic.USER_ENV}
+        if names and not beside(needs, start):
             choices = chosen(choices, start, sorted(names))
     return choices
 
@@ -353,16 +363,29 @@ def explore(run: Callable[[list[dict], list[dict] | None], dict], record: dict, 
     settled = {id(start): set() for start in picks}  # the names given or refused, for each start
     logins = {id(start): 0 for start in picks}
     own = choices is None  # the person saved no choice: what the vault holds for a start is its choice (`_held`)
+    told = set()  # the starts said to be beside a CI step
+
+    def barred(start: dict) -> bool:
+        """Whether nothing the person gives can reach `start`, said once with the step that prevents it."""
+        steps = beside(Needs(record, project, choices), start)
+        if steps and id(start) not in told:
+            told.add(id(start))
+            shown = ", ".join(f"«{step}»" for step in steps)
+            talk.say(f"Non posso dare a {_place(start)} un valore o un accesso: accanto al suo avvio "
+                     + (f"gira il passo CI {shown}. Puoi spegnerlo" if len(steps) == 1 else f"girano i passi CI {shown}. "
+                        "Puoi spegnerli") + " nell’elenco dei comandi.")
+        return bool(steps)
     try:
         needs = Needs(record, project, choices)
-        if _state() == "locked" and any(missing(needs, start) or deployment.manual(record, start)["files"]
-                                        for start in picks):
+        if _state() == "locked" and any(missing(needs, start) and not beside(needs, start)
+                                        or deployment.manual(record, start)["files"] for start in picks):
             opened(talk)  # what lacks a value can have it there
         if own:
             choices = _held(record, project, choices, picks)
         for start in picks:
             values = {}
-            for name, why in missing(Needs(record, project, choices), start).items():
+            lacking = missing(Needs(record, project, choices), start)
+            for name, why in () if lacking and barred(start) else lacking.items():
                 value = talk.secret(f"Valore di {name} per {_place(start)}", why)
                 settled[id(start)].add(name)
                 if value is not None:
@@ -381,7 +404,7 @@ def explore(run: Callable[[list[dict], list[dict] | None], dict], record: dict, 
                 stop = state == "not_started" and _stop(Needs(record, project, choices), start, seen, settled[id(start)],
                                                         sources)
                 met = state in module_runtime.STARTED and logins[id(start)] < 2 and walls(seen, start)
-                if not (stop or met):
+                if not (stop or met) or barred(start):
                     continue
                 if _state() == "locked":
                     opened(talk)  # what the start lacks can be there: its password comes before a value it may hold

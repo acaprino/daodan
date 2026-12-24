@@ -74,7 +74,7 @@ def passwords(person):
     return [item["ask"].get("password") for item in ui_dialogue.messages(person.project)["messages"] if item["kind"] == "ask"]
 
 
-def play(person, outcomes, choices=None, start=START):
+def play(person, outcomes, choices=None, start=START, record=RECORD):
     """`explore` over `outcomes`, and what each run was given."""
     given = []
 
@@ -82,7 +82,7 @@ def play(person, outcomes, choices=None, start=START):
         values = commands.env_values(person.project).get(commands.env_slot_key("starts", "api")) or {}
         given.append(({name for one in choices or () for name, source in (one.get("env") or {}).items() if source == dynamic.USER_ENV}, values))
         return outcomes[min(len(given), len(outcomes)) - 1]
-    seen, last = start_dialogue.explore(run, {**RECORD, "starts": [start]}, [start], choices, person.project, lambda: SOURCES)
+    seen, last = start_dialogue.explore(run, {**record, "starts": [start]}, [start], choices, person.project, lambda: SOURCES)
     return seen, last, given
 
 
@@ -215,6 +215,36 @@ def test_a_login_of_one_password_is_asked_the_password_alone(person):
     _, _, given = play(person, [wall(user=False), READY])
     assert [text for _, text, *_ in person.asked] == ["Password per entrare in api"]
     assert given[1] == ({LOGIN_PASSWORD}, {LOGIN_PASSWORD: WORD})
+
+
+# An image beside a CI step of its folder: the run refuses its private values (`container.not_isolated`).
+BESIDE_CI = {**RECORD, "tests": [{"kind": "tests", "root": "api", "runner": "npm", "declared_in": "api/package.json#scripts.test",
+                                  "argv": ["npm", "test"]}],
+             "ci_steps": [{"tests": "api/package.json#scripts.test", "declared_in": ".github/workflows/ci.yml#jobs.test.steps[2]",
+                           "cwd": "api", "run": "npx prisma generate", "name": "Generate client"}]}
+
+
+@pytest.mark.parametrize("first, choices", [
+    (wall(), None), (stopped("SHOP_JWT_SECRET"), None),
+    (READY, [{**START, "runner": "docker", "argv": None, "declared_in": "docker-compose.yml#services.api",
+              "env": {"SHOP_TOKEN": dynamic.USER_ENV}}])])
+def test_an_image_beside_a_ci_step_is_not_asked_what_it_cannot_receive_and_the_chat_names_the_step(person, first, choices):
+    of_image = {**first, "apps": [{**IMAGE, "state": one["state"]} for one in first["apps"]],
+                "gaps": [{**gap, "path": IMAGE["declared_in"], "root": "api"} for gap in first["gaps"]]}
+    _, _, given = play(person, [of_image, READY], choices, IMAGE, BESIDE_CI)
+    assert person.asked == [] and len(given) == 1
+    assert [("Generate client" in text, "elenco dei comandi" in text) for text in said(person)] == [(True, True)]
+    person.asked = []
+    person.answers = [None]
+    play(person, [of_image, READY], choices, IMAGE, {**BESIDE_CI, "ci_steps": []})  # without the step it is asked
+    assert len(person.asked) == 1
+
+
+@pytest.mark.parametrize("record, got", [(RECORD, {"SHOP_REGION"}), (BESIDE_CI, set())])
+def test_what_the_vault_holds_is_not_given_to_an_image_that_would_be_refused_with_it(person, record, got):
+    commands.set_env_values(person.project, [{"kind": "starts", "root": "api", "values": {"SHOP_REGION": "eu"}}])
+    _, _, given = play(person, [READY], None, IMAGE, record)
+    assert [names for names, _ in given] == [got] and said(person) == []
 
 
 def test_nothing_is_asked_where_nobody_reads_the_chat(person, monkeypatch):
