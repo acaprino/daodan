@@ -20,7 +20,8 @@ December 2026: always and only one file, with a password the user chooses.
 - **Daodan does not keep the password.** The key made from it stays in the memory of the App until the App closes. An
   analysis receives the key when it starts and takes it out of its environment before it starts any other process.
 - **No encryption of ours.** scrypt, with the cost OWASP asks, makes the key from the password. Fernet seals the content
-  and refuses a file that was changed. Both are of the library `cryptography`.
+  and refuses a file that was changed. Both are of the library `cryptography` (`daodan/core/sealing.py`, which also protects
+  [a copy of a `.daodan`](2026-12-24-protect-a-saved-copy-of-the-project-file-with-a-password.md)).
 - **The same values on another computer.** The person copies the file and types the same password. The values of a
   repository are found by its name (`owner/name`), so they serve its checkout there too.
 - **Nothing is written without the password.** A person who gives a value and chooses no password uses it for that analysis

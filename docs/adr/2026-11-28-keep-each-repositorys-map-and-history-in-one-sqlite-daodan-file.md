@@ -24,10 +24,11 @@ people, so a copy must be consistent and a received one must not act on the rece
   with `from_rev <= R` and `until_rev` null or greater than R. Creating opens an interval, changing closes it and opens
   another, deleting closes it. A revision is written in one transaction from an expected head, with integrity checks
   before commit.
-- A copy is made with SQLite's backup API (`project_file.copy`) and recognised before it replaces its target.
-- A received copy keeps its history: its edits count like the others and their authors show in the history. Its local
-  approvals do not: network answers and commands become proposals marked as imported, and the command choice is
-  cleared (`copy(..., received_by=...)`).
+- A copy is made with SQLite's backup API (`project_file.copy`) and recognised before it replaces its target. The person
+  who saves it can [protect it with a password](2026-12-24-protect-a-saved-copy-of-the-project-file-with-a-password.md).
+- A received copy keeps its history: its edits count like the others and their authors show in the history. Nothing in it
+  is changed, and none of its network answers, commands and choice applies until the person who received it
+  [approves it on their computer](2026-12-12-keep-a-persons-approvals-on-their-computer-and-never-rewrite-an-author-in-the-daodan.md).
 - Across copies, project and revision UUIDs identify; numeric row ids hold only inside one copy.
 
 ## Alternatives considered
@@ -55,4 +56,5 @@ people, so a copy must be consistent and a received one must not act on the rece
 ## Related
 
 - [Keep network answers as a log in the project's `.daodan`, applied only where the person approved them](2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md)
+- [Protect a saved copy of the project file with a password](2026-12-24-protect-a-saved-copy-of-the-project-file-with-a-password.md)
 - [Give each map node a species from a closed list, and derive its natures](2026-11-26-give-each-map-node-a-closed-species-and-derive-its-natures.md)

@@ -205,6 +205,7 @@ reasons live here.
 | 2026-12-12 | [Build the map and its views on the service, draw them with Sigrid's GraphCanvas and ELK, and serve them on one local transport](2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md) | Accepted |
 | 2026-12-12 | [Carry flows as references to map entities, one per entry point, and leave grouping by outcome to a model](2026-12-12-carry-flows-as-references-to-map-entities-one-per-entry-point.md) | Accepted |
 | 2026-12-12 | [Change the `.daodan` format in place, without migrations, and raise its version at each change](2026-12-12-change-the-daodan-format-in-place-without-migrations-and-raise-its-version-at-each-change.md) | Accepted |
+| 2026-12-24 | [Protect a saved copy of the project file with a password](2026-12-24-protect-a-saved-copy-of-the-project-file-with-a-password.md) | Accepted |
 | 2026-12-12 | [Name the producer of each field once, and keep an object's origin under manual edits](2026-12-12-name-the-producer-of-each-field-once-and-keep-an-objects-origin-under-manual-edits.md) | Accepted |
 | 2026-12-12 | [Keep a person's approvals on their computer, and never rewrite an author in the `.daodan`](2026-12-12-keep-a-persons-approvals-on-their-computer-and-never-rewrite-an-author-in-the-daodan.md) | Accepted |
 | 2026-12-12 | [Give a node or a flow that comes again the id it had](2026-12-12-give-a-node-or-flow-that-comes-again-the-id-it-had.md) | Accepted |

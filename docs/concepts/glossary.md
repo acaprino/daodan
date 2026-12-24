@@ -12,7 +12,9 @@ The terms below are in alphabetical order. The last section lists the Italian wo
 
 **`.daodan` file (project file).** One SQLite database per repository, format version 4, that holds the map, its
 revisions, the manual edits, the gaps, the network answers and the commands. The App keeps it as `project.daodan`
-beside its checkouts, never inside the analyzed project. Its schema is `daodan/core/project_schema.sql`. See the
+beside its checkouts, never inside the analyzed project. A copy saved for someone else can be
+[protected with a password](../specs/project-file.md#a-copy-protected-with-a-password). Its schema is
+`daodan/core/project_schema.sql`. See the
 [project file specification](../specs/project-file.md) and the
 [ADR](../adr/2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md).
 

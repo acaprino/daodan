@@ -89,6 +89,28 @@ with closing(project_file.open_project("examples/linkding/linkding.daodan")) as 
     history = project_file.history(db)        # the revisions, with versions opened and closed and the edits
 ```
 
+### A copy protected with a password
+
+A person can [protect the copy they save](../adr/2026-12-24-protect-a-saved-copy-of-the-project-file-with-a-password.md). The
+decision has an example, the reasons and the limits. The file is then JSON, on one line, with the whole SQLite file sealed
+inside (`daodan/core/sealing.py`):
+
+| Field | Value |
+|---|---|
+| `schema` | `daodan.protected-project/1`. It comes first: `project_file.protected` recognises the file by its first bytes |
+| `scrypt` | `n`, `r`, `p` and `salt` (16 bytes in base64), which make the key from the password. More than 2^20, 16 and 4 is refused |
+| `content` | the bytes of the SQLite file, in a Fernet token |
+
+`project_file.unlock` makes the key from the password. With it `open_project` opens the file in memory, after the same
+checks as above. Without it the answer is `project_file.Protected`. What is committed is sealed again as the connection
+closes. Only the App opens a protected file.
+
+```python
+key = project_file.unlock(path, password)     # sealing.WrongPassword where the password is another
+with closing(project_file.open_project(path, key=key)) as db:
+    rev = project_file.head(db)
+```
+
 ## The tables in one page
 
 The schema has 26 tables.
@@ -836,7 +858,8 @@ never in this file. Local approval covers the whole selection. See [Project sett
 ### Copies
 
 `project_file.copy` makes a consistent, whole copy with SQLite's backup API and recognises it before it takes the
-target's place. It changes nothing in the copy. A copy is at another place, so none of its network answers, commands
+target's place. With `sealed_with` the copy is [protected with a password](#a-copy-protected-with-a-password), and no copy in
+the clear reaches the disk. It changes nothing in the copy. A copy is at another place, so none of its network answers, commands
 and choice is approved there: they are proposals to confirm, also where a row names the receiver as its author.
 
 ## The App's file and a corpus case's file
@@ -965,6 +988,8 @@ write revision, versions and head in one transaction and check the state before 
 | [`tests/test_codebase_map_project_file.py`](../../tests/test_codebase_map_project_file.py) | A new file has the identity, the version and the 26 tables. Another identity, version or schema, a file that is no database and a link are refused with the cause. Every species of `node_model.SPECIES` enters and an invented one is refused by the schema. Foreign keys hold on every connection. A minimal project is created and read back; a revision that breaks the integrity is refused and the file stays as it was; of two writers from the same head the second is refused. Rename, re-analysis, conflict and resolution; absent versus `null`; an edit on a list; an edited object the analysis removes; a declared value under an edit. A producer is written once, a change of producer under an equal value is a new version, and a producer that does not read writes nothing. Network answers, commands and the choice |
 | [`tests/test_codebase_map_project_rows.py`](../../tests/test_codebase_map_project_rows.py) | The rows of a revision from the envelope: every entity a node of an admitted species, one parent and `member` edges, a flow's edges, steps and transitions, the digest rule of `tree_sha256`. Re-analysis: a rename with the same content keeps the id and its symbols follow, a copy gets a new id, two equal candidates ask for a confirmation, distinct candidates keep the new id, an unread file stays with a gap. Reading the file back into the envelope |
 | [`tests/test_codebase_map_project_acceptance.py`](../../tests/test_codebase_map_project_acceptance.py) | On a file on disk, through the App's routes: a rename after a manual edit keeps the id and the edit, also after reopening, with and without Git; a copy beside its original gets a new id and the edit stays on the original; two equal candidates, and a rename with changes, ask for a confirmation and keep author, decision and history; a file received from someone brings its changes into the history. The 24 species are accepted, an invented one is refused by the schema, and a file with another schema (`tests/fixtures/project-file/earlier-build.sql`) is refused at opening. A cycle between parents is refused by the writer and the file stays as it was |
+
+| [`tests/test_protected_copy.py`](../../tests/test_protected_copy.py) | On the App's routes, a copy protected with a password: it waits for the password and leaves on the screen what was there, an edit and a copy of it leave nothing in the clear on the disk, a new server asks the password again, a damaged file is refused |
 
 Each file's header gives the Modal command that runs it.
 
