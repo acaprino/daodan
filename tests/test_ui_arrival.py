@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from daodan.core.dynamic import app
+from daodan.core.dynamic import app, start_dialogue
 from test_codebase_map_dynamic_explore import explore
 
 BROWSER = Path(os.environ.get("DAODAN_PLAYWRIGHT") or "/opt/playwright/node_modules/playwright-core")
@@ -128,3 +128,62 @@ def test_arrival_cannot_supply_a_handler_an_action_or_a_live_reference(tmp_path,
     data = {"pages": [{"url": "/setup", "controls": [press]}]}
     (tmp_path / "explore-0.json").write_text(json.dumps(data))
     assert app._exploration(tmp_path, 0) is None
+
+
+# A shop behind a login: `/` sends to it, `/orders` too, and the menu is only for who has entered. `same`: the page of the login shows
+# the shop at its own address. `http`: the browser's own login.
+SHOP = r"""
+const http = require('node:http'), fs = require('node:fs');
+const mode = 'MODE', user = 'ada@shop.test', password = 'S3cret&shop';
+fs.writeFileSync('env.json', JSON.stringify(Object.keys(process.env).filter(key => key.startsWith('DAODAN_LOGIN'))));
+const form = '<form method="post" action="/login"><input aria-label="Email" type="email" autocomplete="username" required>' +
+  '<input aria-label="Password" type="password" autocomplete="current-password" required><button>Sign in</button></form>';
+const inside = '<a href="/orders">Orders</a><button>Refresh</button>';
+http.createServer((req, res) => {
+  const path = req.url.split('?')[0];
+  const entered = mode === 'http' ? req.headers.authorization === 'Basic ' + Buffer.from(user + ':' + password).toString('base64')
+    : req.headers.cookie === 'sid=shop';
+  res.setHeader('content-type', 'text/html');
+  if (mode === 'http' && !entered) return res.writeHead(401, { 'www-authenticate': 'Basic realm="shop"' }).end('no');
+  if (path === '/login' && req.method === 'POST') {
+    let body = '';
+    req.on('data', part => { body += part; }).on('end', () => {
+      const given = Object.values(Object.fromEntries(new URLSearchParams(body)));
+      fs.appendFileSync('logins', '1');
+      if (given[0] !== user || given[1] !== password) return res.end(form);
+      res.writeHead(303, { location: mode === 'same' ? '/login' : '/', 'set-cookie': 'sid=shop; Path=/; HttpOnly' }).end();
+    });
+    return;
+  }
+  if (!entered) return path === '/login' ? res.end(form) : res.writeHead(303, { location: '/login' }).end();
+  res.end(path === '/orders' ? '<button>Ship order</button>' : inside);
+}).listen(PORT, '127.0.0.1');
+""".replace('type="email" ', 'type="email" name="u" ').replace('type="password" ', 'type="password" name="p" ')
+
+
+def enter(tmp_path, mode, password="S3cret&shop"):
+    if not BROWSER.is_dir():
+        pytest.skip("requires Daodan's Playwright and Chromium")
+    result = explore(tmp_path, BROWSER, {"server.js": SHOP.replace("MODE", mode)}, env={
+        "DAODAN_LOGIN_USER": "ada@shop.test", "DAODAN_LOGIN_PASSWORD": password})
+    assert app._exploration(tmp_path / "out", 0) == result
+    assert json.loads((tmp_path / "proj/env.json").read_text()) == []  # the program never gets them
+    assert password not in json.dumps(result) and "ada@shop.test" not in json.dumps(result)
+    return result, {c["name"] for page in result["pages"] for c in page["controls"]}
+
+
+@pytest.mark.parametrize("mode", ["redirect", "same", "http"])
+def test_with_the_persons_login_the_pages_behind_it_are_explored(tmp_path, mode):
+    result, seen = enter(tmp_path, mode)
+    assert {"Refresh", "Ship order"} <= seen
+    assert not [gap for gap in result["gaps"] if gap["kind"] == "login_not_passed"]
+    assert result["visits"]["opened"] == result["visits"]["closed"]
+
+
+@pytest.mark.parametrize("mode, kind", [("redirect", "form"), ("same", "form"), ("http", "http")])
+def test_a_wrong_password_leaves_the_login_to_be_asked_again(tmp_path, mode, kind):
+    _, seen = enter(tmp_path, mode, "wrong-password")
+    start = {"root": ".", "declared_in": "package.json#scripts.start", "argv": ["node", "server.js"]}
+    _, gaps = app._explore_extra_outcome(start, 0, {}, tmp_path / "out")  # as the app's outcome has them
+    [wall] = start_dialogue.walls({"gaps": gaps}, start)
+    assert wall["kinds"] == [kind] and wall["examples"] and "Refresh" not in seen

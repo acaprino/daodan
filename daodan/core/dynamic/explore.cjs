@@ -54,6 +54,12 @@ const zapGet = address => new Promise((resolve, reject) => {
   }).on('error', reject);
 });
 
+// The user and the password the person gave for the app's login (`start_dialogue.py`), taken out of the environment before the app
+// starts. They are typed in the fields of a login and nowhere else; what the run brings back is masked by its launcher.
+const LOGIN = process.env.DAODAN_LOGIN_PASSWORD ? { user: process.env.DAODAN_LOGIN_USER || '', password: process.env.DAODAN_LOGIN_PASSWORD } : null;
+delete process.env.DAODAN_LOGIN_USER;
+delete process.env.DAODAN_LOGIN_PASSWORD;
+
 const LIMITS = { pages: 25, presses: 300, seconds: 900, settle: 400, click: 3000, render: 3000, depth: 3, workers: 4, revealed: 30, revealedPresses: 100 };
 const PRESS = new Set(['button', 'link', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'switch', 'checkbox', 'radio']);
 const VALUE = new Set(['textbox', 'combobox', 'searchbox', 'spinbutton', 'slider']); // they ask for a value: not pressed
@@ -152,6 +158,16 @@ function align(a, b) {
 const VALUES = { email: 'test@example.com', password: 'Test-password-1', url: 'https://example.com/', tel: '0123456789', search: 'test',
   date: '2000-01-01', time: '12:00', 'datetime-local': '2000-01-01T12:00', month: '2000-01', week: '2000-W01' };
 
+// The person's values by the number of the field that takes each, for a form that asks for one password and sets none: the password,
+// and the user in the field the page marks (`autocomplete`), else in the only one of text. A form with neither gets no user.
+function credentials(fields) {
+  const passwords = fields.filter(field => field.type === 'password');
+  if (passwords.length !== 1 || passwords[0].tokens.includes('new-password')) return new Map();
+  const texts = fields.filter(field => ['text', 'email', 'tel'].includes(field.type));
+  const user = texts.find(field => field.tokens.includes('username')) || (texts.length === 1 ? texts[0] : null);
+  return new Map([[passwords[0].i, LOGIN.password], ...(user ? [[user.i, LOGIN.user]] : [])]);
+}
+
 async function fillForm(page, locator) {
   const fields = await locator.evaluate(button => {
     if (!button.form) return [];
@@ -162,15 +178,16 @@ async function fillForm(page, locator) {
     return [...button.form.elements].filter(f => ['INPUT', 'TEXTAREA', 'SELECT'].includes(f.tagName) && !f.disabled && f !== button && !skipped.includes(f.type) && visible(f))
       .map((f, i) => { f.setAttribute('data-daodan-field', String(i));
         const label = f.getAttribute('aria-label') || (f.labels && f.labels[0] && f.labels[0].textContent.trim()) || f.name || f.id || '';
-        return { i, type: f.type, name: label, min: f.min, options: f.tagName === 'SELECT' ? [...f.options].map(o => o.value) : [] }; });
+        return { i, type: f.type, name: label, tokens: (f.getAttribute('autocomplete') || '').toLowerCase().split(/\s+/), min: f.min, options: f.tagName === 'SELECT' ? [...f.options].map(o => o.value) : [] }; });
   });
+  const given = LOGIN ? credentials(fields) : new Map();
   const filled = [];
   for (const field of fields) {
     const target = page.locator(`[data-daodan-field="${field.i}"]`);
     try {
       if (field.type === 'checkbox' || field.type === 'radio') await target.check({ timeout: LIMITS.click });
       else if (field.type.startsWith('select')) await target.selectOption(field.options.find(value => value) || { index: 0 }, { timeout: LIMITS.click });
-      else await target.fill(field.type === 'number' || field.type === 'range' ? (field.min || '1') : (VALUES[field.type] || 'test'), { timeout: LIMITS.click });
+      else await target.fill(field.type === 'number' || field.type === 'range' ? (field.min || '1') : (given.get(field.i) ?? VALUES[field.type] ?? 'test'), { timeout: LIMITS.click });
       filled.push({ type: field.type, name: field.name });
     } catch (error) { filled.push({ type: field.type, name: field.name, error: hide(String(error.message).split('\n')[0]).slice(0, 160) }); }
   }
@@ -179,7 +196,7 @@ async function fillForm(page, locator) {
     invalid: button.form ? [...button.form.elements].filter(f => f.willValidate && !f.checkValidity())
       .map(f => ({ name: f.getAttribute('aria-label') || (f.labels && f.labels[0] && f.labels[0].textContent.trim()) || f.name || f.id || '', message: f.validationMessage })) : [],
   }));
-  return { filled, invalid, passwordSubmit: submit && !invalid.length && filled.some(f => f.type === 'password' && !f.error) };
+  return { filled, invalid, signIn: given.size > 0, passwordSubmit: submit && !invalid.length && filled.some(f => f.type === 'password' && !f.error) };
 }
 
 // Reading the current tab retains even in-memory state. Reopening its URL can lose it or repeat a server action.
@@ -274,13 +291,17 @@ async function ran(cdp, read, origin, unmapped) {
 }
 
 // A pilot opens the app's page for one visit, with nothing of the visits before: `visit()` gives `{page, context, close}`; `first` is
-// the page a visit meets by itself (None for a browser, which is sent to a URL). The browser's is a context of its own.
+// the page a visit meets by itself (None for a browser, which is sent to a URL). The browser's is a context of its own, which starts
+// from `session`, the cookies and the local storage left by the person's login, once there is one, and answers an HTTP login of the
+// app's origin. `keeps`: the pilot takes a session. A token kept only in `sessionStorage`, in IndexedDB or in memory is lost with its page.
 async function browserPilot() {
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'],
     ...(ZAP ? { proxy: { server: ZAP.server, bypass: ZAP.bypass } } : {}) });
   return { first: null, close: () => browser.close(), left: () => [],
-    visit: async () => {
-      const context = await browser.newContext();
+    keeps: true,
+    visit: async (origin, session) => {
+      const context = await browser.newContext({ ...(session ? { storageState: session } : {}),
+        ...(LOGIN && web(origin) ? { httpCredentials: { username: LOGIN.user, password: LOGIN.password, origin } } : {}) });
       return { context, page: await context.newPage(), close: () => context.close(), counted: true };
     } };
 }
@@ -721,7 +742,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
     tab.open = async () => { // a clean context: what a first visit meets
       await tab.close();
       Object.assign(tab, { page: null, cdp: null, wall: null, exchanges: null }); // a visit that does not open leaves nothing to read
-      const { context, page, counted } = tab.session = await pilot.visit();
+      const { context, page, counted } = tab.session = await pilot.visit(origin, session);
       visits.opened += 1;
       tab.page = page;
       if (typeof page.addInitScript === 'function') await page.addInitScript(installStorageProbe).catch(() => {});
@@ -768,15 +789,25 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
   };
   const queue = [where(pilot.first || '/', origin), ...seeds.map(seed => where(seed, origin))].filter(Boolean);
   const visited = new Set(), pages = [], gaps = [];
+  let session = null, arrived = null; // the person's login, once a press has got past it
   let presses = 0, revealedUsed = 0, handedOff = false;
+  // After the person's login: the addresses that had sent to the page of the login are opened again, and that page too where the app
+  // shows what follows at the same address. `passed` holds the records of the logins got past.
+  const passed = new Set(), sentTo = new Map(), reopened = new Map();
+  const enter = (url, record, landed) => {
+    const again = [...(sentTo.get(url) || [])];
+    for (const one of again) { pages.splice(pages.indexOf(one.record), 1); visited.delete(one.url); }
+    if (landed === url) { visited.delete(url); reopened.set(url, record); delete record.login; } else passed.add(record);
+    queue.unshift(...again.map(one => one.url), landed);
+  };
   while (queue.length) {
     const url = queue.shift();
     if (visited.has(url)) continue;
     if (visited.size >= LIMITS.pages) { hit.add('pages'); break; }
     if ((Date.now() - started) / 1000 > LIMITS.seconds) { hit.add('seconds'); break; }
     visited.add(url);
-    const record = { url: reported(url), controls: [], errors: [] };
-    pages.push(record);
+    const record = reopened.get(url) || { url: reported(url), controls: [], errors: [] };
+    if (!reopened.delete(url)) pages.push(record);
     const main = makeTab();
     try {
       const status = await main.load(url);
@@ -789,7 +820,10 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       const login = await main.login(), landed = where(main.page.url(), origin);
       if (landed !== url) { // sent elsewhere: an address without its query, which may carry a token
         Object.assign(record, landed ? { redirected: reported(landed) } : { left_the_app: true, ...(login ? { login } : {}) });
-        if (landed) queue.push(landed);
+        if (landed) {
+          queue.push(landed);
+          sentTo.set(landed, [...(sentTo.get(landed) || []), { url, record }]);
+        }
         main.count(record);
         await main.close();
         continue;
@@ -895,6 +929,9 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
               const arrival = await observeArrival(tab, origin, landed).catch(() => null);
               if (arrival) {
                 entry.arrival = arrival;
+                if (form.signIn && !arrival.login && pilot.keeps && !session && !arrived) {
+                  arrived = { landed, state: await tab.session.context.storageState() };
+                }
                 // Library pilots can resume this tab after the scripted measurement closes. The CLI has no pilot
                 // with this callback. Keep later events out of the form's exchanges and its successful press.
                 if (!arrival.login && pilot.onArrival && !handedOff) {
@@ -988,6 +1025,10 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
         } finally { await tab.close(); }
       };
       await Promise.all(Array.from({ length: recorder ? 1 : LIMITS.workers }, worker));
+      if (arrived && !session) { // the page of the login is seen as a first visit sees it: only now does the session begin
+        session = arrived.state;
+        enter(url, record, arrived.landed);
+      }
     } catch (error) {
       const login = main.page ? await main.login() : null; // a page sent to a provider the run cannot reach does not load
       if (login) record.login = login;
@@ -1005,7 +1046,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
     (cut.length ? `; not looked at: ${cut.slice(0, 5).join(', ')}` : '') });
   const flat = list => list.flatMap(c => [c, ...flat(c.revealed || [])]);
   const all = flat(pages.flatMap(item => item.controls));
-  const logins = pages.filter(item => item.login), providers = all.filter(c => c.login);
+  const logins = pages.filter(item => item.login && !passed.has(item)), providers = all.filter(c => c.login);
   if (logins.length || providers.length) {
     const kinds = [...new Set([...logins.map(item => item.login.kind), ...providers.map(() => 'external')])].sort();
     const shown = new Set(logins.map(item => item.url));
@@ -1013,7 +1054,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
     const unmarked = logins.filter(item => item.login.marked === false).length;
     const arrivals = all.filter(c => c.arrival && !c.arrival.login).length;
     gaps.push({ kind: 'login_not_passed', pages: logins.length, of: pages.length, unmarked, redirected: sent, controls: providers.length,
-      kinds, examples: [...shown].slice(0, 5),
+      kinds, examples: [...shown].slice(0, 5), ...(session ? { signed_in: true } : {}),
       detail: `${logins.length} of the ${pages.length} pages reached show a login (${unmarked} by one password field that no token ` +
         `marks as a sign-in: it may be another secret's), ${sent} routes are sent to one and ${providers.length} controls lead to an ` +
         `identity provider (${kinds.join(', ')}): ` +

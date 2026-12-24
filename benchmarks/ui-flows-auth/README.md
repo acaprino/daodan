@@ -5,7 +5,7 @@ kind of UI edge or an access recogniser enters the product only for a need measu
 the rule written before the measure
 ([Model UI navigation as `attiva` edges between existing species](../../docs/adr/2026-12-09-model-ui-navigation-as-attiva-edges-between-existing-species.md),
 [Recognise access barriers only from protocol signals, official parsers and servers' structured logs](../../docs/adr/2026-12-09-recognize-access-barriers-from-protocol-signals-and-structured-logs.md),
-[Pass access barriers the project's way first, then with test credentials kept in the system keyring](../../docs/adr/2026-11-29-pass-access-barriers-the-projects-way-first-then-with-test-credentials-in-the-keyring.md)).
+[Reuse the session the project's own tests create before asking for a login](../../docs/adr/2026-11-29-reuse-the-session-the-projects-tests-create-before-asking-for-a-login.md)).
 
 ## Question
 

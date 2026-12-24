@@ -277,8 +277,9 @@ the project is written `outside`.
 | `chosen_command_gone` | the project no longer offers the chosen start |
 
 **Example.** The person says they will write `DB_PASSWORD` for the shop's API and never does. The recipe says
-«incomplete: `DB_PASSWORD` has no value». The API stops as it always did, after its image was built, and the shop's other
-starts go on. The record shows that the cause was known before the build.
+«incomplete: `DB_PASSWORD` has no value». The App [asks for it](#what-the-person-is-asked-during-the-run) before the run.
+Without an answer the API stops after its image was built, and the shop's other starts go on. The record shows that the
+cause was known before the build.
 
 **To verify.** The start can be attempted and a condition is uncertain. A reason names what is uncertain (`about`) and
 the observation that settles it (`settled_by`). A reason without the two does not enter.
@@ -342,14 +343,29 @@ the API's own start. The App shows «Da scegliere» beside the name. If the pers
 the variable and the doubt stays. If the person chooses «Non impostata», the doubt goes and the choice is kept.
 
 **The files of a start.** `alternatives[].files` lists each file its manifests mount from a Secret, a ConfigMap or a projected
-volume, `{path, saved}`, with `saved` true once the person has supplied it. `POST /api/app/start-file?root=…&path=…` keeps the bytes on
-this computer and `POST /api/app/start-file/remove` (`{root, path}`) forgets them. The first refuses a path that no start
-of the folder has, and neither answers while an analysis runs. The [ADR](../adr/2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md)
-has the rules of delivery and masking.
+volume, `{path, saved}`, with `saved` true once the person has supplied it. `POST /api/app/start-file?root=…&path=…` keeps the
+bytes in [the vault](../reference/configuration.md#the-vault) and `POST /api/app/start-file/remove` (`{root, path}`) forgets them.
+The first refuses a path that no start of the folder has. Neither answers while an analysis runs or the vault is closed.
+The [ADR](../adr/2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md) has the rules of delivery
+and masking.
 
 **Example.** The shop's API mounts `/keys/public.pem` from a Secret. The App shows «Da verificare» and the field
-`/keys/public.pem`. The person chooses the file, the field says «Salvato su questo PC» and the doubt goes. The run
-puts the file in the API's container before the API starts. Taking it away brings the doubt back.
+`/keys/public.pem`. The person chooses the file, the field says «Nella cassaforte, cifrato su questo PC» and the doubt
+goes. The run puts the file in the API's container before the API starts. Taking it away brings the doubt back.
+
+### What the person is asked during the run
+
+In the App, Daodan asks in the conversation of «Esplorazione» for what only the person has, and runs again the starts that
+got an answer (`start_dialogue.explore`):
+
+| When | What it asks |
+| --- | --- |
+| Before the first run | the variables that the recipe names with `value_missing`, and with `variable_not_selected` when Daodan leaves them to the person |
+| After a start that stopped | the variables that the end of its output names |
+| After an exploration that met a login | the user and the password |
+
+MCP and the command line ask nothing: the reason or the gap stays. The
+[ADR](../adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md) has the rules, the limits and the examples.
 
 ### The record of the attempts
 

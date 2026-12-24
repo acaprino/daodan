@@ -261,8 +261,9 @@ to the snapshot (`daodan/core/flows.py`), so the same snapshot and rules always 
 meet. There is one, `rest`. See [Link types](flows-and-links.md#link-types).
 
 **Login wall.** A page that asks a person to sign in before it shows anything else, recognized from standard
-signals. The exploration does not pass it: the gap is `login_not_passed`. See the
-[ADR](../adr/2026-11-30-detect-login-walls-from-standard-signals-without-a-model.md).
+signals ([ADR](../adr/2026-11-30-detect-login-walls-from-standard-signals-without-a-model.md)). The exploration passes it
+only with the user and the password [the person gives](../adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md#the-login).
+Otherwise the gap is `login_not_passed`.
 
 **Manifest.** Two meanings. A *build manifest* is a file a build tool reads to know a unit, such as `package.json`;
 see [The build unit](modules.md#the-build-unit). `manifest.sqlite` is the file of the snapshot; see *Snapshot*.
@@ -487,6 +488,9 @@ Mukade can then call. See the
 [ADR](../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md).
 
 **Variant.** A flow as it runs in one deployment profile. See [Flows](map-model.md#flows).
+
+**Vault.** The one file, encrypted with a password a person chooses, that keeps the values and the files they gave to the
+commands of their projects. See [The vault](../reference/configuration.md#the-vault).
 
 **Verb.** The kind of the edge a flow step walks, one of ten, such as `chiama` or `scrive`. See
 [The ten step verbs](map-model.md#the-ten-step-verbs).

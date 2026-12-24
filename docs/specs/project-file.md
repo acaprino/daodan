@@ -830,9 +830,8 @@ with who removed it and when. A confirmation leaves a command where it was in th
 
 The last row holds the current choice. For a command, `file_env` records project-relative file paths and
 key names. `env` records process variable names and their source IDs. Neither field stores resolved values.
-Values entered by the person stay in the local `command-env-values.json` cache, and the files they supply for a
-start in `start-files.json`. Local approval covers
-the whole selection. See [Project settings in Kiri](../reference/configuration.md#project-settings-in-kiri).
+Values entered by the person and the files they supply for a start are in [the vault](../reference/configuration.md#the-vault),
+never in this file. Local approval covers the whole selection. See [Project settings in Kiri](../reference/configuration.md#project-settings-in-kiri).
 
 ### Copies
 

@@ -391,6 +391,81 @@ test('a file of a start is sent as it is, once, and the state of what is not sen
   assert.deepEqual([said().at(-1), now().commandBusy], ['Il file supera il limite.', '']);
 });
 
+const vaultIn = (state: string, more = {}) => ({ state, cause: null, path: '/home/ada/.cache/daodan/secrets.daodan-vault', plain: false, ...more });
+
+test('the window of the vault opens with the page only where something waits for its password, and its password is sent once', async () => {
+  for (const [vault, view] of [[vaultIn('locked'), 'locked'], [vaultIn('none', { plain: true }), 'none'], [vaultIn('unreadable'), 'unreadable'],
+    [vaultIn('none'), null], [vaultIn('open'), null], [undefined, null]] as const) {
+    const { model, sources, now } = setup();
+    model.start();
+    sources[0].send('app', { ...none, vault });
+    assert.equal(now().vaultView, view);
+  }
+  let answer: (value: unknown) => void = () => undefined;
+  const { model, sources, now, asked } = setup({ '/api/app/vault': call => (call.body.password === 'sbagliata'
+    ? fails(400, 'La password non apre la cassaforte.') : new Promise(resolve => { answer = resolve; })) });
+  model.start();
+  sources[0].send('app', { ...none, vault: vaultIn('locked') });
+  await model.openVault('sbagliata');
+  assert.deepEqual([now().vaultView, now().vaultError, now().vaultBusy], ['locked', 'La password non apre la cassaforte.', false]);
+  const sent = model.openVault('quella giusta');
+  model.openVault('quella giusta');  // one at a time
+  model.hideVault();
+  sources[0].send('app', { ...none, vault: vaultIn('open') });  // the stream is faster than the answer: the window stays as it is
+  assert.deepEqual([asked('/api/app/vault').length, now().vaultView, now().vaultError], [2, 'locked', '']);
+  answer({ ...none, vault: vaultIn('open') });
+  await sent;
+  assert.deepEqual([now().vaultView, now().vaultBusy, now().server?.vault?.state], [null, false, 'open']);
+  assert.ok(!JSON.stringify(now()).includes('quella giusta'));  // what is typed is in no state of the page
+  sources[0].send('app', { ...none, vault: vaultIn('locked') });  // asked once: from here on it is what needs the vault that asks
+  assert.equal(now().vaultView, null);
+});
+
+test('a lost password sets the vault aside only after the question, and asks the new one', async () => {
+  const { model, sources, now, asked } = setup({ '/api/app/vault': () => ({ ...none, vault: vaultIn('none') }) });
+  model.start();
+  sources[0].send('app', { ...none, vault: vaultIn('locked') });
+  model.showVault('restart');
+  sources[0].send('app', { ...none, vault: vaultIn('locked') });  // a frame of the state does not take the question away
+  assert.equal(now().vaultView, 'restart');
+  model.showVault();  // «Annulla»
+  assert.deepEqual([now().vaultView, asked('/api/app/vault').length], ['locked', 0]);
+  model.showVault('restart');
+  await model.restartVault();
+  assert.deepEqual([asked('/api/app/vault').map(call => call.body), now().vaultView], [[{ restart: true }], 'none']);
+});
+
+test('a value or a file waits for the vault to be open, then goes on by itself; without it nothing is sent', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const shut = { ...ready, vault: vaultIn('none') }, open = { ...ready, vault: vaultIn('open') };
+  const { model, sources, now, asked } = setup({ '/api/app/vault': () => open, '/api/app/run': () => open, '/api/app/start-file': () => open,
+    '/api/app/foresee': () => ({ starts: [] }) });
+  model.start();
+  sources[0].send('app', shut);
+  const key = commandList(DONE)[2].slots[0].key;
+  model.addEnvVar(key, 'SHOP_TOKEN', 'abc');
+  const refused = model.runCommands(true);
+  assert.equal(now().vaultView, 'none');
+  model.hideVault();  // «Più tardi»
+  assert.equal(await refused, false);
+  assert.equal(asked('/api/app/run').length, 0);
+  const run = model.runCommands(true);
+  await model.openVault('una password lunga');
+  await run;
+  assert.deepEqual(asked('/api/app/run')[0].body.env_values.map((one: { values: object }) => one.values), [{ SHOP_TOKEN: 'abc' }]);
+  sources[0].send('app', shut);
+  const file = new File(['x'], 'k.pem'), kept = model.setStartFile('web', '/keys/public.pem', file);
+  model.hideVault();
+  assert.equal(await kept, false);
+  const again = model.setStartFile('web', '/keys/public.pem', file);
+  await model.openVault('una password lunga');
+  assert.equal(await again, true);
+  assert.equal(asked('/api/app/start-file').length, 1);
+  sources[0].send('app', shut);
+  await model.runCommands(true);  // no value of the person in it: it needs no vault
+  assert.deepEqual([asked('/api/app/run').length, now().vaultView], [2, null]);
+});
+
 test('the memory typed for the project\'s containers goes with the button, once, and a wrong one starts nothing', async () => {
   const { model, sources, now, asked } = setup({ '/api/app/run': () => ready });
   model.start();

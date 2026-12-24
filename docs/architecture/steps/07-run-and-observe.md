@@ -67,6 +67,7 @@ The departures of the `commands` task itself are in
 | `dynamic/runner.py`, `module_runtime.py`, `app.cjs` | The container run of a build, test or start: runner families, preparation scripts, readiness, memory accounting |
 | `dynamic/app.py`, `explore.cjs`, `webkit.cjs`, `login_wall.cjs`, `window_probe.py`, `window_reader.py`, `window_tk.py` | Surface planning and the exploration of a started app |
 | `dynamic/recipe.py` | What each selected start gets beside its command (`Needs`, for the plan and the run), said before it runs, and the record of prediction and outcome |
+| `dynamic/start_dialogue.py`, `ui_dialogue.py` | What the person is asked between two runs of the starts, and the conversation of the App it is asked in |
 | `dynamic/execution_cache.py` | Reuse and retry of a run |
 | `commands.py`, `script_discovery/`, `delegated_tasks/commands.py` | Stated commands and their authors, proposals from `ui.json` and from the `commands` task |
 | `test_runners.py` | The runner names the pre-map and the observers share |
@@ -173,6 +174,9 @@ can affect timed assertions. Daodan keeps the recorded calls and does not repeat
 
    Before anything is built, the [start recipe](../../specs/module-preparation-and-start.md#the-start-recipe) says
    whether each selected start is `ready`, `to_verify` or `incomplete`, and why. The outcome is recorded beside it.
+
+   In the App Daodan [asks the person](../../specs/module-preparation-and-start.md#what-the-person-is-asked-during-the-run)
+   for a variable a start lacks and for the user and the password of a login, and starts again what got an answer.
    The prediction changes no plan, no command and no outcome. The App shows the same state for every start it offers,
    [before the approval](../../specs/module-preparation-and-start.md#before-the-approval).
 
@@ -302,14 +306,18 @@ ones in `ACTIVE` and records a gap for the others.
 - **Login walls.** `login_wall.cjs` reads a login from standard signals only (a `401` document, credential fields by
   `type` and `autocomplete`, a navigation carrying OAuth 2.0 or SAML parameters).
   [The detector](../../adr/2026-11-30-detect-login-walls-from-standard-signals-without-a-model.md)
-  receives no personal credentials. The explorer can fill synthetic values by HTML type.
+  receives no personal credentials. The explorer fills forms with synthetic values by HTML type.
+- **With the person's login.** The driver types the user and the password that
+  [the person gave](../../adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md#the-login) only in a form that
+  asks for one password and sets none, and answers with them an HTTP login of the app's origin. When the press arrives at
+  a page without a login, the later visits start from the cookies and the `localStorage` it left, and the pages that had
+  sent to the login are opened again.
 - **After a password form.** When the explorer fills a password, the form passes browser validation and
   the submit control is pressed, it reads the same tab on the app's origin. The press stores an
   [`arrival`](../../../benchmarks/ui-flows-auth/arrival.md) with the reduced URL, a login signal and up to
-  30 controls by role, name and occurrence. It queues no visit from that press and does not repeat the form
-  to press those controls. No cookies or live references are copied. The controls add no presses or handler
-  evidence. `login_not_passed` still describes clean visits. An arrival without a visible login leaves access
-  unverified.
+  30 controls by role, name and occurrence. It does not repeat the form to press those controls, which add no presses
+  or handler evidence. After synthetic values it queues no visit and copies no cookies: `login_not_passed` still
+  describes clean visits, and an arrival without a visible login leaves access unverified.
 - **Guided visits in synthetic benchmarks.** A library pilot can supply `onArrival` to keep the same
   tab open after the scripted measurement closes. The [text session](../../../benchmarks/ui-vision/session.md)
   accepts one button at a time. The [MCP agent](../../../benchmarks/ui-vision/agent.md) can also request
@@ -348,7 +356,7 @@ says none of them.
 | `sequential_starts` | Multiple process servers answered during separate runs. Requests from one to another may have failed. |
 | `ui_execution_deferred:<surface>` | A deferred surface, or `desktop` where no start of the folder states it |
 | `window_not_explored` | A native window opened: its controls were read by its toolkit's reader (`window_tk.py`, `window_reader.py`; the app's `read` and `controls`) and none was pressed (its toolkit gave none, or no call recorder ran), or a press ended the app before the others |
-| `login_not_passed` | Pages of the exploration show a login; the gap counts them |
+| `login_not_passed` | Pages of the exploration show a login it did not pass; the gap counts them. `signed_in` says that the person's login passed one |
 | `frontiers_not_observed` | An explored app runs beside non-HTTP services (a database, a cache, a queue), whose calls are not instrumented ([Reject OpenTelemetry auto-instrumentation for runtime frontiers](../../adr/2026-12-01-reject-opentelemetry-for-runtime-frontiers.md)) |
 
 **Example.** Daodan starts the shop's web app and its server, but never both at the same time. It presses Order in the

@@ -184,6 +184,10 @@ Daodan treats the two uses separately.
   [selected keys in the file or the process](../reference/configuration.md#project-settings-in-kiri).
   Each module with private start inputs gets its own copy after preparation. Services and Dockerfile build
   arguments use their own declared references. The project's files on disk stay unchanged.
+- **What you give Daodan.** The values, logins and files you give for a start are in
+  [one file that only your password opens](../reference/configuration.md#the-vault). Daodan gives a value to the program
+  in Kiri, and a login to the browser that explores its pages. No model receives them. The program itself can still print or
+  show what it received ([examples](../adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md)).
 - **When a run prints a value.** In a private run Daodan replaces the values of variables and environment files, including
   short PINs, and what a file the person supplied keeps private, with references such as `[.env:DATABASE_URL]`. The secret check reads what every run says, its log, record, result and
   gaps, before Daodan keeps or shows it, and a private run's files too. Another run brings its files back as printed,

@@ -1743,6 +1743,11 @@ SERVICES = r'''
 import json as _json, sys as _sys
 from pathlib import Path as _Path
 _state, _args = _Path(_sys.argv[1]), _sys.argv[2:]
+if _args[:1] == ["create"] and "--env-file" in _args:  # logged as the variables it gives, after those of `-e`
+    _at = _args.index("--env-file")
+    assert _args[_at + 1].startswith("/run/daodan-env-")
+    _args[_at:_at + 2] = [_word for _line in _sys.stdin.read().splitlines() for _word in ("-e", _line)]
+    _sys.argv[2:] = _args
 
 
 def _log():
@@ -3262,7 +3267,7 @@ def test_env_wins_over_wildcard_example_dotenv_and_user_secret_env_is_masked_nev
     assert "tok=[user:USER_TOK]" in log_text
     assert "my-private-token-77" not in log_text
 
-    # Verify `.daodan` holds only the source id ("user") while the secret stays in shared_cache_dir.
+    # Verify `.daodan` holds only the source id ("user") while the secret stays in the vault.
     daodan_path = tmp_path / "proj.daodan"
     project_file.ensure(daodan_path)
     proj_key = str(proj.resolve())
@@ -3273,6 +3278,7 @@ def test_env_wins_over_wildcard_example_dotenv_and_user_secret_env_is_masked_nev
                                     "declared_in": "package.json#scripts.dev", "argv": None,
                                     "env_profile": "ci", "env": {"USER_TOK": "user"}}])
         kept_choice = commands.chosen(proj_key)
+        kept_values = commands.env_values(proj_key)
     assert kept_choice and kept_choice[0]["env"] == {"USER_TOK": "user"}
     assert b"my-private-token-77" not in daodan_path.read_bytes()
-    assert commands.env_values(proj_key)[commands.env_slot_key("starts", ".")] == {"USER_TOK": "my-private-token-77"}
+    assert kept_values[commands.env_slot_key("starts", ".")] == {"USER_TOK": "my-private-token-77"}

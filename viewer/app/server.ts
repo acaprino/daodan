@@ -57,6 +57,9 @@ export type Command = {
   kind: CommandKind; root: string; argv: string[]; by: 'user' | 'assistant'; grade: 'confermato' | 'proposto';
   author: string; stated_at: string; port?: number; surface?: string; runner?: string; proposed_by?: 'assistant';
 };
+// The encrypted file of the values and the files the person gives (`daodan/core/vault.py`): `none` until they choose its password,
+// `locked` until they type it, at each opening of Daodan. `plain`: some, given before there was a vault, are still in the clear.
+export type Vault = { state: 'none' | 'locked' | 'open' | 'unreadable'; cause: string | null; path: string; plain: boolean };
 // The one plan of the run (`codebase_map_status.plan`, `daodan snapshot plan`): the nine steps in order with their state, what a run
 // may reach, the actions with theirs, and the gaps. The states and kinds are the server's closed lists (`plan.STATES`,
 // `plan.ACTION_STATES`, `plan.ACTIONS`); `viewer/test/plan.json` is checked against them.
@@ -121,7 +124,7 @@ export type Alternative = {
   given_port?: number;  // of a start: the port the person gave it; `port` is the one it declares
   readiness?: Readiness;  // of a start: what the server foresees; none in a file opened to read
 };
-// A file a start finds at `path` in its container; `saved` where the person supplied one, kept on this PC alone.
+// A file a start finds at `path` in its container; `saved` where the person supplied one, kept in the vault alone.
 export type StartFile = { path: string; saved: boolean };
 // What a start has and lacks before it is approved (`recipe.foreseen`). `kind` is a reason of the start recipe, `about` the variable, the
 // service or the file it concerns, `settled_by` the observation that ends a doubt.
@@ -149,6 +152,7 @@ export type AppState = {
   mapped?: Mapped;
   egress?: HostGroup[];
   dialogue?: DialogueSummary | null;  // the conversation of the selected checkout's UI exploration, null without a checkout
+  vault?: Vault;
   commands?: Command[];  // the selected checkout's or the opened document's
   offer?: { state: 'idle' | 'running' | 'done' | 'skipped' | 'failed'; cause: string | null };  // the commands planned again after one is set
   project?: { state: string; rev?: number | null; cause?: string | null };  // the repository's project file, written at each analysis

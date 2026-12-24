@@ -46,7 +46,7 @@ args = sys.argv[2:]
 with (state / "calls.jsonl").open("a", encoding="utf-8") as log:
     log.write(json.dumps(args) + "\n")
 VALUED = {"--name", "--network", "--memory", "--memory-swap", "--pids-limit", "--cpus", "--security-opt", "-w", "-e",
-          "-v", "--cap-drop", "--cap-add", "--user", "--entrypoint"}
+          "--env-file", "-v", "--cap-drop", "--cap-add", "--user", "--entrypoint"}
 box = lambda name: state / "containers" / name
 volume = lambda name: state / "volumes" / name
 verb = args[0] if args else ""
@@ -333,6 +333,19 @@ class FakeEngineTest(unittest.TestCase):
         for value in ("some-ordinary-password", "id6732end", '"pin": 6732', "(zQ)"):
             self.assertNotIn(value, "".join(scans))
             self.assertNotIn(value.encode(), retained)
+
+    def test_the_user_of_a_login_that_is_a_word_of_the_project_does_not_hide_its_pages(self):
+        (self.project / "admin").mkdir()
+        (self.project / "admin/orders.js").write_text("fetch('/api/orders')\n", encoding="utf-8")
+        for user, said in (("admin", "/admin/orders by admin, "), ("ada", "/admin/orders by [user:DAODAN_LOGIN_USER], ")):
+            self.out = self.out.with_name(f"out-{user}")
+            with self.subTest(user=user), mock.patch.object(secret_mask, "masked", lambda text, name: {"text": text, "found": 0}):
+                result = self.run_operation(
+                    ["emit", "/out/explore.json", json.dumps({"seen": f"/admin/orders by {user}, orders.js admin-pass"})], outputs=["/out"],
+                    secret_env={container.LOGIN_USER: user, container.LOGIN_PASSWORD: "admin-pass"})
+                self.assertEqual(result["state"], "done")
+                self.assertEqual(json.loads((self.out / "out/explore.json").read_text(encoding="utf-8"))["seen"],
+                                 f"{said}orders.js [user:DAODAN_LOGIN_PASSWORD]")
 
     def test_private_output_timeout_withholds_text_instead_of_returning_the_unchecked_file(self):
         with mock.patch.object(secret_mask, "masked", side_effect=TimeoutError("scanner quoted unverified-content")):

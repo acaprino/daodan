@@ -14,14 +14,15 @@ import { planSteps } from './plan.ts';
 import { startsLine } from './readiness.ts';
 import type { EnvProfile, StartFile } from './server.ts';
 import { model, useModel } from './use-model.ts';
+import { VAULTED, vaultNote } from './vault.ts';
 
 const STEP = 'run_and_observe';
 // Why the buttons are off, in the note's text.
 const WHY = 'commands-why';
 
 // Environment variables and CI pre-steps of one active command slot (`T3.B.35`): profile switch (`PROFILES`),
-// per-variable dropdown with every found source/value (tracked `.env` values stay hidden), custom value kept only on
-// this PC (never in `.daodan`), and optional other-folder CI pre-steps (never preselected).
+// per-variable dropdown with every found source/value (tracked `.env` values stay hidden), custom value kept only in
+// the vault (never in `.daodan`), and optional other-folder CI pre-steps (never preselected).
 function SlotVariables({ slot, draft, adding, sending, onCloseAdd }: {
   slot: Slot; draft: EnvDraft | undefined; adding: boolean; sending: boolean; onCloseAdd: () => void;
 }) {
@@ -58,9 +59,9 @@ function SlotVariables({ slot, draft, adding, sending, onCloseAdd }: {
             value={slot.start?.undecided.includes(item.name) && item.pick === ENV_NONE && !item.leftOut ? '' : item.pick} placeholder="Da scegliere"
             onValueChange={value => model.pickEnvVar(slot.key, item.name, value)} options={item.options} />
         </FormField>
-        {item.pick === ENV_USER && <FormField label={`Valore per ${item.name}`} help="Resta su questo PC: non entra nel file .daodan.">
+        {item.pick === ENV_USER && <FormField label={`Valore per ${item.name}`} help={VAULTED}>
           <Input type="password" autoComplete="off" disabled={sending} aria-label={`Valore personalizzato per ${item.name}`}
-            placeholder={item.hasValue ? 'Salvato su questo PC (vuoto per tenerlo)' : 'Scrivi il valore'}
+            placeholder={item.hasValue ? 'Nella cassaforte (vuoto per tenerlo)' : 'Scrivi il valore'}
             value={draft?.customValues?.[item.name] ?? ''}
             onChange={event => model.editEnvValue(slot.key, item.name, event.target.value)} onBlur={() => model.leaveField(slot.key)} />
         </FormField>}
@@ -78,7 +79,7 @@ function SlotVariables({ slot, draft, adding, sending, onCloseAdd }: {
         <Input mono disabled={sending} aria-label={`Nome nuova variabile: ${slot.title}`} placeholder="ESEMPIO_URL"
           value={newName} onChange={event => setNewName(event.target.value)} />
       </FormField>
-      <FormField label="Valore" help="Resta su questo PC: non entra nel file .daodan.">
+      <FormField label="Valore" help={VAULTED}>
         <Input type="password" autoComplete="off" disabled={sending} aria-label={`Valore nuova variabile: ${slot.title}`}
           value={newValue} onChange={event => setNewValue(event.target.value)} />
       </FormField>
@@ -111,11 +112,11 @@ function StartFileField({ slot, file: { path, saved }, busy, off }: { slot: Slot
     return kept;
   };
   return saved
-    ? <SettingRow label={<Text mono>{path}</Text>} description="Salvato su questo PC: non entra nel file .daodan. Daodan lo mette nel container quando avvii."
+    ? <SettingRow label={<Text mono>{path}</Text>} description="Nella cassaforte, cifrato su questo PC. Daodan lo mette nel container quando avvii."
       control={<Button ref={control} variant="ghost" size="sm" disabled={disabled} loading={working} aria-label={`Togli il file ${path}: ${slot.title}`}
         onAction={() => keep(null)}>Togli</Button>} />
     : <FileDrop ref={control} label={`Scegli il file ${path}: ${slot.title}`} dropLabel="Lascialo qui"
-      hint="Fino a 1 MB. Resta su questo PC: non entra nel file .daodan. Daodan lo mette nel container quando avvii."
+      hint={`Fino a 1 MB. ${VAULTED} Daodan lo mette nel container quando avvii.`}
       maxFileBytes={MAX_START_FILE} disabled={disabled} busy={working ? `Salvo ${path}…` : null} error={error}
       onFiles={([file]) => { keep(file); }} onRefuse={([refused]) => setError(REFUSED[refused.reason])} />;
 }
@@ -166,10 +167,14 @@ export function CommandsResult() {
   const why = off ? WHY : undefined, ask = runAsk(s.server?.run?.plan, pickedCount(groups));
   const starts = startsLine(groups.flatMap(group => group.slots).map(slot => slot.start));
   const memory = memoryField(s.server?.run?.plan, s.memoryDraft), sending = busy === 'run' || busy === 'skip';
+  const shut = vaultNote(s.server?.vault);
   return <>
     {step?.why && step.status === 'skipped' && <Note tone="info" announce={false} title="Nessun comando è stato eseguito.">
       <Text pre data-selectable="">{step.why}</Text></Note>}
     {offer && <Note tone={offer.tone} announce={false} title={offer.title}><Text pre data-selectable="">{offer.text}</Text></Note>}
+    {shut && <Note tone="warning" announce={false} title={shut.title}
+      actions={<Button variant="outline" size="sm" onClick={() => model.showVault()}><Icon name="lock" />{shut.action}</Button>}>
+      <Text>{shut.text}</Text></Note>}
     <Section title="Comandi da eseguire" level={3} icon={<Icon name="terminal" />} gap="lg">
       <Split>
         <Column gap="xs">

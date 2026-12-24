@@ -1001,6 +1001,52 @@ try {
     await page.reload();
     await stage('Repository').waitFor();
   }
+  // The vault: its window opens with the page where it holds something, a wrong password stays on it with the focus, and a lost one makes an
+  // empty vault only after the question. Put off, it leaves the page free, and the palette opens it again.
+  {
+    const vault = state => ({ state, cause: null, path: '/home/ada/.cache/daodan/secrets.daodan-vault', plain: false }), sent = [];
+    const phone = await opened(browser, { width: 390 });
+    await phone.addInitScript(stream, { ...fresh, vault: vault('locked') });
+    await phone.route('**/api/app/vault*', route => {
+      const body = route.request().postDataJSON();
+      sent.push(body);
+      return route.fulfill(body.password === 'sbagliata' ? { status: 400, json: { error: 'La password non apre la cassaforte.' } }
+        : { json: { ...fresh, vault: vault(body.restart ? 'none' : 'open') } });
+    });
+    const dialog = name => phone.getByRole('dialog', { name, exact: true }), button = (where, name) => where.getByRole('button', { name, exact: true });
+    const onField = async (where, name) => { const field = where.getByLabel(name, { exact: true }); await field.and(phone.locator(':focus')).waitFor(); return field; };
+    const palette = async () => { await phone.keyboard.press('Control+k'); await phone.getByRole('option', { name: 'Cassaforte…' }).first().click(); };
+    const shut = dialog('Apri la cassaforte'), made = dialog('Scegli la password della cassaforte'), sure = dialog('Ricominciare da una cassaforte vuota?');
+    await phone.goto('http://daodan.test/app/?token=test');
+    await (await onField(shut, 'Password')).press('Enter');
+    await shut.getByText('Scrivi la password.', { exact: true }).waitFor();
+    await (await onField(shut, 'Password')).fill('sbagliata');
+    await phone.keyboard.press('Enter');
+    await shut.getByText('La password non apre la cassaforte.', { exact: true }).waitFor();
+    assert.equal(await (await onField(shut, 'Password')).getAttribute('type'), 'password');
+    assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await button(shut, 'Più tardi').click();
+    await shut.waitFor({ state: 'hidden' });
+    await palette();
+    await button(shut, 'Password dimenticata').click();
+    await button(sure, 'Annulla').click();
+    await button(shut, 'Password dimenticata').click();
+    await button(sure, 'Ricomincia da vuota').click();
+    await (await onField(made, 'Password')).fill('breve');
+    await button(made, 'Crea la cassaforte').click();
+    await made.getByText('Servono almeno 8 caratteri.', { exact: true }).waitFor();
+    await (await onField(made, 'Password')).fill('una password lunga');
+    await made.getByLabel('Ripeti la password', { exact: true }).fill('una password lungo');
+    await phone.keyboard.press('Enter');
+    await made.getByText('Le due password non sono uguali.', { exact: true }).waitFor();
+    await (await onField(made, 'Ripeti la password')).fill('una password lunga');
+    await phone.keyboard.press('Enter');
+    await made.waitFor({ state: 'hidden' });
+    assert.deepEqual(sent, [{ password: 'sbagliata' }, { restart: true }, { password: 'una password lunga' }]);
+    await palette();
+    await dialog('La cassaforte è aperta').getByText('/home/ada/.cache/daodan/secrets.daodan-vault', { exact: true }).waitFor();
+    await phone.context().close();
+  }
   // ticket 22: the graph
   {
     const tab = name => page.getByRole('navigation', { name: 'Viste', exact: true }).getByRole('button', { name: new RegExp(`^${name}`) });

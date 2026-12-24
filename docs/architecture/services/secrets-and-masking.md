@@ -21,8 +21,9 @@ what a reader can see.
 ## Contract
 
 - **Reads** file names, environment files within each consumer's scope, and outgoing text on guarded channels.
-- **Writes** the private container copy, filtered logs and outputs, and masked responses. Local caches
-  hold verified example defaults and, separately, the values the person entered and the files they supplied. A
+- **Writes** the private container copy, filtered logs and outputs, and masked responses. A local cache
+  holds verified example defaults. The values the person entered and the files they supplied are in
+  [the vault](../../reference/configuration.md#the-vault), encrypted. A
   [command choice](../../reference/configuration.md#project-settings-in-kiri) records references.
 
 ### Guarantees
@@ -73,7 +74,7 @@ The app gets the real address only when you choose that key for its start.
 
 **Example.** Git ignores the shop's `.env`, so the container does not get that file. An app that reads it can fail to
 start there, although it starts on your computer. In the App you can type the variables it needs beside its start
-command, and their values stay on this computer.
+command. Their values go in the vault, a file on this computer that only your password opens.
 
 1. **Copy.** `container.copy_perimeter` (`carried`) tars every file the perimeter walks and every file Git tracks,
    whatever its name. What Git ignores stays out. A failed check of a private environment file stops the copy.
@@ -113,7 +114,10 @@ command, and their values stay on this computer.
    `app-<n>.log`, as `?[query]`. Each query is replaced as written, longest first, before the driver shortens a
    text. A query the application prints decoded, without its `?` or cut stays as written. `app-<n>.json` holds the app's output only when the start failed, before any visit.
 7. **Private command inputs.** `exported` resolves named process inputs and allows a wildcard only for examples.
-   `dotenv_env` and locally typed `secret_env` reach execution as engine `-e` arguments. A Dockerfile stage grants
+   `dotenv_env` and typed `secret_env` reach the container in an environment file (`environment_args`), because every
+   program of the computer can read the words of a command. The file is in the memory of the engine's own system, read
+   by its root alone, for as long as the engine creates the container (`cli`). The user and the password of a login go to
+   the driver of the browser alone (`LOGIN_USER`, `LOGIN_PASSWORD`). A Dockerfile stage grants
    its build arguments separately through `prepare_dotenv`. Each service gets its declared references through
    `filled`. When the app itself is an image, only its service gets the start inputs. A selected file must
    have a bind mount. A service needed before the start cannot receive the app's private start inputs. A file the person
@@ -167,6 +171,8 @@ service holds `PORT=8080`. The result says `http://localhost:8080/`, and `listen
    `[user:PIN]`, a line of a supplied file `[file:/keys/public.pem:2]`. If several keys share a value the label lists all of them. The labels are inert text.
    A start's own address (`localhost`, `127.0.0.1` or `[::1]` with the port, and its scheme if any) keeps the port that
    the plan showed before the approval (`shown_ports`). A private value that goes past the end of that address is replaced as always.
+   The user of a login stays readable where the project's own files have the same word (`in_project`): masked, `admin`
+   would hide the `/admin` pages that the login is given for. The password never does.
    The command schema rejects model-supplied environment selections.
 3. **Check the remainder.** `secret_mask.tool_result` runs on the substituted text. This includes log and
    command streams, diagnostic fields, commands, image references, names supplied by the program and decoded
@@ -302,7 +308,7 @@ Betterleaks's rule for `password = value`, with its own filters, reports 1,865 t
 | A PEM private key in base64 wrapped over lines goes as written, in a Kubernetes Secret written as a block scalar for one: the engine decodes each line alone, so the header and the body of the key never meet. On one line it is masked | high | `test_a_pem_key_in_base64_wrapped_over_lines_is_a_known_gap`, `engine._decoded_runs` | decode the lines of one block together, once measured on two projects |
 | A key in a binary form of its own, or cut by one: a .NET strong-name key (`.snk`), which holds a private key in clear, and a Google API key in a binary property list, whose next byte can be a letter | medium | [the benchmark](../../../benchmarks/secret-detection/README.md#each-format-at-each-channel-21-december-2026) | a rule for the blob once two projects hold one; the edge of the rule for the property list |
 | The compressed or encrypted parts of a binary other than a PKCS#12 store are not read, and nothing says so: a Java KeyStore (JKS), an archive, a private key in binary DER. A PKCS#12 store in base64 inside a text goes as written: the engine decodes only the base64 of a text | medium | `secret_mask.key_store`, `test_stores_in_base64_and_of_another_format_are_a_known_gap`, [the benchmark](../../../benchmarks/secret-detection/README.md#each-format-at-each-channel-21-december-2026) | the same check for a format, or for base64, once two projects hold one |
-| Process values passed with `-e` can appear in the host's process list during the authorised phase | medium | `container.exported`, `run_once` | pass a private environment file with mode `0600` |
+| A private value of several lines, or of 64 KiB and more, goes in the words of the engine's command line, which every program of the computer can read while it creates the container: Docker's environment file has no form for it | low | `container.environment_args` | supply it as a file of the start |
 | An example can contain an unrecognised password that reaches the plan or a prompt | medium | `secret_mask.read_env`, `dynamic._example_files` | keep real credentials out of examples |
 | A service image filled from a tracked value is pulled by the engine, which sends the value to that registry | medium | `container.filled`, `pin` | refuse such an image with a gap |
 | Of a file the person supplied, a piece under 8 characters, a piece the program prints in another form and the whole of a file that is not UTF-8 text are not known values. Of one that takes a ConfigMap's place only the credentials are, by their name or their shape. In `/etc/app.yaml` with `pin: 4821`, a log that says «pin is 4821» keeps it | medium | `container.file_pieces` | [the rule](../../adr/2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md#delivery); supply disposable test files |

@@ -635,7 +635,7 @@ def image_stopped(one: dict, cause: str) -> str:
 
 
 def missing_file(root: str, path: str) -> str:
-    return f"{root or '.'}: the supplied file {path} is no longer on this computer"
+    return f"{root or '.'}: the supplied file {path} is no longer in the vault"
 
 
 def missing_value(root: str, name: str) -> str:
