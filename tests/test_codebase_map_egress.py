@@ -745,7 +745,8 @@ def test_each_held_host_has_the_whole_time_from_its_own_request(held):
 
 @pytest.mark.parametrize("line, config, asked", [
     ('"host": "smtp.example.org",', True, True), ("region: example", True, True), ("password: smtp.example.org", True, False),
-    ("host: smtp.example.org", False, False)])
+    ("host: smtp.example.org", False, False), ("payments: https://smtp.example.org", False, False),
+    ("payments: https://smtp.example.org/v1", True, True), ("https://smtp.example.org:443/v1", False, False)])
 def test_a_host_a_configuration_file_names_is_asked_and_one_a_secret_holds_is_not(held, tmp_path, line, config, asked):
     values = {"file": container.file_pieces({"/etc/app.conf": f"# shop\n{line}\n".encode()}, ["/etc/app.conf"] if config else ())}
     token = container.RUN_OUTPUT.set(container.RunOutput(tmp_path, values, container.masker(values), []))

@@ -107,11 +107,13 @@ def options(record: dict, start: dict):
 def manual(record: dict, start: dict) -> dict:
     """What the linked containers get and the start does not: `variables`, the names whose value is left to the person
     with the reason (`premap.profiles.SECRET`, `CLUSTER`), the paths of the mounted `files` (a folder, with a final `/`,
-    where nobody names them), the `config_files` among them that no container takes from a Secret and the `unread`
+    where nobody names them), the `config_files` among them that no container can take from a Secret and the `unread`
     configurations."""
     linked = [] if _own_environment(start) else containers(record, start)
+    config = {path for one in linked for path in one.get("config_files") or ()}
+    private = {path for one in linked for path in one["files"] if path not in (one.get("config_files") or ())}
     return {"variables": {name: why for one in reversed(linked) for name, why in one["manual"].items()},
             "files": sorted({path for one in linked for path in one["files"]}),
-            "config_files": sorted({path for one in linked for path in one.get("config_files") or ()}
-                                   - {path for one in linked for path in one["files"] if path not in (one.get("config_files") or ())}),
+            "config_files": sorted(path for path in config if not any(
+                path == held or held.endswith("/") and path.startswith(held) for held in private)),
             "unread": sorted({name for one in linked for name in one["unread"]})}

@@ -240,9 +240,9 @@ def _file_names(volume: dict[str, Any], keys) -> dict[str, bool] | None:
 
 
 def _mounted(mount: dict[str, Any], names: dict[str, bool]) -> dict[str, bool]:
-    """The paths in the container of the files `names` of a volume, over one of its mounts, each as private as its file. A folder whose files nobody
-    names ends with `/`. With `subPath` the mount is one file of the volume, or one folder of it; only the cluster
-    expands a `subPathExpr`."""
+    """The paths in the container of the files `names` of a volume, over one of its mounts, each as private as its file.
+    A folder whose files nobody names ends with `/`. With `subPath` the mount is one file of the volume, or one folder of
+    it; only the cluster expands a `subPathExpr`."""
     at, part = _text(mount.get("mountPath")).strip("/"), _text(mount.get("subPath")).strip("/")
     if not at or not names:
         return {}
@@ -250,16 +250,18 @@ def _mounted(mount: dict[str, Any], names: dict[str, bool]) -> dict[str, bool]:
     if _text(mount.get("subPathExpr")):
         return {f"{at}/": True}
     held = {name: private for name, private in names.items() if not part or name == part or name.startswith(part + "/")}
-    paths = {f"{at}/" if not name else at if name == part else posixpath.normpath(f"{at}/{name[len(part):]}"): private
-             for name, private in (held or {part: any(names.values())}).items()}
-    return {path: private for path, private in paths.items() if inside(path, at)}
+    paths: dict[str, bool] = {}
+    for name, private in (held or {part: any(names.values())}).items():
+        path = f"{at}/" if not name else at if name == part else posixpath.normpath(f"{at}/{name[len(part):]}")
+        if inside(path, at):
+            paths[path] = private or paths.get(path, False)
+    return paths
 
 
 def _containers(held: list[tuple[str, dict[str, Any]]], elsewhere, where: dict[str, str]) -> list[dict[str, Any]]:
     """Each container of the workloads in `held`, `(declared_in, document)` each, with the ports it answers on, its
     variables and the files mounted from a Secret or a ConfigMap (`workload_containers`; `config_files` are those with
-    nothing from a Secret), at `where` (`profile`,
-    `tool`). A Service's `targetPort` is the port that counts; `containerPort` is only informative in Kubernetes, and
+    nothing from a Secret), at `where` (`profile`, `tool`). A Service's `targetPort` is the port that counts; `containerPort` is only informative in Kubernetes, and
     used where no Service selects the workload or its target is another container's."""
     docs = [doc for _, doc in held]
     own, held_keys = _configmaps(docs), _held_keys(docs)
@@ -297,8 +299,10 @@ def _containers(held: list[tuple[str, dict[str, Any]]], elsewhere, where: dict[s
             declared = {number for _, number in _opened(container)}
             reached = {number for target in targets if (number := opened.get(target) or _ascii_int(target)) is not None
                        and (alone or number in declared)}
-            files = {path: private for mount in _items(container.get("volumeMounts"))
-                     for path, private in _mounted(mount, mounted.get(_text(mount.get("name")), {})).items()}
+            files: dict[str, bool] = {}
+            for mount in _items(container.get("volumeMounts")):
+                for path, private in _mounted(mount, mounted.get(_text(mount.get("name")), {})).items():
+                    files[path] = private or files.get(path, False)
             found.append({**where, "declared_in": declared_in, "kind": doc["kind"], "workload": workload,
                           **({"namespace": namespace} if namespace else {}), "container": _text(container.get("name")),
                           "image": container["image"], "ports": sorted(reached or (() if lost else declared)), "files": sorted(files),

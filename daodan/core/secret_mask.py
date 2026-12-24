@@ -163,7 +163,7 @@ def credential(name: str, value: str) -> bool:
     """Whether the value a project writes in clear for the variable `name` is left to the person. The engine knows the
     shape of a credential and leaves short words out, which a manifest often holds, so what `named_credential` reads
     counts too. A value that could not be checked is one."""
-    if named_credential(name, value):
+    if named_credential(name, value) or any(credential(*setting) for setting in SETTING.findall(value)):
         return True
     if not value or value.lower() in ConfigParser.BOOLEAN_STATES and not value.isdigit():
         return False

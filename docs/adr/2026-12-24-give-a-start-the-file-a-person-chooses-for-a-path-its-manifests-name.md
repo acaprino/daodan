@@ -48,12 +48,15 @@ earlier.
   copy of the project, and no image beside the CI's steps.
 - What the run keeps is masked according to what the manifests say of the file. One that takes a **Secret**'s place is
   private in full: the whole content, each line of eight characters or more, and what follows the first `:` or `=` of a
-  line when it has that length. Only the container's own address (`localhost`) stays, because the pages Daodan visits
+  line when it has that length, with the values of a JSON object and the host and the password of an address. Only the
+  container's own address (`localhost`) stays, because the pages Daodan visits
   have it. A request to a host such a file holds is refused without showing it, as for every private value.
 - One that takes a **ConfigMap**'s place is configuration. Only its credentials are masked, by the classification that
   already decides which variables of a ConfigMap Daodan leaves to the person. Its hosts, paths and names stay readable, so
   the person sees the host to allow. Kubernetes itself keeps no secret in a ConfigMap. A file that both name at one path
   counts as a Secret's.
+- Daodan reads the settings of a file line by line, and those of a JSON object wherever they are. Several YAML settings
+  on one line are read as one.
 - A piece shorter than eight characters or reworked by the program is not recognised, and neither is a file that is not
   UTF-8 text. Daodan's secret check still reads the output after the mask.
 

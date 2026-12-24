@@ -746,17 +746,29 @@ def _own_origin(text: str) -> bool:
     """Whether `text` is only the container's own host, or an origin on it: the pages Daodan visits have that address."""
     try:
         url = urlsplit(text if "//" in text else f"//{text}")
+        url.port  # what follows the host is a port, or this raises: `localhost:6379,password=x`
     except ValueError:
         return False
-    return url.netloc.rpartition("@")[0] == "" and url.hostname in ("localhost", "127.0.0.1", "0.0.0.0", "::1") \
+    return "@" not in url.netloc and url.hostname in ("localhost", "127.0.0.1", "0.0.0.0", "::1") \
         and not (url.path.strip("/") or url.query or url.fragment)
+
+
+def _address(value: str) -> tuple[str, str]:
+    """The host and the password of an address, '' for what it does not have."""
+    _, scheme, rest = value.partition("://")
+    try:
+        url = urlsplit(f"//{rest or value}")
+        return (url.hostname or "" if scheme or url.port else ""), url.password or ""
+    except ValueError:
+        return "", ""
 
 
 def file_pieces(files: dict[str, bytes], config: Collection[str] = ()) -> dict[str, str]:
     """What the masks hide of the files a person supplied, from 8 characters up, each with its name, `path` or
-    `path:<line>`. Of a file that takes a Secret's place: the whole text, each line and what follows the first `:` or `=`
-    of it, but for the container's own address. Of one of `config`, which takes a ConfigMap's: only the credentials
-    (`secret_mask`), as of the variables a ConfigMap gives. A file that is not UTF-8 text has none."""
+    `path:<line>`. Of a file that takes a Secret's place: the whole text, each line, what follows the first `:` or `=` of
+    it and the values of a JSON object, with the host, the password and the settings in them, but for the container's own
+    address. Of one of `config`, which takes a ConfigMap's: of these only the credentials (`secret_mask`), as of the
+    variables a ConfigMap gives. A file that is not UTF-8 text has none."""
     from daodan.core import secret_mask
     found: dict[str, str] = {}  # piece -> the first place that has it
 
@@ -775,17 +787,37 @@ def file_pieces(files: dict[str, bytes], config: Collection[str] = ()) -> dict[s
                 secret_mask.masked(text, path, secrets=named)
             except secret_mask.Gap:  # it could not be checked
                 private = True
-        for piece in sorted(named):
-            add(piece.strip(), path)
+
+        def setting(key: str, value: str, name: str) -> None:
+            if not private and not secret_mask.named_credential(key, value):
+                return
+            host, password = _address(value)
+            add(value, name)
+            add(value.partition(" #")[0].strip(" \t\"',;{}[]"), f"{name}:bare")  # a comment, or the end of an object
+            add(password, f"{name}:password")
+            if private:
+                add(host, f"{name}:host")
+            for number, (inner, held) in enumerate(secret_mask.SETTING.findall(value), 1):
+                if private or secret_mask.named_credential(inner, held):
+                    add(held, f"{name}:{number}")
+
+        for number, piece in enumerate(sorted(named), 1):
+            add(piece.strip(), f"{path}:secret:{number}")
         if private or secret_mask.named_credential(posixpath.basename(path), text.strip()):
             add(text.strip(), path)
         for number, line in enumerate(text.splitlines(), 1):
             key, value = parts if len(parts := re.split("[:=]", line, maxsplit=1)) == 2 else ("", line)
-            value = value.strip(" \t\"',;")
+            if value.startswith("//"):  # the line is an address, not a setting
+                key, value = "", line.strip(" \t\"',;-")
             if private:
                 add(line.strip(), f"{path}:{number}")
-            if private or secret_mask.named_credential(key.strip(" \t\"',"), value):
-                add(value, f"{path}:{number}:value")
+            setting(key.strip(" \t\"',{"), value.strip(" \t\"',;"), f"{path}:{number}:value")
+        pairs: list[tuple[str, object]] = []
+        with contextlib.suppress(ValueError, RecursionError):  # not JSON; one of its lines can hold many settings
+            json.loads(text, object_pairs_hook=pairs.extend)
+        for number, (key, value) in enumerate(pairs, 1):
+            if isinstance(value, str):
+                setting(key, value, f"{path}:setting:{number}")
     return {name: piece for piece, name in found.items()}
 
 

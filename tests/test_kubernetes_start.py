@@ -419,6 +419,16 @@ def test_the_plan_says_which_files_take_a_config_map_s_place(tmp_path, volume, p
     assert app.plan(record, project=tmp_path)["beside"]["user_files"] == [("web", "/srv/index.html", not plain)]
 
 
+@pytest.mark.parametrize("mounts", [
+    "{name: s, mountPath: /srv/a, subPath: a}, {name: c, mountPath: /srv}", "{name: c, mountPath: /srv}, {name: s, mountPath: /srv/a, subPath: a}",
+    "{name: c, mountPath: /srv}, {name: s, mountPath: /srv}"])
+def test_a_file_a_secret_can_give_too_is_the_secret_s(tmp_path, mounts):
+    record = read(tmp_path, deployment_of(pod="volumes: [{name: c, configMap: {name: page}}, {name: s, secret: {secretName: away}}]",
+                                          container=f"volumeMounts: [{mounts}]") + config("page", a="x") + SERVICE)
+    found = deployment.manual(record, WEB)
+    assert "/srv/a" in found["files"] and found["config_files"] == []
+
+
 def test_the_keys_of_a_secret_the_project_holds_elsewhere_name_the_files_and_the_variables_and_give_no_value(tmp_path):
     record = read(tmp_path, deployment_of(pod="volumes: [{name: v, secret: {secretName: jwt}}]", container=(
         "volumeMounts: [{name: v, mountPath: /keys}]\n          envFrom: [{secretRef: {name: jwt}}]")) + SERVICE,
@@ -534,6 +544,11 @@ def test_the_plan_offers_the_files_of_a_start_and_says_which_the_person_supplied
     ("MONKEY", "a", False), ("DB_PASSWORD", "", False), ("RESET_PASSWORD", "true", False), ("DB_PASSWORD", "1", True)])
 def test_a_credential_is_known_by_its_shape_or_by_the_last_word_of_its_name(name, value, withheld):
     assert secret_mask.credential(name, value) is withheld
+
+
+def test_a_credential_among_the_settings_of_a_value_is_read_alone(monkeypatch):
+    monkeypatch.setattr(secret_mask, "masked", lambda text, path: {"found": text == "vendor=abc-123\n"})
+    assert secret_mask.credential("OPTIONS", "https://h.example/x?a=1&vendor=abc-123&b=2")
 
 
 def test_plain_manifests_are_read_with_no_tool(tmp_path):
