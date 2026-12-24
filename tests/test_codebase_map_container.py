@@ -1460,13 +1460,14 @@ class FakeEngineTest(unittest.TestCase):
         self.assertTrue(ask(b"CONNECT [::1]:443 HTTP/1.1\r\n\r\n").startswith(b"HTTP/1.1 403"))
         self.assertTrue(ask(b"GET http://[::1:80/x HTTP/1.1\r\n\r\n").startswith(b"HTTP/1.1 403"))  # not a URL
         self.assertTrue(ask(b"BREW\r\n\r\n").startswith(b"HTTP/1.1 403"))
-        # each refusal is one line of the log, the host and port as asked and none resolved by the proxy
+        # each refusal is one line of the log, the host and port as asked and none resolved by the proxy; what is not a
+        # URL names no host, and the rest of it can hold a secret
         lines = [json.loads(server.stdout.readline().split(" ", 1)[1]) for _ in range(8)]
         self.assertEqual(lines, [
             {"host": "example.com", "port": "443"}, {"host": "registry.npmjs.org", "port": "80"},
             {"host": "registry.npmjs.org", "port": "80"}, {"host": "169.254.169.254", "port": "443"},
             {"host": "10.0.0.1", "port": "8080"}, {"host": "[::1]", "port": "443"},
-            {"host": "http://[::1:80/x", "port": ""}, {"host": "", "port": "80"}])
+            {"host": "", "port": ""}, {"host": "", "port": "80"}])
 
     def test_a_connection_the_proxy_has_no_thread_for_is_said(self):
         """Closed as before, and said: a build that opens more connections than the proxy holds sees them reset
