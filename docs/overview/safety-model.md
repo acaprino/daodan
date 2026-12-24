@@ -101,14 +101,20 @@ contacts advisory providers. An installed package does not establish that the pr
 ## Network
 
 Every phase that runs project code sits on an internal network whose only way out is Daodan's egress proxy
-([ADR](../adr/2026-12-24-use-daodans-own-egress-proxy-and-fetch-for-clients-that-open-no-tunnel.md)). The proxy
-opens TLS tunnels on port 443 to allowed hosts, and only when the host resolves to a public address, so a name cannot
-lead to the local network. For a program that opens no tunnel, such as the `wget` of Alpine, it makes the download
-itself, from the same hosts: the file passes through it in clear, and it keeps none of it. A refused request gets
-`403 Forbidden` and its host name is not resolved.
+([ADR](../adr/2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md)). No
+program is told about the proxy, and none needs a setting for it: every outside name resolves to the proxy, which
+reads the host a connection names in its TLS greeting at port 443 and relays the connection without looking inside.
+It opens an allowed host at that port, and only when the host resolves to a public address, so a name cannot lead to
+the local network. Plain HTTP at port 80 stays closed, also for an allowed host: only the files of an `apt` archive
+pass there. A refused connection gets a TLS alert or `403 Forbidden`, and its host name is not looked up outside.
+[Nothing else leaves the network](../architecture/services/container-and-egress.md#what-does-not-pass).
 
-**Example.** A test calls `192.168.1.10`, a printer in your office. The proxy connects only to public addresses, so
-the test does not reach the printer. Even if you allow that address, it stays closed.
+**Example.** A test calls `192.168.1.10`, a printer in your office. The run's network has no route to that address,
+and the proxy connects a name only to public addresses, so the test does not reach the printer, by its address or by
+a name that leads to it. Even if you allow it, it stays closed.
+
+[Container and egress](../architecture/services/container-and-egress.md#forwarding-rules) follows a program that was told nothing, a host you refused and a plain
+HTTP request.
 
 **Open without asking.** One catalogue, [`daodan/data/package-managers.json`](../../daodan/data/package-managers.json),
 is the only fixed allowlist ([ADR](../adr/2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)):
@@ -276,9 +282,21 @@ The host boundary is never an accepted limit: a case that reaches the host is fi
 container is a gap, recorded with its smallest fix and reopened on a concrete case
 ([ADR](../adr/2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md)). The main ones:
 
-- **TLS is relayed blind.** The proxy does not look inside a tunnel, and a registry such as `registry.npmjs.org` also
-  accepts uploads. Project code in the container can send what it reads there to an allowed host
+- **TLS is relayed blind.** The proxy does not look inside a TLS connection, and a registry such as
+  `registry.npmjs.org` also accepts uploads. Project code in the container can send what it reads there to an
+  allowed host
   ([ADR](../adr/2026-12-09-relay-tls-tunnels-without-interception.md)).
+- **Only port 443 leaves, and an `apt` archive's files at port 80.** Any other plain HTTP request is refused and
+  recorded. A connection to another port, over UDP or to a literal address fails inside the container: it never
+  reaches the proxy, so no request and no gap names the host
+  ([what does not pass](../architecture/services/container-and-egress.md#what-does-not-pass)).
+- **One connection can serve a second host.** Every outside name resolves to the proxy's one address, and the proxy
+  decides once per connection. Over HTTP/2 a program may send requests for a second host on the connection opened
+  for an allowed one, when that host's certificate also names the second and its server answers for it. Not measured
+  ([ADR, with an example](../adr/2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md#consequences)).
+- **A program that refuses private addresses may refuse every host.** One that checks where a name resolves before
+  it connects finds the proxy's private address for every public name. Not measured on a project
+  ([ADR, with an example](../adr/2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md#consequences)).
 - **Image pulls bypass the proxy.** The engine pulls service images, base images and the BuildKit image with its own
   network, without approval.
 - **Restores run build logic.** Only Node restores turn lifecycle scripts off
@@ -296,13 +314,14 @@ container is a gap, recorded with its smallest fix and reopened on a concrete ca
   not a signature.
 - **MCP callers start runs without a prompt.** The MCP tools start container runs on request, and a caller can ask for
   the preselected tests and starts. Daodan does not check that a person was asked.
-- **Not measured.** DNS, UDP and ICMP from inside a run, Linux without root, and Linux with AppArmor enabled or SELinux
-  enforcing.
+- **Not measured.** UDP and ICMP from inside a run, the proxy's resolver in a container that joins a run's pod
+  ([ADR](../adr/2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md#evidence)), Linux without
+  root, and Linux with AppArmor enabled or SELinux enforcing.
 
 **Example.** The first limit. A hostile test packs the files of the shop and publishes them as a package on a registry
 that is open without asking. Daodan sees only an encrypted connection to an allowed host, and lets it pass.
 
-**Example.** The second limit. The shop's tests need a database, and `compose.yaml` takes its image from
+**Example.** Image pulls. The shop's tests need a database, and `compose.yaml` takes its image from
 `images.example.org`. The engine downloads the image without asking you. If a test calls that same host, the call needs
 your answer.
 

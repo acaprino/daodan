@@ -44,7 +44,7 @@ from daodan.core import resolve_edges  # noqa: E402
 from daodan.core import engine_tools  # noqa: E402
 import test_codebase_map_code_graph as graph_tests  # noqa: E402
 from daodan.core.indexers import java, jvm, kotlin  # noqa: E402
-from test_codebase_map_container import FAKE_CLI, tree_digest  # noqa: E402
+from test_codebase_map_container import FAKE_CLI, PROXY, tree_digest  # noqa: E402
 
 FIXTURES = HERE / "fixtures/code-graph"
 OWN = {"index.scip", "expected.json"}  # the fixture's own files, never part of the project given to the indexer
@@ -228,7 +228,18 @@ class FakeEngineTest(unittest.TestCase):
         return [json.loads(row) for row in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
 
     def created(self) -> list[list[str]]:
-        return [call for call in self.calls() if call[0] == "create"]
+        """The containers created, but the one that only receives the run's resolver file and never starts
+        (`container.name_resolver`)."""
+        return [call for call in self.calls() if call[0] == "create" and call[-1] != "true"]
+
+    def assert_led_by_the_resolver(self, call: list[str]) -> None:
+        """A created container reaches the run's proxy by its resolver alone: the read-only mount of the one file,
+        and no proxy variable beside it."""
+        self.assertEqual([word for word in call if "_proxy=" in word.lower()], [])
+        [mount] = [call[index + 1] for index, token in enumerate(call) if token == "--mount"]
+        kind, source, *rest = mount.split(",")
+        self.assertEqual((kind, rest), ("type=volume", ["dst=/etc/resolv.conf", "volume-subpath=resolv.conf", "readonly"]))
+        self.assertTrue(source.startswith("src=daodan-dns-"), source)
 
 
 class EachBuildTests:
@@ -442,8 +453,8 @@ class PreparationTests:
         self.index()
         script = (self.state / "scripts/prepare.sh").read_text(encoding="utf-8")
         line = preparation.restore(self.manager(), ["."])
-        self.assertIn(preparation.JAVA_PROXY, script)
-        self.assertNotIn("address=${HTTPS_PROXY", jvm.PREPARE)  # one proxy setup for the JVM: the preparation's
+        self.assertIn(preparation.JAVA_USER_HOME, line)  # the JVM's home: the one setting the restore gives Java
+        self.assertNotIn("proxy", script.lower())  # no program is told a proxy: the run's network leads to the gateway
         self.assertIn(line, script)
         called = re.compile(r"\bscip_index\b(?! *\(\))")  # scip-java's index, defined above the restore
         self.assertIsNone(called.search(script[:script.index(line)]))
@@ -834,7 +845,7 @@ class JavaContainerTests(PreparationTests, EachBuildTests, FakeEngineTest):
         self.index()
         proxy, prepare, execute = self.created()
         # jcenter.bintray.com is no registry of `package-managers.json`: the proxy opens it once the user approved it
-        self.assertEqual(proxy[proxy.index(str(container.PROXY_PORT)) + 1:],
+        self.assertEqual(proxy[proxy.index(PROXY) + 1:],
                          [host for host in dict.fromkeys((*jvm.registries(self.project),
                             *preparation.toolchains([], required=["java", self.manager()])["hosts"]))
                           if host != "jcenter.bintray.com"])
@@ -852,9 +863,9 @@ class JavaContainerTests(PreparationTests, EachBuildTests, FakeEngineTest):
         self.assertIsNone(re.search(r"https?://", script), "the preparation names a host")
         self.assertTrue(prepare[prepare.index("--network") + 1].startswith("daodan-net-"))
         self.assertIn(jvm.IMAGE, prepare)
-        self.assertIn("HTTPS_PROXY=http://proxy:3128", prepare)
+        self.assert_led_by_the_resolver(prepare)
         self.assertEqual(execute[execute.index("--network") + 1], prepare[prepare.index("--network") + 1])  # T1.F.3
-        self.assertIn("HTTPS_PROXY=http://proxy:3128", execute)
+        self.assert_led_by_the_resolver(execute)
         self.assertIn(jvm.IMAGE, execute)
         self.assertEqual([call for call in self.calls() if call[0] in ("commit", "rmi")], [])
 

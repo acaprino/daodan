@@ -44,8 +44,7 @@ the parser beside Renovate is not `3.1.0`):
 node /tmp/daodan-yarn-locks.cjs "<renovate's node_modules>/@yarnpkg/parsers" <yarn.lock ...>
 ```
 
-Restore and lifecycle scripts (`RESTORES["yarn"]`), after the family's Corepack setup and with
-`YARN_HTTPS_PROXY` and `YARN_HTTP_PROXY` set from `HTTPS_PROXY` (`YARN_PROXY`):
+Restore and lifecycle scripts (`RESTORES["yarn"]`), after the family's Corepack setup:
 
 ```sh
 # with a lockfile
@@ -69,7 +68,7 @@ yarn run tauri dev --no-watch
 ## Code
 
 - `daodan/core/premap/renovate.py`: `YARN_PARSERS`, `YARN_READ`, `YARN_LOCKS`, `_yarn_locks`, `_yarn_refused`.
-- `daodan/core/preparation/node.py`: `RESTORES["yarn"]`, `YARN_PROXY`, `SCRIPTS_PROXY`.
+- `daodan/core/preparation/node.py`: `RESTORES["yarn"]`.
 - `daodan/core/indexers/typescript.py`: `node_modules` (the Plug'n'Play layout).
 - `daodan/core/premap/npm_lock.py`, `npm_start.py`: registries and the runner.
 
@@ -80,8 +79,7 @@ yarn run tauri dev --no-watch
   pinned one.
 - `build_edited`: the index ran on a `node_modules` layout the project does not declare.
 - Classic has no `rebuild`: its lifecycle scripts run with `npm rebuild`.
-- Berry reads only its own proxy variables, which is why `YARN_PROXY` exists. Corepack fetches Berry from
-  `repo.yarnpkg.com`, the one extra host of the row.
+- Corepack fetches Berry from `repo.yarnpkg.com`, the one extra host of the row.
 - On Plug'n'Play there is no `node_modules/.bin`: `npx --no ng` finds no CLI in step 7
   ([Angular CLI](angular-cli.md)).
 

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+import contextvars
 import json
 import posixpath
 import os
@@ -250,7 +251,9 @@ def _approving(name, monkeypatch):
 
     with egress.analysis(name), monkeypatch.context() as settings:
         settings.setenv(egress.ANSWERS, "app")
-        responder = Thread(target=answer, daemon=True)
+        # in a copy of this context: the analysis's identifier, under which its requests are kept, is a context
+        # variable, and a thread starts without it
+        responder = Thread(target=contextvars.copy_context().run, args=(answer,), daemon=True)
         responder.start()
         try:
             yield asked
@@ -418,7 +421,7 @@ def _cart_registries(name, monkeypatch):
         settings.setenv(egress.ANSWERS, "app")
         for host in ("mcr.microsoft.com", "ghcr.io", "pkg-containers.githubusercontent.com"):
             egress.respond(host, name, "once")
-        responder = Thread(target=answer, daemon=True)
+        responder = Thread(target=contextvars.copy_context().run, args=(answer,), daemon=True)  # see `_approving`
         responder.start()
         try:
             yield redirects

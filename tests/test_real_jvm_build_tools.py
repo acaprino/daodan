@@ -62,7 +62,10 @@ def _snapshot(tmp_path, repository, commit, subfolder):
 @pytest.mark.skipif(os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1",
                     reason="requires Daodan's container engine on Modal")
 @JVM_CASES
-def test_real_jvm_build_tool(tmp_path, adapter, repository, commit, subfolder, kind, build_file, argv, phase):
+def test_real_jvm_build_tool(tmp_path, monkeypatch, adapter, repository, commit, subfolder, kind, build_file, argv,
+                             phase):
+    from test_real_native_task_tools import _approving
+
     project, manifest = _snapshot(tmp_path, repository, commit, subfolder)
     tool = adapter.NAME
     runner = container_runner.runner(manifest)
@@ -74,7 +77,9 @@ def test_real_jvm_build_tool(tmp_path, adapter, repository, commit, subfolder, k
         model_results.extend(results)
         return results
 
-    with egress.analysis(str(project.resolve())):
+    # each host a step asks for is answered once on this checkout, as a person would in the app: the toolchain's
+    # before the step starts, the others while the run's gateway holds their connection
+    with _approving(str(project.resolve()), monkeypatch) as asked:
         hosts = TOOL_HOSTS.get(tool, ())
         for host in hosts:
             egress.respond(host, str(project.resolve()), "once")
@@ -130,6 +135,8 @@ def test_real_jvm_build_tool(tmp_path, adapter, repository, commit, subfolder, k
             evidence = observed[-1].strip() if observed else output.strip()[-900:]
             if attempt.get("env"):
                 evidence += "; " + ", ".join(f"{key}={value}" for key, value in attempt["env"].items())
+            if final and asked:
+                evidence += f"; answered once on this checkout: {', '.join(sorted(asked))}"
             if final and returncode == 0 and not observed:
                 report(tool, repository, commit, phase, attempt["argv"], cwd=subfolder,
                        evidence=evidence, gap=gap or "exited without running the expected project work")

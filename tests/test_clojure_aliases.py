@@ -57,7 +57,7 @@ def test_official_clojure_cli_alias_models(tmp_path, repository, commit, cwd, ca
     if call:
         queries.append(["clojure", "-Srepro", call])
     commands = [{"argv": ["sh", "-ec", install], "phase": "prepare"},
-                *({"argv": ["sh", "-c", f'{preparation.JAVA_PROXY}; exec "$@"', "clojure", *query],
+                *({"argv": ["sh", "-c", f'{preparation.JAVA_USER_HOME}; exec "$@"', "clojure", *query],
                    "cwd": cwd, "phase": "prepare"} for query in queries)]
     scope = egress.name(project)
     with egress.analysis(scope):

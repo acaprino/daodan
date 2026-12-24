@@ -267,7 +267,7 @@ def prepared(project: Path, commands: list[NativeCommand], toolchains=(), refuse
     """What one container run of a tool's `commands` over `project` is given before it starts (`runner`): the files
     the commands carry (`{name: text}`, at `IN/name` beside the tool's own: a list too long for an argument), the
     commands it runs (the setup of `plan`, with the restore of `_node` where the tool `restores` the Node packages,
-    then each command in the container's environment, a JVM tool's on the selected JDK with Java's proxy), the
+    then each command in the container's environment, a JVM tool's on the selected JDK with the JVM's home at HOME), the
     files the setup unpacks, the hosts beside the registries, the gaps known before it runs (the toolchains, a package
     folder no restore installs), the tools that install as root first and the options of the restore
     (`node_preparation.options`)."""
@@ -288,7 +288,7 @@ def prepared(project: Path, commands: list[NativeCommand], toolchains=(), refuse
     hosts = (*hosts, *runtime.get("hosts", ()))
     gaps = [*gaps, *runtime.get("gaps", ())]
     ran = [first, *({**c, "env": {**ENV, **spec.get("env", {}), **(c.get("env") or {})},
-                     **({"argv": ["sh", "-c", f'{preparation.JAVA_PROXY}; exec "$@"',
+                     **({"argv": ["sh", "-c", f'{preparation.JAVA_USER_HOME}; exec "$@"',
                                  c["tool"], *c["argv"]]}
                         if spec.get("java") else {})} for c in commands)]
     return carried, ran, files, (*hosts, *restored["hosts"]), [*gaps, *restored["gaps"]], tools, shared

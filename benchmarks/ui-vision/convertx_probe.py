@@ -65,7 +65,6 @@ def isolate(archive: Path, work: Path, mode: str, interact, server: bool = False
         "set -e",
         'mkdir -p "$HOME"',
         f"tar xzf {preparation.IN}/core.tgz -C {driver}",
-        preparation.node.SCRIPTS_PROXY,
         preparation.BUN_INSTALL,
         "bun install --frozen-lockfile --ignore-scripts",
         "bun run build:css",

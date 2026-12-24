@@ -799,3 +799,15 @@ def test_a_closed_app_cannot_keep_the_proxy_or_its_cleanup_waiting(monkeypatch):
     assert not waiting.waiting()
     assert waiting.settle() == ([row], False)
     assert not egress.session(PROJECT)["deny"]
+
+
+def test_the_real_tests_responder_answers_a_request_a_step_registers_before_it_starts(monkeypatch):
+    # the requests of an analysis are kept under its identifier, which a thread started plainly does not have: the
+    # responder would see none, and each step of a paid run would wait `ANSWER_TIMEOUT` and not start
+    from test_real_native_task_tools import _approving
+
+    monkeypatch.setattr(egress, "ANSWER_TIMEOUT", 20)
+    with _approving(PROJECT, monkeypatch) as asked:
+        assert egress.preflight(PROJECT, ("fetch.example.org",)) == ([], [])
+        assert asked == {"fetch.example.org"}
+        assert egress.session(PROJECT)["allow"] == ["fetch.example.org"]

@@ -366,13 +366,15 @@ async function browserPilot() {
 async function electronPilot(dir, seconds) {
   const executablePath = require(require.resolve('electron', { paths: [dir] })), launched = [], activeVisits = new Set();
   // A new profile fetches the spelling dictionary of its language (with the spell checker off too) from a Google CDN, at a host of
-  // another name each time, which nobody could answer for once. Electron's own switches keep it off the run's proxy, the only way out:
-  // it goes nowhere, and asks nothing. Everything else goes through the proxy, as the environment says.
-  const proxied = process.env.HTTPS_PROXY ? [`--proxy-server=${process.env.HTTPS_PROXY}`, '--proxy-bypass-list=*.gvt1.com'] : [];
+  // another name each time, which nobody could answer for once: the run's gateway would hold each for the person. Chromium's own
+  // resolver rule (`--host-resolver-rules`, a hostname mapped to a NOTFOUND error) gives those names no address: the fetch goes
+  // nowhere, and asks nothing. Everything else resolves as the container does. shortcut: not measured on a real Electron, the old
+  // `--proxy-bypass-list` was; measure it at the next corpus run that has an Electron app.
+  const unresolved = '--host-resolver-rules=MAP *.gvt1.com ~NOTFOUND';
   const visit = async () => {
     const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'daodan-electron-'));
     const electron = await _electron.launch({ executablePath, cwd: dir, timeout: seconds * 1000,
-      args: ['--no-sandbox', '--disable-dev-shm-usage', `--user-data-dir=${profile}`, ...proxied, dir] });
+      args: ['--no-sandbox', '--disable-dev-shm-usage', `--user-data-dir=${profile}`, unresolved, dir] });
     const child = electron.process();
     let said = '';
     for (const stream of [child.stdout, child.stderr]) if (stream) stream.on('data', chunk => { said = (said + chunk).slice(-4000); });

@@ -1028,7 +1028,7 @@ def test_a_gradle_or_maven_start_is_an_app_of_its_build_with_the_jdk_the_build_s
 def test_a_jvm_start_runs_under_the_head_of_its_tests_with_its_own_words(tmp_path):
     """The preparation is a script of its own (`jvm.script`): the build tool, the JDK, the tool's restore in the build's
     folder, the compile. The execution runs the declared words, not offline, under the same head: the build tool on the
-    path, Java's proxy, Gradle's daemon off. The other families' lines are not under it."""
+    path, the JVM's home at HOME, Gradle's daemon off. The other families' lines are not under it."""
     import shlex
     from daodan.core.indexers import jvm
     planned = app.plan({"starts": [GRADLE, MAVEN, GO], **JVM})
@@ -1043,7 +1043,8 @@ def test_a_jvm_start_runs_under_the_head_of_its_tests_with_its_own_words(tmp_pat
     started = [line for line in execute.splitlines() if "node " in line]
     assert "gradle :api:bootRun" in execute and "mvn -pl com.acme:billing spring-boot:run" in execute
     assert "--offline" not in execute and execute.count("-Dorg.gradle.daemon=false") == 2  # the JVM apps', not Go's
-    assert jvm.ON_PATH.splitlines()[0] in execute and preparation.JAVA_PROXY.split(";")[0] in execute
+    assert jvm.ON_PATH.splitlines()[0] in execute and "-Duser.home=$HOME" in execute
+    assert "proxyHost" not in prepare + execute  # no program is told a proxy: the run's network leads to the gateway
     assert f"DAODAN_OUT={app.OUT} bash -c " in execute and any("go run ./cmd/api" in line for line in started)
 
 
@@ -1141,7 +1142,7 @@ def test_an_electron_app_that_opens_no_window_is_not_started_with_what_it_said(t
         seen = app.observe(project, app.plan({"starts": [ELECTRON]}, explore=True), tmp_path / "runs")
     [gap] = [gap for gap in seen["gaps"] if gap["kind"] == "app_not_started"]
     assert gap["detail"] == "npm exec electron . in desk opened no window: Error: no window"
-    assert played.given["env"]["ELECTRON_GET_USE_PROXY"] == "1"
+    assert not [name for name in played.given["env"] if "PROXY" in name.upper()]  # Electron's download is told none
 
 
 def test_the_chosen_start_of_a_folder_is_the_user_s_then_the_assistant_s_then_the_project_s_start_before_dev():

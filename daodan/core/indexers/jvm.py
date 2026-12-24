@@ -18,7 +18,7 @@ the language is `unavailable`, with the gap's cause and remedy.
   `unavailable`, and nothing is fetched from it. In the container the wrapper only calls that tool, so no build
   downloads a distribution.
 - Preparation, on a network that reaches only `registries` through the operation's proxy: the steps of
-  `preparation` (its proxy for the JVM, a JDK the pre-map states above the image's installed by mise, the Android
+  `preparation` (the JVM's home at `HOME`, a JDK the pre-map states above the image's installed by mise, the Android
   SDK packages it states installed by Google's sdkmanager after its licences are accepted as a CI accepts them,
   `ANDROID_HOME` in both phases, the restore of the dependencies with Gradle's or Maven's own command), then the
   build and `scip-java index`. The build

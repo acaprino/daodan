@@ -2186,8 +2186,15 @@ class PodTest(unittest.TestCase):
              {"declared_in": "ci.yml#jobs.test.steps.6", "cwd": ".", "run": "echo after > after.txt", "shell": "sh"}]
 
     def phases(self) -> list[list[str]]:
-        """The create calls of the preparation and the execution, in order."""
-        return [c for c in self.created("daodan-") if re.fullmatch(r"daodan-[0-9a-f]{12}", c[c.index("--name") + 1])]
+        """The create calls of the preparation and the execution, in order: not the one of the container that never
+        starts, which only writes the resolver's file into its volume (`container.name_resolver`)."""
+        return [c for c in self.created("daodan-") if re.fullmatch(r"daodan-[0-9a-f]{12}", c[c.index("--name") + 1])
+                and not self.writes_the_resolver(c)]
+
+    @staticmethod
+    def writes_the_resolver(created: list[str]) -> bool:
+        return (created[-1] == "true" and created[created.index("--network") + 1] == "none"
+                and any(word.endswith(":/dns") for word in created))
 
     def stepped(self) -> list[dict]:
         lines = (self.out / container.RECORD_NAME).read_text(encoding="utf-8").splitlines()
@@ -2216,7 +2223,12 @@ class PodTest(unittest.TestCase):
         [prepare, execute] = self.phases()
         self.assertEqual(prepare[prepare.index("--network") + 1], f"container:{name}")
         self.assertEqual(execute[execute.index("--network") + 1], f"container:{name}")
-        self.assertIn("HTTPS_PROXY=http://proxy:3128", execute)
+        [names] = [c[-1] for c in calls if c[:2] == ["volume", "create"] and c[-1].startswith("daodan-dns-")]
+        [writer] = [c for c in self.created("daodan-") if self.writes_the_resolver(c)]
+        self.assertIn(f"{names}:/dns", writer)
+        for joined in (prepare, execute):  # the proxy is the pod's resolver, and no tool is told of a proxy
+            self.assertIn(f"type=volume,src={names},dst=/etc/resolv.conf,volume-subpath=resolv.conf,readonly", joined)
+            self.assertFalse([word for word in joined if "_proxy=" in word.lower()])
         self.assertLess(calls.index(["start", service[service.index("--name") + 1]]), calls.index(prepare))
         [proxy] = [c[-1] for c in calls if c[:2] == ["network", "connect"]]
         self.assertLess(calls.index(execute), calls.index(["rm", "-f", proxy]))  # the proxy outlives the tests
