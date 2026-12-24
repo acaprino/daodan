@@ -636,12 +636,7 @@ class App:
         except vault.WrongPassword:
             raise ValueError("La password non apre la cassaforte.") from None
         commands.into_vault()
-        with self._lock:
-            replan = self.service is not None and self.context is not None and "opened_file" not in self.context
-            self._commands_rev += 1
         self._notify()
-        if replan:  # the list says which variables have a value
-            threading.Thread(target=self._replan, daemon=True).start()
         return self.state({})
 
     def command(self, body: dict) -> dict:

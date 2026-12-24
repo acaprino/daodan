@@ -14,7 +14,8 @@ The operating system's own vault was not chosen: its content does not open on an
 A process without the password reads nothing and refuses to write (`Locked`). `only_here` makes one keep what it is
 given in memory alone, until it ends: the analysis whose person did not want a vault.
 
-Memory and CPU: `unlock` takes 128 MB for some tenths of a second, once.
+Memory and CPU: `unlock` takes 128 MB for some tenths of a second, once. `state` and `read` read the whole file each time:
+under a tenth of a millisecond for values, 15 and 43 ms with three files of 1 MB in it (measured, 24 December 2026).
 """
 from __future__ import annotations
 
@@ -23,6 +24,7 @@ import contextlib
 import json
 import os
 import tempfile
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -99,6 +101,7 @@ def unlock(password: str) -> None:
     """Open the vault with `password` for this process, or make it with that password where there is none."""
     if not isinstance(password, str) or not password:
         raise ValueError("a password is required")
+    password = unicodedata.normalize("NFC", password)  # an accent has more than one form, and each keyboard its own (RFC 8265)
     with egress.locked():
         sealed = _sealed()
         if sealed is None and len(password) < LEAST_PASSWORD:

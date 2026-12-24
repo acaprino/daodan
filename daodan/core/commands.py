@@ -428,18 +428,23 @@ def outside_vault() -> bool:
 
 
 def into_vault() -> None:
-    """Move what the plain files hold into the vault just opened, and remove them. The vault's own values win."""
+    """Move what the plain files hold into the vault just opened, and remove them. The vault's own values win. A file that
+    cannot be read now stays, for the next opening."""
     with egress.locked():
-        found = {section: _read_store(name) for section, name in PLAIN.items()}
-        if any(found.values()):
+        for section, name in PLAIN.items():
+            path = shared_cache_dir() / name
+            try:
+                projects = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if not isinstance(projects, dict):
+                continue
             with vault.changed() as content:
-                for section, projects in found.items():
-                    for project, slots in projects.items():
-                        held = content.setdefault(section, {}).setdefault(_vault_key(project), {})
-                        for slot, given in slots.items() if isinstance(slots, dict) else ():
-                            held[slot] = {**given, **held.get(slot, {})}
-        for name in PLAIN.values():
-            (shared_cache_dir() / name).unlink(missing_ok=True)
+                for project, slots in projects.items():
+                    held = content.setdefault(section, {}).setdefault(_vault_key(project), {})
+                    for slot, given in slots.items() if isinstance(slots, dict) else ():
+                        held[slot] = {**given, **held.get(slot, {})}
+            path.unlink()
 
 
 def start_files(project: str) -> dict[str, dict[str, bytes]]:

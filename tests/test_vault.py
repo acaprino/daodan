@@ -44,6 +44,13 @@ def test_the_password_opens_the_file_on_another_computer_and_no_value_is_in_the_
     assert commands.env_values(str(tmp_path))[commands.env_slot_key("starts", ".")] == {"TOKEN": VALUE}
 
 
+def test_an_accent_opens_the_vault_however_the_keyboard_writes_it(shared):
+    vault.unlock("perch\u00e9 no?")
+    vault.close()
+    vault.unlock("perche\u0301 no?")
+    assert vault.state() == "open"
+
+
 def test_a_closed_vault_keeps_nothing_and_a_short_password_makes_none(shared, tmp_path):
     with pytest.raises(vault.Locked):
         _give(tmp_path)
@@ -97,6 +104,16 @@ def test_what_the_plain_files_held_moves_into_the_vault_and_they_go(shared, tmp_
     assert not commands.outside_vault()
     assert commands.env_values(key) == {slot: {"TOKEN": VALUE, "OLD": "kept"}}
     assert VALUE not in "".join(path.read_text() for path in shared.iterdir() if path.is_file())
+
+
+def test_a_plain_file_that_cannot_be_read_stays(shared, tmp_path):
+    shared.mkdir()
+    (shared / commands.PLAIN["values"]).write_text('{"cut short')
+    (shared / commands.PLAIN["files"]).write_text(json.dumps({str(tmp_path): {"starts:.:": {"/key.pem": "a2V5"}}}))
+    vault.unlock(PASSWORD)
+    commands.into_vault()
+    assert [path.name for path in shared.glob("*.json")] == [commands.PLAIN["values"]]
+    assert commands.start_files(str(tmp_path)) == {"starts:.:": {"/key.pem": b"key"}}
 
 
 def test_a_lost_password_sets_the_old_file_aside(shared, tmp_path):
