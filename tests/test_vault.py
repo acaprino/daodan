@@ -167,3 +167,23 @@ def test_what_the_engine_is_given_is_a_private_file_for_that_command_alone(tmp_p
 def _output(values):
     from types import SimpleNamespace
     return SimpleNamespace(values=values)
+
+
+def test_a_file_that_cannot_be_read_for_an_instant_is_never_written_over(shared, tmp_path, monkeypatch):
+    vault.unlock(PASSWORD)
+    _give(tmp_path)
+    real = vault._sealed
+    for refused in range(1, 4):
+        readings = iter(range(1, 9))
+
+        def reading():
+            if next(readings) == refused:
+                raise PermissionError(13, "another program has it")
+            return real()
+        with monkeypatch.context() as patched:
+            patched.setattr(vault, "_sealed", reading)
+            try:
+                commands.set_env_values(str(tmp_path), [{"kind": "starts", "root": ".", "values": {"NEW": "x"}}])
+            except OSError:
+                pass
+        assert commands.env_values(str(tmp_path))[commands.env_slot_key("starts", ".")]["TOKEN"] == VALUE, refused
