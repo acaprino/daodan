@@ -5768,6 +5768,15 @@ Il modello ha già molto (`docs/concepts/map-model.md`): cinque nature (`persone
 
 **Lavoro proposto.** Dentro il modello del metagrafo di D31.1, come prospettiva `persone` e non come grafo separato, definire schermate, gesti e transizioni a partire da ciò che il passo 7 registra già (nodi `schermata`, pressioni, effetti). Decidere il formato del file e se la tela è di sola lettura o anche di modifica. Disegnare a mano due app reali con quel modello, come riferimento. Valutare come forma del flusso le corsie per attore, le fasi e il percorso principale del tipo «Workflow» di Archify (Apache-2.0): lì li scrive un agente e nessuno li osserva, in Daodan vengono dalle esplorazioni.
 
+**Una lente del grafo globale, richiesta del proprietario del 24 dicembre.** Il flusso di stati e azioni dell'app sta nello stesso grafo di moduli, servizi e dati, con nodi propri, riconoscibili e collegati agli altri. La lente mostra ingressi, nodi intermedi e arrivi.
+
+Proposta da verificare qui:
+
+- Una schermata si apre nei suoi stati osservati (menu o dialogo aperto) come un modulo si apre nei suoi file, così la vista d'insieme resta leggibile. L'esploratore registra già i controlli che una pressione rivela (`revealed`, `opened_by`), ma nella mappa entrano solo le pressioni che portano a un'altra schermata.
+- Ingresso, intermedio e arrivo sono ruoli dentro un flusso, non tipi di nodo: la stessa schermata può chiudere un flusso e aprirne un altro. Un nodo senza uscite osservate è un arrivo solo con una prova. Altrimenti è un punto non ancora esplorato.
+- Le azioni restano frecce, come dice l'[ADR](../../adr/2026-12-09-model-ui-navigation-as-attiva-edges-between-existing-species.md). Il nodo per lo stato è nuovo e chiede di aggiornarla, con la sua misura.
+- Restano da decidere quando due stati sono lo stesso e come collegare in generale l'azione al codice. D08.3 l'ha provato su due flussi web, mentre nella quinta misura dell'ADR nessuna pressione era legata al suo gestore.
+
 **Da dove viene.** Tua richiesta del 20 dicembre. Il passo 7 ha già i nodi `schermata` (`docs/architecture/steps/07-run-and-observe.md`). Archify è in `docs/comparison.md`, letto al commit `93151de4`.
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
