@@ -489,7 +489,7 @@ def test_native_build_multi_executable_starts_have_unique_declared_in(tmp_path):
     cfg = {"targets": [{"jsonFile": "t1.json", "directoryIndex": 0}, {"jsonFile": "t2.json", "directoryIndex": 0}]}
     cm_facts, _ = cmake._declared(".", files, cfg, ["."], {".": "."}, lambda p, _b: p)
     assert [s["declared_in"] for s in cm_facts["starts"]] == ["CMakeLists.txt#app1", "CMakeLists.txt#app2"]
-    assert len(dynamic.offered({"starts": cm_facts["starts"]}, "starts")) == 2
+    assert len(dynamic.offered(None, {"starts": cm_facts["starts"]})) == 2
     single_facts, _ = cmake._declared(".", files, {"targets": cfg["targets"][:1]}, ["."], {".": "."}, lambda p, _b: p)
     assert [s["declared_in"] for s in single_facts["starts"]] == ["CMakeLists.txt"]
 

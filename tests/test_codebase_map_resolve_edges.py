@@ -2004,15 +2004,16 @@ class IndexerStageTests(unittest.TestCase):
     def test_memory_exhausted_detects_memory_limit_reached_gap_and_detail(self):
         from daodan.core import engine_pass
 
-        log = Path(self.temp.name) / "unused.log"
-        self.assertTrue(engine_pass._memory_exhausted(
-            {"gaps": [{"kind": "memory_limit_reached", "detail": "killed"}]}, log, None))
-        self.assertTrue(engine_pass._memory_exhausted(
-            {"gaps": [{"kind": "build_failed", "detail": "cgroup memory limit exceeded"}]}, log, None))
-        self.assertTrue(engine_pass._memory_exhausted(
-            {"reason": "container hit memory limit"}, log, None))
-        self.assertFalse(engine_pass._memory_exhausted(
-            {"reason": "syntax error", "gaps": [{"kind": "build_failed", "detail": "exit 1"}]}, log, None))
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "unused.log"
+            self.assertTrue(engine_pass._memory_exhausted(
+                {"gaps": [{"kind": "memory_limit_reached", "detail": "killed"}]}, log, None))
+            self.assertTrue(engine_pass._memory_exhausted(
+                {"gaps": [{"kind": "build_failed", "detail": "cgroup memory limit exceeded"}]}, log, None))
+            self.assertTrue(engine_pass._memory_exhausted(
+                {"reason": "container hit memory limit"}, log, None))
+            self.assertFalse(engine_pass._memory_exhausted(
+                {"reason": "syntax error", "gaps": [{"kind": "build_failed", "detail": "exit 1"}]}, log, None))
 
     def test_whole_pass_handles_assemble_graph_failure_without_key_error(self):
         import contextlib
@@ -2024,7 +2025,7 @@ class IndexerStageTests(unittest.TestCase):
                   pipeline.AssembleGraph.NAME: {"failed": "assembly boom"}}
         stderr = io.StringIO()
         with mock.patch.object(pipeline, "run", return_value=failed), contextlib.redirect_stderr(stderr):
-            code = resolve_edges.main([str(manifest), "--whole-pass"])
+            code = resolve_edges.main([str(manifest), "--pass"])
         self.assertEqual(code, 1)
         self.assertIn("assembly boom", stderr.getvalue())
 

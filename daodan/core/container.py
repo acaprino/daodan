@@ -83,6 +83,14 @@ from pathlib import Path, PureWindowsPath
 from typing import Awaitable, Callable, Collection, NamedTuple
 from urllib.parse import urlsplit
 
+class Gap(Exception):
+    """No engine can run here: what is missing and what makes it possible."""
+
+    def __init__(self, cause: str, remedy: str, gaps: list[dict] = ()):
+        super().__init__(cause)
+        self.cause, self.remedy, self.gaps = cause, remedy, list(gaps)  # `gaps`: the declared gaps that say it
+
+
 from daodan import secrets  # noqa: E402
 from daodan.core import compose_env, confinement  # noqa: E402
 from daodan.core import egress  # noqa: E402
@@ -91,7 +99,6 @@ from daodan.core import run_store  # noqa: E402
 from daodan.core.embedding_worker import shared_cache_dir  # noqa: E402
 from daodan.core.engine_tools import engine_room  # noqa: E402
 from daodan.core.paths import inside  # noqa: E402
-from daodan.core import engine_pass  # noqa: E402
 from daodan.core.resolve_edges import _platform, download, free_memory, shared_engine_dir  # noqa: E402
 from daodan.core.tree_scope import GIT_OPTIONS, Perimeter, git_executable, program  # noqa: E402
 
@@ -324,14 +331,6 @@ NO_KIRI_LINUX_USER = ("Daodan's container engine, its own Kiri, runs on Linux on
                       "Podman or Kiri",
                       "run the analysis as root on Linux (without preserving a user's XDG_CACHE_HOME), "
                       "or on Windows with WSL 2")
-
-
-class Gap(Exception):
-    """No engine can run here: what is missing and what makes it possible."""
-
-    def __init__(self, cause: str, remedy: str, gaps: list[dict] = ()):
-        super().__init__(cause)
-        self.cause, self.remedy, self.gaps = cause, remedy, list(gaps)  # `gaps`: the declared gaps that say it
 
 
 class Engine(NamedTuple):
@@ -1411,6 +1410,7 @@ def volume_registry() -> Path:
 
 def record_volumes(entry: Path, engine: str, pid: int, names: list[str], images: list[str] = (),
                    containers: list[str] = (), networks: list[str] = ()) -> None:
+    from daodan.core import engine_pass
     entry.parent.mkdir(parents=True, exist_ok=True)
     partial = entry.with_suffix(".partial")
     started = engine_pass._process_started(pid)
@@ -1504,6 +1504,7 @@ def sweep(engine: Engine) -> None:
             started = held.get("process_started")
             if held["engine"] != engine.name or (started is not None and (not isinstance(started, str) or not started)):
                 continue
+            from daodan.core import engine_pass
             if engine_pass._pass_alive({"pid": held["pid"], "process_started": started}):
                 continue
             names = [name for name in held["volumes"] if run_name(name, VOLUMES)]

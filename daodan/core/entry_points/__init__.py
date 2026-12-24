@@ -54,14 +54,28 @@ def _reader(source) -> str:
     return Path(source.__file__).resolve().relative_to(SCRIPT_DIR).as_posix()
 
 
-from daodan.core.registry_build import READERS as _REGISTRY_READERS  # noqa: E402
 from daodan.core.router import CatalogRouter  # noqa: E402
 
-_READER_ROUTER = CatalogRouter(
-    "entry_points.readers",
-    {ident: (reader,) for ident, reader in _REGISTRY_READERS.items()},
-    _reader,
-)
+_READER_ROUTER_CACHE: CatalogRouter | None = None
+
+
+def _reader_router() -> CatalogRouter:
+    """Build the reader router lazily to avoid circular imports with `registry_build`."""
+    global _READER_ROUTER_CACHE
+    if _READER_ROUTER_CACHE is None:
+        from daodan.core.registry_build import READERS as _REGISTRY_READERS
+        _READER_ROUTER_CACHE = CatalogRouter(
+            "entry_points.readers",
+            {ident: (reader,) for ident, reader in _REGISTRY_READERS.items()},
+            _reader,
+        )
+    return _READER_ROUTER_CACHE
+
+
+def __getattr__(name: str):
+    if name == "_READER_ROUTER":
+        return _reader_router()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 _INPUT_FILES = (
     Path(__file__).resolve().with_name("angular_templates.mjs"),
     Path(__file__).resolve().with_name("astro_templates.mjs"),
@@ -88,7 +102,7 @@ def _chosen(sources, found, stated=None) -> tuple:
                 and package.get("group") in (None, "dependencies", "devDependencies")}
     matches = {_reader(source): {"npm"} for source in sources
                if declared.intersection(getattr(source, "PACKAGES", ()))}
-    return _READER_ROUTER.plan(sources, found, declarations=matches)[0]
+    return _reader_router().plan(sources, found, declarations=matches)[0]
 
 
 def _found(manifest: Path, digest: str):
