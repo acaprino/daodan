@@ -53,21 +53,25 @@ def attended() -> bool:
 
 
 class Talk:
-    """The questions of one analysis. The conversation starts with the first of them, so an analysis that asks nothing
-    leaves the earlier one to be read. A question nobody answers in time is the last."""
+    """The questions of one analysis. The conversation starts with the first thing said or asked, so an analysis that
+    asks nothing leaves the earlier one to be read. A question nobody answers in time is the last."""
 
     def __init__(self, project: str):
         self.project, self.open, self.silent = project, False, False
 
-    def say(self, text: str) -> None:
+    def _begin(self) -> None:
         if not self.open:
             ui_dialogue.begin(self.project)
             self.open = True
+
+    def say(self, text: str) -> None:
+        self._begin()
         ui_dialogue.say(self.project, text)
 
     def ask(self, need: dict) -> str | None:
         if self.silent:
             return None
+        self._begin()
         answer = ui_dialogue.ask(self.project, need)
         self.silent = answer["state"] not in ("answered", "declined")
         return answer.get("value")

@@ -59,11 +59,26 @@ def wall(**more):
                                "examples": ["http://localhost:3000/login"], **more}]}
 
 
+WORD = "-".join(("invented", "pair", "7"))  # an invented value, built so that no scanner reads it as a real one
+PAIR = {LOGIN_USER: "ada", LOGIN_PASSWORD: WORD}
+SHUT = "La cassaforte resta chiusa: i valori che dai valgono solo per questa analisi."
+
+
+def said(person):
+    """What the chat told the person, without its questions."""
+    return [item["text"] for item in ui_dialogue.messages(person.project)["messages"] if item["kind"] == "update"]
+
+
+def passwords(person):
+    """Which password of the vault each question asked, None for another question."""
+    return [item["ask"].get("password") for item in ui_dialogue.messages(person.project)["messages"] if item["kind"] == "ask"]
+
+
 def play(person, outcomes, choices=None, start=START):
     """`explore` over `outcomes`, and what each run was given."""
     given = []
 
-    def run(picks, choices):
+    def run(picks, choices, again=False):
         values = commands.env_values(person.project).get(commands.env_slot_key("starts", "api")) or {}
         given.append(({name for one in choices or () for name, source in (one.get("env") or {}).items() if source == dynamic.USER_ENV}, values))
         return outcomes[min(len(given), len(outcomes)) - 1]
@@ -150,7 +165,7 @@ def test_a_login_refused_is_not_asked_again_when_another_start_runs_again(person
              "gaps": [*first["gaps"], {**wall()["gaps"][0], "path": web["declared_in"]}]}
     outcomes, ran = [first, READY], []
 
-    def run(picks, choices):
+    def run(picks, choices, again=False):
         ran.append([one["root"] for one in picks])
         return outcomes.pop(0)
     person.answers = ["jwt-value", None]
@@ -231,7 +246,7 @@ def test_two_starts_the_person_typed_are_each_asked_their_own(person):
          "gaps": [ended(api, "boom"), ended(gateway, "set SHOP_JWT_SECRET first")]},
         {"state": "ran", "kept": 1, "apps": [{**gateway, "state": "ready", "explored": {}}], "gaps": []}], []
 
-    def run(picks, choices):
+    def run(picks, choices, again=False):
         ran.append([one["root"] for one in picks])
         return outcomes.pop(0)
     person.answers = ["jwt-value"]
@@ -243,7 +258,7 @@ def test_two_starts_the_person_typed_are_each_asked_their_own(person):
     ready = [{**one, "state": "ready", "explored": {}} for one in (api, gateway)]
     met = {"state": "ran", "kept": 2, "apps": ready, "gaps": [{**wall()["gaps"][0], "path": commands.FILE, "root": "api-gateway"}]}
     person.answers, person.asked = [None], []
-    start_dialogue.explore(lambda picks, choices: met, record, [api, gateway], None, person.project, lambda: SOURCES)
+    start_dialogue.explore(lambda picks, choices, again=False: met, record, [api, gateway], None, person.project, lambda: SOURCES)
     assert [text for _, text, *_ in person.asked] == ["Utente per entrare in api-gateway"]
 
 
@@ -254,3 +269,23 @@ def test_the_gaps_of_the_pages_seen_as_a_visitor_leave_with_the_run_that_passed_
     person.answers = ["ada", "right"]
     seen, _, given = play(person, [first, READY])
     assert len(given) == 2 and seen["gaps"] == []
+
+
+# --- what the vault holds, and a vault that stays closed ----------------------------------------------------------------
+
+def test_the_first_question_of_an_analysis_starts_its_conversation(person):
+    ui_dialogue.begin(person.project)
+    ui_dialogue.say(person.project, "the analysis before")
+    ui_dialogue.end(person.project)
+    shown = []
+
+    def early():
+        shown.extend(item["text"] for item in ui_dialogue.messages(person.project)["messages"])
+        return "early"
+    person.answers = [early, None, "jwt-value"]
+    play(person, [stopped("SHOP_JWT_SECRET"), READY], [{**START, "env": {"SHOP_TOKEN": dynamic.USER_ENV}}])
+    assert shown == ["Valore di SHOP_TOKEN per api"]
+    texts = [item["text"] for item in ui_dialogue.messages(person.project)["messages"]]
+    assert {"Valore di SHOP_TOKEN per api", "Valore di SHOP_JWT_SECRET per api"} <= set(texts)
+
+
