@@ -284,7 +284,8 @@ export function createModel(host: Host) {
     return { premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '', graph: null, graphError: '',
       graphLoading: false, flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null,
       flowWanted: false, planGraph: false, symbols: null, source: null, findings: null, findingsError: '', security: null, securityError: '', problem: '',
-      changes: null, changesError: '', changesLoading: false, changeBase: '', changeFile: '', changeReviewed: [], asked: [], project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', commandPicks: {}, envDrafts: {}, unsentStarts: {}, memoryDraft: null };
+      changes: null, changesError: '', changesLoading: false, changeBase: '', changeFile: '', changeReviewed: [], asked: [], project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', commandPicks: {}, envDrafts: {}, unsentStarts: {}, memoryDraft: null,
+      dialogue: NO_DIALOGUE };
   }
 
   // What the page of a step reads of the run, once; read again when a step of it ends, and what is in sight stays meanwhile.
@@ -704,6 +705,7 @@ export function createModel(host: Host) {
     try {
       const server = await post<AppState>('/api/app/select', { url: now.checkedUrl, branch: now.branch, ...profileChoice(), ...dynamicOff() });
       set({ server, ...dropRun() });
+      void loadDialogue();
     } catch (error) {
       set({ selecting: false, selectError: causeOf(error) });
     }
@@ -1062,7 +1064,9 @@ export function createModel(host: Host) {
     if (!wanted || dialogueAsked) return;
     dialogueAsked = true;
     try {
-      set({ dialogue: joined(now.dialogue, await get<DialoguePage>(`/api/app/dialogue?after=${wanted.after}`)) });
+      const page = await get<DialoguePage>(`/api/app/dialogue?after=${wanted.after}`);
+      // Asked for a conversation no longer in view, or no longer from there: dropped, as the answers for another run are.
+      if (behind(now.dialogue, now.server?.dialogue)?.after === wanted.after) set({ dialogue: joined(now.dialogue, page) });
     } catch (error) {
       say(causeOf(error), 'error');
       return;

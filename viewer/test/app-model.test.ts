@@ -1466,3 +1466,31 @@ test('graph refusal regex parses only the trailing quoted group id even when ear
   assert.deepEqual(now().kept.graphOpen, ['keep']);
   assert.equal(now().graphError, '');
 });
+
+// The conversation of an exploration, as the server gives it: where it arrived, and a page of it.
+const talk = (next: number, waiting: string[] = []) => ({ token: 't', next, waiting });
+const secret = { n: 1, at: '', from: 'explorer', kind: 'ask', text: 'Valore?', id: 't-1', state: 'waiting', ask: { kind: 'secret', question: 'Valore?' } };
+
+test('the conversation goes with the run it is of: a file opened after it shows none, even with a reading still to come', async () => {
+  const said = (n: number) => ({ n, at: '', from: 'explorer', kind: 'update', text: `Passo ${n}` });
+  const file = { ...ready, context: { ...context, opened_file: 'sent.daodan', run_id: 'file-1' }, run: null, dialogue: null };
+  let late: (page: unknown) => void = () => undefined;
+  const { model, sources, now } = setup({ '/api/app/dialogue': call => (call.query.get('after') === '0'
+    ? { token: 't', next: 2, messages: [said(1)], asks: [] } : new Promise(resolve => { late = resolve; })) });
+  const texts = () => now().dialogue.messages.map(message => message.text);
+  model.start();
+  sources[0].send('app', { ...ready, dialogue: talk(2) });
+  await turn();
+  assert.deepEqual(texts(), ['Passo 1']);
+  sources[0].send('app', file);
+  assert.deepEqual(texts(), []);
+  sources[0].send('app', { ...ready, dialogue: talk(2) });  // back on the project: read again, from the start
+  await turn();
+  assert.deepEqual(texts(), ['Passo 1']);
+  sources[0].send('app', { ...ready, dialogue: talk(3) });  // more of it is being read as the file opens
+  await turn();
+  sources[0].send('app', file);
+  late({ token: 't', next: 3, messages: [said(2)], asks: [] });
+  await turn();
+  assert.deepEqual(texts(), []);
+});
