@@ -251,7 +251,7 @@ that a CI job sets only for its tests is offered to a start and never preselecte
 | --- | --- | --- |
 | `command` | the way of starting and the technology that prepares it (`family`); the Dockerfile, context and target of an image; never the words of the command | the `starts` entry |
 | `port` | number, or none; `port_declared_in` names the manifest it comes from | the port the person gave for that start, else the `starts` entry, else its Kubernetes manifests ([rule](../reference/build-tools/families/kubernetes-profiles.md#what-a-start-takes-from-the-manifests)) |
-| `variables` | names, each with its source (none where nothing chose one) and whether it has a value | Compose, `dynamic.variables_of` |
+| `variables` | names, each with its source (none where nothing chose one) and whether it has a value | Compose, `dynamic.variables_of`; what the manifests give is of one start, so another start of the folder can have its own list (`alternatives[].variables`) |
 | `files` | paths, each with what asks for it | Compose binds, the environment files the start takes |
 | `services` | names, each with the file that declares it | `dynamic.service_plans`, the Compose entry |
 | `success` | `http_answer`, `port_open`, `window` or `listener_exit_or_live_process` | the rules of [start and readiness](#4-start-and-readiness) |

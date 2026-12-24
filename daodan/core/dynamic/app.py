@@ -491,7 +491,8 @@ def plan(
             deployed = None if port else deployment.port(record, entry)
             planned_entry = {
                 **entry, **({"port": port} if port else {}),
-                **({"port": deployed[0], "port_declared_in": deployed[1]} if deployed else {}), "surface": on, "family": kind, **({"build": build} if build else {}),
+                **({"port": deployed[0], "port_declared_in": deployed[1]} if deployed else {}),
+                "surface": on, "family": kind, **({"build": build} if build else {}),
                 # A web probe is the default even for an unknown CLI. Only an actual web target requires HTTP.
                 **({("requires_http" if own or held.get(norm_root) else "surface_defaulted"): True} if on == WEB else {}),
                 "seeds": _pages(pages, root),
@@ -536,7 +537,10 @@ def plan(
     } | left_out
     gaps += _deferred(units, quiet) + _declared_deferred(record, units, left_out)
     gaps += _ui_deferred(ui_by_root, quiet, gaps)
-    beside = (needs or recipe.Needs(record, project, choices)).together(apps)
+    needs = needs or recipe.Needs(record, project, choices)
+    if project is not None or choices is not None:
+        apps = [needs.deployed(one) for one in apps]
+    beside = needs.together(apps)
     node = any(one["family"] == "node" for one in apps)
     return {
         "apps": apps,

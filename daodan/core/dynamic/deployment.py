@@ -9,6 +9,7 @@ Memory and CPU: no process is started here.
 """
 from __future__ import annotations
 
+import hashlib
 import posixpath
 
 KIND = "kubernetes"
@@ -26,22 +27,34 @@ def _place(build: dict) -> tuple:
             else ("", build.get("module") or ""))
 
 
+def _context(build: dict) -> str:
+    return posixpath.normpath(build.get("context") or ".")
+
+
+JIB = ("mvn", "gradle")  # the runners whose modules Jib builds
+
+
 def _names(record: dict, start: dict) -> set[str]:
     """The names under which the project's files build what the start runs. None where one is built from two places, or
     where one file gives two names to what it builds here: then a name does not say what runs."""
     from daodan.core.dynamic import compose_build, slot
-    if start.get("image"):
-        ours = _place(compose_build(start["image"], record))
-    else:
-        ours = ("", slot(start)[0])
+    image = compose_build(start["image"], record) if start.get("image") else {}
+    ours = _place(image) if image else ("", slot(start)[0] if start.get("runner") in JIB else "")
     if not any(ours):
         return set()
+
+    def same(build: dict) -> bool:
+        """One Dockerfile over two contexts makes two programs, and so do two services of a Compose file."""
+        other_service = image.get("compose_service") and "#services." in build["declared_in"] \
+            and build["declared_in"] != start.get("declared_in")
+        return _place(build) == ours and (not image or _context(build) == _context(image) and not other_service)
+
     places: dict[str, set[tuple]] = {}
     by_file: dict[str, set[str]] = {}
     for build in record.get("image_builds") or ():
-        name, place = _repository(build["image"]), _place(build)
-        places.setdefault(name, set()).add(place)
-        if place == ours:
+        name = _repository(build["image"])
+        places.setdefault(name, set()).add((*_place(build), _context(build) if build.get("dockerfile") else ""))
+        if same(build):
             by_file.setdefault(build["declared_in"].partition("#")[0], set()).add(name)
     if any(len(names) > 1 for names in by_file.values()):
         return set()
@@ -71,17 +84,24 @@ def _own_environment(start: dict) -> bool:
 
 def options(record: dict, start: dict):
     """`(name, option)` for each value the linked containers give a variable, as a source of variables does
-    (`dynamic.VARIABLE_SOURCES`): one option per value, with the first manifest and profile that gives it."""
-    if _own_environment(start):
-        return
-    seen = set()
-    for one in containers(record, start):
+    (`dynamic.VARIABLE_SOURCES`): one option per value, with the first manifest and profile that gives it. `partial`
+    marks one that not every linked container gives, which nobody chooses for the person."""
+    linked = [] if _own_environment(start) else containers(record, start)
+    found: dict[str, dict[str, dict]] = {}  # name -> option id -> option
+    for one in linked:
         where = f"{one['declared_in']} ({one['profile']})"
         for name, value in one["env"].items():
-            if (name, value) not in seen:
-                seen.add((name, value))
-                yield name, {"id": f"{KIND}:{where} {one['workload']}", "kind": KIND, "source": where, "value": value,
-                             "hidden": False, "other_folder": False}
+            of_name = found.setdefault(name, {})
+            if any(option["value"] == value for option in of_name.values()):
+                continue
+            at = f"{KIND}:{where} {one['workload']}/{one['container']}"
+            if at in of_name:  # two namespaces, or two kinds of workload, with the same names
+                at += f" {hashlib.sha256(value.encode()).hexdigest()[:8]}"
+            of_name[at] = {"id": at, "kind": KIND, "source": where, "value": value, "hidden": False, "other_folder": False,
+                           **({} if all(each["env"].get(name) == value for each in linked) else {"partial": True})}
+    for name, of_name in found.items():
+        for option in of_name.values():
+            yield name, option
 
 
 def manual(record: dict, start: dict) -> dict:

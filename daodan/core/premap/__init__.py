@@ -92,7 +92,7 @@ IDENTITY = {  # the fields that make two entries one fact, from the strictest to
     "profiles": (("profile", "tool", "declared_in"),),  # deployment/runtime profiles (`compose`, `profiles`)
     "image_builds": (("image", "declared_in", "context", "dockerfile", "module"),),  # an image name a project file builds
     # a container of a Kubernetes workload, with what it gives its program (`profiles`): read by `dynamic.deployment`
-    "workload_containers": (("declared_in", "profile", "tool", "workload", "container"),),
+    "workload_containers": (("declared_in", "profile", "tool", "kind", "namespace", "workload", "container"),),
     "packages": (("ecosystem", "name", "declared_in"),),  # declared package/image signs for the stack step
     "package_graphs": (("ecosystem", "path"),),  # one native resolution per workspace manifest
     "package_origins": (("ecosystem", "path"),),  # where a folder or a requirements file takes packages from (`origins`)

@@ -26,11 +26,13 @@ a secret is always supplied by the person.
 A container of a manifest belongs to a start when the project itself declares, for one build, both the image name and
 what is built:
 
-- **Skaffold**: an artifact of `skaffold diagnose`, with its Dockerfile, or its folder for a Jib build.
+- **Skaffold**: an artifact of `skaffold diagnose`, with its Dockerfile and context, or, for a Jib build, its module,
+  which a Maven or Gradle start runs.
 - **Docker Compose**: a service with both `build` and `image`.
 
 The name in the manifest, without its tag or digest, must equal the declared one. Part of a name proves nothing. A
-name built from two places, or a Dockerfile one file builds under two names, links nothing.
+name built from two places, or a Dockerfile one file builds under two names, links nothing. One Dockerfile over two
+contexts is two builds.
 
 **Example.** The shop's `skaffold.yaml` builds the image `web` from `web/Dockerfile`, and a Deployment runs `web`. The
 start of `web/Dockerfile` gets that container's port. A second Deployment runs `registry.example.com/shop/web`: nothing
@@ -39,7 +41,7 @@ in the project says that this is the same image, so Daodan takes nothing from it
 ### The port
 
 An image start that declares no port takes the one its containers answer on: the target of the Services that select the
-workload, else the only `containerPort`. All linked containers must agree on one. The order is: the person, the start's
+workload, else the only `containerPort`. A target that no container declares, in a pod of several, says nothing. All linked containers must agree on one. The order is: the person, the start's
 own declaration, Kubernetes, what the built image exposes.
 
 **Example.** The shop's `web/Dockerfile` has no `EXPOSE`, and its Service sends traffic to `targetPort: 8080`. Daodan
@@ -49,7 +51,8 @@ plans the start on 8080 and shows it before the approval. If a second profile sa
 
 They are a third profile beside the CI and the example files, and the default only where neither gives a value. A name
 with one value in every linked container is preselected. One with several is left to the person, with each value and
-where it comes from. A Compose start takes no variables from Kubernetes: its own file describes its surroundings.
+where it comes from, and so is one that a linked container does not get, or gets from a Secret. The values go into the
+container of the image, never into the one where Daodan's tools run. A Compose start takes no variables from Kubernetes: its own file describes its surroundings.
 
 A `configMapKeyRef` or `envFrom` is followed to the ConfigMap of the same rendering, else to the one of that name in the
 project's manifests, when those agree on the value.
@@ -60,9 +63,11 @@ project's manifests, when those agree on the value.
 ### What stays manual
 
 - Everything a `Secret` gives.
-- A value in clear that Daodan's secret detector finds, or whose variable is named as a credential: its last word is one
-  of `secret_mask.CREDENTIAL_WORDS`. The recipe holds the name alone.
-- What only a cluster knows: a pod's address, a ConfigMap that is not in the project or that differs between manifests.
+- A value in clear that is a credential (`secret_mask.credential`): Daodan's detector finds it or cannot check it, it is
+  an address with a password, or the last word of its variable's name, or of the name of a setting inside it, is one for
+  credentials. An empty value, `true` and `false` are not credentials. The recipe holds the name alone.
+- What only a cluster or an environment file knows: a pod's address, a value that comes from a tracked `.env` file, a
+  ConfigMap that is not in the project or that differs between manifests.
 - A file mounted from a Secret or a ConfigMap. The start does not get it, and the recipe says so.
 
 **Example.** The shop's ConfigMap holds `POSTGRES_PASSWORD: shop`. The value is weak, and the detector looks for strong

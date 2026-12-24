@@ -92,6 +92,7 @@ export type EnvOptionKind = 'ci' | 'ci-job' | 'example' | 'dotenv' | 'kubernetes
 export type EnvOption = {
   id: string; kind: EnvOptionKind; source: string; value: string | null; hidden: boolean; other_folder: boolean;
   folder?: string; step_name?: string; has_value?: boolean;
+  partial?: boolean;  // of the Kubernetes manifests: not every container that runs the command gets it, so no profile picks it
 };
 export type EnvVariable = {
   name: string; preselected: string | null; chosen: string | null; options: EnvOption[];
@@ -115,6 +116,7 @@ export type Alternative = {
   by?: Command['by']; grade?: Command['grade']; proposed_by?: 'assistant'; author?: string; surface?: string; port?: number | null;
   mode?: string | null;
   deployed?: { port: number; declared_in: string };  // of a start that declares no port: the one its Kubernetes manifests give
+  variables?: SlotVariables | null;  // of a start whose manifests give it others than its folder's list says: null where it has none
   given_port?: number;  // of a start: the port the person gave it; `port` is the one it declares
   readiness?: Readiness;  // of a start: what the server foresees; none in a file opened to read
 };

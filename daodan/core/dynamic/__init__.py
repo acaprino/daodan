@@ -1504,8 +1504,7 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
         return exact[-1]["id"] if exact else None
 
     def _manifest_default(opts: list[dict]) -> str | None:
-        given = [o for o in opts if o["kind"] == deployment.KIND]  # one per value (`deployment.options`)
-        return given[0]["id"] if len(given) == 1 else None
+        return next((o["id"] for o in opts if o["kind"] == deployment.KIND and not o.get("partial")), None)
 
     items = []
     for name in sorted(by_var):
@@ -1540,9 +1539,11 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
 
 
 def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None = None) -> dict:
-    """Resolve a `variables_of` bundle into `{env, dotenv_env, secret_env, steps}` for container execution."""
+    """Resolve a `variables_of` bundle into `{env, dotenv_env, secret_env, steps}` for container execution, and
+    `deployed_env`, the values chosen from the Kubernetes manifests: they belong to the program's own container."""
     from daodan.core.dynamic import deployment
     env: dict[str, str] = {}
+    deployed_env: dict[str, str] = {}
     dotenv_env: list[tuple[str, str]] = []
     secret_env: dict[str, str | None] = {}
     settings = _unbound_settings(record, bundle.get("root")) if bundle.get("kind") == "tests" else {}
@@ -1564,7 +1565,7 @@ def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None =
         if opt["kind"] == "ci-job" and sel in settings and name in settings[sel]:
             secret_env[name] = _given(settings[sel][name])
         elif opt["kind"] in ("ci", deployment.KIND) and opt.get("value") is not None:
-            env[name] = opt["value"]
+            (env if opt["kind"] == "ci" else deployed_env)[name] = opt["value"]
         elif opt["kind"] == "example":
             selected_example[opt["source"]].add(name)
         elif opt["kind"] == "dotenv":
@@ -1587,7 +1588,7 @@ def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None =
     candidates = _slot_steps(record, bundle.get("root", "."), bundle.get("declared_in"), _test_roots(record))
     steps = [_runnable_step(item) for item in candidates
              if item["declared_in"] in wanted_steps and not item.get("test") and not item.get("cause")]
-    return {"env": env, "dotenv_env": dotenv_env, "secret_env": secret_env, "steps": steps,
+    return {"env": env, "deployed_env": deployed_env, "dotenv_env": dotenv_env, "secret_env": secret_env, "steps": steps,
             **({"file_env": bundle["file_env"]} if bundle.get("file_env") else {})}
 
 

@@ -18,6 +18,7 @@ import json
 import re
 from configparser import ConfigParser
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from daodan.core.container import Gap
 from daodan.secrets import catalog, engine
@@ -151,18 +152,29 @@ def masked(text: str, name: str, *also: str, secrets: set[str] | None = None) ->
 # (`PGPASSWORD`). Measured on the reference corpus in the ADR of 24 December 2026 on Kubernetes manifests.
 CREDENTIAL_WORDS = ("password", "passwd", "passphrase", "secret", "token", "apikey")
 CREDENTIAL_SHORT = {"pass", "pw", "pwd", "key", "pat", "dsn", "credential", "credentials"}
-WORDS = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+")  # a variable's name: no grammar gives its words
+WORDS = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+")  # a variable's name, without its numbers: no grammar gives its words
+# A setting inside a value (a JDBC address, `host=db password=...`, `-Dspring.datasource.password=...`): each driver has
+# its own form, and none is said beside the value.
+SETTING = re.compile(r"([\w.-]+)\s*=\s*([^;&\s]+)")
 
 
 @functools.lru_cache(maxsize=4096)
 def credential(name: str, value: str) -> bool:
     """Whether the value a project writes in clear for the variable `name` is left to the person. The engine knows the
-    shape of a credential and leaves short words out, which a manifest often holds, so the name counts too. A value
-    that could not be checked is one."""
+    shape of a credential and leaves short words out, which a manifest often holds, so the name counts too, of the
+    variable and of a setting its value holds, and so does the password of an address. A value that could not be
+    checked is one."""
     if not value or value.lower() in ConfigParser.BOOLEAN_STATES and not value.isdigit():
         return False
     last = ([word.lower() for word in WORDS.findall(name)] or [""])[-1]
     if last in CREDENTIAL_SHORT or last.endswith(CREDENTIAL_WORDS):
+        return True
+    try:
+        if urlsplit(value.removeprefix("jdbc:")).password:
+            return True
+    except ValueError:  # no address
+        pass
+    if any(credential(*setting) for setting in SETTING.findall(value)):
         return True
     try:
         return bool(masked(f"{name}={value}\n", ".env")["found"])

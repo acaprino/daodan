@@ -42,7 +42,10 @@ function othersWords({ kind, gap, about, state }: ReadinessReason): string {
   switch (kind) {
     case 'variable_not_selected':
       if (gap === 'chosen_source_gone') return `La fonte scelta per ${about} non c’è più. L’avvio prova senza: se serve, scrivi il valore con «Aggiungi variabile».`;
+      if (gap === 'manual_secret') return `Nei manifesti Kubernetes ${about} è un segreto: Daodan non lo riporta. L’avvio prova senza: se serve, scrivilo con «Aggiungi variabile».`;
+      if (gap === 'manual_cluster') return `Nei manifesti Kubernetes il valore di ${about} dipende dal cluster, oppure non è uno solo. L’avvio prova senza: se serve, scrivilo con «Aggiungi variabile».`;
       return `La CI calcola ${about} e Daodan non ne conosce il valore. L’avvio prova senza: se serve, scrivilo con «Aggiungi variabile».`;
+    case 'variable_sources_disagree': return `Le fonti danno a ${about} valori diversi. L’avvio prova senza: se serve, scrivila con «Aggiungi variabile».`;
     case 'deployment_file_missing': return `In Kubernetes l’app trova un file in ${about}, che qui non c’è. L’avvio prova senza.`;
     case 'deployment_config_missing': return `I manifesti Kubernetes prendono variabili da ${about}, che nel progetto non c’è. L’avvio prova senza: se servono, scrivile con «Aggiungi variabile».`;
     case 'value_missing': return `Manca il valore di ${about}: scrivilo con «Aggiungi variabile».`;

@@ -302,7 +302,7 @@ test('the memory of the project\'s containers: the field shows what is kept, and
 const lacking = (reasons: ReadinessReason[], more: Partial<Alternative> = {}, items: SlotVariables['items'] = []): Plan => ({
   ...PLAN,
   actions: [{ ...PLAN.actions.find(action => action.kind === 'explore')!, variables: [
-    { kind: 'starts', root: 'web', runner: null, profiles: [], default_profile: null, profile: null, items, ci_steps: [] },
+    { kind: 'starts', root: 'web', runner: null, profiles: ['ci', 'example', 'kubernetes'], default_profile: null, profile: null, items, ci_steps: [] },
   ], alternatives: [{
     kind: 'starts', root: 'web', source: 'project', declared_in: 'web/Dockerfile', argv: null, mode: 'image', surface: 'web', port: null,
     unit: null, preselected: true, chosen: false,
@@ -401,6 +401,37 @@ test('what the Kubernetes manifests give a start is shown with its place, and wh
   assert.match(fields.DB_PASSWORD, /è un segreto/);
   assert.match(others[0], /un file in \/keys/);
   assert.deepEqual(undecided, ['DB_PASSWORD']);
+  // One that not every container gets is offered, and no profile picks it.
+  const some = lacking([], { port: 80 }, [{ ...items[1], options: [{ ...option('web'), partial: true }] }]);
+  assert.equal(slotOf(some, { profile: 'kubernetes', vars: {} }).variables!.items[0].pick, ENV_NONE);
+});
+
+test('the variables shown are those of the start picked, and what was chosen for another one is not sent', () => {
+  const option = { id: 'kubernetes:k8s/web.yaml (k8s) web/main', kind: 'kubernetes' as const, source: 'k8s/web.yaml (k8s)', value: 'web', hidden: false, other_folder: false };
+  const mode = { name: 'MODE', preselected: option.id, chosen: option.id, options: [option] };
+  const secret = { name: 'DB_PASSWORD', preselected: null, chosen: null, options: [], manual: 'secret' as const };
+  const plan = lacking([], { port: 80 }), [image] = plan.actions[0].alternatives!;
+  const own = { kind: 'starts' as const, root: 'web', runner: null, profiles: ['kubernetes' as const], default_profile: 'kubernetes' as const,
+    profile: 'kubernetes' as const, items: [mode, secret], ci_steps: [] };
+  const other: Alternative = { ...image, declared_in: 'web/Dockerfile.prod', preselected: false, variables: own,
+    readiness: { state: 'to_verify', reasons: [{ ...doubt('variable_not_selected', 'DB_PASSWORD'), gap: 'manual_secret' }] } };
+  const both = { ...plan, actions: [{ ...plan.actions[0], alternatives: [image, other] }] };
+  const second = commandList(both)[0].slots[0].choices[1].value;
+  const at = (pick: string, draft: EnvDraft = {}) => commandList(both, { [WEB]: pick }, { [WEB]: draft })[0].slots[0];
+  assert.deepEqual(at(second).variables!.items.map(({ name, pick }) => [name, pick]), [['DB_PASSWORD', ENV_NONE], ['MODE', option.id]]);
+  assert.match(at(second).start!.fields.DB_PASSWORD, /è un segreto/);
+  const first = commandList(both)[0].slots[0].pick, draft: EnvDraft = { profile: 'kubernetes', vars: { MODE: option.id } };
+  assert.deepEqual(at(first, draft).variables!.items, []);
+  const taken = { ...both, actions: [{ ...both.actions[0], variables: [{ ...own, profiles: ['ci' as const], profile: 'ci' as const, default_profile: 'ci' as const,
+    items: [{ ...mode, preselected: null, chosen: null, options: [] }] }] }] };
+  const back = commandList(taken, {}, { [WEB]: draft });
+  assert.deepEqual([back[0].slots[0].variables!.profile, back[0].slots[0].variables!.items[0].pick], ['ci', ENV_NONE]);
+  assert.ok(!('env' in runBody(back, { [WEB]: draft }).choices[0]));
+  // A start its manifests give nothing has no list, and a name without a field still has its words.
+  const none = { ...both, actions: [{ ...both.actions[0], alternatives: [image, { ...other, variables: null }] }] };
+  const shown = commandList(none, { [WEB]: second })[0].slots[0];
+  assert.equal(shown.variables, null);
+  assert.match(shown.start!.others[0], /DB_PASSWORD è un segreto/);
 });
 
 test('a variable of a start nobody chose is not sent as left out, and «Non impostata» is, also after a reload', () => {

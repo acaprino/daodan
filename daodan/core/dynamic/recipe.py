@@ -132,6 +132,16 @@ class Needs:
                 cached_examples=self._held.get("examples"))
         return self._bundles[folder]
 
+    def deployed(self, one: dict) -> dict:
+        """`one` with the values chosen from its Kubernetes manifests, for an image: they are its container's alone, as
+        those of its Compose file, and never reach the container in which Daodan's tools run. A process gets them in `of`."""
+        from daodan.core import dynamic
+        if not one.get("image") or not self.record.get("workload_containers"):
+            return one
+        folder = dynamic.slot(one)[0]
+        chosen = dynamic.resolve_env(self.variables(folder), self.record, self.values(folder))["deployed_env"]
+        return {**one, "image": {**one["image"], "env": {**(one["image"].get("env") or {}), **chosen}}} if chosen else one
+
     def of(self, one: dict) -> dict:
         """What one start gets: `{services, env, steps, paths, gaps, dotenv_env, file_env, user_vars}`, or
         `unavailable` with the reason it cannot get its private settings."""
@@ -174,7 +184,7 @@ class Needs:
         steps = [step for number, step in enumerate(steps) if step not in steps[:number]]
         written = [(folder, name) for name in sorted(resolved["secret_env"])]
         return {
-            **found, "env": resolved["env"], "steps": steps if explicit else steps or stepped["steps"],
+            **found, "env": {**resolved["env"], **({} if one.get("image") else resolved["deployed_env"])}, "steps": steps if explicit else steps or stepped["steps"],
             "gaps": [*found["gaps"], *(gap for gap in bundle.get("gaps", ()) if gap not in stepped["gaps"])],
             "dotenv_env": resolved["dotenv_env"],
             **({"file_env": resolved["file_env"]} if resolved.get("file_env") else {}),
@@ -356,7 +366,8 @@ def _variables(start: dict, bundle: dict, choice: dict, of_tests: set[str], fact
                beside: dict) -> tuple[list[dict], list[dict]]:
     """The names the start gets, each with its source, and a doubt for each name it may need and does not get: one a
     source of its folder gives and nothing selects, one the person chose from a source that is gone, one the CI computes,
-    one an image does not receive, one the manifests give and Daodan leaves to the person (`manual`). A name the person left out, or that a file they chose carries, is no doubt.
+    one an image does not receive, one the manifests give and Daodan leaves to the person (`manual`). A name the person
+    left out, or that a file they chose carries, is no doubt.
     `has_value` is None where only the container reads the file."""
     from daodan.core.dynamic import _given, deployment
     image, asked = start.get("image") or {}, choice.get("env") or {}

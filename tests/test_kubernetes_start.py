@@ -14,7 +14,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from daodan.core import commands, dynamic, premap, secret_mask  # noqa: E402
-from daodan.core.dynamic import app, deployment, recipe  # noqa: E402
+from daodan.core.dynamic import app, deployment, recipe, runner  # noqa: E402
+from daodan.core.pipeline import plan  # noqa: E402
 from daodan.core.premap import compose, profiles  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 from test_codebase_map_dynamic_app import image_start, start  # noqa: E402
@@ -82,8 +83,13 @@ def read(tmp_path: Path, *rendered: str | None, starts: list[dict] = (WEB,), fil
 
 
 def given(record: dict, project: Path, choices: list[dict] | None = None) -> dict:
-    """The variables the run gets."""
-    return app.plan(record, project=project, picked=choices, choices=choices)["beside"]["env"]
+    """The variables the one start of the run gets: an image in its own container, a process in the run's."""
+    planned = app.plan(record, project=project, picked=choices, choices=choices)
+    [one] = planned["apps"]
+    if not one.get("image"):
+        return planned["beside"]["env"]
+    assert planned["beside"]["env"] == {}  # Daodan's own tools run there
+    return one["image"].get("env") or {}
 
 
 def row(record: dict, choices: list[dict] | None = None) -> dict:
@@ -144,6 +150,33 @@ def test_a_name_that_does_not_say_what_it_is_built_from_links_nothing(tmp_path):
     assert not any(deployment.containers(one, WEB) for one in (two_places, two_names, other_stage))
 
 
+def test_one_dockerfile_over_two_contexts_or_in_two_services_is_two_programs(tmp_path):
+    record = read(tmp_path, deployment_of("api") + SERVICE)
+    shared = {"dockerfile": "docker/Dockerfile"}
+    names = [{**shared, "image": name, "context": name, "declared_in": f"{name}/compose.yml#services.{name}"} for name in ("web", "api")]
+    starts = {name: {**WEB, "root": name, "image": {**shared, "context": name}} for name in ("web", "api")}
+    record["image_builds"] = names
+    assert deployment.containers(record, starts["api"]) and not deployment.containers(record, starts["web"])
+    service = {**starts["web"], "declared_in": "web/compose.yml#services.web",
+               "image": {**starts["web"]["image"], "compose_service": "web", "compose_file": "web/compose.yml"}}
+    record["image_builds"] = [names[0], {**names[1], "context": "web"}]
+    assert not deployment.containers(record, service)
+
+
+def test_only_a_service_of_its_namespace_reaches_a_workload(tmp_path):
+    other = SERVICE.replace("{name: web}", "{name: web, namespace: admin}", 1).replace("targetPort: http", "targetPort: 9999")
+    web = deployment_of().replace("{name: web}", "{name: web, namespace: shop}", 1)
+    assert deployment.port(read(tmp_path / "apart", web + other + SERVICE), WEB) == (8080, "skaffold.yaml")
+
+
+def test_a_target_that_no_container_declares_leaves_the_port_to_verify(tmp_path):
+    beside = "        - {name: proxy, image: envoy}\n"
+    one_port = deployment_of().replace("{name: http, containerPort: 8080}, ", "")
+    for number, (pod, target) in enumerate(((one_port + beside, "8080"), (deployment_of(), "[http]"), (deployment_of(), "{{ port }}"))):
+        record = read(tmp_path / str(number), pod + SERVICE.replace("targetPort: http", f"targetPort: {target}"))
+        assert deployment.containers(record, WEB) and ("image_port", "port", None) in reasons(row(record))
+
+
 def test_what_a_profile_builds_is_known_even_where_its_rendering_fails(tmp_path):
     record = read(tmp_path, None)
     assert [gap["kind"] for gap in record["gaps"]] == ["model_failed"]
@@ -152,11 +185,12 @@ def test_what_a_profile_builds_is_known_even_where_its_rendering_fails(tmp_path)
 
 
 def test_a_jib_build_ties_the_manifest_to_the_module_it_names(tmp_path):
-    process = start("src/ledger", "start")
+    process = start("src/ledger", "start", runner="mvn")
     record = read(tmp_path, deployment_of("ledger", "{name: VERSION, value: v1}"), starts=[process])
     [one] = app.plan(record)["apps"]
     assert "port_declared_in" not in one  # a process shows its own
     assert given(record, tmp_path) == {"VERSION": "v1"}
+    assert not deployment.containers(record, start("src/ledger", "start"))  # Jib builds no npm script
 
 
 def test_compose_names_the_image_of_its_build_and_keeps_its_own_surroundings(tmp_path):
@@ -171,7 +205,7 @@ def test_compose_names_the_image_of_its_build_and_keeps_its_own_surroundings(tmp
              "stdout": "web\n" if "--services" in one["argv"] else json.dumps({"services": served})} for one in asked])["facts"]
     record = {**read(tmp_path / "k8s", deployment_of("shop/web:latest", "{name: DB, value: postgres.shop}") + SERVICE),
               "image_builds": facts["image_builds"], "starts": facts["starts"]}
-    assert app.plan(record)["apps"][0]["port"] == 8080 and given(record, tmp_path) == {}
+    assert app.plan(record)["apps"][0]["port"] == 8080 and given(record, tmp_path) == {"DB": "db"}
 
 
 # --- the variables --------------------------------------------------------------------------------------------------
@@ -190,6 +224,89 @@ def test_a_value_every_profile_gives_is_chosen_and_two_values_wait_for_the_perso
     [offer] = dynamic.offered(None, record)
     choice = {key: value for key, value in offer.items() if key != "deployed"} | {"env": {"LOG": log["options"][1]["id"]}}
     assert given(record, tmp_path, [choice]) == {"MODE": "web", "LOG": "debug"}
+
+
+TWO = "{name: LOG, value: info}", "{name: LOG, value: debug}"
+
+
+def two_files(tmp_path):
+    return read(tmp_path, "", files={"k8s/dev.yaml": deployment_of(env=TWO[0]), "k8s/prod.yaml": deployment_of(env=TWO[1])})
+
+
+def two_containers(tmp_path):
+    return read(tmp_path, deployment_of(env=TWO[0]) + f"        - {{name: worker, image: web, env: [{TWO[1]}]}}\n")
+
+
+def two_namespaces(tmp_path):
+    return read(tmp_path, "---\n".join(deployment_of(env=env).replace("{name: web}", f"{{name: web, namespace: {space}}}", 1)
+                                       for env, space in zip(TWO, ("dev", "prod"), strict=True)))
+
+
+@pytest.mark.parametrize("read_two", [two_files, two_containers, two_namespaces])
+def test_two_values_wait_for_the_person_wherever_they_stand(tmp_path, read_two):
+    record = read_two(tmp_path)
+    assert given(record, tmp_path) == {}
+    assert ("variable_sources_disagree", "LOG", None) in reasons(row(record))
+    [log] = dynamic.variables_of(record, None, "starts", "web")["items"]
+    assert [one["value"] for one in log["options"]] == ["info", "debug"]
+    if read_two is two_files:
+        assert [one["source"] for one in log["options"]] == ["k8s/dev.yaml (k8s)", "k8s/prod.yaml (k8s)"]
+
+
+@pytest.mark.parametrize("other, gap", [
+    ("{name: DB, valueFrom: {secretKeyRef: {name: s, key: k}}}", "manual_secret"),
+    ("{name: DB, valueFrom: {fieldRef: {fieldPath: status.podIP}}}", "manual_cluster"), ("", None)])
+def test_a_value_one_container_does_not_get_is_offered_and_not_chosen(tmp_path, other, gap):
+    record = read(tmp_path, deployment_of(env="{name: DB, value: sqlite}") + SERVICE, deployment_of(env=other) + SERVICE)
+    assert given(record, tmp_path) == {}
+    assert reasons(row(record)) == {("variable_not_selected", "DB", gap)}
+    [item] = dynamic.variables_of(record, None, "starts", "web")["items"]
+    assert [one["value"] for one in item["options"]] == ["sqlite"]
+
+
+def test_two_configmaps_of_one_name_in_a_folder_give_no_value(tmp_path):
+    env = "{name: LOG, valueFrom: {configMapKeyRef: {name: c, key: l, optional: true}}}"
+    record = read(tmp_path, "", files={f"k8s/{name}.yaml": deployment_of(env=env) + config("c", l=level) + SERVICE
+                                       for name, level in (("dev", "debug"), ("prod", "info"))})
+    assert given(record, tmp_path) == {}
+    assert reasons(row(record)) == {("variable_not_selected", "LOG", "manual_cluster")}
+
+
+def test_an_optional_reference_that_is_there_replaces_an_earlier_value(tmp_path):
+    env = "{name: USER, valueFrom: {secretKeyRef: {name: s, key: u, optional: true}}}"
+    secret = "\n---\nkind: Secret\nmetadata: {name: s}\nstringData: {u: x}\n"
+    manifest = deployment_of(env=env, container="envFrom: [{configMapRef: {name: c}}]") + config("c", USER="placeholder") + SERVICE
+    assert given(read(tmp_path / "absent", manifest), tmp_path) == {"USER": "placeholder"}
+    record = read(tmp_path / "there", manifest + secret)
+    assert given(record, tmp_path) == {} and reasons(row(record)) == {("variable_not_selected", "USER", "manual_secret")}
+
+
+def test_a_template_and_the_stand_in_of_an_environment_file_are_no_values(tmp_path):
+    stand_in = f"./daodan-dotenv-{b'.env'.hex()}-{b'LOG'.hex()}"
+    record = read(tmp_path, deployment_of(env=f"{{name: LOG, value: {stand_in}}}, {{name: LEVEL, value: {{{{ level }}}}}}") + SERVICE)
+    assert given(record, tmp_path) == {}
+    assert reasons(row(record)) == {("variable_not_selected", name, "manual_cluster") for name in ("LOG", "LEVEL")}
+
+
+def test_the_values_of_an_image_leave_the_other_starts_beside_it(tmp_path):
+    record = read(tmp_path, deployment_of(env="{name: NODE_OPTIONS, value: --require ./tracing.js}") + SERVICE,
+                  starts=[start("a", "start"), WEB])
+    planned = app.plan(record, project=tmp_path)
+    assert "per_app" not in planned["beside"] and planned["beside"]["env"] == {}
+    [image] = [one["image"] for one in planned["apps"] if one.get("image")]
+    assert runner.image_service(0, {"image": image}, "tag", 8080, {}, [])["env"] == {"NODE_OPTIONS": "--require ./tracing.js"}
+
+
+def test_each_start_of_a_folder_lists_its_own_variables(tmp_path):
+    record = read(tmp_path, deployment_of(env="{name: MODE, value: web}, "
+                                          "{name: DB_PASSWORD, valueFrom: {secretKeyRef: {name: s, key: k}}}") + SERVICE,
+                  starts=[start("web", "start"), WEB])
+    shown = plan._alternatives(dynamic.offered(None, record), (), None)
+    listed = plan._listed(shown, None, {"record": record, "project": None, "tracked": {}, "user_values": {}, "examples": {}, "gaps": []})
+    native, image = sorted(listed["alternatives"], key=lambda one: one["mode"] == "image")
+    assert native["preselected"] and listed["variables"] == [] and "variables" not in native
+    assert [(item["name"], item.get("manual"), bool(item["chosen"])) for item in image["variables"]["items"]] == [
+        ("DB_PASSWORD", "secret", False), ("MODE", None, True)]
 
 
 def test_the_example_files_stay_the_default_where_they_give_a_value(tmp_path):
@@ -241,6 +358,15 @@ def test_one_address_with_a_password_does_not_take_the_other_values_from_the_map
     assert record["profiles"][0]["config"]["configmaps"]["demo"] == {"DB_URI": profiles.MASKED, "GREETING": "hello"}
 
 
+def test_a_secret_on_a_line_of_its_own_is_masked_beside_an_address(tmp_path):
+    key = "AKIA" + "Z7QXW2MNB4LKJ6HD"
+    held = {"DB_URI": "postgresql://shop:Vq7-long-pass@db:5432/shop", "NOTES": f"x\n{key}\n", "GREETING": "hello"}
+    record = read(tmp_path, config("demo", **held))
+    assert key not in json.dumps(record) and record["profiles"][0]["config"]["configmaps"]["demo"]["GREETING"] == "hello"
+    withheld = read(tmp_path / "key", config("demo", **held, **{key: "x"}))
+    assert key not in json.dumps(withheld)
+
+
 def test_the_person_settles_a_manual_variable(tmp_path):
     record = read(tmp_path, deployment_of(env="{name: DB_PASSWORD, valueFrom: {secretKeyRef: {name: db, key: p}}}") + SERVICE)
     choice = {key: value for key, value in dynamic.offered(None, record)[0].items() if key != "deployed"}
@@ -259,6 +385,11 @@ def test_a_file_a_secret_mounts_is_said(tmp_path):
     ("POSTGRES_PASSWORD", "a", True), ("PGPASSWORD", "a", True), ("clientSecret", "a", True), ("API_KEY", "a", True),
     ("spring.datasource.password", "a", True), ("DB_URI", "postgresql://u:long-pass@h/d", True),
     ("TOKEN_EXPIRY_SECONDS", "3600", False), ("PUB_KEY_PATH", "/tmp/key", False), ("MAX_OUTPUT_TOKENS", "4096", False),
+    ("DB_PASSWORD2", "a", True), ("DB_PASSWORD_1", "a", True), ("OAUTH2", "a", False),
+    ("DB_URL", "postgresql://shop:shop@db/shop", True), ("CACHE", "redis://:pw@cache:6379", True),
+    ("DB_URL", "jdbc:postgresql://db/a?user=shop&password=shop", True), ("DB", "host=db password=shop", True),
+    ("DB", "Server=db;User Id=sa;Password=shop", True), ("JAVA_OPTS", "-Xmx1g -Ddb.password=shop", True),
+    ("DB_URL", "jdbc:postgresql://db:5432/shop?ssl=true", False), ("PAGE", "http://[shop", False),
     ("MONKEY", "a", False), ("DB_PASSWORD", "", False), ("RESET_PASSWORD", "true", False), ("DB_PASSWORD", "1", True)])
 def test_a_credential_is_known_by_its_shape_or_by_the_last_word_of_its_name(name, value, withheld):
     assert secret_mask.credential(name, value) is withheld

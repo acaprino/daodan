@@ -363,7 +363,7 @@ def test_unchecked_overlays_are_withheld_together_without_losing_workloads(tmp_p
 
     monkeypatch.setattr(secret_mask, "masked", failed)
     record = premap.write(manifest, sources=(profiles.FILES_READER,))
-    assert len(scans) == 3 and "private-dev" in scans[0] and "private-prod" in scans[0]  # the overlays together
+    assert len(scans) == 5 and "private-dev" in scans[0] and "private-prod" in scans[0]  # the overlays together
     assert "private-" not in scans[-1]  # then the source's words, where the pre-map keeps them (`premap._run`)
     assert "private-" not in json.dumps(record)
     assert [item["units"] for item in record["profiles"]] == [["web"], []]

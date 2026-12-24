@@ -26,7 +26,7 @@ CASES = ("anything-llm", "apache-answer", "atuin", "bank-of-anthos", "beszel", "
 
 def measured(case: str) -> dict:
     from daodan.core import container_runner, premap, snapshot
-    from daodan.core.dynamic import deployment, variables_of
+    from daodan.core.dynamic import deployment
     from daodan.core.premap import compose, dockerfile, profiles, renovate
     from real_build_tools import checkout_source
 
@@ -44,7 +44,9 @@ def measured(case: str) -> dict:
     for start in record.get("starts") or ():
         held = deployment.containers(record, start)
         linked += held
-        named = {name for name, _ in deployment.options(record, start)}
+        given = list(deployment.options(record, start))
+        named = {name for name, _ in given}
+        chosen = {name for name, option in given if not option.get("partial")}
         left = deployment.manual(record, start)
         found = deployment.port(record, start)
         starts.append({
@@ -52,8 +54,7 @@ def measured(case: str) -> dict:
             "port": start.get("port"), "deployed": found and {"port": found[0], "declared_in": found[1]},
             "linked": sorted({f"{one['declared_in']} ({one['profile']}) {one['workload']}/{one['container']}" for one in held}),
             "ports": sorted({port for one in held for port in one["ports"]}),
-            "values": sorted(named), "disagree": sorted(item["name"] for item in variables_of(
-                record, None, "starts", start["root"], choice=None)["items"] if len(item["options"]) > 1),
+            "chosen": sorted(chosen), "offered": sorted(named - chosen),
             "marked_secret": sorted(named & secret), "manual": left["variables"], "files": left["files"],
             "unread": left["unread"]})
     containers = record.get("workload_containers") or []

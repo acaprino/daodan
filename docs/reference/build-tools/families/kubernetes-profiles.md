@@ -56,19 +56,24 @@ Beside the profiles, the two sources state facts that the starts read and the ma
 - `workload_containers`: each container of a workload with its `image`, the `ports` it answers on, its literal `env`,
   the names left to the person (`manual`, `secret` or `cluster`), the `files` mounted from a Secret or a ConfigMap and
   the `unread` configurations that the project does not hold.
-- `image_builds`: the name a project file gives to an image it builds, with its `dockerfile` and `target` or, for Jib,
-  its `module`. Skaffold's artifacts and the Compose services with both `build` and `image` state them.
+- `image_builds`: the name a project file gives to an image it builds, with its `context`, `dockerfile` and `target` or,
+  for Jib, its `module`. Skaffold's artifacts and the Compose services with both `build` and `image` state them.
 
-`daodan/core/dynamic/deployment.py` joins the two where the names are equal without tag and digest. An image start that
-declares no port gets the one its containers answer on, and the variables become the profile `kubernetes` of
-`dynamic.variables_of`.
+`daodan/core/dynamic/deployment.py` joins the two where the names are equal without tag and digest and the start builds
+the same Dockerfile over the same context. A Jib module is a start of Maven or Gradle. An image start that declares no
+port gets the one its containers answer on, and the variables become the profile `kubernetes` of `dynamic.variables_of`.
+A value that not every linked container gets is offered (`partial`) and never preselected.
+
+The values reach the container of the image alone. Those of a Jib module reach its process, which shares the container
+with Daodan's tools as every process start does.
 
 **Example.** The shop's `skaffold.yaml` builds `web` from `web/Dockerfile`, and a Deployment runs `web` behind a Service
 whose `targetPort` is 8080. The list of commands shows port 8080 for `web/Dockerfile`, and `LOG_LEVEL=info` chosen from
 «Kubernetes». `DB_PASSWORD` comes from a Secret: the list asks the person for it.
 
 A Service's `targetPort` counts before `containerPort`, which Kubernetes treats as information. In a pod of several
-containers a numeric target counts only for the container that declares it.
+containers a numeric target counts only for the container that declares it, and a target that none declares leaves the
+port to verify. A Service of another namespace selects nothing where both state one.
 
 ## Dependencies, index and run
 
