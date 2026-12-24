@@ -194,7 +194,8 @@ def opened(talk: Talk) -> None:
             if len(_typed(password)) < vault.LEAST_PASSWORD:
                 said = f"Servono almeno {vault.LEAST_PASSWORD} caratteri."
                 continue
-            again = talk.password("again", "Ripeti la password della cassaforte", "Così un errore di battitura si vede subito.")
+            again = talk.password("again", "Ripeti la password della cassaforte",
+                                  "Così un errore di battitura si vede subito.")
             if again is None:
                 break
             if _typed(again) != _typed(password):
@@ -444,7 +445,7 @@ def explore(run: Callable[..., dict], record: dict, picks: list[dict],
             seen = merged(seen, last, again)
             for start in again if last["state"] == "ran" else ():
                 if dynamic.slot(start)[0] in before - _explored(last):
-                    logins[id(start)] = 2  # not explored this time: nothing says that the pair is wrong, so it is not asked again
+                    logins[id(start)] = 2  # not explored this time: nothing says that the pair is wrong
         return seen, last
     finally:
         talk.end()
