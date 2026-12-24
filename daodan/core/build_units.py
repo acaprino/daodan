@@ -744,10 +744,13 @@ def _hcl_modules(text):
     body = next((child for child in root.named_children if child.type == "body"), None)
 
     def literal(node):
-        if (node is not None and node.type == "string_lit" and node.named_children
-                and all(child.type == "template_literal" for child in node.named_children)):
-            value = "".join(said(child) for child in node.named_children)
-            if value and "\\" not in value:
+        if node is None or node.type != "string_lit" or node.has_error:
+            return None
+        parts = [child for child in node.named_children
+                 if child.type not in ("quoted_template_start", "quoted_template_end")]
+        if parts and all(child.type == "template_literal" for child in parts):
+            value = "".join(said(child) for child in parts)
+            if value and "\\" not in value and "${" not in value and "%{" not in value:
                 return value
         return None
 
