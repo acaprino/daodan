@@ -2271,7 +2271,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@usebruno/js",
       "root": "packages/bruno-js",
       "argv": [
@@ -2286,7 +2286,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@usebruno/js",
       "root": ".",
       "argv": [
@@ -2386,7 +2386,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@usebruno/sqlite",
       "root": "packages/bruno-sqlite",
       "argv": [
@@ -2405,7 +2405,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@usebruno/sqlite",
       "root": "packages/bruno-sqlite",
       "argv": [
@@ -5139,7 +5139,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "whole_system": true,
       "root": ".",
@@ -5253,7 +5253,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@usebruno/common",
       "root": "packages/bruno-common",
       "argv": [
@@ -5277,7 +5277,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@usebruno/converters",
       "root": "packages/bruno-converters",
       "argv": [
@@ -5301,7 +5301,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@usebruno/filestore",
       "root": "packages/bruno-filestore",
       "argv": [
@@ -5325,7 +5325,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@usebruno/io",
       "root": "packages/bruno-io",
       "argv": [
@@ -5349,7 +5349,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@usebruno/query",
       "root": "packages/bruno-query",
       "argv": [
@@ -5373,7 +5373,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@usebruno/requests",
       "root": "packages/bruno-requests",
       "argv": [
@@ -5443,6 +5443,406 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "cross-env",
+        "NODE_OPTIONS=--max_old_space_size=4096",
+        "npx",
+        "eslint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:100",
+      "has": "cross-env NODE_OPTIONS=\\\"--max_old_space_size=4096\\\" npx eslint",
+      "also_in": [
+        ".github/workflows/lint-checks.yml:24"
+      ],
+      "what": "Lints the whole repository with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "cross-env",
+        "NODE_OPTIONS=--max_old_space_size=4096",
+        "npx",
+        "eslint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:101",
+      "has": "cross-env NODE_OPTIONS=\\\"--max_old_space_size=4096\\\" npx eslint --fix",
+      "also_in": [
+        "package.json:108"
+      ],
+      "what": "Lints the repository with ESLint and fixes what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/common",
+      "root": "packages/bruno-common",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-common/package.json:31",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/converters",
+      "root": "packages/bruno-converters",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-converters/package.json:13",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bruno",
+      "root": "packages/bruno-electron",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-electron/package.json:14",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/filestore",
+      "root": "packages/bruno-filestore",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-filestore/package.json:14",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/io",
+      "root": "packages/bruno-io",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-io/package.json:14",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/query",
+      "root": "packages/bruno-query",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-query/package.json:16",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/requests",
+      "root": "packages/bruno-requests",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-requests/package.json:14",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/sqlite",
+      "root": "packages/bruno-sqlite",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-sqlite/package.json:27",
+      "has": "rimraf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@usebruno/schema-types",
+      "root": "packages/bruno-schema-types",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-schema-types/package.json:15",
+      "has": "rm -rf dist",
+      "what": "Deletes the built files of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npx",
+        "nano-staged"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/pre-commit:1",
+      "has": "npx nano-staged",
+      "what": "The Git pre-commit hook: lints and fixes the staged scripts, by running lint:fix on them.",
+      "in_daodan": "not measured",
+      "note": "When a SQLite migration is staged, the hook also writes SCHEMA.md again."
+    },
+    {
+      "kind": "checks",
+      "unit": "@usebruno/js",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "generate:script-api",
+        "--workspace=packages/bruno-js",
+        "--",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint-checks.yml:29",
+      "has": "npm run generate:script-api --workspace=packages/bruno-js -- --check",
+      "what": "Checks that the kept type declarations of the script API match the comments of the sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/pr-checkout.js",
+        "<pr-number>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/pr-checkout.js:10",
+      "has": "node scripts/pr-checkout.js <pr-number>",
+      "what": "Downloads a pull request into a Git worktree of its own beside the repository, for a maintainer who reviews it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/changed-packages.js",
+        "<ref>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/changed-packages.js:10",
+      "has": "node scripts/changed-packages.js <ref>",
+      "what": "Lists the packages changed since a commit or a tag, with those they depend on and those that depend on them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/count-locs.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/count-locs.js:1",
+      "has": "#!/usr/bin/env node",
+      "what": "Counts the files and the lines of code of each package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "merge-reports",
+        "--config=playwright.merge.config.ts",
+        "./all-blob-reports"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests-linux.yml:161",
+      "has": "npx playwright merge-reports --config=playwright.merge.config.ts ./all-blob-reports",
+      "what": "Joins the reports of the end-to-end test jobs into one HTML report.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "show-trace",
+        "test-results/trace-*.zip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/playwright-testing-guide.md:595",
+      "has": "npx playwright show-trace test-results/trace-*.zip",
+      "from_docs": true,
+      "what": "Opens the recorded trace of an end-to-end test, to see step by step what happened.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@usebruno/cli",
+      "root": ".",
+      "argv": [
+        "bru",
+        "--version"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-bru-cli.yml:37",
+      "has": "bru --version",
+      "what": "Checks that the published command line just installed starts, by printing its version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "node",
+        ".github/scripts/detect-flaky-tests.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/flaky-test-detector.yml:74",
+      "has": "node .github/scripts/detect-flaky-tests.js",
+      "what": "Reads the results of the end-to-end tests and lists those that failed or passed only when repeated.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "node",
+        ".github/scripts/comment-on-flaky-tests.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/flaky-test-detector.yml:79",
+      "has": "node .github/scripts/comment-on-flaky-tests.js",
+      "also_in": [
+        ".github/workflows/flaky-test-detector.yml:84"
+      ],
+      "what": "Prepares the comment that warns when a pull request changes one of those tests; the next step posts it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "cp",
+        "${logs[@]}",
+        "keycloak-logs/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/auth/oauth2/collect-keycloak-logs/action.yml:20",
+      "has": "cp \"${logs[@]}\" keycloak-logs/",
+      "also_in": [
+        ".github/workflows/tests-linux.yml:261",
+        ".github/workflows/tests-macos.yml:190",
+        ".github/workflows/tests-windows.yml:202"
+      ],
+      "what": "Gathers the logs of the Keycloak server of the OAuth 2 tests, which the next step uploads.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "bruno-keycloak"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/tests/auth/oauth2/README.md:33",
+      "has": "docker rm -f bruno-keycloak",
+      "from_docs": true,
+      "what": "Stops and deletes the Keycloak container of the OAuth 2 tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "git",
+        "commit",
+        "-m",
+        "chore: update ${{ matrix.os-name }} benchmark baseline"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/benchmarks.yml:76",
+      "has": "git commit -m \"chore: update ${{ matrix.os-name }} benchmark baseline\"",
+      "what": "Commits and pushes the new reference times of the benchmark.",
+      "in_daodan": "not measured",
+      "note": "It runs only by hand, when the update of the baseline is asked for."
     }
   ],
   "environment": [
@@ -5509,7 +5909,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/playwright/index.ts:305",
           "how": "literal"
         }
@@ -5531,7 +5931,7 @@
       "default_in": "packages/bruno-electron/src/index.js:163",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/playwright/index.ts:307",
           "how": "literal"
         }
@@ -5553,7 +5953,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/playwright/index.ts:304",
           "how": "reference"
         },
@@ -5674,7 +6074,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/playwright/index.ts:306",
           "how": "literal"
         }
@@ -5748,7 +6148,13 @@
       "required": false,
       "feature": "HashiCorp Vault secret integration",
       "default_in": "packages/bruno-requests/src/utils/node-vault.ts:259",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-requests/src/utils/node-vault.spec.ts:36",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Base URL of the HashiCorp Vault server (defaults to http://127.0.0.1:8200). Only createVaultClient reads it, and no code of the repository calls that function."
     },
     {
@@ -5764,7 +6170,13 @@
       "required": false,
       "feature": "HashiCorp Vault secret integration",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-requests/src/utils/node-vault.spec.ts:37",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Authentication token for reading secrets from HashiCorp Vault. Only createVaultClient reads it, and no code of the repository calls that function."
     },
     {
@@ -5780,7 +6192,13 @@
       "required": false,
       "feature": "HashiCorp Vault secret integration",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-requests/src/utils/node-vault.spec.ts:38",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Optional HashiCorp Vault namespace header value. Only createVaultClient reads it, and no code of the repository calls that function."
     },
     {
@@ -5916,7 +6334,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "packages/bruno-app/package.json:8",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5937,7 +6355,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "packages/bruno-app/package.json:8",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5989,7 +6407,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": "packages/bruno-sqlite/package.json:34",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6024,7 +6442,8 @@
           "how": "literal"
         }
       ],
-      "what": "Options of Node.js: turns the built-in SQLite module on for the tests and the scripts of the SQLite package, and raises the memory limit of ESLint in the root scripts."
+      "what": "Options of Node.js, which itself reads them: turns the built-in SQLite module on for the tests and the scripts of the SQLite package, and raises the memory limit of ESLint in the root scripts.",
+      "documented_in": ".claude/rules/sqlite.md:215"
     },
     {
       "name": "http_proxy",
@@ -6041,7 +6460,23 @@
       "required": false,
       "feature": "system proxy",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/src/store/tests/system-proxy.spec.js:35",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "packages/bruno-requests/src/network/system-proxy/index.spec.js:44",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "packages/bruno-requests/src/utils/shell-env.spec.ts:33",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Proxy for HTTP requests, when the request uses the system proxy. The desktop app reads it again from the shell of the person."
     },
     {
@@ -6059,7 +6494,18 @@
       "required": false,
       "feature": "system proxy",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/src/store/tests/system-proxy.spec.js:69",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "packages/bruno-requests/src/network/system-proxy/index.spec.js:45",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Upper-case form of http_proxy: proxy for HTTP requests, when the request uses the system proxy. The desktop app reads it again from the shell of the person."
     },
     {
@@ -6077,7 +6523,13 @@
       "required": false,
       "feature": "system proxy",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-requests/src/network/system-proxy/index.spec.js:46",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Proxy for HTTPS requests, when the request uses the system proxy. The desktop app reads it again from the shell of the person."
     },
     {
@@ -6095,7 +6547,13 @@
       "required": false,
       "feature": "system proxy",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-requests/src/network/system-proxy/index.spec.js:47",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Upper-case form of https_proxy: proxy for HTTPS requests, when the request uses the system proxy. The desktop app reads it again from the shell of the person."
     },
     {
@@ -6113,7 +6571,13 @@
       "required": false,
       "feature": "system proxy",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/src/store/tests/system-proxy.spec.js:46",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Hosts reached without the proxy, when the request uses the system proxy. The desktop app reads it again from the shell of the person."
     },
     {
@@ -6131,7 +6595,13 @@
       "required": false,
       "feature": "system proxy",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-requests/src/network/system-proxy/index.spec.js:61",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Upper-case form of no_proxy: hosts reached without the proxy, when the request uses the system proxy. The desktop app reads it again from the shell of the person."
     },
     {
@@ -6184,7 +6654,7 @@
       "default_in": "packages/bruno-electron/src/ipc/yml-migration.js:387",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/tests/collection/migrate-to-yml-cancel/migrate-to-yml-cancel.spec.ts:35",
           "how": "literal"
         }
@@ -6229,7 +6699,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/tests/ipc/openapi-sync-merge.spec.js:8",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Mode of the tools: in production the renderer build stops when the script API manifest is missing, and in tests the OpenAPI module exports its internal functions."
     },
     {
@@ -6332,7 +6808,13 @@
       "required": false,
       "feature": "built-in terminal",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/tests/utils/install-packages.spec.js:136",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Home folder where the built-in terminal opens."
     },
     {
@@ -6367,8 +6849,29 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
-      "what": "Folders of the programs: the app looks for npm there, and joins the PATH of the shell of the person to its own."
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/tests/utils/install-packages.spec.js:63",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "packages/bruno-requests/src/utils/shell-env.spec.ts:46",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "packages/bruno-requests/src/utils/shell-env.ts:41",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "packages/bruno-electron/electron-builder-config.js:110",
+          "where": "config",
+          "how": "variable"
+        }
+      ],
+      "what": "Folders of the programs: the app looks for npm there, and joins the PATH of the shell of the person to its own. The snap package gives the app its own folders."
     },
     {
       "name": "NVM_BIN",
@@ -6383,7 +6886,13 @@
       "required": false,
       "feature": "install of the packages of a collection",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/tests/utils/install-packages.spec.js:62",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Folder of the Node.js version chosen by nvm: the app looks for npm there before the PATH."
     },
     {
@@ -6414,7 +6923,13 @@
       "read_in": "packages/bruno-electron/src/utils/home-path.js:3",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/src/app/recent-collections.spec.js:318",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Real home folder of the person when the app runs as a snap. snapd sets it."
     },
     {
@@ -6756,22 +7271,22 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/tests/auth/ntlm/ntlm.spec.ts:32",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/tests/auth/ntlm/ntlm.spec.ts:164",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/tests/auth/ntlm/ntlm-tls.spec.ts:30",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/tests/auth/ntlm/ntlm-tls.spec.ts:51",
           "how": "reference"
         }
@@ -6792,7 +7307,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/tests/auth/ntlm/ntlm.spec.ts:164",
           "how": "reference"
         }
@@ -6813,6 +7328,181 @@
       "default_in": null,
       "set_in": [],
       "what": "When it is true the tests of the TOML package print what they compare."
+    },
+    {
+      "name": "FORCE_COLOR",
+      "secret": false,
+      "units": [
+        "usebruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "e2e/utils/cli.ts:10",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns off the colours of the CLI that the end-to-end tests start, so that they can compare its output. No code of the repository reads it: Node and the colour libraries of the CLI do."
+    },
+    {
+      "name": "UV_THREADPOOL_SIZE",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "code",
+          "at": "packages/bruno-electron/src/services/collection-scan/index.js:46",
+          "how": "literal"
+        }
+      ],
+      "what": "Number of threads of the process that scans the disk for collections. libuv, inside Node, reads it."
+    },
+    {
+      "name": "GIT_TERMINAL_PROMPT",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "code",
+          "at": "packages/bruno-electron/src/utils/git.js:799",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "e2e/tests/collection/git/clone-ssh-fallback.spec.ts:38",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps Git from asking for a login on a terminal when the app lists the branches of a remote, and in the test of the clone. Git reads it."
+    },
+    {
+      "name": "GIT_EXEC_PATH",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "config",
+          "at": "packages/bruno-electron/electron-builder-config.js:111",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder of the Git programs inside the snap package. Git reads it.",
+      "feature": "Git in the snap package"
+    },
+    {
+      "name": "GIT_CONFIG_GLOBAL",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "e2e/tests/collection/git/clone-ssh-fallback.spec.ts:37",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps the Git configuration of the person out of the test of the clone. Git reads it."
+    },
+    {
+      "name": "GIT_ASKPASS",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "e2e/tests/collection/git/clone-ssh-fallback.spec.ts:39",
+          "how": "empty"
+        }
+      ],
+      "what": "Empty in the test of the clone, so that Git starts no program that asks for a password. Git reads it."
+    },
+    {
+      "name": "SSH_ASKPASS",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "e2e/tests/collection/git/clone-ssh-fallback.spec.ts:40",
+          "how": "empty"
+        }
+      ],
+      "what": "Empty in the test of the clone, so that no program asks for a password. Git and ssh read it."
+    },
+    {
+      "name": "ESLINT_PLUGIN_DIFF_COMMIT",
+      "secret": false,
+      "units": [
+        "usebruno"
+      ],
+      "used_for": [
+        "checks"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/lint-checks.yml:26",
+          "how": "reference"
+        }
+      ],
+      "what": "Branch that the lint of CI compares with, to check only the changed lines. The ESLint plugin eslint-plugin-diff (eslint.config.js:5) reads it."
     }
   ],
   "logins": [
@@ -7074,18 +7764,6 @@
       "why": "The root debug script delegates to packages/bruno-electron. The renderer has no dedicated debug script."
     },
     {
-      "class": "other_kind",
-      "unit": "usebruno",
-      "what": "Scripts that check, format, clean or help the maintainers",
-      "why": "No kind fits them: lint and lint:fix (package.json:100-101), standalone clean scripts, nano-staged (.husky/pre-commit:1), the script API check of lint-checks.yml:29, scripts/pr-checkout.js, scripts/changed-packages.js and scripts/count-locs.js."
-    },
-    {
-      "class": "other_kind",
-      "unit": "usebruno",
-      "what": "CI steps that only report",
-      "why": "No kind fits them: the merge of the Playwright reports (tests-linux.yml:161), npx playwright show-trace (docs/playwright-testing-guide.md:595), bru --version (npm-bru-cli.yml:37), the flaky test reports and their comments (flaky-test-detector.yml:74 and 79), the upload of the Keycloak logs, docker rm of the local Keycloak (e2e/tests/auth/oauth2/README.md:33) and the commit of the benchmark baseline (benchmarks.yml:76)."
-    },
-    {
       "class": "outside_repository",
       "unit": "usebruno",
       "what": "The publication of the desktop app, of the Docker images and of the CLI",
@@ -7107,7 +7785,7 @@
       "class": "not_established",
       "unit": "usebruno",
       "what": "Variable names that appear only as test data",
-      "why": "The specs and the test collections name variables such as API_HOST, API_KEY, FOO, BAR, TOKEN, MISSING, BASE_URL and TEST_* to try the interpolation and the .env files. Each test creates them: no command needs them, so they are not in the environment list. FORCE_COLOR, UV_THREADPOOL_SIZE, GIT_TERMINAL_PROMPT and GIT_EXEC_PATH, which the code sets for a child process, and ESLINT_PLUGIN_DIFF_COMMIT, which CI sets for an ESLint plugin, are left out too: no code of the repository reads them."
+      "why": "The specs and the test collections name variables such as API_HOST, API_KEY, FOO, BAR, TOKEN, MISSING, BASE_URL and TEST_* to try the interpolation and the .env files. Each test creates them: no command needs them, so they are not in the environment list."
     }
   ]
 }

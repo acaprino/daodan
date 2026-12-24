@@ -1378,7 +1378,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/create-go-app/fiber-go-template",
       "root": ".",
       "argv": [
@@ -1421,7 +1421,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/create-go-app/fiber-go-template",
       "root": ".",
       "argv": [
@@ -1477,7 +1477,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/create-go-app/fiber-go-template",
       "root": ".",
       "argv": [
@@ -1524,7 +1524,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/create-go-app/fiber-go-template",
       "root": ".",
       "argv": [
@@ -1686,6 +1686,131 @@
       },
       "what": "Starts the server under the Delve debugger.",
       "note": "It also needs the tool dlv, which no file of the project names.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/create-go-app/fiber-go-template",
+      "root": ".",
+      "argv": [
+        "make",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:8",
+      "has": "clean:",
+      "also_in": [
+        "Makefile:9"
+      ],
+      "what": "Deletes the build folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/create-go-app/fiber-go-template",
+      "root": ".",
+      "argv": [
+        "make",
+        "critic"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:11",
+      "has": "critic:",
+      "also_in": [
+        "Makefile:12"
+      ],
+      "what": "Lints the Go code with all the checks of gocritic.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/create-go-app/fiber-go-template",
+      "root": ".",
+      "argv": [
+        "make",
+        "security"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:14",
+      "has": "security:",
+      "also_in": [
+        "Makefile:15"
+      ],
+      "what": "Scans the Go code for security defects with gosec.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/create-go-app/fiber-go-template",
+      "root": ".",
+      "argv": [
+        "make",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:17",
+      "has": "lint:",
+      "also_in": [
+        "Makefile:18"
+      ],
+      "what": "Lints the Go code with golangci-lint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/create-go-app/fiber-go-template",
+      "root": ".",
+      "argv": [
+        "go",
+        "tool",
+        "cover",
+        "-func=cover.out"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:22",
+      "has": "go tool cover -func=cover.out",
+      "what": "Prints the test coverage of each function.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/create-go-app/fiber-go-template",
+      "root": ".",
+      "argv": [
+        "make",
+        "docker.stop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:73",
+      "has": "docker.stop:",
+      "also_in": [
+        "Makefile:75",
+        "Makefile:78",
+        "Makefile:81"
+      ],
+      "what": "Stops the containers of the server, of PostgreSQL and of Redis, each also with its own target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/create-go-app/fiber-go-template",
+      "root": ".",
+      "argv": [
+        "cgapp",
+        "create"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:12",
+      "has": "cgapp create",
+      "from_docs": true,
+      "what": "Creates a new project from this template with the Create Go App tool.",
       "in_daodan": "not measured"
     }
   ],
@@ -2561,7 +2686,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "Makefile:59",
+      "read_in": null,
       "required": false,
       "default_in": "Makefile:59",
       "set_in": [
@@ -2571,7 +2696,7 @@
           "how": "literal"
         }
       ],
-      "what": "Account that the PostgreSQL container creates; the postgres image defaults to postgres."
+      "what": "Account that the PostgreSQL container creates; the postgres image reads it and defaults to postgres."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -2580,7 +2705,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "Makefile:60",
+      "read_in": null,
       "required": true,
       "default_in": "Makefile:60",
       "set_in": [
@@ -2590,7 +2715,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the account that the PostgreSQL container creates."
+      "what": "Password of the account that the PostgreSQL container creates; the postgres image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -2599,7 +2724,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "Makefile:61",
+      "read_in": null,
       "required": false,
       "default_in": "Makefile:61",
       "set_in": [
@@ -2609,7 +2734,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database that the PostgreSQL container creates."
+      "what": "Database that the PostgreSQL container creates; the postgres image reads it."
     },
     {
       "name": "CGO_ENABLED",
@@ -2620,10 +2745,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "Makefile:25",
-        "Dockerfile:16"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": "Makefile:25",
       "set_in": [
@@ -2638,7 +2760,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns cgo off, so that the binary is static and runs in an image made from scratch."
+      "what": "Read by the go command: turns cgo off, so that the binary is static and runs in an image made from scratch."
     },
     {
       "name": "GOOS",
@@ -2649,7 +2771,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:16",
+      "read_in": null,
       "required": false,
       "default_in": "Dockerfile:16",
       "set_in": [
@@ -2659,7 +2781,7 @@
           "how": "literal"
         }
       ],
-      "what": "Operating system the image's binary is built for."
+      "what": "Operating system the image's binary is built for; the go command reads it."
     },
     {
       "name": "GOARCH",
@@ -2670,7 +2792,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:16",
+      "read_in": null,
       "required": false,
       "default_in": "Dockerfile:16",
       "set_in": [
@@ -2680,7 +2802,7 @@
           "how": "literal"
         }
       ],
-      "what": "Processor the image's binary is built for."
+      "what": "Processor the image's binary is built for; the go command reads it."
     },
     {
       "name": "HOME",
@@ -2790,12 +2912,6 @@
       "unit": "github.com/create-go-app/fiber-go-template",
       "what": "The interface API Docs has no test of its own.",
       "why": "The two test files (pkg/routes/private_routes_test.go, pkg/routes/public_routes_test.go) send requests to the API inside the process; nothing opens the Swagger page."
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/create-go-app/fiber-go-template",
-      "what": "make clean (rm -rf ./build, Makefile:8), make critic (gocritic check -enableAll ./..., Makefile:11), make security (gosec ./..., Makefile:14), make lint (golangci-lint run ./..., Makefile:17), go tool cover -func=cover.out (Makefile:22), make docker.stop and its three targets (Makefile:73 to 82), cgapp create (README.md:12).",
-      "why": "They clean, check, report coverage, stop containers or create another project from this template: none tests, starts, builds, prepares or debugs the module."
     },
     {
       "class": "not_established",

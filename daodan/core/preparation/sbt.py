@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 import posixpath
 
-from .base import IN, JAVA_PROXY, JDK_HOME, JDK_IN, T, TEMURIN, UNPACK_JDK, failure_marker, guarded, roots_of, runs, unpacked
+from .base import IN, JAVA_PROXY, JDK_IN, T, TEMURIN, UNPACK_JDK, failure_marker, guarded, roots_of, runs, unpacked
 
 # Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
 PLANNING = {
@@ -28,8 +28,7 @@ NEED = {"files": [(*TEMURIN, posixpath.basename(JDK_IN)), ARCHIVE],
 # kernel kills the JVM once its heap and its own memory pass it. A heap that runs out is an OutOfMemoryError in the
 # step's log (`restore_failed` with its tail in the restore); a process the kernel kills for memory is the runner's
 # `memory_limit_reached`.
-ENV = (f'export JAVA_HOME={JDK_HOME} PATH={HOME}/bin:{JDK_HOME}/bin:$PATH'
-       ' SBT_OPTS=-Xmx1g JAVA_OPTS=-Xmx1g JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Duser.home=$HOME"')
+ENV = ('export SBT_OPTS=-Xmx1g JAVA_OPTS=-Xmx1g JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Duser.home=$HOME"')
 
 
 def _roots(one: dict) -> list[str]:

@@ -1661,7 +1661,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "pyfa",
       "root": ".",
       "argv": [
@@ -1701,7 +1701,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "pyfa",
       "root": ".",
       "argv": [
@@ -1731,7 +1731,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "pyfa",
       "root": ".",
       "argv": [
@@ -1784,7 +1784,7 @@
       "note": "A shell loop does the same for every language (locale/README.md:146-149)."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "pyfa",
       "root": ".",
       "argv": [
@@ -1855,7 +1855,7 @@
       "note": "Written in a comment of the test. No workflow uploads the coverage that .codecov.yml configures."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "pyfa",
       "root": ".",
       "argv": [
@@ -1902,7 +1902,7 @@
       "note": "It asks for Python 2.7, while the project requires Python 3.12 or later. --server and --translate are optional."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "pyfa",
       "root": ".",
       "argv": [
@@ -1917,7 +1917,7 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "what": "Replace the market and item icons of imgs/icons from the client files, for the items of eve.db, and delete the unused ones.",
+      "what": "Deletes every icon of imgs/icons and writes from the client files those that the items of eve.db need. It also writes the ship renders in imgs/renders.",
       "in_daodan": "not measured",
       "declared_in": "scripts/icons_update.py:24",
       "has": "This script updates module icons for pyfa",
@@ -1947,10 +1947,10 @@
           }
         ]
       },
-      "note": "It asks for Python 2.7, while the project requires Python 3.12 or later."
+      "note": "It asks for Python 2.7, while the project requires Python 3.12 or later. The file names (10012@1x) never match the numeric identifiers, so no old icon is kept; one that the client lacks is lost from the folder."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "pyfa",
       "root": ".",
       "argv": [
@@ -1983,7 +1983,7 @@
       "note": "It asks for Python 2.7, while the project requires Python 3.12 or later."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "pyfa",
       "root": ".",
       "argv": [
@@ -2019,7 +2019,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "pyfa",
       "root": ".",
       "argv": [
@@ -2042,6 +2042,220 @@
         ]
       },
       "note": "--database defaults to eve.db; with --debug above 0 it changes no file."
+    },
+    {
+      "kind": "checks",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "python",
+        "-c",
+        "import wx; print(wx.version())"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:56",
+      "has": "uv run --no-sync python -c \"import wx; print(wx.version())\"",
+      "what": "Checks that the installed wxPython can be imported and prints its version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "python",
+        "-c",
+        "from packaging.version import Version; import yaml; print(Version(yaml.safe_load(open('version.yml'))['version']))"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:125",
+      "has": "uv run --no-sync python -c \"from packaging.version import Version; import yaml; print(Version(yaml.safe_load(open('version.yml'))['version']))\"",
+      "what": "Reads the version from version.yml in the normal form that the Inno Setup installer needs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "lipo",
+        "-archs",
+        "dist/pyfa.app/Contents/MacOS/pyfa"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:191",
+      "has": "lipo -archs dist/pyfa.app/Contents/MacOS/pyfa",
+      "what": "Checks that the built macOS program is for the architecture of the job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "otool",
+        "-l",
+        "$file"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:202",
+      "has": "otool -l \"$file\"",
+      "what": "Reads the oldest macOS that each binary of the bundle needs and compares the newest of them with the deployment target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "view",
+        "$TAG",
+        "--repo",
+        "$GITHUB_REPOSITORY",
+        "--json",
+        "isDraft",
+        "--jq",
+        ".isDraft"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:255",
+      "has": "gh release view \"$TAG\" --repo \"$GITHUB_REPOSITORY\" --json isDraft --jq .isDraft",
+      "what": "Reads whether the release of the tag exists and is a draft, before the packages are uploaded to it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "<repo>",
+        "pyfa"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:15",
+      "has": "git clone <repo> pyfa",
+      "from_docs": true,
+      "what": "Clones the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "list"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:26",
+      "has": "uv pip list",
+      "from_docs": true,
+      "what": "Lists the installed packages, to check the environment just made.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "python",
+        "scripts/itemDiff.py",
+        "--new",
+        "<new database>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/itemDiff.py:23",
+      "has": "This script is used to compare two different database versions.",
+      "what": "Prints the items, attributes and effects that differ between two versions of the game database, for the author of a data migration.",
+      "in_daodan": "not measured",
+      "note": "--new is required; --old defaults to the eve.db of the checkout."
+    },
+    {
+      "kind": "maintains",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "python",
+        "scripts/conversion.py",
+        "--old",
+        "<old database>",
+        "--new",
+        "<new database>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/conversion.py:1",
+      "has": "this script will quickly print out a market",
+      "what": "Prints the tables of the renamed and converted items, with their identifiers in two versions of the game database, for the author of a data migration.",
+      "in_daodan": "not measured",
+      "note": "The patch notes it reads are a text written inside the script, to change by hand each time. Without --old and --new it fails."
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": "scripts",
+      "argv": [
+        "msgfmt.py",
+        "[OPTIONS]",
+        "filename.po"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/msgfmt.py:10",
+      "has": "Usage: msgfmt.py [OPTIONS] filename.po",
+      "what": "Compiles a translation file into the binary catalogue; scripts/compile_lang.py uses it as a module.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "python",
+        "tests/test_locale/file_dialog.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/test_locale/file_dialog.py:13",
+      "has": "class MyForm(wx.Frame):",
+      "what": "Opens a window to try by hand the file dialogs with paths that are not ASCII.",
+      "in_daodan": "not measured",
+      "note": "No page declares the command; the file has its own main block."
+    },
+    {
+      "kind": "debug",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "python",
+        "service/server.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "service/server.py:103",
+      "has": "StoppableHTTPServer(('', 6461), AuthHandler)",
+      "what": "Opens port 6461 for the local login callback server until Return is pressed, as a trial by hand.",
+      "in_daodan": "not measured",
+      "note": "No page declares the command; the file has its own main block. The thread that would serve the requests is created and never started, so no request is answered."
     }
   ],
   "environment": [
@@ -2163,9 +2377,7 @@
       "what": "Makes the AppImage tool extract itself and run, so that the job does not depend on FUSE.",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/build.yml:74"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "pyfa"
@@ -2212,9 +2424,7 @@
       "what": "Makes uv use its own Python builds, which target older macOS versions than those of Homebrew.",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/build.yml:178"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "pyfa"
@@ -2235,11 +2445,7 @@
       "what": "Token of the workflow, with write access to the contents, used by gh to create or fill the draft release.",
       "secret": true,
       "required": true,
-      "read_in": [
-        ".github/workflows/build.yml:255",
-        ".github/workflows/build.yml:261",
-        ".github/workflows/build.yml:263"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "pyfa"
@@ -2356,12 +2562,10 @@
     },
     {
       "name": "DEBIAN_FRONTEND",
-      "what": "Makes the installation of the system packages ask no question.",
+      "what": "Makes the installation of the system packages ask no question; debconf reads it.",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/build.yml:41"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "pyfa"
@@ -2379,13 +2583,10 @@
     },
     {
       "name": "PYTHONHOME",
-      "what": "Home of the Python in the AppImage, while its packages are installed and when it runs.",
+      "what": "Home of the Python in the AppImage, while its packages are installed and when it runs; Python reads it.",
       "secret": false,
       "required": false,
-      "read_in": [
-        "dist_assets/linux/AppImageBuilder.yml:52",
-        "dist_assets/linux/AppImageBuilder.yml:12"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "pyfa"
@@ -2461,12 +2662,10 @@
     },
     {
       "name": "SSL_CERT_FILE",
-      "what": "Certificate bundle of the AppImage, from certifi.",
+      "what": "Certificate bundle of the AppImage, from certifi; OpenSSL reads it, under the ssl module of Python.",
       "secret": false,
       "required": false,
-      "read_in": [
-        "dist_assets/linux/AppImageBuilder.yml:12"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "pyfa"
@@ -2510,9 +2709,7 @@
       "what": "Font cache folder of matplotlib. The frozen program points it at the save folder, so that the cache survives between launches.",
       "secret": false,
       "required": false,
-      "read_in": [
-        "config.py:168"
-      ],
+      "read_in": "graphs/mpl_fonts.py:33",
       "default_in": null,
       "units": [
         "pyfa"
@@ -2522,7 +2719,7 @@
       ],
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "reference",
           "at": "config.py:168"
         }
@@ -2734,8 +2931,8 @@
     },
     {
       "class": "other_kind",
-      "what": "Checks and aids of the CI: the wxPython import check, the version printed for Inno Setup, the lipo and otool checks of the macOS bundle, gh release view. In the documents: git clone, uv pip list. Scripts: itemDiff.py (compares two databases), conversion.py (prints a table of renamed items), msgfmt.py (used by compile_lang.py), locale_test/getTextLocale.py, tests/test_locale/file_dialog.py and the trial main of service/server.py.",
-      "why": "They check, print or try something by hand and neither prepare, build, test, start nor publish the program. ruff is configured (pyproject.toml:62) and in the dev group, but nothing declares a command for it. getTextLocale.py asks for the language zh_CH, which locale/ does not have.",
+      "what": "locale_test/getTextLocale.py, and a command for ruff.",
+      "why": "The first only prints a translated text for the language zh_CH, which locale/ does not have, so it cannot run. ruff is configured (pyproject.toml:62) and in the dev group, but nothing declares a command for it.",
       "unit": "pyfa"
     }
   ]

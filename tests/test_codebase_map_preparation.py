@@ -470,13 +470,8 @@ chmod 755 "$prefix/bin/corepack"
 """
 
 
-def test_a_pnpm_folder_that_names_no_pnpm_runs_the_one_that_reads_its_lockfile():
-    """solid-hackernews, qwik-city-movies, next-subscriptions (`benchmarks/pnpm-version`): no `packageManager`, a
-    lockfile of format 6.0, which the newest pnpm, corepack's default, refuses (ERR_PNPM_BROKEN_LOCKFILE). pnpm 8
-    becomes corepack's default before the restore. A folder that names its pnpm, or under one that does, a lockfile
-    the default reads, and folders that would need two defaults change nothing. An exact `engines.pnpm` comes
-    before the lockfile's format: the one choice of `node_runtime.pnpm`, which the runner's folders take too."""
-    default = "corepack install -g pnpm@8 >&2 || echo 'DAODAN-MISSING pnpm@8' >&2; "
+def test_a_pnpm_folder_without_a_version_uses_latest_independently_of_lock_format():
+    default = "corepack install -g pnpm@latest >&2 || echo 'DAODAN-MISSING pnpm@latest' >&2; "
 
     def lines(files, old=("pnpm-lock.yaml",), manifest="{}"):
         return preparation.node_prepare(files, lambda rel: manifest if rel.endswith(".json") else (
@@ -485,10 +480,10 @@ def test_a_pnpm_folder_that_names_no_pnpm_runs_the_one_that_reads_its_lockfile()
     [line] = lines(["package.json", "pnpm-lock.yaml"])
     assert f"{preparation.COREPACK}; {default}{preparation.COREPACK}; for f in '.'; do" in line
     assert line.index(preparation.COREPACK_INSTALL) < line.index(default)  # with the corepack the line installs
-    for others in (lines(["package.json", "pnpm-lock.yaml"], old=()),
-                   lines(["package.json", "pnpm-lock.yaml"], manifest='{"packageManager": "pnpm@8.6.0"}'),
-                   lines(["package.json", "pnpm-lock.yaml"], manifest='{"devEngines": {"packageManager": {"name": "pnpm"}}}'),
-                   lines(["package.json", "pnpm-lock.yaml", "docs/package.json", "docs/pnpm-lock.yaml"])):
+    assert default in lines(["package.json", "pnpm-lock.yaml"], old=())[0]
+    assert default in lines(["package.json", "pnpm-lock.yaml", "docs/package.json", "docs/pnpm-lock.yaml"])[0]
+    for others in (lines(["package.json", "pnpm-lock.yaml"], manifest='{"packageManager": "pnpm@8.6.0"}'),
+                   lines(["package.json", "pnpm-lock.yaml"], manifest='{"devEngines": {"packageManager": {"name": "pnpm"}}}')):
         assert all("corepack install -g" not in line for line in others)
     texts = {"package.json": '{"packageManager": "pnpm@8.6.0"}', "web/package.json": "{}",
              "pnpm-lock.yaml": "lockfileVersion: '6.0'\n", "web/pnpm-lock.yaml": "lockfileVersion: '6.0'\n"}
@@ -497,7 +492,7 @@ def test_a_pnpm_folder_that_names_no_pnpm_runs_the_one_that_reads_its_lockfile()
     [line] = lines(["package.json", "pnpm-lock.yaml"], manifest='{"engines": {"pnpm": "12.3.4"}}')
     assert "corepack install -g pnpm@12.3.4 >&2 || echo 'DAODAN-MISSING pnpm@12.3.4' >&2; " in line
     [line] = lines(["package.json", "pnpm-lock.yaml"], manifest='{"engines": {"pnpm": ">=8"}}')  # a range picks none
-    assert default in line
+    assert default not in line
     assert preparation.pnpm_lock_version("---\nlockfileVersion: '9.0'\n---\nlockfileVersion: '6.0'\n") == "6.0"
     assert preparation.pnpm_lock_version("settings: {lockfileVersion: 1}\nlockfileVersion: 5.4\n") == "5.4"
     assert [preparation.pnpm_lock_version(text) for text in ("{}", "", "- lockfileVersion: 1\n", ": : :\n- x")] == [None] * 4
@@ -528,8 +523,9 @@ def test_pnpm_and_yarn_run_a_corepack_with_npms_current_key_and_none_installed_i
         ran = calls.read_text(encoding="utf-8").splitlines()
         assert ran[0] == (f"npm install -g --prefix {tools}/corepack --engine-strict --no-audit --no-fund"
                           " --loglevel=error corepack@>=0.31.0 <=0.36.0")
-        assert ran[1:] == [f"{'bundled' if refuse else 'installed'} corepack pnpm install --frozen-lockfile --ignore-scripts"
-                          " --config.strict-dep-builds=false"]
+        source = "bundled" if refuse else "installed"
+        assert ran[1:] == [f"{source} corepack install -g pnpm@latest",
+                          f"{source} corepack pnpm install --frozen-lockfile --ignore-scripts --config.strict-dep-builds=false"]
         assert preparation.missing(done.stderr) == ([{
             "kind": "toolchain_unavailable", "tool": "corepack", "version": ">=0.31.0",
             "detail": "corepack >=0.31.0: the preparation could not install it (its output is in the run's log)"}]
@@ -547,10 +543,10 @@ def test_one_node_folder_has_one_manager_its_lockfile_names():
     assert preparation.restores(files) == {"npm": ["."], "pnpm": ["web"], "yarn": ["site"]}
 
 
-def test_bun_restores_from_its_lockfile_with_the_bun_the_project_states_else_the_one_daodan_pins(tmp_path, monkeypatch):
+def test_bun_restores_from_its_lockfile_with_the_bun_the_project_states_else_the_latest_stable_release(tmp_path, monkeypatch):
     """`T3.B.34`: `bun.lock` names Bun, whose restore is its own `bun install --frozen-lockfile`, its scripts off as
     the other managers'. The Bun of the project's toolchain (mise, first on the path) runs it; without one, the line
-    installs the release Daodan pins from Bun's npm package, and one npm does not install is a gap, as is the restore
+    installs the stable release from Bun's npm package, and one npm does not install is a gap, as is the restore
     it leaves without Bun."""
     import subprocess
     monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
@@ -596,8 +592,8 @@ def test_a_bun_restore_with_packages_says_their_lifecycle_scripts_were_not_run()
 
 
 @pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID"), reason="a real Bun, on Modal (tests/modal_pytest.py)")
-def test_the_pinned_bun_restores_the_explore_fixture_s_lockfile_and_one_out_of_date_is_a_gap(tmp_path, monkeypatch):
-    """The Bun Daodan pins, installed by the restore's own line, restores `explore-fixtures/bun-dev` (no dependency, its
+def test_the_latest_stable_bun_restores_the_explore_fixture_s_lockfile_and_one_out_of_date_is_a_gap(tmp_path, monkeypatch):
+    """The stable Bun release, installed by the restore's own line, restores `explore-fixtures/bun-dev` (no dependency, its
     `bun.lock` written in Bun's text format) and refuses the same lockfile once the manifest declares a dependency,
     whose scripts the plan says do not run."""
     import subprocess
@@ -1097,12 +1093,14 @@ def test_the_runner_takes_an_app_s_tool_restore_and_environment_from_the_file_of
             assert preparation.NEEDS["node"] is technology.NEED
             assert all(line in prepare for line in preparation.setup(["node"])["lines"])
         elif name == "python":
-            assert own["setup"] == preparation.setup(["uv"])["lines"]
+            assert not own["setup"] and own["project_tools"] == ["uv"]
+            assert prepare.index(" latest uv") < prepare.index(command)
         elif technology.NEED is not None:
             assert preparation.NEEDS[name] is technology.NEED
-            expected_setup = [*preparation.setup([name])["lines"],
-                              *([preparation.rust.STD_SETUP] if name == "rust" else [])]
-            assert own["setup"] == expected_setup, name
+            if name in preparation.MISE_HOSTS:
+                assert not own["setup"] and f" latest {'pypi:tox' if name == 'tox' else name}" in prepare, name
+            else:
+                assert own["setup"] == preparation.setup([name])["lines"], name
         else:
             assert own["setup"] == [], name
         if name == "python":
@@ -1122,7 +1120,7 @@ def test_the_runner_takes_an_app_s_tool_restore_and_environment_from_the_file_of
         if name == "display":
             assert "xvfb" in prepare and "Xvfb :99" in execute
     none = runner.restored(tmp_path, {"apps": [app("zig", "elsewhere", ["zig", "build", "run"])], "toolchains": []})
-    assert none["lines"] == [] and none["setup"] == preparation.setup(["zig"])["lines"]  # no `build.zig.zon`: no fetch
+    assert none["lines"] == [] and not none["setup"]  # no `build.zig.zon`: no fetch
 
 
 def test_bazel_specialist_fetches_and_rewrites_build_test_and_start_commands_with_verification_guard(tmp_path):
@@ -1333,8 +1331,8 @@ def test_compiled_specialists_compose_tauri_and_decouple_runner_and_indexer_from
     own = runner.restored(tmp_path, planned)
     prepare, execute = runner.build_scripts(planned, [], own)
 
-    assert rust.RUST_STD in own["files"] and rust.STD_SETUP in own["setup"]
-    assert preparation.GO in own["files"]
+    assert "latest rust" in prepare and "latest go" in prepare
+    assert rust.RUST_STD not in own["files"] and preparation.GO not in own["files"]
     assert not any(name == "dotnet.tar.gz" for _, _, name in own["files"])  # mise installs dotnet@8.0.404 instead
     assert "libwebkit2gtk-4.1-dev" in prepare and "Xvfb :99" in execute
     for manager, root in (("cargo", "desk/src-tauri"), ("go", "api"), ("dotnet", "svc")):
@@ -1396,7 +1394,7 @@ def test_review_fixes_cover_verify_task_runners_target_argv_root_normalization_a
     assert runner.stated_toolchains({"toolchains": stated}, hybrid) == stated
     hybrid_own = runner.restored(tmp_path, {"apps": [hybrid], "toolchains": stated})
     hybrid_prepare, hybrid_execute = runner.build_scripts({"apps": [hybrid], "toolchains": stated}, [], hybrid_own)
-    assert preparation.JUST in hybrid_own["files"] and preparation.MISE in hybrid_own["files"]
+    assert "latest just" in hybrid_prepare and preparation.MISE in hybrid_own["files"]
     assert "mise install zig@0.16.0" in hybrid_prepare and preparation.MISE_ENV in hybrid_execute
 
     # Fix 3 & 4: --build <dir> / -C <dir> with trailing target, bazel flags after label, and "" vs "." root markers.
@@ -1565,8 +1563,9 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
             mock.patch.object(indexers_jvm, "fetched", side_effect=lambda url, target, _sha, **_kw: seen_urls.append(url) or target):
         built_inputs = indexers_jvm.builders(jvm_proj)
     assert "https://jdk.test/temurin.tar.gz" in seen_urls
-    assert f"{indexers_jvm.MAVEN_SITE}0.test/apache-maven-0.test-bin.zip" in seen_urls
-    assert f"{indexers_jvm.TOOLS}/apache-maven-0.test-bin.zip" in built_inputs
+    assert seen_urls == ["https://jdk.test/temurin.tar.gz"]
+    assert set(built_inputs) == {preparation.JDK_IN}
+    assert preparation.jvm.unwrapped(jvm_proj) == {"maven"}
 
     # Node specialist: YAML-parsed inline pnpm workspaces, NX/Turbo env, Corepack, and version probes.
     inline_ws = prepared({
@@ -1576,7 +1575,7 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
         **UI,
     })
     assert inline_ws["restores"] == {"pnpm": ["."]} and inline_ws["gaps"] == []
-    assert runner.unprepared({"runner": "bun"}, [], "node") is not None
+    assert runner.unprepared({"runner": "bun"}, [], "node") is None
     assert runner.unprepared({"runner": "bun"}, [{"tool": "bun", "version": "1.2.0"}], "node") is None
 
     py_app = {

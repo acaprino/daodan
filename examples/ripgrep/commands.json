@@ -1336,6 +1336,76 @@
           }
         ]
       }
+    },
+    {
+      "kind": "maintains",
+      "unit": "fuzz",
+      "root": "fuzz",
+      "argv": [
+        "cargo",
+        "fuzz",
+        "list"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fuzz/README.md:28",
+      "has": "cargo fuzz list",
+      "from_docs": true,
+      "what": "Lists the fuzz targets of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:239",
+      "has": "cargo fmt --all --check",
+      "what": "Checks the format of the Rust code of all the crates.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "ci/sha256-releases",
+        "{VERSION}",
+        ">>",
+        "pkg/brew/ripgrep-bin.rb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "RELEASE-CHECKLIST.md:45",
+      "has": "ci/sha256-releases {VERSION} >> pkg/brew/ripgrep-bin.rb",
+      "from_docs": true,
+      "what": "Downloads the archives of a release and adds their checksums to the Homebrew formula, which a person then edits.",
+      "in_daodan": "not measured",
+      "note": "It runs by hand after a release."
+    },
+    {
+      "kind": "maintains",
+      "unit": "ripgrep",
+      "root": ".",
+      "argv": [
+        "scripts/copy-examples",
+        "--rust-file",
+        "src/cookbook.rs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/copy-examples:17",
+      "has": "'--rust-file', default='src/cookbook.rs'",
+      "what": "Copies the code blocks of a cookbook written in Rust comments to files of examples.",
+      "in_daodan": "not measured",
+      "note": "No page or workflow calls it, and its default paths, src/cookbook.rs and grep/examples, do not exist at this commit."
     }
   ],
   "environment": [
@@ -1358,6 +1428,11 @@
           "where": "docs",
           "at": "FAQ.md:458",
           "how": "literal"
+        },
+        {
+          "at": "tests/feature.rs:332",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "File path to a ripgrep rc file whose non-comment lines are prepended to CLI arguments unless --no-config is passed."
@@ -1376,7 +1451,13 @@
       "required": false,
       "feature": "default worker thread count",
       "default_in": "crates/core/flags/hiargs.rs:1367",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/feature.rs:624",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Default number of search threads used when -j/--threads is not explicitly specified."
     },
     {
@@ -1654,10 +1735,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".github/workflows/release.yml:76",
-        ".github/workflows/release.yml:315"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "static PCRE2 C library linking",
       "default_in": null,
@@ -1678,7 +1756,7 @@
           "how": "literal"
         }
       ],
-      "what": "Forces pcre2-sys to build and statically link PCRE2 instead of dynamically linking a system library."
+      "what": "Forces pcre2-sys to build and statically link PCRE2 instead of dynamically linking a system library. The build script of pcre2-sys reads it."
     },
     {
       "name": "RUST_BACKTRACE",
@@ -1691,10 +1769,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:48",
-        ".github/workflows/release.yml:74"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "Rust panic backtraces in CI",
       "default_in": null,
@@ -1715,7 +1790,7 @@
           "how": "literal"
         }
       ],
-      "what": "Enables Rust panic backtraces during CI test and release builds."
+      "what": "Enables Rust panic backtraces during CI test and release builds. The Rust runtime reads it."
     },
     {
       "name": "RUSTDOCFLAGS",
@@ -1726,7 +1801,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yml:252",
+      "read_in": null,
       "required": false,
       "feature": "strict rustdoc warnings in CI",
       "default_in": null,
@@ -1737,7 +1812,7 @@
           "how": "literal"
         }
       ],
-      "what": "Passes -D warnings to rustdoc in the CI documentation check job."
+      "what": "Passes -D warnings to rustdoc in the CI documentation check job. cargo reads it."
     },
     {
       "name": "TARGET_DIR",
@@ -1800,7 +1875,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish.yml:22",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1810,7 +1885,7 @@
           "how": "reference"
         }
       ],
-      "what": "Short-lived OIDC token minted by rust-lang/crates-io-auth-action to publish crates to crates.io."
+      "what": "Short-lived OIDC token minted by rust-lang/crates-io-auth-action to publish crates to crates.io. cargo publish reads it."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -2091,18 +2166,6 @@
       "unit": "ripgrep",
       "what": "Formatting and helper operations such as cargo fmt --all --check, ci/sha256-releases and scripts/copy-examples.",
       "why": "Formatting and checksum maintenance do not deploy an artifact. Benchmarks and explicitly declared publication steps are recorded separately."
-    },
-    {
-      "class": "other_kind",
-      "unit": "ripgrep",
-      "what": "Formatting, rustdoc, release publishing, release packaging, checksum, benchmark, and helper scripts outside the 5 command kinds: cargo fmt --all --check (.github/workflows/ci.yml:239), cargo doc --no-deps --document-private-items --workspace (.github/workflows/ci.yml:253), cargo publish -p $crate (.github/workflows/publish.yml:19), gh release create/upload (.github/workflows/release.yml:48,303,392), ci/sha256-releases, benchsuite/benchsuite, and scripts/copy-examples",
-      "why": "Formatting checks, API doc generation, release publishing/upload, benchmark comparison harnesses, and documentation example extraction fall outside tests, starts, builds, prepares, and debug."
-    },
-    {
-      "class": "other_kind",
-      "unit": "fuzz",
-      "what": "Fuzz target listing command: cargo fuzz list (fuzz/README.md:28)",
-      "why": "Listing available libFuzzer targets is an inspection utility outside the five command kinds."
     }
   ]
 }

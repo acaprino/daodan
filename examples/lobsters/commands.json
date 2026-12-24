@@ -812,7 +812,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "root": ".",
       "argv": [
@@ -867,7 +867,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "root": ".",
       "argv": [
@@ -884,7 +884,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "root": ".",
       "argv": [
@@ -899,7 +899,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "root": ".",
       "argv": [
@@ -914,7 +914,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "root": ".",
       "argv": [
@@ -1170,7 +1170,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "root": ".",
       "argv": [
@@ -1738,6 +1738,300 @@
       "note": "The normal release does not do it (hatchbox/Caddyfile:4), while the parts it imports from the hatchbox folder are in each release.",
       "what": "Publishes the reverse proxy configuration: the text of hatchbox/Caddyfile is pasted by hand into the Hatchbox panel.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "standardrb",
+        "--fix-unsafely"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:8",
+      "has": "bundle exec standardrb --fix-unsafely",
+      "what": "Corrects the style of the Ruby code with Standard, the unsafe corrections too (make lint).",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "standardrb"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check.yml:65",
+      "has": "bundle exec standardrb",
+      "what": "Checks the style of the Ruby code with Standard.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "brakeman",
+        "--ensure-ignore-notes"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check.yml:81",
+      "has": "bundle exec brakeman --ensure-ignore-notes",
+      "what": "Looks for security weaknesses in the Rails code with Brakeman and asks that every ignored warning has a note.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "brakeman",
+        "-q"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:5",
+      "has": "brakeman -q",
+      "what": "Looks for security weaknesses in the Rails code with Brakeman after the tests of make test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "database_consistency",
+        "--config",
+        ".database_consistency.ignore.yml"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check.yml:116",
+      "has": "bundle exec database_consistency --config .database_consistency.ignore.yml",
+      "what": "Compares the validations of the models with the constraints of the database schema.",
+      "in_daodan": "not measured",
+      "note": "It needs the database with its schema loaded."
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "script/check_dockerfile_ruby_version.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check-docker-ruby-version.yml:21",
+      "has": "script/check_dockerfile_ruby_version.sh",
+      "what": "Checks that the development image uses the Ruby version of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale.yml:18",
+      "has": "actions/stale@v9",
+      "what": "Marks as stale the pull requests with no activity for 30 days and closes them 10 days later, every day.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "rails",
+        "log:clear",
+        "tmp:clear"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/setup:21",
+      "has": "rails log:clear tmp:clear",
+      "also_in": [
+        "bin/setup:29",
+        "bin/update:27"
+      ],
+      "what": "Empties the logs and the temporary files during the setup and the update.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "rails",
+        "restart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/setup:36",
+      "has": "rails restart",
+      "also_in": [
+        "bin/update:30"
+      ],
+      "what": "Tells a running application server to restart.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "rails",
+        "dev:cache"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "config/environments/development.rb:27",
+      "has": "rails dev:cache",
+      "what": "Turns the cache of the development environment on or off.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./bin/importmap"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "config/importmap.rb:1",
+      "has": "./bin/importmap",
+      "what": "Pins the npm packages that the import map of the pages names.",
+      "in_daodan": "not measured",
+      "note": "The comment gives no subcommand."
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "rails",
+        "console"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:139",
+      "has": "rails console",
+      "from_docs": true,
+      "what": "Opens the Rails console on the server, where the first administrator, category and tag are made by hand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bin/sqlite3"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:75",
+      "has": "bin/sqlite3",
+      "from_docs": true,
+      "what": "Opens a database with the SQLite client compiled by the app, whose flags change the query plans.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bin/rails",
+        "data_stats"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/data_stats.rake:2",
+      "has": "data_stats",
+      "what": "Counts the rows of every table and measures the values of every column.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bin/rails",
+        "update_banned_url_shorteners"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/update_banned_url_shorteners.rake:5",
+      "has": "update_banned_url_shorteners",
+      "what": "Downloads a public list of link shorteners and bans the domains that are not banned yet.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bin/rails",
+        "privacy_wipe"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/privacy_wipe.rake:2",
+      "has": "privacy_wipe",
+      "what": "Meant to erase the private data when the site changes hands.",
+      "in_daodan": "not measured",
+      "note": "It always refuses: the task must be read and edited first."
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "script/ban-asn",
+        "[options]",
+        "COMMENT",
+        "ASN",
+        "[ASN...]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "script/ban-asn:16",
+      "has": "[options]",
+      "what": "Replaces the firewall rules that carry a comment with rules for every address prefix the given networks announce.",
+      "in_daodan": "not measured",
+      "note": "It writes rules.v4 and rules.v6 in /etc/iptables; --dry-run only prints the changes."
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "script/detect_metasearch.rb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "script/detect_metasearch.rb:1",
+      "has": "#!/usr/bin/env ruby",
+      "what": "Reads the request logs of the server and names the addresses with more than a thousand searches and no other request.",
+      "in_daodan": "not measured",
+      "note": "Run by hand on the server."
     }
   ],
   "environment": [
@@ -1989,7 +2283,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "README.md:92",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2008,7 +2302,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "README.md:90",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2018,7 +2312,7 @@
           "how": "literal"
         }
       ],
-      "what": "Documented for production; no file of the project reads it."
+      "what": "Documented for production; no file of the project reads it. Rails takes it only when RAILS_ENV is missing."
     },
     {
       "name": "DATABASE_URL",
@@ -2027,7 +2321,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "README.md:87",
+      "read_in": "config/environment.rb:5",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2111,7 +2405,7 @@
         "prepares",
         "release"
       ],
-      "read_in": "README.md:86",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2177,7 +2471,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/check.yml:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2187,7 +2481,7 @@
           "how": "literal"
         }
       ],
-      "what": "Options of the Ruby interpreter in CI."
+      "what": "Options of the Ruby interpreter in CI; Ruby reads it."
     },
     {
       "name": "RUBY_YJIT_ENABLE",
@@ -2196,7 +2490,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/check.yml:91",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2206,7 +2500,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns the just-in-time compiler on in the database consistency job."
+      "what": "Turns the just-in-time compiler on in the database consistency job; Ruby reads it."
     },
     {
       "name": "DATABASE_HOST",
@@ -2215,7 +2509,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile.dev:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2862,7 +3156,13 @@
       "read_in": "config/initializers/dbconsole.rb:3",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "spec/sqlite3_cli_spec.rb:22",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "The database console puts bin before it, so that the project's own sqlite3 is found."
     },
     {
@@ -2872,7 +3172,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docs/setup_with_docker.md:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2896,7 +3196,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docs/SETUP_DEVCONTAINER.md:19",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3131,18 +3431,6 @@
       "unit": ".",
       "what": "the job worker has no port",
       "why": "bin/jobs and solid_queue:start listen on nothing"
-    },
-    {
-      "class": "other_kind",
-      "unit": ".",
-      "what": "lint and checks: make lint (Makefile:8 bundle exec standardrb --fix-unsafely), bundle exec standardrb (check.yml:65), bundle exec brakeman --ensure-ignore-notes (check.yml:81), brakeman -q (Makefile:5), bundle exec database_consistency --config .database_consistency.ignore.yml (check.yml:116), script/check_dockerfile_ruby_version.sh (check-docker-ruby-version.yml:21), the daily closing of stale pull requests (stale.yml:18)",
-      "why": "they correct the style, analyse or keep the repository, and none of the six kinds covers them"
-    },
-    {
-      "class": "other_kind",
-      "unit": ".",
-      "what": "one-shot operation tasks: rails log:clear tmp:clear and rails restart (bin/setup:21 and :36, bin/update:27 and :30), rails dev:cache (config/environments/development.rb:27), bin/importmap (config/importmap.rb:1), rails console and bin/sqlite3 (README.md:75 and :139), the rake tasks data_stats, update_banned_url_shorteners and privacy_wipe, which always refuses (lib/tasks/privacy_wipe.rake:3), script/ban-asn and script/detect_metasearch.rb",
-      "why": "an operator runs them by hand on data, logs or firewall rules; they neither prepare nor start a module"
     },
     {
       "class": "outside_repository",

@@ -2678,7 +2678,7 @@
       "configured_in": "prepareworktree.ps1:5"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "root": ".",
       "argv": [
@@ -4574,6 +4574,380 @@
       "also_in": [
         "TestTools/allocview.md:56"
       ]
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "clean",
+        "ILSpy.slnx",
+        "-c",
+        "Debug",
+        "-p:Platform=Any CPU",
+        "@args"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "clean.ps1:5",
+      "has": "dotnet clean ILSpy.slnx -c Debug \"-p:Platform=Any CPU\" @args",
+      "also_in": [
+        "clean.ps1:6",
+        "AGENTS.md:75"
+      ],
+      "what": "Deletes the Debug and the Release build output of the solution.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "BuildTools/format.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:74",
+      "has": "BuildTools/format.ps1",
+      "from_docs": true,
+      "also_in": [
+        "BuildTools/format.ps1:17"
+      ],
+      "what": "Formats the white space of the sources with the formatter of the Git hook, without a commit.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "$DOTNET_FORMAT",
+        "whitespace",
+        "--verify-no-changes",
+        "--no-restore",
+        "--verbosity",
+        "normal",
+        "ILSpy.slnx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "BuildTools/pre-commit:45",
+      "has": "\"$DOTNET_FORMAT\" whitespace --verify-no-changes --no-restore --verbosity normal ILSpy.slnx",
+      "what": "The Git pre-commit hook: when every change is staged, it formats the white space of the sources and adds the result to the commit; in a partial commit it only checks the white space with this command.",
+      "in_daodan": "not measured",
+      "note": "The hook works only after the person links or copies it into .git/hooks. It downloads the formatter once, and it rewrites and stages files unless the commit is partial."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "dotnet-format",
+        "whitespace",
+        "--verify-no-changes",
+        "--verbosity",
+        "detailed",
+        "ILSpy.slnx"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:98",
+      "has": "dotnet-format whitespace --verify-no-changes --verbosity detailed ILSpy.slnx",
+      "what": "Checks the white space of the sources of the solution.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        ".\\BuildTools\\create-filelists.ps1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:196",
+      "has": ".\\BuildTools\\create-filelists.ps1",
+      "also_in": [
+        ".github/workflows/build-ilspy.yml:197"
+      ],
+      "what": "Writes the list of the files inside the installers over the .filelist files of the repository; the workflow then fails when git diff finds a difference.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the .filelist files in BuildTools."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "actions-lock",
+        "--verify"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/verify-lockfile.yml:25",
+      "has": "gh actions-lock --verify",
+      "what": "Checks that the lock file of the workflow actions matches the workflows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "BuildTools/bom-classify-encodings.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "BuildTools/bom-classify-encodings.ps1:5",
+      "has": "Classify text files by encoding",
+      "what": "Lists the text files that are not UTF-8 and counts the encodings by extension, without changes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "BuildTools/bom-strip.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "BuildTools/bom-strip.ps1:5",
+      "has": "Strip UTF-8 BOM",
+      "what": "Removes the UTF-8 byte order mark from the text files of the repository.",
+      "in_daodan": "not measured",
+      "note": "It refuses to run with uncommitted changes, unless -Force is given."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dessant/lock-threads@v6.0.2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lock.yml:16",
+      "has": "dessant/lock-threads@v6.0.2",
+      "what": "Locks every night the closed issues with no activity for 90 days. Pull requests are left out.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ossf/scorecard-action@v2.6.0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/scorecard.yml:32",
+      "has": "ossf/scorecard-action@v2.6.0",
+      "also_in": [
+        ".github/workflows/scorecard.yml:46"
+      ],
+      "what": "Judges the security practices of the repository with OpenSSF Scorecard.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@v4.39.4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:49",
+      "has": "github/codeql-action/analyze@v4.39.4",
+      "also_in": [
+        ".github/workflows/codeql-analysis.yml:34"
+      ],
+      "what": "Scans the code for security problems with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "api",
+        "-X",
+        "GET",
+        "repos/$GITHUB_REPOSITORY/pulls",
+        "-f",
+        "state=open",
+        "-f",
+        "head=$GITHUB_REPOSITORY_OWNER:$GITHUB_REF_NAME",
+        "--jq",
+        "map(select(.base.ref == \"master\" or (.base.ref | startswith(\"release/\")))) | length"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-build-gate.yml:28",
+      "has": "gh api -X GET \"repos/$GITHUB_REPOSITORY/pulls\" -f state=open",
+      "what": "Reads whether a branch has an open pull request, so that a push does not build it twice.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github-actions"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/dependabot.yml:6",
+      "has": "github-actions",
+      "what": "Dependabot opens every week the pull requests that update the workflow actions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ICSharpCode.Decompiler",
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "BuildTools/update-assemblyinfo.ps1",
+        "$(Configuration)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.Decompiler/ICSharpCode.Decompiler.csproj:160",
+      "has": "pwsh -NoProfile -ExecutionPolicy Bypass -File BuildTools/update-assemblyinfo.ps1 $(Configuration)",
+      "also_in": [
+        "ICSharpCode.Decompiler/ICSharpCode.Decompiler.csproj:156",
+        "ICSharpCode.Decompiler/ICSharpCode.Decompiler.csproj:169"
+      ],
+      "what": "Writes the version of the program into its source before the build.",
+      "in_daodan": "not measured",
+      "note": "MSBuild runs it inside the build."
+    },
+    {
+      "kind": "prepares",
+      "unit": "ILSpy",
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "BuildTools/sort-resx.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ILSpy/ILSpy.csproj:203",
+      "has": "pwsh -NoProfile -ExecutionPolicy Bypass -File BuildTools/sort-resx.ps1",
+      "also_in": [
+        "ILSpy/ILSpy.csproj:200",
+        "ILSpy/ILSpy.csproj:205"
+      ],
+      "what": "Sorts by name the entries of the resource files before a local build.",
+      "in_daodan": "not measured",
+      "note": "MSBuild runs it inside the build, not on GitHub; it rewrites files of the repository."
+    },
+    {
+      "kind": "builds",
+      "unit": "ILSpy",
+      "root": "ILSpy",
+      "argv": [
+        "chmod",
+        "+x",
+        "$(_MacBundleContents)/MacOS/$(AssemblyName)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ILSpy/ILSpy.csproj:171",
+      "has": "chmod +x",
+      "also_in": [
+        "ILSpy/ILSpy.csproj:153"
+      ],
+      "what": "Makes the program executable, as the last step of the macOS bundle that the build writes after publishing.",
+      "in_daodan": "not measured",
+      "note": "MSBuild runs it inside the build."
+    },
+    {
+      "kind": "builds",
+      "unit": "ILSpy",
+      "root": "ILSpy",
+      "argv": [
+        "editbin.exe",
+        "/stack:16777216",
+        "$(TargetDir)$(TargetName).exe"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ILSpy/ILSpy.csproj:217",
+      "has": "editbin.exe",
+      "what": "Gives the Windows program a larger stack after the build.",
+      "in_daodan": "not measured",
+      "note": "MSBuild runs it inside the build, only where the Microsoft C++ tools are present."
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.Decompiler.PowerShell",
+      "root": "ICSharpCode.Decompiler.PowerShell",
+      "argv": [
+        "pwsh",
+        "-Command",
+        "Copy-Item '$(ProjectDir)manifest.psd1' '$(TargetDir)$(TargetName).psd1'"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.Decompiler.PowerShell/ICSharpCode.Decompiler.PowerShell.csproj:32",
+      "has": "Copy-Item '$(ProjectDir)manifest.psd1'",
+      "also_in": [
+        "ICSharpCode.Decompiler.PowerShell/ICSharpCode.Decompiler.PowerShell.csproj:31"
+      ],
+      "what": "Copies the manifest of the PowerShell module next to its library.",
+      "in_daodan": "not measured",
+      "note": "MSBuild runs it inside the build."
+    },
+    {
+      "kind": "builds",
+      "unit": "ILSpy.Installer",
+      "root": "ILSpy.Installer",
+      "argv": [
+        "$(TargetPath)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ILSpy.Installer/ILSpy.Installer.csproj:32",
+      "has": "$(TargetPath)",
+      "what": "Runs the installer project's own program, which writes the Windows installer.",
+      "in_daodan": "not measured",
+      "note": "MSBuild runs it inside the build."
     }
   ],
   "environment": [
@@ -4613,9 +4987,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/build-ilspy.yml:108"
-      ],
+      "read_in": null,
       "default_in": null,
       "what": "Read by the .NET runtime. CI sets it to 0 so that the test hosts running together do not use the server garbage collector that the test project turns on (ICSharpCode.Decompiler.Tests.csproj:26).",
       "set_in": [
@@ -4638,9 +5010,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/build-ilspy.yml:176"
-      ],
+      "read_in": null,
       "default_in": null,
       "what": "Read by the .NET SDK. CI turns the persistent MSBuild server off for the pack steps, because it breaks the software bill of materials of the later packages.",
       "set_in": [
@@ -4752,12 +5122,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": [
-        ".github/workflows/build-ilspy.yml:60",
-        ".github/workflows/build-ilspy.yml:343",
-        ".github/workflows/build-ilspy.yml:503",
-        ".github/workflows/build-ilspy.yml:593"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4922,7 +5287,14 @@
         "BuildTools/update-assemblyinfo.ps1:40"
       ],
       "default_in": null,
-      "what": "Folders where ILSpy looks for a program to open, the resolver for dotnet as a last choice and the tests for Mono."
+      "what": "Folders where ILSpy looks for a program to open, the resolver for dotnet as a last choice and the tests for Mono.",
+      "set_in": [
+        {
+          "at": "BuildTools/update-assemblyinfo.ps1:40",
+          "where": "script",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "PATHEXT",
@@ -5115,9 +5487,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": [
-        "TestTools/allocview.md:25"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -5143,9 +5513,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": [
-        "TestTools/allocview.md:26"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -5171,9 +5539,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": [
-        "TestTools/allocview.md:27"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -5499,10 +5865,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": [
-        ".github/workflows/pr-build-gate.yml:28",
-        ".github/workflows/verify-lockfile.yml:24"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -5576,9 +5939,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "BuildTools/package-linux.ps1:174"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -5798,13 +6159,11 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "ILSpy.Installer/ILSpy.Installer.csproj:32"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "ILSpy.Installer/ILSpy.Installer.csproj:32",
           "how": "literal"
         }
@@ -5831,24 +6190,6 @@
       "unit": "ICSharpCode.Decompiler.Tests",
       "what": "Whether the round-trip and other tests that need the ILSpy-tests submodule pass.",
       "why": "The repository holds only the gitlink of ILSpy-tests. ICSharpCode.Decompiler.Tests reads it (ILPrettyTestRunner.cs:548, RoundtripAssembly.cs:43, Helpers/Tester.cs:846) and skips those tests when the folder is absent (AGENTS.md:53)."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Commands that clean, format or check the repository: clean.ps1, BuildTools/format.ps1 and the Git hook BuildTools/pre-commit, the format check (.github/workflows/build-ilspy.yml:98), create-filelists.ps1 with git diff (:196), gh actions-lock --verify (.github/workflows/verify-lockfile.yml:25), bom-classify-encodings.ps1 and bom-strip.ps1.",
-      "why": "Cleaning, formatting and checks of files have no kind among the commands."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Workflows that look after the repository: lock.yml locks old threads every night, scorecard.yml and codeql-analysis.yml send security results to GitHub, pr-build-gate.yml decides whether a push must build; dependabot.yml opens the update requests.",
-      "why": "They build, test and publish nothing of the product. The build that CodeQL watches is listed as a command."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Steps that MSBuild runs inside a build: update-assemblyinfo.ps1 (ICSharpCode.Decompiler/ICSharpCode.Decompiler.csproj:169), sort-resx.ps1 (ILSpy/ILSpy.csproj:205), the macOS bundle (:153), editbin (:217), the copy of the module manifest (ICSharpCode.Decompiler.PowerShell/ICSharpCode.Decompiler.PowerShell.csproj:31) and the installer program (ILSpy.Installer/ILSpy.Installer.csproj:32).",
-      "why": "Nobody calls them on their own: they are part of the build commands listed here."
     },
     {
       "class": "not_started",

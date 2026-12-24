@@ -48,7 +48,7 @@ def given(modules=("shop",), found=None, evidence=None) -> dict:
 
 def said_to(task: dict, text: str, picked=("package.json",)) -> str:
     """What a stand-in model answers a call: the files `picked` to a pick, `text` to a read."""
-    return json.dumps({"files": picked and list(picked)}) if "FILES:\n" in task["prompt"] else text
+    return json.dumps({"files": picked and list(picked)}) if task["schema"] == box.PICKED else text
 
 
 class Said:

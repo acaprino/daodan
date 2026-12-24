@@ -50,7 +50,6 @@ import sys
 import tarfile
 import time
 import urllib.parse
-import zipfile
 from pathlib import Path
 
 TOOLS = Path("/daodan/state/clang")  # where the copy carries CMake and scip-clang (indexers/clang.py, TOOLS)
@@ -359,8 +358,8 @@ def _recorded(out: Path, tool: str, code: int | None, output: str) -> dict:
 
 def meson(runner, unit: dict, build: Path, env: dict[str, str]) -> tuple[list[dict], dict]:
     """Meson's setup, whose Ninja backend writes the compilation database; wraps are never downloaded."""
-    code, output, seconds = runner(["env", *(f"{key}={value}" for key, value in env.items()), "python3", "-m",
-                                    "mesonbuild.mesonmain", "setup", "--wrap-mode", "nodownload", str(build)],
+    code, output, seconds = runner(["env", *(f"{key}={value}" for key, value in env.items()), str(T / "bin/meson"),
+                                    "setup", "--wrap-mode", "nodownload", str(build)],
                                    WORK / unit.get("root", "."))
     return [_step("meson setup", code, output, seconds)], {"state": "configured"} if code == 0 else \
         _ended("meson setup", code, output)
@@ -513,23 +512,11 @@ def go_tool() -> str:
 
 
 def bazel_tool() -> str:
-    """The Bazel the preparation installed with mise, at the version the project states, else the pin."""
-    if (T / "bin/bazel").is_file():
-        return str(T / "bin/bazel")
-    T.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(TOOLS / "bazel", T / "bazel")
-    (T / "bazel").chmod(0o755)
-    return str(T / "bazel")
+    return str(T / "bin/bazel")
 
 
 def meson_tools() -> dict[str, str]:
-    """Meson and its Ninja, unpacked from the wheels the copy carries: the environment Meson runs with."""
-    zipfile.ZipFile(TOOLS / "meson.whl").extractall(SCRATCH / "meson")
-    with zipfile.ZipFile(TOOLS / "ninja.whl") as wheel:
-        (SCRATCH / "ninja").write_bytes(wheel.read(next(name for name in wheel.namelist()
-                                                        if name.endswith("/scripts/ninja"))))
-    (SCRATCH / "ninja").chmod(0o755)
-    return {"PYTHONPATH": str(SCRATCH / "meson"), "NINJA": str(SCRATCH / "ninja")}
+    return {"NINJA": str(T / "bin/ninja")}
 
 
 def install_bear(runner) -> dict:

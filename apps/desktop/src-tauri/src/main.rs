@@ -24,8 +24,8 @@ fn setup(app: &mut App) -> Result<(), Box<dyn Error>> {
             instance.on_raise(move || show_main(&app));
         }
         Ok(Launch::Running | Launch::Closing) => exit(0),
-        // Without the signal Daodan still runs; two of them are two servers.
-        Err(error) => eprintln!("daodan: single instance: {error}"),
+        // Never fall through to a second server: surface the lock error through `setup`.
+        Err(error) => return Err(format!("single instance: {error}").into()),
     }
     life::new_log(&data);
     options.material = Material::Opaque {

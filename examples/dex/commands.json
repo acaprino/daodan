@@ -392,7 +392,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dexidp/dex",
       "root": ".",
       "argv": [
@@ -427,7 +427,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "checks",
       "unit": "github.com/dexidp/dex",
       "root": ".",
       "argv": [
@@ -776,7 +776,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dexidp/dex",
       "root": ".",
       "argv": [
@@ -1078,7 +1078,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dexidp/dex",
       "root": ".",
       "argv": [
@@ -1095,7 +1095,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dexidp/dex/api/v2",
       "root": ".",
       "argv": [
@@ -1113,7 +1113,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dexidp/dex",
       "root": ".",
       "argv": [
@@ -1131,7 +1131,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dexidp/dex",
       "root": ".",
       "argv": [
@@ -1148,7 +1148,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dexidp/dex",
       "root": ".",
       "argv": [
@@ -1165,7 +1165,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dexidp/dex/examples",
       "root": "examples",
       "argv": [
@@ -1182,7 +1182,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dexidp/dex/api/v2",
       "root": "api/v2",
       "argv": [
@@ -1490,7 +1490,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dexidp/dex",
       "root": ".",
       "argv": [
@@ -1513,7 +1513,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dexidp/dex",
       "root": ".",
       "argv": [
@@ -1544,7 +1544,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dexidp/dex",
       "root": ".",
       "argv": [
@@ -1571,7 +1571,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "checks",
       "unit": "github.com/dexidp/dex",
       "root": ".",
       "argv": [
@@ -1598,7 +1598,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "checks",
       "unit": "github.com/dexidp/dex",
       "root": ".",
       "argv": [
@@ -1625,7 +1625,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "checks",
       "unit": "github.com/dexidp/dex",
       "root": ".",
       "argv": [
@@ -1652,7 +1652,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "checks",
       "unit": "github.com/dexidp/dex",
       "root": ".",
       "argv": [
@@ -1826,7 +1826,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dexidp/dex",
       "root": "storage/ent",
       "argv": [
@@ -1920,7 +1920,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dexidp/dex",
       "root": "connector/ldap",
       "argv": [
@@ -1938,11 +1938,12 @@
           }
         ]
       },
-      "what": "Regenerates the CA and server certificate of the LDAP connector tests; the result is committed in connector/ldap/testdata.",
-      "in_daodan": "not measured"
+      "what": "Creates a CA and a server certificate for the LDAP connector tests in connector/ldap/testdata.",
+      "in_daodan": "not measured",
+      "note": "The tests and the Compose files use connector/ldap/testdata/certs, with the names ca.* and ldap.*: the script does not write there, so the files have to be moved by hand."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dexidp/dex",
       "root": "connector/saml/testdata",
       "argv": [
@@ -1964,7 +1965,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dexidp/dex",
       "root": "storage/conformance",
       "argv": [
@@ -1988,7 +1989,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dexidp/dex",
       "root": "pkg/httpclient/testdata",
       "argv": [
@@ -2015,7 +2016,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dexidp/dex",
       "root": "pkg/httpclient/testdata",
       "argv": [
@@ -2051,7 +2052,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dexidp/dex",
       "root": "pkg/httpclient/testdata",
       "argv": [
@@ -2086,7 +2087,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dexidp/dex",
       "root": "pkg/httpclient/testdata",
       "argv": [
@@ -2728,6 +2729,323 @@
       "has": "actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8",
       "what": "Publishes the build provenance of the ghcr.io image beside it in the registry, only when inputs.publish is true.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/dexidp/dex",
+      "root": ".",
+      "argv": [
+        "make",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:152",
+      "has": "lint",
+      "also_in": [
+        ".github/workflows/ci.yaml:204"
+      ],
+      "what": "Prints the version of golangci-lint and lints the Go sources of the root module.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/dexidp/dex",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:154",
+      "has": "golangci-lint run",
+      "what": "Lints the Go sources of the root module with golangci-lint (the command of make lint).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/dexidp/dex",
+      "root": ".",
+      "argv": [
+        "make",
+        "fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:157",
+      "has": "fix",
+      "what": "Rewrites the Go sources with the formatters of golangci-lint (golangci-lint fmt).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/dexidp/dex",
+      "root": ".",
+      "argv": [
+        "make",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:200",
+      "has": "clean",
+      "what": "Deletes the bin folder with the built programs and the downloaded tools.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/dexidp/dex",
+      "root": ".",
+      "argv": [
+        "make",
+        "kind-down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:181",
+      "has": "kind-down",
+      "what": "Deletes the dex-tests kind cluster and its kubeconfig file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/dexidp/dex",
+      "root": ".",
+      "argv": [
+        "docker-compose",
+        "down",
+        "--volumes",
+        "--remove-orphans",
+        "--rmi",
+        "local"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:171",
+      "has": "docker-compose down --volumes --remove-orphans --rmi local",
+      "what": "Stops the development services and deletes their volumes and local images.",
+      "in_daodan": "not measured",
+      "note": "It erases data. make down needs a target clear that the Makefile does not define, so as written make stops before this line."
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/dexidp/dex/examples",
+      "root": ".",
+      "argv": [
+        "./examples/grpc-client/cert-destroy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/grpc-client/README.md:62",
+      "has": "./examples/grpc-client/cert-destroy",
+      "from_docs": true,
+      "what": "Deletes the certificates and keys that cert-gen created for the gRPC example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/dexidp/dex",
+      "root": ".",
+      "argv": [
+        "az",
+        "ad",
+        "app",
+        "delete",
+        "--id",
+        "${APP_ID}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "connector/microsoft/TESTING.md:405",
+      "has": "az ad app delete --id \"${APP_ID}\"",
+      "from_docs": true,
+      "what": "Deletes the Entra ID application of the manual test of the Microsoft connector.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/dexidp/dex",
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "delete",
+        "serviceaccount",
+        "dex-test",
+        "-n",
+        "default"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "connector/microsoft/TESTING.md:408",
+      "has": "kubectl delete serviceaccount dex-test -n default",
+      "from_docs": true,
+      "what": "Deletes the Kubernetes service account of the workload identity test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/dexidp/dex",
+      "root": ".",
+      "argv": [
+        "xx-verify",
+        "/go/bin/dex",
+        "&&",
+        "xx-verify",
+        "/go/bin/docker-entrypoint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:38",
+      "has": "xx-verify /go/bin/dex && xx-verify /go/bin/docker-entrypoint",
+      "what": "Checks in the image build that the two programs were compiled for the target platform.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/dexidp/dex/examples",
+      "root": ".",
+      "argv": [
+        "openssl",
+        "verify",
+        "-CAfile",
+        "ca.crt",
+        "server.crt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/grpc-client/README.md:19",
+      "has": "openssl verify -CAfile ca.crt server.crt",
+      "from_docs": true,
+      "also_in": [
+        "examples/grpc-client/README.md:20"
+      ],
+      "what": "Checks that the certificate authority of the gRPC example signed the server certificate; the next line does the same for the client certificate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/dexidp/dex",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/artifacts.yaml:237",
+      "has": "aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25",
+      "what": "Scans the file system of the built image for known vulnerabilities with Trivy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/dexidp/dex",
+      "root": ".",
+      "argv": [
+        "skopeo",
+        "--insecure-policy",
+        "copy",
+        "docker://${{ steps.image-ref.outputs.value }}",
+        "oci-archive:image.tar"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/artifacts.yaml:155",
+      "has": "skopeo --insecure-policy copy docker://${{ steps.image-ref.outputs.value }} oci-archive:image.tar",
+      "what": "Fetches the published image as an OCI archive for the scan steps of the job.",
+      "in_daodan": "not measured",
+      "note": "Runs only when the image is published."
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/dexidp/dex",
+      "root": ".",
+      "argv": [
+        "skopeo",
+        "copy",
+        "oci:image:$image_tag",
+        "docker-daemon:$image_name"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/artifacts.yaml:175",
+      "has": "skopeo copy \"oci:image:$image_tag\" \"docker-daemon:$image_name\"",
+      "what": "Loads the unpublished image from its OCI archive into the Docker daemon, from which its file system is exported for the Trivy scan.",
+      "in_daodan": "not measured",
+      "note": "Runs only when the image is not published."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "oras",
+        "pull",
+        "ghcr.io/aquasecurity/trivy-db:2"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/trivydb-cache.yaml:27",
+      "has": "oras pull ghcr.io/aquasecurity/trivy-db:2",
+      "also_in": [
+        ".github/workflows/trivydb-cache.yaml:34"
+      ],
+      "what": "Downloads the Trivy vulnerability database every day; the job also downloads the Java database and saves both in the cache of the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/analysis-scorecard.yaml:31",
+      "has": "ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5",
+      "what": "Rates the security practices of the repository with OpenSSF Scorecard and publishes the result.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:231",
+      "has": "actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec",
+      "what": "Checks the dependencies that a pull request changes for known vulnerabilities.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "mheap/github-action-required-labels@23e10fde7e062233401931a0eece796cd9bf3177"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/checks.yaml:19",
+      "has": "mheap/github-action-required-labels@23e10fde7e062233401931a0eece796cd9bf3177",
+      "what": "Fails when a pull request has none of the listed release note, kind or dependency labels.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3080,7 +3398,13 @@
       "required": false,
       "default_in": "pkg/featureflags/set.go:10",
       "what": "Feature flag expand_env, true by default.",
-      "set_in": []
+      "set_in": [
+        {
+          "at": "cmd/dex/config_test.go:443",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "DEX_API_CONNECTORS_CRUD",
@@ -3095,7 +3419,23 @@
       "read_in": "pkg/featureflags/flag.go:19",
       "required": false,
       "default_in": "pkg/featureflags/set.go:13",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "server/apiserver/api_test.go:541",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/apiserver/connectors_test.go:16",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/helpers_test.go:135",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "feature": "the connector methods of the gRPC API",
       "what": "Feature flag api_connectors_crud, false by default."
     },
@@ -3158,7 +3498,18 @@
       "read_in": "pkg/featureflags/flag.go:19",
       "required": false,
       "default_in": "pkg/featureflags/set.go:26",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "server/authflow/finalize_test.go:22",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/helpers_test.go:126",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "feature": "browser auth sessions",
       "what": "Feature flag sessions_enabled, false by default."
     },
@@ -3175,7 +3526,13 @@
       "read_in": "pkg/featureflags/flag.go:19",
       "required": false,
       "default_in": "pkg/featureflags/set.go:29",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "server/apiserver/api_test.go:978",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "feature": "the session and identity methods of the gRPC API",
       "what": "Feature flag api_sessions_identities_crud, false by default."
     },
@@ -3191,7 +3548,18 @@
       "read_in": "server/signer/vault.go:48",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "server/signer/vault_test.go:14",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/signer/vault_test.go:19",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "feature": "the Vault signer",
       "what": "Address of Vault, used when the signer configuration gives none."
     },
@@ -3207,7 +3575,18 @@
       "read_in": "server/signer/vault.go:54",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "server/signer/vault_test.go:15",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/signer/vault_test.go:20",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "feature": "the Vault signer",
       "what": "Vault token, used when the signer configuration gives none."
     },
@@ -4230,7 +4609,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:36",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4240,7 +4619,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns on cgo for the image build (go-sqlite3 needs it)."
+      "what": "Turns on cgo for the image build (go-sqlite3 needs it). The go command reads it."
     },
     {
       "name": "GOPROXY",
@@ -4251,7 +4630,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:30",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4261,7 +4640,7 @@
           "how": "variable"
         }
       ],
-      "what": "Build argument passed to go mod download."
+      "what": "Build argument passed to go mod download, for the module proxy. The go command reads it."
     },
     {
       "name": "VERSION",
@@ -4319,7 +4698,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/ci.yaml:20",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4334,7 +4713,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the postgres and postgres-ent service containers of the CI test job"
+      "what": "Time zone set on the postgres and postgres-ent service containers of the CI test job. The programs of the postgres image read it."
     },
     {
       "name": "MYSQL_ROOT_PASSWORD",
@@ -4346,7 +4725,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": ".github/workflows/ci.yaml:36",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4381,7 +4760,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the four MySQL service containers of the CI test job and of the development MySQL services"
+      "what": "Root password set on the four MySQL service containers of the CI test job and of the development MySQL services. The mysql image reads it."
     },
     {
       "name": "MYSQL_DATABASE",
@@ -4393,7 +4772,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": ".github/workflows/ci.yaml:37",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4428,7 +4807,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the four MySQL service containers of the CI test job (dex) and of the development MySQL services"
+      "what": "Database set on the four MySQL service containers of the CI test job (dex) and of the development MySQL services. The mysql image reads it."
     },
     {
       "name": "ETCD_LISTEN_CLIENT_URLS",
@@ -4440,7 +4819,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": ".github/workflows/ci.yaml:74",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4455,7 +4834,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the etcd service container of the CI test job and of the development etcd service"
+      "what": "Set on the etcd service container of the CI test job and of the development etcd service. The etcd program reads it."
     },
     {
       "name": "ETCD_ADVERTISE_CLIENT_URLS",
@@ -4467,7 +4846,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": ".github/workflows/ci.yaml:75",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4482,7 +4861,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the etcd service container of the CI test job and of the development etcd service"
+      "what": "Set on the etcd service container of the CI test job and of the development etcd service. The etcd program reads it."
     },
     {
       "name": "VAULT_DEV_ROOT_TOKEN_ID",
@@ -4494,7 +4873,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": ".github/workflows/ci.yaml:90",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4509,7 +4888,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the vault service container of the CI test job and of the development Vault service"
+      "what": "Root token set on the vault service container of the CI test job and of the development Vault service. The program of the hashicorp/vault image reads it."
     },
     {
       "name": "VAULT_DEV_LISTEN_ADDRESS",
@@ -4521,7 +4900,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": ".github/workflows/ci.yaml:91",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4536,7 +4915,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the vault service container of the CI test job and of the development Vault service"
+      "what": "Listen address set on the vault service container of the CI test job and of the development Vault service. The program of the hashicorp/vault image reads it."
     },
     {
       "name": "BAO_DEV_ROOT_TOKEN_ID",
@@ -4548,7 +4927,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": ".github/workflows/ci.yaml:99",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4563,7 +4942,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the openbao service container of the CI test job and of the development OpenBao service"
+      "what": "Root token set on the openbao service container of the CI test job and of the development OpenBao service. The program of the openbao image reads it."
     },
     {
       "name": "BAO_DEV_LISTEN_ADDRESS",
@@ -4575,7 +4954,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": ".github/workflows/ci.yaml:100",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4590,7 +4969,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the openbao service container of the CI test job and of the development OpenBao service"
+      "what": "Listen address set on the openbao service container of the CI test job and of the development OpenBao service. The program of the openbao image reads it."
     },
     {
       "name": "TRIVY_SKIP_DB_UPDATE",
@@ -4601,7 +4980,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/artifacts.yaml:246",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4611,7 +4990,7 @@
           "how": "variable"
         }
       ],
-      "what": "set on the Trivy scan step of the image job to the cache-hit output of the Trivy cache step"
+      "what": "Set on the Trivy scan step of the image job to the cache-hit output of the Trivy cache step. Trivy reads it and keeps the database it has."
     },
     {
       "name": "TRIVY_SKIP_JAVA_DB_UPDATE",
@@ -4622,7 +5001,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/artifacts.yaml:247",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4632,7 +5011,7 @@
           "how": "variable"
         }
       ],
-      "what": "set on the Trivy scan step of the image job to the cache-hit output of the Trivy cache step"
+      "what": "Set on the Trivy scan step of the image job to the cache-hit output of the Trivy cache step. Trivy reads it and keeps the Java database it has."
     },
     {
       "name": "SAN",
@@ -4715,7 +5094,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker-compose.yaml:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4730,7 +5109,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the mysql and mysql8 development containers (make up)"
+      "what": "User set on the mysql and mysql8 development containers (make up). The mysql image reads it."
     },
     {
       "name": "MYSQL_PASSWORD",
@@ -4739,7 +5118,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker-compose.yaml:17",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4754,7 +5133,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the mysql and mysql8 development containers (make up)"
+      "what": "Password set on the mysql and mysql8 development containers (make up). The mysql image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -4763,7 +5142,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker-compose.yaml:32",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4773,7 +5152,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the postgres development container (make up)"
+      "what": "Database set on the postgres development container (make up). The postgres image reads it."
     },
     {
       "name": "POSTGRES_USER",
@@ -4782,7 +5161,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker-compose.yaml:33",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4792,7 +5171,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the postgres development container (make up)"
+      "what": "User set on the postgres development container (make up). The postgres image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -4801,7 +5180,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker-compose.yaml:34",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4811,7 +5190,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the postgres development container (make up)"
+      "what": "Password set on the postgres development container (make up). The postgres image reads it."
     },
     {
       "name": "LDAP_BASE_DN",
@@ -4821,7 +5200,7 @@
         "prepares",
         "tests"
       ],
-      "read_in": "docker-compose.test.yaml:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4836,7 +5215,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the OpenLDAP container that the CI test job starts with docker-compose.test.yaml (.github/workflows/ci.yaml:122) and on the development one"
+      "what": "Set on the OpenLDAP container that the CI test job starts with docker-compose.test.yaml (.github/workflows/ci.yaml:122) and on the development one. The osixia/openldap image reads it."
     },
     {
       "name": "LDAP_TLS",
@@ -4846,7 +5225,7 @@
         "prepares",
         "tests"
       ],
-      "read_in": "docker-compose.test.yaml:11",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4861,7 +5240,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the OpenLDAP test and development containers"
+      "what": "Set on the OpenLDAP test and development containers. The osixia/openldap image reads it."
     },
     {
       "name": "LDAP_TLS_VERIFY_CLIENT",
@@ -4871,7 +5250,7 @@
         "prepares",
         "tests"
       ],
-      "read_in": "docker-compose.test.yaml:12",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4891,7 +5270,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the OpenLDAP containers; the LDAP example downgrades it to try because dex sends no client certificate (examples/ldap/docker-compose.yaml:16)"
+      "what": "Set on the OpenLDAP containers, whose osixia/openldap image reads it; the LDAP example downgrades it to try because dex sends no client certificate (examples/ldap/docker-compose.yaml:16)."
     },
     {
       "name": "GOOGLE_APPLICATION_CREDENTIALS",
@@ -4906,7 +5285,18 @@
       "read_in": "connector/google/google.go:391",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "connector/google/google_test.go:163",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "connector/google/google_test.go:340",
+          "where": "test",
+          "how": "empty"
+        }
+      ],
       "feature": "group lookup of the Google connector",
       "what": "Path of the service account file the Google library looks up when the connector has no serviceAccountFilePath; the metadata service answers when it is unset."
     },
@@ -4971,7 +5361,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Makefile:46",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5007,7 +5397,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:18",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5017,7 +5407,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes the cross compiler of the image build prefer ld, for ppc64le only."
+      "what": "Makes the cross compiler of the image build prefer ld, for ppc64le only. The xx-clang program of the tonistiigi/xx image reads it."
     },
     {
       "name": "CONFIG_FILE",
@@ -5074,7 +5464,9 @@
       "name": "GITHUB_WORKSPACE",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/trivydb-cache.yaml:26",
         ".github/workflows/trivydb-cache.yaml:28",
@@ -5309,8 +5701,8 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "lint and formatting: make lint and golangci-lint run (Makefile:151-154), also in CI (.github/workflows/ci.yaml:204), make fix (Makefile:157); cleanup: make clean (Makefile:201), make kind-down (Makefile:182), make down (Makefile:170), examples/grpc-client/cert-destroy and the az ad app delete and kubectl delete of connector/microsoft/TESTING.md:405-408; checks of a result: xx-verify (Dockerfile:38) and openssl verify (examples/grpc-client/README.md:19-20); scans: Trivy (.github/workflows/artifacts.yaml:237), its image copies (:155, :175), the daily Trivy database cache (.github/workflows/trivydb-cache.yaml:27, :34), Scorecard (.github/workflows/analysis-scorecard.yaml), dependency review (.github/workflows/ci.yaml:231) and the label check (.github/workflows/checks.yaml); make help, which prints the targets (Makefile:209)",
-      "why": "lint, formatting, cleanup, verification, scans and help are not command kinds; make down also depends on a target clear that the Makefile does not define (Makefile:170), so as written it stops before removing the services"
+      "what": "make help (Makefile:209)",
+      "why": "It only prints the list of the Makefile targets and acts on nothing."
     },
     {
       "class": "no_ui_tests",

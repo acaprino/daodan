@@ -1080,6 +1080,71 @@
         "job": "call-docker-build",
         "conditional": true
       }
+    },
+    {
+      "kind": "maintains",
+      "unit": "vote",
+      "root": "vote",
+      "argv": [
+        "curl",
+        "-f",
+        "http://localhost"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker-compose.yml:14",
+      "has": "\"curl\", \"-f\", \"http://localhost\"",
+      "what": "Tells Docker whether the vote app answers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "/healthchecks/redis.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker-compose.yml:59",
+      "has": "/healthchecks/redis.sh",
+      "what": "Tells Docker whether Redis answers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "/healthchecks/postgres.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker-compose.yml:73",
+      "has": "/healthchecks/postgres.sh",
+      "what": "Tells Docker whether PostgreSQL answers a query.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "delete",
+        "-f",
+        "k8s-specifications/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:46",
+      "has": "kubectl delete -f k8s-specifications/",
+      "from_docs": true,
+      "what": "Removes the whole system from the Kubernetes cluster.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1354,9 +1419,9 @@
       "name": "FLASK_ENV",
       "secret": false,
       "required": false,
-      "read_in": "vote/Dockerfile:19",
+      "read_in": null,
       "default_in": null,
-      "what": "The vote image sets the Flask environment flag. The effect depends on the Flask version.",
+      "what": "Development mode of Flask, set by the image. No line of the project reads it: Flask does, and whether it has an effect depends on Flask's version.",
       "used_for": [
         "starts"
       ],
@@ -1417,12 +1482,6 @@
       "why": "The three workflow calls specify contexts, images and tag rules, but the job body and exact publication conditions reside in another repository at a mutable ref."
     },
     {
-      "class": "other_kind",
-      "unit": null,
-      "what": "the health checks /healthchecks/redis.sh, /healthchecks/postgres.sh and curl -f http://localhost (docker-compose.yml:59, 73, 14), and kubectl delete -f k8s-specifications/ (README.md:46)",
-      "why": "they are commands declared for the whole system, of no module, that do not test, start, build, prepare or debug: Docker runs the first ones inside the containers, the last one removes the deployment from Kubernetes"
-    },
-    {
       "class": "no_start_outside_containers",
       "unit": null,
       "what": "no start of vote, result or worker outside the containers",
@@ -1437,8 +1496,8 @@
     {
       "class": "not_established",
       "unit": "vote",
-      "what": "FLASK_ENV=development, set by the stage dev (vote/Dockerfile:19), is not among the variables",
-      "why": "no line of the project reads it: Flask would, and its version is not pinned; app.run has debug=True anyway"
+      "what": "whether FLASK_ENV=development, set by the stage dev (vote/Dockerfile:19), changes anything",
+      "why": "no line of the project reads it: Flask would, and vote/requirements.txt does not pin its version; app.run has debug=True anyway"
     },
     {
       "class": "secret_in_source",

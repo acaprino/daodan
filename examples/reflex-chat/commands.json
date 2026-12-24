@@ -364,6 +364,37 @@
       "what": "Starts the complete single-module Reflex Chat application (compiled frontend and Python state backend; OpenAI is external).",
       "note": "No file in the repository declares listening ports; Reflex uses its framework defaults.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pyright",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:24",
+      "has": "pyright .",
+      "what": "Checks the types of the project with Pyright.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "astral-sh/ruff-action@0ce1b0bf8b818ef400413f810f8a11cdbda0034b"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:39",
+      "has": "astral-sh/ruff-action@0ce1b0bf8b818ef400413f810f8a11cdbda0034b",
+      "what": "Lints the project with Ruff.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -440,12 +471,6 @@
       "unit": ".",
       "what": "listening ports of reflex run",
       "why": "neither rxconfig.py nor README.md declares frontend or backend ports; Reflex uses its framework defaults"
-    },
-    {
-      "class": "other_kind",
-      "unit": ".",
-      "what": "pyright . (.github/workflows/ci.yml:24) and astral-sh/ruff-action (.github/workflows/ci.yml:39)",
-      "why": "static type-checking and linting are outside the five command kinds"
     },
     {
       "class": "no_login",

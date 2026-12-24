@@ -1357,7 +1357,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@elk-zone/elk",
       "root": ".",
       "argv": [
@@ -1381,7 +1381,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@elk-zone/elk",
       "root": ".",
       "argv": [
@@ -1397,7 +1397,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@elk-zone/elk",
       "root": ".",
       "argv": [
@@ -1631,6 +1631,128 @@
       ],
       "what": "Netlify publishes the generated documentation site at docs.elk.zone.",
       "note": "docs/README.md:3 gives the address and docs/README.md:4 names Netlify. What starts a deployment is in the settings of the site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "--cache",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "eslint --cache .",
+      "also_in": [
+        ".github/workflows/ci.yml:40"
+      ],
+      "what": "Lints the repository with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "--cache",
+        "--fix",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "eslint --cache --fix .",
+      "what": "Lints the repository with ESLint and corrects what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [
+        "nuxt",
+        "typecheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "nuxt typecheck",
+      "what": "Checks the types of the application with Nuxt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [
+        "vue-tsc",
+        "-b",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "vue-tsc -b --noEmit",
+      "also_in": [
+        ".github/workflows/ci.yml:43"
+      ],
+      "what": "Checks the types of all the TypeScript projects of the repository, tests included, with vue-tsc.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [
+        "npx",
+        "nano-staged"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:163",
+      "has": "npx nano-staged",
+      "also_in": [
+        "package.json:166"
+      ],
+      "what": "Before a commit, runs ESLint with its corrections on the staged files.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "amannn/action-semantic-pull-request@v6.1.1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/semantic-pull-request.yml:22",
+      "has": "amannn/action-semantic-pull-request@v6.1.1",
+      "what": "Checks that the title of a pull request follows the conventional commits.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@elk-zone/elk",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker.yml:102",
+      "has": "actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8",
+      "what": "Publishes the provenance attestation of the image that the job has just pushed.",
       "in_daodan": "not measured"
     }
   ],
@@ -2016,7 +2138,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "package.json:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2036,7 +2158,7 @@
           "how": "literal"
         }
       ],
-      "what": "The port of the built server. The Nitro server produced by the build reads it, not a file of the project: read_in is the line that passes it."
+      "what": "The port of the built server. The Nitro server produced by the build reads it, not a file of the project."
     },
     {
       "name": "NODE_OPTIONS",
@@ -2047,7 +2169,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:32",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2150,7 +2272,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "https-dev-config/local-https-server.mjs:4",
+      "read_in": "https-dev-config/local-https-server.mjs:8",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2171,7 +2293,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "https-dev-config/local-https-server.mjs:5",
+      "read_in": "https-dev-config/local-https-server.mjs:8",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2376,6 +2498,90 @@
       "default_in": null,
       "set_in": [],
       "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "NUXT_PUBLIC_DISABLE_VERSION_CHECK",
+      "secret": false,
+      "units": [
+        "@elk-zone/elk"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:17",
+          "how": "empty"
+        }
+      ],
+      "what": "Switch of a version check, left in the template. Nothing reads it: runtimeConfig in nuxt.config.ts has no key for it."
+    },
+    {
+      "name": "NUXT_GITHUB_CLIENT_ID",
+      "secret": false,
+      "units": [
+        "@elk-zone/elk"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:19",
+          "how": "empty"
+        }
+      ],
+      "what": "Identifier of a GitHub OAuth app, left in the template. Nothing reads it: runtimeConfig in nuxt.config.ts has no key for it."
+    },
+    {
+      "name": "NUXT_GITHUB_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "@elk-zone/elk"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:20",
+          "how": "empty"
+        }
+      ],
+      "what": "Secret of a GitHub OAuth app, left in the template. Nothing reads it: runtimeConfig in nuxt.config.ts has no key for it."
+    },
+    {
+      "name": "NUXT_GITHUB_INVITE_TOKEN",
+      "secret": true,
+      "units": [
+        "@elk-zone/elk"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:21",
+          "how": "empty"
+        }
+      ],
+      "what": "GitHub token for invitations, left in the template. Nothing reads it: runtimeConfig in nuxt.config.ts has no key for it."
     }
   ],
   "logins": [
@@ -2510,12 +2716,6 @@
       "why": "the seven test files are Vitest in the Nuxt environment of @nuxt/test-utils (vitest.config.ts:12) and check functions: neither Playwright nor Cypress is among the dependencies"
     },
     {
-      "class": "other_kind",
-      "unit": "@elk-zone/elk",
-      "what": "declared commands that have no kind here",
-      "why": "lint and types: the scripts lint, lint:fix, typecheck and test:typecheck (package.json:18, 19, 20, 25), pnpm lint and pnpm test:typecheck in CI (ci.yml:40, 43), the pre-commit hook npx nano-staged (package.json:163); checks of the repository: the title of a pull request (semantic-pull-request.yml:22) and the attestation of the image (docker.yml:102)"
-    },
-    {
       "class": "port_not_declared",
       "unit": "elk-docs",
       "what": "the port of the documentation site",
@@ -2545,12 +2745,6 @@
       "unit": "@elk-zone/elk",
       "what": "the names NUXT_VERCEL_URL, NUXT_VERCEL_TOKEN, NUXT_VERCEL_ENV and NUXT_VERCEL_BASE",
       "why": "no file of the repository writes them: the code reads the keys of runtimeConfig (nuxt.config.ts:166, server/utils/shared.ts:39) and the names come from Nuxt's convention, NUXT_ plus the path of the key. The other NUXT_ names are in .env.example"
-    },
-    {
-      "class": "not_established",
-      "unit": "@elk-zone/elk",
-      "what": "variables of .env.example that no file reads",
-      "why": "NUXT_GITHUB_CLIENT_ID, NUXT_GITHUB_CLIENT_SECRET, NUXT_GITHUB_INVITE_TOKEN and NUXT_PUBLIC_DISABLE_VERSION_CHECK have no key in runtimeConfig and no reader: they are not in environment"
     },
     {
       "class": "not_established",

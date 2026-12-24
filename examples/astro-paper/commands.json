@@ -572,6 +572,193 @@
       "what": "Generates the TypeScript types of Astro's modules, as README.md:153 says.",
       "note": "It is the sync script of package.json (pnpm sync in README.md:153). No other command of the project calls it.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "astro-paper-v6",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:16",
+      "has": "eslint .",
+      "also_in": [
+        ".github/workflows/ci.yml:40"
+      ],
+      "what": "Lints the sources with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "astro-paper-v6",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:14",
+      "has": "prettier --check .",
+      "also_in": [
+        ".github/workflows/ci.yml:43"
+      ],
+      "what": "Checks the format of all the files with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "astro-paper-v6",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:15",
+      "has": "prettier --write .",
+      "what": "Formats all the files with Prettier.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "prepares",
+      "unit": "astro-paper-v6",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "npm-check-updates"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/content/posts/how-to-update-dependencies.md:28",
+      "has": "npm install -g npm-check-updates",
+      "from_docs": true,
+      "what": "Installs the tool that looks for newer dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "astro-paper-v6",
+      "root": ".",
+      "argv": [
+        "ncu"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/content/posts/how-to-update-dependencies.md:34",
+      "has": "ncu",
+      "from_docs": true,
+      "also_in": [
+        "src/content/posts/how-to-update-dependencies.md:37",
+        "src/content/posts/how-to-update-dependencies.md:42",
+        "src/content/posts/how-to-update-dependencies.md:48"
+      ],
+      "what": "Lists the dependencies that have a newer version; the post then gives the forms that move the patch, the minor and the major versions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "astro-paper-v6",
+      "root": ".",
+      "argv": [
+        "git",
+        "pull",
+        "astro-paper",
+        "main"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/content/posts/how-to-update-dependencies.md:90",
+      "has": "git pull astro-paper main",
+      "from_docs": true,
+      "also_in": [
+        "src/content/posts/how-to-update-dependencies.md:96"
+      ],
+      "what": "Brings the newest version of the theme into a blog made from it, after adding the repository of the theme as a remote.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "astro-paper-v6",
+      "root": ".",
+      "argv": [
+        "npx",
+        "husky",
+        "init"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/content/posts/setting-dates-via-git-hooks.md:29",
+      "has": "npx husky init",
+      "from_docs": true,
+      "what": "Creates the Git hook that can write the dates of the posts at each commit.",
+      "in_daodan": "not measured",
+      "note": "The hook is not in the repository: it is a choice of the owner of a blog."
+    },
+    {
+      "kind": "prepares",
+      "unit": "astro-paper-v6",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "add",
+        "@giscus/react"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/content/posts/how-to-integrate-giscus-comments.md:105",
+      "has": "pnpm add @giscus/react",
+      "from_docs": true,
+      "also_in": [
+        "src/content/posts/how-to-integrate-giscus-comments.md:104"
+      ],
+      "what": "Adds the packages for the comments to a blog, after the React integration of Astro.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "astro-paper-v6",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "add",
+        "rehype-katex",
+        "remark-math",
+        "katex@^0.16"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/content/posts/how-to-add-latex-equations-in-blog-posts.md:30",
+      "has": "pnpm add rehype-katex remark-math katex@^0.16",
+      "from_docs": true,
+      "what": "Adds the packages for equations to a blog.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "astro-paper-v6",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "remove",
+        "@shikijs/transformers"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/content/posts/adding-new-post.mdx:201",
+      "has": "pnpm remove @shikijs/transformers",
+      "from_docs": true,
+      "what": "Removes from a blog the optional package for the code blocks.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -669,8 +856,8 @@
     {
       "class": "other_kind",
       "unit": "astro-paper-v6",
-      "what": "Declared commands that are not tests, starts, builds, prepares, debug or deploys: lint (eslint ., package.json:16; pnpm run lint in .github/workflows/ci.yml:40), format:check (prettier --check ., package.json:14; pnpm run format:check in .github/workflows/ci.yml:43), format (prettier --write ., package.json:15), astro (the pass-through to Astro's CLI, package.json:13; pnpm astro ... in README.md:154), and the recipes of the posts for whoever owns a blog: updating the dependencies and the theme (ncu and git pull, src/content/posts/how-to-update-dependencies.md:28-96) setting Git hooks with Husky (npx husky init, src/content/posts/setting-dates-via-git-hooks.md:29) and adding optional packages (src/content/posts/how-to-integrate-giscus-comments.md:104-105, src/content/posts/how-to-add-latex-equations-in-blog-posts.md:30, src/content/posts/adding-new-post.mdx:201).",
-      "why": "Lint, format, an alias of the CLI and edits of the person's own copy are none of the six kinds. cz.yaml configures Commitizen for versions and the changelog, but no file writes its command."
+      "what": "the script astro (package.json:13) and cz.yaml",
+      "why": "The script only passes its words to the command line of Astro, and no file writes a command of Commitizen."
     },
     {
       "class": "port_not_declared",

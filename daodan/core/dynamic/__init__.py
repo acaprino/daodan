@@ -94,6 +94,7 @@ import json
 import posixpath
 import re
 import shlex
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from functools import cache
 from itertools import groupby
@@ -334,7 +335,9 @@ def offered(module, record: dict, files: list[str] = (), read=None, *, planner=N
     `proposed_by` and `author` of the entry it runs (`commands.merged`); the same run planned twice is one. With
     `module` None, the app's (`APP`): each of the record's `starts`, `{kind: "starts", root, source, declared_in, argv,
     mode, surface, port}` with the same four where stated, and the `reaches` of a surface `script_discovery.launchers`
-    found (`app.stated`), its slot its folder."""
+    found (`app.stated`), its slot its folder. `deployed` is the port its Kubernetes manifests give one that declares
+    none (`deployment.port`), `files` the paths of the files they mount and a person can supply."""
+    from daodan.core.dynamic import deployment
     if module is None:  # a start is its own alternative: nothing to plan
         starts = {}
         for entry in record.get("starts") or ():
@@ -344,6 +347,10 @@ def offered(module, record: dict, files: list[str] = (), read=None, *, planner=N
                    "surface": entry.get("surface"), "port": entry.get("port"),  # None: its module's (`app.surface`)
                    **{key: entry[key] for key in ("by", "grade", "proposed_by", "author", "written_by", "reaches")
                       if key in entry}}
+            if deployed := deployment.port(record, entry):  # apart from `port`, which orders the starts of a folder
+                one["deployed"] = dict(zip(("port", "declared_in"), deployed, strict=True))
+            if files := [path for path in deployment.manual(record, entry)["files"] if not path.endswith("/")]:
+                one["files"] = files
             starts.setdefault((one["root"], one["source"], one["declared_in"]), one)
         return list(starts.values())
     groups = collections.defaultdict(list)
@@ -397,10 +404,10 @@ def command_slots(alternatives: list[dict]):
 
 
 def _defaults(slots) -> dict:
-    """The first eligible alternative per slot, by source and then start priority."""
+    """The first eligible alternative (or `starts` entry) per slot, by source and then start priority."""
     from daodan.core.commands import GRADES
     first = {}
-    for key, one in sorted(slots, key=lambda pair: (SOURCES.index(pair[1]["source"]), _start_priority(pair[1]))):
+    for key, one in sorted(slots, key=lambda pair: (SOURCES.index(source(pair[1])), _start_priority(pair[1]))):
         if one.get("grade") != GRADES["assistant"]:
             first.setdefault(key, one)
     return first
@@ -483,10 +490,11 @@ def unplanned(picks: list[dict], planned: dict) -> list[dict]:
 
 
 def all_commands(offered: dict, overrides: list[dict]) -> list[dict]:
-    """Complete an explicit Yes with every eligible slot. Never extend a saved approval on replay."""
+    """Complete an explicit Yes with every eligible slot. Never extend a saved approval on replay. The port a start
+    declares is not one the person gave: only an override has it."""
     alternatives = [one for group in offered.values() for one in group]
     slots = list(command_slots(alternatives))
-    chosen = _defaults(slots)
+    chosen = {key: {name: value for name, value in one.items() if name != "port"} for key, one in _defaults(slots).items()}
     for choice in overrides:
         key = next((key for key, one in slots if _same(choice, one)), None)
         if key is None:
@@ -1136,6 +1144,14 @@ def example_store(project: Path | str) -> str:
     return f"command-examples-{compose.VERSION}-{key}.json"
 
 
+def tracked_environment(project: Path) -> dict:
+    """The environment files among those Git tracks (`container.tracked`), to read them for many slots at one cost."""
+    from daodan import secrets
+    from daodan.core import container
+    modes = container.tracked(project)
+    return {path: modes[path] for path, _ in secrets.filter_env_paths(modes)}
+
+
 def _resolved_example(values) -> bool:
     return isinstance(values, dict) and all(isinstance(k, str) and isinstance(v, str) for k, v in values.items())
 
@@ -1216,6 +1232,15 @@ def _slot_choice(choices: list[dict] | None, kind: str, root: str, runner: str |
     return None
 
 
+def given_port(entry: dict, choices: list[dict] | None) -> int | None:
+    """The port the person gave this start. It is of the words they approved: a command written in its place, or
+    another start of the folder, does not take it."""
+    named = {**entry, "kind": "starts", "root": slot(entry)[0], "source": source(entry)}
+    choice = _slot_choice(choices, "starts", named["root"]) or {}
+    # a choice kept without its words names the start by its place alone (`_same`)
+    return choice.get("port") if choice.get("argv") in (None, entry.get("argv")) and _same(choice, named) else None
+
+
 def _test_roots(record):
     return {t["declared_in"]: posixpath.normpath(t.get("root") or ".")
             for t in record.get("tests") or () if t.get("declared_in")}
@@ -1280,139 +1305,202 @@ def _unbound_settings(record, root):
             and root in (job.get("env_roots") or ())}
 
 
+@dataclass(frozen=True)
+class CommandSlot:
+    """What a source of variables reads about the command it looks for (`VARIABLE_SOURCES`)."""
+    record: dict
+    project: Path | str | None
+    kind: str
+    root: str
+    declared_in: str | None
+    choice: dict
+    user_values: dict[str, str]
+    tracked: dict | None
+    cached_examples: dict | None
+    test_roots: dict[str, str]
+    steps: list[dict]
+    gaps: list[dict]  # what a source could not read
+
+
+def _folder_of(at: CommandSlot, item: dict) -> str:
+    """The folder a CI step belongs to: the slot's own for its suite, an offer's, else its suite's."""
+    if item.get("optional"):
+        return offer_root(item, at.test_roots)
+    if at.declared_in and item.get("tests") == at.declared_in:
+        return at.root
+    return at.test_roots.get(item.get("tests"), ".")
+
+
+def _elsewhere(at: CommandSlot, folder: str) -> dict:
+    return {"other_folder": folder != at.root, **({"folder": folder} if folder != at.root else {})}
+
+
+def _ci_job_variables(at: CommandSlot):
+    """The settings of the CI's jobs with services, then, for a test, those of the jobs no step links to a suite. A
+    suite's own test step already has its job's, as the job's commands leave them."""
+    record = at.record
+    job_roots = _job_roots(record, at.test_roots)
+    seen_jobs = {_job_prefix(item["declared_in"]) for item in record.get("ci_steps") or ()
+                 if at.kind == "tests" and item.get("test") and (
+                     item.get("tests") == at.declared_in if at.declared_in
+                     else at.test_roots.get(item.get("tests")) == at.root)}
+    for entry in sorted(record.get("services") or (), key=lambda item: item.get("declared_in") or ""):
+        job = _job_prefix(entry.get("declared_in") or "")
+        if not job or job in seen_jobs:
+            continue
+        seen_jobs.add(job)
+        roots = job_roots.get(job, {"."})
+        where = _elsewhere(at, at.root if at.root in roots else min(roots))
+        computed = set(entry.get("computed") or ())
+        for name, raw in (entry.get("job_env") or {}).items():
+            if (text := None if name in computed else _given(raw)) is not None:
+                yield name, {"id": f"ci:{job}", "kind": "ci", "source": job, "value": text, "hidden": False, **where}
+    if at.kind != "tests":
+        return
+    for source_id, settings in _unbound_settings(record, at.root).items():
+        job = source_id.removeprefix(JOB_ENV)
+        if job not in seen_jobs:
+            for name in settings:
+                yield name, {"id": source_id, "kind": "ci-job", "source": job, "value": None, "hidden": True,
+                             "other_folder": False}
+
+
+def _ci_step_variables(at: CommandSlot):
+    """What the CI's test steps give their suite. Those of another folder are shown and never preselected."""
+    for item in at.steps:
+        if not item.get("test"):
+            continue
+        path, computed = item["declared_in"], set(item.get("computed") or ())
+        for name, raw in (item.get("env") or {}).items():
+            if (text := None if name in computed else _given(raw)) is not None:
+                yield name, {"id": f"ci:{path}", "kind": "ci", "source": path, "value": text, "hidden": False,
+                             **_elsewhere(at, _folder_of(at, item)),
+                             **({"step_name": item["name"]} if item.get("name") else {}),
+                             **({"_own": True} if at.declared_in and item.get("tests") == at.declared_in else {})}
+
+
+def _example_variables(at: CommandSlot):
+    """The tracked example files of the exact folder."""
+    for path, values in _example_files(at.project, at.root, at.tracked, at.gaps, at.cached_examples):
+        for name, value in values.items():
+            yield name, {"id": f"example:{path}", "kind": "example", "source": path, "value": value, "hidden": False,
+                         "other_folder": False}
+
+
+def _dotenv_variables(at: CommandSlot):
+    """The names Compose and the Dockerfiles take from an environment file, never read on the host, then those the
+    person assigned to one: that file can be absent from Compose, and only the isolated reader can confirm its key."""
+    from daodan import secrets
+    for facet in ("services", "docker_builds"):
+        for item in at.record.get(facet) or ():
+            for name, path in sorted((item.get("dotenv") or {}).items()):
+                if isinstance(path, str) and path and not secrets.is_env_example(posixpath.basename(path)):
+                    yield name, {"id": f"dotenv:{path}", "kind": "dotenv", "source": path, "value": None,
+                                 "hidden": True, **_elsewhere(at, posixpath.normpath(posixpath.dirname(path) or "."))}
+    for name, source_id in (at.choice.get("env") or {}).items():
+        if source_id and source_id.startswith("dotenv:"):
+            path = source_id.removeprefix("dotenv:")
+            yield name, {"id": source_id, "kind": "dotenv", "source": path, "value": None, "hidden": True,
+                         "other_folder": (posixpath.dirname(path) or ".") != at.root}
+
+
+def _deployed_start(at: CommandSlot) -> dict | None:
+    """The start whose variables are asked, where the project has manifests: the person's, else the preselected one."""
+    from daodan.core.dynamic import app
+    if at.kind != "starts" or not at.record.get("workload_containers"):
+        return None
+    found = app._picked(at.record, [at.choice]) if at.choice else app.chosen(at.record)
+    return next((entry for entry in found.values() if slot(entry)[0] == at.root), None)
+
+
+def _manifest_variables(at: CommandSlot):
+    """What the project's Kubernetes manifests give the container that runs this start."""
+    from daodan.core.dynamic import deployment
+    if start := _deployed_start(at):
+        yield from deployment.options(at.record, start)
+
+
+def _user_variables(at: CommandSlot):
+    """The names the person writes. Their values never enter the plan."""
+    asked = {name for name, source_id in (at.choice.get("env") or {}).items() if source_id == USER_ENV}
+    for name in sorted({*at.user_values, *asked}):
+        yield name, {"id": USER_ENV, "kind": USER_ENV, "source": "persona", "value": None, "hidden": True,
+                     "has_value": name in at.user_values, "other_folder": False}
+
+
+# Where a command's variables come from: each takes the slot and gives `(name, option)`, an option `{id, kind, source,
+# value, hidden, other_folder}`, `value` None where it is hidden. A new source is one more function here. The order
+# counts: of two options of a name with one `id` the first stays, and the last of the equally good is the default.
+VARIABLE_SOURCES = (_ci_job_variables, _ci_step_variables, _example_variables, _dotenv_variables, _manifest_variables,
+                    _user_variables)
+
+
+def _pre_steps(at: CommandSlot) -> list[dict]:
+    """The CI's steps that can run before the command, and a gap for each saved one the analysis no longer offers."""
+    kind, declared_in, asked = at.kind, at.declared_in, at.choice.get("ci_steps")
+    found = []
+    for item in at.steps:
+        if item.get("test") or item.get("cause"):
+            continue
+        path, where = item["declared_in"], _folder_of(at, item)
+        # an offer of a job that installs the project of this folder is a start's (`renovate._installs_project`)
+        ours = where == at.root and (not item.get("optional") or kind == "starts" and bool(item.get("project")))
+        if kind == "tests" and (not declared_in or item.get("tests") != declared_in):
+            ours = False
+        found.append({
+            "declared_in": path,
+            **({"name": item["name"]} if item.get("name") else {}),
+            **{key: item[key] for key in ("packages", "by", "grade", "proposed_by") if item.get(key)},
+            "cwd": item.get("cwd") or ".",
+            "folder": where,
+            "other_folder": where != at.root,
+            "preselected": ours,
+            "chosen": ours if asked is None else path in asked,
+        })
+    # A saved step the analysis no longer offers runs nothing: said, not dropped (C06.1).
+    offered_paths = {step["declared_in"] for step in found}
+    at.gaps.extend({"kind": "chosen_step_gone", "path": path, "root": at.root,
+                    "detail": f"{path}: the CI step chosen for {at.root} is no longer offered (the workflow, or how "
+                              "Daodan names its steps, changed): it does not run; choose the steps again in the App"}
+                   for path in asked or () if path not in offered_paths)
+    return found
+
+
 def variables_of(record: dict, project: Path | str | None, kind: str, root: str, runner: str | None = None,
                  choice: dict | None = None, user_values: dict[str, str] | None = None,
                  tracked: dict | None = None, declared_in: str | None = None, cached_examples: dict | None = None) -> dict:
     """Every environment variable and CI pre-step found for a command slot `(kind, root, runner)` with all candidate
-    values, sources, profiles (`ci`, `example`), preselection and active choice (`T3.B.35`).
+    values, sources, profiles (`ci`, `example`, `kubernetes`), preselection and active choice (`T3.B.35`).
 
-    - Exact-folder CI variables (`services[*].job_env` and `ci_steps` test steps of `root`) and tracked example `.env`
-      files in `root` carry their resolved values; tracked non-example `.env` files (`compose_env.placeholder` provenance in
-      `record`) and user-written values carry `value: None` and `hidden: True` (never exposing secrets in the plan).
-    - Literal job settings with no linked suite (`ci-job`) require per-variable selection in a test folder.
-      Keep their values out of the selector and both named profiles.
+    - `VARIABLE_SOURCES` lists the sources. Tracked non-example `.env` files, the literal settings of a job with no
+      linked suite (`ci-job`, chosen one by one) and what the person writes carry `value: None` and `hidden: True`:
+      no secret enters the plan.
     - CI variables and pre-steps belonging to tests of another folder appear with `other_folder: True` and `folder`,
       and are NEVER preselected.
     - Default profile is `"ci"` where exact-folder CI gives values, else `"example"` where exact-folder example `.env`
-      files give values, else None."""
-    from daodan import secrets
-    from daodan.core import container
+      files give values, else `"kubernetes"` where the manifests that run the start do, else None.
+    - `manual` marks a name the manifests give and Daodan leaves to the person, with the reason (`deployment.manual`)."""
+    from daodan.core.dynamic import deployment
     norm = posixpath.normpath(root or ".")
-    slot_runner = runner if kind == "tests" else None
     test_roots = _test_roots(record)
-    job_roots = _job_roots(record, test_roots)
-
+    here = CommandSlot(record, project, kind, norm, declared_in, choice or {}, user_values or {}, tracked,
+                       cached_examples, test_roots, list(_slot_steps(record, norm, declared_in, test_roots)), [])
+    pre_steps = _pre_steps(here)
     by_var: dict[str, list[dict]] = {}
-
-    def add(var_name: str, option: dict) -> None:
-        opts = by_var.setdefault(var_name, [])
-        if not any(existing["id"] == option["id"] for existing in opts):
-            opts.append(option)
-
-    # 1. CI job_env from services. A suite's own test step already has its job's, as the job's commands leave them.
-    seen_jobs: set[str] = {_job_prefix(item["declared_in"]) for item in record.get("ci_steps") or ()
-                           if kind == "tests" and item.get("test") and (
-                               item.get("tests") == declared_in if declared_in else test_roots.get(item.get("tests")) == norm)}
-    for entry in sorted(record.get("services") or (), key=lambda item: item.get("declared_in") or ""):
-        path = entry.get("declared_in") or ""
-        job = _job_prefix(path)
-        if not job or job in seen_jobs:
-            continue
-        seen_jobs.add(job)
-        roots_for_job = job_roots.get(job, {"."})
-        is_other = norm not in roots_for_job
-        other_dir = sorted(roots_for_job)[0] if is_other else None
-        computed = set(entry.get("computed") or ())
-        for key, raw_val in (entry.get("job_env") or {}).items():
-            text = None if key in computed else _given(raw_val)
-            if text is None:
-                continue
-            add(key, {"id": f"ci:{job}", "kind": "ci", "source": job, "value": text, "hidden": False,
-                      "other_folder": is_other, **({"folder": other_dir} if is_other else {})})
-
-    if kind == "tests":
-        for source_id, settings in _unbound_settings(record, norm).items():
-            job = source_id.removeprefix(JOB_ENV)
-            if job not in seen_jobs:
-                for key in settings:
-                    add(key, {"id": source_id, "kind": "ci-job", "source": job, "value": None,
-                              "hidden": True, "other_folder": False})
-
-    # 2. CI test steps env (exact folder first, other folders included with other_folder=True and never preselected)
-    pre_steps: list[dict] = []
-    test_variables = set()
-    explicit_steps = choice.get("ci_steps") if choice and "ci_steps" in choice else None
-    for item in _slot_steps(record, norm, declared_in, test_roots):
-        path = item["declared_in"]
-        step_root = norm if (declared_in and item.get("tests") == declared_in) else test_roots.get(item.get("tests"), ".")
-        if item.get("optional"):
-            step_root = offer_root(item, test_roots)
-        is_other = step_root != norm
-        if item.get("test"):
-            test_variables.add(f"ci:{path}")
-            computed = set(item.get("computed") or ())
-            for key, raw_val in (item.get("env") or {}).items():
-                text = None if key in computed else _given(raw_val)
-                if text is None:
-                    continue
-                add(key, {"id": f"ci:{path}", "kind": "ci", "source": path, "value": text, "hidden": False,
-                          "other_folder": is_other, **({"folder": step_root} if is_other else {}),
-                          **({"step_name": item["name"]} if item.get("name") else {}),
-                          **({"_own": True} if declared_in and item.get("tests") == declared_in else {})})
-        elif not item.get("cause"):
-            # an offer of a job that installs the project of this folder is a start's (`renovate._installs_project`)
-            pre_ok = not is_other and (not item.get("optional") or (kind == "starts" and bool(item.get("project"))))
-            if kind == "tests" and (not declared_in or item.get("tests") != declared_in):
-                pre_ok = False
-            pre_steps.append({
-                "declared_in": path,
-                **({"name": item["name"]} if item.get("name") else {}),
-                **{key: item[key] for key in ("packages", "by", "grade", "proposed_by") if item.get(key)},
-                "cwd": item.get("cwd") or ".",
-                "folder": step_root,
-                "other_folder": is_other,
-                "preselected": pre_ok,
-                "chosen": (path in explicit_steps) if explicit_steps is not None else pre_ok,
-            })
-
-    # A saved step the analysis no longer offers runs nothing: said, not dropped (C06.1).
-    gaps = [{"kind": "chosen_step_gone", "path": path, "root": norm,
-             "detail": f"{path}: the CI step chosen for {norm} is no longer offered (the workflow, or how Daodan names "
-                       "its steps, changed): it does not run; choose the steps again in the App"}
-            for path in explicit_steps or () if path not in {step["declared_in"] for step in pre_steps}]
-
-    # 3. Tracked example `.env` files in exact folder
-    examples = _example_files(project, norm, tracked, gaps, cached_examples)
-    for rel, parsed in examples:
-        for key, val in parsed.items():
-            add(key, {"id": f"example:{rel}", "kind": "example", "source": rel, "value": val,
-                      "hidden": False, "other_folder": False})
-
-    # 4. Tracked non-example `.env` files (provenance in `record`, never parsed on host)
-    for facet in ("services", "docker_builds"):
-        for item in record.get(facet) or ():
-            for key, rel in sorted((item.get("dotenv") or {}).items()):
-                if not isinstance(rel, str) or not rel or secrets.is_env_example(posixpath.basename(rel)):
-                    continue
-                file_root = posixpath.normpath(posixpath.dirname(rel) or ".")
-                is_other = file_root != norm
-                add(key, {"id": f"dotenv:{rel}", "kind": "dotenv", "source": rel, "value": None,
-                          "hidden": True, "other_folder": is_other,
-                          **({"folder": file_root} if is_other else {})})
-
-    # 5. User-written custom variables (local cache keys or chosen `"user"` source; never expose values in plan)
-    chosen_map = (choice or {}).get("env") or {}
-    file_keys = {name for names in ((choice or {}).get("file_env") or {}).values() for name in names}
-    # A person's explicit source can be absent from Compose. Only the isolated reader can confirm its key.
-    for key, source_id in chosen_map.items():
-        if source_id and source_id.startswith("dotenv:"):
-            path = source_id.removeprefix("dotenv:")
-            add(key, {"id": source_id, "kind": "dotenv", "source": path, "value": None,
-                      "hidden": True, "other_folder": (posixpath.dirname(path) or ".") != norm})
-    user_keys = set(user_values or ()) | {k for k, v in chosen_map.items() if v == USER_ENV}
-    for key in sorted(user_keys):
-        add(key, {"id": USER_ENV, "kind": USER_ENV, "source": "persona", "value": None, "hidden": True,
-                  "has_value": key in (user_values or {}), "other_folder": False})
+    for read_source in VARIABLE_SOURCES:
+        for name, option in read_source(here):
+            options = by_var.setdefault(name, [])
+            if all(one["id"] != option["id"] for one in options):
+                options.append(option)
+    chosen_map = here.choice.get("env") or {}
+    for name in (name for name, source_id in chosen_map.items() if source_id is None):
+        by_var.setdefault(name, [])  # a name no source gives, as one the CI computes, that the person left out
+    deployed = _deployed_start(here)
+    manual = deployment.manual(record, deployed)["variables"] if deployed else {}
+    for name in manual:
+        by_var.setdefault(name, [])
+    file_keys = {name for names in (here.choice.get("file_env") or {}).values() for name in names}
+    test_variables = {f"ci:{item['declared_in']}" for item in here.steps if item.get("test")}
 
     # A test step can be selected explicitly for a start, but is never its implicit runtime environment.
     def eligible_for_default(option):
@@ -1420,8 +1508,10 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
 
     local_ci = [opt for opts in by_var.values() for opt in opts if opt["kind"] == "ci" and not opt["other_folder"]]
     has_example = any(opt["kind"] == "example" and not opt["other_folder"] for opts in by_var.values() for opt in opts)
-    profiles = [p for p, ok in (("ci", local_ci), ("example", has_example)) if ok]
-    default_profile = "ci" if any(map(eligible_for_default, local_ci)) else "example" if has_example else None
+    has_manifest = any(opt["kind"] == deployment.KIND for opts in by_var.values() for opt in opts)
+    profiles = [p for p, ok in (("ci", local_ci), ("example", has_example), (deployment.KIND, has_manifest)) if ok]
+    default_profile = ("ci" if any(map(eligible_for_default, local_ci)) else "example" if has_example
+                       else deployment.KIND if has_manifest else None)
     active_profile = choice["env_profile"] if choice and "env_profile" in choice else default_profile
 
     def _ci_default(opts: list[dict], *, explicit=False) -> str | None:
@@ -1439,14 +1529,17 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
         exact = [o for o in opts if o["kind"] == "example" and not o["other_folder"]]
         return exact[-1]["id"] if exact else None
 
+    def _manifest_default(opts: list[dict]) -> str | None:
+        return next((o["id"] for o in opts if o["kind"] == deployment.KIND and not o.get("partial")), None)
+
     items = []
     for name in sorted(by_var):
         opts = by_var[name]
-        ci_id, ex_id = _ci_default(opts), _example_default(opts)
-        pre_id = ci_id if default_profile == "ci" else ex_id if default_profile == "example" else None
+        defaults = {"ci": _ci_default(opts), "example": _example_default(opts), deployment.KIND: _manifest_default(opts)}
+        pre_id = defaults.get(default_profile)
         if choice and choice.get("env_profile") == "ci":
-            ci_id = _ci_default(opts, explicit=True)
-        prof_id = ci_id if active_profile == "ci" else ex_id if active_profile == "example" else None
+            defaults["ci"] = _ci_default(opts, explicit=True)
+        prof_id = defaults.get(active_profile)
         if name in file_keys:
             prof_id = None  # Only an explicit process selection may shadow a file assignment.
         if name in chosen_map:
@@ -1458,18 +1551,25 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
         else:
             picked_id = prof_id
         clean_opts = [{k: v for k, v in o.items() if k != "_own"} for o in opts]
-        items.append({"name": name, "preselected": pre_id, "chosen": picked_id, "options": clean_opts})
+        left_out = name in chosen_map and chosen_map[name] is None  # said by the person, not only without a choice
+        items.append({"name": name, "preselected": pre_id, "chosen": picked_id, "options": clean_opts,
+                      **({"left_out": True} if left_out else {}),
+                      **({"manual": manual[name]} if name in manual else {})})
 
-    return {"kind": kind, "root": norm, "runner": slot_runner, "profiles": profiles,
+    return {"kind": kind, "root": norm, "runner": runner if kind == "tests" else None, "profiles": profiles,
             **({"file_env": choice["file_env"]} if choice and choice.get("file_env") else {}),
             **({"declared_in": declared_in} if declared_in else {}),
             "default_profile": default_profile, "profile": active_profile,
-            "items": items, "ci_steps": pre_steps, **({"gaps": gaps} if gaps else {})}
+            **({"profile_asked": True} if "env_profile" in here.choice else {}),  # CI said by the person reads more of its steps
+            "items": items, "ci_steps": pre_steps, **({"gaps": here.gaps} if here.gaps else {})}
 
 
 def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None = None) -> dict:
-    """Resolve a `variables_of` bundle into `{env, dotenv_env, secret_env, steps}` for container execution."""
+    """Resolve a `variables_of` bundle into `{env, dotenv_env, secret_env, steps}` for container execution, and
+    `deployed_env` where a start has values chosen from the Kubernetes manifests: they belong to its own container."""
+    from daodan.core.dynamic import deployment
     env: dict[str, str] = {}
+    deployed_env: dict[str, str] = {}
     dotenv_env: list[tuple[str, str]] = []
     secret_env: dict[str, str | None] = {}
     settings = _unbound_settings(record, bundle.get("root")) if bundle.get("kind") == "tests" else {}
@@ -1490,8 +1590,8 @@ def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None =
             continue
         if opt["kind"] == "ci-job" and sel in settings and name in settings[sel]:
             secret_env[name] = _given(settings[sel][name])
-        elif opt["kind"] == "ci" and opt.get("value") is not None:
-            env[name] = opt["value"]
+        elif opt["kind"] in ("ci", deployment.KIND) and opt.get("value") is not None:
+            (env if opt["kind"] == "ci" else deployed_env)[name] = opt["value"]
         elif opt["kind"] == "example":
             selected_example[opt["source"]].add(name)
         elif opt["kind"] == "dotenv":
@@ -1515,6 +1615,7 @@ def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None =
     steps = [_runnable_step(item) for item in candidates
              if item["declared_in"] in wanted_steps and not item.get("test") and not item.get("cause")]
     return {"env": env, "dotenv_env": dotenv_env, "secret_env": secret_env, "steps": steps,
+            **({"deployed_env": deployed_env} if deployed_env else {}),
             **({"file_env": bundle["file_env"]} if bundle.get("file_env") else {})}
 
 
@@ -1970,6 +2071,9 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                 detail = (f"{choice['root']} ({choice['runner'] or 'its start'}): the command chosen to run "
                           f"({choice['source']}, {choice['declared_in'] or 'the convention'}) is no longer offered: the "
                           "project changed, or its observer did not plan here; it does not run, choose again in the App")
+                if choice["kind"] == "starts":
+                    from . import recipe
+                    recipe.gone(manifest.parent / RUNS / APP, choice)
                 say(detail, {"kind": "chosen_command_gone", "path": choice["root"], "runner": choice["runner"],
                              "source": choice["source"], "declared_in": choice["declared_in"], "detail": detail})
         for test in arbitrary(record):  # a command no observer took is said, not dropped; a proposal runs nowhere yet

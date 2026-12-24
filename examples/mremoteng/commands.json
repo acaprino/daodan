@@ -1627,6 +1627,166 @@
       "note": "A model to edit: the examples at the end of the script define the connections (lines 205-292). It writes the format of version 2.6 of the connections file.",
       "what": "Writes a file of sample connections, PowerShellGenerated.xml, to import in mRemoteNG.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/add_PR_2_chlog.yml:128",
+      "has": "git push",
+      "what": "Pushes a changelog line for a merged dependency update; the steps before write and commit it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mRemoteNG",
+      "root": "mRemoteNGInstaller/Installer",
+      "argv": [
+        "&",
+        "$PSScriptRoot\\update_and_upload_assemblyinfocs.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Tools/update_and_upload_assemblyinfocs.ps1:41",
+      "has": "Set-GitHubContent -OwnerName $MainRepository",
+      "also_in": [
+        "Tools/postbuild_installer.ps1:57"
+      ],
+      "what": "Commits the version file of the build to the source repository, only on AppVeyor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/filter-links.yml:19",
+      "has": "actions/github-script@v9",
+      "what": "Replaces the links to other GitHub repositories in new issues and comments.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "Invoke-RestMethod",
+        "-Uri",
+        "https://oauth.reddit.com/api/submit",
+        "-Method",
+        "Post",
+        "-Headers",
+        "$postHeaders",
+        "-Body",
+        "$postBody"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/post_2_Reddit.yml:47",
+      "has": "Invoke-RestMethod -Uri \"https://oauth.reddit.com/api/submit\" -Method Post -Headers $postHeaders -Body $postBody",
+      "what": "Posts a fixed greeting to a subreddit through the Reddit API.",
+      "in_daodan": "not measured",
+      "note": "Runs only by hand, and announces no release."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "renovate",
+        "type": "config:recommended"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "renovate.json:4",
+      "has": "config:recommended",
+      "what": "Lets Renovate open pull requests that update the dependencies, with its recommended settings.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "mRemoteNG",
+      "root": "mRemoteNG",
+      "argv": [
+        "&",
+        "$path_editBin",
+        "/largeaddressaware",
+        "$path_outputExe"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Tools/set_LargeAddressAware.ps1:20",
+      "has": "& \"$path_editBin\" /largeaddressaware \"$path_outputExe\"",
+      "what": "Marks the built program as able to use a large address space.",
+      "in_daodan": "not measured",
+      "note": "The line that calls it, Tools/postbuild_portable.ps1:60, is commented out."
+    },
+    {
+      "kind": "checks",
+      "unit": "mRemoteNG",
+      "root": "mRemoteNG",
+      "argv": [
+        "&",
+        "$path_dumpBin",
+        "/NOLOGO",
+        "/HEADERS",
+        "$path_outputExe",
+        "|",
+        "Select-String",
+        "large"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Tools/verify_LargeAddressAware.ps1:20",
+      "has": "& \"$path_dumpBin\" /NOLOGO /HEADERS",
+      "what": "Reads the header of the built program to check the large address mark.",
+      "in_daodan": "not measured",
+      "note": "The line that calls it, Tools/postbuild_portable.ps1:61, is commented out."
+    },
+    {
+      "kind": "checks",
+      "unit": "mRemoteNG",
+      "root": "mRemoteNG",
+      "argv": [
+        "&",
+        "$PSScriptRoot\\verify_binary_signatures.ps1",
+        "-TargetDir",
+        "$TargetDir",
+        "-ConfigurationName",
+        "$ConfigurationName",
+        "-CertificatePath",
+        "$CertificatePath",
+        "-SolutionDir",
+        "$SolutionDir"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Tools/postbuild_portable.ps1:77",
+      "has": "& \"$PSScriptRoot\\verify_binary_signatures.ps1\" -TargetDir $TargetDir -ConfigurationName $ConfigurationName -CertificatePath $CertificatePath -SolutionDir $SolutionDir",
+      "also_in": [
+        "Tools/postbuild.ps1:61",
+        "Tools/postbuild_installer.ps1:49"
+      ],
+      "what": "In a release build with a certificate, looks at the signatures of the built files and warns about those that are not valid.",
+      "in_daodan": "not measured",
+      "note": "A bad signature does not stop the build."
     }
   ],
   "environment": [
@@ -1648,7 +1808,13 @@
       "required": false,
       "feature": "bypass startup Visual C++ Redistributable runtime check",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "mRemoteNGTests/App/ProgramRootTests.cs:22",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "When set to 1 or true, skips the startup check for installed Visual C++ Redistributable x64 runtimes."
     },
     {
@@ -2241,10 +2407,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/Build_mR-NB.yml:157",
-        ".github/workflows/Build_mR-NB.yml:163"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "build with the installed .NET SDK in CI",
       "default_in": null,
@@ -2255,7 +2418,7 @@
           "how": "variable"
         }
       ],
-      "what": "Folder of the .NET installation, for the tools that MSBuild starts at these lines. No file of the repository reads it by name."
+      "what": "Folder of the .NET installation, for the tools that MSBuild starts in the build steps. The .NET programs read it, no file of the repository reads it by name."
     },
     {
       "name": "MSBuildSDKsPath",
@@ -2266,10 +2429,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/Build_mR-NB.yml:157",
-        ".github/workflows/Build_mR-NB.yml:163"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "build with the installed .NET SDK in CI",
       "default_in": null,
@@ -2280,7 +2440,7 @@
           "how": "variable"
         }
       ],
-      "what": "Folder of the MSBuild SDKs, for the MSBuild started at these lines. No file of the repository reads it by name."
+      "what": "Folder of the MSBuild SDKs, for the MSBuild started in the build steps. MSBuild itself reads it, no file of the repository reads it by name."
     },
     {
       "name": "DOTNET_MSBUILD_SDK_RESOLVER_CLI_DIR",
@@ -2291,10 +2451,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/Build_mR-NB.yml:157",
-        ".github/workflows/Build_mR-NB.yml:163"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "build with the installed .NET SDK in CI",
       "default_in": null,
@@ -2305,7 +2462,7 @@
           "how": "variable"
         }
       ],
-      "what": "Folder where the SDK resolver of the MSBuild started at these lines looks for .NET. No file of the repository reads it by name."
+      "what": "Folder where the SDK resolver of the MSBuild started in the build steps looks for .NET. That resolver reads it, no file of the repository reads it by name."
     },
     {
       "name": "GITHUB_WORKSPACE",
@@ -2707,12 +2864,6 @@
       "unit": "ExternalConnectors",
       "what": "External vault and AWS flows require external accounts",
       "why": "Delinea Secret Server, Passwordstate, the 1Password command line program, HashiCorp Vault/OpenBao and AWS EC2 require real servers and credentials that are not in the repository."
-    },
-    {
-      "class": "other_kind",
-      "unit": "mRemoteNG",
-      "what": "Changelog commit, version file commit, issue moderation, Reddit post, dependency updates and binary checks are outside the kinds",
-      "why": "add_PR_2_chlog.yml:128 pushes a CHANGELOG.md line. Tools/update_and_upload_assemblyinfocs.ps1:41 commits AssemblyInfo.cs to the source repository. filter-links.yml:19 edits issues and comments. post_2_Reddit.yml:47 sends a fixed greeting, started by hand, and publishes no software. renovate.json proposes dependency updates. Tools/set_LargeAddressAware.ps1:20, verify_LargeAddressAware.ps1:20 and verify_binary_signatures.ps1 change or check binaries."
     },
     {
       "class": "no_tests",

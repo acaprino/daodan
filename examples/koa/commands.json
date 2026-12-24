@@ -497,6 +497,108 @@
         ]
       },
       "note": "No npm token: the job has the id-token permission of trusted publishing (line 31). History.md:3 says releases are made with np, which no script or dependency names."
+    },
+    {
+      "kind": "checks",
+      "unit": "koa",
+      "root": ".",
+      "argv": [
+        "standard"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:21",
+      "has": "standard",
+      "also_in": [
+        ".github/workflows/node.js.yml:35"
+      ],
+      "what": "Lints the sources with Standard.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "koa",
+      "root": ".",
+      "argv": [
+        "standard",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "standard --fix",
+      "what": "Lints the sources with Standard and rewrites what it can correct.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "koa",
+      "root": ".",
+      "argv": [
+        "standard",
+        "|",
+        "snazzy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "standard | snazzy",
+      "what": "Lints the sources with Standard and prints the result in a clearer form.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koa",
+      "root": ".",
+      "argv": [
+        "git",
+        "log",
+        "--format=%aN <%aE>",
+        "|",
+        "sort",
+        "-u",
+        ">",
+        "AUTHORS"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:24",
+      "has": "git log --format='%aN <%aE>' | sort -u > AUTHORS",
+      "what": "Writes the list of the authors again from the history of Git.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "koa",
+      "root": ".",
+      "argv": [
+        "node",
+        "-e",
+        "require('./' + process.env.BENCH_HARNESS + '/tests/bench').summary()"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/node.js.yml:104",
+      "has": "node -e \"require('./' + process.env.BENCH_HARNESS + '/tests/bench').summary()\"",
+      "what": "Writes the summary of a finished run of the benchmarks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "koa",
+      "root": ".",
+      "argv": [
+        "test",
+        "$RESULT",
+        "=",
+        "success"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/node.js.yml:116",
+      "has": "test \"$RESULT\" = success",
+      "what": "Fails when a benchmark job of one of the components has not succeeded.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -517,12 +619,12 @@
       "default_in": "lib/application.js:100",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit/application/inspect.test.js:8",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit/application/index.test.js:40",
           "how": "empty"
         }
@@ -814,7 +916,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/bench/index.test.js:22",
           "how": "literal"
         }
@@ -837,7 +939,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/bench/index.test.js:22",
           "how": "variable"
         }
@@ -1003,12 +1105,6 @@
       "unit": "koa",
       "what": "Koa has no start command.",
       "why": "It is a library: the consumer writes the program and calls listen. The samples of Readme.md:28-38 and docs/api/index.md:8-10 run a file of the consumer, after npm install koa (Readme.md:23)."
-    },
-    {
-      "class": "other_kind",
-      "unit": "koa",
-      "what": "npm run lint, lint:fix and lint:pretty (package.json:21-23, .github/workflows/node.js.yml:35), npm run authors (package.json:24), and the CI steps that write the benchmark summary (.github/workflows/node.js.yml:104) and check the component jobs (line 116).",
-      "why": "Linting, the list of authors and the report of a finished run are outside the six command kinds."
     },
     {
       "class": "no_login",

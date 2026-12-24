@@ -1520,6 +1520,127 @@
       "what": "Installs, in the app that uses zustand, the optional peer the entry zustand/traditional needs.",
       "in_daodan": "not measured",
       "from_docs": true
+    },
+    {
+      "kind": "maintains",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "shx",
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:63",
+      "has": "shx rm -rf dist",
+      "what": "Deletes the output of the previous build; the build runs it first.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "fix:lint",
+        "&&",
+        "pnpm",
+        "run",
+        "fix:format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:76",
+      "has": "pnpm run fix:lint && pnpm run fix:format",
+      "what": "Fixes what ESLint can fix, then formats the files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "prettier",
+        ".",
+        "--write"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:77",
+      "has": "prettier . --write",
+      "what": "Formats the files with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "eslint",
+        ".",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:78",
+      "has": "eslint . --fix",
+      "what": "Lints the code with ESLint and fixes what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "prettier",
+        ".",
+        "--list-different"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:80",
+      "has": "prettier . --list-different",
+      "also_in": [
+        ".github/workflows/test.yml:25"
+      ],
+      "what": "Checks that the files are formatted.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "zustand",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:82",
+      "has": "eslint .",
+      "also_in": [
+        ".github/workflows/test.yml:27"
+      ],
+      "what": "Lints the code with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "demo",
+      "root": "examples/demo",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/demo/package.json:9",
+      "has": "eslint .",
+      "what": "Lints the demo with ESLint.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1676,18 +1797,6 @@
       "unit": "zustand",
       "what": "Debugger launch command",
       "why": "The tracked files hold no launch configuration (.gitignore:8 and :12 ignore .vscode and .idea), no --inspect flag and no debugging instructions; package.json:62 defines only build, fix and test scripts. src/middleware/devtools.ts:253 connects to a browser extension without a debug command."
-    },
-    {
-      "class": "other_kind",
-      "unit": "zustand",
-      "what": "prebuild, fix, fix:format, fix:lint, test:format and test:lint",
-      "why": "package.json:63 empties dist and is the first step of build; the others, at package.json:76 to :78, :80 and :82, format and lint with Prettier and ESLint. CI runs the two checks at .github/workflows/test.yml:25 and :27."
-    },
-    {
-      "class": "other_kind",
-      "unit": "demo",
-      "what": "lint",
-      "why": "examples/demo/package.json:9 runs ESLint, which has no kind here."
     },
     {
       "class": "no_tests",

@@ -3091,6 +3091,138 @@
       "what": "Opens btop in LLDB on macOS to take the backtrace of a crash.",
       "note": "The steps after are r to run and bt all after the crash (bug_report.md:55-57).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "make",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:352",
+      "has": "clean:",
+      "what": "Deletes the build folder and cleans the build of the ROCm library.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "make",
+        "distclean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:358",
+      "has": "distclean:",
+      "what": "Deletes the build folder, the built program and the build of the ROCm library.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "make",
+        "uninstall"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:404",
+      "has": "uninstall:",
+      "what": "Removes the installed program, themes, desktop entry, icons and manual page.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "cat",
+        "build/install_manifest.txt",
+        "|",
+        "xargs",
+        "rm",
+        "-irv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:642",
+      "has": "cat build/install_manifest.txt | xargs rm -irv",
+      "from_docs": true,
+      "what": "Removes the files that a CMake installation wrote, asking for each one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "-t",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:648",
+      "has": "cmake --build build -t clean",
+      "from_docs": true,
+      "what": "Cleans the CMake build folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "btop",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "diddlesnaps/snapcraft-review-action@40554b42331cf84dab19ef98c382620427f13482"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-snap-can-build.yml:53",
+      "has": "diddlesnaps/snapcraft-review-action@40554b42331cf84dab19ef98c382620427f13482",
+      "what": "Reviews the built snap with the tools of the store.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "btop",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/zizmor.yml:28",
+      "has": "zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1",
+      "what": "Scans the GitHub workflows with zizmor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "btop",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "config:recommended"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/renovate.json5:3",
+      "has": "config:recommended",
+      "what": "Lets Renovate open pull requests that update the dependencies, with its recommended settings.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3113,9 +3245,14 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "at": "snap/snapcraft.yaml:31",
           "how": "literal"
+        },
+        {
+          "at": "src/btop.cpp:954",
+          "where": "code",
+          "how": "empty"
         }
       ],
       "what": "POSIX locale checked by btop_main to verify UTF-8 terminal support."
@@ -3139,9 +3276,14 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "at": "snap/snapcraft.yaml:30",
           "how": "literal"
+        },
+        {
+          "at": "src/btop.cpp:954",
+          "where": "code",
+          "how": "empty"
         }
       ],
       "what": "POSIX override locale checked alongside LANG and LC_CTYPE for UTF-8 terminal support."
@@ -3313,7 +3455,7 @@
           "how": "variable"
         },
         {
-          "where": "deployment",
+          "where": "config",
           "at": "snap/snapcraft.yaml:50",
           "how": "literal"
         },
@@ -3390,7 +3532,7 @@
           "how": "variable"
         },
         {
-          "where": "deployment",
+          "where": "config",
           "at": "snap/snapcraft.yaml:49",
           "how": "literal"
         }
@@ -3503,7 +3645,7 @@
           "how": "literal"
         },
         {
-          "where": "deployment",
+          "where": "config",
           "at": "snap/snapcraft.yaml:52",
           "how": "literal"
         },
@@ -3716,7 +3858,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "at": "snap/snapcraft.yaml:53",
           "how": "literal"
         },
@@ -3807,7 +3949,7 @@
       "default_in": "Makefile:77",
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "at": "snap/snapcraft.yaml:51",
           "how": "literal"
         }
@@ -4039,7 +4181,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "README.md:777",
+      "read_in": null,
       "required": false,
       "feature": "CMake build with the Homebrew Clang on macOS",
       "default_in": null,
@@ -4213,8 +4355,8 @@
     {
       "class": "other_kind",
       "unit": "btop",
-      "what": "make clean (Makefile:352), make distclean (Makefile:358), make uninstall (Makefile:404), make info (Makefile:291), make help (Makefile:314), cmake --build build -t clean (README.md:648), the removal of the files listed in build/install_manifest.txt (README.md:642), the review of the built snap (.github/workflows/test-snap-can-build.yml:53), the zizmor audit of the workflows (.github/workflows/zizmor.yml:28), the path filters (.github/workflows/ci.yml:38 and cmake.yml:38) and Renovate (.github/renovate.json5)",
-      "why": "Cleaning, uninstalling, printed information, static checks and dependency updates are none of the command kinds."
+      "what": "make info (Makefile:291), make help (Makefile:314) and the path filters of the workflows (.github/workflows/ci.yml:38 and cmake.yml:38).",
+      "why": "The first two only print text, and the filters only choose which jobs run."
     },
     {
       "class": "not_established",

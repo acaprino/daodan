@@ -1385,31 +1385,164 @@
       },
       "what": "Publishes the crate on crates.io from its own folder, after the script has moved master to origin/master.",
       "note": "The crate folder is the first argument of the script, spotify_player when it is absent (scripts/publish:7); lyric_finder is the other crate folder. The crates.io credential is not declared.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "checklist.md:7"
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:51",
+      "has": "cargo fmt --all -- --check",
+      "what": "Checks the formatting of the Rust code of the workspace.",
       "in_daodan": "not measured"
     },
     {
-      "kind": "deploys",
+      "kind": "checks",
       "unit": "spotify_player",
-      "root": "spotify_player",
+      "root": ".",
       "argv": [
         "cargo",
-        "publish"
+        "fmt",
+        "--all"
       ],
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "checklist.md:7",
-      "has": "run `cargo publish` in the `spotify_player` folder",
+      "declared_in": "AGENTS.md:73",
+      "has": "cargo fmt --all",
       "from_docs": true,
-      "needs": {
-        "services": [
-          {
-            "name": "crates.io",
-            "at": "checklist.md:7"
-          }
-        ]
-      },
-      "what": "Publishes the spotify_player crate on crates.io by hand, as the pre-release checklist says.",
+      "what": "Formats the Rust code of the workspace before a commit.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--no-default-features",
+        "--features",
+        "${{ env.RUST_FEATURES }}",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:57",
+      "has": "cargo clippy --no-default-features --features ${{ env.RUST_FEATURES }} -- -D warnings",
+      "also_in": [
+        "AGENTS.md:75"
+      ],
+      "what": "Lints the Rust code with the features of the CI turned on and fails on a warning.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--no-default-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:60",
+      "has": "cargo clippy --no-default-features -- -D warnings",
+      "also_in": [
+        "AGENTS.md:76"
+      ],
+      "what": "Lints the Rust code without optional features and fails on a warning.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "checklist.md:6",
+      "has": "cargo clippy",
+      "from_docs": true,
+      "what": "Lints the Rust code before a release, which also updates Cargo.lock to the new version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "bnjbvr/cargo-machete@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:69",
+      "has": "bnjbvr/cargo-machete@main",
+      "what": "Looks for dependencies that the manifests declare and the code does not use.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crate-ci/typos@master"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:81",
+      "has": "crate-ci/typos@master",
+      "also_in": [
+        ".github/workflows/ci.yml:73"
+      ],
+      "what": "Checks the spelling of the whole repository with typos.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": "scripts",
+      "argv": [
+        "./theme_parse",
+        "iTerm2 Solarized Dark",
+        "solarized_dark",
+        ">>",
+        "~/.config/spotify-player/theme.toml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/config.md:296",
+      "has": "./theme_parse \"iTerm2 Solarized Dark\" \"solarized_dark\" >> ~/.config/spotify-player/theme.toml",
+      "from_docs": true,
+      "what": "Downloads a colour scheme of iTerm2 and adds it, converted, to the themes of the user.",
+      "in_daodan": "not measured",
+      "note": "It needs Python with toml and requests."
     }
   ],
   "environment": [
@@ -1437,6 +1570,11 @@
           "where": "docs",
           "at": "README.md:557",
           "how": "reference"
+        },
+        {
+          "at": "spotify_player/src/main.rs:44",
+          "where": "code",
+          "how": "literal"
         }
       ],
       "what": "Log filter; off disables log files; set to spotify_player=info,librespot=info when unset. The example of lyric_finder reads it through env_logger, with no default of its own."
@@ -1454,7 +1592,13 @@
       "required": false,
       "feature": "pulseaudio-backend",
       "default_in": "spotify_player/src/main.rs:87",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "spotify_player/src/main.rs:87",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "PulseAudio application name; the program sets it when absent."
     },
     {
@@ -1470,7 +1614,13 @@
       "required": false,
       "feature": "pulseaudio-backend",
       "default_in": "spotify_player/src/main.rs:90",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "spotify_player/src/main.rs:90",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "PulseAudio icon name; the program sets it when absent."
     },
     {
@@ -1502,7 +1652,13 @@
       "required": false,
       "feature": "pulseaudio-backend",
       "default_in": "spotify_player/src/main.rs:103",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "spotify_player/src/main.rs:103",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "PulseAudio media software property; the program sets it when absent."
     },
     {
@@ -1518,7 +1674,13 @@
       "required": false,
       "feature": "pulseaudio-backend",
       "default_in": "spotify_player/src/main.rs:106",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "spotify_player/src/main.rs:106",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "PulseAudio media role; the program sets it to music when absent."
     },
     {
@@ -1653,7 +1815,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/ci.yml:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1663,7 +1825,7 @@
           "how": "literal"
         }
       ],
-      "what": "Colours cargo output in CI."
+      "what": "Colours cargo output in CI. Cargo reads it."
     },
     {
       "name": "RUST_BACKTRACE",
@@ -1673,7 +1835,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yml:11",
+      "read_in": "Cross.toml:4",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1973,18 +2135,6 @@
       "unit": "spotify_player",
       "what": "Whether nix build . works at this commit",
       "why": "No CI run can show it: the pull_request and push path filters name spotify_player/Cargo.lock (.github/workflows/nix.yml:7, :12), which is not tracked, while the lockfile is Cargo.lock at the root, so the workflow never fires. Only a run of Nix can tell."
-    },
-    {
-      "class": "other_kind",
-      "unit": "spotify_player",
-      "what": "Format and lint: cargo fmt --all -- --check (.github/workflows/ci.yml:51), cargo clippy with and without RUST_FEATURES (.github/workflows/ci.yml:57, :60), cargo-machete (.github/workflows/ci.yml:69), typos (.github/workflows/ci.yml:81), the same fmt and clippy in AGENTS.md:73, :75 and :76, and cargo clippy in checklist.md:6",
-      "why": "Checks, not tests, builds or starts."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "scripts/theme_parse converts an iTerm2 colour scheme into theme entries",
-      "why": "Developer tool, not part of building, testing or running the project: python3 with toml and requests, run as docs/config.md:296 shows; it downloads the scheme from raw.githubusercontent.com (scripts/theme_parse:18-20)."
     },
     {
       "class": "external_account_required",

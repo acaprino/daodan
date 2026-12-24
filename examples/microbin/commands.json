@@ -597,6 +597,48 @@
       "what": "Interactive installation with Docker: asks the folder, the public path and the port, downloads .env and compose.yaml from the master branch, writes the port in .env and ends with the docker compose start of line 38.",
       "note": "The default folder is /usr/share/microbin (line 14).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "microbin",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "clippy-sarif",
+        "sarif-fmt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust-clippy.yml:41",
+      "has": "cargo install clippy-sarif sarif-fmt",
+      "what": "Installs the two tools that turn the output of Clippy into a report for GitHub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "microbin",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--all-features",
+        "--message-format=json",
+        "|",
+        "clippy-sarif",
+        "|",
+        "tee",
+        "rust-clippy-results.sarif",
+        "|",
+        "sarif-fmt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust-clippy.yml:45",
+      "has": "cargo clippy",
+      "what": "Lints the Rust code with Clippy and writes a report, which the next step sends to the code scanning page of GitHub.",
+      "in_daodan": "not measured",
+      "note": "A finding does not fail the job: continue-on-error is on."
     }
   ],
   "environment": [
@@ -1724,7 +1766,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/rust.yml:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1734,7 +1776,7 @@
           "how": "literal"
         }
       ],
-      "what": "Colored cargo output in the Rust CI workflow."
+      "what": "Colored cargo output in the Rust CI workflow; cargo reads it."
     },
     {
       "name": "CARGO_NET_GIT_FETCH_WITH_CLI",
@@ -1745,7 +1787,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:12",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1755,7 +1797,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes cargo fetch git dependencies with the git command during the image build."
+      "what": "Makes cargo, which reads it, fetch git dependencies with the git command during the image build."
     },
     {
       "name": "DEBIAN_FRONTEND",
@@ -1766,7 +1808,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "Dockerfile:5",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1776,7 +1818,7 @@
           "how": "literal"
         }
       ],
-      "what": "Non-interactive apt-get in the build stage."
+      "what": "Non-interactive apt-get in the build stage; debconf, which apt-get runs, reads it."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -2124,12 +2166,6 @@
       "unit": "microbin",
       "what": "No debug launch configuration.",
       "why": "The repository has no editor launch file or debug profile; Rust has no attach convention to propose."
-    },
-    {
-      "class": "other_kind",
-      "unit": "microbin",
-      "what": "Clippy lint and SARIF conversion (.github/workflows/rust-clippy.yml:45, installation at line 41).",
-      "why": "Lint and code-scanning upload."
     },
     {
       "class": "not_established",

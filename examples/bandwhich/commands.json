@@ -1259,6 +1259,86 @@
       },
       "what": "Compiles and installs the published crate from crates.io, on any system.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:47",
+      "has": "cargo fmt --all -- --check",
+      "also_in": [
+        "CONTRIBUTING.md:9"
+      ],
+      "what": "Checks the format of the Rust sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [
+        "${{ matrix.cargo }}",
+        "clippy",
+        "--all-targets",
+        "--target",
+        "${{ matrix.target }}",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:160",
+      "has": "${{ matrix.cargo }} clippy --all-targets --target ${{ matrix.target }} -- -D warnings",
+      "what": "Lints the crate with Clippy for each target and takes each warning as an error.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [
+        "rg",
+        "^\\s*rust-version\\s*=\\s*\"(\\d+(\\.\\d+){0,2})\"",
+        "--replace",
+        "msrv=$1",
+        "Cargo.toml"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:23",
+      "has": "rg '^\\s*rust-version\\s*=\\s*\"(\\d+(\\.\\d+){0,2})\"' --replace 'msrv=$1' Cargo.toml",
+      "what": "Reads the oldest supported Rust version from the manifest, for the toolchain of the other jobs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [
+        "grep",
+        "-P",
+        "(#|pull/)${PR_NUMBER}\\b.*@${PR_SUBMITTER}\\b"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/require-changelog-for-PRs.yml:42",
+      "has": "grep -P \"(#|pull/)${PR_NUMBER}\\\\b.*@${PR_SUBMITTER}\\\\b\"",
+      "also_in": [
+        ".github/workflows/require-changelog-for-PRs.yml:20",
+        ".github/workflows/require-changelog-for-PRs.yml:38"
+      ],
+      "what": "Checks that a pull request adds to the changelog a line with its number and its author.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1299,7 +1379,10 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/ci.yaml:180",
+      "read_in": [
+        "src/tests/cases/raw_mode.rs:64",
+        "src/display/components/display_bandwidth.rs:127"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1323,10 +1406,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".github/workflows/ci.yaml:59",
-        ".github/workflows/release.yaml:49"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1342,7 +1422,7 @@
         }
       ],
       "feature": "panic backtraces in CI logs",
-      "what": "Enables Rust stack backtraces on panics in CI test and release jobs."
+      "what": "Enables Rust stack backtraces on panics in CI test and release jobs. The Rust standard library reads it."
     },
     {
       "name": "RUSTFLAGS",
@@ -1354,7 +1434,7 @@
         "builds",
         "release"
       ],
-      "read_in": ".github/workflows/release.yaml:125",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1365,7 +1445,7 @@
         }
       ],
       "feature": "stripping debug symbols in release builds",
-      "what": "Passes -C strip=symbols to rustc during release builds."
+      "what": "Passes -C strip=symbols to rustc during release builds. Cargo reads it."
     },
     {
       "name": "SCCACHE_GHA_ENABLED",
@@ -1377,7 +1457,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yaml:56",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1388,7 +1468,7 @@
         }
       ],
       "feature": "GitHub Actions sccache backend",
-      "what": "Enables sccache GitHub Actions caching on native cargo CI jobs."
+      "what": "Enables sccache GitHub Actions caching on native cargo CI jobs. sccache reads it."
     },
     {
       "name": "RUSTC_WRAPPER",
@@ -1400,7 +1480,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yaml:57",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1411,7 +1491,7 @@
         }
       ],
       "feature": "sccache build caching in CI",
-      "what": "Sets sccache as Cargo's rustc wrapper on non-cross CI jobs."
+      "what": "Sets sccache as Cargo's rustc wrapper on non-cross CI jobs. Cargo reads it."
     },
     {
       "name": "NPCAP_OEM_URL",
@@ -1639,7 +1719,9 @@
       "units": [
         "bandwhich"
       ],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": [
         ".github/workflows/require-changelog-for-PRs.yml:20",
         ".github/workflows/require-changelog-for-PRs.yml:42"
@@ -1661,7 +1743,9 @@
       "units": [
         "bandwhich"
       ],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": ".github/workflows/require-changelog-for-PRs.yml:38",
       "required": false,
       "default_in": null,
@@ -1680,7 +1764,9 @@
       "units": [
         "bandwhich"
       ],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": ".github/workflows/require-changelog-for-PRs.yml:42",
       "required": false,
       "default_in": null,
@@ -1707,12 +1793,6 @@
       "unit": "bandwhich",
       "what": "no debugger command or configuration",
       "why": "No .vscode, .idea, .run or debugger launch configuration is tracked, and no document or script names gdb, lldb or a debug port. The two debug commands listed are diagnostics: the CI step that prints the stderr of the build script (.github/workflows/ci.yaml:148) and the --log-to option of the program (README.md:179)."
-    },
-    {
-      "class": "other_kind",
-      "unit": "bandwhich",
-      "what": "format, lint, minimum Rust version and changelog checks",
-      "why": "cargo fmt --all -- --check (.github/workflows/ci.yaml:47) and cargo fmt -- --check (CONTRIBUTING.md:9) check formatting; clippy (.github/workflows/ci.yaml:160) lints; rg reads rust-version from Cargo.toml (.github/workflows/ci.yaml:23); .github/workflows/require-changelog-for-PRs.yml:20-42 checks CHANGELOG.md. None of them installs, builds, tests, starts or publishes."
     }
   ]
 }

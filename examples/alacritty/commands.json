@@ -1149,6 +1149,217 @@
       "what": "Run workspace tests in release mode in the Linux job.",
       "note": "The Linux job installs the system packages before testing.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--all-targets"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:29",
+      "has": "cargo clippy --all-targets",
+      "also_in": [
+        ".builds/linux.yml:44",
+        ".builds/freebsd.yml:34"
+      ],
+      "what": "Lints the Rust code of every crate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "+nightly",
+        "fmt",
+        "--",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".builds/linux.yml:25",
+      "has": "cargo +nightly fmt -- --check",
+      "what": "Checks that the Rust code is formatted.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "cat",
+        "extra/man/alacritty.1.scd",
+        "|",
+        "scdoc",
+        ">",
+        "/dev/null"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".builds/linux.yml:28",
+      "has": "cat extra/man/alacritty.1.scd | scdoc > /dev/null",
+      "also_in": [
+        ".builds/linux.yml:29",
+        ".builds/linux.yml:30",
+        ".builds/linux.yml:31"
+      ],
+      "what": "Checks that the sources of the manual pages are valid, by generating them and throwing them away.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "flamegraph",
+        "--bin=alacritty",
+        "--",
+        "$@"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/create-flamegraph.sh:22",
+      "has": "cargo flamegraph --bin=alacritty -- $@",
+      "what": "Runs the terminal under the profiler and draws where the time goes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "alacritty",
+      "root": "scripts",
+      "argv": [
+        "./fg-bg.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/README.md:23",
+      "has": "./fg-bg.sh",
+      "from_docs": true,
+      "also_in": [
+        "scripts/README.md:24",
+        "scripts/README.md:25"
+      ],
+      "what": "Prints colour patterns in the open terminal, to check by eye how it draws them.",
+      "in_daodan": "not measured",
+      "note": "colors.sh and 24-bit-color.sh do the same for all the standard colours and for the 24-bit ones."
+    },
+    {
+      "kind": "maintains",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "make",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:84",
+      "has": "clean: ## Remove all build artifacts",
+      "what": "Deletes the build output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "alacritty",
+        "--ref-test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:67",
+      "has": "--ref-test",
+      "from_docs": true,
+      "what": "Records a session of the terminal as the files of a new reference test, which are then copied into the tests kept in the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "desktop-file-install",
+        "extra/linux/Alacritty.desktop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "INSTALL.md:309",
+      "has": "sudo desktop-file-install extra/linux/Alacritty.desktop",
+      "from_docs": true,
+      "also_in": [
+        "INSTALL.md:307",
+        "INSTALL.md:308",
+        "INSTALL.md:310"
+      ],
+      "what": "Installs the program, its icon and its entry in the menu of the desktop.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "scdoc",
+        "<",
+        "extra/man/alacritty.1.scd",
+        "|",
+        "gzip",
+        "-c",
+        "|",
+        "sudo",
+        "tee",
+        "/usr/local/share/man/man1/alacritty.1.gz",
+        ">",
+        "/dev/null"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "INSTALL.md:325",
+      "has": "scdoc < extra/man/alacritty.1.scd | gzip -c | sudo tee /usr/local/share/man/man1/alacritty.1.gz > /dev/null",
+      "from_docs": true,
+      "also_in": [
+        "INSTALL.md:326",
+        "INSTALL.md:327",
+        "INSTALL.md:328",
+        "INSTALL.md:329"
+      ],
+      "what": "Generates the manual pages and installs them in the system.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "cp",
+        "extra/completions/_alacritty",
+        "${ZDOTDIR:-~}/.zsh_functions/_alacritty"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "INSTALL.md:351",
+      "has": "cp extra/completions/_alacritty ${ZDOTDIR:-~}/.zsh_functions/_alacritty",
+      "from_docs": true,
+      "also_in": [
+        "INSTALL.md:344",
+        "INSTALL.md:362",
+        "INSTALL.md:369",
+        "INSTALL.md:379"
+      ],
+      "what": "Installs the completions of the command for the shell.",
+      "in_daodan": "not measured",
+      "note": "The page has the same steps for zsh, bash and fish."
     }
   ],
   "environment": [
@@ -1195,10 +1406,7 @@
         "tests",
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:6",
-        ".github/workflows/release.yml:9"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1225,12 +1433,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".builds/linux.yml:47",
-        ".builds/linux.yml:50",
-        ".builds/freebsd.yml:37",
-        ".builds/freebsd.yml:40"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1256,7 +1459,7 @@
         }
       ],
       "feature": "warnings as errors in the single-backend feature tests",
-      "what": "Compiler flags (-D warnings) for the wayland-only and x11-only tests."
+      "what": "Compiler flags (-D warnings) for the wayland-only and x11-only tests. Cargo reads it."
     },
     {
       "name": "MACOSX_DEPLOYMENT_TARGET",
@@ -1267,11 +1470,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "Makefile:39",
-        "Makefile:41",
-        "Makefile:42"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1292,7 +1491,7 @@
         }
       ],
       "feature": "macOS 10.12 as the minimum system of the binary",
-      "what": "Minimum macOS version the Makefile builds the binary for."
+      "what": "Minimum macOS version the Makefile builds the binary for. The Rust compiler reads it."
     },
     {
       "name": "ALACRITTY_SOCKET",
@@ -1665,19 +1864,17 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "alacritty_terminal/src/tty/unix.rs:234"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "at": "alacritty_terminal/src/tty/unix.rs:234",
-          "where": "script",
+          "where": "code",
           "how": "variable"
         }
       ],
-      "what": "Window identifier exported to the spawned Unix process under the platform-specific condition in the PTY setup."
+      "what": "Window identifier exported to the spawned Unix process, for clients that rely on X11 hacks. The shell and the programs run in the terminal may read it, no line of the project does."
     }
   ],
   "logins": [],
@@ -1721,8 +1918,8 @@
     {
       "class": "other_kind",
       "unit": "alacritty",
-      "what": "lint, format, documentation check, release, profiling and housekeeping commands",
-      "why": "cargo clippy --all-targets (.github/workflows/ci.yml:29, .builds/linux.yml:44, .builds/freebsd.yml:34) is lint; cargo +nightly fmt -- --check (.builds/linux.yml:25) is format; the scdoc > /dev/null tasks (.builds/linux.yml:28) validate man pages; .github/workflows/upload_asset.sh (release.yml:56) uploads release assets; scripts/create-flamegraph.sh:22 profiles with cargo flamegraph; scripts/colors.sh, fg-bg.sh and 24-bit-color.sh print colour test patterns; make install (Makefile:77) opens the DMG, make clean (Makefile:84) and make help (Makefile:33); recording a new reference test by running the release binary with --ref-test (CONTRIBUTING.md:66, alacritty/src/cli.rs:30) produces test data that is then copied by hand, no command words given; the documented installation steps (INSTALL.md:307-310 desktop entry, INSTALL.md:325-329 man pages, INSTALL.md:344-379 shell completions) install files into the system."
+      "what": "make help (Makefile:33).",
+      "why": "It only prints the list of the targets."
     },
     {
       "class": "not_established",

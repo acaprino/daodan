@@ -10,7 +10,7 @@ Family: [JVM build tools](families/jvm.md).
 | Support level | 5/5 ([scale](README.md#support-scale)) |
 | Capabilities | static read, container model, start commands, restore, step 5 index (Java, Kotlin), step 7 observed tests and starts |
 | Official site | [maven.apache.org](https://maven.apache.org/) |
-| Pinned version | Maven `3.10.0`: `MAVEN` in `daodan/core/preparation/jvm.py` (steps 5 and 7 without a wrapper), `VERSION` and `DOWNLOAD` in `daodan/core/premap/maven.py` (step 4) |
+| Project version | Verified wrapper distribution for builds, otherwise the project request or the latest stable release |
 | Pinned plugins | `maven-help-plugin:3.5.1` (`HELP` in `premap/maven.py`), `maven-dependency-plugin:3.8.1` (`RESTORES["maven"]` in `preparation/jvm.py`) |
 | Trigger files | `pom.xml`; `.mvn/wrapper/maven-wrapper.properties` for the version of steps 5 and 7 |
 | `build-tools.json` gate | `"maven": ["maven"]` |
@@ -95,8 +95,8 @@ mvn [-f <reactor>] -pl <groupId:artifactId> compile exec:java
 ## Limits and known gaps
 
 - A failed or empty `effective-pom` answer is `model_failed`. Maven supplies no unit for a POM outside the reactor.
-- Step 4 always runs Maven `3.10.0`. The wrapper's version applies from step 5, and its `distributionUrl` must be
-  on Maven Central, as the [family](families/jvm.md#official-distributions-and-wrappers) says.
+- Step 4 uses the detected version or the latest stable release. Builds use the
+  [verified wrapper distribution](families/jvm.md#official-distributions-and-wrappers) where present.
 - scip-java's index is written to `.daodan-scip-targetroot`, outside every module's `target/`, so the build's `clean`
   does not delete it.
 - A build that gives no index is built once more with the root pom's compiler plugin reduced to the plain javac and

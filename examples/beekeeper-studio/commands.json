@@ -53,7 +53,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "beekeeper-studio",
       "root": "apps/studio",
       "argv": [
@@ -874,7 +874,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "beekeeper-studio",
       "root": ".",
       "argv": [
@@ -3625,6 +3625,239 @@
       "note": "Interactive: it asks for the version in the terminal.",
       "what": "Asks for the version, commits it to apps/ui-kit/package.json, then creates and pushes the tag ui-kit/v*, which starts the publication on npm.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-F",
+        "beekeeper-studio",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:26",
+      "has": "pnpm -F beekeeper-studio lint",
+      "what": "Runs the lint of the desktop app from the root of the workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "beekeeper-studio",
+      "root": "apps/studio",
+      "argv": [
+        "eslint",
+        "src",
+        "src-commercial",
+        "tests",
+        "--ext",
+        ".ts,.tsx,.vue,.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:26",
+      "has": "eslint src src-commercial tests --ext .ts,.tsx,.vue,.js",
+      "also_in": [
+        ".github/workflows/studio-test.yml:102"
+      ],
+      "what": "Lints the sources and the tests of the desktop app with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "react",
+      "root": "apps/ui-kit/examples/react",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/ui-kit/examples/react/package.json:9",
+      "has": "eslint .",
+      "what": "Lints the React example with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "bin/check-for-only-tests.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-test.yml:105",
+      "has": "bin/check-for-only-tests.sh",
+      "what": "Fails when a test file still has a test marked with .only.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "bin/check-for-src-commercial.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-test.yml:108",
+      "has": "bin/check-for-src-commercial.sh",
+      "what": "Fails when the open source code of the app imports the commercial code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "bin/check-for-electron-log-imports.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-test.yml:111",
+      "has": "bin/check-for-electron-log-imports.sh",
+      "what": "Fails when the code of the app uses electron-log directly in place of its own logger.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "bin/check-for-console-logs.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-test.yml:114",
+      "has": "bin/check-for-console-logs.sh",
+      "what": "Fails when a new call to console.log is not in the list of the allowed ones.",
+      "in_daodan": "not measured",
+      "note": "With --update it writes that list again."
+    },
+    {
+      "kind": "checks",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "bin/check-lodash.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-test.yml:117",
+      "has": "bin/check-lodash.sh",
+      "what": "Fails when a file uses lodash without importing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "bin/check-shell-scripts.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-test.yml:120",
+      "has": "bin/check-shell-scripts.sh",
+      "what": "Checks every shell script of the repository with ShellCheck.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "bin/check-for-native-dialog.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/check-for-native-dialog.sh:3",
+      "has": "git grep -a \"window\\.confirm\" apps/studio/src",
+      "what": "Fails when the sources of the app use the confirm dialog of the browser.",
+      "in_daodan": "not measured",
+      "note": "No workflow or script runs it."
+    },
+    {
+      "kind": "prepares",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "pinst",
+        "--disable"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:28",
+      "has": "pinst --disable",
+      "what": "Turns the Git hooks off before the package is packed; postpack, on the next line, turns them on again.",
+      "in_daodan": "not measured",
+      "note": "The package manager runs both by itself when it packs."
+    },
+    {
+      "kind": "maintains",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "bin/rc-prs/sync-rc-prs.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rc-branch-prs.yml:40",
+      "has": "bin/rc-prs/sync-rc-prs.sh",
+      "what": "Opens, every day, a pull request into master for each release candidate branch with commits that master lacks.",
+      "in_daodan": "not measured",
+      "note": "With DRY_RUN=1 it only prints what it would do."
+    },
+    {
+      "kind": "maintains",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peter-evans/create-pull-request@v6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/update-readmes.yml:75",
+      "has": "peter-evans/create-pull-request@v6",
+      "what": "Opens a pull request with the list of the supported databases that the step before rewrote in the README files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v8"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/delete-draft-releases.yml:17",
+      "has": "actions/github-script@v8",
+      "what": "Deletes every draft release of the repository.",
+      "in_daodan": "not measured",
+      "note": "Run only by hand."
+    },
+    {
+      "kind": "maintains",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "bin/get-prs.sh",
+        "[tag]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/get-prs.sh:6",
+      "has": "if [[ -n \"${1-}\" ]]",
+      "what": "Lists the pull requests merged since a tag.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3690,17 +3923,17 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/e2e/tests/confirmWindowClose.test.ts:17",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/e2e/tests/savedQueryRestore.test.ts:10",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/e2e/tests/tabConnectionScope.test.ts:10",
           "how": "literal"
         }
@@ -3717,9 +3950,7 @@
         "tests",
         "builds"
       ],
-      "read_in": [
-        "apps/studio/package.json:19"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3769,7 +4000,7 @@
           "how": "literal"
         }
       ],
-      "what": "Runs the bundled Electron binary in plain Node.js mode so Vitest executes against Electron-compiled native modules."
+      "what": "Runs the bundled Electron binary in plain Node.js mode so Vitest executes against Electron-compiled native modules. Electron itself reads it."
     },
     {
       "name": "NODE_ENV",
@@ -3794,12 +4025,12 @@
       "default_in": "apps/studio/esbuild.mjs:77",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/log/redact.spec.ts:220",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/log/redact.spec.ts:227",
           "how": "reference"
         }
@@ -3995,9 +4226,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": [
-        "package.json:27"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4037,7 +4266,7 @@
           "how": "literal"
         }
       ],
-      "what": "Set to 0 in CI to skip husky Git hook installation during pnpm install."
+      "what": "Set to 0 in CI to skip husky Git hook installation during pnpm install. The husky command reads it."
     },
     {
       "name": "ELECTRON_ENABLE_LOGGING",
@@ -4048,9 +4277,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/e2e-tests.yml:115"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4070,7 +4297,7 @@
           "how": "literal"
         }
       ],
-      "what": "Enables Electron internal stdout/stderr logging during headless Playwright E2E runs."
+      "what": "Enables Electron internal stdout/stderr logging during headless Playwright E2E runs. Electron itself reads it."
     },
     {
       "name": "ELECTRON_DISABLE_SANDBOX",
@@ -4081,9 +4308,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/e2e-tests.yml:116"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4098,7 +4323,7 @@
           "how": "literal"
         }
       ],
-      "what": "Disables Chromium sandbox for Linux CI container E2E test execution."
+      "what": "Disables Chromium sandbox for Linux CI container E2E test execution. Electron itself reads it."
     },
     {
       "name": "ELECTRON_EXTRA_LAUNCH_ARGS",
@@ -4109,9 +4334,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/e2e-tests.yml:117"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4126,7 +4349,7 @@
           "how": "literal"
         }
       ],
-      "what": "Passes extra Electron flags such as --disable-gpu in headless CI runners."
+      "what": "Meant to pass extra Electron flags such as --disable-gpu in headless CI runners. No line of the project reads it: the E2E helper starts Electron through Playwright and does not turn it into arguments."
     },
     {
       "name": "GH_TOKEN",
@@ -4287,9 +4510,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/studio-publish.yml:293"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "macOS release notarization",
       "default_in": null,
@@ -4311,9 +4532,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/studio-publish.yml:295"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "macOS release notarization",
       "default_in": null,
@@ -4324,7 +4543,7 @@
           "how": "secret"
         }
       ],
-      "what": "Apple app-specific password authenticating macOS notarization in release builds."
+      "what": "Apple app-specific password authenticating macOS notarization in release builds. electron-builder reads it."
     },
     {
       "name": "CSC_KEY_PASSWORD",
@@ -4335,9 +4554,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/studio-publish.yml:298"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "macOS code signing",
       "default_in": null,
@@ -4348,7 +4565,7 @@
           "how": "secret"
         }
       ],
-      "what": "Password unlocking the macOS signing certificate bundle (CSC_LINK) during electron-builder releases."
+      "what": "Password unlocking the macOS signing certificate bundle (CSC_LINK) during electron-builder releases. electron-builder reads it."
     },
     {
       "name": "NODE_AUTH_TOKEN",
@@ -4359,9 +4576,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/ui-kit-publish.yml:33"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4371,7 +4586,7 @@
           "how": "secret"
         }
       ],
-      "what": "npm publish token used by CI to release @beekeeperstudio/ui-kit."
+      "what": "npm publish token used by CI to release @beekeeperstudio/ui-kit. It is meant for pnpm publish. No line of the project reads it, and the workflow writes no .npmrc that hands it to the registry."
     },
     {
       "name": "R2_ENDPOINT",
@@ -4484,7 +4699,7 @@
       "default_in": "apps/studio/electron-builder-config.js:36",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "apps/studio/electron-builder-config.js:36",
           "how": "literal"
         }
@@ -4514,7 +4729,7 @@
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "apps/studio/src-commercial/entrypoints/main.ts:167",
           "how": "reference"
         }
@@ -4554,7 +4769,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/e2e/tests/confirmWindowClose.test.ts:17",
           "how": "literal"
         }
@@ -4578,7 +4793,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "apps/studio/src/background/update_manager.ts:25",
           "how": "reference"
         }
@@ -4638,12 +4853,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/log/redact.spec.ts:233",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/log/redact.spec.ts:243",
           "how": "reference"
         }
@@ -4703,7 +4918,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/unit/vendor/node-ssh-forward.spec.ts:50",
           "how": "reference"
         }
@@ -4729,12 +4944,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/backup-clients/tool-path-symlink.spec.ts:91",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/backup-clients/tool-path-symlink.spec.ts:99",
           "how": "reference"
         }
@@ -5021,32 +5236,32 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh-agent.spec.js:77",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh-agent.spec.js:127",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh.spec.js:222",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh.spec.js:278",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/unit/backend/lib/connection-provider.spec.ts:52",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/unit/backend/lib/connection-provider.spec.ts:60",
           "how": "reference"
         }
@@ -5121,7 +5336,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "apps/studio/electron-builder-config.js:254",
           "how": "literal"
         }
@@ -5246,9 +5461,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/docs-deploy.yml:42"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5258,7 +5471,7 @@
           "how": "secret"
         }
       ],
-      "what": "Netlify site that receives the documentation. It comes from the repository secret DOCS_SITE_ID."
+      "what": "Netlify site that receives the documentation. It comes from the repository secret DOCS_SITE_ID. The action nwtgck/actions-netlify reads it."
     },
     {
       "name": "SLACK_WEBHOOK",
@@ -5438,9 +5651,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/release-published.yml:110"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5465,7 +5676,7 @@
           "how": "literal"
         }
       ],
-      "what": "Region passed to the aws tool and to deb-s3."
+      "what": "Region read by the aws tool and by deb-s3."
     },
     {
       "name": "AWS_REQUEST_CHECKSUM_CALCULATION",
@@ -5476,9 +5687,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/release-published.yml:115"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5498,7 +5707,7 @@
           "how": "literal"
         }
       ],
-      "what": "Set to WHEN_REQUIRED, because a change in the AWS tools broke them with third party services such as Cloudflare R2."
+      "what": "Set to WHEN_REQUIRED, because a change in the AWS tools broke them with third party services such as Cloudflare R2. The aws tool and the AWS libraries read it."
     },
     {
       "name": "AWS_RESPONSE_CHECKSUM_VALIDATION",
@@ -5509,9 +5718,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/release-published.yml:116"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5531,7 +5738,7 @@
           "how": "literal"
         }
       ],
-      "what": "Set to WHEN_REQUIRED for the same reason, on the responses."
+      "what": "Set to WHEN_REQUIRED for the same reason, on the responses. The aws tool and the AWS libraries read it."
     },
     {
       "name": "GPG_KEY_ID",
@@ -5571,9 +5778,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/release-published.yml:199"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5624,9 +5829,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".github/workflows/studio-build-non-production.yml:119"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5651,7 +5854,7 @@
           "how": "literal"
         }
       ],
-      "what": "Set to lxd, so that snapcraft builds the snap in an LXD container."
+      "what": "Set to lxd, so that snapcraft builds the snap in an LXD container. snapcraft reads it."
     },
     {
       "name": "USE_SYSTEM_FPM",
@@ -5663,9 +5866,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".github/workflows/studio-build-non-production.yml:120"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5701,9 +5902,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/studio-publish.yml:294"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5713,7 +5912,7 @@
           "how": "secret"
         }
       ],
-      "what": "Apple app-specific password under its older name, set beside APPLE_APP_SPECIFIC_PASSWORD."
+      "what": "Apple app-specific password under its older name, set beside APPLE_APP_SPECIFIC_PASSWORD. Nothing reads it: electron-builder, which notarizes the app, takes the newer name."
     },
     {
       "name": "APPLE_TEAM_ID",
@@ -5724,9 +5923,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/studio-publish.yml:296"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5736,7 +5933,7 @@
           "how": "literal"
         }
       ],
-      "what": "Public Apple team id used for the notarization."
+      "what": "Public Apple team id used for the notarization. electron-builder reads it."
     },
     {
       "name": "CSC_LINK",
@@ -5747,9 +5944,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/studio-publish.yml:297"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5759,7 +5954,7 @@
           "how": "literal"
         }
       ],
-      "what": "Path of the macOS signing certificate that the workflow has written from a secret."
+      "what": "Path of the macOS signing certificate that the workflow has written from a secret. electron-builder reads it."
     },
     {
       "name": "TESTCONTAINERS_RYUK_DISABLED",
@@ -5771,7 +5966,8 @@
         "tests"
       ],
       "read_in": [
-        ".github/workflows/studio-test.yml:208"
+        "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:177",
+        "apps/studio/tests/vitest/integration/lib/db/clients/ssh.spec.js:46"
       ],
       "required": false,
       "default_in": null,
@@ -5793,9 +5989,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "apps/studio/tests/docker/ssh-mongo.yml:13"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5810,12 +6004,12 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/codemirror/mongodb.spec.ts:24",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/mongodb.spec.ts:23",
           "how": "literal"
         }
@@ -5831,9 +6025,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "apps/studio/tests/docker/ssh-mongo.yml:34"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5858,12 +6050,12 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:208",
           "how": "literal"
         }
       ],
-      "what": "Password of the user of the SSH gateway and bastion test containers."
+      "what": "Password of the user of the SSH gateway and bastion test containers. The openssh-server image of LinuxServer reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -5874,9 +6066,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "apps/studio/tests/docker/ssh.yml:15"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5916,32 +6106,32 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/backup-clients/postgres-backup.spec.ts:114",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/postgres.spec.ts:808",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/postgres/container.ts:20",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh.spec.js:227",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:36",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/trino/container.ts:22",
           "how": "literal"
         }
@@ -5970,12 +6160,12 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/sqlserver.spec.ts:55",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:107",
           "how": "literal"
         }
@@ -5991,9 +6181,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yml:51"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6003,12 +6191,12 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/oracle.spec.js:40",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/oracle/roleTests.ts:23",
           "how": "literal"
         }
@@ -6024,9 +6212,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yml:54"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6036,7 +6222,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/oracle.spec.js:43",
           "how": "literal"
         }
@@ -6052,9 +6238,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yml:179"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6074,27 +6258,27 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/backup-clients/mysql-backup.spec.ts:75",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/mariadb.spec.js:17",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/mysql.spec.js:36",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:60",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:84",
           "how": "literal"
         }
@@ -6128,7 +6312,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/sqlserver.spec.ts:54",
           "how": "literal"
         }
@@ -6144,9 +6328,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yml:296"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6156,7 +6338,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/firebird.spec.ts:25",
           "how": "literal"
         }
@@ -6172,9 +6354,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yml:316"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6189,12 +6369,12 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/clickhouse.spec.ts:37",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:123",
           "how": "literal"
         }
@@ -6210,19 +6390,17 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:59"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:59",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:83",
           "how": "literal"
         }
@@ -6279,7 +6457,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "apps/studio/src-commercial/entrypoints/main.ts:65",
           "how": "reference"
         }
@@ -6302,7 +6480,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "apps/studio/src-commercial/entrypoints/main.ts:66",
           "how": "reference"
         }
@@ -6425,10 +6603,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".github/workflows/docs-check.yml:25",
-        ".github/workflows/docs-deploy.yml:19"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6443,7 +6618,7 @@
           "how": "literal"
         }
       ],
-      "what": "Limits mise to Python in the two documentation workflows."
+      "what": "Limits mise to Python in the two documentation workflows. mise reads it."
     },
     {
       "name": "DRY_RUN",
@@ -6533,10 +6708,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "dev/docker_mongodb_kerberos/docker-compose.yml:116",
-        "dev/docker_sqlserver_kerberos/docker-compose.yml:115"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6551,7 +6723,7 @@
           "how": "literal"
         }
       ],
-      "what": "Kerberos client configuration of the test container."
+      "what": "Kerberos client configuration of the test container. The Kerberos library of the container reads it."
     },
     {
       "name": "KRB5CCNAME",
@@ -6562,10 +6734,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "dev/docker_mongodb_kerberos/docker-compose.yml:117",
-        "dev/docker_sqlserver_kerberos/docker-compose.yml:116"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6580,7 +6749,7 @@
           "how": "literal"
         }
       ],
-      "what": "File in which the test container keeps its Kerberos ticket."
+      "what": "File in which the test container keeps its Kerberos ticket. The Kerberos library of the container reads it."
     },
     {
       "name": "KRB5_KTNAME",
@@ -6591,9 +6760,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "dev/docker_mongodb_kerberos/mongo/entrypoint.sh:33"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6603,7 +6770,7 @@
           "how": "reference"
         }
       ],
-      "what": "Keytab from which the MongoDB test server reads its service key."
+      "what": "Keytab from which the MongoDB test server reads its service key. The Kerberos library inside mongod reads it."
     },
     {
       "name": "ACCEPT_EULA",
@@ -6616,9 +6783,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yml:222"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6636,9 +6801,29 @@
           "where": "compose",
           "at": "dev/docker_sqlserver_kerberos/docker-compose.yml:75",
           "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/sqlserver.spec.ts:56",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:108",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": ".github/scripts/linux-install-odbc-deps.sh:23",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "dev/docker_sqlserver_kerberos/tests/Dockerfile:24",
+          "where": "dockerfile",
+          "how": "literal"
         }
       ],
-      "what": "Accepts the licence of the SQL Server image, which does not start without it."
+      "what": "Accepts the licence of the SQL Server image, which does not start without it. The installer of the msodbcsql18 package reads it too, in the CI script and in the image of the Kerberos tests."
     },
     {
       "name": "MSSQL_PID",
@@ -6651,9 +6836,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yml:238"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6666,9 +6849,19 @@
           "where": "compose",
           "at": "dev/docker_sqlserver_kerberos/docker-compose.yml:77",
           "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/sqlserver.spec.ts:53",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:106",
+          "where": "test",
+          "how": "literal"
         }
       ],
-      "what": "SQL Server edition. The service sqlserver writes MSSSQL_PID (docker-compose.yml:223), so there the value has no effect."
+      "what": "SQL Server edition. The service sqlserver writes MSSSQL_PID (docker-compose.yml:223), so there the value has no effect. The SQL Server image reads MSSQL_PID."
     },
     {
       "name": "MSSQL_COLLATION",
@@ -6679,9 +6872,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "docker-compose.yml:237"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6691,7 +6882,7 @@
           "how": "literal"
         }
       ],
-      "what": "Collation of the service sqlserverlatin."
+      "what": "Collation of the service sqlserverlatin. The SQL Server image reads it."
     },
     {
       "name": "MONGO_INITDB_ROOT_USERNAME",
@@ -6704,9 +6895,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yml:39"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6718,6 +6907,16 @@
         {
           "where": "compose",
           "at": "apps/studio/tests/docker/ssh-mongo.yml:12",
+          "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/codemirror/mongodb.spec.ts:23",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/mongodb.spec.ts:22",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -6734,9 +6933,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yml:41"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6748,6 +6945,16 @@
         {
           "where": "compose",
           "at": "apps/studio/tests/docker/ssh-mongo.yml:14",
+          "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/codemirror/mongodb.spec.ts:25",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/mongodb.spec.ts:24",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -6762,15 +6969,18 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "docker-compose.yml:52"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "where": "compose",
           "at": "docker-compose.yml:52",
+          "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/oracle.spec.js:41",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -6785,15 +6995,18 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "docker-compose.yml:53"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "where": "compose",
           "at": "docker-compose.yml:53",
+          "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/oracle.spec.js:42",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -6810,9 +7023,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yml:65"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6850,6 +7061,16 @@
           "where": "compose",
           "at": "apps/studio/tests/docker/ssh.yml:14",
           "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh.spec.js:226",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:35",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Superuser that the PostgreSQL image creates."
@@ -6865,9 +7086,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yml:67"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6905,6 +7124,31 @@
           "where": "compose",
           "at": "apps/studio/tests/docker/ssh.yml:16",
           "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/backup-clients/postgres-backup.spec.ts:115",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/postgres/container.ts:21",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh.spec.js:228",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:37",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/trino/container.ts:23",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Database that the PostgreSQL image creates."
@@ -6918,9 +7162,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "docker-compose.yml:180"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6938,6 +7180,31 @@
           "where": "compose",
           "at": "docker-compose.yml:204",
           "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/backup-clients/mysql-backup.spec.ts:76",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/mariadb.spec.js:18",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/mysql.spec.js:37",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:61",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:85",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Database that the MySQL and MariaDB images create."
@@ -6951,9 +7218,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "docker-compose.yml:315"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6965,6 +7230,16 @@
         {
           "where": "compose",
           "at": "docker-compose.yml:332",
+          "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/clickhouse.spec.ts:36",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:122",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -6979,9 +7254,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "docker-compose.yml:317"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6994,9 +7267,19 @@
           "where": "compose",
           "at": "docker-compose.yml:334",
           "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/clickhouse.spec.ts:38",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:124",
+          "where": "test",
+          "how": "literal"
         }
       ],
-      "what": "Lets the ClickHouse user manage users and roles with SQL."
+      "what": "Lets the ClickHouse user manage users and roles with SQL. The ClickHouse image reads it."
     },
     {
       "name": "EnableLegacyClientAuth",
@@ -7007,9 +7290,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "docker-compose.yml:297"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7019,7 +7300,7 @@
           "how": "literal"
         }
       ],
-      "what": "Lets older clients sign in to the Firebird image."
+      "what": "Lets older clients sign in to the Firebird image. The image reads it."
     },
     {
       "name": "WITH_MIRRORS",
@@ -7030,9 +7311,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "apps/studio/tests/docker/greengage6.yml:13"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7047,7 +7326,7 @@
           "how": "literal"
         }
       ],
-      "what": "Set to false, the Greengage test cluster starts without mirrors and faster."
+      "what": "Set to false, the Greengage test cluster starts without mirrors and faster. The Greengage image reads it."
     },
     {
       "name": "USER_NAME",
@@ -7058,9 +7337,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "apps/studio/tests/docker/ssh-mongo.yml:35"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7083,9 +7360,14 @@
           "where": "compose",
           "at": "apps/studio/tests/docker/ssh.yml:49",
           "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:209",
+          "where": "test",
+          "how": "literal"
         }
       ],
-      "what": "User of the SSH gateway and bastion test containers."
+      "what": "User of the SSH gateway and bastion test containers. The openssh-server image of LinuxServer reads it."
     },
     {
       "name": "PASSWORD_ACCESS",
@@ -7096,9 +7378,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "apps/studio/tests/docker/ssh-mongo.yml:33"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7121,9 +7401,14 @@
           "where": "compose",
           "at": "apps/studio/tests/docker/ssh.yml:47",
           "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:207",
+          "where": "test",
+          "how": "literal"
         }
       ],
-      "what": "Lets the SSH test containers accept a password."
+      "what": "Lets the SSH test containers accept a password. The openssh-server image of LinuxServer reads it."
     },
     {
       "name": "SUDO_ACCESS",
@@ -7134,9 +7419,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "apps/studio/tests/docker/ssh-mongo.yml:36"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7159,15 +7442,25 @@
           "where": "compose",
           "at": "apps/studio/tests/docker/ssh.yml:50",
           "how": "literal"
+        },
+        {
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:210",
+          "where": "test",
+          "how": "literal"
         }
       ],
-      "what": "Gives sudo to the user of the SSH test containers."
+      "what": "Gives sudo to the user of the SSH test containers. The openssh-server image of LinuxServer reads it."
     },
     {
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "builds",
+        "prepares",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/e2e-smoke-test.yml:44",
         ".github/workflows/e2e-smoke-test.yml:51",
@@ -7189,7 +7482,11 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "release",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/release-published.yml:96",
         ".github/workflows/studio-build-non-production.yml:172",
@@ -7412,12 +7709,6 @@
       "unit": "beekeeper-studio",
       "what": "Cloud workspaces, commercial licences, the AWS, Entra ID and BigQuery logins and every publication need accounts outside the repository.",
       "why": "The code calls Beekeeper Studio Cloud, AWS, Microsoft and Google. The workflows read secrets of GitHub, npm, Apple, Google Cloud KMS, Cloudflare R2, AWS CloudFront, the Snap Store, Netlify and Slack. No value is in the checkout."
-    },
-    {
-      "class": "other_kind",
-      "unit": "bks-root",
-      "what": "Checks, formatting and repository upkeep, which have no kind in the vocabulary.",
-      "why": "Lint: all:lint (package.json:26), lint of apps/studio (package.json:26) and of the react example (package.json:9). Source checks: seven bin/check-*.sh scripts, six of them run by studio-test.yml:105-120. prepack and postpack only switch the Git hooks (package.json:28, 29). Upkeep: rc-branch-prs.yml:40 opens pull requests every day at 06:00 UTC, update-readmes.yml:75 opens one, delete-draft-releases.yml:33 deletes the draft releases by hand, bin/get-prs.sh lists merged pull requests."
     },
     {
       "class": "no_debug",

@@ -13,7 +13,32 @@
    "mvp": true,
    "dopo": [],
    "cancello": "Release su GitHub con wheel e zip della stessa versione; test di release verde",
-   "stato": "aperto"
+   "stato": "passato",
+   "giudizio": {
+    "giro": 111,
+    "data": "2026-12-24",
+    "passato": true,
+    "parti": [
+     {
+      "testo": "Test di release su develop e main",
+      "stato": "provata",
+      "prova": "https://github.com/acaprino/daodan/actions/runs/50874371929 · https://github.com/acaprino/daodan/actions/runs/50876202023"
+     },
+     {
+      "testo": "Riapertura nella finestra Windows e collaudo dei pacchetti",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/w0.md · https://github.com/acaprino/daodan/actions/runs/51536913466 · https://github.com/acaprino/daodan/actions/runs/51536508946/job/159274967318"
+     },
+     {
+      "testo": "Tag, note e due pacchetti scaricabili della versione 0.0.7",
+      "stato": "provata",
+      "prova": "https://github.com/acaprino/daodan/releases/tag/v0.0.7 · benchmarks/minimum-product/w0.md"
+     }
+    ],
+    "comando_corsa": "",
+    "domande": [],
+    "risposte": []
+   }
   },
   {
    "sigla": "W1",
@@ -273,29 +298,35 @@
    "dopo": [],
    "decisioni": [],
    "corsa": "no",
-   "stato": "attende",
-   "attende": {
-    "che": "risposta",
-    "testo": "Il proprietario ha sospeso la pre-release. Attendere una sua nuova indicazione prima di avviarla.",
-    "comando": "gh workflow run release.yml --ref develop"
-   },
-   "nota": "21 dicembre 2026. Pre-release in attesa su indicazione del proprietario. Manca una corsa su develop con la correzione di /orders. D13.3 resta dipendente da D18.1.",
+   "stato": "fatta",
+   "attende": null,
+   "nota": "24 dicembre 2026. La pre-release dev-791769c del 21 dicembre include 82a0cbdd7. Tutti e quattro i job verdi, incluso il controllo di /orders dopo la fine del passo.",
    "criteri": [
     {
      "testo": "Una corsa di release.yml su develop è verde in tutti i job",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "https://github.com/acaprino/daodan/actions/runs/50874371929 · 4/4 job verdi"
     },
     {
      "testo": "Riporta il link",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "https://github.com/acaprino/daodan/actions/runs/50874371929/job/157029577942"
     }
    ],
    "prove": [
-    "https://github.com/acaprino/daodan/pull/140"
+    "https://github.com/acaprino/daodan/pull/140",
+    "https://github.com/acaprino/daodan/actions/runs/50874371929",
+    "benchmarks/minimum-product/w0.md"
    ],
-   "madre": null
+   "madre": null,
+   "storia": [
+    {
+     "giro": 111,
+     "data": "2026-12-24",
+     "stato": "fatta",
+     "riga": "24 dicembre 2026. La pre-release dev-791769c del 21 dicembre include 82a0cbdd7. Tutti e quattro i job verdi, incluso il controllo di /orders dopo la fine del passo."
+    }
+   ]
   },
   {
    "codice": "D13.3",
@@ -310,18 +341,31 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. In Daodan.exe 0.0.7 la stessa finestra recupera il file selezionato con un solo server sostitutivo. Sei viste controllate prima e dopo. Prova manuale in piano.md, D13.3.",
    "criteri": [
     {
      "testo": "Il test copre riapertura del progetto giusto e assenza di un secondo server, la corsa è verde, e la prova manuale è scritta",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/w0.md · https://github.com/acaprino/daodan/actions/runs/51536913466"
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/actions/runs/51536913466",
+    "tests/test_daodan_desktop.py",
+    "docs/plans/prodotto-minimo/piano.md",
+    "benchmarks/minimum-product/w0.md"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 111,
+     "data": "2026-12-24",
+     "stato": "fatta",
+     "riga": "24 dicembre 2026. In Daodan.exe 0.0.7 la stessa finestra recupera il file selezionato con un solo server sostitutivo. Sei viste controllate prima e dopo. Prova manuale in piano.md, D13.3."
+    }
+   ]
   },
   {
    "codice": "D18.2",
@@ -336,18 +380,30 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Wheel in ambiente pulito e Python dello ZIP dev-791769c alla 0.0.7. Entrambi aprono la mappa, recuperano gli stessi nodi senza avviare un’analisi e lasciano vuota una nuova sessione.",
    "criteri": [
     {
      "testo": "I due pacchetti riportano la stessa versione, la CLI apre la mappa, e ogni controllo ha il comando e l'esito scritti",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/w0.md · https://github.com/acaprino/daodan/actions/runs/51536508946/job/159274967318 · https://github.com/acaprino/daodan/actions/runs/51536913466"
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/actions/runs/51536508946/job/159274967318",
+    "https://github.com/acaprino/daodan/actions/runs/51536913466",
+    "benchmarks/minimum-product/w0.md"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 111,
+     "data": "2026-12-24",
+     "stato": "fatta",
+     "riga": "24 dicembre 2026. Wheel in ambiente pulito e Python dello ZIP dev-791769c alla 0.0.7. Entrambi aprono la mappa, recuperano gli stessi nodi senza avviare un’analisi e lasciano vuota una nuova sessione."
+    }
+   ]
   },
   {
    "codice": "D18.3",
@@ -362,18 +418,30 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. La PR #154 ha pubblicato v0.0.7 dal merge dff6d4f99. Tag e note presenti, wheel e ZIP scaricati con versione e impronte verificate.",
    "criteri": [
     {
      "testo": "La pagina Releases mostra tag, note, wheel e zip della stessa versione, scaricabili, con il link alla corsa",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "https://github.com/acaprino/daodan/releases/tag/v0.0.7 · https://github.com/acaprino/daodan/actions/runs/50876202023 · benchmarks/minimum-product/w0.md"
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/actions/runs/50876202023",
+    "https://github.com/acaprino/daodan/releases/tag/v0.0.7",
+    "benchmarks/minimum-product/w0.md"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 111,
+     "data": "2026-12-24",
+     "stato": "fatta",
+     "riga": "24 dicembre 2026. La PR #154 ha pubblicato v0.0.7 dal merge dff6d4f99. Tag e note presenti, wheel e ZIP scaricati con versione e impronte verificate."
+    }
+   ]
   },
   {
    "codice": "D28.1",
@@ -4782,7 +4850,15 @@
     "benchmarks/blind-discovery/README.md",
     "benchmarks/blind-discovery/results/bank-of-anthos-mistral-5-nano.json",
     "benchmarks/blind-discovery/results/linkding-mistral-5-nano.json",
-    "tests/test_map_refused_answers.py"
+    "tests/test_map_refused_answers.py",
+    "benchmarks/blind-discovery/results/linkding-dd19e9b-replay-summary.json",
+    "tests/test_ai_consolidation.py",
+    "tests/test_codebase_map_system_brief.py",
+    "tests/test_codebase_map_dynamic_protocol_stores.py",
+    "tests/test_codebase_map_protocol_stores.py",
+    "tests/test_codebase_map_memory_stores.py",
+    "tests/test_codebase_map_link_types.py",
+    "tests/test_xray_engine_sql.py"
    ],
    "madre": null,
    "storia": [
@@ -4791,6 +4867,18 @@
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. Una corsa per progetto, preparata su Modal e disegnata con openrouter-mistral-5-nano. Bank of Anthos: 11 nodi su 47 e 0 flussi su 26. Linkding: 0 su 55 e 0 su 26, perché Daodan non chiedeva le parti quando nessun flusso era provato. Ora le chiede sempre, ma le due mappe non sono state rifatte. Restano quattro correzioni: le regole che non trovano chiamate, «in» scritto come testo, le rotte lette due volte e il punteggio dei flussi."
+    },
+    {
+     "giro": 109,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Il resoconto di Linkding senza regole del modello indica 13 funzioni di ingresso su 28 con un percorso verso una scrittura e 25 frecce precise su 105. Passo 8: ripristinato il riepilogo nelle due richieste automatiche. Restano da misurare il limite di 4.096 eventi e il contributo del contesto ai flussi verificati. D20.3 conserva i risultati delle due mappe del 22 dicembre."
+    },
+    {
+     "giro": 110,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Passano i tre controlli sulle osservazioni. SQLGlot recupera le tabelle con identificatori delimitati. Il registratore Python conserva i dati di progetto sotto /tmp ed esclude la cartella temporanea interna. Il caso del backup ora usa una cartella inventariata e controlla anche il rifiuto di una cartella assente. Restano da misurare i flussi con un modello reale."
     }
    ]
   },
@@ -6413,7 +6501,22 @@
    "risposta": null
   }
  ],
- "rilievi": [],
+ "rilievi": [
+  {
+   "id": "R-0001",
+   "giro": 110,
+   "da": "D20.3",
+   "tipo": "lacuna",
+   "testo": "Il controllo delle espressioni regolari rileva 12 chiamate oltre le soglie in otto file del nucleo. Il difetto è già presente su 8b51a965c.",
+   "prova": "tests/test_codebase_map_patterns.py::test_no_file_of_the_core_has_more_regular_expressions_than_it_had",
+   "dove": "daodan/core/",
+   "casi": 1,
+   "blocca_cancello": false,
+   "proposta": "Esaminare gli otto file separatamente, conservando i limiti esistenti e le verifiche di comportamento.",
+   "classe": "lacuna",
+   "destinazione": "parcheggio"
+  }
+ ],
  "giri": [
   {
    "n": 1,
@@ -7656,6 +7759,42 @@
    "testa": "9316afb3d9076baeb8f95ca5952f2e8c750afb43",
    "eseguite": [
     "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 109,
+   "data": "2026-12-23",
+   "testa": "8b51a965c6c3b34ea7b0cc73cbb137f6e45e1f79",
+   "eseguite": [
+    "D20.3"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 110,
+   "data": "2026-12-23",
+   "testa": "eaaccc1345e895b6bf01626303bd8d10b57c8512",
+   "eseguite": [
+    "D20.3"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 111,
+   "data": "2026-12-24",
+   "testa": "c7a5dae4e3e28a281cb2d0d66a8c123d18f3307c",
+   "eseguite": [
+    "D18.1",
+    "D13.3",
+    "D18.2",
+    "D18.3"
    ],
    "chiuse": [],
    "riparazione": false,

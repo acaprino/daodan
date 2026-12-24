@@ -280,7 +280,7 @@ command runs in the container ([safety model](../overview/safety-model.md)).
 `commands` is asked for every module, unless its setting selects the per-module planner, which plans only the
 modules `runnable` keeps. `runnable` judges each module; selecting among the commands the per-unit task gathered by
 that judgement is not applied yet
-([ADR](../adr/2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)).
+([ADR](../adr/2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md)).
 
 ## Edges between modules
 
@@ -341,8 +341,8 @@ lists `modules`, each a build unit with `name`, `root`, `tool`, `manifest`, the 
 
 The classification constraints, which the product only flags, are errors in a reference. A case's `commands.json`
 (`daodan/real-commands-expected/v1`) lists the commands of each unit with the kinds `tests`, `starts`, `builds`,
-`prepares`, `debug` and `deploys`. A declared command has the grade `dichiarato` (declared), a proposal `proposto`.
-The corpus accepts `deploys` only for declared workflows and scripts. It grants no permission to run them.
+`prepares`, `debug`, `deploys`, `checks` and `maintains`. A declared command has the grade `dichiarato` (declared), a proposal `proposto`.
+The corpus accepts the last three only as declared commands, never as proposals. It grants no permission to run them.
 
 ## Structural limits
 

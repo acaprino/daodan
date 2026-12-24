@@ -271,7 +271,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "cedinia",
       "root": ".",
       "argv": [
@@ -2507,7 +2507,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "whole_system": true,
       "root": ".",
@@ -4742,7 +4742,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "debug",
+      "kind": "maintains",
       "unit": "cedinia",
       "root": ".",
       "argv": [
@@ -4773,7 +4773,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "debug",
+      "kind": "maintains",
       "unit": "cedinia",
       "root": ".",
       "argv": [
@@ -4803,6 +4803,692 @@
       "has": "logcat | grep edinia",
       "what": "Shows every line about Cedinia from the log of the connected device.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/quality.yml:36",
+      "has": "cargo fmt --all -- --check",
+      "what": "Checks the format of the Rust sources of the workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/quality.yml:40",
+      "has": "cargo clippy --all-targets --all-features -- -D warnings",
+      "also_in": [
+        ".github/workflows/quality.yml:41"
+      ],
+      "what": "Lints the workspace with clippy and every feature, warnings failing; the next line repeats it with the default features.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "just",
+        "fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:304",
+      "has": "fix:",
+      "what": "Formats and lints the whole repository: replaces special characters, runs ruff, mypy and the checkers of misc, then cargo fmt and clippy with fixes.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "just",
+        "clip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:299",
+      "has": "clip:",
+      "what": "Runs clippy with automatic fixes, once with every feature and once with only winit_software.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "just",
+        "fixn"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:322",
+      "has": "fixn:",
+      "what": "Formats the Rust sources and applies the clippy fixes with the nightly toolchain.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "bash",
+        "misc/run_checks.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:312",
+      "has": "bash misc/run_checks.sh",
+      "what": "Removes the unused Slint imports of Krokiet and Cedinia, then runs the Python checkers of misc that look for unused Slint and Fluent translations, callbacks and settings of Krokiet, Cedinia and czkawka_core.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the .slint files of krokiet/ui and cedinia/ui; the other checkers only report."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "python3",
+        "misc/ai_translate/validate_charset.py",
+        "krokiet/i18n"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "misc/ai_translate/validate_charset.py:21",
+      "has": "python3 misc/ai_translate/validate_charset.py krokiet/i18n",
+      "what": "Looks in the translation files for letters of a writing system the language does not use.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "samply",
+        "record",
+        "target/debug/{{bin}}",
+        "{{args}}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:99",
+      "has": "samply record target/debug/{{bin}} {{args}}",
+      "what": "Records a profile of a debug program with samply, after building it (just samply).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "samply",
+        "record",
+        "target/rdebug/{{bin}}",
+        "{{args}}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:104",
+      "has": "samply record target/rdebug/{{bin}} {{args}}",
+      "what": "Records a profile of a program built with the rdebug profile with samply (just samplyrd).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "heaptrack",
+        "target/rdebug/{{bin}}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:764",
+      "has": "heaptrack target/rdebug/{{bin}}",
+      "what": "Records the memory allocations of a program built with the rdebug profile and opens the result in heaptrack_gui (just heaptrack).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "heaptrack",
+        "test/target/rdebug/TEST"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:758",
+      "has": "heaptrack test/target/rdebug/TEST",
+      "what": "Records the memory allocations of a scratch program built from the folder test (just test_heaptrack).",
+      "in_daodan": "not measured",
+      "note": "The folder test is not in the repository, so as written it fails."
+    },
+    {
+      "kind": "debug",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "llvm-lines",
+        "-p",
+        "krokiet",
+        "--bin",
+        "krokiet",
+        "|",
+        "head",
+        "-40"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:689",
+      "has": "cargo llvm-lines -p krokiet --bin krokiet | head -40",
+      "also_in": [
+        "justfile:690"
+      ],
+      "what": "Lists the functions of Krokiet that produce the most LLVM lines; the next line does it for czkawka_cli (just llvm_lines).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "bloat",
+        "--release",
+        "--bin",
+        "czkawka_cli",
+        "-n",
+        "30"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:695",
+      "has": "cargo bloat --release --bin czkawka_cli -n 30",
+      "also_in": [
+        "justfile:696"
+      ],
+      "what": "Lists the thirty largest functions in the release programs czkawka_cli and Krokiet (just bloat_by_function).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "bloat",
+        "--release",
+        "--crates",
+        "--bin",
+        "czkawka_cli"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:701",
+      "has": "cargo bloat --release --crates --bin czkawka_cli",
+      "also_in": [
+        "justfile:702"
+      ],
+      "what": "Lists how much each crate weighs in the release programs czkawka_cli and Krokiet (just bloat_by_crate).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cd",
+        "czkawka_core;cargo",
+        "deps",
+        "--all-deps",
+        "|",
+        "dot",
+        "-Tpng",
+        ">",
+        "deps.png;cd",
+        ".."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:707",
+      "has": "cd czkawka_core;cargo deps --all-deps | dot -Tpng > deps.png;cd ..",
+      "also_in": [
+        "justfile:708",
+        "justfile:709"
+      ],
+      "what": "Draws the dependency graphs of czkawka_core, czkawka_cli and Krokiet as pictures (just dependencies_graph).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "RUSTFLAGS=-Zself-profile",
+        "cargo",
+        "+nightly",
+        "rustc",
+        "$release_flag"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:720",
+      "has": "RUSTFLAGS=\"-Zself-profile\" cargo +nightly rustc $release_flag",
+      "what": "Compiles czkawka_core, czkawka_cli and Krokiet with the self-profiler of rustc and prints a summary of each (just profiling).",
+      "in_daodan": "not measured",
+      "note": "It runs cargo clean first.",
+      "shell": true
+    },
+    {
+      "kind": "debug",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "{{mode}}",
+        "$release_flag",
+        "--timings"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:733",
+      "has": "cargo \"{{mode}}\" $release_flag --timings",
+      "what": "Compiles czkawka_core, czkawka_cli and Krokiet with the Cargo report of the compile time of each crate (just timings).",
+      "in_daodan": "not measured",
+      "note": "It runs cargo clean first.",
+      "shell": true
+    },
+    {
+      "kind": "debug",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cd",
+        "czkawka_core;",
+        "RUSTFLAGS=-Ztime-passes",
+        "cargo",
+        "+nightly",
+        "rustc;",
+        "cd",
+        "..;"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:749",
+      "has": "cd czkawka_core; RUSTFLAGS=\"-Ztime-passes\" cargo +nightly rustc; cd ..;",
+      "also_in": [
+        "justfile:751",
+        "justfile:753"
+      ],
+      "what": "Compiles czkawka_core, czkawka_cli and Krokiet printing the time and memory of each compiler pass (just time_passes).",
+      "in_daodan": "not measured",
+      "note": "It runs cargo clean before each crate."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "unused-features",
+        "analyze"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:344",
+      "has": "unused-features analyze",
+      "what": "Looks for unused crate features and opens a report for Krokiet, czkawka_cli and czkawka_core (just unused_features).",
+      "in_daodan": "not measured",
+      "note": "The justfile says that it does not work with the 2024 edition and workspaces."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "misc/ai_translate/translate.py",
+        "czkawka_core/i18n"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:622",
+      "has": "uv run misc/ai_translate/translate.py czkawka_core/i18n",
+      "also_in": [
+        "justfile:623",
+        "justfile:624"
+      ],
+      "what": "Fills the missing translations of czkawka_core, Krokiet and Cedinia with a local language model (just translate).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "misc/ai_translate/validate_translations.py",
+        "czkawka_core/i18n",
+        "{{args}}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:628",
+      "has": "uv run misc/ai_translate/validate_translations.py czkawka_core/i18n {{args}}",
+      "also_in": [
+        "justfile:629",
+        "justfile:630"
+      ],
+      "what": "Checks that the translations of czkawka_core, Krokiet and Cedinia keep the placeholders and the final dot of the English text and hold no literal \\n or ellipsis character (just validate_translations).",
+      "in_daodan": "not measured",
+      "note": "With --fix it rewrites the files: it removes the translations with wrong placeholders and corrects the final dots, the literal \\n and the ellipses."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cd",
+        "/tmp/czkawka_i18n",
+        "&&",
+        "zip",
+        "-r",
+        "-",
+        "i18n",
+        ">",
+        "{{justfile_directory()}}/i18n_translations.zip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:646",
+      "has": "cd /tmp/czkawka_i18n && zip -r - i18n > \"{{justfile_directory()}}/i18n_translations.zip\"",
+      "what": "Packs all translations except English in a zip file that Crowdin can import (just pack_translations).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "unzip",
+        "-q",
+        "{{path_to_file}}",
+        "-d",
+        "/tmp/czkawka_unpack"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:654",
+      "has": "unzip -q \"{{path_to_file}}\" -d /tmp/czkawka_unpack",
+      "what": "Unpacks a zip file of translations and copies its files over those of each app (just unpack_translations).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "just",
+        "doctor"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:115",
+      "has": "doctor:",
+      "what": "Checks that the toolchains and programs the other recipes need are installed, without installing anything.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "upgrade",
+        "--compatible",
+        "ignore",
+        "--incompatible",
+        "allow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:295",
+      "has": "cargo upgrade --compatible ignore --incompatible allow",
+      "what": "Raises the incompatible version requirements in Cargo.toml, then updates the lock file with cargo update (just upgrade).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "czkawka_core",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-rf",
+        "target/criterion"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:290",
+      "has": "rm -rf target/criterion",
+      "what": "Deletes the results of the Criterion benchmarks (just bench_clean).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "just",
+        "tags"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:599",
+      "has": "tags:",
+      "what": "Prints the size of the changes between each release tag and the next.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "just",
+        "diffs",
+        "VERSION"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:768",
+      "has": "diffs VERSION:",
+      "what": "Writes under DIFFS one diff for each file changed since the given version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "xdg-open",
+        "~/.cache/czkawka"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:667",
+      "has": "xdg-open ~/.cache/czkawka",
+      "what": "Opens the cache folder of the apps (just cache).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "xdg-open",
+        "~/.config/czkawka"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:671",
+      "has": "xdg-open ~/.config/czkawka",
+      "what": "Opens the configuration folder of czkawka (just configc).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "xdg-open",
+        "~/.config/krokiet"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:675",
+      "has": "xdg-open ~/.config/krokiet",
+      "what": "Opens the configuration folder of Krokiet (just configk).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": [
+        "adb",
+        "devices",
+        "-l"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:439",
+      "has": "devices -l",
+      "what": "Lists the connected Android devices (just android_devices).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": [
+        "adb",
+        "uninstall",
+        "io.github.qarmin.cedinia"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cedinia/TMP_INSTALL.md:67",
+      "has": "adb uninstall io.github.qarmin.cedinia",
+      "from_docs": true,
+      "what": "Removes Cedinia from the connected Android device.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": [
+        "python",
+        "misc/gen_android_icons.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "misc/gen_android_icons.py:26",
+      "has": "python misc/gen_android_icons.py",
+      "what": "Regenerates the Android launcher icons of Cedinia, kept in the repository, from its SVG logo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": "misc",
+      "argv": [
+        "python",
+        "simplify_and_minify_svg.py",
+        "<folder>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "misc/simplify_and_minify_svg.py:40",
+      "has": "python simplify_and_minify_svg.py <folder>",
+      "what": "Simplifies and minifies the SVG icons of a folder with Inkscape and svgcleaner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": "misc",
+      "argv": [
+        "python",
+        "remove_comments.py",
+        "<path>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "misc/remove_comments.py:8",
+      "has": "python remove_comments.py <path>",
+      "what": "Strips the comments from the Rust files under a path.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
     }
   ],
   "environment": [
@@ -4886,7 +5572,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "cedinia/src/lib.rs:41",
           "how": "reference"
         }
@@ -4910,7 +5596,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "ci_tester/src/main.rs:207",
           "how": "literal"
         }
@@ -4982,6 +5668,11 @@
           "where": "ci",
           "at": ".github/workflows/windows.yml:12",
           "how": "variable"
+        },
+        {
+          "at": "czkawka_core/build.rs:44",
+          "where": "script",
+          "how": "literal"
         }
       ],
       "what": "Marks compiled binaries as official CI builds (1) versus local unofficial builds (0)."
@@ -5096,7 +5787,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/src/krokiet.rs:41",
           "how": "reference"
         },
@@ -5106,7 +5797,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "krokiet/src/renderer_selection.rs:36",
           "how": "reference"
         },
@@ -5133,12 +5824,12 @@
       "default_in": "krokiet/src/renderer_selection.rs:29",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "krokiet/src/renderer_selection.rs:37",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "krokiet/src/renderer_selection.rs:53",
           "how": "reference"
         }
@@ -5171,7 +5862,7 @@
         "starts",
         "debug"
       ],
-      "read_in": "krokiet/README.md:91",
+      "read_in": "krokiet/src/main.rs:265",
       "required": false,
       "feature": "Slint backend and frame-rate overlay diagnostics",
       "default_in": null,
@@ -5259,7 +5950,7 @@
       "default_in": "cedinia/src/thumbnail_loader.rs:61",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/src/krokiet.rs:40",
           "how": "reference"
         }
@@ -5458,7 +6149,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/android.yml:47",
+      "read_in": null,
       "required": false,
       "feature": "Android NDK path exported for cargo-apk in CI",
       "default_in": null,
@@ -5469,7 +6160,7 @@
           "how": "reference"
         }
       ],
-      "what": "NDK root path exported to GITHUB_ENV from ANDROID_HOME and NDK_VERSION in the Android CI workflow."
+      "what": "NDK root path exported to GITHUB_ENV from ANDROID_HOME and NDK_VERSION in the Android CI workflow. cargo-apk, which the workflow runs after it, reads it to find the NDK."
     },
     {
       "name": "KEYSTORE_PASSWORD",
@@ -5628,12 +6319,7 @@
         "tests",
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/quality.yml:11",
-        ".github/workflows/linux.yml:11",
-        ".github/workflows/mac.yml:11",
-        ".github/workflows/windows.yml:11"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5658,7 +6344,7 @@
           "how": "literal"
         }
       ],
-      "what": "Forces colored Cargo diagnostics output in GitHub Actions logs."
+      "what": "Forces colored Cargo diagnostics output in GitHub Actions logs. Cargo itself reads it."
     },
     {
       "name": "NDK_VERSION",
@@ -5739,7 +6425,7 @@
         "prepares",
         "builds"
       ],
-      "read_in": "cedinia/TMP_INSTALL.md:5",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5765,11 +6451,7 @@
         "debug",
         "tests"
       ],
-      "read_in": [
-        "justfile:80",
-        "justfile:496",
-        "instructions/Instruction.md:91"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5877,10 +6559,7 @@
         "debug",
         "builds"
       ],
-      "read_in": [
-        "justfile:37",
-        "justfile:77"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5895,7 +6574,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "ci_tester/src/main.rs:208",
           "how": "literal"
         },
@@ -5905,7 +6584,7 @@
           "how": "literal"
         }
       ],
-      "what": "Asks the Rust runtime for a backtrace on a panic."
+      "what": "Asks the Rust runtime for a backtrace on a panic. The standard library of Rust reads it, no file of the project does."
     },
     {
       "name": "RUST_LOG",
@@ -5918,12 +6597,19 @@
         "tests",
         "debug"
       ],
-      "read_in": "e2e/src/krokiet.rs:43",
+      "read_in": [
+        "czkawka_core/src/common/logger.rs:51",
+        "czkawka_core/src/common/logger.rs:53",
+        "czkawka_core/src/common/logger.rs:56",
+        "czkawka_core/src/common/logger.rs:62",
+        "ci_tester/src/main.rs:42",
+        "misc/test_image_perf/src/main.rs:80"
+      ],
       "required": false,
       "default_in": "czkawka_core/src/common/logger.rs:21",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/src/krokiet.rs:43",
           "how": "literal"
         },
@@ -5933,7 +6619,7 @@
           "how": "literal"
         }
       ],
-      "what": "Log level the e2e tests and the bug report page set. The code of the applications never reads it by name: their logger fixes its levels."
+      "what": "Log level that the e2e tests and the bug report page set. No code of the applications names it: the handsome_logger library reads it when the program creates its loggers, and it takes the place of the levels the code gives."
     },
     {
       "name": "ASAN_OPTIONS",
@@ -5947,10 +6633,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": [
-        "justfile:80",
-        "cedinia/android/asan_wrap.sh:19"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5963,9 +6646,14 @@
           "where": "script",
           "at": "cedinia/android/asan_wrap.sh:19",
           "how": "literal"
+        },
+        {
+          "at": "justfile:79",
+          "where": "script",
+          "how": "literal"
         }
       ],
-      "what": "Options of the AddressSanitizer runtime in the sanitizer runs, on the computer and on Android."
+      "what": "Options of the AddressSanitizer runtime in the sanitizer runs, on the computer and on Android. That runtime itself reads them."
     },
     {
       "name": "ASAN_SYMBOLIZER_PATH",
@@ -5978,7 +6666,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": "justfile:78",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5988,7 +6676,7 @@
           "how": "reference"
         }
       ],
-      "what": "Path of llvm-symbolizer for the AddressSanitizer reports."
+      "what": "Path of llvm-symbolizer for the AddressSanitizer reports. The AddressSanitizer runtime reads it."
     },
     {
       "name": "LD_PRELOAD",
@@ -5999,7 +6687,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": "cedinia/android/asan_wrap.sh:23",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6014,7 +6702,7 @@
           "how": "reference"
         }
       ],
-      "what": "Loads the AddressSanitizer runtime before Cedinia in the sanitizer APK."
+      "what": "Loads the AddressSanitizer runtime before Cedinia in the sanitizer APK. The dynamic linker of Android reads it."
     },
     {
       "name": "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER",
@@ -6025,7 +6713,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": "justfile:492",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6035,7 +6723,7 @@
           "how": "reference"
         }
       ],
-      "what": "Linker of the NDK for the Android sanitizer build, read by Cargo and the cc crate."
+      "what": "Linker of the NDK for the Android sanitizer build. Cargo reads it."
     },
     {
       "name": "CC_aarch64_linux_android",
@@ -6046,7 +6734,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": "justfile:493",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6067,7 +6755,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": "justfile:494",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6088,7 +6776,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": "justfile:495",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6110,25 +6798,22 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "krokiet/src/main.rs:125",
-        "e2e/src/krokiet.rs:42"
-      ],
+      "read_in": "krokiet/src/main.rs:265",
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "krokiet/src/main.rs:125",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/src/krokiet.rs:42",
           "how": "reference"
         }
       ],
-      "what": "Scale of the Slint window, read by Slint. Krokiet sets it from its settings when the manual scale is on; the e2e tests set it too."
+      "what": "Scale of the Slint window. The Slint library reads it when Krokiet runs its window. Krokiet sets it from its settings when the manual scale is on; the e2e tests set it too."
     },
     {
       "name": "SLINT_WGPU_CPU",
@@ -6140,12 +6825,12 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "e2e/src/scenarios/renderers.rs:35",
+      "read_in": "krokiet/src/main.rs:265",
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/src/scenarios/renderers.rs:35",
           "how": "literal"
         }
@@ -6168,7 +6853,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/src/krokiet.rs:36",
           "how": "reference"
         },
@@ -6244,7 +6929,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/src/krokiet.rs:39",
           "how": "reference"
         }
@@ -6275,7 +6960,7 @@
       "default_in": "cedinia/src/volumes.rs:16",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/src/krokiet.rs:38",
           "how": "reference"
         },
@@ -6379,6 +7064,11 @@
           "where": "docs",
           "at": "cedinia/TMP_INSTALL.md:9",
           "how": "reference"
+        },
+        {
+          "at": "krokiet/src/macos_path.rs:14",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Folders where ffmpeg and ffprobe are searched: on macOS Krokiet adds the Homebrew ones at startup, and the end-to-end runner checks there that its tools are installed."
@@ -6452,7 +7142,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "misc/bench_disk_usage_matrix.sh:86",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6462,7 +7152,7 @@
           "how": "reference"
         }
       ],
-      "what": "Build folder of Cargo; the benchmark matrix gives one to each configuration."
+      "what": "Build folder of Cargo, which itself reads it; the benchmark matrix gives one to each configuration."
     },
     {
       "name": "CARGO_PROFILE_RELEASE_LTO",
@@ -6494,7 +7184,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "misc/test_compilation_speed_size/src/main.rs:100",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6504,7 +7194,7 @@
           "how": "literal"
         }
       ],
-      "what": "Selects the nightly toolchain when the compilation benchmark uses Cranelift."
+      "what": "Selects the nightly toolchain when the compilation benchmark uses Cranelift. rustup reads it when the benchmark starts cargo."
     },
     {
       "name": "OLLAMA_VULKAN",
@@ -6515,7 +7205,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "justfile:618",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6525,7 +7215,7 @@
           "how": "literal"
         }
       ],
-      "what": "Lets Ollama use the graphics card through Vulkan while it downloads the translation model."
+      "what": "Lets Ollama use the graphics card through Vulkan while it downloads the translation model. Ollama itself reads it."
     },
     {
       "name": "HSA_OVERRIDE_GFX_VERSION",
@@ -6536,7 +7226,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "justfile:618",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6546,7 +7236,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes the AMD libraries accept the author's graphics card for Ollama."
+      "what": "Makes the AMD libraries accept the author's graphics card for Ollama. The ROCm libraries of AMD read it."
     },
     {
       "name": "WINEPREFIX",
@@ -6557,7 +7247,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/windows.yml:49",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6572,7 +7262,7 @@
           "how": "reference"
         }
       ],
-      "what": "Temporary Wine folder in which the workflow runs rcedit to put the icon in the Windows programs."
+      "what": "Temporary Wine folder in which the workflow runs rcedit to put the icon in the Windows programs. Wine itself reads it."
     },
     {
       "name": "ARCHNAME",
@@ -6713,7 +7403,10 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "prepares"
+      ],
       "read_in": [
         ".github/workflows/android.yml:47",
         ".github/workflows/android.yml:88",
@@ -6801,12 +7494,6 @@
       "unit": "cedinia",
       "what": "throwaway local keystore password written in .github/workflows/android.yml:67, justfile:186 and justfile:260",
       "why": "value written to keystore_pass when the Android signing secrets are unset or on a local setup; its value was not copied"
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "commands with no kind of their own: format and lint (cargo fmt, cargo clippy, just fix, clip, fixn, misc/run_checks.sh and the Python checkers it runs, misc/ai_translate/validate_charset.py), profilers (just samply, samplyrd, heaptrack, test_heaptrack, llvm_lines, bloat_by_function, bloat_by_crate, dependencies_graph, profiling, timings, time_passes, unused_features), translations (just translate, validate_translations, pack_translations, unpack_translations), checks and helpers (just doctor, upgrade, bench_clean, tags, diffs, cache, configc, configk, android_devices, adb uninstall, misc/gen_android_icons.py, misc/simplify_and_minify_svg.py, misc/remove_comments.py)",
-      "why": "they neither test, start, build, prepare, debug nor deploy a module; test_heaptrack also needs a folder test/ that is not in the repository"
     },
     {
       "class": "external_account_required",

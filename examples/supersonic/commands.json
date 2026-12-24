@@ -473,7 +473,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/supersonic-app/supersonic",
       "root": "res",
       "argv": [
@@ -1277,6 +1277,103 @@
       "configured_in": [
         ".github/workflows/ci.yml:73"
       ]
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/supersonic-app/supersonic",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:35",
+      "has": "golangci-lint run",
+      "what": "Checks the Go code with golangci-lint (make lint).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/supersonic-app/supersonic",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:26",
+      "has": "golangci/golangci-lint-action@v9",
+      "what": "Checks the Go code with golangci-lint in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/supersonic-app/supersonic",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-artifact@v7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:77",
+      "has": "actions/upload-artifact@v7",
+      "also_in": [
+        ".github/workflows/ci.yml:82",
+        ".github/workflows/ci.yml:115",
+        ".github/workflows/ci.yml:151",
+        ".github/workflows/ci.yml:156",
+        ".github/workflows/ci.yml:180",
+        ".github/workflows/ci.yml:204",
+        ".github/workflows/ci.yml:228"
+      ],
+      "what": "Keeps the built packages as artifacts of the CI run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/supersonic-app/supersonic",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-artifact@v7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:57",
+      "has": "actions/upload-artifact@v7",
+      "also_in": [
+        ".github/workflows/release.yml:62",
+        ".github/workflows/release.yml:95",
+        ".github/workflows/release.yml:126",
+        ".github/workflows/release.yml:157",
+        ".github/workflows/release.yml:181",
+        ".github/workflows/release.yml:205",
+        ".github/workflows/release.yml:229"
+      ],
+      "what": "Hands the built packages over to the job that creates the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/supersonic-app/supersonic",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/download-artifact@v8"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:249",
+      "has": "actions/download-artifact@v8",
+      "what": "Takes the packages of all the build jobs before the draft release is created.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1308,7 +1405,13 @@
       "required": false,
       "feature": "cursor theme of the window on Linux",
       "default_in": "ui/cursortheme_linux.go:23",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "ui/cursortheme_linux.go:23",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
       "what": "Cursor theme; set from the desktop settings when missing."
     },
     {
@@ -1324,7 +1427,13 @@
       "required": false,
       "feature": "cursor size of the window on Linux",
       "default_in": "ui/cursortheme_linux.go:30",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "ui/cursortheme_linux.go:30",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
       "what": "Cursor size; set from the desktop settings when missing."
     },
     {
@@ -1386,18 +1495,18 @@
       "used_for": [
         "starts"
       ],
-      "read_in": ".devcontainer/devcontainer.json:15",
+      "read_in": null,
       "required": false,
       "feature": "resolution of the dev container's VNC desktop",
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:15",
           "how": "literal"
         }
       ],
-      "what": "Screen size of the desktop-lite VNC desktop in the dev container."
+      "what": "Screen size of the desktop-lite VNC desktop in the dev container. The desktop-lite feature of the dev container reads it."
     },
     {
       "name": "APPIMAGE_EXTRACT_AND_RUN",
@@ -1406,17 +1515,17 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".devcontainer/devcontainer.json:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:16",
           "how": "literal"
         }
       ],
-      "what": "Lets AppImages such as appimagetool run without FUSE inside the dev container."
+      "what": "Lets AppImages such as appimagetool run without FUSE inside the dev container. The AppImage runtime reads it."
     },
     {
       "name": "GH_TOKEN",
@@ -1425,7 +1534,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yml:255",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1466,20 +1575,20 @@
         "starts"
       ],
       "read_in": [
-        "main.go:65",
-        "main.go:67"
+        "ui/mainwindow.go:575",
+        "ui/mainwindow.go:586"
       ],
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "at": "main.go:65",
-          "where": "script",
+          "where": "code",
           "how": "literal"
         },
         {
           "at": "main.go:67",
-          "where": "script",
+          "where": "code",
           "how": "literal"
         }
       ],
@@ -1495,14 +1604,15 @@
         "starts"
       ],
       "read_in": [
-        "main.go:71"
+        "ui/mainwindow.go:575",
+        "ui/mainwindow.go:586"
       ],
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "at": "main.go:71",
-          "where": "script",
+          "where": "code",
           "how": "literal"
         }
       ],
@@ -1564,12 +1674,6 @@
       "unit": "github.com/supersonic-app/supersonic",
       "what": "the Command-line remote and the IPC control server have no tests",
       "why": "no test file is in backend/ipc or exercises backend/cmdlineoptions.go"
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/supersonic-app/supersonic",
-      "what": "Lint checks in Makefile:35 and .github/workflows/ci.yml:26, and transfers of intermediate CI artifacts.",
-      "why": "Linting and transfers between workflow jobs do not publish application releases."
     },
     {
       "class": "outside_repository",

@@ -2810,7 +2810,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "languages",
       "root": ".",
       "argv": [],
@@ -2882,7 +2882,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "root": ".",
       "argv": [
@@ -2906,7 +2906,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "root": ".",
       "argv": [
@@ -2916,7 +2916,7 @@
       "grade": "dichiarato",
       "declared_in": "scripts/update-qqq.php:1",
       "has": "#!/usr/bin/php",
-      "what": "Add an empty comment to the translatewiki qqq files for each English string that has none, and drop the ones with no string.",
+      "what": "Adds to the translatewiki qqq files, for each English string that has no description, the placeholder text 'MISSING DESCRIPTION; DO NOT COMMIT FILE YET', and drops the entries that have no English string.",
       "in_daodan": "not measured",
       "whole_system": true,
       "needs": {
@@ -2929,7 +2929,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "Wikipedia",
       "root": ".",
       "argv": [
@@ -2951,7 +2951,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "root": ".",
       "argv": [
@@ -3588,6 +3588,305 @@
         "scheme": "WMF",
         "target": "WMF"
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "WikipediaUITests",
+      "root": ".",
+      "argv": [
+        "scripts/lint-ui-tests.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/run_ui_tests.yml:34",
+      "has": "scripts/lint-ui-tests.sh",
+      "also_in": [
+        ".github/workflows/run_saved_ui_tests.yml:54",
+        ".github/workflows/run_e2e_ui_tests.yml:37",
+        "WikipediaUITests/WRITING_UI_TESTS.md:181"
+      ],
+      "what": "Checks that the UI tests do not set the appearance or the language of the simulator by themselves.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "scripts/lint-wmfdata-test-fixtures.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/run_unit_tests.yml:149",
+      "has": "scripts/lint-wmfdata-test-fixtures.sh",
+      "what": "Checks that the tests that change the data environment also put it back.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "scripts/lint-localizations.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/lint-localizations.sh:9",
+      "has": "find Wikipedia/Localizations -name '*.strings'",
+      "what": "Looks in the translation files for reversed dollar signs and for templates, on macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "scripts/clang_format_all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/clang_format_all:37",
+      "has": "clang-format -style=file -i",
+      "what": "Formats all the C and Objective-C files with clang-format and removes the comments at their head.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "scripts/clang_format_git_diff"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/setup_git_hooks:6",
+      "has": "scripts/clang_format_git_diff",
+      "also_in": [
+        "scripts/clang_format_git_diff:16"
+      ],
+      "what": "Formats the changed C and Objective-C files before a commit, and stops the commit when it changed one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "scripts/watch_and_clang_format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/watch_and_clang_format:27",
+      "has": "clang-format -style=file -i",
+      "what": "Watches the folder and formats each C or Objective-C file when it changes.",
+      "in_daodan": "not measured",
+      "note": "A comment says that it is not used now."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "scripts/strip_header"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/setup_git_hooks:7",
+      "has": "scripts/strip_header",
+      "also_in": [
+        "scripts/strip_header:8"
+      ],
+      "what": "Stops a commit while a source file still has the default header.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "scripts/periphery"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/periphery.md:20",
+      "has": "scripts/periphery",
+      "from_docs": true,
+      "also_in": [
+        "README.md:27",
+        "docs/periphery.md:33",
+        "docs/periphery.md:34",
+        "docs/periphery.md:35",
+        "docs/periphery.md:36",
+        "docs/periphery.md:37",
+        "docs/periphery.md:38"
+      ],
+      "what": "Builds the schemes and looks for Swift code that nothing uses; its options write a CSV file or the format of Xcode, keep or compare a baseline, skip the build or choose the simulator.",
+      "in_daodan": "not measured",
+      "note": "It only reports and is not part of CI."
+    },
+    {
+      "kind": "checks",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [
+        "swiftlint",
+        "--fix",
+        "--config",
+        ".swiftlint-autocorrect.yml",
+        "&&",
+        "swiftlint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Wikipedia.xcodeproj/project.pbxproj:8993",
+      "has": "swiftlint --fix --config",
+      "also_in": [
+        "Wikipedia.xcodeproj/project.pbxproj:9012",
+        "Wikipedia.xcodeproj/project.pbxproj:9031"
+      ],
+      "what": "Fixes and lints the Swift code with SwiftLint in a build phase of the three apps, when SwiftLint is installed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "-c",
+        "http.https://github.com/.extraheader=",
+        "push",
+        "https://x-access-token:${APPS_BOT_TOKEN}@github.com/${{ github.repository }}",
+        "$SHA:refs/heads/hotfix/$VERSION"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/v2_cut_hotfix.yml:116",
+      "has": "git -c http.https://github.com/.extraheader= push",
+      "what": "Creates the branch of a hotfix from the last released version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "create",
+        "--base",
+        "main",
+        "--head",
+        "$BRANCH",
+        "--title",
+        "Merge $BRANCH back to main",
+        "--body",
+        "$LABEL $VERSION shipped with changes on $BRANCH that aren't on main yet. $WHY This PR brings them back."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/v2_release_wrapup.yml:338",
+      "has": "gh pr create",
+      "what": "Opens the pull request that brings the changes of a release branch back to main.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "-c",
+        "http.https://github.com/.extraheader=",
+        "push",
+        "https://x-access-token:${APPS_BOT_TOKEN}@github.com/${{ github.repository }}",
+        "--delete",
+        "$BRANCH"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/v2_release_wrapup.yml:361",
+      "has": "git -c http.https://github.com/.extraheader= push https://x-access-token:${APPS_BOT_TOKEN}@github.com/${{ github.repository }} --delete \"$BRANCH\"",
+      "what": "Deletes the release branch when it has nothing to bring back to main.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "curl",
+        "--header",
+        "User-Agent: GitHubPRBot/1.0 (https://phabricator.wikimedia.org/p/GitHubPRBot)",
+        "https://phabricator.wikimedia.org/api/maniphest.edit",
+        "-d",
+        "api.token=$PHAB_BOT_API_KEY",
+        "-d",
+        "transactions[0][type]=comment",
+        "-d",
+        "transactions[0][value]=${message}",
+        "-d",
+        "objectIdentifier=${line}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/post_phab.yml:35",
+      "has": "curl --header \"User-Agent: GitHubPRBot/1.0 (https://phabricator.wikimedia.org/p/GitHubPRBot)\"",
+      "what": "Writes a comment on the Phabricator tasks that a pull request names, when it is opened or closed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [
+        "xcrun",
+        "simctl",
+        "openurl",
+        "booted",
+        "https://en.wikipedia.org/wiki/Special:MobileDiff/{from}...{to}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".claude/skills/crash-forensics/SKILL.md:56",
+      "has": "xcrun simctl openurl booted \"https://en.wikipedia.org/wiki/Special:MobileDiff/{from}...{to}\"",
+      "from_docs": true,
+      "what": "Opens a link in the app on the running simulator, to reach the screen of a crash.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "WikipediaUITests",
+      "root": ".",
+      "argv": [
+        "xcrun",
+        "simctl",
+        "io",
+        "$UDID",
+        "recordVideo",
+        "--codec=h264",
+        "--force",
+        "$VIDEO",
+        "&"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".claude/skills/ui-test-debugger/SKILL.md:85",
+      "has": "xcrun simctl io \"$UDID\" recordVideo --codec=h264 --force \"$VIDEO\" &",
+      "from_docs": true,
+      "what": "Records the screen of the simulator while a failing UI test runs.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -4041,13 +4340,11 @@
       "used_for": [
         "debug"
       ],
-      "read_in": [
-        "Wikipedia.xcodeproj/xcshareddata/xcschemes/Performance Testing.xcscheme:93"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Performance Testing.xcscheme:93",
           "how": "literal"
         }
@@ -4066,18 +4363,16 @@
         "debug",
         "tests"
       ],
-      "read_in": [
-        "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:120"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:120",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "WikipediaUITests/Robots/WikipediaAppRobot.swift:100",
           "how": "literal"
         }
@@ -4530,9 +4825,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "Test Plans/Wikipedia.xctestplan:20"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4541,7 +4834,7 @@
           "how": "literal"
         }
       ],
-      "what": "Time zone of the unit tests, fixed by the test plan."
+      "what": "Time zone of the unit tests, fixed by the test plan; the system libraries read it, no code of the project does."
     },
     {
       "name": "_XCWidgetKind",
@@ -4554,18 +4847,16 @@
         "starts",
         "debug"
       ],
-      "read_in": [
-        "Wikipedia.xcodeproj/xcshareddata/xcschemes/WidgetsExtension.xcscheme:82"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WidgetsExtension.xcscheme:82",
           "how": "literal"
         }
       ],
-      "what": "Widget that Xcode shows when it starts the extension."
+      "what": "Widget that Xcode shows when it starts the extension; the tools of Xcode read it, no code of the project does."
     },
     {
       "name": "_XCWidgetFamily",
@@ -4578,18 +4869,16 @@
         "starts",
         "debug"
       ],
-      "read_in": [
-        "Wikipedia.xcodeproj/xcshareddata/xcschemes/WidgetsExtension.xcscheme:92"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WidgetsExtension.xcscheme:92",
           "how": "literal"
         }
       ],
-      "what": "Size of the widget that Xcode shows."
+      "what": "Size of the widget that Xcode shows; the tools of Xcode read it, no code of the project does."
     },
     {
       "name": "_XCWidgetDefaultView",
@@ -4602,18 +4891,16 @@
         "starts",
         "debug"
       ],
-      "read_in": [
-        "Wikipedia.xcodeproj/xcshareddata/xcschemes/WidgetsExtension.xcscheme:87"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WidgetsExtension.xcscheme:87",
           "how": "literal"
         }
       ],
-      "what": "View of the widget that Xcode shows first; the scheme has it switched off."
+      "what": "View of the widget that Xcode shows first; the scheme has it switched off. The tools of Xcode read it, no code of the project does."
     },
     {
       "name": "SRCROOT",
@@ -5545,9 +5832,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/v2_deploy_alpha.yml:314"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -5568,9 +5853,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/v2_deploy_alpha.yml:318"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -5591,9 +5874,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/v2_deploy_alpha.yml:319"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -6312,9 +6593,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        "fastlane/.env:2"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -6335,9 +6614,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        "fastlane/.env:3"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -6781,16 +7058,6 @@
     },
     {
       "class": "other_kind",
-      "what": "Lint, format and unused code checks.",
-      "why": "scripts/lint-ui-tests.sh, scripts/lint-wmfdata-test-fixtures.sh, scripts/lint-localizations.sh, scripts/clang_format_all, scripts/clang_format_git_diff, scripts/watch_and_clang_format, scripts/strip_header, scripts/periphery with the variants of docs/periphery.md:33-38, and the SwiftLint phases of the three apps (Wikipedia.xcodeproj/project.pbxproj:8993, 9012, 9031)."
-    },
-    {
-      "class": "other_kind",
-      "what": "Repository and task housekeeping of the workflows.",
-      "why": "The hotfix branch is cut and pushed at .github/workflows/v2_cut_hotfix.yml:116; the wrap-up opens a pull request or deletes the release branch at .github/workflows/v2_release_wrapup.yml:338 and 361; .github/workflows/post_phab.yml:35 comments on tasks. None installs, builds, tests or publishes the product."
-    },
-    {
-      "class": "other_kind",
       "what": "Five older deployment workflows that are switched off.",
       "why": "Every line of deploy_appstore.yml, deploy_design_review.yml, deploy_testflight_external.yml, deploy_testflight_internal.yml and release_wrap_up.yml in .github/workflows is a comment, and docs/ci.md says that the V2 workflows replace them. They declare no command."
     },
@@ -6798,11 +7065,6 @@
       "class": "not_established",
       "what": "Whether the script scripts/icons and the file .xctool-args are still used.",
       "why": "scripts/icons:6 writes to an AppIcon.appiconset folder that the repository does not have, and .xctool-args:2 names Wikipedia.xcworkspace, which is absent too. No page, workflow or target mentions either, so they have no command here."
-    },
-    {
-      "class": "other_kind",
-      "what": "Simulator aids of the debugging guides.",
-      "why": ".claude/skills/crash-forensics/SKILL.md:56 opens a link in the app on the booted simulator, and .claude/skills/ui-test-debugger/SKILL.md:85 records the screen during a test. They act on an app that already runs and start no debugger."
     }
   ]
 }

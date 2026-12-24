@@ -815,7 +815,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
@@ -828,7 +828,7 @@
       "grade": "dichiarato",
       "declared_in": "package.json:31",
       "has": "\"release\"",
-      "what": "Prepare the version, changelog, Git commit and tag. This release-it configuration disables npm publication and GitHub release creation.",
+      "what": "Starts a release: raises the version, writes the changelog, commits, tags and pushes; the pushed v* tag starts release.yml, which builds the app and creates a draft GitHub release. release-it itself publishes nothing to npm and creates no GitHub release.",
       "in_daodan": "not measured",
       "configured_in": [
         ".release-it.ts:23",
@@ -836,7 +836,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
@@ -849,7 +849,7 @@
       "grade": "dichiarato",
       "declared_in": "package.json:32",
       "has": "\"release-beta\"",
-      "what": "Prepare the version, changelog, Git commit and tag. This release-it configuration disables npm publication and GitHub release creation.",
+      "what": "Starts a beta release (beta, numbered from 1): raises the version, writes the changelog, commits, tags and pushes; the pushed v* tag starts release.yml, which builds the app and creates a draft GitHub release. release-it itself publishes nothing to npm and creates no GitHub release.",
       "in_daodan": "not measured",
       "configured_in": [
         ".release-it.ts:23",
@@ -857,7 +857,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
@@ -870,7 +870,7 @@
       "grade": "dichiarato",
       "declared_in": "package.json:33",
       "has": "\"release-rc\"",
-      "what": "Prepare the version, changelog, Git commit and tag. This release-it configuration disables npm publication and GitHub release creation.",
+      "what": "Starts a release candidate (rc, numbered from 1): raises the version, writes the changelog, commits, tags and pushes; the pushed v* tag starts release.yml, which builds the app and creates a draft GitHub release. release-it itself publishes nothing to npm and creates no GitHub release.",
       "in_daodan": "not measured",
       "configured_in": [
         ".release-it.ts:23",
@@ -924,6 +924,131 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "eco-paste",
+      "root": ".",
+      "argv": [
+        "biome",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:34",
+      "has": "biome check",
+      "also_in": [
+        ".github/workflows/pr-check.yml:77"
+      ],
+      "what": "Checks with Biome the format and the rules of the files of the repository that it supports, among them the front-end sources, the scripts and the JSON files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "eco-paste",
+      "root": ".",
+      "argv": [
+        "biome",
+        "check",
+        "--write"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:35",
+      "has": "biome check --write",
+      "what": "Checks with Biome the files of the repository that it supports, among them the front-end sources, the scripts and the JSON files, and repairs what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "eco-paste",
+      "root": ".",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "tsc --noEmit",
+      "also_in": [
+        ".github/workflows/pr-check.yml:80"
+      ],
+      "what": "Checks the types of the front-end sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npx",
+        "--no-install",
+        "commitlint",
+        "-e"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "simple-git-hooks.json:2",
+      "has": "npx --no-install commitlint -e",
+      "what": "Checks the message of a commit in the commit-msg hook.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npx",
+        "lint-staged"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "simple-git-hooks.json:3",
+      "has": "npx lint-staged",
+      "what": "In the pre-commit hook, runs Biome with its corrections on the staged files and, when a staged file is in src-tauri, rustfmt and Clippy on all the Rust sources.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "EcoPaste",
+      "root": "src-tauri",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-check.yml:126",
+      "has": "cargo fmt --all --check",
+      "what": "Checks the format of the Rust sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "EcoPaste",
+      "root": "src-tauri",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-check.yml:130",
+      "has": "cargo clippy --all-targets --all-features -- -D warnings",
+      "what": "Checks the Rust sources with Clippy and fails on any warning.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1049,10 +1174,7 @@
       "name": "GITHUB_TOKEN",
       "secret": true,
       "required": true,
-      "read_in": [
-        ".github/workflows/release.yml:263",
-        ".github/workflows/nightly.yml:248"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "EcoPaste"
@@ -1061,7 +1183,7 @@
         "builds",
         "release"
       ],
-      "what": "Allows the CI release step to upload artifacts to the GitHub release.",
+      "what": "Allows the CI release step to upload artifacts to the GitHub release; the action tauri-apps/tauri-action reads it. The nightly workflow also gives it to changelogithub for the release notes.",
       "set_in": [
         {
           "where": "ci",
@@ -1072,6 +1194,11 @@
           "where": "ci",
           "how": "secret",
           "at": ".github/workflows/nightly.yml:248"
+        },
+        {
+          "at": ".github/workflows/nightly.yml:112",
+          "where": "ci",
+          "how": "secret"
         }
       ]
     },
@@ -1352,14 +1479,45 @@
       "name": "PYTHONIOENCODING",
       "secret": false,
       "required": false,
-      "read_in": ".claude/hooks/session-start.py:273",
+      "read_in": null,
       "default_in": null,
-      "what": "Development hook context.",
+      "what": "Makes the Python scripts that the session start hooks of the coding agents launch write UTF-8. The hooks set it for the child process and the Python interpreter reads it.",
       "used_for": [
         "prepares"
       ],
       "units": [],
-      "set_in": []
+      "set_in": [
+        {
+          "at": ".codex/hooks/session-start.py:175",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": ".cursor/hooks/session-start.py:273",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": ".gemini/hooks/session-start.py:273",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": ".github/copilot/hooks/session-start.py:180",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": ".kiro/hooks/session-start.py:273",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": ".claude/hooks/session-start.py:273",
+          "where": "script",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "TASK_JSON_PATH",
@@ -1391,14 +1549,69 @@
       "name": "TRELLIS_CONTEXT_ID",
       "secret": false,
       "required": false,
-      "read_in": ".claude/hooks/session-start.py:275",
+      "read_in": [
+        ".trellis/scripts/common/active_task.py:391",
+        ".opencode/lib/trellis-context.js:110"
+      ],
       "default_in": null,
-      "what": "Development hook context.",
+      "what": "Key of the coding agent session, by which the Trellis development scripts find the active task. The session start hooks and the OpenCode plugin set it for the scripts and commands they launch, and a value given from outside overrides the detected key.",
       "used_for": [
         "prepares"
       ],
       "units": [],
-      "set_in": []
+      "set_in": [
+        {
+          "at": ".claude/hooks/session-start.py:280",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": ".codex/hooks/session-start.py:177",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": ".cursor/hooks/session-start.py:275",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": ".gemini/hooks/session-start.py:275",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": ".github/copilot/hooks/session-start.py:182",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": ".kiro/hooks/session-start.py:275",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": ".opencode/plugins/inject-subagent-context.js:320",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": ".claude/hooks/session-start.py:275",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": ".opencode/lib/session-utils.js:126",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": ".opencode/lib/trellis-context.js:307",
+          "where": "script",
+          "how": "variable"
+        }
+      ],
+      "documented_in": ".agents/skills/trellis-meta/references/customize-local/change-task-lifecycle.md:71"
     },
     {
       "name": "TRELLIS_DISABLE_HOOKS",
@@ -1482,12 +1695,6 @@
       "unit": "EcoPaste",
       "what": "Clipboard history is available without a service account.",
       "why": "The application stores history locally. Optional archive protection applies to files, while CI uses separate signing credentials."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Publication, version bumping and static checks have separate commands.",
-      "why": "The manifests and workflows declare release-it, Biome, rustfmt, Clippy, and TypeScript checks outside these lifecycle command records."
     }
   ]
 }

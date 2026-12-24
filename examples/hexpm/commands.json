@@ -385,7 +385,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "hexpm",
       "root": ".",
       "argv": [
@@ -409,7 +409,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "hexpm",
       "root": ".",
       "argv": [
@@ -1687,6 +1687,157 @@
       "what": "Builds the arm64 image and pushes it to gcr.io/hexpm-prod/hexpm with the short commit as its tag.",
       "note": "It pushes on every branch push of this repository, when the secret of the service account is there (.github/workflows/main.yml:294); on a pull request from a fork it only builds. BuildKit takes the source from the Git address of the commit, with no checkout (line 261).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hexpm",
+      "root": ".",
+      "argv": [
+        "mix",
+        "format",
+        "--check-formatted"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:78",
+      "has": "mix format --check-formatted",
+      "what": "Checks the format of the Elixir code without changing the files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "hexpm",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-sf",
+        "-X",
+        "POST",
+        "$api",
+        "-H",
+        "Authorization: Bearer $SENTRY_AUTH_TOKEN",
+        "-H",
+        "Content-Type: application/json",
+        "-d",
+        "$refs_payload",
+        "||"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:311",
+      "has": "curl -sf -X POST \"$api\"",
+      "also_in": [
+        ".github/workflows/main.yml:315"
+      ],
+      "what": "Registers the new version at Sentry as a release, with its commit.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "checks",
+      "unit": "hexpm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql.yml:37",
+      "has": "github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066",
+      "also_in": [
+        ".github/workflows/codeql.yml:32"
+      ],
+      "what": "Scans the GitHub workflows for security problems with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hexpm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql.yml:53",
+      "has": "zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd",
+      "what": "Checks the security of the GitHub workflows with zizmor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hexpm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dependency-review.yml:24",
+      "has": "actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294",
+      "what": "Checks the dependencies that a pull request adds or changes for known vulnerabilities.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hexpm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "erlef/mix-dependency-submission@c5bd30a0e18822272a914adb7fb153866d491baf"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dependency-submission.yml:28",
+      "has": "erlef/mix-dependency-submission@c5bd30a0e18822272a914adb7fb153866d491baf",
+      "what": "Sends the Mix dependencies to GitHub, which watches them for known vulnerabilities.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hexpm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "package-ecosystem: \"mix\""
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/dependabot.yml:14",
+      "has": "package-ecosystem: \"mix\"",
+      "also_in": [
+        ".github/dependabot.yml:3"
+      ],
+      "what": "Opens every week the pull requests that update the Mix dependencies and the actions of the workflows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hexpm",
+      "root": ".",
+      "argv": [
+        "AdminTasks.remove_user(\"spammer\")"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/hexpm/admin_tasks.ex:24",
+      "has": "AdminTasks.remove_user(\"spammer\")",
+      "also_in": [
+        "lib/hexpm/admin_tasks.ex:16",
+        "lib/hexpm/admin_tasks.ex:20",
+        "lib/hexpm/admin_tasks.ex:28"
+      ],
+      "what": "Typed in the console of the application, removes a user; the other functions of the module manage users, packages, organizations and the search in the same way.",
+      "in_daodan": "not measured",
+      "note": "It is an Elixir function with arguments, not a command of the shell; many of them erase live data."
     }
   ],
   "environment": [
@@ -1772,7 +1923,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/main.yml:233",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1791,7 +1942,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/main.yml:175",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3262,7 +3413,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "rel/env.sh.eex:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3283,7 +3434,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "rel/env.sh.eex:12",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3304,7 +3455,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "rel/env.sh.eex:13",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3331,7 +3482,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "config/config.exs:189",
           "how": "reference"
         }
@@ -3353,7 +3504,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "lib/hexpm/diff/generator.ex:227",
           "how": "literal"
         }
@@ -3508,7 +3659,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:88",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3518,7 +3669,7 @@
           "how": "literal"
         }
       ],
-      "what": "Home of the image's user."
+      "what": "Home of the image's user. The Erlang virtual machine and the other programs of the container read it; no line of the project does."
     },
     {
       "name": "LANG",
@@ -3530,7 +3681,7 @@
         "builds",
         "starts"
       ],
-      "read_in": "Dockerfile:7",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3545,7 +3696,7 @@
           "how": "literal"
         }
       ],
-      "what": "Locale of the image."
+      "what": "Locale of the build image and of the final image. The Erlang virtual machine and the other programs of the container read it; no line of the project does."
     },
     {
       "name": "IMAGE_NAME",
@@ -3704,7 +3855,7 @@
         "prepares",
         "tests"
       ],
-      "read_in": "docker-compose.yaml:5",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3729,7 +3880,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the database's container."
+      "what": "User of the database's container; the image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -3741,7 +3892,7 @@
         "prepares",
         "tests"
       ],
-      "read_in": "docker-compose.yaml:6",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3766,7 +3917,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the database's container."
+      "what": "Password of the database's container; the image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -3777,7 +3928,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/main.yml:99",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3797,7 +3948,7 @@
           "how": "literal"
         }
       ],
-      "what": "First database of the CI container."
+      "what": "First database of the CI container; the image reads it."
     },
     {
       "name": "PGDATA",
@@ -3808,7 +3959,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker-compose.yaml:7",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3818,7 +3969,7 @@
           "how": "literal"
         }
       ],
-      "what": "Data folder of the database's container."
+      "what": "Data folder of the database's container; the image reads it."
     },
     {
       "name": "otp",
@@ -4284,12 +4435,6 @@
       "why": "No file declares one: there is no .vscode, .idea or .run folder, no inspector or remote debugging flag and no breakpoint. In development the server mounts Tidewave (lib/hexpm_web/endpoint.ex:41) and the runtime dashboard, and iex -S mix phx.server is a start with a console."
     },
     {
-      "class": "other_kind",
-      "unit": "hexpm",
-      "what": "mix format --check-formatted (.github/workflows/main.yml:78), the release record that CI creates at Sentry with curl (.github/workflows/main.yml:311), CodeQL (.github/workflows/codeql.yml:32), zizmor (.github/workflows/codeql.yml:53), the dependency review (.github/workflows/dependency-review.yml:24), the dependency submission (.github/workflows/dependency-submission.yml:28) and Dependabot (.github/dependabot.yml:2).",
-      "why": "Formatting, reporting and security checks: none of them builds, starts, tests or publishes the program."
-    },
-    {
       "class": "port_not_declared",
       "unit": "hexpm",
       "what": "The port of the production release",
@@ -4378,12 +4523,6 @@
       "unit": "hexpm",
       "what": "Hexpm.ReleaseTasks.script (lib/hexpm/release_tasks.ex:18)",
       "why": "It evaluates a file of priv/scripts that its first argument names (lib/hexpm/release_tasks.ex:234); the repository has no such folder and no caller, so there is no command to write."
-    },
-    {
-      "class": "other_kind",
-      "unit": "hexpm",
-      "what": "The administrative functions of Hexpm.AdminTasks (lib/hexpm/admin_tasks.ex:1), typed in a console",
-      "why": "Their documentation calls them from iex (lib/hexpm/admin_tasks.ex:5) and the administration pages run them; they are functions with arguments on live data, not commands that prepare, build, start or test."
     }
   ]
 }

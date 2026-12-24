@@ -234,6 +234,17 @@ def test_the_origins_two_sources_state_for_one_folder_add_up():
         premap._check_rows({"package_origins": said(lib=None)})
 
 
+def test_a_start_without_what_the_plan_reads_is_refused_where_it_is_said():
+    """The start plan reads these fields with no default: a source that leaves one out is said there, not in the run."""
+    command = {"root": ".", "declared_in": "package.json#scripts.start", "argv": ["npm", "start"], "port": None,
+               "needs_build": False}
+    image = {**command, "argv": None, "image": {"dockerfile": "Dockerfile"}, "port": 8080}
+    premap._check_rows({"starts": [command, image]})
+    for wrong in ({"root": ""}, {"declared_in": None}, {"needs_build": None}, {"port": "8080"}, {"argv": None}):
+        with pytest.raises((TypeError, ValueError), match="starts: "):
+            premap._check_rows({"starts": [{**command, **wrong}]})
+
+
 def test_config_keys_join_one_by_one():
     joined = premap.join([part("a@1", "reader", units=[unit("app", "npm-package", "app", config={"tsconfig": ["app/tsconfig.json"]})]),
                           part("b@1", "model", units=[unit("app", "npm-package", "app", config={"paths": {"@/*": ["app/src/*"]},

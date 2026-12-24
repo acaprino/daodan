@@ -751,6 +751,60 @@
       },
       "note": "Without --bottom-alignment, its only option (examples/multi-tree-ext.rs:166), the tree is aligned to the top.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:78",
+      "has": "cargo fmt --all -- --check",
+      "what": "Checks the format of the Rust code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:79",
+      "has": "cargo clippy --all-targets --all-features -- -D warnings",
+      "what": "Lints the Rust code with clippy; a warning is an error.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "EmbarkStudios/cargo-deny-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:89",
+      "has": "EmbarkStudios/cargo-deny-action@v2",
+      "what": "Checks the dependencies with cargo-deny, their licences against the list of deny.toml included.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -759,16 +813,14 @@
       "secret": false,
       "required": false,
       "read_in": [
-        ".github/workflows/rust.yml:44",
-        ".github/workflows/rust.yml:59",
-        ".github/workflows/rust.yml:68",
-        ".github/workflows/rust.yml:81"
+        "src/style.rs:384",
+        "src/style.rs:390"
       ],
       "default_in": null,
       "units": [
         "indicatif"
       ],
-      "what": "CI sets it for every job to keep colours in output that is not a terminal. No line of this repository reads it: the crate console and the tools of the jobs do.",
+      "what": "CI sets it for every job to keep colours in output that is not a terminal. The crate console, which writes the styled text, and the tools of the jobs read it.",
       "used_for": [
         "tests",
         "builds"
@@ -785,9 +837,7 @@
       "name": "RUSTDOCFLAGS",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/rust.yml:81"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "indicatif"
@@ -847,12 +897,6 @@
       "unit": "indicatif",
       "what": "No debugger workflow is declared.",
       "why": "The tree has no .vscode, .idea or .run folder, Cargo.toml has no [profile] section and no file names gdb, lldb or a debug flag."
-    },
-    {
-      "class": "other_kind",
-      "unit": "indicatif",
-      "what": "Format, lint and dependency audit: cargo fmt --all -- --check (.github/workflows/rust.yml:78), cargo clippy --all-targets --all-features -- -D warnings (.github/workflows/rust.yml:79) and the action cargo-deny (.github/workflows/rust.yml:89) with the licences of deny.toml.",
-      "why": "They check the source or the dependencies and are none of the command kinds."
     },
     {
       "class": "no_login",

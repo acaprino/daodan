@@ -580,6 +580,180 @@
         ]
       },
       "whole_system": true
+    },
+    {
+      "kind": "debug",
+      "unit": "neovide",
+      "root": ".",
+      "argv": [
+        "tracy-capture",
+        "-o",
+        "[log-file-path]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/docs/troubleshooting.md:73",
+      "has": "tracy-capture -o [log-file-path]",
+      "from_docs": true,
+      "what": "Waits for a profiling build of Neovide and records its performance data with Tracy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "neovide",
+      "root": ".",
+      "argv": [
+        "GENERATE_BUNDLE_APP=true",
+        "GENERATE_DMG=false",
+        "./macos-builder/run",
+        "aarch64-apple-darwin"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:247",
+      "has": "GENERATE_BUNDLE_APP=true GENERATE_DMG=false ./macos-builder/run aarch64-apple-darwin",
+      "also_in": [
+        ".github/workflows/build.yml:248",
+        ".github/workflows/nightly.yml:203",
+        ".github/workflows/nightly.yml:204",
+        ".github/workflows/release-draft.yml:225",
+        ".github/workflows/release-draft.yml:226"
+      ],
+      "what": "Packages the built macOS executable as Neovide.app, for each of the two architectures.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "neovide",
+      "root": ".",
+      "argv": [
+        "GENERATE_BUNDLE_APP=false",
+        "GENERATE_DMG=true",
+        "./macos-builder/run",
+        "x86_64-apple-darwin"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:345",
+      "has": "GENERATE_BUNDLE_APP=false GENERATE_DMG=true ./macos-builder/run x86_64-apple-darwin",
+      "also_in": [
+        ".github/workflows/build.yml:348",
+        ".github/workflows/nightly.yml:304",
+        ".github/workflows/nightly.yml:307",
+        ".github/workflows/release-draft.yml:309",
+        ".github/workflows/release-draft.yml:310"
+      ],
+      "what": "Makes the macOS disk image from Neovide.app, for each of the two architectures.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "neovide",
+      "root": ".",
+      "argv": [
+        "GENERATE_BUNDLE_APP=true",
+        "GENERATE_DMG=true",
+        "./macos-builder/run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/docs/installation.md:104",
+      "has": "GENERATE_BUNDLE_APP=true GENERATE_DMG=true ./macos-builder/run",
+      "from_docs": true,
+      "also_in": [
+        "macos-builder/readme.md:16"
+      ],
+      "what": "Packages the built macOS executable as Neovide.app and as a disk image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "neovide",
+      "root": "target/release",
+      "argv": [
+        "tar",
+        "czvf",
+        "neovide-linux-x86_64.tar.gz",
+        "neovide"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:359",
+      "has": "tar czvf neovide-linux-x86_64.tar.gz neovide",
+      "also_in": [
+        ".github/workflows/nightly.yml:327",
+        ".github/workflows/release-draft.yml:317"
+      ],
+      "what": "Packs the stripped Linux executable in an archive.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "neovide",
+      "root": ".",
+      "argv": [
+        "tar",
+        "czvf",
+        "target/x86_64-apple-darwin/release/neovide-macos-x86_64.tar.gz",
+        "-C",
+        "target/x86_64-apple-darwin/release",
+        "neovide"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:310",
+      "has": "tar czvf target/x86_64-apple-darwin/release/neovide-macos-x86_64.tar.gz -C target/x86_64-apple-darwin/release neovide",
+      "also_in": [
+        ".github/workflows/nightly.yml:311"
+      ],
+      "what": "Packs the macOS executables in archives, one for each of the two architectures.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "neovide",
+      "root": "target/release",
+      "argv": [
+        "./linuxdeploy",
+        "--executable=neovide",
+        "--desktop-file=../../assets/neovide.desktop",
+        "--appdir=AppDir",
+        "--icon-file=../../assets/neovide.svg",
+        "--output=appimage"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:368",
+      "has": "./linuxdeploy",
+      "also_in": [
+        ".github/workflows/nightly.yml:334",
+        ".github/workflows/release-draft.yml:324"
+      ],
+      "what": "Packages the Linux executable as an AppImage with linuxdeploy.",
+      "in_daodan": "not measured",
+      "note": "It runs in target/release, where the job downloads linuxdeploy first."
+    },
+    {
+      "kind": "prepares",
+      "unit": "neovide",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "indygreg/apple-code-sign-action@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:264",
+      "has": "indygreg/apple-code-sign-action@v1",
+      "also_in": [
+        ".github/workflows/build.yml:401",
+        ".github/workflows/nightly.yml:220",
+        ".github/workflows/release-draft.yml:242"
+      ],
+      "what": "Signs the macOS executables, app bundles and disk images, and has the disk images notarized by Apple.",
+      "in_daodan": "not measured",
+      "note": "It needs the signing keys of the project; build.yml and nightly.yml run it only on the main branch."
     }
   ],
   "environment": [
@@ -594,7 +768,10 @@
       "units": [
         "neovide"
       ],
-      "what": "CI requests full backtraces in the nextest process."
+      "what": "CI requests full backtraces in the nextest process.",
+      "used_for": [
+        "tests"
+      ]
     },
     {
       "name": "GITHUB_TOKEN",
@@ -814,7 +991,13 @@
         "builds"
       ],
       "units": [],
-      "set_in": []
+      "set_in": [
+        {
+          "at": "build.rs:6",
+          "where": "script",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "NEOVIDE_CONFIG",
@@ -840,7 +1023,23 @@
         "starts"
       ],
       "units": [],
-      "set_in": []
+      "set_in": [
+        {
+          "at": "src/cmd_line.rs:680",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "src/settings/config.rs:239",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "src/settings/config.rs:467",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "NEOVIDE_SYSTEM_SWITCHER_GLASS_STYLE",
@@ -853,7 +1052,23 @@
         "starts"
       ],
       "units": [],
-      "set_in": []
+      "set_in": [
+        {
+          "at": "src/cmd_line.rs:685",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "src/settings/config.rs:235",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "src/settings/config.rs:466",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "NEOVIM_BIN",
@@ -866,7 +1081,18 @@
         "starts"
       ],
       "units": [],
-      "set_in": []
+      "set_in": [
+        {
+          "at": "src/cmd_line.rs:923",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "src/settings/config.rs:214",
+          "where": "code",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "WAYLAND_DISPLAY",
@@ -1399,12 +1625,6 @@
       "unit": "neovide",
       "what": "The local editor session requires no application login.",
       "why": "It starts a local Neovim executable."
-    },
-    {
-      "class": "other_kind",
-      "unit": "neovide",
-      "what": "Profiling and target-specific installer packaging are separate from a debugger launch.",
-      "why": "The profiling page declares a profiling build. The CI release workflow bundles platform-specific executables."
     }
   ]
 }

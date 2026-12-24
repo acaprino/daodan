@@ -757,6 +757,74 @@
         "configuration": "Debug",
         "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB"
       }
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "prepareRelease"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CLAUDE.md:31",
+      "has": "./gradlew prepareRelease",
+      "from_docs": true,
+      "also_in": [
+        "gradle/releases.gradle.kts:24"
+      ],
+      "what": "Raises the version on every platform and writes the library definitions again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "./cleanup.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cleanup.sh:3",
+      "has": "./gradlew clean",
+      "what": "Deletes the build output, the Gradle cache and the files of the editors, and runs the Gradle clean.",
+      "in_daodan": "not measured",
+      "note": "Its last lines name iosApp folders that are no longer at that path."
+    },
+    {
+      "kind": "prepares",
+      "unit": ":app:webApp",
+      "root": ".",
+      "argv": [
+        "chmod",
+        "-v",
+        "-R",
+        "+rX",
+        "app/webApp/build/dist/composeWebCompatibility/productionExecutable/"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/web-deploy.yml:28",
+      "has": "chmod -v -R +rX \"app/webApp/build/dist/composeWebCompatibility/productionExecutable/\"",
+      "what": "Makes the built web app readable before it is published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ":app:webApp",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-pages-artifact@v5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/web-deploy.yml:33",
+      "has": "actions/upload-pages-artifact@v5",
+      "what": "Packs the built web app for the deployment to GitHub Pages that the next job makes.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1100,18 +1168,6 @@
       "unit": ":app:webApp",
       "what": "The port of the web app's development server.",
       "why": "wasmJsBrowserDevelopmentRun uses the default of webpack's development server: the module's build.gradle.kts configures only the name of the output file."
-    },
-    {
-      "class": "other_kind",
-      "unit": ":",
-      "what": "./gradlew prepareRelease (release: raises the version on every platform and writes the library definitions again) and cleanup.sh (cleanup: deletes .idea, .gradle and the build folders and calls ./gradlew clean).",
-      "why": "Declared in gradle/releases.gradle.kts:24 (documented in CLAUDE.md:31) and in cleanup.sh:3: neither is one of the five kinds. The last lines of cleanup.sh name iosApp folders that no longer exist at that path."
-    },
-    {
-      "class": "other_kind",
-      "unit": ":app:webApp",
-      "what": "The publication of the web app to GitHub Pages: chmod of the produced folder, upload-pages-artifact and deploy-pages.",
-      "why": "They are release steps of the workflow web-deploy.yml (lines 26-56), not one of the five kinds."
     },
     {
       "class": "secret_in_source",

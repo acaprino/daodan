@@ -372,7 +372,7 @@ fetched = jvm_prep.fetched
 
 
 def wanted(project_dir: Path) -> list[tuple[str, str, str | None, str]]:
-    return jvm_prep.wanted(project_dir, gradle=GRADLE, maven=MAVEN)
+    return jvm_prep.wanted(project_dir)
 
 
 def maven_jars(folder: str, pinned) -> dict[str, Path]:
@@ -395,7 +395,7 @@ def tools(project_dir: Path) -> dict[str, Path]:
 
 
 def builders(project_dir: Path, only: str | None = None) -> dict[str, Path]:
-    return jvm_prep.builders(project_dir, only, fetch_tool=fetched, gradle=GRADLE, maven=MAVEN)
+    return jvm_prep.builders(project_dir, only, fetch_tool=fetched)
 
 
 def _newer(text: str, used: int = JDK, has=None) -> tuple[int, str, str | None] | None:
@@ -554,7 +554,7 @@ def failed(result: dict, runs: list[dict]) -> dict:
 def run(project_dir: Path, work_dir: Path, prepare: str, execute: str, *, memory: int, engine=None,
         toolchains=(), prepare_timeout: float = 1800, timeout: float = 600,
         inputs: dict[str, Path] | Callable[[], dict[str, Path]] | None = None, jdk: dict | None = None, hosts=(),
-        checkout: Path | None = None, tried: dict | None = None,
+        checkout: Path | None = None, tried: dict | None = None, builder: str | None = None,
         on_status: Callable[[str], None] | None = None) -> tuple[dict, list[dict], Path]:
     """Both phases in one container run over a copy of `checkout` (`project_dir`'s when not given: a build reads
     what lies outside its folder as it does in a checkout) and the `tools` it needs, the steps in the build's
@@ -576,7 +576,8 @@ def run(project_dir: Path, work_dir: Path, prepare: str, execute: str, *, memory
     root = Path(project_dir).relative_to(checkout).as_posix().removeprefix(".")
     toolchains = applying(toolchains, root)
     jdk = jdk or wanted_jdk(toolchains)
-    chains = jdks(jdk, toolchains)
+    chains = jdks(jdk, toolchains, jvm_prep.unwrapped(Path(project_dir), builder))
+    java = "latest" if not jdk and jvm_prep.default_java(toolchains) == "latest" else ""
     sdk = preparation.android(toolchains)
     setup = "".join(f"{line}\n" for line in chains["lines"] + sdk["lines"])
     used = _major(jdk["version"]) if jdk else JDK
@@ -601,9 +602,9 @@ def run(project_dir: Path, work_dir: Path, prepare: str, execute: str, *, memory
 
     with container.phase_reporting(None, read_status=read_status, status_phases=("prepare", "execute")):
         result = container.run_in_container(
-            checkout, ["bash", "-c", script("execute", execute, jdk=used, root=root)], image=IMAGE, out_dir=out_dir,
+            checkout, ["bash", "-c", script("execute", execute, jdk=used, root=root, java=java)], image=IMAGE, out_dir=out_dir,
             prepare=["bash", "-c", script("prepare", restore_lines(project_dir) + prepare, setup=setup, jdk=used,
-                                          root=root)],
+                                          root=root, java=java)],
             outputs=[OUT], **preparation.resources(preparation.jvm, project=checkout, least=memory, env=ENV),
             timeout=timeout, prepare_timeout=prepare_timeout, pids=PIDS,
             registries=tuple(dict.fromkeys(registries(project_dir) + chains["hosts"] + sdk["hosts"] + tuple(hosts))),
@@ -617,9 +618,12 @@ def run(project_dir: Path, work_dir: Path, prepare: str, execute: str, *, memory
             raw = unmasked_logs[index] if index < len(unmasked_logs) else ""
             runs += steps(text, phase, unmasked=raw)
     said = preparation.log_gaps(prepared)
+    if java:
+        used = next((int(line.split()[1]) for line in prepared.splitlines()
+                     if line.startswith("DAODAN-JDK ") and line.removeprefix("DAODAN-JDK ").isdigit()), used)
     # The JDK that was to run the build did not install (mise failed, or has none of the vendor): the head took
     # the image's.
-    left =bool(jdk) and any(gap.get("tool") == "java" and gap["version"] in (jdk["version"], preparation.mise_version(jdk))
+    left = bool(jdk) and any(gap.get("tool") == "java" and gap["version"] in (jdk["version"], preparation.mise_version(jdk))
                              for gap in [*said, *chains["gaps"]])
     used = JDK if left else used
     has = None if left or not jdk else jdk.get("vendor")  # the vendor of the JDK the build ran on
@@ -642,7 +646,7 @@ def run(project_dir: Path, work_dir: Path, prepare: str, execute: str, *, memory
         again, more, out = run(project_dir, work_dir, prepare, execute, memory=memory, engine=engine,
                                toolchains=toolchains, prepare_timeout=prepare_timeout, timeout=timeout,
                                inputs=inputs_given, jdk=asked[0], hosts=hosts, checkout=checkout, tried=asked[0],
-                               on_status=on_status)
+                               builder=builder, on_status=on_status)
         said = [{**asked[1], "path": root or "."}] if asked[1] else []
         return {**again, "gaps": [*said, *again.get("gaps", ())]}, runs + more, out
     why = ungenerated(Path(project_dir), checkout, runs)

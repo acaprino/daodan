@@ -216,6 +216,14 @@ parses the masked SQL skeleton with `sqlglot` to link `orders/repo.py` to `store
 records `scrive` on `store:files/data/exports/invoice.zip`, and links the `POST /login` handler to
 `store:cookies/shop_session` without ever storing `secret-token`.
 
+**Example.** The shop runs from `/tmp/shop` and writes `data/exports/invoice.zip`. Its map can attribute
+the new file to `data/exports` when the snapshot already contains a file there. A folder absent from
+the inventory stays unverified. Files in the shop's configured temporary directory stay out of the trace.
+
+**Example.** The invoice query reads `[line items]`. If the default SQLGlot parser rejects SQL containing
+square brackets or backticks, Daodan retries with SQLGlot's SQLite grammar. A malformed query that
+fails both attempts supplies no table link.
+
 The links are computed when step 8 assembles the graph, and cached beside the snapshot as `flow-links.json`. See
 [08 · Graph assembly](../architecture/steps/08-assemble-graph.md). Beside `edges` and `gaps`, `undecided` lists the
 [calls the analysis leaves open](../adr/2026-12-21-keep-the-destinations-a-call-leaves-open-beside-the-links.md).

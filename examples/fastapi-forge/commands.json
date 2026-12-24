@@ -1028,6 +1028,81 @@
       "what": "Uploads the wheel and the source distribution to PyPI when a GitHub Release is published.",
       "note": "The workflow starts on release: types: [published] (.github/workflows/release.yaml:4-5); setuptools-scm takes the version from the git tag, so the checkout asks for the whole history (line 15).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:21",
+      "has": "uv run ruff format",
+      "what": "Formats the Python sources with Ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "check",
+        ".",
+        "--fix",
+        "--unsafe-fixes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:22",
+      "has": "uv run ruff check . --fix --unsafe-fixes",
+      "what": "Lints the Python sources with Ruff and rewrites what it can correct, also with the corrections it calls unsafe.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "mypy",
+        "fastapi_forge"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:23",
+      "has": "uv run mypy fastapi_forge",
+      "also_in": [
+        ".github/workflows/check.yaml:21"
+      ],
+      "what": "Checks the types of the package with mypy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "check",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check.yaml:19",
+      "has": "uv run ruff check .",
+      "what": "Lints the Python sources with Ruff without changing them.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1039,10 +1114,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yaml:8",
-        ".github/workflows/cli_test.yaml:13"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1067,7 +1139,7 @@
           "how": "literal"
         }
       ],
-      "what": "PostgreSQL superuser name for the local sample database and CI test service container."
+      "what": "PostgreSQL superuser name for the local sample database and CI test service container. The entrypoint of the postgres image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -1077,10 +1149,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yaml:7",
-        ".github/workflows/cli_test.yaml:12"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1105,7 +1174,7 @@
           "how": "literal"
         }
       ],
-      "what": "PostgreSQL password for the local sample database and CI test service container."
+      "what": "PostgreSQL password for the local sample database and CI test service container. The entrypoint of the postgres image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -1115,10 +1184,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yaml:9",
-        ".github/workflows/cli_test.yaml:14"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1143,7 +1209,7 @@
           "how": "literal"
         }
       ],
-      "what": "Initial PostgreSQL database name for the local sample database and CI test service container."
+      "what": "Initial PostgreSQL database name for the local sample database and CI test service container. The entrypoint of the postgres image reads it."
     },
     {
       "name": "GAME_ZONE_PG_HOST",
@@ -1292,7 +1358,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yaml:32",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1311,7 +1377,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yaml:33",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1833,8 +1899,8 @@
     {
       "class": "other_kind",
       "unit": "fastapi-forge",
-      "what": "Makefile declares help (Makefile:4), version (Makefile:16, python -m fastapi_forge version) and lint (Makefile:20: ruff format, ruff check --fix, mypy); check.yaml:19,21 run uv run ruff check . and uv run mypy fastapi_forge; README.md:107 shows fastapi-forge start --no-ui with no source.",
-      "why": "Help, version, formatting and static checks have no kind. Two of these lines cannot succeed as written: the Click group has only the command start (fastapi_forge/__main__.py:53) and gives the version with --version (line 44), and --no-ui without --use-example, --from-yaml or --conn-string is a usage error (lines 111-114)."
+      "what": "The Makefile targets help (line 4) and version (line 16), and fastapi-forge start --no-ui of README.md:107",
+      "why": "help prints a text. The other two cannot succeed as written: the program has only the command start and gives its version with --version, and --no-ui without --use-example, --from-yaml or --conn-string is a usage error."
     },
     {
       "class": "not_established",

@@ -2168,6 +2168,298 @@
         "Makefile:43",
         "Makefile:44"
       ]
+    },
+    {
+      "kind": "checks",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [
+        "pre-commit",
+        "run",
+        "-a",
+        "flake8"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:47",
+      "has": "pre-commit run -a flake8",
+      "what": "Lints the Python code with flake8 through pre-commit (make flake8).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [
+        "pre-commit",
+        "run",
+        "-a",
+        "nbstripout"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:48",
+      "has": "pre-commit run -a nbstripout",
+      "what": "Removes the superfluous metadata of the notebooks through pre-commit and keeps their outputs (make flake8).",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "check-added-large-files"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:7",
+      "has": "check-added-large-files",
+      "what": "The general hooks of pre-commit before each commit: large files, literals, names, shebangs, conflict marks, TOML and YAML syntax, forgotten debuggers and white space.",
+      "in_daodan": "not measured",
+      "note": "The last four correct the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "todo"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:23",
+      "has": "todo",
+      "what": "Stops a commit whose text files hold the mark of a work in progress.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "flake8"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:60",
+      "has": "flake8",
+      "what": "Lints the Python files of a commit with flake8 and its plugins.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "pyupgrade"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:72",
+      "has": "pyupgrade",
+      "what": "Rewrites the Python files of a commit in the syntax of Python 3.8 and later.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "isort"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:77",
+      "has": "isort",
+      "what": "Puts the imports of the Python files of a commit in order.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "nbstripout"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:81",
+      "has": "nbstripout",
+      "what": "Removes the superfluous metadata of the notebooks of a commit and keeps their outputs.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "twine",
+        "check",
+        "dist/*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:159",
+      "has": "python -m twine check dist/*",
+      "also_in": [
+        "pyproject.toml:203"
+      ],
+      "what": "Checks that the description of the built packages renders on PyPI, at the end of make build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [
+        "python",
+        "-c",
+        "import shutil; shutil.rmtree('build', True)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:116",
+      "has": "python -c \"import shutil; shutil.rmtree('build', True)\"",
+      "also_in": [
+        "CONTRIBUTING.md:344"
+      ],
+      "what": "Deletes the build and dist folders and the package information (make prebuildclean).",
+      "in_daodan": "not measured",
+      "note": "make distclean runs this, coverclean and clean."
+    },
+    {
+      "kind": "maintains",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [
+        "python",
+        "-c",
+        "import os; os.remove('.coverage') if os.path.exists('.coverage') else None"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:121",
+      "has": "python -c \"import os; os.remove('.coverage') if os.path.exists('.coverage') else None\"",
+      "what": "Deletes the coverage files and the Python caches (make coverclean).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [
+        "python",
+        "-c",
+        "import os, glob; [os.remove(i) for i in glob.glob('*.py[co]')]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:129",
+      "has": "python -c \"import os, glob; [os.remove(i) for i in glob.glob('*.py[co]')]\"",
+      "what": "Deletes the compiled Python files of the root, the tests, the benchmarks, the examples and the package (make clean).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [
+        "python",
+        "-c",
+        "import shutil; shutil.rmtree('.tox', True)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:136",
+      "has": "python -c \"import shutil; shutil.rmtree('.tox', True)\"",
+      "what": "Deletes the environments of tox (make toxclean).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [
+        "git",
+        "tag",
+        "vM.m.p",
+        "&&",
+        "git",
+        "push",
+        "--tags"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:343",
+      "has": "git tag vM.m.p && git push --tags",
+      "from_docs": true,
+      "what": "Tags a version and pushes the tag, which starts the release job of the CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "casperdcl/comment-bot@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/comment-bot.yml:15",
+      "has": "casperdcl/comment-bot@v1",
+      "what": "Creates the tag of a version when a comment asks for it with /tag.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [
+        "coveralls",
+        "--finish"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:58",
+      "has": "coveralls --finish",
+      "what": "Tells Coveralls that the coverage reports of all the test jobs have arrived.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [
+        "bash",
+        "codacy",
+        "final"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:64",
+      "has": "bash codacy final",
+      "what": "Tells Codacy that the coverage reports of all the test jobs have arrived.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2204,7 +2496,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "Makefile:51",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2214,7 +2506,7 @@
           "how": "literal"
         }
       ],
-      "what": "Leaves the perf environment out of the parallel run of make test."
+      "what": "Leaves the perf environment out of the parallel run of make test; tox reads it."
     },
     {
       "name": "GPG_KEY",
@@ -2967,8 +3259,7 @@
         "tests"
       ],
       "read_in": [
-        "pyproject.toml:168",
-        ".github/workflows/test.yml:58"
+        "pyproject.toml:168"
       ],
       "default_in": null,
       "set_in": [
@@ -2993,9 +3284,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/test.yml:113"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -3004,7 +3293,7 @@
           "how": "secret"
         }
       ],
-      "what": "Login of the Snap Store, taken from the secret SNAP_TOKEN."
+      "what": "Login of the Snap Store, taken from the secret SNAP_TOKEN; the snapcore/action-publish action reads it."
     },
     {
       "name": "GIT_AUTHOR_NAME",
@@ -3279,18 +3568,8 @@
     },
     {
       "class": "other_kind",
-      "what": "Lint, format and hygiene commands",
-      "why": "make flake8 (Makefile:46), the hooks of .pre-commit-config.yaml, twine check (Makefile:159) and make help or pymake -h (Makefile:34, pyproject.toml:204) check files. The clean targets (Makefile:111-136) delete build files. None starts, builds, tests or publishes the package."
-    },
-    {
-      "class": "other_kind",
-      "what": "Tag of a version, pushed by hand or created from a comment",
-      "why": "git push --tags (CONTRIBUTING.md:343) and the comment bot (.github/workflows/comment-bot.yml:15), which answers /tag, only put a git tag on GitHub. They publish nothing by themselves. The tag starts the release job of test.yml, whose publications are listed."
-    },
-    {
-      "class": "other_kind",
-      "what": "End of the parallel coverage reports",
-      "why": "coveralls --finish and codacy final (.github/workflows/test.yml:58 and 64) close the reports of the matrix on the external services."
+      "what": "make help and pymake -h (Makefile:34, pyproject.toml:204).",
+      "why": "They only print the targets of the Makefile and the help of py-make."
     },
     {
       "class": "no_unit_tests",

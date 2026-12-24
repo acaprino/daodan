@@ -3339,7 +3339,7 @@
       "platform": "linux"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "UI",
       "root": ".",
       "argv": [
@@ -3835,6 +3835,173 @@
         ]
       },
       "note": "The full line is in an error message of the command. The page gives only the option."
+    },
+    {
+      "kind": "checks",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "bash",
+        "installer/flatpak/update-metainfo-version.sh",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ui.yml:60",
+      "has": "bash installer/flatpak/update-metainfo-version.sh --check",
+      "also_in": [
+        "installer/flatpak/update-metainfo-version.sh:30"
+      ],
+      "what": "Checks, before a stable release, that the AppStream metainfo has an entry for the version of Se.cs.",
+      "in_daodan": "not measured",
+      "note": "A pre-release skips it."
+    },
+    {
+      "kind": "checks",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "appstreamcli",
+        "validate",
+        "installer/flatpak/dk.nikse.subtitleedit.metainfo.xml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "installer/flatpak/flathub/README.md:90",
+      "has": "appstreamcli validate installer/flatpak/dk.nikse.subtitleedit.metainfo.xml",
+      "from_docs": true,
+      "also_in": [
+        "installer/flatpak/flathub/prepare-flathub-release.sh:161"
+      ],
+      "what": "Checks the AppStream metainfo by hand before the app is submitted to Flathub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "run",
+        "--command=flatpak-builder-lint",
+        "org.flatpak.Builder",
+        "manifest",
+        "installer/flatpak/flathub/dk.nikse.subtitleedit.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "installer/flatpak/flathub/README.md:91",
+      "has": "flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest",
+      "from_docs": true,
+      "also_in": [
+        "installer/flatpak/flathub/prepare-flathub-release.sh:162"
+      ],
+      "what": "Checks the Flathub manifest by hand before the app is submitted.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "shasum",
+        "-a",
+        "256",
+        "-c",
+        "-"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ui.yml:616",
+      "has": "shasum -a 256 -c -",
+      "what": "Checks the SHA-256 of the ffmpeg archive downloaded for the macOS build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "codesign",
+        "--verify",
+        "--verbose",
+        "--deep",
+        "--strict",
+        "$app"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ui.yml:781",
+      "has": "codesign --verify --verbose --deep --strict \"$app\"",
+      "what": "Checks the signature of the macOS app and of the code inside it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "codesign",
+        "--verify",
+        "--verbose",
+        "$dmg_out"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ui.yml:823",
+      "has": "codesign --verify --verbose \"$dmg_out\"",
+      "what": "Checks the signature of the macOS disk image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "xcrun",
+        "stapler",
+        "validate",
+        "$dmg_out"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ui.yml:828",
+      "has": "xcrun stapler validate \"$dmg_out\"",
+      "what": "Checks that the notarization ticket is attached to the macOS disk image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "LibSE",
+      "root": ".",
+      "argv": [
+        "grep",
+        "-Eq",
+        "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z\\.-]+)?$"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-nuget.yml:37",
+      "has": "grep -Eq '^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z\\.-]+)?$'",
+      "what": "Refuses a version of the NuGet package that is not written as semantic versioning asks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@v10"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale.yml:16",
+      "has": "actions/stale@v10",
+      "what": "Marks as stale the issues without activity for 210 days and closes them seven days later.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -4334,12 +4501,12 @@
       ],
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "how": "literal",
           "at": "installer/flatpak/dk.nikse.subtitleedit.yaml:444"
         },
         {
-          "where": "deployment",
+          "where": "config",
           "how": "literal",
           "at": "installer/flatpak/dk.nikse.subtitleedit.yaml:447"
         }
@@ -4361,7 +4528,13 @@
       "used_for": [
         "starts"
       ],
-      "set_in": []
+      "set_in": [
+        {
+          "at": "src/ui/Logic/Download/TtsDownloadService.cs:654",
+          "where": "code",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "GOOGLE_CLOUD_PROJECT",
@@ -4376,7 +4549,18 @@
       "used_for": [
         "starts"
       ],
-      "set_in": []
+      "set_in": [
+        {
+          "at": "tests/UI/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttServiceTests.cs:369",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/UI/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttServiceTests.cs:374",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "GCLOUD_PROJECT",
@@ -4823,7 +5007,13 @@
       "used_for": [
         "tests"
       ],
-      "set_in": []
+      "set_in": [
+        {
+          "at": "tests/UI/Logic/Config/DataFolderLocationTests.cs:68",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "SE_VOIKKO_DICTIONARIES",
@@ -4947,6 +5137,480 @@
         "builds"
       ],
       "set_in": []
+    },
+    {
+      "name": "PYTHONIOENCODING",
+      "secret": false,
+      "units": [
+        "UI",
+        "SeConv"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Video/SpeechToText/SpeechToTextViewModel.cs:5051",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "src/ui/Features/Ocr/Engines/PaddleOcr.cs:339",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "src/ui/Features/Ocr/Engines/GoogleLensOcr.cs:88",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "src/seconv/Core/PaddleOcrEngine.cs:220",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "UTF-8 output of the Python engines that the programs start for speech to text and OCR. Python reads it."
+    },
+    {
+      "name": "PYTHONUTF8",
+      "secret": false,
+      "units": [
+        "UI",
+        "SeConv"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Video/SpeechToText/SpeechToTextViewModel.cs:5052",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "src/ui/Features/Ocr/Engines/PaddleOcr.cs:340",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "src/ui/Features/Ocr/Engines/GoogleLensOcr.cs:89",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "src/seconv/Core/PaddleOcrEngine.cs:221",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "UTF-8 mode of the Python engines that the programs start for speech to text and OCR. Python reads it."
+    },
+    {
+      "name": "PYTHONUNBUFFERED",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Video/SpeechToText/SpeechToTextViewModel.cs:5059",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes the Python speech engines print each line at once, so that the progress is seen. Python reads it."
+    },
+    {
+      "name": "MPLCONFIGDIR",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Video/SpeechToText/SpeechToTextViewModel.cs:4754",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Folder inside the WhisperX engine where Matplotlib keeps its font cache. Matplotlib, inside that engine, reads it."
+    },
+    {
+      "name": "GGML_VULKAN_DEVICE",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Video/SpeechToText/SpeechToTextViewModel.cs:5008",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Vulkan device that the person chose for the Whisper engine. The engine reads it. It is set only when a device is chosen."
+    },
+    {
+      "name": "PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK",
+      "secret": false,
+      "units": [
+        "UI",
+        "SeConv"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Ocr/Engines/PaddleOcr.cs:343",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "src/seconv/Core/PaddleOcrEngine.cs:224",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Skips the online check of the model source, which can hang an OCR run. PaddleX, inside the PaddleOCR engine, reads it."
+    },
+    {
+      "name": "DS2_CROP_MODE",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Ocr/Engines/CrispEmbedOcr.cs:124",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns off the crop mode of DeepSeek-OCR-2, which is slower on subtitle images. The CrispEmbed server reads it."
+    },
+    {
+      "name": "CRISPEMBED_CONV2D_MK",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Ocr/Engines/CrispEmbedOcr.cs:306",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps an older installed CrispEmbed fast. The CrispEmbed program reads it."
+    },
+    {
+      "name": "CRISPEMBED_MIGAN",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Ocr/Engines/CrispEmbedEngine.cs:155",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "One of the six switches that CrispEmbed asks for before it removes burned-in subtitles with the MI-GAN 512 model. The CrispEmbed program reads it; line 157 gives it the value.",
+      "feature": "removal of burned-in subtitles"
+    },
+    {
+      "name": "CRISPEMBED_MIGAN512",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Ocr/Engines/CrispEmbedEngine.cs:155",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "One of the six switches that CrispEmbed asks for before it removes burned-in subtitles with the MI-GAN 512 model. The CrispEmbed program reads it; line 157 gives it the value.",
+      "feature": "removal of burned-in subtitles"
+    },
+    {
+      "name": "CRISPEMBED_INPAINT_QUANT",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Ocr/Engines/CrispEmbedEngine.cs:155",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "One of the six switches that CrispEmbed asks for before it removes burned-in subtitles with the MI-GAN 512 model. The CrispEmbed program reads it; line 157 gives it the value.",
+      "feature": "removal of burned-in subtitles"
+    },
+    {
+      "name": "CRISPEMBED_INPAINT_GRAPH",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Ocr/Engines/CrispEmbedEngine.cs:155",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "One of the six switches that CrispEmbed asks for before it removes burned-in subtitles with the MI-GAN 512 model. The CrispEmbed program reads it; line 157 gives it the value.",
+      "feature": "removal of burned-in subtitles"
+    },
+    {
+      "name": "CRISPEMBED_INPAINT_FAST",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Ocr/Engines/CrispEmbedEngine.cs:155",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "One of the six switches that CrispEmbed asks for before it removes burned-in subtitles with the MI-GAN 512 model. The CrispEmbed program reads it; line 157 gives it the value.",
+      "feature": "removal of burned-in subtitles"
+    },
+    {
+      "name": "CRISPEMBED_INPAINT_STREAM",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Ocr/Engines/CrispEmbedEngine.cs:155",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "One of the six switches that CrispEmbed asks for before it removes burned-in subtitles with the MI-GAN 512 model. The CrispEmbed program reads it; line 157 gives it the value.",
+      "feature": "removal of burned-in subtitles"
+    },
+    {
+      "name": "CRISPASR_DOTS_ODE_STEPS",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Features/Video/TextToSpeech/Engines/DotsTtsCrispAsr.cs:117",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Number of steps of the dots-tts voice engine, from the settings. The CrispASR server reads it. Line 117 names it and line 576 gives it the value.",
+      "feature": "text to speech with dots-tts"
+    },
+    {
+      "name": "XMODIFIERS",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Program.cs:423",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Local input method of X11, so that dead keys work on Linux. The app sets it for itself, also through setenv on line 424. Avalonia and libX11, inside the program, read it."
+    },
+    {
+      "name": "FONTCONFIG_FILE",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/ui/Logic/FontconfigFamilyGuard.cs:156",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ui/Logic/FontconfigFamilyGuard.cs:105",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Configuration file of Fontconfig. The app asks Fontconfig for the file in force, which is the one a person gave here if any, and then sets the variable to its own file that hides fonts without a family name. Skia and Fontconfig read it inside the program."
+    },
+    {
+      "name": "DOTNET_BUNDLE_EXTRACT_BASE_DIR",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "installer/flatpak/dk.nikse.subtitleedit.yaml:39",
+          "where": "config",
+          "how": "literal"
+        },
+        {
+          "at": "installer/flatpak/flathub/dk.nikse.subtitleedit.yaml:39",
+          "where": "config",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder where the single-file program unpacks itself in Flatpak. The .NET host reads it."
+    },
+    {
+      "name": "PKG_CONFIG_PATH",
+      "secret": false,
+      "units": [
+        "UI"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "installer/flatpak/dk.nikse.subtitleedit.yaml:15",
+          "where": "config",
+          "how": "literal"
+        },
+        {
+          "at": "installer/flatpak/flathub/dk.nikse.subtitleedit.yaml:15",
+          "where": "config",
+          "how": "literal"
+        }
+      ],
+      "what": "Where the modules of the Flatpak bundle look for libraries. pkg-config reads it."
+    },
+    {
+      "name": "FORCE_JAVASCRIPT_ACTIONS_TO_NODE24",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/stale.yml:14",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Runs the action that closes old issues on Node.js 24. The GitHub Actions runner reads it."
     }
   ],
   "logins": [
@@ -5821,14 +6485,8 @@
     {
       "class": "outside_repository",
       "unit": "UI",
-      "what": "The variables that the app only sets for other programs",
-      "why": "The speech, voice and OCR engines read them: PYTHONIOENCODING, PYTHONUTF8 and PYTHONUNBUFFERED (SpeechToTextViewModel.cs:5051-5059), MPLCONFIGDIR (4754), GGML_VULKAN_DEVICE (5008), PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK (PaddleOcr.cs:343), DS2_CROP_MODE and CRISPEMBED_CONV2D_MK (CrispEmbedOcr.cs:124 and :306), the six CRISPEMBED switches of CrispEmbedEngine.cs:155 and the ODE steps of DotsTtsCrispAsr.cs:576. Avalonia, libX11 and Fontconfig read XMODIFIERS, GTK_IM_MODULE, QT_IM_MODULE (Program.cs:421-423) and FONTCONFIG_FILE (FontconfigFamilyGuard.cs:105). The Flatpak manifest sets DOTNET_BUNDLE_EXTRACT_BASE_DIR for the .NET host (dk.nikse.subtitleedit.yaml:39), and PKG_CONFIG_PATH and other build variables for its modules. stale.yml:14 sets FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 for the GitHub runner. No code of the repository reads them."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Checks and upkeep with no kind of their own: update-metainfo-version.sh --check (build-ui.yml:60), appstreamcli validate and flatpak-builder-lint (installer/flatpak/flathub/README.md:90-91), the checksum, codesign and stapler verifications (build-ui.yml:616, :781, :823 and :828), the version check of publish-nuget.yml:37 and the weekly closing of old issues (.github/workflows/stale.yml:16)",
-      "why": "They validate files or manage issues. They do not build, start, test or publish the program."
+      "what": "GTK_IM_MODULE and QT_IM_MODULE, which the app removes from its own environment on Linux (Program.cs:421-422), are not among the variables",
+      "why": "No code of the repository reads them or gives them a value. Avalonia reads them to choose the input method, and the app clears them so that it falls back to the one of X11."
     }
   ]
 }

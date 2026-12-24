@@ -429,6 +429,38 @@
       "what": "Runs the Vaadin CRM application with a JDWP socket debugger listening on port 5895 (suspend=n) configured in spring-boot-maven-plugin.",
       "note": "Attach a JVM debugger to localhost:5895 while the Vaadin Web UI is served on port 8080.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "com.example.application:flowcrmtutorial",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "EnricoMi/publish-unit-test-result-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/validation.yml:44",
+      "has": "EnricoMi/publish-unit-test-result-action@v2",
+      "what": "Publishes the results of the integration tests on GitHub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "com.example.application:flowcrmtutorial",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-artifact@v4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/validation.yml:49",
+      "has": "actions/upload-artifact@v4",
+      "what": "Keeps the test reports and the screenshots of the errors when a test fails.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -975,12 +1007,6 @@
       "unit": "com.example.application:flowcrmtutorial",
       "what": "Which browser and driver LoginE2ETest needs",
       "why": "The only browser written is in a commented annotation (LoginE2ETest.java:16) and the workflow installs none: the choice is a default of Vaadin TestBench, seen only in a run."
-    },
-    {
-      "class": "other_kind",
-      "unit": "com.example.application:flowcrmtutorial",
-      "what": "CI steps that publish the test results and upload the reports and screenshots (.github/workflows/validation.yml:42-54)",
-      "why": "They report the outcome of the tests on GitHub: they build, start, test or publish nothing of the product."
     }
   ]
 }

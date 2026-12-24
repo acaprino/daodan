@@ -956,7 +956,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazygit",
       "root": ".",
       "argv": [
@@ -988,7 +988,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazygit",
       "root": ".",
       "argv": [
@@ -1021,7 +1021,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "checks",
       "unit": "github.com/jesseduffield/lazygit",
       "root": ".",
       "argv": [
@@ -1049,7 +1049,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazygit",
       "root": ".",
       "argv": [
@@ -1081,7 +1081,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazygit",
       "root": "pkg/integration/tests",
       "argv": [
@@ -1105,7 +1105,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazygit",
       "root": "pkg/cheatsheet",
       "argv": [
@@ -1129,7 +1129,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazygit",
       "root": "pkg/jsonschema",
       "argv": [
@@ -1153,7 +1153,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazygit",
       "root": ".",
       "argv": [
@@ -1185,7 +1185,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazygit",
       "root": ".",
       "argv": [
@@ -1218,7 +1218,7 @@
       "note": "The zip file is downloaded from Crowdin by hand."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazygit",
       "root": ".",
       "argv": [
@@ -1272,7 +1272,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/jesseduffield/lazygit",
       "root": ".",
       "argv": [
@@ -2903,6 +2903,260 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:184",
+      "has": "golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a",
+      "what": "Lints the Go code with golangci-lint in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$version",
+        "$@"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/golangci-lint-shim.sh:8",
+      "has": "go run \"github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$version\" \"$@\"",
+      "also_in": [
+        "Makefile:44",
+        "justfile:41"
+      ],
+      "what": "Lints the Go code with the same version of golangci-lint as CI; make lint and just lint call it with run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "./scripts/gofumpt-check.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:43",
+      "has": "./scripts/gofumpt-check.sh",
+      "also_in": [
+        "justfile:40",
+        ".github/workflows/ci.yml:179",
+        "scripts/gofumpt-check.sh:16"
+      ],
+      "what": "Checks that the Go files have the format of gofumpt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "tool",
+        "gofumpt",
+        "-l",
+        "-w",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:39",
+      "has": "go tool gofumpt -l -w .",
+      "also_in": [
+        "justfile:37"
+      ],
+      "what": "Formats the Go files with gofumpt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "scripts/gofumpt-tool.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/gofumpt-tool.sh:12",
+      "has": "exec go tool gofumpt \"$@\"",
+      "what": "Runs gofumpt for the editor VS Code, from the root of the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "vendor",
+        "&&",
+        "git",
+        "diff",
+        "--exit-code",
+        "||",
+        "(echo",
+        "Unexpected change to vendor directory. Run 'go mod vendor' locally and commit the changes",
+        "&&",
+        "exit",
+        "1)"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:155",
+      "has": "go mod vendor && git diff --exit-code || (echo \"Unexpected change to vendor directory. Run 'go mod vendor' locally and commit the changes\" && exit 1)",
+      "what": "Checks that the vendor folder agrees with the modules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "tidy",
+        "&&",
+        "git",
+        "diff",
+        "--exit-code",
+        "||",
+        "(echo",
+        "go.mod file is not clean. Run 'go mod tidy' locally and commit the changes",
+        "&&",
+        "exit",
+        "1)"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:159",
+      "has": "go mod tidy && git diff --exit-code || (echo \"go.mod file is not clean. Run 'go mod tidy' locally and commit the changes\" && exit 1)",
+      "what": "Checks that go.mod is clean.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "scripts/check_filenames.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:166",
+      "has": "scripts/check_filenames.sh",
+      "what": "Checks that the names of the Go files have no capital letter.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "./scripts/check_for_fixups.sh",
+        "${{ github.event.pull_request.base.ref }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:205",
+      "has": "./scripts/check_for_fixups.sh ${{ github.event.pull_request.base.ref }}",
+      "what": "Checks that a pull request holds no fixup commits.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "mheap/github-action-required-labels@23e10fde7e062233401931a0eece796cd9bf3177"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check-required-label.yml:11",
+      "has": "mheap/github-action-required-labels@23e10fde7e062233401931a0eece796cd9bf3177",
+      "what": "Checks that a pull request has exactly one of the labels of the release notes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/close-issues.yml:15",
+      "has": "actions/github-script@v9",
+      "what": "Closes an issue when one of three trusted people writes the comment /close.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-sponsors-readme-action@02650b8cd445fc16dfef73195f9c406dce041623"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sponsors.yml:16",
+      "has": "JamesIves/github-sponsors-readme-action@02650b8cd445fc16dfef73195f9c406dce041623",
+      "also_in": [
+        ".github/workflows/sponsors.yml:22"
+      ],
+      "what": "Writes the sponsors into README.md after each push to master; the next step opens a pull request with them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "lazygit",
+        "--version"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:360",
+      "has": "lazygit --version",
+      "from_docs": true,
+      "what": "Prints the version, to verify an installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "scripts/preview_release_notes.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/preview_release_notes.sh:6",
+      "has": "gh api -X POST /repos/jesseduffield/lazygit/releases/generate-notes",
+      "what": "Shows in the editor the release notes that GitHub would write for a release made now.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2927,6 +3181,21 @@
           "where": "docs",
           "at": "docs-master/Config.md:1003",
           "how": "literal"
+        },
+        {
+          "at": "pkg/app/entry_point.go:89",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "pkg/config/app_state_test.go:22",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "pkg/config/github_pull_request_cache_test.go:15",
+          "where": "test",
+          "how": "variable"
         }
       ]
     },
@@ -2951,6 +3220,16 @@
           "where": "docs",
           "at": "docs-master/Config.md:1012",
           "how": "literal"
+        },
+        {
+          "at": "pkg/app/entry_point.go:85",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "pkg/config/app_state_test.go:23",
+          "where": "test",
+          "how": "empty"
         }
       ]
     },
@@ -2975,6 +3254,11 @@
           "where": "docs",
           "at": "docs-master/Config.md:1198",
           "how": "literal"
+        },
+        {
+          "at": "pkg/config/app_config_test.go:45",
+          "where": "test",
+          "how": "variable"
         }
       ]
     },
@@ -3181,11 +3465,18 @@
       "units": [
         "github.com/jesseduffield/lazygit"
       ],
-      "what": "Editor from which the editing preset is guessed when git has no core.editor.",
+      "what": "Editor from which the editing preset is guessed when git has no core.editor. For its own rebases lazygit gives git this variable, set to lazygit itself.",
       "default_in": null,
       "used_for": [
         "starts",
         "debug"
+      ],
+      "set_in": [
+        {
+          "at": "pkg/commands/git_commands/rebase.go:268",
+          "where": "code",
+          "how": "variable"
+        }
       ]
     },
     {
@@ -3324,6 +3615,13 @@
         "starts",
         "debug",
         "tests"
+      ],
+      "set_in": [
+        {
+          "at": "pkg/gui/main_view_render.go:104",
+          "where": "code",
+          "how": "literal"
+        }
       ]
     },
     {
@@ -3565,6 +3863,23 @@
       "used_for": [
         "starts",
         "debug"
+      ],
+      "set_in": [
+        {
+          "at": "pkg/i18n/i18n_test.go:107",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "pkg/commands/git_commands/rebase.go:262",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "pkg/commands/oscommands/cmd_obj_runner.go:374",
+          "where": "code",
+          "how": "literal"
+        }
       ]
     },
     {
@@ -3583,6 +3898,23 @@
       "used_for": [
         "starts",
         "debug"
+      ],
+      "set_in": [
+        {
+          "at": "pkg/i18n/i18n_test.go:109",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "pkg/commands/git_commands/rebase.go:261",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "pkg/commands/oscommands/cmd_obj_runner.go:374",
+          "where": "code",
+          "how": "literal"
+        }
       ]
     },
     {
@@ -3830,6 +4162,13 @@
       "default_in": null,
       "used_for": [
         "tests"
+      ],
+      "set_in": [
+        {
+          "at": "pkg/integration/components/shell.go:334",
+          "where": "test",
+          "how": "variable"
+        }
       ]
     },
     {
@@ -3846,6 +4185,13 @@
       "default_in": null,
       "used_for": [
         "tests"
+      ],
+      "set_in": [
+        {
+          "at": "pkg/integration/components/shell.go:335",
+          "where": "test",
+          "how": "variable"
+        }
       ]
     },
     {
@@ -3871,13 +4217,11 @@
       "name": "GOFLAGS",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/ci.yml:38"
-      ],
+      "read_in": null,
       "units": [
         "github.com/jesseduffield/lazygit"
       ],
-      "what": "-mod=vendor makes the go command of CI use the vendored modules.",
+      "what": "-mod=vendor makes the go command of CI use the vendored modules. The go command itself reads it.",
       "default_in": null,
       "used_for": [
         "tests",
@@ -3916,14 +4260,11 @@
       "name": "GOOS",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/ci.yml:127",
-        "Dockerfile:10"
-      ],
+      "read_in": null,
       "units": [
         "github.com/jesseduffield/lazygit"
       ],
-      "what": "System for which go compiles: linux, windows and darwin in CI, linux in the image.",
+      "what": "System for which go compiles: linux, windows and darwin in CI, linux in the image. The go command itself reads it.",
       "default_in": null,
       "used_for": [
         "builds"
@@ -3948,6 +4289,16 @@
           "where": "dockerfile",
           "at": "Dockerfile:10",
           "how": "literal"
+        },
+        {
+          "at": ".github/workflows/ci.yml:136",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/ci.yml:139",
+          "where": "ci",
+          "how": "literal"
         }
       ]
     },
@@ -3955,13 +4306,11 @@
       "name": "GOARCH",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/ci.yml:127"
-      ],
+      "read_in": null,
       "units": [
         "github.com/jesseduffield/lazygit"
       ],
-      "what": "Processor for which go compiles in CI.",
+      "what": "Processor for which go compiles in CI. The go command itself reads it.",
       "default_in": null,
       "used_for": [
         "builds"
@@ -3983,15 +4332,11 @@
       "name": "CGO_ENABLED",
       "secret": false,
       "required": false,
-      "read_in": [
-        "Dockerfile:10",
-        ".github/workflows/ci.yml:112",
-        "flake.nix:109"
-      ],
+      "read_in": null,
       "units": [
         "github.com/jesseduffield/lazygit"
       ],
-      "what": "0 compiles without C code in the image, in the Nix shell and in the release; 1 in the race job of CI, whose detector needs it.",
+      "what": "Read by the go command: 0 compiles without C code in the image, in the Nix shell and in the release; 1 in the race job of CI, whose detector needs it.",
       "default_in": null,
       "used_for": [
         "builds",
@@ -4007,10 +4352,10 @@
         {
           "where": "ci",
           "at": ".github/workflows/ci.yml:108",
-          "how": "literal"
+          "how": "variable"
         },
         {
-          "where": "deployment",
+          "where": "config",
           "at": ".goreleaser.yml:5",
           "how": "literal"
         },
@@ -4025,13 +4370,11 @@
       "name": "GOPROXY",
       "secret": false,
       "required": false,
-      "read_in": [
-        "scripts/bump_lazycore.sh:3"
-      ],
+      "read_in": null,
       "units": [
         "github.com/jesseduffield/lazygit"
       ],
-      "what": "direct makes go get read the repository of lazycore and not the module proxy, which lags behind.",
+      "what": "direct makes go get read the repository of lazycore and not the module proxy, which lags behind. The go command itself reads it.",
       "default_in": null,
       "used_for": [
         "prepares"
@@ -4425,6 +4768,371 @@
         "prepares"
       ],
       "what": "The Git build and install steps locate the selected Git version under the runner home directory."
+    },
+    {
+      "name": "GIT_OPTIONAL_LOCKS",
+      "secret": false,
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "pkg/commands/git_commands/git_command_builder.go:20",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "0 on every git command, so that git takes no optional lock on the index; the refresh of the files in the foreground removes it. Git reads it. The cited line gives the name, and pkg/commands/git_cmd_obj_builder.go:38 joins the value to it."
+    },
+    {
+      "name": "GIT_TERMINAL_PROMPT",
+      "secret": false,
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "pkg/commands/git_commands/branch.go:163",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "pkg/commands/git_commands/commit.go:84",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "0 for the checkout of a branch and the reset to a commit, so that git never asks on the terminal, which would freeze lazygit. Git reads it."
+    },
+    {
+      "name": "GIT_SEQUENCE_EDITOR",
+      "secret": false,
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "pkg/commands/git_commands/rebase.go:264",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "pkg/commands/git_commands/sync.go:114",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Editor of the list of steps of an interactive rebase: lazygit itself, or a command that does nothing during a pull. Git reads it."
+    },
+    {
+      "name": "GIT_INDEX_FILE",
+      "secret": false,
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "pkg/commands/git_commands/patch.go:475",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "A temporary index with which lazygit copies a commit and applies a patch without touching the real one. Git reads it."
+    },
+    {
+      "name": "GIT_REFLOG_ACTION",
+      "secret": false,
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "pkg/gui/controllers/undo_controller.go:77",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "pkg/gui/controllers/undo_controller.go:141",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Text that undo and redo leave in the reflog. Git reads it and writes it there."
+    },
+    {
+      "name": "GIT_PAGER",
+      "secret": false,
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "pkg/gui/pty.go:62",
+          "where": "code",
+          "how": "reference"
+        }
+      ],
+      "what": "Command of the diff renderer that filters the output of git, empty when there is none, so that git does not use the pager of the person. Git reads it.",
+      "documented_in": "docs/Custom_DiffRenderers.md:18"
+    },
+    {
+      "name": "GIT_EXTERNAL_DIFF",
+      "secret": false,
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "pkg/gui/main_view_render.go:113",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Command of an external diff renderer, set only when one is configured. Git reads it."
+    },
+    {
+      "name": "OSC1717",
+      "secret": false,
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "used_for": [
+        "starts",
+        "debug",
+        "tests"
+      ],
+      "read_in": "pkg/integration/tests/diff/diff_renderer_metadata.go:19",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "pkg/gui/main_view_render.go:48",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "pkg/commands/git_commands/diff.go:127",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Versions of the OSC 1717 protocol that lazygit understands, offered to whatever renders a diff. Git and the diff renderers read it; the line that reads it here is the false renderer of an integration test."
+    },
+    {
+      "name": "COLUMNS",
+      "secret": false,
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "vendor/github.com/stefanhaller/tcell/v3/tscreen.go:441",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "pkg/gui/main_view_render.go:255",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Width of the view, given to git and to the diff renderers, which read it to lay out their output. In lazygit itself only the terminal library reads the one of the shell."
+    },
+    {
+      "name": "LC_MESSAGES",
+      "secret": false,
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "used_for": [
+        "starts",
+        "debug",
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "pkg/commands/git_commands/rebase.go:263",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "pkg/commands/oscommands/cmd_obj_runner.go:374",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "pkg/i18n/i18n_test.go:108",
+          "where": "test",
+          "how": "empty"
+        }
+      ],
+      "what": "C for a rebase and for the commands that may ask for a credential, so that git and its helpers answer in English and lazygit can read the question. Git and the programs it starts read it; the test of the languages empties it."
+    },
+    {
+      "name": "GIT_CONFIG_GLOBAL",
+      "secret": false,
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "used_for": [
+        "tests",
+        "prepares"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "pkg/integration/components/env.go:18",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "cmd/author_colors_repo/main.go:137",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "File git takes as the global configuration: the one of the integration tests, or none for the program that makes the repository of the author colours. Git reads it. In env.go the cited line gives the name, and lines 62 and runner.go:316 join the value to it."
+    },
+    {
+      "name": "GIT_CONFIG_NOSYSTEM",
+      "secret": false,
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "cmd/author_colors_repo/main.go:137",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps the system configuration of git out of the program that makes the repository of the author colours. Git reads it."
+    },
+    {
+      "name": "GH_TELEMETRY",
+      "secret": false,
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "pkg/integration/components/env.go:67",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Switches off the telemetry of gh in the integration tests, which would leave files in the working tree. The gh command reads it."
+    },
+    {
+      "name": "GORACE",
+      "secret": false,
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "pkg/integration/components/runner.go:301",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "Path of the log of the race detector for the lazygit under test. The race detector in the Go program reads it."
+    },
+    {
+      "name": "GOCOVERDIR",
+      "secret": false,
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "pkg/integration/components/runner.go:289",
+          "where": "test",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder where the lazygit under test writes its coverage data; the runner gives it the value of LAZYGIT_GOCOVERDIR. The Go runtime of a program built with coverage reads it.",
+      "documented_in": "scripts/run_integration_tests.sh:11"
     }
   ],
   "logins": [
@@ -4553,8 +5261,8 @@
     {
       "class": "other_kind",
       "unit": "github.com/jesseduffield/lazygit",
-      "what": "Lint, format, checks of the repository and commands that only print or comment have no command kind.",
-      "why": "Lint: golangci-lint 2.15.0 through its action (.github/workflows/ci.yml:184) and scripts/golangci-lint-shim.sh:8, from make lint and just lint (Makefile:44, justfile:41). Format: go tool gofumpt (Makefile:39, justfile:37, scripts/gofumpt-check.sh:16, scripts/gofumpt-tool.sh:12). Checks: vendor and go.mod are clean (.github/workflows/ci.yml:155 and 159), file names (line 166), fixup commits (line 205). Automation: one label for each pull request (.github/workflows/check-required-label.yml:11), closing of an issue by a trusted comment (.github/workflows/close-issues.yml:15), pull request with the sponsors after each push to master (.github/workflows/sponsors.yml:16 and 22), whose job is named deploy but publishes nothing. Print: just (justfile:2), lazygit --version (README.md:360), the preview of the release notes (scripts/preview_release_notes.sh:6) and the completion of the test names (scripts/just_e2e_completion.zsh:56)."
+      "what": "just --list (justfile:2) and the completion of the test names (scripts/just_e2e_completion.zsh:56)",
+      "why": "The first only prints the names of the recipes. The second is a file that the shell of the person loads, not a command."
     },
     {
       "class": "outside_repository",
@@ -4577,8 +5285,8 @@
     {
       "class": "not_established",
       "unit": "github.com/jesseduffield/lazygit",
-      "what": "Variables that only the libraries read, and those that lazygit only sets for its child processes, have no entry.",
-      "why": "Read by vendored code: for example COLORTERM, NO_COLOR, FORCE_COLOR, LINES, COLUMNS, LC_CTYPE, HOME through os.UserHomeDir (pkg/utils/utils.go:125), RUNEWIDTH_EASTASIAN, TERMINFO, the other TCELL_ names (vendor/github.com/stefanhaller/tcell/v3/tscreen.go:331-484) and the proxy names of net/http, which acts at pkg/commands/git_commands/github.go:283 and pkg/updates/updates.go:273. Set for git, the diff renderer or the tests: GIT_OPTIONAL_LOCKS, GIT_TERMINAL_PROMPT, GIT_SEQUENCE_EDITOR, GIT_INDEX_FILE, GIT_REFLOG_ACTION, GIT_PAGER, GIT_EXTERNAL_DIFF, OSC1717, COLUMNS, GIT_CONFIG_GLOBAL, GIT_CONFIG_NOSYSTEM, GH_TELEMETRY, GORACE and GOCOVERDIR. LC_MESSAGES appears only in a test that saves and empties it (pkg/i18n/i18n_test.go:108). In a folder with an .envrc, direnv also adds to the process whatever that file exports (pkg/commands/direnv/direnv.go:56)."
+      "what": "Variables that only the libraries read have no entry. HOME has one, only for its use in the CI.",
+      "why": "Read by vendored code: for example COLORTERM, NO_COLOR, FORCE_COLOR, LINES, LC_CTYPE, HOME through os.UserHomeDir (pkg/utils/utils.go:125), RUNEWIDTH_EASTASIAN, TERMINFO, the other TCELL_ names (vendor/github.com/stefanhaller/tcell/v3/tscreen.go:331-484) and the proxy names of net/http, which acts at pkg/commands/git_commands/github.go:283 and pkg/updates/updates.go:273. In a folder with an .envrc, direnv also adds to the process whatever that file exports (pkg/commands/direnv/direnv.go:56)."
     },
     {
       "class": "not_established",

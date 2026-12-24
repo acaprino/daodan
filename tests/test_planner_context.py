@@ -508,7 +508,7 @@ def test_pilot_retries_only_the_failed_folder_and_keeps_both_readings(monkeypatc
     def spawn(source, inputs, endpoint, **kwargs):
         requests.append((inputs, endpoint, kwargs))
         plan = [{"type": "command", "argv": ["npm", "ci" if "revision" in kwargs else "install"]}]
-        return SimpleNamespace(get=lambda timeout: {
+        return SimpleNamespace(object_id=f"request-{len(requests)}", get=lambda timeout: {
             "state": "ran", "output": {"base": "b", "revision": str(len(requests)), "modules": {"web": {"plan": plan}}},
             "gateway": {"calls": [{"module": "web", "sent_chars": 100 * len(requests)}]}})
 

@@ -432,6 +432,76 @@
           }
         ]
       }
+    },
+    {
+      "kind": "prepares",
+      "unit": "klaxon-root",
+      "root": ".",
+      "argv": [
+        "cat",
+        "<(echo -e \"$GPG_SECRET_KEY\")",
+        "|",
+        "gpg",
+        "--batch",
+        "--import"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-maven-central.yml:30",
+      "has": "gpg --batch --import",
+      "also_in": [
+        ".github/workflows/publish-maven-central.yml:31"
+      ],
+      "what": "Imports the signing key; the next line exports it to the key ring file that the publication reads.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "klaxon-root",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "uploadArchives"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "gradle/publishing-maven.gradle:39",
+      "has": "./gradlew uploadArchives",
+      "what": "Old publication of the library to the Sonatype repositories.",
+      "in_daodan": "not measured",
+      "note": "No build file applies gradle/publishing.gradle, so the task does not exist in the build."
+    },
+    {
+      "kind": "deploys",
+      "unit": "klaxon-root",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "artifactoryPublish"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "gradle/publishing-jcenter.gradle:3",
+      "has": "./gradlew artifactoryPublish",
+      "what": "Old publication of a snapshot to Artifactory.",
+      "in_daodan": "not measured",
+      "note": "No build file applies gradle/publishing.gradle, so the task does not exist in the build."
+    },
+    {
+      "kind": "deploys",
+      "unit": "klaxon-root",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "bintrayUpload"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "gradle/publishing-jcenter.gradle:4",
+      "has": "./gradlew bintrayUpload",
+      "what": "Old publication of a release to JCenter through Bintray.",
+      "in_daodan": "not measured",
+      "note": "No build file applies gradle/publishing.gradle, so the task does not exist in the build."
     }
   ],
   "environment": [
@@ -673,8 +743,8 @@
     {
       "class": "other_kind",
       "unit": "klaxon-root",
-      "what": "GPG import/export in .github/workflows/publish-maven-central.yml:30-40, unused legacy publishing commands ./gradlew uploadArchives (gradle/publishing-maven.gradle:39), ./gradlew artifactoryPublish and ./gradlew bintrayUpload (gradle/publishing-jcenter.gradle:3-4), and commented-out legacy ./kobaltw --noIncrementalKotlin test (.travis.yml:8)",
-      "why": "Key management and legacy configurations."
+      "what": "The kobaltw test line of .travis.yml:8.",
+      "why": "It is commented out and runs nothing."
     },
     {
       "class": "no_login",

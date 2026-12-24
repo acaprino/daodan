@@ -517,7 +517,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "electron-fiddle",
       "root": "packages/app",
       "argv": [
@@ -529,8 +529,12 @@
       "grade": "dichiarato",
       "declared_in": "packages/app/package.json:16",
       "has": "\"i18n:translate\":",
-      "what": "Prepare translations with the configured model.",
-      "in_daodan": "not measured"
+      "what": "Sends the new and changed English texts to the Anthropic API, writes the translations in the locale files of the app and removes from them the keys that English no longer has.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "package.json:17"
+      ],
+      "note": "It needs ANTHROPIC_API_KEY; --dry-run writes nothing and --from <file> reads the translations from a file."
     },
     {
       "kind": "tests",
@@ -547,7 +551,10 @@
       "has": "\"i18n:test\":",
       "what": "Run translator tests with the Node test runner.",
       "in_daodan": "not measured",
-      "runner": "node:test"
+      "runner": "node:test",
+      "also_in": [
+        "package.json:18"
+      ]
     },
     {
       "kind": "starts",
@@ -595,7 +602,10 @@
       "declared_in": "packages/app/package.json:20",
       "has": "\"fiddle\":",
       "what": "Launch the headless Fiddle CLI.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "package.json:28"
+      ]
     },
     {
       "kind": "starts",
@@ -611,72 +621,10 @@
       "declared_in": "packages/app/package.json:24",
       "has": "\"driver\":",
       "what": "Run the testing driver CLI.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "electron-fiddle",
-      "root": ".",
-      "argv": [
-        "yarn",
-        "run",
-        "i18n:translate"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "package.json:17",
-      "has": "\"i18n:translate\":",
-      "what": "Prepare app translations through the workspace.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "tests",
-      "unit": "electron-fiddle",
-      "root": ".",
-      "argv": [
-        "yarn",
-        "run",
-        "i18n:test"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "package.json:18",
-      "has": "\"i18n:test\":",
-      "what": "Run workspace translation tests.",
       "in_daodan": "not measured",
-      "runner": "node:test"
-    },
-    {
-      "kind": "starts",
-      "unit": "electron-fiddle",
-      "root": ".",
-      "argv": [
-        "yarn",
-        "run",
-        "driver"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "package.json:27",
-      "has": "\"driver\":",
-      "what": "Run the desktop automation driver.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "electron-fiddle",
-      "root": ".",
-      "argv": [
-        "yarn",
-        "run",
-        "fiddle"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "package.json:28",
-      "has": "\"fiddle\":",
-      "what": "Launch the headless CLI from the repository root.",
-      "in_daodan": "not measured"
+      "also_in": [
+        "package.json:27"
+      ]
     },
     {
       "kind": "builds",
@@ -893,6 +841,143 @@
         "type": "action",
         "action": "getsentry/action-release"
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "electron-fiddle-monorepo",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "generate",
+        "&&",
+        "tsc",
+        "-b"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "yarn generate && tsc -b",
+      "also_in": [
+        ".github/workflows/ci.yml:77"
+      ],
+      "what": "Checks the types of all the packages with the TypeScript compiler (yarn typecheck).",
+      "in_daodan": "not measured",
+      "note": "It runs yarn generate first."
+    },
+    {
+      "kind": "checks",
+      "unit": "@electron/fiddle-core",
+      "root": "packages/core",
+      "argv": [
+        "tsc",
+        "-p",
+        "tsconfig.json",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/core/package.json:15",
+      "has": "tsc -p tsconfig.json --noEmit",
+      "what": "Checks the types of the core package with the TypeScript compiler (yarn typecheck).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "electron-fiddle-monorepo",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "generate",
+        "&&",
+        "eslint",
+        "--cache",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "yarn generate && eslint --cache .",
+      "also_in": [
+        ".github/workflows/ci.yml:75"
+      ],
+      "what": "Checks the code with ESLint (yarn lint).",
+      "in_daodan": "not measured",
+      "note": "It runs yarn generate first."
+    },
+    {
+      "kind": "checks",
+      "unit": "electron-fiddle-monorepo",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "generate",
+        "&&",
+        "eslint",
+        "--cache",
+        "--fix",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:21",
+      "has": "yarn generate && eslint --cache --fix .",
+      "what": "Corrects what ESLint can correct in the code (yarn lint:fix).",
+      "in_daodan": "not measured",
+      "note": "It runs yarn generate first and rewrites the sources."
+    },
+    {
+      "kind": "checks",
+      "unit": "electron-fiddle-monorepo",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "prettier --write .",
+      "what": "Formats the files of the repository with Prettier (yarn format).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "electron-fiddle-monorepo",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "prettier --check .",
+      "also_in": [
+        ".github/workflows/ci.yml:73"
+      ],
+      "what": "Checks the format of the files with Prettier (yarn format:check).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "electron-fiddle",
+      "root": "packages/app",
+      "argv": [
+        "node",
+        "tools/i18n-check.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/app/package.json:15",
+      "has": "node tools/i18n-check.mjs",
+      "also_in": [
+        "package.json:16",
+        ".github/workflows/ci.yml:70"
+      ],
+      "what": "Looks for missing or unused keys and for wrong placeholders, tags and plurals in the translations (yarn i18n:check).",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -907,7 +992,10 @@
       "units": [
         "electron-fiddle"
       ],
-      "what": "Overrides concurrent E2E spec workers with a positive integer."
+      "what": "Overrides concurrent E2E spec workers with a positive integer.",
+      "used_for": [
+        "tests"
+      ]
     },
     {
       "name": "FIDDLE_E2E_DISPLAY",
@@ -920,7 +1008,10 @@
       "units": [
         "electron-fiddle"
       ],
-      "what": "Uses an existing X11 display instead of the driver's private Linux display."
+      "what": "Uses an existing X11 display instead of the driver's private Linux display.",
+      "used_for": [
+        "tests"
+      ]
     },
     {
       "name": "FIDDLE_E2E_SKIP_BUILD",
@@ -933,7 +1024,10 @@
       "units": [
         "electron-fiddle"
       ],
-      "what": "Reuses the previous end-to-end app build when set to 1."
+      "what": "Reuses the previous end-to-end app build when set to 1.",
+      "used_for": [
+        "tests"
+      ]
     },
     {
       "name": "FIDDLE_E2E_VERBOSE",
@@ -946,7 +1040,10 @@
       "units": [
         "electron-fiddle"
       ],
-      "what": "Shows captured app output during end-to-end tests when set to 1."
+      "what": "Shows captured app output during end-to-end tests when set to 1.",
+      "used_for": [
+        "tests"
+      ]
     },
     {
       "name": "FIDDLE_E2E_FOREGROUND",
@@ -959,7 +1056,10 @@
       "units": [
         "electron-fiddle"
       ],
-      "what": "Lets macOS E2E test windows open in front when set to 1."
+      "what": "Lets macOS E2E test windows open in front when set to 1.",
+      "used_for": [
+        "tests"
+      ]
     },
     {
       "name": "GITHUB_OUTPUT",
@@ -1064,14 +1164,14 @@
       "secret": false,
       "required": false,
       "read_in": [
-        ".github/workflows/release.yml:157"
+        "packages/app/forge.config.ts:60"
       ],
       "default_in": null,
       "units": [],
       "used_for": [
         "release"
       ],
-      "what": "Passed by the workflow to release or delivery automation. The receiving tool is configured through the environment.",
+      "what": "Name of the Azure Trusted Signing account. The Forge configuration reads it to sign the Windows build, and the release workflow sets it.",
       "set_in": [
         {
           "at": ".github/workflows/release.yml:157",
@@ -1085,14 +1185,14 @@
       "secret": false,
       "required": false,
       "read_in": [
-        ".github/workflows/release.yml:158"
+        "packages/app/forge.config.ts:61"
       ],
       "default_in": null,
       "units": [],
       "used_for": [
         "release"
       ],
-      "what": "Passed by the workflow to release or delivery automation. The receiving tool is configured through the environment.",
+      "what": "Name of the Azure Trusted Signing certificate profile. The Forge configuration reads it to sign the Windows build, and the release workflow sets it.",
       "set_in": [
         {
           "at": ".github/workflows/release.yml:158",
@@ -1106,14 +1206,14 @@
       "secret": false,
       "required": false,
       "read_in": [
-        ".github/workflows/release.yml:156"
+        "packages/app/forge.config.ts:59"
       ],
       "default_in": null,
       "units": [],
       "used_for": [
         "release"
       ],
-      "what": "Passed by the workflow to release or delivery automation. The receiving tool is configured through the environment.",
+      "what": "Address of the Azure Trusted Signing service. The Forge configuration reads it to sign the Windows build, and the release workflow sets it.",
       "set_in": [
         {
           "at": ".github/workflows/release.yml:156",
@@ -1175,7 +1275,8 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "packages/core/tests/additions.test.ts:611"
+        "packages/core/src/installer.ts:402",
+        "packages/core/tests/additions.test.ts:608"
       ],
       "default_in": null,
       "units": [
@@ -1184,14 +1285,23 @@
       "used_for": [
         "tests"
       ],
-      "what": "Input used by test fixtures and automated checks in packages/core/tests/additions.test.ts."
+      "what": "Folder that replaces the version folder in the address of an Electron download. @electron/get reads it when the installer calls it, unless a mirror is set to override; a test saves it, sets it and restores it.",
+      "set_in": [
+        {
+          "at": "packages/core/tests/additions.test.ts:611",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "documented_in": "packages/core/src/installer.ts:80"
     },
     {
       "name": "ELECTRON_CUSTOM_FILENAME",
       "secret": false,
       "required": false,
       "read_in": [
-        "packages/core/tests/additions.test.ts:612"
+        "packages/core/src/installer.ts:402",
+        "packages/core/tests/additions.test.ts:608"
       ],
       "default_in": null,
       "units": [
@@ -1200,7 +1310,15 @@
       "used_for": [
         "tests"
       ],
-      "what": "Input used by test fixtures and automated checks in packages/core/tests/additions.test.ts."
+      "what": "File name that replaces the usual one in the address of an Electron download. @electron/get reads it when the installer calls it, unless a mirror is set to override; a test saves it, sets it and restores it.",
+      "set_in": [
+        {
+          "at": "packages/core/tests/additions.test.ts:612",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "documented_in": "packages/core/src/installer.ts:80"
     },
     {
       "name": "ELECTRON_FIDDLE_DRIVER_SOCKET",
@@ -1223,7 +1341,8 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "packages/core/tests/additions.test.ts:610"
+        "packages/core/src/installer.ts:402",
+        "packages/core/tests/additions.test.ts:608"
       ],
       "default_in": null,
       "units": [
@@ -1232,7 +1351,18 @@
       "used_for": [
         "tests"
       ],
-      "what": "Input used by test fixtures and automated checks in packages/core/tests/additions.test.ts."
+      "what": "Base address of the Electron downloads. @electron/get reads it when the installer calls it, unless a mirror is set to override; a test saves it, sets it and restores it.",
+      "set_in": [
+        {
+          "at": "packages/core/tests/additions.test.ts:610",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "documented_in": [
+        "packages/core/src/installer.ts:80",
+        "packages/app/src/main/versions/service.ts:127"
+      ]
     },
     {
       "name": "FAKE_EXIT",
@@ -1281,7 +1411,14 @@
       "used_for": [
         "builds"
       ],
-      "what": "Input used by build or maintenance tooling in packages/app/src/main/cli/index.ts."
+      "what": "Input used by build or maintenance tooling in packages/app/src/main/cli/index.ts.",
+      "set_in": [
+        {
+          "at": "packages/app/src/main/cli/index.test.ts:268",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "FIDDLE_DEV_ELECTRON_FLAGS",
@@ -1314,7 +1451,14 @@
       "used_for": [
         "starts"
       ],
-      "what": "Input used by application or CLI execution in packages/app/src/main/menu-model.ts."
+      "what": "Input used by application or CLI execution in packages/app/src/main/menu-model.ts.",
+      "set_in": [
+        {
+          "at": "packages/app/src/main/menu-model.test.ts:271",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "FIDDLE_DEV_MENU_DUMP",
@@ -1436,7 +1580,6 @@
       "required": false,
       "read_in": [
         "packages/app/src/main/test-driver/index.ts:65",
-        "packages/app/src/main/test-driver/index.ts:66",
         "packages/app/src/main/test-mode.ts:31"
       ],
       "default_in": null,
@@ -1446,7 +1589,39 @@
       "used_for": [
         "tests"
       ],
-      "what": "Input used by test fixtures and automated checks in packages/app/src/main/test-driver/index.ts."
+      "what": "Input used by test fixtures and automated checks in packages/app/src/main/test-driver/index.ts.",
+      "set_in": [
+        {
+          "at": "packages/app/src/main/test-mode.test.ts:37",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "packages/app/src/main/test-driver/index.ts:66",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "packages/app/e2e/driver.ts:539",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "packages/app/e2e/cli.e2e.ts:40",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "packages/app/e2e/deep-link.e2e.ts:20",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "packages/app/e2e/session.e2e.ts:39",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "FIDDLE_TEST_FIXTURE_URL",
@@ -1462,7 +1637,14 @@
       "used_for": [
         "tests"
       ],
-      "what": "Input used by test fixtures and automated checks in packages/app/src/main/test-mode.ts."
+      "what": "Input used by test fixtures and automated checks in packages/app/src/main/test-mode.ts.",
+      "set_in": [
+        {
+          "at": "packages/app/src/main/test-mode.test.ts:55",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "FIDDLE_TEST_FOREGROUND",
@@ -1526,7 +1708,14 @@
       "used_for": [
         "tests"
       ],
-      "what": "Input used by test fixtures and automated checks in packages/app/src/main/test-mode.ts."
+      "what": "Input used by test fixtures and automated checks in packages/app/src/main/test-mode.ts.",
+      "set_in": [
+        {
+          "at": "packages/app/src/main/test-mode.test.ts:36",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "FIDDLE_TRANSLATE_MODEL",
@@ -1565,15 +1754,11 @@
       "read_in": [
         "packages/app/src/fiddle/modules.test.ts:406",
         "packages/app/src/fiddle/modules.test.ts:441",
-        "packages/app/src/fiddle/modules.test.ts:444",
         "packages/app/src/main/cli/commands.test.ts:50",
-        "packages/app/src/main/cli/commands.test.ts:51",
-        "packages/app/src/main/cli/commands.test.ts:55",
-        "packages/app/src/main/cli/commands.test.ts:56",
-        "packages/app/src/main/cli/commands.test.ts:549",
         "packages/app/src/main/cli/commands.ts:135",
         "packages/app/src/main/cli/commands.ts:144",
-        "tools/release-data.mjs:31"
+        "tools/release-data.mjs:31",
+        "packages/app/forge.config.ts:382"
       ],
       "default_in": null,
       "units": [
@@ -1582,7 +1767,7 @@
       "used_for": [
         "release"
       ],
-      "what": "Input used by release or delivery automation in packages/app/src/fiddle/modules.test.ts.",
+      "what": "GitHub token of the command-line gist commands, which need it to write a gist. The script that refreshes the release data and the GitHub publisher of Electron Forge read it in the workflows. The tests set a fake one and check that it does not reach the package manager.",
       "set_in": [
         {
           "at": ".github/workflows/refresh-data.yml:33",
@@ -1598,6 +1783,21 @@
           "at": ".github/workflows/semantic.yml:24",
           "where": "ci",
           "how": "secret"
+        },
+        {
+          "at": "packages/app/src/fiddle/modules.test.ts:444",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "packages/app/src/main/cli/commands.test.ts:55",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "packages/app/src/main/cli/commands.test.ts:549",
+          "where": "test",
+          "how": "literal"
         }
       ]
     },
@@ -1738,9 +1938,9 @@
       "secret": true,
       "required": false,
       "read_in": [
+        "packages/app/src/fiddle/env.ts:175",
         "packages/app/src/fiddle/modules.test.ts:407",
-        "packages/app/src/fiddle/modules.test.ts:442",
-        "packages/app/src/fiddle/modules.test.ts:445"
+        "packages/app/src/fiddle/modules.test.ts:442"
       ],
       "default_in": null,
       "units": [
@@ -1749,7 +1949,14 @@
       "used_for": [
         "release"
       ],
-      "what": "Input used by release or delivery automation in packages/app/src/fiddle/modules.test.ts."
+      "what": "Token of the npm registry. The app hands it on to npm, yarn and Electron Forge when it installs or packages a fiddle, so that an .npmrc that names it works, while other secrets stay out. A test sets a fake one and checks that it arrives.",
+      "set_in": [
+        {
+          "at": "packages/app/src/fiddle/modules.test.ts:445",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "NUM_STABLE_BRANCHES",
@@ -1815,16 +2022,13 @@
       "name": "SENTRY_ORG",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/release.yml:261",
-        ".github/workflows/release.yml:270"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [],
       "used_for": [
         "release"
       ],
-      "what": "Passed by the workflow to release or delivery automation. The receiving tool is configured through the environment.",
+      "what": "Sentry organisation in which the release workflow registers the release and its source maps. The action getsentry/action-release reads it.",
       "set_in": [
         {
           "at": ".github/workflows/release.yml:261",
@@ -1842,16 +2046,13 @@
       "name": "SENTRY_PROJECT",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/release.yml:262",
-        ".github/workflows/release.yml:271"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [],
       "used_for": [
         "release"
       ],
-      "what": "Passed by the workflow to release or delivery automation. The receiving tool is configured through the environment.",
+      "what": "Sentry project in which the release workflow registers the release and its source maps. The action getsentry/action-release reads it.",
       "set_in": [
         {
           "at": ".github/workflows/release.yml:262",
@@ -1871,7 +2072,8 @@
       "required": false,
       "read_in": [
         "packages/app/src/main/packaging/service.test.ts:70",
-        "packages/app/src/main/packaging/service.test.ts:73"
+        "packages/app/src/main/run/process.ts:51",
+        "packages/app/src/main/run/process.ts:65"
       ],
       "default_in": null,
       "units": [
@@ -1880,7 +2082,19 @@
       "used_for": [
         "tests"
       ],
-      "what": "Input used by test fixtures and automated checks in packages/app/src/main/packaging/service.test.ts."
+      "what": "Temporary folder on Windows. Node reads it when the app asks for the temporary folder of its run and build folders; tests point it at a folder of their own and restore it.",
+      "set_in": [
+        {
+          "at": "packages/app/src/main/packaging/service.test.ts:73",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "packages/app/src/main/cli/commands.run.test.ts:89",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "TEST_RESULT",
@@ -1926,7 +2140,8 @@
       "required": false,
       "read_in": [
         "packages/app/src/main/packaging/service.test.ts:69",
-        "packages/app/src/main/packaging/service.test.ts:73"
+        "packages/app/src/main/run/process.ts:51",
+        "packages/app/src/main/run/process.ts:65"
       ],
       "default_in": null,
       "units": [
@@ -1935,15 +2150,30 @@
       "used_for": [
         "tests"
       ],
-      "what": "Input used by test fixtures and automated checks in packages/app/src/main/packaging/service.test.ts."
+      "what": "Temporary folder on Linux and macOS. Node reads it when the app asks for the temporary folder of its run and build folders; tests point it at a folder of their own and restore it.",
+      "set_in": [
+        {
+          "at": "packages/app/src/main/run/service.test.ts:237",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "packages/app/src/main/packaging/service.test.ts:73",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "packages/app/src/main/cli/commands.run.test.ts:89",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "TZ",
       "secret": false,
       "required": false,
-      "read_in": [
-        "packages/app/src/main/test-driver/index.ts:144"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "electron-fiddle"
@@ -1951,7 +2181,19 @@
       "used_for": [
         "tests"
       ],
-      "what": "Input used by test fixtures and automated checks in packages/app/src/main/test-driver/index.ts."
+      "what": "Time zone of the end-to-end tests, set to UTC by the launcher and by the test driver in the main process. Node and Electron read it, no line of the project does.",
+      "set_in": [
+        {
+          "at": "packages/app/src/main/test-driver/index.ts:144",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "packages/app/e2e/driver.ts:351",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "XDG_CACHE_HOME",
@@ -2019,12 +2261,6 @@
       "unit": null,
       "what": "Optional distribution signing needs platform signing accounts and keys.",
       "why": "The documented signing setup is specific to packaging and external account configuration."
-    },
-    {
-      "what": "Type checking, formatting, lint and translation checks.",
-      "why": "These scripts run static checks or rewrite source formatting. They do not execute the unit suite, package the app or publish a release.",
-      "class": "other_kind",
-      "unit": "electron-fiddle"
     }
   ]
 }

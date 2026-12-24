@@ -46,7 +46,7 @@ function setup(routes: Record<string, (call: Call) => unknown> = {}, kept?: unkn
     token: 'segreto',
     fetch: async (address, init) => {
       const url = new URL(address, 'http://daodan.test');
-      const call = { path: url.pathname, query: url.searchParams, init, body: init?.body && JSON.parse(String(init.body)) };
+      const call = { path: url.pathname, query: url.searchParams, init, body: init?.body instanceof Blob ? init.body : init?.body && JSON.parse(String(init.body)) };
       calls.push(call);
       const found = await (routes[url.pathname] ?? (() => fails(404)))(call) as any;
       return (typeof found?.json === 'function' ? found : { status: 200, ok: true, json: async () => found }) as Response;
@@ -293,6 +293,102 @@ test('Yes starts all commands once with the token and No sends no commands', asy
   sources[0].send('app', { ...ready, run: { ...ready.run, plan: PLAN } });
   await model.runCommands(false);
   assert.equal(asked('/api/app/run').length, 2);
+});
+
+test('the port typed for a start goes with the button, stays in view, and a wrong one starts nothing', async () => {
+  const { model, sources, now, asked } = setup({ '/api/app/run': () => ready });
+  model.start();
+  sources[0].send('app', ready);
+  const key = commandList(DONE)[2].slots[0].key;
+  const { pick } = commandList(DONE)[2].slots[0];
+  model.editPort(key, pick, '70000');
+  await model.runCommands(true);
+  assert.equal(asked('/api/app/run').length, 0);
+  model.editPort(key, pick, '4173');
+  await model.runCommands(true);
+  assert.deepEqual(asked('/api/app/run')[0].body.choices.map((choice: { root: string; port?: number }) => [choice.root, choice.port]),
+    [['api', undefined], ['.', undefined], ['web', 4173]]);
+  assert.deepEqual(now().envDrafts[key].port, { pick, value: '4173' });
+  model.pickCommand(key, commandList(DONE)[2].slots[0].choices[1].value);  // it was of the other start
+  await model.runCommands(true);
+  assert.ok(!('port' in asked('/api/app/run')[1].body.choices[2]));
+});
+
+test('the server says the state of what is not sent, once a field is left; its silence shows none; the list left unrun forgets it', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const doubt = { root: 'web', state: 'to_verify', reasons: [{ kind: 'served_address', state: 'to_verify', about: null }] };
+  let answer: () => unknown = () => ({ starts: [doubt] });
+  const { model, sources, now, asked, notices } = setup({ '/api/app/foresee': () => answer(), '/api/app/run': () => ready });
+  const pause = async () => { t.mock.timers.tick(300); await turn(); await turn(); };
+  const web = () => commandList(now().server?.run?.plan, now().commandPicks, now().envDrafts, now().unsentStarts)[2].slots[0];
+  const type = (value: string) => model.editPort(web().key, web().pick, value), leave = () => model.leaveField(web().key);
+  model.start();
+  sources[0].send('app', ready);
+  assert.equal(web().start?.state, 'ready');
+  model.addEnvVar(web().key, 'KEY', 'very-secret');
+  await pause();
+  type('80');
+  type('8080');
+  await pause();
+  assert.equal(asked('/api/app/foresee').length, 1);  // nothing moves while the person types: it is asked once the field is left
+  model.leaveField(web().key);
+  model.leaveField(web().key);
+  await pause();
+  const names = [{ root: 'web', names: ['KEY'] }];
+  assert.deepEqual(asked('/api/app/foresee').map(({ body }) => [body.choices[2].port, body.typed]), [[undefined, names], [8080, names]]);
+  assert.ok(!JSON.stringify(asked('/api/app/foresee')).includes('very-secret'));
+  assert.equal(web().start?.state, 'to_verify');
+  answer = () => fails(400, 'no');
+  type('8081');
+  leave();
+  await pause();
+  assert.deepEqual([web().start, notices.length], [null, 0]);
+  // While the analysis runs nothing is asked; when it ends the list is of another plan.
+  sources[0].send('app', { ...ready, run: { ...ready.run, plan: { ...DONE, steps: DONE.steps.map((step: object) => ({ ...step, state: 'running' })) } } });
+  type('8082');
+  leave();
+  await pause();
+  assert.equal(asked('/api/app/foresee').length, 3);
+  answer = () => ({ starts: [doubt] });
+  sources[0].send('app', ready);
+  await pause();
+  assert.deepEqual([asked('/api/app/foresee').length, web().start?.state], [4, 'to_verify']);
+  type('8083');
+  leave();
+  await model.runCommands(false);
+  await pause();
+  assert.deepEqual([asked('/api/app/foresee').length, now().unsentStarts, web().start?.state], [4, {}, 'ready']);
+});
+
+test('a file of a start is sent as it is, once, and the state of what is not sent is asked again', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let answer: () => unknown = () => ready;
+  const { model, sources, asked, said, now } = setup({
+    '/api/app/start-file': () => answer(), '/api/app/start-file/remove': () => ready,
+    '/api/app/foresee': () => ({ starts: [{ root: 'web', state: 'ready', reasons: [] }] }),
+  });
+  const pause = async () => { t.mock.timers.tick(300); await turn(); await turn(); };
+  model.start();
+  sources[0].send('app', ready);
+  const file = new File(['-----BEGIN PUBLIC KEY-----'], 'k.pem');
+  const sent = model.setStartFile('web', '/keys/public.pem', file);
+  assert.equal(await model.setStartFile('web', '/keys/public.pem', file), false);  // one at a time
+  assert.equal(await sent, true);
+  await pause();
+  const [call, ...more] = asked('/api/app/start-file');
+  assert.deepEqual([call.query.get('root'), call.query.get('path'), call.body, more.length], ['web', '/keys/public.pem', file, 0]);
+  assert.equal(asked('/api/app/foresee').length, 0);  // nothing else is unsent: the plan that came back says its state
+  const { key, pick } = commandList(DONE)[2].slots[0];
+  model.editPort(key, pick, '8080');
+  model.leaveField(key);
+  await pause();
+  assert.equal(await model.setStartFile('web', '/keys/public.pem', null), true);
+  await pause();
+  assert.deepEqual(asked('/api/app/start-file/remove')[0].body, { root: 'web', path: '/keys/public.pem' });
+  assert.equal(asked('/api/app/foresee').length, 2);
+  answer = () => fails(400, 'Il file supera il limite.');
+  assert.equal(await model.setStartFile('web', '/keys/public.pem', file), false);
+  assert.deepEqual([said().at(-1), now().commandBusy], ['Il file supera il limite.', '']);
 });
 
 test('the memory typed for the project\'s containers goes with the button, once, and a wrong one starts nothing', async () => {

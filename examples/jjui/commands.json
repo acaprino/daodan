@@ -691,7 +691,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/idursun/jjui",
       "root": ".",
       "argv": [
@@ -716,7 +716,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/idursun/jjui",
       "root": "internal/ui/actions",
       "argv": [
@@ -767,7 +767,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/idursun/jjui",
       "root": ".",
       "argv": [
@@ -919,7 +919,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/idursun/jjui",
       "root": ".",
       "argv": [
@@ -973,7 +973,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/idursun/jjui",
       "root": ".",
       "argv": [
@@ -1027,6 +1027,99 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [
+        "go",
+        "fmt",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/go.yml:19",
+      "has": "go fmt ./...",
+      "also_in": [
+        "Taskfile.yml:50",
+        ".github/workflows/go.yml:21"
+      ],
+      "what": "Formats the Go sources; the workflow fails when this changes a file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "tidy"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/go.yml:20",
+      "has": "go mod tidy",
+      "also_in": [
+        "Taskfile.yml:60"
+      ],
+      "what": "Puts the module files in order; the workflow fails when this changes them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [
+        "go",
+        "get",
+        "-u",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yml:32",
+      "has": "go get -u ./...",
+      "what": "Updates the Go dependencies to their latest versions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [
+        "nix",
+        "run",
+        ".#update-vendor-hash"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yml:74",
+      "has": "nix run .#update-vendor-hash",
+      "also_in": [
+        "Taskfile.yml:69",
+        "nix/utils.nix:5"
+      ],
+      "what": "Writes the hash of the Go dependencies again in nix/vendor-hash, inside a container with Nix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [
+        "zip",
+        "-j",
+        "release/jjui-$VERSION-${{ matrix.os }}-${{ matrix.arch }}.zip",
+        "release/jjui-$VERSION-${{ matrix.os }}-${{ matrix.arch }}${{matrix.extension}}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:38",
+      "has": "zip -j release/jjui-$VERSION-${{ matrix.os }}-${{ matrix.arch }}.zip release/jjui-$VERSION-${{ matrix.os }}-${{ matrix.arch }}${{matrix.extension}}",
+      "what": "Packs the built program of each platform in the archive that the release publishes.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1067,9 +1160,29 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/setup.go:110",
           "how": "literal"
+        },
+        {
+          "at": "internal/config/loader_test.go:110",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "internal/config/loader_test.go:472",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "internal/scripting/config_test.go:148",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "internal/ui/ui_test.go:1081",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Overrides the directory containing config.toml, config.lua, themes/, and types.lua, and disables loading repo-local .jjui/ configs."
@@ -1106,9 +1219,14 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/setup.go:109",
           "how": "literal"
+        },
+        {
+          "at": "internal/config/loader_test.go:422",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Base directory for jjui/config.toml on Linux (via os.UserConfigDir) and macOS."
@@ -1129,9 +1247,24 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/setup.go:107",
           "how": "literal"
+        },
+        {
+          "at": "internal/config/loader_test.go:421",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "internal/ui/exec_prompt/exec_prompt_test.go:19",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "internal/ui/quick_search/quick_search_test.go:19",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "User home directory used for ~/.config/jjui on darwin and tilde path formatting."
@@ -1199,7 +1332,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "internal/askpass/server.go:272",
           "how": "reference"
         }
@@ -1221,7 +1354,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "internal/askpass/server.go:273",
           "how": "reference"
         }
@@ -1364,7 +1497,7 @@
         "tests",
         "builds"
       ],
-      "read_in": "e2e/Dockerfile:10",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1372,9 +1505,14 @@
           "where": "dockerfile",
           "at": "e2e/Dockerfile:10",
           "how": "literal"
+        },
+        {
+          "at": "nix/shells.nix:16",
+          "where": "config",
+          "how": "literal"
         }
       ],
-      "what": "Enables cgo so go.mitchellh.com/libghostty links against libghostty-vt in the e2e container."
+      "what": "Enables cgo so go.mitchellh.com/libghostty links against libghostty-vt in the e2e container; the Nix shell turns it off. The Go tool reads it."
     },
     {
       "name": "PKG_CONFIG_PATH",
@@ -1386,7 +1524,7 @@
         "tests",
         "builds"
       ],
-      "read_in": "e2e/Dockerfile:11",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1396,7 +1534,7 @@
           "how": "literal"
         }
       ],
-      "what": "Points pkg-config to /opt/libghostty-vt/share/pkgconfig when compiling the e2e module."
+      "what": "Points pkg-config to /opt/libghostty-vt/share/pkgconfig when compiling the e2e module. pkg-config reads it."
     },
     {
       "name": "VERSION",
@@ -1431,7 +1569,7 @@
         "builds",
         "release"
       ],
-      "read_in": ".github/workflows/release.yml:34",
+      "read_in": null,
       "required": false,
       "feature": "cross-compilation target operating system",
       "default_in": null,
@@ -1442,7 +1580,7 @@
           "how": "variable"
         }
       ],
-      "what": "Target operating system for Go release cross-compilation."
+      "what": "Target operating system for Go release cross-compilation. The go command reads it."
     },
     {
       "name": "GOARCH",
@@ -1454,7 +1592,7 @@
         "builds",
         "release"
       ],
-      "read_in": ".github/workflows/release.yml:35",
+      "read_in": null,
       "required": false,
       "feature": "cross-compilation target architecture",
       "default_in": null,
@@ -1465,7 +1603,7 @@
           "how": "variable"
         }
       ],
-      "what": "Target CPU architecture for Go release cross-compilation."
+      "what": "Target CPU architecture for Go release cross-compilation. The go command reads it."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -1525,14 +1663,22 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "internal/ui/exec_prompt/exec_prompt_test.go:20",
-        "internal/ui/quick_search/quick_search_test.go:20"
-      ],
+      "read_in": "internal/config/history.go:126",
       "required": false,
       "default_in": null,
-      "set_in": [],
-      "what": "Environment input used by exec_prompt_test.go for test setup."
+      "set_in": [
+        {
+          "at": "internal/ui/exec_prompt/exec_prompt_test.go:20",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "internal/ui/quick_search/quick_search_test.go:20",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "Cache folder where jjui keeps its history files, through Go's os.UserCacheDir on Linux. The tests of exec_prompt and quick_search point it at a temporary folder."
     },
     {
       "name": "GHOSTTY_COMMIT",
@@ -1596,9 +1742,9 @@
       "name": "JJUI",
       "secret": false,
       "required": false,
-      "read_in": "cmd/jjui/main.go:67",
+      "read_in": null,
       "default_in": null,
-      "what": "The application sets the marker for child processes. Any consumers outside the checkout choose how to interpret it.",
+      "what": "The application sets the marker for child processes. Nothing in the project reads it: any consumers outside the checkout choose how to interpret it.",
       "used_for": [
         "starts"
       ],
@@ -1608,7 +1754,7 @@
       "set_in": [
         {
           "at": "cmd/jjui/main.go:67",
-          "where": "script",
+          "where": "code",
           "how": "literal"
         }
       ]
@@ -1621,12 +1767,6 @@
       "unit": null,
       "what": "jjui has no application login or user account system",
       "why": "it is a local terminal UI operating on a local Jujutsu repository; Git/SSH credentials are only forwarded on demand via askpass when pushing to or fetching from authenticated remotes"
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/idursun/jjui",
-      "what": "declared lint, dependency-update, and release commands: go fmt ./... and go mod tidy (.github/workflows/go.yml:19-20, Taskfile.yml:50,60), go get -u ./... and task nix:update-vendor-hash (Taskfile.yml:29-34, 65-74; nix/utils.nix:5), and zip (.github/workflows/release.yml:38)",
-      "why": "formatting, dependency maintenance, and release packaging are outside the five command kinds"
     },
     {
       "class": "secret_in_source",

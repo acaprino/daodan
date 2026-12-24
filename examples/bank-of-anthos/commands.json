@@ -5154,6 +5154,528 @@
       },
       "what": "Reserves a static address, creates a self-signed certificate and its Secret, then deploys the bank with an HTTPS ingress.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "make",
+        "checkstyle"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:75",
+      "has": "checkstyle:",
+      "also_in": [
+        "Makefile:76"
+      ],
+      "what": "Checks the style of the Java modules with Checkstyle and of frontend, contacts and userservice with Pylint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "make",
+        "upgrade-py-deps"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:93",
+      "has": "upgrade-py-deps:",
+      "also_in": [
+        "Makefile:97",
+        "docs/development.md:82"
+      ],
+      "what": "Moves the locked Python dependencies of frontend, contacts, userservice and loadgenerator to newer versions with uv lock --upgrade.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "uv",
+        "add",
+        "<package-name>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/development.md:77",
+      "has": "uv add <package-name>",
+      "from_docs": true,
+      "what": "Adds a dependency to the pyproject.toml and the lock file of one of the Python services.",
+      "in_daodan": "not measured",
+      "note": "It runs in the folder of the service that needs the package."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "./go/bin/addlicense",
+        "-ignore",
+        "src/frontend/templates/shared/**",
+        "./"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/cloudbuild/ci-pr.yaml:32",
+      "has": "./go/bin/addlicense -ignore 'src/frontend/templates/shared/**' ./",
+      "what": "Adds the missing licence headers; the build of the pull request then fails when a file has changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "delete",
+        "--namespace=$NAMESPACE",
+        "--profile=development"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/cloudbuild/ci-pr.yaml:89",
+      "has": "skaffold delete --namespace=$NAMESPACE --profile=development",
+      "what": "Removes the deployment of the pull request from its namespace when the build ends.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "delete",
+        "--profile",
+        "development"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/development.md:168",
+      "has": "skaffold delete --profile development",
+      "from_docs": true,
+      "what": "Removes the development deployment from the cluster.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "container",
+        "clusters",
+        "delete",
+        "bank-of-anthos",
+        "--project=${PROJECT_ID}",
+        "--region=${REGION}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:118",
+      "has": "gcloud container clusters delete bank-of-anthos",
+      "from_docs": true,
+      "what": "Deletes the GKE cluster of the quick start.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "create",
+        "--title",
+        "release/${NEW_VERSION}",
+        "--body",
+        "$PR_BODY",
+        "--head",
+        "release/${NEW_VERSION}",
+        "--base",
+        "main"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/make-release.yaml:109",
+      "has": "gh pr create",
+      "what": "Opens the pull request of a release towards main, after make-release.sh has pushed its branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "beta",
+        "container",
+        "backup-restore",
+        "backup-plans",
+        "create",
+        "standard-backup-plan",
+        "--location=us-central1",
+        "--cluster=projects/${PROJECT_ID}/locations/us-central1/clusters/source-cluster",
+        "--selected-namespaces=default",
+        "--include-secrets",
+        "--include-volume-data"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/backup/README.md:59",
+      "has": "gcloud beta container backup-restore backup-plans create \"standard-backup-plan\"",
+      "from_docs": true,
+      "what": "Creates the backup plan of the source cluster, with its secrets and its volume data.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "beta",
+        "container",
+        "backup-restore",
+        "backups",
+        "create",
+        "standard-backup",
+        "--location=us-central1",
+        "--backup-plan=standard-backup-plan",
+        "--wait-for-completion"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/backup/README.md:70",
+      "has": "gcloud beta container backup-restore backups create \"standard-backup\"",
+      "from_docs": true,
+      "what": "Backs up the source cluster, after its two databases are scaled to zero so that nothing is written.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "beta",
+        "container",
+        "backup-restore",
+        "restore-plans",
+        "create",
+        "autopilot-restore-plan",
+        "--location=us-east1",
+        "--backup-plan=projects/${PROJECT_ID}/locations/us-central1/backupPlans/standard-backup-plan",
+        "--cluster=projects/${PROJECT_ID}/locations/us-east1/clusters/destination-cluster",
+        "--namespaced-resource-restore-mode=delete-and-restore",
+        "--selected-namespaces=default",
+        "--transformation-rules-file=extras/backup/transformation-rules.yaml",
+        "--volume-data-restore-policy=restore-volume-data-from-backup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/backup/README.md:85",
+      "has": "gcloud beta container backup-restore restore-plans create \"autopilot-restore-plan\"",
+      "from_docs": true,
+      "what": "Creates the plan that restores the backup into the destination cluster.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "beta",
+        "container",
+        "backup-restore",
+        "restores",
+        "create",
+        "autopilot-restore",
+        "--location=us-east1",
+        "--restore-plan=autopilot-restore-plan",
+        "--backup=projects/${PROJECT_ID}/locations/us-central1/backupPlans/standard-backup-plan/backups/standard-backup",
+        "--wait-for-completion"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/backup/README.md:98",
+      "has": "gcloud beta container backup-restore restores create \"autopilot-restore\"",
+      "from_docs": true,
+      "what": "Restores the backup into the destination cluster.",
+      "in_daodan": "not measured",
+      "note": "The plan it uses deletes the namespaced resources of the destination before it restores them."
+    },
+    {
+      "kind": "checks",
+      "unit": "iac/tf-anthos-gke",
+      "root": "iac/tf-anthos-gke",
+      "argv": [
+        "terraform",
+        "validate"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/terraform-validate-ci.yaml:48",
+      "has": "terraform validate",
+      "what": "Checks that the Terraform configuration of the GKE sample is valid.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "iac/tf-anthos-gke",
+      "root": "iac/tf-anthos-gke",
+      "argv": [
+        "terraform",
+        "plan"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "iac/tf-anthos-gke/README.md:24",
+      "has": "terraform plan",
+      "from_docs": true,
+      "what": "Shows the changes that Terraform would make, without making them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "iac/tf-anthos-gke",
+      "root": "iac/tf-anthos-gke",
+      "argv": [
+        "terraform",
+        "destroy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "iac/tf-anthos-gke/README.md:32",
+      "has": "terraform destroy",
+      "from_docs": true,
+      "what": "Deletes the sample application and its cluster.",
+      "in_daodan": "not measured",
+      "note": "The project of Google Cloud stays."
+    },
+    {
+      "kind": "checks",
+      "unit": "iac/tf-multienv-cicd-anthos-autopilot",
+      "root": "iac/tf-multienv-cicd-anthos-autopilot",
+      "argv": [
+        "terraform",
+        "validate"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/terraform-validate-ci.yaml:48",
+      "has": "terraform validate",
+      "what": "Checks that the Terraform configuration of the multi-environment sample is valid.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "frontend",
+      "root": "src/frontend",
+      "argv": [
+        "uv",
+        "run",
+        "pylint",
+        "--rcfile=../../.pylintrc",
+        "*.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/frontend/skaffold.yaml:34",
+      "has": "uv run pylint --rcfile=../../.pylintrc *.py",
+      "also_in": [
+        "Makefile:78"
+      ],
+      "what": "Lints the Python files of the service with Pylint.",
+      "in_daodan": "not measured",
+      "note": "skaffold test runs it in the frontend pipeline (src/frontend/cloudbuild.yaml:35)."
+    },
+    {
+      "kind": "checks",
+      "unit": "userservice",
+      "root": "src/accounts/userservice",
+      "argv": [
+        "uv",
+        "run",
+        "pylint",
+        "--rcfile=../../../.pylintrc",
+        "*.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/accounts/userservice/skaffold.yaml:37",
+      "has": "uv run pylint --rcfile=../../../.pylintrc *.py",
+      "also_in": [
+        "Makefile:80"
+      ],
+      "what": "Lints the Python files of the service with Pylint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "contacts",
+      "root": "src/accounts/contacts",
+      "argv": [
+        "uv",
+        "run",
+        "pylint",
+        "--rcfile=../../../.pylintrc",
+        "*.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/accounts/contacts/skaffold.yaml:39",
+      "has": "uv run pylint --rcfile=../../../.pylintrc *.py",
+      "also_in": [
+        "Makefile:79"
+      ],
+      "what": "Lints the Python files of the service with Pylint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "balancereader",
+      "root": "src/ledger/balancereader",
+      "argv": [
+        "../../../mvnw",
+        "checkstyle:check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/balancereader/skaffold.yaml:39",
+      "has": "../../../mvnw checkstyle:check",
+      "what": "Checks the style of the Java sources with Checkstyle.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "balancereader",
+      "root": "src/ledger/balancereader",
+      "argv": [
+        "../../../mvnw",
+        "jacoco:report"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/balancereader/skaffold.yaml:50",
+      "has": "../../../mvnw jacoco:report",
+      "what": "Makes the coverage report from the results of the tests and prints the share of covered instructions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ledgerwriter",
+      "root": "src/ledger/ledgerwriter",
+      "argv": [
+        "../../../mvnw",
+        "checkstyle:check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/ledgerwriter/skaffold.yaml:39",
+      "has": "../../../mvnw checkstyle:check",
+      "what": "Checks the style of the Java sources with Checkstyle.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ledgerwriter",
+      "root": "src/ledger/ledgerwriter",
+      "argv": [
+        "../../../mvnw",
+        "jacoco:report"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/ledgerwriter/skaffold.yaml:50",
+      "has": "../../../mvnw jacoco:report",
+      "what": "Makes the coverage report from the results of the tests and prints the share of covered instructions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "transactionhistory",
+      "root": "src/ledger/transactionhistory",
+      "argv": [
+        "../../../mvnw",
+        "checkstyle:check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/transactionhistory/skaffold.yaml:39",
+      "has": "../../../mvnw checkstyle:check",
+      "what": "Checks the style of the Java sources with Checkstyle.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "transactionhistory",
+      "root": "src/ledger/transactionhistory",
+      "argv": [
+        "../../../mvnw",
+        "jacoco:report"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/transactionhistory/skaffold.yaml:50",
+      "has": "../../../mvnw jacoco:report",
+      "what": "Makes the coverage report from the results of the tests and prints the share of covered instructions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ledgermonolith",
+      "root": "src/ledgermonolith",
+      "argv": [
+        "scripts/delete-artifacts.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/ledgermonolith/README.md:69",
+      "has": "scripts/delete-artifacts.sh",
+      "from_docs": true,
+      "also_in": [
+        "src/ledgermonolith/scripts/delete-artifacts.sh:30"
+      ],
+      "what": "Deletes the build artifacts of the monolith from Google Cloud Storage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ledgermonolith",
+      "root": "src/ledgermonolith",
+      "argv": [
+        "scripts/teardown-monolith.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/ledgermonolith/README.md:67",
+      "has": "scripts/teardown-monolith.sh",
+      "from_docs": true,
+      "also_in": [
+        "src/ledgermonolith/scripts/teardown-monolith.sh:37",
+        "src/ledgermonolith/scripts/teardown-monolith.sh:51"
+      ],
+      "what": "Deletes the virtual machine of the monolith with its disks, and the firewall rule for port 80.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -5806,9 +6328,14 @@
           "where": "env file",
           "at": "src/ledgermonolith/init/ledgermonolith.env:8",
           "how": "literal"
+        },
+        {
+          "at": "extras/postgres-hpa/helm-postgres-ha/values.yaml:54",
+          "where": "deployment",
+          "how": "secret"
         }
       ],
-      "what": "PostgreSQL database password for accounts-db and ledger-db containers."
+      "what": "PostgreSQL database password for accounts-db and ledger-db containers. The pgpool2_exporter image reads it in the optional PostgreSQL chart."
     },
     {
       "name": "USE_DEMO_DATA",
@@ -6477,9 +7004,14 @@
           "where": "docs",
           "at": "extras/cloudsql/README.md:26",
           "how": "literal"
+        },
+        {
+          "at": "extras/postgres-hpa/helm-postgres-ha/values.yaml:48",
+          "where": "deployment",
+          "how": "reference"
         }
       ],
-      "what": "Kubernetes namespace: the label of the metrics the Java services export, the namespace of a pull request deployment, and the one the Cloud SQL scripts and the Pgpool operator work in."
+      "what": "Kubernetes namespace: the label of the metrics the Java services export, the namespace of a pull request deployment, and the one the Cloud SQL scripts and the Pgpool operator work in. The pgpool2_exporter image reads it in the optional PostgreSQL chart."
     },
     {
       "name": "HOSTNAME",
@@ -7126,9 +7658,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/ui-tests/README.md:34"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7149,9 +7679,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/ui-tests/run_for_env.sh:36"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7161,7 +7689,7 @@
           "how": "literal"
         }
       ],
-      "what": "Switches off the colours in the output of Cypress."
+      "what": "Switches off the colours in the output of Cypress. Cypress reads it."
     },
     {
       "name": "USE_GKE_GCLOUD_AUTH_PLUGIN",
@@ -7172,9 +7700,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/ui-tests/Dockerfile:29"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7184,7 +7710,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes gcloud and kubectl of the test image use the GKE sign-in plugin the image installs."
+      "what": "Makes gcloud and kubectl of the test image use the GKE sign-in plugin the image installs. gcloud reads it, no line of the project does."
     },
     {
       "name": "XDG_CONFIG_HOME",
@@ -7195,9 +7721,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/ui-tests/Dockerfile:30"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7207,7 +7731,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration folder of the programs in the test image."
+      "what": "Configuration folder of the programs in the test image, such as the Cypress browser. Those programs read it, no line of the project does."
     },
     {
       "name": "GEVENT_SUPPORT",
@@ -7219,9 +7743,7 @@
         "starts",
         "debug"
       ],
-      "read_in": [
-        "src/loadgenerator/Dockerfile:43"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7231,7 +7753,7 @@
           "how": "literal"
         }
       ],
-      "what": "Lets the debugger work with the gevent threads of Locust."
+      "what": "Lets the debugger work with the gevent threads of Locust. The Python debugger (pydevd) reads it, no line of the project does."
     },
     {
       "name": "LOCUST_HOST",
@@ -7242,9 +7764,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "extras/postgres-hpa/loadgenerator.yaml:72"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7265,9 +7785,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "extras/postgres-hpa/loadgenerator.yaml:72"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7288,9 +7806,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "extras/postgres-hpa/loadgenerator.yaml:72"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7311,9 +7827,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "extras/postgres-hpa/loadgenerator.yaml:72"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7334,9 +7848,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "extras/postgres-hpa/loadgenerator.yaml:72"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7364,7 +7876,10 @@
         "release"
       ],
       "read_in": [
-        "docs/environments.md:9"
+        "src/frontend/frontend.py:729",
+        "src/accounts/contacts/contacts.py:204",
+        "src/accounts/userservice/userservice.py:229",
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:83"
       ],
       "required": false,
       "default_in": null,
@@ -7383,10 +7898,16 @@
           "where": "deployment",
           "at": "src/components/cloud-sql-fwi/add-fwi.yaml:24",
           "how": "literal"
+        },
+        {
+          "at": "docs/environments.md:27",
+          "where": "docs",
+          "how": "secret"
         }
       ],
       "what": "Path of the file the Google Cloud libraries sign in with, for traces and metrics. The fleet workload identity components set it, also on the Cloud SQL proxy; outside GKE the guide mounts a service account key.",
-      "feature": "export of traces and metrics, access to Cloud SQL"
+      "feature": "export of traces and metrics, access to Cloud SQL",
+      "documented_in": "docs/environments.md:9"
     },
     {
       "name": "CSQL_PROXY_INSTANCE_CONNECTION_NAME",
@@ -7404,9 +7925,7 @@
         "starts",
         "prepares"
       ],
-      "read_in": [
-        "src/components/cloud-sql/cloud-sql-proxy/add-container.yaml:21"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7471,10 +7990,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": [
-        "src/accounts/accounts-db/k8s/components/init-db-job/init-db-job.yaml:248",
-        "src/ledger/ledger-db/k8s/components/init-db-job/init-db-job.yaml:245"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7511,10 +8027,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": [
-        "src/accounts/accounts-db/k8s/components/init-db-job/init-db-job.yaml:255",
-        "src/ledger/ledger-db/k8s/components/init-db-job/init-db-job.yaml:252"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7552,11 +8065,7 @@
         "starts",
         "prepares"
       ],
-      "read_in": [
-        "src/ledger/ledger-db/initdb/1_create_transactions.sh:45",
-        "src/accounts/accounts-db/k8s/components/init-db-job/init-db-job.yaml:250",
-        "src/ledger/ledger-db/k8s/components/init-db-job/init-db-job.yaml:247"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7604,7 +8113,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py:77",
           "how": "literal"
         }
@@ -8499,6 +9008,250 @@
       "default_in": null,
       "set_in": [],
       "what": "Cloud Build substitution with the number of the pull request, filled in by Cloud Build for a trigger on pull requests: it names the namespace and the rollout."
+    },
+    {
+      "name": "JVM_OPTS",
+      "secret": false,
+      "units": [
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory",
+        "ledgermonolith"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/balance-reader.yaml:79",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/ledger-writer.yaml:75",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/transaction-history.yaml:83",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "extras/cloudsql/kubernetes-manifests/balance-reader.yaml:52",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "extras/cloudsql/kubernetes-manifests/ledger-writer.yaml:47",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "extras/cloudsql/kubernetes-manifests/transaction-history.yaml:55",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/kubernetes-manifests/balance-reader.yaml:67",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/kubernetes-manifests/ledger-writer.yaml:62",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/kubernetes-manifests/transaction-history.yaml:70",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "src/ledger/balancereader/k8s/base/balancereader.yaml:60",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "src/ledger/ledgerwriter/k8s/base/ledgerwriter.yaml:55",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "src/ledger/transactionhistory/k8s/base/transactionhistory.yaml:63",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "src/ledgermonolith/init/ledgermonolith.env:3",
+          "how": "literal"
+        }
+      ],
+      "what": "Memory options meant for the JVM of the Java services. Nothing reads it: the images have the entry point that Jib writes, and the VM runs java -jar without it (src/ledgermonolith/init/install-script.sh:118).",
+      "documented_in": [
+        "src/ledger/balancereader/README.md:31",
+        "src/ledger/ledgerwriter/README.md:21",
+        "src/ledger/transactionhistory/README.md:37",
+        "src/ledgermonolith/README.md:27"
+      ]
+    },
+    {
+      "name": "POSTGRES_USERNAME",
+      "secret": false,
+      "units": [
+        "accounts-db"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/helm-postgres-ha/values.yaml:52",
+          "how": "literal"
+        }
+      ],
+      "what": "User the metrics sidecar of Pgpool connects with. The program of the pgpool2_exporter image reads it.",
+      "feature": "metrics of PostgreSQL with autoscaling"
+    },
+    {
+      "name": "POSTGRES_DATABASE",
+      "secret": false,
+      "units": [
+        "accounts-db"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/helm-postgres-ha/values.yaml:59",
+          "how": "literal"
+        }
+      ],
+      "what": "Database the metrics sidecar of Pgpool connects to. The program of the pgpool2_exporter image reads it.",
+      "feature": "metrics of PostgreSQL with autoscaling"
+    },
+    {
+      "name": "PGPOOL_SERVICE",
+      "secret": false,
+      "units": [
+        "accounts-db"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/helm-postgres-ha/values.yaml:61",
+          "how": "literal"
+        }
+      ],
+      "what": "Host name of the Pgpool service whose metrics the sidecar collects. The program of the pgpool2_exporter image reads it.",
+      "feature": "metrics of PostgreSQL with autoscaling"
+    },
+    {
+      "name": "PGPOOL_SERVICE_PORT",
+      "secret": false,
+      "units": [
+        "accounts-db"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/helm-postgres-ha/values.yaml:63",
+          "how": "literal"
+        }
+      ],
+      "what": "Port of the Pgpool service whose metrics the sidecar collects. The program of the pgpool2_exporter image reads it.",
+      "feature": "metrics of PostgreSQL with autoscaling"
+    },
+    {
+      "name": "SSLMODE",
+      "secret": false,
+      "units": [
+        "accounts-db"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/helm-postgres-ha/values.yaml:65",
+          "how": "literal"
+        }
+      ],
+      "what": "TLS mode of the connection of the metrics sidecar to Pgpool. The program of the pgpool2_exporter image reads it.",
+      "feature": "metrics of PostgreSQL with autoscaling"
+    },
+    {
+      "name": "POD_ID",
+      "secret": false,
+      "units": [
+        "accounts-db"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "extras/postgres-hpa/helm-postgres-ha/values.yaml:87",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/helm-postgres-ha/values.yaml:90",
+          "how": "reference"
+        }
+      ],
+      "what": "Identifier of the pod, given by Kubernetes. The command of the prometheus-to-sd sidecar passes it as --pod-id.",
+      "feature": "metrics of PostgreSQL with autoscaling"
+    },
+    {
+      "name": "POD_NAMESPACE",
+      "secret": false,
+      "units": [
+        "accounts-db"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "extras/postgres-hpa/helm-postgres-ha/values.yaml:88",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/helm-postgres-ha/values.yaml:95",
+          "how": "reference"
+        }
+      ],
+      "what": "Namespace of the pod, given by Kubernetes. The command of the prometheus-to-sd sidecar passes it as --namespace-id.",
+      "feature": "metrics of PostgreSQL with autoscaling"
     }
   ],
   "logins": [
@@ -8767,66 +9520,6 @@
       "why": "run_for_env.sh runs cypress run headlessly/headed for CI without cypress open."
     },
     {
-      "class": "other_kind",
-      "unit": "bank-of-anthos",
-      "what": "Lint, maintenance and clean-up commands: make checkstyle (Makefile:75), make upgrade-py-deps (Makefile:93), uv add (docs/development.md:77), addlicense (.github/cloudbuild/ci-pr.yaml:32), skaffold delete (.github/cloudbuild/ci-pr.yaml:89, docs/development.md:168), gcloud container clusters delete (README.md:118), gh pr create (.github/workflows/make-release.yaml:109), the backup and restore plans (extras/backup/README.md:59-102).",
-      "why": "Checking style and licences, updating dependencies, removing deployments, opening a pull request and backing up a cluster have no kind among tests, starts, builds, prepares, debug and deploys."
-    },
-    {
-      "class": "other_kind",
-      "unit": "iac/tf-anthos-gke",
-      "what": "terraform validate (.github/workflows/terraform-validate-ci.yaml:48), terraform plan and terraform destroy (iac/tf-anthos-gke/README.md:24,32).",
-      "why": "Validating, previewing and removing infrastructure have no kind of their own."
-    },
-    {
-      "class": "other_kind",
-      "unit": "iac/tf-multienv-cicd-anthos-autopilot",
-      "what": "terraform validate (.github/workflows/terraform-validate-ci.yaml:48).",
-      "why": "A check of the configuration has no kind of its own."
-    },
-    {
-      "class": "other_kind",
-      "unit": "frontend",
-      "what": "Lint command: uv run pylint --rcfile=../../.pylintrc *.py (src/frontend/skaffold.yaml:34, Makefile:78). It is all that skaffold test runs in the frontend pipeline (src/frontend/cloudbuild.yaml:35).",
-      "why": "Static code style check rather than unit/integration/UI test."
-    },
-    {
-      "class": "other_kind",
-      "unit": "userservice",
-      "what": "Lint command: uv run pylint --rcfile=../../../.pylintrc *.py (src/accounts/userservice/skaffold.yaml:37, Makefile:80).",
-      "why": "Static code style check rather than unit/integration/UI test."
-    },
-    {
-      "class": "other_kind",
-      "unit": "contacts",
-      "what": "Lint command: uv run pylint --rcfile=../../../.pylintrc *.py (src/accounts/contacts/skaffold.yaml:39, Makefile:79).",
-      "why": "Static code style check rather than unit/integration/UI test."
-    },
-    {
-      "class": "other_kind",
-      "unit": "balancereader",
-      "what": "Style and coverage commands: ../../../mvnw checkstyle:check and ../../../mvnw jacoco:report (src/ledger/balancereader/skaffold.yaml:39,50).",
-      "why": "Code style and coverage reporting have no kind of their own."
-    },
-    {
-      "class": "other_kind",
-      "unit": "ledgerwriter",
-      "what": "Style and coverage commands: ../../../mvnw checkstyle:check and ../../../mvnw jacoco:report (src/ledger/ledgerwriter/skaffold.yaml:39,50).",
-      "why": "Code style and coverage reporting have no kind of their own."
-    },
-    {
-      "class": "other_kind",
-      "unit": "transactionhistory",
-      "what": "Style and coverage commands: ../../../mvnw checkstyle:check and ../../../mvnw jacoco:report (src/ledger/transactionhistory/skaffold.yaml:39,50).",
-      "why": "Code style and coverage reporting have no kind of their own."
-    },
-    {
-      "class": "other_kind",
-      "unit": "ledgermonolith",
-      "what": "Clean-up scripts: src/ledgermonolith/scripts/delete-artifacts.sh and teardown-monolith.sh (src/ledgermonolith/README.md:67,69).",
-      "why": "Deleting the artifacts of the bucket and the VM has no kind of its own."
-    },
-    {
       "class": "environment_file",
       "unit": "ledgermonolith",
       "what": "Tracked environment file src/ledgermonolith/init/ledgermonolith.env.",
@@ -8857,16 +9550,10 @@
       "why": "pom.xml:193 sets the spring-boot-maven-plugin mainClass to TransActionHistoryApplication, a class that does not exist (TransactionHistoryApplication.java:39), and POM configuration overrides -Dspring-boot.run.main-class; the service runs only from its Jib image (skaffold.yaml)."
     },
     {
-      "class": "not_established",
-      "unit": "bank-of-anthos",
-      "what": "JVM_OPTS is not in environment.",
-      "why": "The manifests of the Java services (kubernetes-manifests/balance-reader.yaml:79, ledger-writer.yaml:75, transaction-history.yaml:83) and src/ledgermonolith/init/ledgermonolith.env:3 set it, but a search of the tracked files finds no command, script or code that reads it: the images have the entry point Jib writes, and the VM runs java -jar without it (src/ledgermonolith/init/install-script.sh:118)."
-    },
-    {
       "class": "outside_repository",
       "unit": "accounts-db",
-      "what": "The command that installs the PostgreSQL HA chart with extras/postgres-hpa/helm-postgres-ha/values.yaml, and the variables of its metrics sidecars (lines 47-98).",
-      "why": "The guide (extras/postgres-hpa/README.md) and the README beside the values name no chart version nor helm command, and the images that read the variables are third-party."
+      "what": "The command that installs the PostgreSQL HA chart with extras/postgres-hpa/helm-postgres-ha/values.yaml.",
+      "why": "The guide (extras/postgres-hpa/README.md) and the README beside the values name no chart version nor helm command."
     }
   ]
 }

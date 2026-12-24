@@ -749,7 +749,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "deploys",
       "unit": "caprine",
       "root": ".",
       "argv": [
@@ -761,7 +761,7 @@
       "grade": "dichiarato",
       "declared_in": "package.json:29",
       "has": "np --no-publish",
-      "what": "Prepare a release with np --no-publish. This script explicitly disables package publication to npm.",
+      "what": "Starts a release: np raises the version, commits, tags and pushes without publishing to npm; the pushed tag starts build.yml, which packages the app and uploads the packages.",
       "in_daodan": "not measured",
       "needs": {
         "tools": [
@@ -775,6 +775,101 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "caprine",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test:tsc",
+        "&&",
+        "npm",
+        "run",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "npm run test:tsc && npm run lint",
+      "also_in": [
+        "package.json:191"
+      ],
+      "what": "Compiles the TypeScript sources, then runs both linters; it holds no test of the product.",
+      "in_daodan": "not measured",
+      "note": "A husky hook written in package.json runs it before each push."
+    },
+    {
+      "kind": "checks",
+      "unit": "caprine",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "lint:xo",
+        "&&",
+        "npm",
+        "run",
+        "lint:stylelint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:21",
+      "has": "npm run lint:xo && npm run lint:stylelint",
+      "what": "Runs the linters of the sources and of the styles, one after the other.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "caprine",
+      "root": ".",
+      "argv": [
+        "xo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "xo",
+      "also_in": [
+        ".github/workflows/tests.yml:49"
+      ],
+      "what": "Lints the TypeScript sources with xo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "caprine",
+      "root": ".",
+      "argv": [
+        "stylelint",
+        "css/**/*.css"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "stylelint \\\"css/**/*.css\\\"",
+      "also_in": [
+        ".github/workflows/tests.yml:63"
+      ],
+      "what": "Lints the style sheets with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "caprine",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "EyeCantCU/rpmlint-action@v0.1.1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:69",
+      "has": "EyeCantCU/rpmlint-action@v0.1.1",
+      "what": "Lints the RPM spec file with rpmlint.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -843,11 +938,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/build.yml:45",
-        ".github/workflows/build.yml:50",
-        ".github/workflows/build.yml:56"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -876,7 +967,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build.yml:55",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -990,12 +1081,6 @@
       "unit": "caprine",
       "what": "exploring past the sign-in screen and publishing releases require external accounts and credentials",
       "why": "interactive chat flows require a real Facebook Messenger or Workplace account, and release jobs require GitHub, Apple code-signing, Snap Store, and Gemfury secrets"
-    },
-    {
-      "class": "other_kind",
-      "unit": "caprine",
-      "what": "npm test (package.json:23), npm run lint (package.json:21), npm run lint:xo / xo (package.json:19, .github/workflows/tests.yml:49), npm run lint:stylelint / stylelint \"css/**/*.css\" (package.json:20, .github/workflows/tests.yml:63), EyeCantCU/rpmlint-action (.github/workflows/tests.yml:69), husky pre-push hook (package.json:191)",
-      "why": "The test alias runs checks. Lint and pre-push hooks do not implement an automated product test or deployment."
     },
     {
       "class": "not_established",

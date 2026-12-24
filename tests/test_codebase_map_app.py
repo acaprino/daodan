@@ -20,6 +20,7 @@ import time
 from collections import Counter
 from contextlib import closing
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import quote, urlencode
 
 import keyring
@@ -2066,6 +2067,57 @@ def test_the_button_keeps_the_choice_starts_a_chosen_pass_and_follows_its_end_ag
     assert service.ran == [None, "chosen", "none"] and recorded == ["done"] * 3
 
 
+def test_what_the_starts_lack_is_asked_with_the_choices_in_view_and_keeps_none(tmp_path, monkeypatch):
+    """`/api/app/foresee`: the choices as `run` checks them and the names of the values typed reach `plan.foresee`."""
+    from daodan.core import commands
+    service, asked = Choosing(("fresh",)), []
+    service.foresee = lambda *given: asked.append(given) or [{"root": ".", "state": "ready", "reasons": []}]
+    app = launcher.App(tmp_path / "work", environment={})
+    app.context = {"path": str(tmp_path)}
+    monkeypatch.setattr(app, "_active", lambda: (service, "run-1"))
+    typed = [{"root": ".", "names": ["TOKEN"]}]
+    assert app.foresee({"choices": [CI], "typed": typed}) == {"starts": [{"root": ".", "state": "ready", "reasons": []}]}
+    [(run_id, project, choices, names)] = asked
+    assert run_id == "run-1" and (project, choices, names) == (app._project(), [commands._choice(app._project(), CI)], typed)
+    for wrong in ({}, {"choices": {}}, {"choices": [], "typed": [{"root": "."}]}, {"choices": [], "typed": [{"root": ".", "names": [1]}]},
+                  {"choices": [{**CI, "port": 80}]}):
+        with pytest.raises(ValueError):
+            app.foresee(wrong)
+    assert len(asked) == 1 and commands.chosen(app._project()) is None and service.ran == []
+
+
+def test_a_file_of_a_start_is_kept_on_this_computer_only_where_the_start_has_it(tmp_path, monkeypatch):
+    """`/api/app/start-file`: the bytes of a path that a start of the folder has are kept, forgotten on request, and
+    refused for any other path and while an analysis runs."""
+    from daodan.core import commands
+    monkeypatch.setattr(commands, "shared_cache_dir", lambda: tmp_path / "shared")
+    alternative = {"kind": "starts", "root": "web", "files": [{"path": "/keys/public.pem", "saved": False}]}
+    app = launcher.App(tmp_path / "work", environment={})
+    app.context = {"path": str(tmp_path)}
+    service = SimpleNamespace(status=lambda *_, **__: {"plan": {"actions": [{}, {"alternatives": [alternative]}]}})
+    monkeypatch.setattr(app, "_active", lambda: (service, "run-1"))
+    monkeypatch.setattr(app, "state", lambda query: {"run": None})
+    server = app.serve(token="t")
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        port = server.server_address[1]
+        assert _upload(port, "/api/app/start-file?root=web&path=%2Fkeys%2Fpublic.pem", b"\x00key") == (200, {"run": None})
+        assert commands.start_files(app._project()) == {commands.env_slot_key("starts", "web"): {"/keys/public.pem": b"\x00key"}}
+        store = tmp_path / "shared" / commands.START_FILES_FILE
+        assert os.name == "nt" or store.stat().st_mode & 0o777 == 0o600
+        for query, data in (("root=web&path=%2Fetc%2Fpasswd", b"x"), ("root=api&path=%2Fkeys%2Fpublic.pem", b"x"), ("root=web", b"x"),
+                            ("root=web&path=%2Fkeys%2Fpublic.pem", b"x" * (commands.MAX_START_FILE + 1))):
+            assert _upload(port, f"/api/app/start-file?{query}", data)[0] == 400
+        app._following = app.context
+        with pytest.raises(ValueError, match="running"):
+            app.start_file(None, {"root": "web", "path": "/keys/public.pem"})
+        app._following = None
+        app.start_file(None, {"root": "web", "path": "/keys/public.pem"})
+        assert commands.start_files(app._project()) == {}
+    finally:
+        app.close()
+
+
 def test_an_analysis_that_is_over_is_made_again_whatever_its_end_and_refused_while_it_runs(tmp_path, monkeypatch):
     """`/api/app/retry`: a pass that ended fresh too is started again with what the person chose to run, and its end is
     followed again, so the project file gets the new revision; rules and a map recorded before ask no engine."""
@@ -3559,7 +3611,7 @@ def test_replacement_server_rebinds_an_existing_checkout_without_starting_work(t
         assert replacement.context["path"] == str(checkout)
         assert replacement.context["run_id"] == "app-" + commit[:12]
         assert replacement.service is service
-        factory.assert_called_once_with(checkout.parent)
+        factory.assert_called_once_with(checkout.parent, task_environment=replacement._task_environment)
         server = replacement.serve(token="t")
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
@@ -3571,3 +3623,114 @@ def test_replacement_server_rebinds_an_existing_checkout_without_starting_work(t
             server.server_close()
         service.index.assert_not_called()
         service.create_run.assert_not_called()
+
+
+def test_replacement_server_restores_recorded_rev_resumes_running_pass_and_logs_corrupt_marker(tmp_path, monkeypatch, capsys):
+    from unittest.mock import Mock
+
+    commit = "c" * 40
+    url = "https://github.com/demo/shop"
+    checkout = tmp_path / "repositories" / "demo" / "shop" / commit / repository.CHECKOUT
+    checkout.mkdir(parents=True)
+    _sample_project_file(repository.project_path(checkout))
+    service = Mock()
+    service.runs.return_value = {"runs": [{"run_id": "app-" + commit[:12], "readable": True}]}
+    service.status.return_value = {"engine": {"state": "running"}}
+    monkeypatch.setattr(launcher, "MapService", Mock(return_value=service))
+    warmed, followed = threading.Event(), threading.Event()
+    monkeypatch.setattr(launcher.App, "_warm", lambda self: warmed.set())
+    monkeypatch.setattr(launcher.App, "_follow", lambda self: followed.set())
+
+    with closing(launcher.App(tmp_path, environment={}, desktop_session="same")) as first:
+        first.context = {"repository": repository.parse(url), "branch": "main", "commit": commit,
+                         "committed_at": "yesterday", "path": str(checkout)}
+        first.service = service
+        first._remember_selection()
+    with closing(launcher.App(tmp_path, environment={}, desktop_session="same")) as replacement:
+        assert replacement.recorded == {"state": "done", "rev": 1, "cause": None}
+        assert warmed.wait(2)
+        assert followed.wait(2)
+        service.index.assert_not_called()
+        service.create_run.assert_not_called()
+
+    (tmp_path / ".desktop-selection.json").write_text("{broken", encoding="utf-8")
+    with closing(launcher.App(tmp_path, environment={}, desktop_session="same")) as broken:
+        assert broken.context is None
+    assert "restore_selection skipped" in capsys.readouterr().err
+
+
+def test_open_file_prunes_previous_opened_copy(tmp_path):
+    first_sample = _sample_project_file(tmp_path / "one.daodan")
+    second_sample = _sample_project_file(tmp_path / "two.daodan")
+    work = tmp_path / "work"
+    with closing(launcher.App(work, environment={}, desktop_session="one")) as app:
+        first_copy = Path(app.project_open({"path": str(first_sample)})["project"])
+        assert first_copy.is_file()
+        second_copy = Path(app.project_open({"path": str(second_sample)})["project"])
+        assert second_copy.is_file()
+        assert not first_copy.exists()
+        assert list((work / "opened").glob("*.daodan")) == [second_copy]
+
+
+def test_held_caches_engine_catalog_and_opened_commands_until_changed(tmp_path, monkeypatch):
+    from daodan.core import commands as cmd_mod
+    from daodan.core import engines as eng_mod
+
+    sample = _sample_project_file(tmp_path / "shop.daodan")
+    work = tmp_path / "work"
+    catalog_calls = 0
+    listed_calls = 0
+    real_catalog = eng_mod.catalog_profiles
+    real_listed = cmd_mod.listed
+
+    def counting_catalog(*args, **kwargs):
+        nonlocal catalog_calls
+        catalog_calls += 1
+        return real_catalog(*args, **kwargs)
+
+    def counting_listed(*args, **kwargs):
+        nonlocal listed_calls
+        listed_calls += 1
+        return real_listed(*args, **kwargs)
+
+    with closing(launcher.App(work, environment={})) as app:
+        app.project_open({"path": str(sample)})
+        monkeypatch.setattr(eng_mod, "catalog_profiles", counting_catalog)
+        monkeypatch.setattr(cmd_mod, "listed", counting_listed)
+        first = app._held()
+        second = app._held()
+        assert first == second
+        assert catalog_calls == 1
+        assert listed_calls == 1
+        app.configure({"engine": None})
+        catalog_calls = 0
+        app._held()
+        app._held()
+        assert catalog_calls == 1
+        assert listed_calls == 1
+
+
+def test_reading_opens_project_file_once_per_request(tmp_path, monkeypatch):
+    sample = _sample_project_file(tmp_path / "shop.daodan")
+    work = tmp_path / "work"
+    opens = 0
+    real_open = project_file.open_project
+
+    def counting_open(*args, **kwargs):
+        nonlocal opens
+        opens += 1
+        return real_open(*args, **kwargs)
+
+    with closing(launcher.App(work, environment={})) as app:
+        app.project_open({"path": str(sample)})
+        monkeypatch.setattr(project_file, "open_project", counting_open)
+        history = app.project_history({})
+        assert history["head"] == 1
+        assert opens == 1
+
+
+def test_select_refuses_while_follow_is_finalizing(tmp_path):
+    with closing(launcher.App(tmp_path / "work", environment={})) as app:
+        app._finalizing = True
+        with pytest.raises(ValueError, match="work is in progress"):
+            app.select({"url": "https://github.com/demo/shop", "branch": "main"})

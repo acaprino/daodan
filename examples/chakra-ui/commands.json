@@ -83,7 +83,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "chakra-ui",
       "targets": [
         "@chakra-ui/react"
@@ -121,7 +121,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "chakra-ui",
       "targets": [
         "@chakra-ui/www"
@@ -281,7 +281,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@chakra-ui/www",
       "root": "apps/www",
       "argv": [
@@ -332,7 +332,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@chakra-ui/www",
       "root": "apps/www",
       "argv": [
@@ -344,7 +344,7 @@
       "grade": "dichiarato",
       "declared_in": "apps/www/package.json:15",
       "has": "\"generate:icon\": \"pnpm tsx scripts/generate-icon.ts\"",
-      "what": "Generates icon components for the site.",
+      "what": "Writes one component illustration of the site, from the name and the SVG code edited in the script, in components/illustrations, and adds it to the index of that folder.",
       "in_daodan": "not measured"
     },
     {
@@ -2776,6 +2776,744 @@
         "@chakra-ui/react",
         "@chakra-ui/cli"
       ]
+    },
+    {
+      "kind": "checks",
+      "unit": "chakra-ui",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "packages",
+        "--ext",
+        ".ts,.tsx",
+        "--cache"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:29",
+      "has": "eslint packages --ext .ts,.tsx --cache",
+      "also_in": [
+        ".github/workflows/quality.yml:49",
+        "CLAUDE.md:209"
+      ],
+      "what": "Lints the TypeScript sources of the packages with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "chakra-ui",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--check",
+        "packages",
+        "--cache"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:30",
+      "has": "prettier --check packages --cache",
+      "also_in": [
+        ".github/workflows/quality.yml:75",
+        "CLAUDE.md:210"
+      ],
+      "what": "Checks that the files of the packages are formatted with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "chakra-ui",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        "packages",
+        "--cache"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:31",
+      "has": "prettier --write packages --cache",
+      "also_in": [
+        "CLAUDE.md:211"
+      ],
+      "what": "Formats the files of the packages with Prettier.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "chakra-ui",
+      "root": ".",
+      "argv": [
+        "tsgo",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "tsgo --noEmit",
+      "also_in": [
+        ".github/workflows/quality.yml:62",
+        "CLAUDE.md:188",
+        ".claude/agents/github-issue-triage.md:153",
+        ".claude/agents/ark-ui-version-bumper.md:100"
+      ],
+      "what": "Checks the types of the workspace with the native TypeScript compiler, without writing any output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "chakra-ui",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-r",
+        "--parallel",
+        "exec",
+        "rimraf",
+        "dist",
+        "*.log"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:37",
+      "has": "pnpm -r --parallel exec rimraf dist *.log",
+      "what": "Deletes the build output and the log files of every workspace member.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "chakra-ui",
+      "root": ".",
+      "argv": [
+        "find",
+        ".",
+        "-name",
+        "node_modules",
+        "-type",
+        "d",
+        "-prune",
+        "-exec",
+        "rm",
+        "-rf",
+        "{}",
+        "+"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:32",
+      "has": "find . -name node_modules -type d -prune -exec rm -rf {} +",
+      "what": "Deletes every node_modules folder of the repository.",
+      "in_daodan": "not measured",
+      "note": "The dependencies must be installed again after it."
+    },
+    {
+      "kind": "maintains",
+      "unit": "chakra-ui",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-rf",
+        "node_modules/.cache/storybook"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:33",
+      "has": "rm -rf node_modules/.cache/storybook",
+      "what": "Deletes the cache of Storybook.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "chakra-ui",
+      "root": ".",
+      "argv": [
+        "tsx",
+        "scripts/slack.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:38",
+      "has": "tsx scripts/slack.ts",
+      "also_in": [
+        ".github/workflows/release.yml:58"
+      ],
+      "what": "Announces the published version in Slack through a webhook, after a release.",
+      "in_daodan": "not measured",
+      "note": "It needs SLACK_WEBHOOK_URL and sends a real message."
+    },
+    {
+      "kind": "maintains",
+      "unit": "chakra-ui",
+      "root": ".",
+      "argv": [
+        "changeset",
+        "pre",
+        "enter",
+        "next"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:39",
+      "has": "changeset pre enter next",
+      "what": "Puts the changesets in prerelease mode under the tag next.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "chakra-ui",
+      "root": ".",
+      "argv": [
+        "changeset",
+        "pre",
+        "exit",
+        "next"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:40",
+      "has": "changeset pre exit next",
+      "what": "Takes the changesets out of prerelease mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "chakra-ui",
+      "root": ".",
+      "argv": [
+        "changeset",
+        "version"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:41",
+      "has": "changeset version",
+      "also_in": [
+        "CLAUDE.md:217"
+      ],
+      "what": "Applies the pending changesets: raises the versions of the packages and writes their changelogs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "chakra-ui",
+      "root": ".",
+      "argv": [
+        "changeset",
+        "version",
+        "--snapshot",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:43",
+      "has": "changeset version --snapshot dev",
+      "also_in": [
+        "CLAUDE.md:219"
+      ],
+      "what": "Gives the packages with pending changesets a snapshot version for a dev release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "chakra-ui",
+      "root": ".",
+      "argv": [
+        "npx",
+        "commitlint",
+        "--edit",
+        "${1}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/commit-msg:1",
+      "has": "npx commitlint --edit",
+      "what": "Checks the message of a commit against the conventional rules, from the commit-msg hook.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "chakra-ui",
+      "root": ".",
+      "argv": [
+        "npx",
+        "lint-staged"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/pre-commit:1",
+      "has": "npx lint-staged",
+      "what": "Formats the staged source and Markdown files with Prettier, from the pre-commit hook.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the staged files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "chakra-ui",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@v10"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/issue-stale.yml:17",
+      "has": "actions/stale@v10",
+      "what": "Marks as stale and then closes, on a schedule, the issues without activity and the pull requests that carry the label asking for changes or a reproduction.",
+      "in_daodan": "not measured",
+      "note": "The issues labelled roadmap, feature or bug are left out."
+    },
+    {
+      "kind": "checks",
+      "unit": "@chakra-ui/react",
+      "root": "packages/react",
+      "argv": [
+        "tsgo",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:69",
+      "has": "tsgo --noEmit",
+      "what": "Checks the types of the package without writing any output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@chakra-ui/react",
+      "root": "packages/react",
+      "argv": [
+        "rimraf",
+        "dist",
+        ".turbo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:67",
+      "has": "rimraf dist .turbo",
+      "what": "Deletes the build output and the Turbo cache of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@chakra-ui/react",
+      "root": "packages/react",
+      "argv": [
+        "tsx",
+        "../../scripts/conditions.ts",
+        "--restore"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:63",
+      "has": "tsx ../../scripts/conditions.ts --restore",
+      "what": "After the package is packed, puts back the package.json that the prepack script had changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@chakra-ui/charts",
+      "root": "packages/charts",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/charts/package.json:39",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package without writing any output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@chakra-ui/charts",
+      "root": "packages/charts",
+      "argv": [
+        "rimraf",
+        "dist",
+        ".turbo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/charts/package.json:38",
+      "has": "rimraf dist .turbo",
+      "what": "Deletes the build output and the Turbo cache of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@chakra-ui/charts",
+      "root": "packages/charts",
+      "argv": [
+        "tsx",
+        "../../scripts/conditions.ts",
+        "--restore"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/charts/package.json:34",
+      "has": "tsx ../../scripts/conditions.ts --restore",
+      "what": "After the package is packed, puts back the package.json that the prepack script had changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@chakra-ui/cli",
+      "root": "packages/cli",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/cli/package.json:46",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package without writing any output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@chakra-ui/cli",
+      "root": "packages/cli",
+      "argv": [
+        "rimraf",
+        "dist",
+        ".turbo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/cli/package.json:42",
+      "has": "rimraf dist .turbo",
+      "what": "Deletes the build output and the Turbo cache of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@chakra-ui/cli",
+      "root": "packages/cli",
+      "argv": [
+        "tsx",
+        "../../scripts/conditions.ts",
+        "--restore"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/cli/package.json:41",
+      "has": "tsx ../../scripts/conditions.ts --restore",
+      "what": "After the package is packed, puts back the package.json that the prepack script had changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@chakra-ui/codemod",
+      "root": "packages/codemod",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/codemod/package.json:46",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package without writing any output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@chakra-ui/codemod",
+      "root": "packages/codemod",
+      "argv": [
+        "rimraf",
+        "dist",
+        ".turbo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/codemod/package.json:42",
+      "has": "rimraf dist .turbo",
+      "what": "Deletes the build output and the Turbo cache of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@chakra-ui/codemod",
+      "root": "packages/codemod",
+      "argv": [
+        "tsx",
+        "../../scripts/conditions.ts",
+        "--restore"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/codemod/package.json:41",
+      "has": "tsx ../../scripts/conditions.ts --restore",
+      "what": "After the package is packed, puts back the package.json that the prepack script had changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@chakra-ui/panda-preset",
+      "root": "packages/panda-preset",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/panda-preset/package.json:45",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package without writing any output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@chakra-ui/panda-preset",
+      "root": "packages/panda-preset",
+      "argv": [
+        "tsx",
+        "scripts/clean.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/panda-preset/package.json:44",
+      "has": "tsx scripts/clean.ts",
+      "what": "Deletes the theme files that were generated into the sources of the preset.",
+      "in_daodan": "not measured",
+      "note": "It deletes files kept in the repository, which pnpm theme writes again."
+    },
+    {
+      "kind": "maintains",
+      "unit": "@chakra-ui/panda-preset",
+      "root": "packages/panda-preset",
+      "argv": [
+        "tsx",
+        "../../scripts/conditions.ts",
+        "--restore"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/panda-preset/package.json:39",
+      "has": "tsx ../../scripts/conditions.ts --restore",
+      "what": "After the package is packed, puts back the package.json that the prepack script had changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@chakra-ui/www",
+      "root": "apps/www",
+      "argv": [
+        "next",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/www/package.json:10",
+      "has": "next lint",
+      "what": "Is meant to lint the documentation site with the ESLint command of Next.js, which the locked version of Next.js no longer has.",
+      "in_daodan": "not measured",
+      "note": "The lockfile resolves Next.js 16.4.6, and Next.js removed the lint command in version 16, so the script fails."
+    },
+    {
+      "kind": "checks",
+      "unit": "@chakra-ui/www",
+      "root": "apps/www",
+      "argv": [
+        "pnpm",
+        "tsx",
+        "scripts/check-illustrations.tsx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/www/package.json:16",
+      "has": "pnpm tsx scripts/check-illustrations.tsx",
+      "what": "Checks that every component page has an illustration and that its style matches the reference drawing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@chakra-ui/compositions",
+      "root": "apps/compositions",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/compositions/package.json:7",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the compositions without writing any output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@chakra-ui/compositions",
+      "root": "apps/compositions",
+      "argv": [
+        "eslint",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/compositions/package.json:8",
+      "has": "eslint src",
+      "what": "Lints the sources of the compositions with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "sandbox-iframe",
+      "root": "sandbox/iframe",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sandbox/iframe/package.json:9",
+      "has": "eslint .",
+      "what": "Lints the sandbox with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "panda-preset",
+      "root": "sandbox/panda-preset",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sandbox/panda-preset/package.json:9",
+      "has": "eslint .",
+      "what": "Lints the sandbox with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "shadow-dom",
+      "root": "sandbox/shadow-dom",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sandbox/shadow-dom/package.json:9",
+      "has": "eslint .",
+      "what": "Lints the sandbox with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "vite-jsx",
+      "root": "sandbox/vite-jsx",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sandbox/vite-jsx/package.json:9",
+      "has": "eslint .",
+      "what": "Lints the sandbox with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "next-app-streaming",
+      "root": "sandbox/next-app-streaming",
+      "argv": [
+        "tsc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sandbox/next-app-streaming/package.json:10",
+      "has": "tsc",
+      "what": "Checks the types of the sandbox.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "next-app",
+      "root": "sandbox/next-app",
+      "argv": [
+        "tsc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sandbox/next-app/package.json:9",
+      "has": "tsc",
+      "what": "Checks the types of the sandbox.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "next-pages",
+      "root": "sandbox/next-pages",
+      "argv": [
+        "tsc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sandbox/next-pages/package.json:9",
+      "has": "tsc",
+      "what": "Checks the types of the sandbox.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "react-router-ts",
+      "root": "sandbox/react-router",
+      "argv": [
+        "react-router",
+        "typegen",
+        "&&",
+        "tsc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sandbox/react-router/package.json:10",
+      "has": "react-router typegen && tsc",
+      "what": "Generates the types of the routes and checks the types of the sandbox.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "remix-ts",
+      "root": "sandbox/remix-ts",
+      "argv": [
+        "eslint",
+        "--ignore-path",
+        ".gitignore",
+        "--cache",
+        "--cache-location",
+        "./node_modules/.cache/eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sandbox/remix-ts/package.json:10",
+      "has": "eslint --ignore-path .gitignore --cache --cache-location ./node_modules/.cache/eslint .",
+      "what": "Lints the sandbox with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "remix-ts",
+      "root": "sandbox/remix-ts",
+      "argv": [
+        "tsc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sandbox/remix-ts/package.json:12",
+      "has": "tsc",
+      "what": "Checks the types of the sandbox.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3093,7 +3831,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "apps/www/next.config.mjs:47",
           "how": "literal"
         }
@@ -3156,7 +3894,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yml:52",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3166,7 +3904,7 @@
           "how": "secret"
         }
       ],
-      "what": "npm token read through the .npmrc that setup-node writes for registry.npmjs.org; it takes the value of the secret NPM_TOKEN."
+      "what": "npm token that npm reads through the .npmrc setup-node writes for registry.npmjs.org; no line of the project reads it. It takes the value of the secret NPM_TOKEN."
     },
     {
       "name": "USE_EMOTION_REGISTRY",
@@ -3383,110 +4121,14 @@
     {
       "class": "other_kind",
       "unit": "chakra-ui",
-      "what": "lint (package.json:29, CI quality.yml:49), format:check (:30, CI quality.yml:75), format:write (:31), typecheck (:22, CI quality.yml:62), clean, clean:modules, clean:storybook, slack (:38, CI release.yml:58), next:enter, next:exit, version (:41), version:dev, the forwarding scripts react, www, mcp, panda, the hooks commitlint (.husky/commit-msg:1) and lint-staged (.husky/pre-commit:1), and the scheduled actions/stale (.github/workflows/issue-stale.yml:17)",
-      "why": "static checks, cleanup, versioning, a notification, forwarding and issue maintenance have no kind of command"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@chakra-ui/react",
-      "what": "typecheck, clean, postpack",
-      "why": "type check, cleanup and the restore of package.json after packing (prepack is listed)"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@chakra-ui/charts",
-      "what": "typecheck, clean, postpack",
-      "why": "type check, cleanup and the restore of package.json after packing (prepack is listed)"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@chakra-ui/cli",
-      "what": "typecheck, clean, postpack",
-      "why": "type check, cleanup and the restore of package.json after packing (prepack is listed)"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@chakra-ui/codemod",
-      "what": "typecheck, clean, postpack",
-      "why": "type check, cleanup and the restore of package.json after packing (prepack is listed)"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@chakra-ui/panda-preset",
-      "what": "typecheck, clean (tsx scripts/clean.ts), postpack",
-      "why": "type check, cleanup and the restore of package.json after packing (prepack is listed)"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@chakra-ui/www",
-      "what": "lint (next lint), check:illustrations",
-      "why": "lint and a content check"
-    },
-    {
-      "class": "other_kind",
-      "unit": "@chakra-ui/compositions",
-      "what": "typecheck, lint",
-      "why": "type check and lint"
+      "what": "The scripts react, www, mcp and panda (package.json:25-28).",
+      "why": "They only pass a script name to one workspace member through a pnpm filter; the scripts they reach have their own entries."
     },
     {
       "class": "not_established",
       "unit": "@chakra-ui/react-mcp",
       "what": "whether the release script finds its configuration",
       "why": "apps/mcp/scripts/release.sh:32 passes --config ../release-it.json and the script runs in apps/mcp, where that path is apps/release-it.json, a file git ls-files does not have; the configuration is apps/mcp/release-it.json. Only a run tells whether release-it stops or goes on with its defaults"
-    },
-    {
-      "class": "other_kind",
-      "unit": "sandbox-iframe",
-      "what": "lint",
-      "why": "lint"
-    },
-    {
-      "class": "other_kind",
-      "unit": "next-app-streaming",
-      "what": "type-check",
-      "why": "type check"
-    },
-    {
-      "class": "other_kind",
-      "unit": "next-app",
-      "what": "type-check",
-      "why": "type check"
-    },
-    {
-      "class": "other_kind",
-      "unit": "next-pages",
-      "what": "type-check",
-      "why": "type check"
-    },
-    {
-      "class": "other_kind",
-      "unit": "panda-preset",
-      "what": "lint",
-      "why": "lint"
-    },
-    {
-      "class": "other_kind",
-      "unit": "react-router-ts",
-      "what": "typecheck (react-router typegen && tsc)",
-      "why": "type check"
-    },
-    {
-      "class": "other_kind",
-      "unit": "remix-ts",
-      "what": "lint, typecheck",
-      "why": "lint and type check"
-    },
-    {
-      "class": "other_kind",
-      "unit": "shadow-dom",
-      "what": "lint",
-      "why": "lint"
-    },
-    {
-      "class": "other_kind",
-      "unit": "vite-jsx",
-      "what": "lint",
-      "why": "lint"
     },
     {
       "class": "outside_repository",

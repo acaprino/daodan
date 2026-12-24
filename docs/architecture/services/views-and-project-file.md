@@ -241,7 +241,7 @@ describes the destination and the independent result of the project write.
 | Repository | `check`, `select`, `retry`, `state` |
 | Views of the run | `premap`, `entries`, `unlinked`, `paths`, `graph`, `flow`, `symbols`, `source`, `mark` |
 | Project file | `project/history`, `project/object`, `project/records`, `project/field`, `project/conflicts`, `project/edit`, `project/release`, `project/resolve`, `project/confirm`, `project/open`, `project/upload`, `project/save`, `project/network` |
-| Running the project | `command`, `run`, `egress` |
+| Running the project | `command`, `run`, `foresee`, `egress`, `start-file` (an upload of at most 1 MiB, only for [a path a start has](../../specs/module-preparation-and-start.md#before-the-approval)), `start-file/remove` |
 | Engine | `engine`, `engine/harnesses`, `engine/models`, `probe`, `ask`, `ask/stop`, `answer`, `link`, `map` |
 
 The explorer's routes (`live_routes`) are bound to the active service; `/api/view`, `/api/flow` and `/api/symbols`

@@ -610,7 +610,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "tests",
       "unit": "netbox",
       "root": "netbox",
       "argv": [
@@ -638,7 +638,8 @@
       },
       "what": "Writes again the baselines of SQL query counts that the tests compare with.",
       "note": "It must run serially.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "runner": "django test"
     },
     {
       "kind": "prepares",
@@ -894,7 +895,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "netbox",
       "root": ".",
       "argv": [
@@ -950,7 +951,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "netbox",
       "root": "netbox",
       "argv": [
@@ -968,7 +969,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "netbox",
       "root": "netbox",
       "argv": [
@@ -989,7 +990,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "checks",
       "unit": "netbox",
       "root": ".",
       "argv": [
@@ -1260,7 +1261,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "netbox",
       "root": ".",
       "argv": [
@@ -1274,7 +1275,7 @@
       "declared_in": "upgrade.sh:123",
       "has": "remove_stale_contenttypes",
       "inside": "upgrade.sh",
-      "what": "Removes the content types of models that no longer exist.",
+      "what": "Deletes from the database, without asking, the content types of models that no longer exist, together with the rows that refer to them.",
       "in_daodan": "not measured"
     },
     {
@@ -1296,7 +1297,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "netbox",
       "root": ".",
       "argv": [
@@ -1332,7 +1333,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "netbox",
       "root": ".",
       "argv": [
@@ -1357,12 +1358,12 @@
           }
         ]
       },
-      "what": "Recreates the development database and loads a dump into it.",
+      "what": "Drops the local database (netbox, unless the second argument names another) with all its data, creates it again and loads the SQL dump into it.",
       "note": "The line cited is the usage comment of the script.",
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "netbox",
       "root": ".",
       "argv": [
@@ -1384,7 +1385,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "netbox",
       "root": ".",
       "argv": [
@@ -1465,7 +1466,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "netbox",
       "root": "netbox",
       "argv": [
@@ -1539,7 +1540,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "netbox",
       "root": "netbox",
       "argv": [
@@ -1567,7 +1568,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "netbox",
       "root": ".",
       "argv": [
@@ -1602,7 +1603,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "netbox",
       "root": ".",
       "argv": [
@@ -1643,7 +1644,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "netbox",
       "root": ".",
       "argv": [
@@ -2129,7 +2130,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "netbox",
       "root": ".",
       "argv": [
@@ -2161,7 +2162,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "netbox",
       "root": ".",
       "argv": [
@@ -2193,7 +2194,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "netbox",
       "root": ".",
       "argv": [
@@ -2225,7 +2226,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "netbox",
       "root": ".",
       "argv": [
@@ -2257,7 +2258,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "netbox",
       "root": ".",
       "argv": [
@@ -3581,6 +3582,686 @@
       },
       "what": "Starts the release workflow by hand on a tag: it publishes to Test PyPI, as a rehearsal.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "ruff",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:153",
+      "has": "ruff check",
+      "from_docs": true,
+      "also_in": [
+        ".github/workflows/ci.yml:86",
+        ".pre-commit-config.yaml:5",
+        "docs/development/style-guide.md:28",
+        ".claude/skills/prepare-release/SKILL.md:222"
+      ],
+      "what": "Lints the Python code with ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python",
+        "netbox/manage.py",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:13",
+      "has": "python netbox/manage.py check",
+      "what": "Runs the system check of Django on the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python",
+        "netbox/manage.py",
+        "makemigrations",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:161",
+      "has": "python netbox/manage.py makemigrations --check",
+      "also_in": [
+        ".pre-commit-config.yaml:20"
+      ],
+      "what": "Fails when a changed model has no migration.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "coverage",
+        "report"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:239",
+      "has": "coverage report",
+      "also_in": [
+        ".github/workflows/ci.yml:235",
+        ".claude/skills/run-tests/SKILL.md:79"
+      ],
+      "what": "Prints the coverage report of the test run, after coverage combine has joined its data.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "twine",
+        "check",
+        "dist/*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:94",
+      "has": "twine check dist/*",
+      "also_in": [
+        "docs/development/building-the-package.md:55"
+      ],
+      "what": "Checks the metadata and the README of the built packages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python",
+        "scripts/verify_dependencies.py"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:138",
+      "has": "python scripts/verify_dependencies.py",
+      "also_in": [
+        "docs/development/building-the-package.md:80",
+        "docs/development/release-checklist.md:116",
+        ".claude/skills/prepare-release/SKILL.md:99"
+      ],
+      "what": "Checks that the pinned requirements agree with the constraints of base_requirements.txt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python",
+        "scripts/verify_release_tag.py",
+        "$TAG",
+        "dist/*.whl"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:108",
+      "has": "python scripts/verify_release_tag.py \"$TAG\" dist/*.whl",
+      "what": "Checks that the tag of the release matches the version of the built wheel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python",
+        "scripts/verify_sdist_contents.py",
+        "dist/*.tar.gz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:180",
+      "has": "python scripts/verify_sdist_contents.py dist/*.tar.gz",
+      "also_in": [
+        "docs/development/building-the-package.md:74"
+      ],
+      "what": "Checks the files that the source distribution holds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python",
+        "scripts/verify_wheel_contents.py",
+        "dist/*.whl"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:150",
+      "has": "python scripts/verify_wheel_contents.py dist/*.whl",
+      "also_in": [
+        ".github/workflows/release.yml:189",
+        "docs/development/building-the-package.md:73"
+      ],
+      "what": "Checks that the wheel holds the data and only the configuration files it must ship.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python",
+        "scripts/verify_wheel_metadata.py",
+        "dist/*.whl"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:147",
+      "has": "python scripts/verify_wheel_metadata.py dist/*.whl",
+      "also_in": [
+        ".github/workflows/release.yml:188",
+        "docs/development/building-the-package.md:67"
+      ],
+      "what": "Checks the metadata of the built wheel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "scripts/verify-openapi.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/verify-openapi.sh:16",
+      "has": "if diff -u \"$SCHEMA_FILE\" \"$TEMP_FILE\"; then",
+      "what": "Generates the OpenAPI schema and fails when it differs from the stored one.",
+      "in_daodan": "not measured",
+      "note": "No workflow or page at the commit runs it."
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": "netbox/netbox",
+      "argv": [
+        "python3",
+        "../generate_secret_key.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/installation/3-netbox.md:192",
+      "has": "python3 ../generate_secret_key.py",
+      "from_docs": true,
+      "also_in": [
+        "docs/installation/3-netbox.md:138"
+      ],
+      "what": "Prints a random key for the secret key of the configuration.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "/opt/netbox/venv/bin/netbox",
+        "secret-key"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/installation/3b-python-package.md:126",
+      "has": "sudo /opt/netbox/venv/bin/netbox secret-key",
+      "from_docs": true,
+      "also_in": [
+        ".github/workflows/release.yml:220"
+      ],
+      "what": "Prints a random key for the secret key of a package installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python3",
+        "netbox/manage.py",
+        "nbshell"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/administration/management-commands.md:26",
+      "has": "python3 netbox/manage.py nbshell",
+      "from_docs": true,
+      "also_in": [
+        "AGENTS.md:151",
+        "docs/administration/netbox-shell.md:8",
+        "docs/configuration/system.md:79"
+      ],
+      "what": "Opens the interactive shell of NetBox with its models loaded.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python3",
+        "netbox/manage.py",
+        "syncdatasource",
+        "<name>",
+        "[<name>",
+        "...]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/administration/management-commands.md:149",
+      "has": "python3 netbox/manage.py syncdatasource <name> [<name> ...]",
+      "from_docs": true,
+      "also_in": [
+        "docs/administration/management-commands.md:150"
+      ],
+      "what": "Synchronises the named data sources with their remote origin; --all takes every one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python3",
+        "netbox/manage.py",
+        "runscript",
+        "<module.ScriptName>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/administration/management-commands.md:133",
+      "has": "python3 netbox/manage.py runscript <module.ScriptName>",
+      "from_docs": true,
+      "what": "Runs a custom script on the data of an instance.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python3",
+        ".claude/skills/draft-release-notes/render_release_notes.py",
+        "X.Y.Z",
+        "--format",
+        "release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".claude/skills/draft-release-notes/SKILL.md:149",
+      "has": "python3 .claude/skills/draft-release-notes/render_release_notes.py X.Y.Z --format release",
+      "from_docs": true,
+      "also_in": [
+        ".claude/skills/draft-release-notes/SKILL.md:148",
+        ".claude/skills/publish-release/SKILL.md:64",
+        ".claude/skills/prepare-release/SKILL.md:253"
+      ],
+      "what": "Renders the body of the GitHub release from the release notes in the documentation; with --format pr the body of the release pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "gh",
+        "issue",
+        "comment",
+        "$ISSUE_NUMBER",
+        "--repo",
+        "$GITHUB_REPOSITORY",
+        "--body-file",
+        "body.md"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/claude-issue-triage.yml:214",
+      "has": "gh issue comment \"$ISSUE_NUMBER\" --repo \"$GITHUB_REPOSITORY\" --body-file body.md",
+      "also_in": [
+        ".github/workflows/claude-issue-triage.yml:41"
+      ],
+      "what": "Posts the triage verdict of Claude as a comment of a new issue; an earlier step lists the last releases with gh release list for it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "gh",
+        "issue",
+        "reopen",
+        "$ISSUE",
+        "--comment",
+        "This issue was closed as completed without a milestone assigned, and has been reopened automatically."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/enforce-milestone.yml:36",
+      "has": "gh issue reopen \"$ISSUE\" --comment",
+      "what": "Reopens an issue that was closed as completed without a milestone.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "gh",
+        "issue",
+        "close",
+        "$NUMBER",
+        "--reason",
+        "not planned",
+        "--comment",
+        "$COMMENT"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/enforce-issue-labels.yml:29",
+      "has": "gh issue close \"$NUMBER\" --reason \"not planned\" --comment \"$COMMENT\"",
+      "also_in": [
+        ".github/workflows/enforce-issue-labels.yml:30"
+      ],
+      "what": "Closes a new issue that has no label; the next line locks it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "gh",
+        "run",
+        "list",
+        "--workflow",
+        "ci.yml",
+        "--branch",
+        "main",
+        "--limit",
+        "3",
+        "--json",
+        "headSha,status,conclusion"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".claude/skills/prepare-release/SKILL.md:45",
+      "has": "gh run list --workflow ci.yml --branch main --limit 3 --json headSha,status,conclusion",
+      "from_docs": true,
+      "also_in": [
+        ".claude/skills/publish-release/SKILL.md:24",
+        ".claude/skills/publish-release/SKILL.md:53",
+        ".claude/skills/publish-release/SKILL.md:83",
+        ".claude/skills/publish-release/SKILL.md:84",
+        ".claude/skills/publish-release/SKILL.md:85"
+      ],
+      "what": "Reads the state of the last CI runs of main before a release; the publication skill does the same for the release runs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "gh",
+        "run",
+        "view",
+        "<run id>",
+        "--repo",
+        "netbox-community/netbox",
+        "--log-failed"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".claude/skills/publish-release/pypi-recovery.md:10",
+      "has": "gh run view <run id> --repo netbox-community/netbox --log-failed",
+      "from_docs": true,
+      "also_in": [
+        ".claude/skills/publish-release/pypi-recovery.md:26"
+      ],
+      "what": "Reads the log of a failed publication run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "gh",
+        "run",
+        "rerun",
+        "<run id>",
+        "--repo",
+        "netbox-community/netbox",
+        "--job",
+        "<publish job id>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".claude/skills/publish-release/pypi-recovery.md:35",
+      "has": "gh run rerun <run id> --repo netbox-community/netbox --job <publish job id>",
+      "from_docs": true,
+      "what": "Runs again the publication job of a failed release run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "gh",
+        "issue",
+        "list",
+        "--milestone",
+        "vX.Y.Z",
+        "--state",
+        "all",
+        "--limit",
+        "200",
+        "--json",
+        "number,title,state,stateReason,labels,url"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".claude/skills/draft-release-notes/SKILL.md:15",
+      "has": "gh issue list --milestone vX.Y.Z --state all --limit 200",
+      "from_docs": true,
+      "also_in": [
+        ".claude/skills/draft-release-notes/SKILL.md:66"
+      ],
+      "what": "Lists the issues of the milestone of a release, to draft its notes; the skill then reads single issues with gh issue view.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "gh",
+        "issue",
+        "edit",
+        "N",
+        "--milestone",
+        "vX.Y.(Z+1)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".claude/skills/publish-release/SKILL.md:135",
+      "has": "gh issue edit N --milestone vX.Y.(Z+1)",
+      "from_docs": true,
+      "also_in": [
+        ".claude/skills/prepare-release/SKILL.md:51",
+        ".claude/skills/draft-release-notes/SKILL.md:40"
+      ],
+      "what": "Moves an open issue to the milestone of the next release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "gh",
+        "issue",
+        "view",
+        "<number>",
+        "--json",
+        "state,assignees"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:299",
+      "has": "gh issue view <number> --json state,assignees",
+      "from_docs": true,
+      "what": "Reads whether an issue is open and assigned before a pull request is opened for it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "netbox/project-static",
+      "root": "netbox/project-static",
+      "argv": [
+        "yarn",
+        "format:scripts",
+        "&&",
+        "yarn",
+        "format:styles"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "netbox/project-static/package.json:15",
+      "has": "yarn format:scripts && yarn format:styles",
+      "also_in": [
+        "netbox/project-static/package.json:16",
+        "netbox/project-static/package.json:17"
+      ],
+      "what": "Formats the TypeScript sources and the style sheets with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "netbox/project-static",
+      "root": "netbox/project-static",
+      "argv": [
+        "prettier",
+        "-w",
+        "src/**/*.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "netbox/project-static/package.json:16",
+      "has": "prettier -w src/**/*.ts",
+      "what": "Formats the TypeScript sources with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "netbox/project-static",
+      "root": "netbox/project-static",
+      "argv": [
+        "prettier",
+        "-w",
+        "styles/**/*.scss"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "netbox/project-static/package.json:17",
+      "has": "prettier -w styles/**/*.scss",
+      "what": "Formats the style sheets with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "netbox/project-static",
+      "root": "netbox/project-static",
+      "argv": [
+        "yarn",
+        "validate:types",
+        "&&",
+        "yarn",
+        "validate:lint",
+        "&&",
+        "yarn",
+        "validate:formatting"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "netbox/project-static/package.json:18",
+      "has": "yarn validate:types && yarn validate:lint && yarn validate:formatting",
+      "also_in": [
+        ".pre-commit-config.yaml:35"
+      ],
+      "what": "Runs the type check, the lint and the format check of the front end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "netbox/project-static",
+      "root": "netbox/project-static",
+      "argv": [
+        "eslint",
+        "./src/**/*.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "netbox/project-static/package.json:19",
+      "has": "eslint ./src/**/*.ts",
+      "what": "Lints the TypeScript sources with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "netbox/project-static",
+      "root": "netbox/project-static",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "netbox/project-static/package.json:20",
+      "has": "tsc --noEmit",
+      "what": "Type checks the front end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "netbox/project-static",
+      "root": "netbox/project-static",
+      "argv": [
+        "yarn",
+        "validate:formatting:scripts",
+        "&&",
+        "yarn",
+        "validate:formatting:styles"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "netbox/project-static/package.json:21",
+      "has": "yarn validate:formatting:scripts && yarn validate:formatting:styles",
+      "also_in": [
+        "netbox/project-static/package.json:23",
+        "netbox/project-static/package.json:22"
+      ],
+      "what": "Checks the format of the scripts and of the style sheets, one script for each.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3686,12 +4367,12 @@
       "default_in": "netbox/manage.py:6",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "netbox/manage.py:6",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "netbox/netbox/cli.py:92",
           "how": "literal"
         }
@@ -3738,6 +4419,11 @@
         {
           "where": "docs",
           "at": "docs/development/getting-started.md:204",
+          "how": "literal"
+        },
+        {
+          "at": "netbox/utilities/tests/test_query_counts.py:90",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -4066,7 +4752,7 @@
         "tests",
         "release"
       ],
-      "read_in": ".github/workflows/release.yml:307",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4076,7 +4762,7 @@
           "how": "literal"
         }
       ],
-      "what": "Lets the smoke test import its configuration from scripts."
+      "what": "Lets the smoke test import its configuration from scripts. The Python interpreter reads it."
     },
     {
       "name": "POSTGRES_CONTAINER",
@@ -4136,7 +4822,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/ci.yml:145",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4323,7 +5009,10 @@
       "units": [
         "netbox"
       ],
-      "used_for": [],
+      "used_for": [
+        "checks",
+        "maintains"
+      ],
       "read_in": ".github/scripts/triage_issue.py:207",
       "required": true,
       "default_in": null,
@@ -4347,7 +5036,9 @@
       "units": [
         "netbox"
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": ".github/scripts/triage_issue.py:37",
       "required": false,
       "default_in": ".github/scripts/triage_issue.py:37",
@@ -4364,7 +5055,10 @@
       "name": "GITHUB_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks",
+        "maintains"
+      ],
       "read_in": ".github/workflows/vouch-check-pr.yml:32",
       "required": true,
       "default_in": null,
@@ -4386,8 +5080,10 @@
       "name": "GH_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": [],
-      "read_in": ".github/workflows/claude-issue-triage.yml:36",
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4417,7 +5113,7 @@
           "how": "secret"
         }
       ],
-      "what": "The token of the workflow run, for the gh commands."
+      "what": "The token of the workflow run, for the gh commands. The gh command itself reads it."
     },
     {
       "name": "QUERY_PROMPT",
@@ -4425,7 +5121,9 @@
       "units": [
         "netbox"
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": ".github/scripts/triage_issue.py:143",
       "required": false,
       "feature": "search of possible duplicates",
@@ -4445,7 +5143,9 @@
       "units": [
         "netbox"
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": ".github/scripts/triage_issue.py:210",
       "required": true,
       "default_in": null,
@@ -4464,7 +5164,9 @@
       "units": [
         "netbox"
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": ".github/scripts/triage_issue.py:232",
       "required": false,
       "default_in": null,
@@ -4483,7 +5185,9 @@
       "units": [
         "netbox"
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": ".github/scripts/triage_issue.py:233",
       "required": false,
       "default_in": null,
@@ -4502,7 +5206,9 @@
       "units": [
         "netbox"
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         ".github/scripts/triage_issue.py:168",
         ".github/workflows/claude-issue-triage.yml:41",
@@ -4519,7 +5225,9 @@
       "units": [
         "netbox"
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": ".github/scripts/triage_issue.py:73",
       "required": false,
       "default_in": null,
@@ -4551,7 +5259,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docs/development/translations.md:36",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4561,14 +5269,16 @@
           "how": "variable"
         }
       ],
-      "what": "The API token of a maintainer on Transifex, read by its client."
+      "what": "The API token of a maintainer on Transifex, read by its client. The client is the tx command."
     },
     {
       "name": "GH_REPO",
       "secret": false,
       "units": [],
-      "used_for": [],
-      "read_in": ".github/workflows/enforce-milestone.yml:21",
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4589,7 +5299,9 @@
       "name": "NUMBER",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": ".github/workflows/enforce-issue-labels.yml:29",
       "required": true,
       "default_in": null,
@@ -4606,7 +5318,9 @@
       "name": "COMMENT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": ".github/workflows/enforce-issue-labels.yml:29",
       "required": true,
       "default_in": null,
@@ -4623,7 +5337,9 @@
       "name": "ISSUE",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": ".github/workflows/enforce-milestone.yml:28",
       "required": true,
       "default_in": null,
@@ -4640,7 +5356,9 @@
       "name": "ISSUE_NUMBER",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": ".github/workflows/claude-issue-triage.yml:214",
       "required": true,
       "default_in": null,
@@ -4657,7 +5375,9 @@
       "name": "VERDICT_JSON",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": ".github/workflows/claude-issue-triage.yml:212",
       "required": true,
       "default_in": null,
@@ -4945,14 +5665,8 @@
     {
       "class": "other_kind",
       "unit": "netbox",
-      "what": "ruff check (CI action, pre-commit and AGENTS.md), manage.py check and makemigrations --check, coverage combine and report, twine check, scripts/verify_dependencies.py, verify_release_tag.py, verify_sdist_contents.py, verify_wheel_contents.py and verify_wheel_metadata.py, scripts/verify-openapi.sh, generate_secret_key.py and netbox secret-key, manage.py nbshell, syncdatasource and runscript, the rendering of the release notes, gh release list, gh run and gh issue commands of the workflows and of the skills.",
-      "why": "Lint, checks, printed values, shells and operations on data or on issues are none of the six kinds; AGENTS.md:154 and 155 also name mkdocs serve and mkdocs build, which the project left for Zensical (mkdocs.yml:1)."
-    },
-    {
-      "class": "other_kind",
-      "unit": "netbox/project-static",
-      "what": "yarn format, format:scripts, format:styles, validate, validate:lint, validate:types, validate:formatting and its two parts.",
-      "why": "Format, lint and type check; CI and pre-commit run validate."
+      "what": "mkdocs serve and mkdocs build (AGENTS.md:154-155).",
+      "why": "The project left MkDocs for Zensical, whose commands have their entries."
     },
     {
       "class": "port_not_declared",

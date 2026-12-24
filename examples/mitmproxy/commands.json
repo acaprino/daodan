@@ -100,7 +100,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "mitmproxy@.",
       "targets": [
         "mitmproxy@.",
@@ -114,10 +114,10 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/autofix.yml:26",
       "has": "run: web/gen/all",
-      "what": "Regenerate the files both modules share from the Python code: options, backend constants, web columns and flow fixtures, by running every web/gen/*.py.",
+      "what": "Regenerates the files both modules share, by running every web/gen/*.py: the options, the backend constants and the state and flow fixtures of the web interface from the Python code, and mitmproxy/tools/web/web_columns.py from the TypeScript columns.",
       "in_daodan": "not measured",
       "configured_in": "web/gen/all:7",
-      "note": "Each script in web/gen imports the mitmproxy package, so the Python environment comes first.",
+      "note": "All the scripts in web/gen but web_columns.py import the mitmproxy package, so the Python environment comes first.",
       "needs": {
         "commands": [
           {
@@ -1293,7 +1293,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "mitmproxy@.",
       "root": "mitmproxy/contrib/kaitaistruct",
       "argv": [
@@ -1385,7 +1385,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "docs/scripts/clirecording",
       "targets": [
         "docs"
@@ -2713,6 +2713,251 @@
       },
       "what": "Copy the error page and robots.txt into a new, empty S3 bucket of the documentation; it is needed once.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "mitmproxy@.",
+      "root": ".",
+      "argv": [
+        "ruff",
+        "check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:306",
+      "has": "\"ruff\", \"check\",  \".\"",
+      "also_in": [
+        ".github/workflows/main.yml:35"
+      ],
+      "what": "Lints the Python code with ruff (tox -e lint).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "mitmproxy@.",
+      "root": ".",
+      "argv": [
+        "mypy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:314",
+      "has": "mypy",
+      "also_in": [
+        ".github/workflows/main.yml:35"
+      ],
+      "what": "Checks the types of the Python code with mypy (tox -e mypy).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "mitmproxy@.",
+      "root": ".",
+      "argv": [
+        "ruff",
+        "check",
+        "--fix-only",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:325",
+      "has": "\"ruff\", \"check\", \"--fix-only\", \".\"",
+      "also_in": [
+        ".github/workflows/autofix.yml:23"
+      ],
+      "what": "Corrects the lint errors of the Python code that ruff can fix by itself (first command of tox -e fix).",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
+    },
+    {
+      "kind": "checks",
+      "unit": "mitmproxy@.",
+      "root": ".",
+      "argv": [
+        "ruff",
+        "format",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:326",
+      "has": "\"ruff\", \"format\", \".\"",
+      "also_in": [
+        ".github/workflows/autofix.yml:24"
+      ],
+      "what": "Formats the Python code with ruff (second command of tox -e fix).",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
+    },
+    {
+      "kind": "maintains",
+      "unit": "mitmproxy@.",
+      "root": ".",
+      "argv": [
+        "uv",
+        "lock"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/autofix.yml:19",
+      "has": "uv lock",
+      "what": "Brings uv.lock up to date with pyproject.toml; the autofix workflow commits the change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mitmproxy@.",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:63",
+      "has": "codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5",
+      "what": "Uploads the coverage report of the tests to Codecov.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mitmproxy@web",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:175",
+      "has": "codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5",
+      "what": "Uploads the coverage report of the tests to Codecov.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "release/docker",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:300",
+      "has": "actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8",
+      "what": "Publishes the provenance attestation of the image that the job has just pushed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "mitmproxy@.",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:352",
+      "has": "actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8",
+      "what": "Publishes the provenance attestation of the binaries to release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "mitmproxy@.",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "mhils/workflows/.github/workflows/alls-green.yml@589b2878317d2d57c315c5825f9a1cfe9c76a7c3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:231",
+      "has": "mhils/workflows/.github/workflows/alls-green.yml@589b2878317d2d57c315c5825f9a1cfe9c76a7c3",
+      "what": "Fails when one of the test and build jobs of the workflow has failed; only the Windows installer may be skipped.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mitmproxy@.",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "autofix-ci/action@c5b2d67aa2274e7b5a18224e8171550871fc7e4a"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/autofix.yml:41",
+      "has": "autofix-ci/action@c5b2d67aa2274e7b5a18224e8171550871fc7e4a",
+      "what": "Commits to the pull request the corrections that the earlier steps made to the format, the lint, the lockfile and the generated files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "mitmproxy@.",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "mhils/add-pr-ref-in-changelog@6df8cd5a0c4d0a8c0353b663153d4a36384054f4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/autofix.yml:39",
+      "has": "mhils/add-pr-ref-in-changelog@6df8cd5a0c4d0a8c0353b663153d4a36384054f4",
+      "what": "Adds the number of the pull request to its line of the changelog.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "mitmproxy@web",
+      "root": "web",
+      "argv": [
+        "prettier",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:7",
+      "has": "prettier --write .",
+      "also_in": [
+        ".github/workflows/autofix.yml:36",
+        "web/README.md:16"
+      ],
+      "what": "Formats the web interface with Prettier.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "mitmproxy@web",
+      "root": "web",
+      "argv": [
+        "eslint",
+        "--fix",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:8",
+      "has": "eslint --fix .",
+      "also_in": [
+        ".github/workflows/autofix.yml:33"
+      ],
+      "what": "Lints the web interface with ESLint and corrects what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
     }
   ],
   "environment": [
@@ -2764,7 +3009,13 @@
       "required": false,
       "feature": "case-sensitive regex flow filters",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "test/mitmproxy/test_flowfilter.py:289",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "When set to 1, compiles flowfilter regular expressions case-sensitively instead of IGNORECASE."
     },
     {
@@ -2857,7 +3108,13 @@
       "required": false,
       "feature": "pytest test isolation checks",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "test/mitmproxy/utils/test_asyncio_utils.py:17",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Set automatically by pytest to filter cross-test log records and annotate asyncio tasks."
     },
     {
@@ -3495,7 +3752,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/main.yml:277",
+      "read_in": null,
       "required": false,
       "feature": "image annotations",
       "default_in": null,
@@ -3564,6 +3821,16 @@
           "where": "script",
           "at": "release/docker/docker-entrypoint.sh:24",
           "how": "literal"
+        },
+        {
+          "at": "test/mitmproxy/addons/test_savehar.py:243",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "test/mitmproxy/test_types.py:86",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Home folder in which the default configuration folder ~/.mitmproxy is found; the image sets it when it leaves root."
@@ -3600,7 +3867,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docs/scripts/clirecording/Dockerfile:5",
+      "read_in": null,
       "required": false,
       "feature": "console recordings",
       "default_in": null,
@@ -3611,7 +3878,7 @@
           "how": "literal"
         }
       ],
-      "what": "Language of the programs in the image that records the tutorials."
+      "what": "Language of the programs in the image that records the tutorials. Their C library's message translation reads it, no line of the project does."
     },
     {
       "name": "TERM",
@@ -3622,7 +3889,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docs/scripts/clirecording/Dockerfile:6",
+      "read_in": null,
       "required": false,
       "feature": "console recordings",
       "default_in": null,
@@ -3633,7 +3900,7 @@
           "how": "literal"
         }
       ],
-      "what": "Terminal type in the image that records the tutorials."
+      "what": "Terminal type in the image that records the tutorials. Its terminal programs, such as tmux, read it; no line of the project does."
     },
     {
       "name": "MITMPROXY_OUTFILE",
@@ -3692,13 +3959,13 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "test/individual_coverage.py:66",
+      "read_in": null,
       "required": false,
       "feature": "per-file coverage check",
       "default_in": "test/individual_coverage.py:66",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/individual_coverage.py:66",
           "how": "reference"
         }
@@ -3714,18 +3981,18 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "web/setup-global-jest.js:2",
+      "read_in": null,
       "required": false,
       "feature": "web tests",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "web/setup-global-jest.js:2",
           "how": "literal"
         }
       ],
-      "what": "Time zone of the Jest tests, set to UTC for every run."
+      "what": "Time zone of the Jest tests, set to UTC for every run. Node reads it."
     }
   ],
   "logins": [
@@ -3819,18 +4086,6 @@
     }
   ],
   "gaps": [
-    {
-      "class": "other_kind",
-      "unit": "mitmproxy@.",
-      "what": "Lint, types, formatting and maintenance of the Python code: tox -e lint (ruff check), tox -e mypy, tox -e fix (ruff check --fix-only and ruff format), uv lock; and the CI steps that upload coverage to Codecov (main.yml:63 and 175), write provenance attestations (main.yml:300 and 352), check the jobs (main.yml:231) and commit the automatic fixes (autofix.yml:39 and 41)",
-      "why": "Declared in pyproject.toml:305-328, main.yml and autofix.yml. None of them installs, builds, runs, tests, debugs or publishes the product, so they have no kind."
-    },
-    {
-      "class": "other_kind",
-      "unit": "mitmproxy@web",
-      "what": "Web UI formatting (npm run prettier -> prettier --write .) and lint autofix (npm run eslint -> eslint --fix .) in web/package.json",
-      "why": "Declared in web/package.json:7-8 and called by autofix.yml:33 and 36: format and lint have no kind."
-    },
     {
       "class": "no_ui_tests",
       "unit": "mitmproxy@.",

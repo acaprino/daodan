@@ -1593,6 +1593,323 @@
       "in_daodan": "not measured",
       "source": "project",
       "grade": "dichiarato"
+    },
+    {
+      "kind": "checks",
+      "unit": "NetNewsWire",
+      "root": ".",
+      "argv": [
+        "swiftlint",
+        "lint",
+        "--strict",
+        "--reporter",
+        "github-actions-logging"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:28",
+      "has": "swiftlint lint --strict --reporter github-actions-logging",
+      "what": "Lints the Swift sources with SwiftLint; a warning is an error.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "NetNewsWire",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "swiftlint"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:25",
+      "has": "brew install swiftlint",
+      "what": "Installs SwiftLint for the lint job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "NetNewsWire",
+      "root": ".",
+      "argv": [
+        "./buildscripts/fail_on_warnings.sh",
+        "$build_log"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:64",
+      "has": "./buildscripts/fail_on_warnings.sh \"$build_log\"",
+      "also_in": [
+        ".github/workflows/ci.yml:110"
+      ],
+      "what": "Reads the log of the build and fails when the code of the project gave warnings.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "NetNewsWire",
+      "root": ".",
+      "argv": [
+        "xcrun",
+        "-sdk",
+        "macosx",
+        "swift",
+        "buildscripts/VerifyNoBS.swift",
+        "--xcode",
+        "${PROJECT_DIR}/${PROJECT_NAME}.xcodeproj/project.pbxproj"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:1148",
+      "has": "xcrun -sdk macosx swift buildscripts/VerifyNoBS.swift",
+      "what": "During the build, checks that the Xcode project file holds no build settings, which belong in the xcconfig files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "NetNewsWire",
+      "root": ".",
+      "argv": [
+        "$CLEAN_SCRIPT",
+        "$file"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "buildscripts/clean_swift_whitespace.sh:20",
+      "has": "\"$CLEAN_SCRIPT\" \"$file\"",
+      "what": "Cleans the lines made only of white space in all the Swift files, one file at a time, with clean_whitespace.rb.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
+    },
+    {
+      "kind": "checks",
+      "unit": "NetNewsWire",
+      "root": ".",
+      "argv": [
+        "scripts/check_localization_comments.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/check_localization_comments.py:1",
+      "has": "#!/usr/bin/env python3",
+      "what": "Looks for localized strings that are used with more than one comment and fails when it finds one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "NetNewsWire",
+      "root": ".",
+      "argv": [
+        "cat",
+        "$filename"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "buildscripts/crash-logs.sh:4",
+      "has": "cat $filename",
+      "what": "Prints the crash reports of the app that are on the machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "NetNewsWire",
+      "root": "scripts",
+      "argv": [
+        "./symbolicate_crash_simple.sh",
+        "MacCrash.log"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/README_SYMBOLICATION.md:9",
+      "has": "./symbolicate_crash_simple.sh MacCrash.log",
+      "from_docs": true,
+      "what": "Turns the addresses of a crash log in text format into names of functions and lines.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "NetNewsWire",
+      "root": "scripts",
+      "argv": [
+        "./symbolicate_json_crash.sh",
+        "crash.log"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/README_SYMBOLICATION.md:12",
+      "has": "./symbolicate_json_crash.sh crash.log",
+      "from_docs": true,
+      "what": "Turns the addresses of a crash log in JSON format into names of functions and lines.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "NetNewsWire",
+      "root": "scripts",
+      "argv": [
+        "./symbolicate_all_crashes.sh",
+        "/path/to/crash/logs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/README_SYMBOLICATION.md:15",
+      "has": "./symbolicate_all_crashes.sh /path/to/crash/logs",
+      "from_docs": true,
+      "what": "Symbolicates all the crash logs of a folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "NetNewsWire",
+      "root": "scripts",
+      "argv": [
+        "./symbolicate_crash.sh",
+        "MacCrash.log",
+        "~/Library/Developer/Xcode/Archives/2024-11-28/MyApp.xcarchive"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/README_SYMBOLICATION.md:96",
+      "has": "./symbolicate_crash.sh MacCrash.log ~/Library/Developer/Xcode/Archives/2024-11-28/MyApp.xcarchive",
+      "from_docs": true,
+      "what": "Symbolicates a crash log with the symbols of a given Xcode archive.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "NetNewsWire",
+      "root": ".",
+      "argv": [
+        "cleanPrefsAndData",
+        "[--debug",
+        "|",
+        "--release",
+        "|",
+        "--all]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/cleanPrefsAndData:4",
+      "has": "cleanPrefsAndData [--debug | --release | --all]",
+      "what": "Deletes the preferences and the data of the macOS app, by default only those of the debug build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "NetNewsWire",
+      "root": ".",
+      "argv": [
+        "find",
+        "Modules",
+        "-type",
+        "d",
+        "-name",
+        ".build",
+        "-prune",
+        "-exec",
+        "rm",
+        "-rf",
+        "{}",
+        "+"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/delete-build-folders-from-modules:8",
+      "has": "find Modules -type d -name .build -prune -exec rm -rf {} +",
+      "what": "Deletes the build folders of the Swift packages in Modules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "NetNewsWire",
+      "root": ".",
+      "argv": [
+        "rsync",
+        "-a",
+        "--delete",
+        "$SOURCE_APP",
+        "$REMOTE_HOST:Desktop/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "buildscripts/copy_to_intel.sh:16",
+      "has": "rsync -a --delete \"$SOURCE_APP\" \"$REMOTE_HOST:Desktop/\"",
+      "also_in": [
+        "buildscripts/build-and-copy-to-intel.sh:9"
+      ],
+      "what": "Copies the built app to the Desktop of another Mac on the local network, to try it there.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "NetNewsWire",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "xcode",
+        "type": "ProfileAction"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire.xcscheme:131",
+      "has": "ProfileAction",
+      "what": "Opens the macOS app in Instruments, built in Release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "NetNewsWire",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "xcode",
+        "type": "AnalyzeAction"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire.xcscheme:148",
+      "has": "AnalyzeAction",
+      "what": "Runs the static analyzer of Xcode on the macOS app, in Debug.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "NetNewsWire-iOS",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "xcode",
+        "type": "ProfileAction"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire-iOS.xcscheme:88",
+      "has": "ProfileAction",
+      "also_in": [
+        "NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire iOS Share Extension.xcscheme:81"
+      ],
+      "what": "Opens the iOS app in Instruments, built in Release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "NetNewsWire-iOS",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "xcode",
+        "type": "AnalyzeAction"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire-iOS.xcscheme:105",
+      "has": "AnalyzeAction",
+      "also_in": [
+        "NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire iOS Share Extension.xcscheme:100"
+      ],
+      "what": "Runs the static analyzer of Xcode on the iOS app, in Debug.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1828,10 +2145,7 @@
         "builds",
         "tests"
       ],
-      "read_in": [
-        "buildscripts/quiet_build_and_test.sh:22",
-        "buildscripts/quiet_build_and_test.sh:31"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1846,7 +2160,7 @@
           "how": "literal"
         }
       ],
-      "what": "Set to disable in quiet_build_and_test.sh to suppress verbose Apple OS activity logging during builds and tests."
+      "what": "Set to disable in quiet_build_and_test.sh to suppress verbose Apple OS activity logging during builds and tests. The logging system of Apple reads it in the programs that xcodebuild starts."
     },
     {
       "name": "ENCRYPTION_SECRET",
@@ -1999,7 +2313,9 @@
       "name": "DEBUG",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "debug"
+      ],
       "read_in": [
         "scripts/symbolicate_crash.sh:29"
       ],
@@ -2018,10 +2334,10 @@
       "name": "DEVELOPER_DIR",
       "secret": false,
       "units": [],
-      "used_for": [],
-      "read_in": [
-        "scripts/symbolicate_crash_simple.sh:176"
+      "used_for": [
+        "debug"
       ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2397,12 +2713,6 @@
       "unit": "NetNewsWire-iOS",
       "what": "iOS app has no XCUITest target",
       "why": "Tests/NetNewsWire-iOSTests contains only three Swift Testing unit test files."
-    },
-    {
-      "class": "other_kind",
-      "unit": "NetNewsWire",
-      "what": "Lint, formatting, source checks, crash symbolication, cleaning and copies to a test Mac have no kind of command",
-      "why": "swiftlint lint --strict and its installation (.github/workflows/ci.yml:28, :25), buildscripts/fail_on_warnings.sh, buildscripts/VerifyNoBS.swift (a build phase of the macOS app), buildscripts/clean_swift_whitespace.sh with clean_whitespace.rb, scripts/check_localization_comments.py, buildscripts/crash-logs.sh and the four scripts/symbolicate_*.sh, scripts/cleanPrefsAndData, scripts/delete-build-folders-from-modules, and buildscripts/copy_to_intel.sh, which sends the app with rsync to one Mac on the author's network and publishes nothing; the Profile and Analyze actions of the shared schemes, which open Instruments or the static analyzer (NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire.xcscheme:131, :148)."
     },
     {
       "class": "secret_in_source",

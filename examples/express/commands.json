@@ -1607,6 +1607,138 @@
       },
       "configured_in": "package.json:85",
       "note": "The job authenticates with the OIDC token of GitHub Actions (id-token: write, .github/workflows/npm-publish.yml:21): no npm credential is named. Nothing is installed, built or tested in this job."
+    },
+    {
+      "kind": "checks",
+      "unit": "express",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:92",
+      "has": "eslint .",
+      "also_in": [
+        ".github/workflows/ci.yml:42"
+      ],
+      "what": "Checks the JavaScript code with ESLint (npm run lint).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "express",
+      "root": ".",
+      "argv": [
+        "eslint",
+        ".",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:93",
+      "has": "eslint . --fix",
+      "what": "Corrects what ESLint can correct in the JavaScript code (npm run lint:fix).",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
+    },
+    {
+      "kind": "maintains",
+      "unit": "express",
+      "root": ".",
+      "argv": [
+        "find",
+        "./coverage",
+        "-name",
+        "lcov.info",
+        "-exec",
+        "printf",
+        "-a %q\\n",
+        "{}",
+        ";",
+        "|",
+        "xargs",
+        "lcov",
+        "-o",
+        "./lcov.info"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:112",
+      "has": "find ./coverage -name lcov.info -exec printf '-a %q\\n' {} \\; | xargs lcov -o ./lcov.info",
+      "also_in": [
+        ".github/workflows/legacy.yml:96"
+      ],
+      "what": "Merges the coverage reports of the test jobs into one file with lcov.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "express",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:115",
+      "has": "coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329",
+      "also_in": [
+        ".github/workflows/legacy.yml:99"
+      ],
+      "what": "Sends the merged coverage report to Coveralls.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "express",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql.yml:74",
+      "has": "github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370",
+      "what": "Scans the code for security problems with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "express",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ossf/scorecard-action@fa7117db83c52d787ae5a89f350999701505d78e"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/scorecard.yml:40",
+      "has": "ossf/scorecard-action@fa7117db83c52d787ae5a89f350999701505d78e",
+      "what": "Judges the security practices of the repository with OpenSSF Scorecard.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "express",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/scorecard.yml:70",
+      "has": "github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370",
+      "what": "Sends the results of Scorecard to the code scanning page of GitHub.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1633,22 +1765,22 @@
       "default_in": "lib/application.js:91",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/support/env.js:2",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "test/app.js:77",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "test/app.js:93",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "test/app.js:109",
           "how": "empty"
         },
@@ -1656,6 +1788,11 @@
           "where": "docs",
           "at": "examples/error-pages/index.js:23",
           "how": "literal"
+        },
+        {
+          "at": "test/app.js:81",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "The app's env setting: development by default, production turns the view cache on and the verbose errors of the error-pages example off, and the tests set test to silence logs."
@@ -1676,7 +1813,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/support/env.js:3",
           "how": "literal"
         }
@@ -1805,12 +1942,6 @@
     }
   ],
   "gaps": [
-    {
-      "class": "other_kind",
-      "unit": "express",
-      "what": "eslint . (package.json:92, run by npm run lint at .github/workflows/ci.yml:42) and eslint . --fix (package.json:93); the lcov merge (.github/workflows/ci.yml:112, .github/workflows/legacy.yml:96) and the Coveralls upload (.github/workflows/ci.yml:115, .github/workflows/legacy.yml:99); the CodeQL analysis (.github/workflows/codeql.yml:74) and the OpenSSF Scorecard run with its SARIF upload (.github/workflows/scorecard.yml:40, :70)",
-      "why": "lint, coverage reporting and security analysis have no kind among the commands; the actions have no command line of the project"
-    },
     {
       "class": "port_not_declared",
       "unit": "express",

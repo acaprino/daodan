@@ -32,7 +32,7 @@ from daodan.core.analysis_services import AppResult, Observer, control_observers
 from daodan.core import dynamic, preparation
 from daodan.core.dynamic import javascript
 from daodan.core.dynamic import python as python_tests
-from daodan.core.dynamic import module_runtime, passive_run, runner, zap
+from daodan.core.dynamic import module_runtime, passive_run, recipe, runner, zap
 from daodan.core.preparation import node_runtime
 from daodan.core.indexers import typescript
 from daodan.core.paths import inside
@@ -59,7 +59,6 @@ family = runner.family
 _unprepared = runner.unprepared
 _jvm = runner.jvm_build
 _stated = runner.stated_toolchains
-_beside = runner.beside
 _command = runner.command_text
 _crates = runner.crates_root
 _chains = runner.chains
@@ -73,7 +72,6 @@ _jvm_started = runner.jvm_started
 _text = runner.read_text
 _marks = runner.marks
 _tail = runner.tail
-_examples = runner.examples
 _image_service = runner.image_service
 _merge_services = runner.merge_services
 
@@ -161,17 +159,10 @@ def ui_roots(ui_record: dict | None) -> set[str] | None:
 
 
 def chosen(record: dict) -> dict[str, dict]:
-    """The start the exploration runs in each folder of `record['starts']`: user then project, `start` before `dev`/`run`
-    before `image`, never `proposto`."""
-    from daodan.core.commands import GRADES
-    from daodan.core.dynamic import _start_priority, rank
-    found: dict[str, dict] = {}
-    for entry in sorted(
-        (entry for entry in record.get("starts", []) if entry.get("grade") != GRADES["assistant"]),
-        key=lambda entry: (rank(entry), _start_priority(entry)),
-    ):
-        found.setdefault(entry["root"], entry)
-    return found
+    """The start that runs in each folder of `record['starts']` where the person chose none, by the rule of the App's
+    preselection (`dynamic._defaults`)."""
+    from daodan.core.dynamic import _defaults, slot
+    return {one["root"]: one for one in _defaults((slot(one)[0], one) for one in record.get("starts") or ()).values()}
 
 
 def builds_of(record: dict) -> dict[str, dict]:
@@ -192,6 +183,9 @@ def _picked(record: dict, picked: list[dict]) -> dict[str, dict]:
     """The `starts` entry of each folder whose alternative (`dynamic.offered`) is among `picked`."""
     from daodan.core.dynamic import _same, slot, source
     found: dict[str, dict] = {}
+    by_folder: dict[str, list[dict]] = {}
+    for one in picked:
+        by_folder.setdefault(one["root"], []).append(one)
     for entry in record.get("starts", []):
         named = {
             "kind": "starts",
@@ -202,7 +196,7 @@ def _picked(record: dict, picked: list[dict]) -> dict[str, dict]:
             "argv": entry.get("argv"),
             **({"proposed_by": entry["proposed_by"]} if "proposed_by" in entry else {}),
         }
-        if any(_same(one, named) for one in picked):
+        if any(_same(one, named) for one in by_folder.get(named["root"], ())):
             found.setdefault(entry["root"], entry)
     return found
 
@@ -402,6 +396,7 @@ def plan(
     ui_record: dict | None = None,
     verify: bool = False,
     checks: list[dict] | None = None,
+    needs: recipe.Needs | None = None,
 ) -> dict:
     """Plan container process starts and optional browser exploration from `record`, `units`, and optional `ui_record`.
 
@@ -411,7 +406,7 @@ def plan(
     """
     from daodan.core import premap
     from daodan.core.commands import GRADES
-    from daodan.core.dynamic import passive_requested
+    from daodan.core.dynamic import deployment, given_port, passive_requested
 
     builds = builds_of(record)
     preselected = chosen(record)
@@ -491,8 +486,13 @@ def plan(
                 {"ui_status": "no_ui", "explore": False} if is_no_ui else
                 ({"ui_status": "app_ui", "explore": bool(explore)} if ui_by_root is not None else {})
             )
+            # the port the person gave wins: the only one an image that declares none can have before it is built
+            port = given_port(entry, choices)
+            deployed = None if port else deployment.port(record, entry)
             planned_entry = {
-                **entry, "surface": on, "family": kind, **({"build": build} if build else {}),
+                **entry, **({"port": port} if port else {}),
+                **({"port": deployed[0], "port_declared_in": deployed[1]} if deployed else {}),
+                "surface": on, "family": kind, **({"build": build} if build else {}),
                 # A web probe is the default even for an unknown CLI. Only an actual web target requires HTTP.
                 **({("requires_http" if own or held.get(norm_root) else "surface_defaulted"): True} if on == WEB else {}),
                 "seeds": _pages(pages, root),
@@ -537,7 +537,10 @@ def plan(
     } | left_out
     gaps += _deferred(units, quiet) + _declared_deferred(record, units, left_out)
     gaps += _ui_deferred(ui_by_root, quiet, gaps)
-    beside = _beside(record, apps, project=project, choices=choices)
+    needs = needs or recipe.Needs(record, project, choices)
+    if project is not None or choices is not None:
+        apps = [needs.deployed(one) for one in apps]
+    beside = needs.together(apps)
     node = any(one["family"] == "node" for one in apps)
     return {
         "apps": apps,
@@ -1225,6 +1228,7 @@ def explore(
                              observed_entries, technologies, ui_context)
     from daodan.core.dynamic import execution_cache
 
+    needs = recipe.Needs(record_, project, choices)
     planned = plan(
         record_,
         explore=True,
@@ -1236,7 +1240,9 @@ def explore(
         ui_record=ui_context.recorded(manifest),
         verify=picked is not None or choices is not None,
         checks=checks,
+        needs=needs,
     )
+    attempts = recipe.predict(folder, record_, planned, project, picked, choices, digest, needs)
     cache = Path(folder) / "explore.json"
     drivers = hashlib.sha256()
     prep_files = sorted(Path(runner.preparation.__file__).resolve().parent.glob("*.py"))
@@ -1248,10 +1254,19 @@ def explore(
                  javascript.PLAYWRIGHT_PREPARE, python_tests.RECORDER,
                  runner.preparation.libraries.TABLE):
         drivers.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())
-    user_vars = list(planned["beside"].get("user_vars") or ())
-    for per in (planned["beside"].get("per_app") or {}).values():
-        user_vars.extend(per.get("user_vars") or ())
+    per_app = planned["beside"].get("per_app")
+    beside_entries = [planned["beside"], *(per_app.values() if isinstance(per_app, dict) else (per_app or ()))]
+    user_vars = []
     secret_hashes = {}
+    for beside in beside_entries:
+        if not isinstance(beside, dict):
+            continue
+        user_vars.extend(beside.get("user_vars") or ())
+        if beside.get("user_files"):
+            supplied = commands.start_files(str(Path(project).resolve()))
+            for root, path, _ in beside["user_files"]:
+                if data := (supplied.get(commands.env_slot_key("starts", root)) or {}).get(path):
+                    secret_hashes[f"{root}:{path}"] = hashlib.sha256(data).hexdigest()
     if user_vars:
         all_user = commands.env_values(str(Path(project).resolve()))
         for root, var_name in dict.fromkeys(tuple(item) for item in user_vars):
@@ -1274,11 +1289,14 @@ def explore(
     try:
         kept = json.loads(cache.read_text(encoding="utf-8"))
         if choices is None and graph_key is not None and kept["key"] == key and planned["apps"]:
-            return {**kept["result"], "reused": True}
+            again = {**kept["result"], "reused": True}
+            recipe.ended(folder, attempts, planned, again)
+            return again
     except (OSError, ValueError, KeyError, TypeError):
         pass
     cache.unlink(missing_ok=True)
-    seen = observe(project, planned, folder, engine, **({"report": report} if report else {}))
+    seen = recipe.recorded(folder, attempts, planned, lambda: observe(
+        project, planned, folder, engine, **({"report": report} if report else {})))
     if isinstance(seen.get("sites"), dict):  # each start's calls replace only those it gave before
         seen["sites"] = startup(folder, digest, seen["sites"])
     seen["kept"] = record(manifest, planned, folder, digest, read=seen["state"] != "failed")

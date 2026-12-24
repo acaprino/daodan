@@ -287,7 +287,7 @@ def consolidate_links(
 
     try:
         brief_data = system_brief.brief(manifest, saved_rules)
-        brief_text = system_brief.render(brief_data, limit=12_000)
+        brief_text = system_brief.fit(brief_data, {}, limit=12_000)["brief"]
     except Exception:  # noqa: BLE001
         brief_text = ""
 
@@ -589,8 +589,9 @@ def consolidate_system_map(
 
     if needs_map and not cancelled():
         try:
-            brief_val = system_brief.brief(manifest, saved_rules)
-            brief_text = system_brief.render(brief_val, limit=14_000)
+            # Rebuild after validating the link rules so the map sees their store and route evidence.
+            brief_data = system_brief.brief(manifest, saved_rules)
+            brief_text = system_brief.fit(brief_data, {}, limit=14_000)["brief"]
             ref_path = Path(__file__).resolve().parent.parent / "references" / "system-map.md"
             ref_text = ref_path.read_text(encoding="utf-8")[:10_000] if ref_path.is_file() else ""
             map_schema = {

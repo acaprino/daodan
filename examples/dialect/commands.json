@@ -21,7 +21,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "Dialect",
       "root": ".",
       "argv": [
@@ -687,6 +687,44 @@
       "configured_in": "build-aux/flatpak/app.drey.Dialect.Devel.json:44",
       "what": "The same CI step asks flatpak-builder to run the tests of the Dialect module, the three Meson validation tests.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Dialect",
+      "root": ".",
+      "argv": [
+        "ruff",
+        "check",
+        "--select",
+        "I",
+        "--fix",
+        "&&",
+        "ruff",
+        "format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:14",
+      "has": "ruff check --select I --fix && ruff format",
+      "from_docs": true,
+      "what": "Sorts the imports and formats the Python sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Dialect",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "codespell-project/actions-codespell@master"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:11",
+      "has": "codespell-project/actions-codespell@master",
+      "what": "Looks for spelling mistakes in the files of the repository.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -861,12 +899,6 @@
       "unit": "dialect",
       "what": "no debug command for the app or the search provider",
       "why": "the README, CONTRIBUTING.md, Meson and the Flatpak manifests declare none, .zed/settings.json holds only file types, and there is no .vscode, .run or .idea folder"
-    },
-    {
-      "class": "other_kind",
-      "unit": "Dialect",
-      "what": "ruff check --select I --fix && ruff format (CONTRIBUTING.md:14); codespell (.github/workflows/CI.yml:11)",
-      "why": "lint, import sorting, formatting and spell checking are none of the six kinds"
     },
     {
       "class": "outside_repository",

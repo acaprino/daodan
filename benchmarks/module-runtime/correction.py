@@ -50,6 +50,7 @@ def laid(before: dict, after: dict, roots: set[str]) -> dict:
                     + [gap for gap in after.get("gaps") or () if gap.get("path") is None or gap["path"] in came],
             "network_decisions": [*(before.get("network_decisions") or ()), *(after.get("network_decisions") or ())],
             "logs": {**(before.get("logs") or {}), **(after.get("logs") or {})},
+            "attempts": after.get("attempts") or before.get("attempts") or [],  # one record for the VM: it only grows
             "reports": reports}
 
 
@@ -124,6 +125,7 @@ def correct(result: dict, model: dict, ask: Callable[[dict, dict[str, str]], dic
         if again.get("state") != "ran":  # the plan that gave `result` is still `model`
             if again.get("cause"):
                 turn["cause"] = again["cause"]
+            result = {**result, "attempts": again.get("attempts") or result.get("attempts") or []}
             return result, model, history, f"run_{again.get('state')}"
         returned = {app["root"] for app in turn["apps"]} & reports.keys()
         if missing := reports.keys() - returned:

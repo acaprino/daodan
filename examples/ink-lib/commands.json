@@ -727,6 +727,58 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "ink",
+      "root": ".",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:24",
+      "has": "tsc --noEmit",
+      "also_in": [
+        "package.json:21"
+      ],
+      "what": "Checks the types of the sources without writing any output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ink",
+      "root": ".",
+      "argv": [
+        "xo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "xo",
+      "also_in": [
+        "package.json:21"
+      ],
+      "what": "Lints the sources with xo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ink",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "prettier --write .",
+      "what": "Formats all the files of the repository with Prettier.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
     }
   ],
   "environment": [
@@ -755,12 +807,12 @@
           "at": "readme.md:3078"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/devtools.tsx:61"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/exit.tsx:156"
         }
@@ -789,19 +841,24 @@
           "at": "readme.md:3097"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/screen-reader.tsx:124"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/screen-reader.tsx:139"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/screen-reader.tsx:634"
+        },
+        {
+          "at": "test/screen-reader.tsx:119",
+          "where": "test",
+          "how": "variable"
         }
       ]
     },
@@ -829,47 +886,47 @@
           "at": "readme.md:3275"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/helpers/run.ts:22"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/helpers/term.ts:23"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/render.tsx:184"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/render.tsx:269"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/devtools.tsx:59"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/exit-signals.tsx:32"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/issue-973-static-commit.tsx:28"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/components.tsx:1510"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/render.tsx:984"
         }
@@ -905,7 +962,7 @@
           "at": "test/test.env:1"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/render.tsx:256"
         }
@@ -916,11 +973,7 @@
       "what": "Read by Node.js itself: the example and benchmark npm scripts and the PTY tests silence the warnings of the processes they start.",
       "secret": false,
       "required": false,
-      "read_in": [
-        "package.json:25",
-        "package.json:26",
-        "test/helpers/run.ts:25"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "ink"
@@ -942,42 +995,42 @@
           "at": "package.json:26"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/helpers/run.ts:25"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/helpers/term.ts:21"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/render.tsx:187"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/render.tsx:981"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/devtools.tsx:63"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/exit.tsx:98"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/exit-signals.tsx:34"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/issue-973-static-commit.tsx:26"
         }
@@ -1001,19 +1054,24 @@
       ],
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/terminal-resize.tsx:176"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/terminal-resize.tsx:217"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/terminal-resize.tsx:240"
+        },
+        {
+          "at": "test/terminal-resize.tsx:167",
+          "where": "test",
+          "how": "variable"
         }
       ]
     },
@@ -1035,14 +1093,19 @@
       ],
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/terminal-resize.tsx:178"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "test/terminal-resize.tsx:219"
+        },
+        {
+          "at": "test/terminal-resize.tsx:168",
+          "where": "test",
+          "how": "variable"
         }
       ]
     },
@@ -1064,7 +1127,7 @@
       ],
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "how": "variable",
           "at": "test/render.tsx:608"
         }
@@ -1077,12 +1140,6 @@
       "class": "no_login",
       "what": "Application account or credential setup",
       "why": "Rendering uses local process streams and the optional inspector connects to a local port without credentials. No file of src, examples or test reads or sends an account, a password or an access token."
-    },
-    {
-      "class": "other_kind",
-      "unit": "ink",
-      "what": "typecheck (package.json:24), lint with xo (package.json:22) and format with prettier (package.json:23).",
-      "why": "A type check, a lint and a formatter are none of the six kinds. npm test runs the first two before the tests."
     },
     {
       "class": "not_established",

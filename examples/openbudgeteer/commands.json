@@ -486,7 +486,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "OpenBudgeteer.Core.Data.MySql.Migrations",
       "root": "OpenBudgeteer.Core.Data",
       "argv": [
@@ -522,7 +522,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "OpenBudgeteer.Core.Data.Postgres.Migrations",
       "root": "OpenBudgeteer.Core.Data",
       "argv": [
@@ -1560,6 +1560,89 @@
         ]
       },
       "note": "Runs after the image of the web app is published (line 122); the step ends without doing anything when the release already exists (line 136)."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "grep",
+        "-qF",
+        "Version: ${VERSION} (",
+        "OpenBudgeteer.Blazor/Shared/MainLayout.razor"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-release.yml:35",
+      "has": "grep -qF \"Version: ${VERSION} (\" OpenBudgeteer.Blazor/Shared/MainLayout.razor",
+      "what": "Checks that the layout of the web app shows the version of the tag.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "awk",
+        "-v",
+        "ver=${VERSION}",
+        "/^## / && $2 == ver { found=1 } END { exit !found }",
+        "CHANGELOG.md"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-release.yml:40",
+      "has": "awk -v ver=\"${VERSION}\" '/^## / && $2 == ver { found=1 } END { exit !found }' CHANGELOG.md",
+      "what": "Checks that CHANGELOG.md has a section for the version of the tag.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "tag",
+        "-l",
+        "|",
+        "grep",
+        "-E",
+        "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$",
+        "|",
+        "sort",
+        "-V",
+        "|",
+        "tail",
+        "-n",
+        "1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-release.yml:46",
+      "has": "git tag -l",
+      "what": "Finds the highest release tag, to decide whether the images of this version also get the tag latest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "view",
+        "${VERSION}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-release.yml:136",
+      "has": "gh release view \"${VERSION}\"",
+      "what": "Looks whether the GitHub release of the version exists already, so that the workflow does not create it again.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2012,7 +2095,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "examples/compose-mariadb.yaml:24",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2177,7 +2260,7 @@
       "default_in": "OpenBudgeteer.Blazor/appsettings.json:4",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "OpenBudgeteer.Blazor/Properties/launchSettings.json:23",
           "how": "literal"
         }
@@ -2200,27 +2283,27 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "OpenBudgeteer.Blazor/Properties/launchSettings.json:15",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "OpenBudgeteer.Blazor/Properties/launchSettings.json:22",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "OpenBudgeteer.API/Properties/launchSettings.json:17",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "OpenBudgeteer.API/Properties/launchSettings.json:27",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "OpenBudgeteer.API/Properties/launchSettings.json:34",
           "how": "literal"
         }
@@ -2235,7 +2318,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "examples/compose-mariadb.yaml:35",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2250,7 +2333,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of root of the MariaDB container."
+      "what": "Password of root of the MariaDB container. The image reads it."
     },
     {
       "name": "MARIADB_DATABASE",
@@ -2259,7 +2342,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test.yml:29",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2269,7 +2352,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database of the MariaDB container of the test workflow."
+      "what": "Database of the MariaDB container of the test workflow. The image reads it."
     },
     {
       "name": "MARIADB_USER",
@@ -2278,7 +2361,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test.yml:30",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2288,7 +2371,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the MariaDB container of the test workflow."
+      "what": "User of the MariaDB container of the test workflow. The image reads it."
     },
     {
       "name": "MARIADB_PASSWORD",
@@ -2297,7 +2380,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test.yml:31",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2307,7 +2390,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the user of the MariaDB container of the test workflow."
+      "what": "Password of the user of the MariaDB container of the test workflow. The image reads it."
     },
     {
       "name": "MYSQL_ROOT_PASSWORD",
@@ -2316,7 +2399,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "examples/compose-mysql.yaml:35",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2326,7 +2409,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of root of the MySQL container."
+      "what": "Password of root of the MySQL container. The image reads it."
     },
     {
       "name": "POSTGRES_USER",
@@ -2335,7 +2418,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "examples/compose-postgres.yaml:33",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2345,7 +2428,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the PostgreSQL container."
+      "what": "User of the PostgreSQL container. The image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -2354,7 +2437,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "examples/compose-postgres.yaml:34",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2364,7 +2447,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the user of the PostgreSQL container."
+      "what": "Password of the user of the PostgreSQL container. The image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -2373,7 +2456,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "examples/compose-postgres.yaml:35",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2383,7 +2466,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database of the PostgreSQL container."
+      "what": "Database of the PostgreSQL container. The image reads it."
     },
     {
       "name": "TARGETARCH",
@@ -2452,7 +2535,7 @@
         "builds",
         "starts"
       ],
-      "read_in": "Dockerfile:4",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2486,7 +2569,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "API.Dockerfile:4",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2496,7 +2579,7 @@
           "how": "literal"
         }
       ],
-      "what": "Tells the .NET runtime that it is in a container; read by the runtime, not by the project."
+      "what": "Says that the program runs in a container. The Data Protection library of ASP.NET Core can read it, no line of the project does."
     },
     {
       "name": "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT",
@@ -2505,7 +2588,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "API.Dockerfile:5",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2623,10 +2706,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/docker-image-release.yml:136",
-        ".github/workflows/docker-image-release.yml:143"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2636,7 +2716,7 @@
           "how": "reference"
         }
       ],
-      "what": "Token of the workflow for the gh command."
+      "what": "Token of the workflow for the gh command. gh reads it itself."
     },
     {
       "name": "VERSION",
@@ -2817,12 +2897,6 @@
       "unit": "OpenBudgeteer.Blazor",
       "what": "The port of the launch profile Docker.",
       "why": "The profile publishes every port and names none (OpenBudgeteer.Blazor/Properties/launchSettings.json:31)."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "The checks of the release workflow before publication: the version of the tag against the layout of the web app and CHANGELOG.md, the search of the highest tag, and gh release view.",
-      "why": "They only read files, tags and releases (.github/workflows/docker-image-release.yml:35, :40, :46 and :136): none installs, builds, tests or publishes."
     },
     {
       "class": "not_established",

@@ -443,7 +443,7 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
     runs, out_dir = planned["runs"], Path(out_dir)
     if not runs:
         return {"state": "ran", "sites": [], "runs": [], "gaps": [], "facts": {}}  # the plan's gaps say why
-    chains = preparation.toolchains(list(planned.get("toolchains") or ()))
+    chains = preparation.toolchains(list(planned.get("toolchains") or ()), required=("dotnet",))
     sdk = chains if chains["lines"] else preparation.setup(["dotnet"])  # the stated SDK, else the pin
     prepare, execute = scripts(runs, sdk["lines"])
     sources = {f"{AGENT}/{path.relative_to(RECORD).as_posix()}": path for path in sorted(RECORD.rglob("*"))

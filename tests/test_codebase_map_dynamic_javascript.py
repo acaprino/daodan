@@ -318,8 +318,8 @@ def test_fastapi_s_playwright_tests_run_as_before(tmp_path):
     played = Played({}, {"execute.log": "DAODAN-DYNAMIC 0 exit 1 3\nDAODAN-DYNAMIC 1 exit 1 2\n"})
     observe(tmp_path, played, runs=planned["runs"], files=files)
     execute = played.given["command"][-1]
-    assert "\nrun 0 . npm test\n" in execute
-    assert f"\nrun 1 frontend npm test {observer.IN}/{observer.PLAYWRIGHT_CONTROLS.name}\n" in execute
+    assert " run 0 . npm test\n" in execute
+    assert f" run 1 frontend npm test {observer.IN}/{observer.PLAYWRIGHT_CONTROLS.name}\n" in execute
 
 
 def test_a_script_that_runs_bun_has_the_bun_the_project_declares(tmp_path):
@@ -344,7 +344,7 @@ def test_a_run_declared_by_another_script_runs_that_script(tmp_path):
     result = observe(tmp_path, played, runs=planned["runs"])
     execute = played.given["command"][-1]
     assert f'timeout -k 30 {observer.LIMIT} "$3" run "$4"' in execute
-    assert "\nrun 0 . npm test\n" in execute and "\nrun 1 . npm frontend:test\n" in execute
+    assert " run 0 . npm test\n" in execute and " run 1 . npm frontend:test\n" in execute
     assert [test["declared_in"] for test in result["runs"]] == ["package.json#scripts.test",
                                                                  "package.json#scripts.frontend:test"]
     assert any(gap["detail"].startswith("npm run frontend:test in . exited with code 1") for gap in result["gaps"])
@@ -432,11 +432,11 @@ def test_recorded_package_scripts_use_the_manager_of_each_restore(tmp_path):
     result = observe(tmp_path, played, runs=tests, files=files, roots=["", "packages/web", "tools", "other", "api"])
     prepare, execute = played.given["prepare"][-1], played.given["command"][-1]
     assert "corepack enable" in prepare and "pnpm yarn" in prepare
-    assert "\nrun 0 packages/web pnpm test\n" in execute
-    assert "\nrun 1 tools yarn test\n" in execute
-    assert "\nrun 2 other npm test\n" in execute
-    assert "\nbun_run 3 api 'exec bun run test'\n" in execute
-    assert "\nscript 4 packages/web 'exec npm run chosen'\n" in execute
+    assert " run 0 packages/web pnpm test\n" in execute
+    assert " run 1 tools yarn test\n" in execute
+    assert " run 2 other npm test\n" in execute
+    assert " bun_run 3 api 'exec bun run test'\n" in execute
+    assert " script 4 packages/web 'exec npm run chosen'\n" in execute
     assert any(gap["detail"].startswith("pnpm run test in packages/web") for gap in result["gaps"])
 
 
@@ -549,8 +549,8 @@ def test_the_tests_run_as_declared_under_the_recorder_and_only_in_the_container(
     assert "DYN_TEST_INSPECTOR=1" in execute and "DYN_TEST_INSPECTOR" not in prepare
     assert "DYN_ROOT=/work" in execute and "DYN_BABEL=/daodan/state/tools/npm/lib/node_modules/@babel/core" in execute
     assert "TURBO_ENV_MODE=loose" in execute  # Turborepo's tasks get the recorder's variables too
-    assert execute.index("CIRCLE_NODE_TOTAL") < execute.index("\nrun 0 . npm test\n")
-    assert f'timeout -k 30 {observer.LIMIT} "$3" run "$4"' in execute and "\nrun 0 . npm test\n" in execute
+    assert execute.index("CIRCLE_NODE_TOTAL") < execute.index(" run 0 . npm test\n")
+    assert f'timeout -k 30 {observer.LIMIT} "$3" run "$4"' in execute and " run 0 . npm test\n" in execute
     assert "npm ci" not in execute and "npm install" not in execute
     assert played.inputs["/daodan/state/in/javascript_record.js"] == observer.RECORDER
     assert given["outputs"] == ["/daodan/out"] and given["env"]["CI"] == "true"
@@ -577,7 +577,7 @@ def test_bun_shim_is_scoped_to_native_test_runs(tmp_path):
     result = observe(tmp_path, played, runs=runs)
     assert f"bun@{preparation.BUN}" in played.given["prepare"][-1]
     execute = played.given["command"][-1]
-    assert "\nbun_run 0 . 'exec npm run test'\n" in execute and "\nrun 1 . npm test\n" in execute
+    assert " bun_run 0 . 'exec npm run test'\n" in execute and " run 1 . npm test\n" in execute
     for path in (observer.BUN_RECORDER, observer.BUN_LAUNCHER):
         assert played.inputs[f"{observer.IN}/{path.name}"] == path
     [gap] = [gap for gap in result["gaps"] if gap.get("path") == "." and gap["kind"] == "not_observed"]

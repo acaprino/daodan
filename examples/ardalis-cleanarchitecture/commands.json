@@ -1287,7 +1287,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "Clean.Architecture.Infrastructure",
       "root": "src/Clean.Architecture.Web",
       "argv": [
@@ -1333,7 +1333,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "Clean.Architecture.Infrastructure",
       "root": ".",
       "argv": [
@@ -1791,7 +1791,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "MinimalClean.Architecture.Web",
       "root": "MinimalClean",
       "argv": [
@@ -3746,6 +3746,178 @@
         ]
       },
       "note": "A manual run builds, tests and packs but does not push (line 74). On a release publish-templates.yml pushes the same package too: --skip-duplicate lets the second push pass."
+    },
+    {
+      "kind": "checks",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@v4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:57",
+      "has": "github/codeql-action/analyze@v4",
+      "what": "Scans the code for security defects with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "tool",
+        "install",
+        "--global",
+        "dotnet-reportgenerator-globaltool"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/testing.md:157",
+      "has": "dotnet tool install --global dotnet-reportgenerator-globaltool",
+      "from_docs": true,
+      "what": "Installs the tool that turns the coverage files into a report.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "reportgenerator",
+        "-reports:**/TestResults/**/coverage.cobertura.xml",
+        "-targetdir:coveragereport",
+        "-reporttypes:Html"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/testing.md:158",
+      "has": "reportgenerator -reports:\"**/TestResults/**/coverage.cobertura.xml\" -targetdir:coveragereport -reporttypes:Html",
+      "from_docs": true,
+      "what": "Turns the coverage files of the tests into an HTML report.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "new",
+        "list",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/getting-started.md:31",
+      "has": "dotnet new list clean",
+      "from_docs": true,
+      "what": "Lists the installed templates whose name holds clean.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "new",
+        "update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/getting-started.md:53",
+      "has": "dotnet new update",
+      "from_docs": true,
+      "also_in": [
+        "docs/content/getting-started.md:52"
+      ],
+      "what": "Updates the installed template packages.",
+      "in_daodan": "not measured",
+      "note": "With --check-only it only says which updates exist."
+    },
+    {
+      "kind": "maintains",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "new",
+        "uninstall",
+        "Ardalis.CleanArchitecture.Template"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/getting-started.md:57",
+      "has": "dotnet new uninstall Ardalis.CleanArchitecture.Template",
+      "from_docs": true,
+      "also_in": [
+        "docs/content/getting-started.md:56"
+      ],
+      "what": "Removes the installed full template.",
+      "in_daodan": "not measured",
+      "note": "Without a name it lists the installed template packages."
+    },
+    {
+      "kind": "maintains",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "new",
+        "uninstall",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/contributing.md:103",
+      "has": "dotnet new uninstall .",
+      "from_docs": true,
+      "what": "Removes the templates installed from the checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "tool",
+        "update",
+        "--global",
+        "dotnet-ef"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/data-and-migrations.md:15",
+      "has": "dotnet tool update --global dotnet-ef",
+      "from_docs": true,
+      "what": "Updates the installed EF Core command line tool.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Clean.Architecture.AspireHost",
+      "root": ".",
+      "argv": [
+        "docker",
+        "rm",
+        "<container-name>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Clean.Architecture.AspireHost/README.md:44",
+      "has": "docker rm <container-name>",
+      "from_docs": true,
+      "also_in": [
+        "docs/content/running.md:32"
+      ],
+      "what": "Removes the SQL Server container, so that the next start makes a new database.",
+      "in_daodan": "not measured",
+      "note": "It deletes the data of the database."
     }
   ],
   "environment": [
@@ -3783,47 +3955,47 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Clean.Architecture.Web/Properties/launchSettings.json:16",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "MinimalClean/src/MinimalClean.Architecture.Web/Properties/launchSettings.json:8",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "sample/src/NimblePros.SampleToDo.Web/Properties/launchSettings.json:16",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:10",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:10",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:10",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "src/Clean.Architecture.AspireHost/AppHost.cs:31",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs:30",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": ".vscode/launch.json:23",
           "how": "literal"
         },
@@ -3833,27 +4005,27 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:22",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:22",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "sample/src/NimblePros.SampleToDo.Web/Properties/launchSettings.json:23",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:22",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Clean.Architecture.Web/Properties/launchSettings.json:23",
           "how": "literal"
         }
@@ -3951,7 +4123,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "src/Clean.Architecture.AspireHost/AppHost.cs:30",
           "how": "reference"
         },
@@ -4066,7 +4238,7 @@
       ],
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs:31",
           "how": "reference"
         },
@@ -4158,32 +4330,32 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:11",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:11",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:11",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:23",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:23",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:23",
           "how": "literal"
         }
@@ -4211,32 +4383,32 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:12",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:12",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:12",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:24",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:24",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:24",
           "how": "literal"
         }
@@ -4264,32 +4436,32 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:13",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:13",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:13",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:25",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:25",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:25",
           "how": "literal"
         }
@@ -4303,11 +4475,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": [
-        ".github/workflows/cross-platform-build-test.yml:55",
-        ".github/workflows/cross-platform-build-test.yml:131",
-        ".github/workflows/cross-platform-build-test-minimal.yml:41"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4336,11 +4504,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": [
-        ".github/workflows/cross-platform-build-test.yml:55",
-        ".github/workflows/cross-platform-build-test.yml:131",
-        ".github/workflows/cross-platform-build-test-minimal.yml:41"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4960,6 +5124,54 @@
       ],
       "set_in": [],
       "what": "How many seconds the sample keeps a cached query result when the query names no cache profile."
+    },
+    {
+      "name": "Papercut__Smtp__Url",
+      "secret": false,
+      "units": [
+        "Clean.Architecture.Web",
+        "NimblePros.SampleToDo.Web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "code",
+          "at": "src/Clean.Architecture.AspireHost/AppHost.cs:32",
+          "how": "reference"
+        },
+        {
+          "where": "code",
+          "at": "sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:25",
+          "how": "reference"
+        }
+      ],
+      "what": "SMTP address of the Papercut container, which the AppHost passes to the Web project it starts. Nothing reads it: the e-mail sender uses the Mailserver section."
+    },
+    {
+      "name": "Papercut__Ui__Url",
+      "secret": false,
+      "units": [
+        "NimblePros.SampleToDo.Web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "code",
+          "at": "sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:26",
+          "how": "reference"
+        }
+      ],
+      "what": "Address of the web page of the Papercut container, which the AppHost of the sample passes to its Web project. Nothing reads it."
     }
   ],
   "logins": [
@@ -5031,8 +5243,8 @@
     {
       "class": "not_established",
       "unit": null,
-      "what": "Three variables are set and never read, so they are not in `environment`: Papercut__Smtp__Url and Papercut__Ui__Url, which the AppHosts pass to the Web project (src/Clean.Architecture.AspireHost/AppHost.cs:32, sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:25 and 26), and REPO_NAME, which the bug workflow exports (.github/workflows/repro-bug.yml:150).",
-      "why": "Searched by name in every tracked file: there is no read_in to cite."
+      "what": "REPO_NAME, which a step of the bug workflow exports for the steps after it (.github/workflows/repro-bug.yml:150), has no entry.",
+      "why": "It only goes from one step of the workflow to the next, and no later step reads it: searched by name in every tracked file."
     },
     {
       "class": "not_established",
@@ -5063,12 +5275,6 @@
       "unit": "Clean.Architecture",
       "what": ".github/workflows/README.md describes a workflow windows-build-test.yml (line 7, and `gh workflow run` on line 109) and a file .github/NuGet.Config that are not in the repository; it also gives cross-platform-build-test.yml a Debug configuration that the workflow does not have (its matrix is Release only, line 35). nuget.config names a local source (c:\\LocalNuget).",
       "why": "The page is older than the workflows: only its local test command (line 149) is taken from it. `gh workflow run cross-platform-build-test.yml` (line 112) starts the CI that is already listed. The local source belongs to whoever wrote the file."
-    },
-    {
-      "class": "other_kind",
-      "unit": "Clean.Architecture",
-      "what": "CodeQL analysis (codeql-analysis.yml:57); coverage report with reportgenerator and the installation of that tool (docs/content/testing.md:157 and 158); list, update and removal of the installed templates (docs/content/getting-started.md:31 and 52 to 57, docs/content/contributing.md:103); update of dotnet-ef (docs/content/data-and-migrations.md:15); removal of the SQL Server container to reset its data (`docker rm`, src/Clean.Architecture.AspireHost/README.md:44, docs/content/running.md:32).",
-      "why": "A security scan, a report on files already written, and the upkeep of tools and containers: none of the six kinds."
     },
     {
       "class": "port_not_declared",

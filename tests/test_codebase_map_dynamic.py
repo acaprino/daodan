@@ -1570,7 +1570,7 @@ def test_suites_that_ask_different_pythons_are_all_offered_and_each_runs_in_a_co
         result, _, _ = step(manifest, run_commands="chosen")
     assert result["outcome"] == "total"
     assert [[(run["root"], [item["version"] for item in run.get("toolchains", ())]) for run in call.args[1]["runs"]]
-            for call in stub.observe.call_args_list] == [[("a", [])], [("b", ["3.13"]), ("c", ["3.13"])]]
+            for call in stub.observe.call_args_list] == [[("a", ["3.12"])], [("b", ["3.13"]), ("c", ["3.13"])]]
 
 
 def test_independent_suites_share_neither_custom_values_nor_ci_choices(tmp_path, monkeypatch):
@@ -1647,6 +1647,19 @@ def test_changed_project_memory_invalidates_test_results(tmp_path, monkeypatch):
             commands.set_memory_gb(project, memory)
             step(manifest, run_commands="chosen")
         assert ran == [[("svc", tuple(PROJECT["argv"]))]] * 2
+
+
+def test_a_chosen_start_the_project_no_longer_offers_is_recorded_as_an_attempt(tmp_path):
+    from daodan.core import commands, premap
+    from daodan.core.dynamic import recipe
+    manifest, project, stub, _ran = chooser(tmp_path)
+    commands.choose(project, [{"kind": "starts", "root": "web", "runner": None, "source": "project",
+                               "argv": ["npm", "start"], "declared_in": "web/package.json#scripts.start"}])
+    with mock.patch.object(premap, "current", return_value=go_record(CI, PROJECT)), \
+            mock.patch.object(dynamic, "observers", return_value=[stub]):
+        step(manifest, run_commands="chosen")
+    predicted, ended = recipe.read(manifest.parent / dynamic.RUNS / dynamic.APP)
+    assert (predicted["root"], predicted["state"], ended["causes"]) == ("web", "incomplete", ["chosen_command_gone"])
 
 
 def test_a_chosen_command_the_project_no_longer_offers_is_a_gap_and_does_not_run(tmp_path):

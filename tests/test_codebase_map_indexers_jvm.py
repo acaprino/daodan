@@ -147,6 +147,10 @@ class FakeEngineTest(unittest.TestCase):
         self.asked: list[str] = []
         self.served = {f"{resolve_edges.MAVEN_CENTRAL}/fx/test/tool/1.0/tool-1.0.jar": JAR, MAVEN_URL: MAVEN_ZIP,
                        GRADLE_URL: GRADLE_ZIP, JDK_URL: JDK_TAR}
+        self.served[preparation.MISE[0]] = b"mise"
+        hosts = preparation.toolchains([], required=["java", "gradle", "maven"])["hosts"]
+        for request in egress.preflight(str(self.project), hosts)[0]:
+            egress.respond(request["host"], str(self.project), "once")
         cache = self.scratch / "cache"
         for patcher in (mock.patch.dict(os.environ, {"LOCALAPPDATA": str(cache), "XDG_CACHE_HOME": str(cache)}),
                         mock.patch.object(jvm, "CLASSPATH", (("fx.test:tool:1.0", digest(JAR)),)),
@@ -156,6 +160,7 @@ class FakeEngineTest(unittest.TestCase):
                         mock.patch.object(kotlin, "KOTLIN_COMPILER", (("fx.test:tool:1.0", digest(JAR)),)),
                         mock.patch.object(jvm, "MAVEN", ("0.test", digest(MAVEN_ZIP))),
                         mock.patch.object(jvm, "GRADLE", ("0.test", digest(GRADLE_ZIP))),
+                        mock.patch.object(preparation, "MISE", (preparation.MISE[0], digest(b"mise"), "mise")),
                         mock.patch.object(preparation, "TEMURIN", (JDK_URL, digest(JDK_TAR))),
                         mock.patch.object(resolve_edges, "open_url", self.open_url),
                         mock.patch.object(engine_tools, "open_url", self.open_url),
@@ -756,7 +761,7 @@ class PreparationTests:
         script = (self.state / "scripts/prepare.sh").read_text(encoding="utf-8")
         self.assertLess(script.index("--licenses"), script.index("'platforms;android-35'"))
         self.assertLess(script.index("'build-tools;34.0.0'"), script.index(preparation.restore(self.manager(), ["."])))
-        self.assertNotIn("install java@", script)  # an API level is no JDK
+        self.assertIn("latest java", script)  # an API level supplies no JDK version
         self.assertIn("dl.google.com", self.created()[0])
         self.assertEqual((self.arrived(1) / preparation.IN.lstrip("/") / "cmdline-tools.zip").read_bytes(), tool)
         for phase in ("prepare", "execute"):
@@ -797,8 +802,8 @@ class JavaContainerTests(PreparationTests, EachBuildTests, FakeEngineTest):
         self.play_success()
         self.index(toolchains=[{**self.JETBRAINS_21, "declared_in": self.DAEMON}], tools={"": ["maven"]})
         script = (self.state / "scripts/prepare.sh").read_text(encoding="utf-8")
-        self.assertNotIn("install java@", script)
-        self.assertIn("\nDAODAN_JDK=17\n", script)
+        self.assertNotIn("install java@jetbrains-21", script)
+        self.assertIn("latest java", script)
 
     def test_the_build_runs_only_in_the_container(self):
         self.play_success()
@@ -830,7 +835,9 @@ class JavaContainerTests(PreparationTests, EachBuildTests, FakeEngineTest):
         proxy, prepare, execute = self.created()
         # jcenter.bintray.com is no registry of `package-managers.json`: the proxy opens it once the user approved it
         self.assertEqual(proxy[proxy.index(str(container.PROXY_PORT)) + 1:],
-                         [host for host in jvm.registries(self.project) if host != "jcenter.bintray.com"])
+                         [host for host in dict.fromkeys((*jvm.registries(self.project),
+                            *preparation.toolchains([], required=["java", self.manager()])["hosts"]))
+                          if host != "jcenter.bintray.com"])
         for host in ("repo1.maven.org", "repo.maven.apache.org"):
             self.assertIn(host, proxy)
         portal = ("plugins.gradle.org", "plugins-artifacts.gradle.org")
@@ -839,9 +846,8 @@ class JavaContainerTests(PreparationTests, EachBuildTests, FakeEngineTest):
         for host in ("registry.npmjs.org", "registry.yarnpkg.com", "rubygems.org", "pypi.org", "files.pythonhosted.org",
                      "index.crates.io", "static.crates.io", "api.nuget.org", "proxy.golang.org", "sum.golang.org"):
             self.assertNotIn(host, proxy)  # registries that accept publishing: a build here runs project code
-        for host in ("services.gradle.org", "github.com", "objects.githubusercontent.com",
-                     "release-assets.githubusercontent.com"):
-            self.assertNotIn(host, proxy)
+        self.assertIn("github.com", proxy)  # approved for the Java installer
+        self.assertEqual("services.gradle.org" in proxy, self.language == "kotlin")
         script = (self.state / "scripts/prepare.sh").read_text(encoding="utf-8")
         self.assertIsNone(re.search(r"https?://", script), "the preparation names a host")
         self.assertTrue(prepare[prepare.index("--network") + 1].startswith("daodan-net-"))
@@ -941,14 +947,15 @@ class JavaContainerTests(PreparationTests, EachBuildTests, FakeEngineTest):
         self.play_success()
         check_fixture(self, self.language, self.index())
 
-    def test_scip_java_and_the_default_maven_arrive_from_the_shared_directory_once(self):
+    def test_scip_java_and_mise_arrive_once_and_unwrapped_maven_uses_the_stable_release(self):
         self.play_success()
         self.index()
         fs = self.arrived()
         self.assertEqual((fs / jvm.LIB.lstrip("/") / "tool-1.0.jar").read_bytes(), JAR)
-        self.assertEqual((fs / jvm.TOOLS.lstrip("/") / "apache-maven-0.test-bin.zip").read_bytes(), MAVEN_ZIP)
-        self.assertEqual(sorted(self.asked), sorted([MAVEN_URL, JDK_URL, f"{resolve_edges.MAVEN_CENTRAL}/fx/test/tool/"
-                                                                         "1.0/tool-1.0.jar"]))
+        self.assertEqual((fs / preparation.IN.lstrip("/") / "mise").read_bytes(), b"mise")
+        self.assertIn("latest maven", (self.state / "scripts/prepare.sh").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(self.asked), sorted([preparation.MISE[0], JDK_URL,
+                         f"{resolve_edges.MAVEN_CENTRAL}/fx/test/tool/1.0/tool-1.0.jar"]))
         self.index()
         self.assertEqual(len(self.asked), 3)
 

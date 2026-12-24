@@ -2843,6 +2843,189 @@
           }
         ]
       }
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "python3",
+        "./.github/update_release_pr.py"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release_pr.yml:25",
+      "has": "python3 ./.github/update_release_pr.py",
+      "what": "Rewrites the text of the open release pull request with the features, the fixes and the authors of its milestone.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "vers-one/dotnet-project-version-updater@v1.8"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dotnet.yml:26",
+      "has": "vers-one/dotnet-project-version-updater@v1.8",
+      "what": "Writes the version of the run in SolutionAssemblyInfo.cs before the build, without committing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "(Get-Content",
+        "$file)",
+        "-replace",
+        "'\"Version\"\\s*:\\s*\".*?\"',",
+        "\"`\"Version`\": `\"$version`\"\"",
+        "|",
+        "Set-Content",
+        "$file"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:31",
+      "has": "(Get-Content $file) -replace",
+      "what": "Writes the version of appveyor.yml in the plugin.json of every default plugin before they are published, without committing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "(Get-Content",
+        "$file)",
+        "-replace",
+        "'\"Version\"\\s*:\\s*\".*?\"',",
+        "\"`\"Version`\": `\"$env:flowVersion`\"\"",
+        "|",
+        "Set-Content",
+        "$file"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "appveyor.yml:37",
+      "has": "(Get-Content $file) -replace",
+      "what": "Writes the version of the AppVeyor build in the plugin.json of every default plugin before the build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@v11"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale.yml:21",
+      "has": "actions/stale@v11",
+      "what": "Marks the issues and pull requests without activity as stale and closes the stale issues after a week.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "rickstaa/top-issues-action@v1.3.101"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/top-ranking-issues.yml:13",
+      "has": "rickstaa/top-issues-action@v1.3.101",
+      "what": "Updates every day the dashboard issue that ranks the most wanted features and bugs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "toshimaru/auto-author-assign@v3.1.0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr_assignee.yml:17",
+      "has": "toshimaru/auto-author-assign@v3.1.0",
+      "what": "Assigns a new pull request to its author.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "andrefcdias/add-to-milestone@v1.3.0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr_milestone.yml:18",
+      "has": "andrefcdias/add-to-milestone@v1.3.0",
+      "what": "Puts a new pull request in the earliest milestone whose name is a version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "package-ecosystem: \"nuget\""
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/dependabot.yml:8",
+      "has": "package-ecosystem: \"nuget\"",
+      "also_in": [
+        ".github/dependabot.yml:19"
+      ],
+      "what": "Has Dependabot propose every day the updates of the NuGet packages and of the GitHub actions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "crowdin",
+        "type": "source: Languages/en.xaml"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "crowdin.yml:2",
+      "has": "source: Languages/en.xaml",
+      "what": "Has Crowdin exchange the English texts and their translations with the repository.",
+      "in_daodan": "not measured",
+      "note": "The file configures the Crowdin integration, which runs outside the repository."
     }
   ],
   "environment": [
@@ -2889,10 +3072,7 @@
       "units": [
         "Flow.Launcher"
       ],
-      "read_in": [
-        ".github/workflows/dotnet.yml:42",
-        ".github/workflows/dotnet.yml:44"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -3317,9 +3497,7 @@
       "secret": true,
       "required": true,
       "units": [],
-      "read_in": [
-        ".github/workflows/top-ranking-issues.yml:15"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -3328,8 +3506,10 @@
           "how": "secret"
         }
       ],
-      "used_for": [],
-      "what": "Variable of the action that keeps the dashboard of the most voted issues. It holds GITHUB_TOKEN of the workflow run."
+      "used_for": [
+        "maintains"
+      ],
+      "what": "Token of the workflow that keeps the dashboard of the most voted issues. The action rickstaa/top-issues-action reads it, and it holds GITHUB_TOKEN of the workflow run."
     },
     {
       "name": "Agent.ToolsDirectory",
@@ -3432,7 +3612,9 @@
           "how": "literal"
         }
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "what": "Days without activity after which an issue is marked stale."
     },
     {
@@ -3451,7 +3633,9 @@
           "how": "literal"
         }
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "what": "Days after which a stale issue is closed."
     },
     {
@@ -3471,7 +3655,9 @@
           "how": "literal"
         }
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "what": "Label that keeps an issue from becoming stale."
     },
     {
@@ -3571,19 +3757,16 @@
       "units": [
         "Flow.Launcher.Core"
       ],
-      "read_in": [
-        "Flow.Launcher.Core/Plugin/PythonPlugin.cs:33",
-        "Flow.Launcher.Core/Plugin/ProcessStreamPluginV2.cs:37"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "Flow.Launcher.Core/Plugin/PythonPlugin.cs:33",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "Flow.Launcher.Core/Plugin/ProcessStreamPluginV2.cs:37",
           "how": "reference"
         }
@@ -3591,7 +3774,7 @@
       "used_for": [
         "starts"
       ],
-      "what": "Written by the launcher for the process of a Python plugin or of any version 2 plugin, never read here: the version of the launcher. Version 1 Node.js and executable plugins do not receive it. The two places are where it is set."
+      "what": "Written by the launcher for the process of a Python plugin or of any version 2 plugin, never read here: the version of the launcher, for the plugin to read. Version 1 Node.js and executable plugins do not receive it."
     },
     {
       "name": "FLOW_PROGRAM_DIRECTORY",
@@ -3600,19 +3783,16 @@
       "units": [
         "Flow.Launcher.Core"
       ],
-      "read_in": [
-        "Flow.Launcher.Core/Plugin/PythonPlugin.cs:34",
-        "Flow.Launcher.Core/Plugin/ProcessStreamPluginV2.cs:38"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "Flow.Launcher.Core/Plugin/PythonPlugin.cs:34",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "Flow.Launcher.Core/Plugin/ProcessStreamPluginV2.cs:38",
           "how": "reference"
         }
@@ -3620,7 +3800,7 @@
       "used_for": [
         "starts"
       ],
-      "what": "Written by the launcher for the process of a Python plugin or of any version 2 plugin, never read here: the folder of the running version. Version 1 Node.js and executable plugins do not receive it. The two places are where it is set."
+      "what": "Written by the launcher for the process of a Python plugin or of any version 2 plugin, never read here: the folder of the running version, for the plugin to read. Version 1 Node.js and executable plugins do not receive it."
     },
     {
       "name": "FLOW_APPLICATION_DIRECTORY",
@@ -3629,19 +3809,16 @@
       "units": [
         "Flow.Launcher.Core"
       ],
-      "read_in": [
-        "Flow.Launcher.Core/Plugin/PythonPlugin.cs:35",
-        "Flow.Launcher.Core/Plugin/ProcessStreamPluginV2.cs:39"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "Flow.Launcher.Core/Plugin/PythonPlugin.cs:35",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "Flow.Launcher.Core/Plugin/ProcessStreamPluginV2.cs:39",
           "how": "reference"
         }
@@ -3649,7 +3826,7 @@
       "used_for": [
         "starts"
       ],
-      "what": "Written by the launcher for the process of a Python plugin or of any version 2 plugin, never read here: the folder above it, where Squirrel keeps the versions. Version 1 Node.js and executable plugins do not receive it. The two places are where it is set."
+      "what": "Written by the launcher for the process of a Python plugin or of any version 2 plugin, never read here: the folder above that of the running version, where Squirrel keeps the versions, for the plugin to read. Version 1 Node.js and executable plugins do not receive it."
     },
     {
       "name": "PYTHONPATH",
@@ -3658,19 +3835,16 @@
       "units": [
         "Flow.Launcher.Core"
       ],
-      "read_in": [
-        "Flow.Launcher.Core/Plugin/PythonPlugin.cs:28",
-        "Flow.Launcher.Core/Plugin/PythonPluginV2.cs:28"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "Flow.Launcher.Core/Plugin/PythonPlugin.cs:28",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "Flow.Launcher.Core/Plugin/PythonPluginV2.cs:28",
           "how": "reference"
         }
@@ -3678,7 +3852,7 @@
       "used_for": [
         "starts"
       ],
-      "what": "Written by the launcher for the process of a Python plugin; the interpreter reads it to find the JsonRPC folder beside the program. The two places are where it is set."
+      "what": "Written by the launcher for the process of a Python plugin; the Python interpreter reads it to find the JsonRPC folder beside the program."
     },
     {
       "name": "PYTHONDONTWRITEBYTECODE",
@@ -3687,19 +3861,16 @@
       "units": [
         "Flow.Launcher.Core"
       ],
-      "read_in": [
-        "Flow.Launcher.Core/Plugin/PythonPlugin.cs:31",
-        "Flow.Launcher.Core/Plugin/PythonPluginV2.cs:29"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "Flow.Launcher.Core/Plugin/PythonPlugin.cs:31",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "Flow.Launcher.Core/Plugin/PythonPluginV2.cs:29",
           "how": "literal"
         }
@@ -3707,7 +3878,8 @@
       "used_for": [
         "starts"
       ],
-      "what": "Written by the launcher for the process of a Python plugin; the interpreter then writes no compiled files, which would hold absolute paths. The two places are where it is set."
+      "what": "Written by the launcher for the process of a Python plugin; the Python interpreter reads it and then writes no compiled files, which would hold absolute paths.",
+      "documented_in": "Flow.Launcher.Core/Plugin/PythonPlugin.cs:90"
     }
   ],
   "logins": [
@@ -3757,15 +3929,9 @@
     },
     {
       "class": "other_kind",
-      "unit": null,
-      "what": "Steps that are neither a build nor a publication: the script .github/update_release_pr.py (release_pr.yml:25), the version stamping (dotnet.yml:26, default_plugins.yml:20, appveyor.yml:34), the issue and pull request workflows (stale.yml, top-ranking-issues.yml, pr_assignee.yml, pr_milestone.yml), Dependabot and the Crowdin translation sync (crowdin.yml).",
-      "why": "They rewrite the release pull request, set version numbers and look after issues, dependencies and translations. No command kind describes them."
-    },
-    {
-      "class": "other_kind",
       "unit": "Flow.Launcher",
       "what": "Flow.Launcher/Themes/ThemeBuilder/ThemeConvertor.py has no command.",
-      "why": "It turns an Alfred theme into a XAML theme with file names written in its last line, uses the print statement of Python 2, and no document, project or workflow names it."
+      "why": "The script turns an Alfred theme into a XAML theme, but its file names are written in its last line, it uses the print statement of Python 2, and no document, project or workflow runs it."
     },
     {
       "class": "no_ui_tests",

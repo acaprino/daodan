@@ -1397,6 +1397,723 @@
         ]
       },
       "note": "The script catches every error of the Netlify calls and prints one message about the token, so a failed publication ends with exit code 0 (tools/scripts/deploy.ts:30-32)."
+    },
+    {
+      "kind": "checks",
+      "unit": "nx-example",
+      "root": ".",
+      "argv": [
+        "nx",
+        "workspace-lint",
+        "&&",
+        "nx",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:15",
+      "has": "nx workspace-lint && nx lint",
+      "what": "Checks the workspace configuration and lints the default project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "nx-example",
+      "root": ".",
+      "argv": [
+        "nx",
+        "affected:lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "nx affected:lint",
+      "what": "Lints the projects that the current changes touch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "nx-example",
+      "root": ".",
+      "argv": [
+        "nx",
+        "affected:apps"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:17",
+      "has": "nx affected:apps",
+      "what": "Was meant to list the applications that the current changes touch, with a form that the Nx version of the project no longer has.",
+      "in_daodan": "not measured",
+      "note": "Nx 24.2.0-beta.1 (package.json:120) registers no command affected:apps, so it takes the word for the name of a target, which no project declares."
+    },
+    {
+      "kind": "maintains",
+      "unit": "nx-example",
+      "root": ".",
+      "argv": [
+        "nx",
+        "affected:libs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "nx affected:libs",
+      "what": "Was meant to list the libraries that the current changes touch, with a form that the Nx version of the project no longer has.",
+      "in_daodan": "not measured",
+      "note": "Nx 24.2.0-beta.1 (package.json:120) registers no command affected:libs, so it takes the word for the name of a target, which no project declares."
+    },
+    {
+      "kind": "maintains",
+      "unit": "nx-example",
+      "root": ".",
+      "argv": [
+        "nx",
+        "affected:dep-graph"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "nx affected:dep-graph",
+      "what": "Was meant to show the graph of the projects that the current changes touch; with the Nx version of the project it only ends with an error.",
+      "in_daodan": "not measured",
+      "note": "Nx 24.2.0-beta.1 (package.json:120) answers that affected:graph, of which this is the old name, was removed in Nx 19 and names nx graph --affected instead."
+    },
+    {
+      "kind": "maintains",
+      "unit": "nx-example",
+      "root": ".",
+      "argv": [
+        "nx",
+        "dep-graph"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:29",
+      "has": "nx dep-graph",
+      "what": "Shows the graph of the projects and of what each depends on.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "nx-example",
+      "root": ".",
+      "argv": [
+        "nx",
+        "format:write"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "nx format:write",
+      "also_in": [
+        "package.json:26"
+      ],
+      "what": "Formats the changed files with Prettier.",
+      "in_daodan": "not measured",
+      "note": "The script format:write is the same command."
+    },
+    {
+      "kind": "checks",
+      "unit": "nx-example",
+      "root": ".",
+      "argv": [
+        "nx",
+        "format:check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:27",
+      "has": "nx format:check",
+      "also_in": [
+        ".circleci/config.yml:43"
+      ],
+      "what": "Checks that the changed files are formatted.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "nx-example",
+      "root": ".",
+      "argv": [
+        "nx",
+        "migrate",
+        "latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:28",
+      "has": "nx migrate latest",
+      "what": "Moves Nx and its plugins to the latest version and writes the migrations still to run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "nx-example",
+      "root": ".",
+      "argv": [
+        "npx",
+        "nx-cloud",
+        "start-ci-run",
+        "--distribute-on=5 linux-medium-js-dotnet",
+        "--stop-agents-after=e2e-ci"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:22",
+      "has": "npx nx-cloud start-ci-run --distribute-on=\"5 linux-medium-js-dotnet\" --stop-agents-after=\"e2e-ci\"",
+      "what": "Asks Nx Cloud for the machines among which the CI job shares its tasks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "nx-example",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "CircleCI",
+        "type": "nx/set-shas"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:38",
+      "has": "nx/set-shas",
+      "what": "Finds the last commit that passed on master, against which the CI job tells what changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "nx-example",
+      "root": ".",
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD",
+        ">",
+        "dist/last-deploy.txt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:55",
+      "has": "git rev-parse HEAD > dist/last-deploy.txt",
+      "also_in": [
+        ".circleci/config.yml:40",
+        ".circleci/config.yml:56"
+      ],
+      "what": "Notes the last deployed commit in a file that the CI cache keeps.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@nx-example/products",
+      "root": "apps/products",
+      "argv": [
+        "nx",
+        "extract-i18n",
+        "products"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/products/project.json:99",
+      "has": "extract-i18n",
+      "what": "Collects the texts of the products application that need a translation into a file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/products",
+      "root": "apps/products",
+      "argv": [
+        "nx",
+        "lint",
+        "products"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:126",
+      "has": "\"targetName\": \"lint\"",
+      "what": "Lints the products application with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/products",
+      "root": "apps/products",
+      "argv": [
+        "nx",
+        "typecheck",
+        "products"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:147",
+      "has": "\"targetName\": \"typecheck\"",
+      "what": "Checks the types of the products application.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "@nx-example/cart",
+      "root": "apps/cart",
+      "argv": [
+        "nx",
+        "inspect",
+        "cart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:163",
+      "has": "\"inspectTargetName\": \"inspect\"",
+      "what": "Prints the Rsbuild configuration that results for the cart application.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/cart",
+      "root": "apps/cart",
+      "argv": [
+        "nx",
+        "lint",
+        "cart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:126",
+      "has": "\"targetName\": \"lint\"",
+      "what": "Lints the cart application with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/cart",
+      "root": "apps/cart",
+      "argv": [
+        "nx",
+        "typecheck",
+        "cart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:147",
+      "has": "\"targetName\": \"typecheck\"",
+      "what": "Checks the types of the cart application.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/cart-cart-page",
+      "root": "libs/cart/cart-page",
+      "argv": [
+        "nx",
+        "lint",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:126",
+      "has": "\"targetName\": \"lint\"",
+      "what": "Lints the project with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/cart-e2e",
+      "root": "apps/cart-e2e",
+      "argv": [
+        "nx",
+        "lint",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:126",
+      "has": "\"targetName\": \"lint\"",
+      "what": "Lints the project with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/products-e2e",
+      "root": "apps/products-e2e",
+      "argv": [
+        "nx",
+        "lint",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:126",
+      "has": "\"targetName\": \"lint\"",
+      "what": "Lints the project with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/products-home-page",
+      "root": "libs/products/home-page",
+      "argv": [
+        "nx",
+        "lint",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:126",
+      "has": "\"targetName\": \"lint\"",
+      "what": "Lints the project with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/products-product-detail-page",
+      "root": "libs/products/product-detail-page",
+      "argv": [
+        "nx",
+        "lint",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:126",
+      "has": "\"targetName\": \"lint\"",
+      "what": "Lints the project with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/shared-cart-state",
+      "root": "libs/shared/cart/state",
+      "argv": [
+        "nx",
+        "lint",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:126",
+      "has": "\"targetName\": \"lint\"",
+      "what": "Lints the project with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/shared-e2e-utils",
+      "root": "libs/shared/e2e-utils",
+      "argv": [
+        "nx",
+        "lint",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:126",
+      "has": "\"targetName\": \"lint\"",
+      "what": "Lints the project with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/shared-header",
+      "root": "libs/shared/header",
+      "argv": [
+        "nx",
+        "lint",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:126",
+      "has": "\"targetName\": \"lint\"",
+      "what": "Lints the project with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/shared-jsxify",
+      "root": "libs/shared/jsxify",
+      "argv": [
+        "nx",
+        "lint",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:126",
+      "has": "\"targetName\": \"lint\"",
+      "what": "Lints the project with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/shared-product-data",
+      "root": "libs/shared/product/data",
+      "argv": [
+        "nx",
+        "lint",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:126",
+      "has": "\"targetName\": \"lint\"",
+      "what": "Lints the project with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/shared-product-state",
+      "root": "libs/shared/product/state",
+      "argv": [
+        "nx",
+        "lint",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:126",
+      "has": "\"targetName\": \"lint\"",
+      "what": "Lints the project with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/shared-product-types",
+      "root": "libs/shared/product/types",
+      "argv": [
+        "nx",
+        "lint",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:126",
+      "has": "\"targetName\": \"lint\"",
+      "what": "Lints the project with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/shared-product-ui",
+      "root": "libs/shared/product/ui",
+      "argv": [
+        "nx",
+        "lint",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:126",
+      "has": "\"targetName\": \"lint\"",
+      "what": "Lints the project with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/cart-cart-page",
+      "root": "libs/cart/cart-page",
+      "argv": [
+        "nx",
+        "typecheck",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:147",
+      "has": "\"targetName\": \"typecheck\"",
+      "what": "Checks the types of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/cart-e2e",
+      "root": "apps/cart-e2e",
+      "argv": [
+        "nx",
+        "typecheck",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:147",
+      "has": "\"targetName\": \"typecheck\"",
+      "what": "Checks the types of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/products-e2e",
+      "root": "apps/products-e2e",
+      "argv": [
+        "nx",
+        "typecheck",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:147",
+      "has": "\"targetName\": \"typecheck\"",
+      "what": "Checks the types of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/products-home-page",
+      "root": "libs/products/home-page",
+      "argv": [
+        "nx",
+        "typecheck",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:147",
+      "has": "\"targetName\": \"typecheck\"",
+      "what": "Checks the types of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/products-product-detail-page",
+      "root": "libs/products/product-detail-page",
+      "argv": [
+        "nx",
+        "typecheck",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:147",
+      "has": "\"targetName\": \"typecheck\"",
+      "what": "Checks the types of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/shared-cart-state",
+      "root": "libs/shared/cart/state",
+      "argv": [
+        "nx",
+        "typecheck",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:147",
+      "has": "\"targetName\": \"typecheck\"",
+      "what": "Checks the types of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/shared-e2e-utils",
+      "root": "libs/shared/e2e-utils",
+      "argv": [
+        "nx",
+        "typecheck",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:147",
+      "has": "\"targetName\": \"typecheck\"",
+      "what": "Checks the types of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/shared-header",
+      "root": "libs/shared/header",
+      "argv": [
+        "nx",
+        "typecheck",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:147",
+      "has": "\"targetName\": \"typecheck\"",
+      "what": "Checks the types of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/shared-jsxify",
+      "root": "libs/shared/jsxify",
+      "argv": [
+        "nx",
+        "typecheck",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:147",
+      "has": "\"targetName\": \"typecheck\"",
+      "what": "Checks the types of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/shared-product-data",
+      "root": "libs/shared/product/data",
+      "argv": [
+        "nx",
+        "typecheck",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:147",
+      "has": "\"targetName\": \"typecheck\"",
+      "what": "Checks the types of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/shared-product-state",
+      "root": "libs/shared/product/state",
+      "argv": [
+        "nx",
+        "typecheck",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:147",
+      "has": "\"targetName\": \"typecheck\"",
+      "what": "Checks the types of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/shared-product-types",
+      "root": "libs/shared/product/types",
+      "argv": [
+        "nx",
+        "typecheck",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:147",
+      "has": "\"targetName\": \"typecheck\"",
+      "what": "Checks the types of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@nx-example/shared-product-ui",
+      "root": "libs/shared/product/ui",
+      "argv": [
+        "nx",
+        "typecheck",
+        "<project>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:147",
+      "has": "\"targetName\": \"typecheck\"",
+      "what": "Checks the types of the project.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1427,10 +2144,7 @@
         "tests",
         "builds"
       ],
-      "read_in": [
-        ".circleci/config.yml:16",
-        ".nx/workflows/agents.yaml:22"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "Nx Cloud I/O snapshot caching (Ultracache)",
       "default_in": null,
@@ -1446,7 +2160,7 @@
           "how": "literal"
         }
       ],
-      "what": "Enables Nx Cloud Ultracache I/O snapshot hashing in CircleCI and Nx Cloud agents."
+      "what": "Enables Nx Cloud Ultracache I/O snapshot hashing in CircleCI and Nx Cloud agents; the Nx Cloud client reads it."
     },
     {
       "name": "NX_BASE",
@@ -1513,7 +2227,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".circleci/config.yml:28",
+      "read_in": null,
       "required": false,
       "feature": "Pinned mise installer version in CircleCI",
       "default_in": null,
@@ -1524,7 +2238,7 @@
           "how": "literal"
         }
       ],
-      "what": "Pins the mise binary version installed during CircleCI toolchain setup."
+      "what": "Pins the mise binary version installed during CircleCI toolchain setup; the install script of mise.run reads it."
     },
     {
       "name": "DISPLAY",
@@ -1536,7 +2250,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".nx/workflows/agents.yaml:20",
+      "read_in": null,
       "required": false,
       "feature": "Shared Xvfb X11 display for parallel Cypress runs on Nx Cloud agents",
       "default_in": null,
@@ -1547,7 +2261,7 @@
           "how": "literal"
         }
       ],
-      "what": "Points parallel Cypress tasks on Nx Cloud agents at the shared :99 Xvfb display."
+      "what": "Points parallel Cypress tasks on Nx Cloud agents at the shared :99 Xvfb display; Cypress and the browsers it starts read it."
     },
     {
       "name": "ASPNETCORE_ENVIRONMENT",
@@ -1641,26 +2355,8 @@
     {
       "class": "other_kind",
       "unit": "nx-example",
-      "what": "Root package.json and .circleci/config.yml declare lint, format, dependency graph, migration, and Nx Cloud orchestration commands",
-      "why": "Scripts lint, affected:apps, affected:libs, affected:lint, affected:dep-graph, affected, format, format:write, format:check, update, dep-graph, help, nx and workspace-generator (package.json:15-32); CI steps nx-cloud start-ci-run, nx/set-shas, nx-cloud record format:check and the record of the last deployed commit in the CI cache (.circleci/config.yml:22, 38, 40, 43, 55-59). They check, format, inspect or coordinate and have no kind among the commands."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@nx-example/products",
-      "what": "extract-i18n, lint and typecheck of products",
-      "why": "extract-i18n (apps/products/project.json:99) writes the texts to translate; lint and typecheck come from nx.json:126 and nx.json:147. None has a kind among the commands."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@nx-example/cart",
-      "what": "inspect, lint and typecheck of cart",
-      "why": "inspect (nx.json:163) prints the resolved Rsbuild configuration; lint and typecheck come from nx.json:126 and nx.json:147. None has a kind among the commands."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "lint and typecheck of the libraries and of the Cypress suites",
-      "why": "The plugins of nx.json:126 and nx.json:147 give them for eslint.config.mjs and tsconfig.json, and CI runs them (.circleci/config.yml:44). A lint or a type check has no kind among the commands."
+      "what": "The scripts affected, nx, help and workspace-generator (package.json:24, 30, 31, 32).",
+      "why": "The first two pass on to Nx whatever task is typed after them, help prints its help and workspace-generator needs the name of a generator, and the repository names none."
     },
     {
       "class": "no_tests",

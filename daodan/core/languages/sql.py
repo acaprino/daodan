@@ -257,7 +257,13 @@ def statement_tables(content: str) -> tuple[list[dict[str, object]], bool, bool]
             parse_failed = True
             continue
         try:
-            parsed_nodes = sqlglot.parse(prepared)
+            try:
+                parsed_nodes = sqlglot.parse(prepared)
+            except sqlglot.errors.ParseError:
+                # SQLite's grammar also accepts identifiers quoted with backticks or square brackets.
+                if "`" not in prepared and "[" not in prepared:
+                    raise
+                parsed_nodes = sqlglot.parse(prepared, read="sqlite")
         except Exception:
             parse_failed = True
             continue
@@ -532,6 +538,7 @@ def _parse(
     language: str = _LANGUAGE_NAME,
     *,
     masked_content: str | None = None,
+    subprograms: dict[int, FunctionInfo] | None = None,
 ) -> ParseResult:
     masked = masked_content if masked_content is not None else _mask_sql_comments(content)
     classes: list[ClassInfo] = []
@@ -571,6 +578,8 @@ def _parse(
             line_number=_line_no(masked, m.start()),
         )
         functions.append(fn)
+        if subprograms is not None:
+            subprograms[m.start("name")] = fn
         exported.append(name)
         ddl_spans.append((m.start(), m.end("name"), name, "function", fn))
     for m in _CREATE_PROCEDURE_RE.finditer(masked):
@@ -584,6 +593,8 @@ def _parse(
         # Use visibility to mark as procedure for downstream reporting.
         fn.visibility = "procedure"
         functions.append(fn)
+        if subprograms is not None:
+            subprograms[m.start("name")] = fn
         exported.append(name)
         ddl_spans.append((m.start(), m.end("name"), name, "function", fn))
 

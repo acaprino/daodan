@@ -237,7 +237,8 @@ Rules:
   The summary omits the local report path and retains at most five alerts.
 - An action's `target` is counts and names (languages, files, a folder), never a list of paths.
 - An `observe` or `explore` action carries `alternatives`, the commands that can run in its slots, each with
-  `preselected` and `chosen`; `none_chosen`, the slots the person chose to leave empty; and `variables`, the
+  `preselected` and `chosen` (a start also has `readiness`, its state and reasons before the approval, and `given_port`,
+  the port the person gave); `none_chosen`, the slots the person chose to leave empty; and `variables`, the
   environment variables of each slot. The plan reads the alternatives the last run of `run_and_observe` wrote and
   plans none itself; an `explore` action without them shows the starts of the fresh pre-map.
 - A `resolve` or `observe` action carries `needs`, the ids of the actions it waits for. A node does not start for a

@@ -233,9 +233,15 @@ def plan(record: dict, files: list[str], read) -> ObservationPlan:
         extra_runs.append({"root": top, "runner": BAZEL_RUNNER, "argv": argv, "build": "bazel",
                            **({"declared_in": chosen["declared_in"]} if chosen else {})})
 
+    tools = set(preparation.cmake.PROJECT_MANAGERS) if roots else set()
+    if bazel_tops:
+        tools.add("bazel")
+    if meson_tops:
+        tools.update(("meson", "ninja"))
+    stated = [item for item in record.get("toolchains") or () if item.get("tool") in tools]
     if not roots:
         all_runs = [*made_runs, *extra_runs]
-        return {"runs": all_runs, "toolchains": [], "gaps": gaps if gaps or all_runs else [{
+        return {"runs": all_runs, "toolchains": stated, "gaps": gaps if gaps or all_runs else [{
             "kind": "no_tests", "detail": "the pre-map names no C or C++ unit built with CMake, Make, Meson, "
                                           "Autotools or Bazel: no tests to run"}]}
     runs, counted = [], {posixpath.normpath(test["root"]): test["count"] for test in record.get("tests") or ()
@@ -248,7 +254,9 @@ def plan(record: dict, files: list[str], read) -> ObservationPlan:
                     if chosen else {"root": root, "runner": RUNNER, "argv": ARGV})
     runs += [*dynamic.scripted(record, roots), *made_runs, *extra_runs]
     wanted = index.wanted_cmake([item for item in record.get("toolchains") or [] if item.get("tool") == "cmake"])
-    return {"runs": runs, "gaps": gaps, "toolchains": [wanted] if wanted and runs else []}
+    if wanted and runs:
+        stated.append(wanted)
+    return {"runs": runs, "gaps": gaps, "toolchains": stated}
 
 
 def _bazel_targets(argv: list[str]) -> list[str]:
@@ -262,12 +270,13 @@ def scripts(planned: dict, restored: dict) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and what the preparation needs beside them (`{files, hosts,
     gaps}`: the downloads the copy carries, the hosts beside the registries, the toolchains no installer has);
     `restored` is the analyzer's restore of each root (`indexers.clang.restores`)."""
-    chains = preparation.toolchains(planned.get("toolchains") or [])
-    needed_tools = {item["manager"] for item in restored.values()}
-    for run in planned["runs"]:
-        if run.get("build") in ("meson", "bazel"):
-            needed_tools.add(run["build"])
-    needs = preparation.setup(sorted(needed_tools))
+    required = {run.get("build", "cmake") for run in planned["runs"]} & {"cmake", "bazel", "meson"}
+    if "meson" in required:
+        required.add("ninja")
+    required.update(item["manager"] for item in restored.values())
+    chains = preparation.toolchains([item for item in planned.get("toolchains") or () if item["tool"] in required],
+                                    required=required)
+    hosts = preparation.bazel.HOSTS if "bazel" in required else ()
     bazel_fetches = []
     for run in planned["runs"]:
         if run.get("build") == "bazel":
@@ -279,7 +288,7 @@ def scripts(planned: dict, restored: dict) -> tuple[str, str, dict]:
                 f" {shlex.quote(run['root'])}; tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"
             )
     prepare = ["# dynamic-clang prepare", "set -u", f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']}",
-               CMAKE_SETUP, *needs["lines"], callgrind.SETUP, *chains["lines"],
+               CMAKE_SETUP, callgrind.SETUP, *chains["lines"],
                *(item["line"] for item in restored.values()), *bazel_fetches]
     valgrind = shlex.join([callgrind.VALGRIND_BIN, *callgrind.OPTIONS])
     execute = ["# dynamic-clang execute", "set -u", f"OUT={OUT}", "mkdir -p $OUT", *callgrind.recorder("$OUT"),
@@ -340,7 +349,7 @@ def scripts(planned: dict, restored: dict) -> tuple[str, str, dict]:
         execute += callgrind.timed(number, f"( cd {folder} && exec timeout -k 30 {LIMIT} {shlex.join(words)} )")
     execute += [f"  {line}" for line in callgrind.symbolize("$OUT")]
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "fi", "exit 0"]) + "\n",
-            {"files": [CMAKE, *needs["files"], *chains["files"]], "hosts": (*needs["hosts"], *chains["hosts"]),
+            {"files": [CMAKE, *chains["files"]], "hosts": (*hosts, *chains["hosts"]),
              "gaps": chains["gaps"]})
 
 

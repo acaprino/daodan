@@ -1335,6 +1335,212 @@
       "has": "pypa/gh-action-pypi-publish@release/v1",
       "what": "Publish the sdist and wheel to PyPI.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": [
+        "flake8",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:256",
+      "has": "\"flake8\", \".\"",
+      "what": "Checks the style of the Python code with Flake8.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": [
+        "isort",
+        "--check",
+        "--diff",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:262",
+      "has": "\"isort\", \"--check\", \"--diff\", \".\"",
+      "what": "Checks the order of the Python imports with isort.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": [
+        "mypy",
+        "--install-types",
+        "--non-interactive",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:268",
+      "has": "\"mypy\", \"--install-types\", \"--non-interactive\", \".\"",
+      "what": "Checks the types of the Python code with mypy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": [
+        "tox",
+        "--fail-fast",
+        "-c",
+        "pyproject.toml",
+        "-e",
+        "flake8,isort,mypy"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:333",
+      "has": "tox --fail-fast -c pyproject.toml -e flake8,isort,mypy",
+      "what": "Runs Flake8, isort and mypy in their tox environments.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": [
+        "npx",
+        "-y",
+        "-p",
+        "typescript@7.0.2",
+        "tsc",
+        "-p",
+        "radicale/web/jsconfig.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:320",
+      "has": "npx -y -p typescript@7.0.2 tsc -p radicale/web/jsconfig.json",
+      "also_in": [
+        "pyproject.toml:292"
+      ],
+      "what": "Checks the types of the JavaScript of the web interface with TypeScript.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": [
+        "html5validator",
+        "--root",
+        "radicale/web/internal_data/",
+        "--also-check-css"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:298",
+      "has": "\"html5validator\", \"--root\"",
+      "also_in": [
+        ".github/workflows/test.yml:344"
+      ],
+      "what": "Validates the HTML and the CSS of the web interface.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": [
+        "coveralls",
+        "--service=github"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:291",
+      "has": "coveralls --service=github",
+      "also_in": [
+        ".github/workflows/test.yml:307"
+      ],
+      "what": "Sends the coverage of the tests to Coveralls; a later job closes the parallel report.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": [
+        "radicale",
+        "--verify-storage"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "radicale/__main__.py:67",
+      "has": "--verify-storage",
+      "also_in": [
+        "DOCUMENTATION.md:730"
+      ],
+      "what": "Checks the stored collections for errors and exits.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": [
+        "radicale",
+        "--verify-item",
+        "<file>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "radicale/__main__.py:69",
+      "has": "--verify-item",
+      "also_in": [
+        "DOCUMENTATION.md:734"
+      ],
+      "what": "Checks one item file for errors and exits.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": [
+        "radicale",
+        "--verify-sharing"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "radicale/__main__.py:71",
+      "has": "--verify-sharing",
+      "also_in": [
+        "DOCUMENTATION.md:740"
+      ],
+      "what": "Checks the sharing database for errors and exits.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": [
+        "gh",
+        "api",
+        "-X",
+        "DELETE",
+        "/orgs/Kozea/packages/container/Radicale/versions/$image_id"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-nightly-cleanup.yml:38",
+      "has": "gh api -X DELETE \"/orgs/Kozea/packages/container/Radicale/versions/$image_id\"",
+      "also_in": [
+        ".github/workflows/docker-nightly-cleanup.yml:20",
+        ".github/workflows/docker-nightly-cleanup.yml:42"
+      ],
+      "what": "Deletes, each night, the nightly container images older than 30 days from the registry.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1361,6 +1567,16 @@
           "where": "docs",
           "at": "DOCUMENTATION.md:651",
           "how": "literal"
+        },
+        {
+          "at": "radicale/tests/test_outcome_gaps.py:134",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "radicale/tests/test_server.py:275",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Path (or os.pathsep-separated list of paths) to Radicale INI configuration files overriding defaults."
@@ -1379,7 +1595,13 @@
       "required": false,
       "feature": "custom log formatter selection",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "radicale/tests/test_log.py:354",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Overrides the log output format used by Radicale's logger."
     },
     {
@@ -1420,24 +1642,29 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:151",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:181",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:212",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:240",
           "how": "literal"
+        },
+        {
+          "at": "radicale/tests/test_outcome_gaps.py:155",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Validated on startup if set; tox filesystem test envs point it at loopback VFAT/HFS+/NTFS mounts."
@@ -1476,14 +1703,19 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "integ_tests/common.py:176",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "caldav_compat_tests/common.py:78",
           "how": "reference"
+        },
+        {
+          "at": "radicale/tests/test_server.py:274",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Python module search path logged at startup and set when spawning Radicale test subprocesses."
@@ -1526,17 +1758,17 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:92",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:119",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:128",
           "how": "literal"
         }
@@ -1558,7 +1790,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "radicale/tests/test_base.py:1197",
           "how": "literal"
         }
@@ -1575,18 +1807,18 @@
         "prepares",
         "tests"
       ],
-      "read_in": "pyproject.toml:275",
+      "read_in": null,
       "required": false,
       "feature": "cached Playwright Chromium directory inside .tox",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:275",
           "how": "literal"
         }
       ],
-      "what": "Directory where tox caches downloaded Playwright Chromium binaries for integ_tests."
+      "what": "Directory where tox caches downloaded Playwright Chromium binaries for integ_tests; Playwright reads it."
     },
     {
       "name": "COVERALLS_PARALLEL",
@@ -1595,7 +1827,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test.yml:289",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1605,7 +1837,7 @@
           "how": "literal"
         }
       ],
-      "what": "Enables parallel Coveralls build reporting in the test CI workflow."
+      "what": "Enables parallel Coveralls build reporting in the test CI workflow; the Coveralls client reads it."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -1654,10 +1886,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/docker-nightly-cleanup.yml:18",
-        ".github/workflows/docker-nightly-cleanup.yml:24"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1909,12 +2138,6 @@
     }
   ],
   "gaps": [
-    {
-      "class": "other_kind",
-      "unit": "Radicale",
-      "what": "Lint, static typing, validation, CLI verification, and maintenance commands: flake8 (pyproject.toml:256), isort --check --diff . (pyproject.toml:262), mypy (pyproject.toml:268), tox -e flake8,isort,mypy (.github/workflows/test.yml:333), npx -y -p typescript@7.0.2 tsc -p radicale/web/jsconfig.json (.github/workflows/test.yml:320, pyproject.toml:292), html5validator (pyproject.toml:298, .github/workflows/test.yml:344), coveralls (.github/workflows/test.yml:291, 307), radicale --verify-storage/--verify-item/--verify-sharing (radicale/__main__.py:67-72), and nightly cleanup (.github/workflows/docker-nightly-cleanup.yml:20).",
-      "why": "Validation, code quality, coverage and maintenance."
-    },
     {
       "class": "secret_in_source",
       "unit": "Radicale",

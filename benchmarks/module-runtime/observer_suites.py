@@ -22,7 +22,7 @@ def flag_choice(record: dict, kind: str, entry: dict) -> dict:
 
     root, runner = dynamic.slot(entry)
     path = entry.get("declared_in")
-    # An explicit list replaces every default. Use the same slot as runner.beside or dynamic._test_context.
+    # An explicit list replaces every default. Use the same slot as recipe.Needs or dynamic._test_context.
     bundle = dynamic.variables_of(record, None, kind, root, runner, declared_in=path if kind == "tests" else None)
     steps = [step["declared_in"] for step in bundle["ci_steps"]
              if step["preselected"] or (step.get("by") == "assistant" and not step["other_folder"])]

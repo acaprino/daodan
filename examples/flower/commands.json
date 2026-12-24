@@ -1271,6 +1271,60 @@
         ]
       },
       "whole_system": true
+    },
+    {
+      "kind": "checks",
+      "unit": "flower",
+      "root": ".",
+      "argv": [
+        "pylint",
+        "flower",
+        "--rcfile",
+        ".pylintrc"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:64",
+      "has": "pylint flower --rcfile .pylintrc",
+      "also_in": [
+        "tox.ini:29"
+      ],
+      "what": "Lints the package with pylint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "flower",
+      "root": ".",
+      "argv": [
+        "celery",
+        "-A",
+        "tasks",
+        "call",
+        "tasks.add",
+        "--args=[$i,$i]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/call-tasks.sh:10",
+      "has": "celery -A tasks call tasks.add --args=\"[$i,$i]\"",
+      "what": "Sends sample tasks to a Celery worker that already runs, to fill the pages of Flower by hand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "flower",
+      "root": ".",
+      "argv": [
+        "python",
+        "tests/load.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/load.py:21",
+      "has": "if __name__ == \"__main__\":",
+      "what": "Sends sample tasks without end to a Celery worker that already runs, some of them failing, to load Flower by hand.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2011,7 +2065,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2021,7 +2075,7 @@
           "how": "literal"
         }
       ],
-      "what": "Forces unbuffered Python stdout/stderr in the Flower Docker container."
+      "what": "Forces unbuffered stdout and stderr in the Flower Docker container; the Python interpreter reads it."
     },
     {
       "name": "PYTHONHASHSEED",
@@ -2030,7 +2084,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2040,7 +2094,7 @@
           "how": "literal"
         }
       ],
-      "what": "Enables randomized Python hash seeds in the Flower Docker container."
+      "what": "Enables randomized Python hash seeds in the Flower Docker container. The Python interpreter reads it."
     },
     {
       "name": "PYTHONDONTWRITEBYTECODE",
@@ -2049,7 +2103,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2059,7 +2113,7 @@
           "how": "literal"
         }
       ],
-      "what": "Prevents Python from writing .pyc bytecode files in the Flower Docker container."
+      "what": "Prevents Python from writing .pyc bytecode files in the Flower Docker container. The Python interpreter reads it."
     },
     {
       "name": "PWD",
@@ -2138,11 +2192,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "Dockerfile:22",
-        "docker-compose.yml:36",
-        "tests/call-tasks.sh:5"
-      ],
+      "read_in": "tests/call-tasks.sh:5",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2159,7 +2209,7 @@
         {
           "where": "script",
           "at": "tests/call-tasks.sh:5",
-          "how": "literal"
+          "how": "variable"
         }
       ],
       "what": "Python module search path exposing examples/tasks.py to the Docker image, worker container, and task-calling script."
@@ -2171,7 +2221,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:17",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2181,7 +2231,7 @@
           "how": "literal"
         }
       ],
-      "what": "Enables anonymous dashboard access in the Docker Compose Grafana service."
+      "what": "Enables anonymous dashboard access in the Docker Compose Grafana service. Grafana reads it."
     },
     {
       "name": "GF_AUTH_ANONYMOUS_ORG_ROLE",
@@ -2190,7 +2240,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:18",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2200,7 +2250,7 @@
           "how": "literal"
         }
       ],
-      "what": "Assigns the Grafana organization role for anonymous users in Docker Compose."
+      "what": "Assigns the Grafana organization role for anonymous users in Docker Compose. Grafana reads it."
     },
     {
       "name": "GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH",
@@ -2209,7 +2259,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:19",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2219,7 +2269,7 @@
           "how": "literal"
         }
       ],
-      "what": "Sets the provisioned Celery monitoring JSON file as Grafana's default home dashboard in Docker Compose."
+      "what": "Sets the provisioned Celery monitoring JSON file as Grafana's default home dashboard in Docker Compose. Grafana reads it."
     },
     {
       "name": "DOCKERHUB_USERNAME",
@@ -2442,12 +2492,6 @@
       "unit": "flower",
       "what": "Web application has no browser-driven UI tests",
       "why": "tests/unit/ uses Tornado AsyncHTTPTestCase to test HTTP handlers and HTML/JSON responses, with no Selenium, Playwright, or Cypress browser test suite."
-    },
-    {
-      "class": "other_kind",
-      "unit": "flower",
-      "what": "Linting and load generation.",
-      "why": "The repository also declares pylint flower --rcfile .pylintrc (.github/workflows/build.yml:64, tox.ini:29), tests/call-tasks.sh and tests/load.py task generators."
     },
     {
       "class": "no_test_account",

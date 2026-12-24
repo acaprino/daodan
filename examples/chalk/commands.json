@@ -270,7 +270,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/force-color.js:15",
           "how": "literal"
         },
@@ -305,7 +305,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/force-color.js:31",
           "how": "literal"
         }
@@ -330,7 +330,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/force-color.js:15",
           "how": "literal"
         }
@@ -385,7 +385,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/force-color.js:27",
           "how": "literal"
         }
@@ -407,7 +407,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/force-color.js:27",
           "how": "literal"
         }
@@ -549,7 +549,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/force-color.js:65",
           "how": "literal"
         }
@@ -571,7 +571,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/force-color.js:65",
           "how": "literal"
         }
@@ -614,8 +614,8 @@
     {
       "class": "other_kind",
       "unit": "chalk",
-      "what": "xo lint and the tsc type-check of source/index.d.ts, inside the test script (package.json:25)",
-      "why": "Linting and type-checking are none of the command kinds; both run only as part of npm test, whose entry names them."
+      "what": "The words xo and tsc of the script test (package.json:25).",
+      "why": "They run only as part of npm test, which the register already holds."
     },
     {
       "class": "not_established",

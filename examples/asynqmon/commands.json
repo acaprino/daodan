@@ -1274,6 +1274,56 @@
           }
         ]
       }
+    },
+    {
+      "kind": "maintains",
+      "unit": "ui",
+      "root": "ui",
+      "argv": [
+        "react-scripts",
+        "eject"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui/package.json:41",
+      "has": "react-scripts eject",
+      "what": "Copies the configuration of Create React App into the project, to change it there.",
+      "in_daodan": "not measured",
+      "note": "It cannot be undone."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/login-action@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-publish.yml:31",
+      "has": "docker/login-action@v1",
+      "what": "Signs in to Docker Hub before the image is published there.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:60",
+      "has": "github/codeql-action/analyze@v1",
+      "what": "Analyses the code with CodeQL, after the steps that set it up and build the code.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1582,7 +1632,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:21",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1592,7 +1642,7 @@
           "how": "literal"
         }
       ],
-      "what": "Node options for the image's console build, set to the OpenSSL legacy provider."
+      "what": "Node options for the image's console build, set to the OpenSSL legacy provider. Node reads it."
     },
     {
       "name": "CGO_ENABLED",
@@ -1603,7 +1653,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:47",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1613,7 +1663,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns cgo off for the static binary of the image."
+      "what": "Turns cgo off for the static binary of the image. The go command reads it."
     },
     {
       "name": "GOOS",
@@ -1625,10 +1675,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        "Dockerfile:47",
-        ".github/workflows/release.yml:41"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1643,7 +1690,7 @@
           "how": "variable"
         }
       ],
-      "what": "Target operating system of the Go build: linux in the image, each matrix entry in the release."
+      "what": "Target operating system of the Go build: linux in the image, each matrix entry in the release. The go command reads it."
     },
     {
       "name": "GOARCH",
@@ -1655,10 +1702,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        "Dockerfile:47",
-        ".github/workflows/release.yml:41"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1673,7 +1717,7 @@
           "how": "literal"
         }
       ],
-      "what": "Target architecture of the Go build, amd64."
+      "what": "Target architecture of the Go build, amd64. The go command reads it."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -1682,10 +1726,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/release.yml:34",
-        ".github/workflows/release.yml:49"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1700,7 +1741,7 @@
           "how": "secret"
         }
       ],
-      "what": "Token the release workflow uses to read the release and upload its archives."
+      "what": "Token the release workflow uses to read the release and upload its archives. The actions bruceadams/get-release and actions/upload-release-asset read it."
     },
     {
       "name": "DOCKER_USERNAME",
@@ -1760,18 +1801,6 @@
       "unit": "ui",
       "what": "No debug command for the console.",
       "why": "No debug configuration is declared; the console runs in the browser, whose developer tools are the way to debug it, and no attach convention applies."
-    },
-    {
-      "class": "other_kind",
-      "unit": "ui",
-      "what": "yarn eject (ui/package.json:41).",
-      "why": "Ejecting Create React App configuration does not run, build, test, prepare dependencies, debug or publish the app."
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/hibiken/asynqmon",
-      "what": "Docker Hub login before the image build and CodeQL initialization, autobuild and analysis.",
-      "why": "Authentication and security analysis are not distinct publication commands. The tar packaging and the image publication are listed separately."
     },
     {
       "class": "not_established",

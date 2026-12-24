@@ -1984,6 +1984,126 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--manifest-path",
+        "${{ matrix.workspace }}/Cargo.toml",
+        "--workspace",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:30",
+      "has": "cargo clippy --locked --manifest-path ${{ matrix.workspace }}/Cargo.toml --workspace --all-targets --all-features -- -D warnings",
+      "what": "Lints the crates and the examples, with every warning an error.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check",
+        "--manifest-path",
+        "${{ matrix.workspace }}/Cargo.toml"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:32",
+      "has": "cargo fmt --all --check --manifest-path ${{ matrix.workspace }}/Cargo.toml",
+      "what": "Checks that the code of the crates and of the examples is formatted.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "hack",
+        "--no-private",
+        "--exclude",
+        "axum-macros",
+        "check-external-types",
+        "--all-features"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:83",
+      "has": "cargo hack --no-private --exclude axum-macros check-external-types --all-features",
+      "what": "Checks that the public interface of the crates shows only the types of other crates that are allowed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "axum",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "EmbarkStudios/cargo-deny-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:160",
+      "has": "EmbarkStudios/cargo-deny-action@v2",
+      "what": "Checks the dependencies of axum: known vulnerabilities, banned crates, licences and sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo-sort",
+        "--workspace",
+        "--grouped",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:210",
+      "has": "cargo-sort --workspace --grouped --check",
+      "also_in": [
+        ".github/workflows/CI.yml:212"
+      ],
+      "what": "Checks that the dependencies are written in alphabetical order in the crates and in the examples.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crate-ci/typos@v1.52.2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:221",
+      "has": "crate-ci/typos@v1.52.2",
+      "what": "Checks the spelling in the files of the repository.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2045,7 +2165,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/CI.yml:4",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2055,7 +2175,7 @@
           "how": "literal"
         }
       ],
-      "what": "Forces colored Cargo terminal output in GitHub Actions CI logs."
+      "what": "Forces colored Cargo terminal output in GitHub Actions CI logs. Cargo itself reads it."
     },
     {
       "name": "MSRV",
@@ -2086,7 +2206,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/CI.yml:51",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2096,7 +2216,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configures rustdoc lint flags (-D rustdoc::all -A rustdoc::private-doc-tests) during CI doc checks."
+      "what": "Configures rustdoc lint flags (-D rustdoc::all -A rustdoc::private-doc-tests) during CI doc checks. Cargo reads it and gives the flags to rustdoc."
     },
     {
       "name": "RUSTFLAGS",
@@ -2105,7 +2225,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/CI.yml:57",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2115,7 +2235,7 @@
           "how": "literal"
         }
       ],
-      "what": "Denies rustc warnings during the CI cargo-hack feature-matrix check."
+      "what": "Denies rustc warnings during the CI cargo-hack feature-matrix check. Cargo reads it and gives the flags to rustc."
     },
     {
       "name": "CC",
@@ -2124,7 +2244,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/CI.yml:179",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2134,7 +2254,7 @@
           "how": "literal"
         }
       ],
-      "what": "Selects clang as the C cross-compiler for the CI armv5te-unknown-linux-musleabi check."
+      "what": "Selects clang as the C cross-compiler for the CI armv5te-unknown-linux-musleabi check. The cc crate, in the build scripts of the dependencies, reads it."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -2624,12 +2744,6 @@
       "unit": "tower-serve",
       "what": "No debug launcher is declared for tower-serve",
       "why": "tower-serve is a pure Rust library crate without a debug configuration."
-    },
-    {
-      "class": "other_kind",
-      "unit": "axum",
-      "what": "Clippy, rustfmt, cargo-deny, cargo-sort, external type checks and spelling checks in .github/workflows/CI.yml.",
-      "why": "These checks inspect code style and dependency policy."
     }
   ]
 }

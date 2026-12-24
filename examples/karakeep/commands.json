@@ -125,7 +125,9 @@
       "has": "seed:apply",
       "what": "Copy the committed seed snapshot (users test1, test2 and test3 with bookmarks) into the local data directory.",
       "in_daodan": "not measured",
-      "also_in": "tools/seed-snapshot/README.md:35",
+      "also_in": [
+        "tools/seed-snapshot/README.md:35"
+      ],
       "note": "With no argument it takes the newest snapshot; --snapshot <archive> --force applies a given one (tools/seed-snapshot/README.md:36)."
     },
     {
@@ -1092,7 +1094,9 @@
       "grade": "dichiarato",
       "declared_in": "apps/mobile/package.json:9",
       "has": "expo run:android",
-      "also_in": "package.json:21",
+      "also_in": [
+        "package.json:21"
+      ],
       "interface": "Mobile app",
       "surface": "android",
       "needs": {
@@ -1118,7 +1122,9 @@
       "grade": "dichiarato",
       "declared_in": "apps/mobile/package.json:12",
       "has": "expo run:ios",
-      "also_in": "package.json:22",
+      "also_in": [
+        "package.json:22"
+      ],
       "interface": "Mobile app",
       "needs": {
         "env": [
@@ -1297,7 +1303,9 @@
       "grade": "dichiarato",
       "declared_in": "apps/workers/package.json:80",
       "has": "tsdown",
-      "also_in": "docker/Dockerfile:100",
+      "also_in": [
+        "docker/Dockerfile:100"
+      ],
       "what": "Bundle the workers into dist with tsdown.",
       "in_daodan": "not measured"
     },
@@ -1416,7 +1424,9 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/extension.yml:22",
       "has": "pnpm run build --outDir dist-chrome",
-      "also_in": "apps/browser-extension/package.json:8",
+      "also_in": [
+        "apps/browser-extension/package.json:8"
+      ],
       "what": "Type-check and build the Chrome extension (tsc && vite build).",
       "in_daodan": "not measured"
     },
@@ -1458,7 +1468,9 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/cli.yml:30",
       "has": "pnpm build",
-      "also_in": "apps/cli/package.json:36",
+      "also_in": [
+        "apps/cli/package.json:36"
+      ],
       "what": "Build the CLI bundle (vite build) before publishing it to npm.",
       "in_daodan": "not measured"
     },
@@ -1474,7 +1486,9 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/mcp.yml:24",
       "has": "pnpm build",
-      "also_in": "apps/mcp/package.json:28",
+      "also_in": [
+        "apps/mcp/package.json:28"
+      ],
       "what": "Build the MCP server bundle (vite build) before publishing it to npm.",
       "in_daodan": "not measured"
     },
@@ -1490,7 +1504,9 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/sdk.yml:24",
       "has": "pnpm build",
-      "also_in": "packages/sdk/package.json:34",
+      "also_in": [
+        "packages/sdk/package.json:34"
+      ],
       "what": "Build the TypeScript SDK (vite build and tsc declarations) before publishing it to npm.",
       "in_daodan": "not measured"
     },
@@ -2039,14 +2055,16 @@
       "source": "project",
       "declared_in": "start-dev.sh:52",
       "has": "pnpm install",
-      "also_in": "scripts/dev-worktree.sh:35",
+      "also_in": [
+        "scripts/dev-worktree.sh:35"
+      ],
       "what": "Install the workspace dependencies when node_modules is missing.",
       "grade": "dichiarato",
       "in_daodan": "not measured",
       "inside": "start-dev.sh"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@karakeep/sdk",
       "root": "packages/sdk",
       "argv": [
@@ -2077,7 +2095,9 @@
       "what": "Regenerate the native Android and iOS projects of the development variant from scratch.",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "also_in": "docs/docs/08-development/01-setup.md:143"
+      "also_in": [
+        "docs/docs/08-development/01-setup.md:143"
+      ]
     },
     {
       "kind": "starts",
@@ -2618,7 +2638,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@karakeep/open-api",
       "targets": [
         "@karakeep/sdk"
@@ -2638,7 +2658,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@karakeep/open-api",
       "targets": [
         "@karakeep/sdk"
@@ -2657,7 +2677,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@karakeep/db",
       "root": ".",
       "argv": [
@@ -2677,7 +2697,7 @@
       "note": "The pages give it with --name description_of_schema_change."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@karakeep/db",
       "root": "packages/db",
       "argv": [
@@ -3137,7 +3157,9 @@
       "grade": "dichiarato",
       "declared_in": "package.json:14",
       "has": "--filter @karakeep/db studio",
-      "also_in": "docs/docs/08-development/03-database.md:10",
+      "also_in": [
+        "docs/docs/08-development/03-database.md:10"
+      ],
       "needs": {
         "env": [
           {
@@ -3174,7 +3196,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@karakeep/seed-snapshot",
       "root": ".",
       "argv": [
@@ -3185,7 +3207,9 @@
       "grade": "dichiarato",
       "declared_in": "package.json:16",
       "has": "run snapshot",
-      "also_in": "tools/seed-snapshot/README.md:15",
+      "also_in": [
+        "tools/seed-snapshot/README.md:15"
+      ],
       "needs": {
         "tools": [
           {
@@ -3198,7 +3222,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@karakeep/seed-snapshot",
       "root": ".",
       "argv": [
@@ -3224,7 +3248,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@karakeep/seed-snapshot",
       "root": "tools/seed-snapshot",
       "argv": [
@@ -3300,7 +3324,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@karakeep/docs",
       "root": "docs",
       "argv": [
@@ -3596,7 +3620,9 @@
       "has": "@karakeep/mcp",
       "from_docs": true,
       "interface": "MCP server",
-      "also_in": "docs/docs/05-integrations/03-mcp.md:41",
+      "also_in": [
+        "docs/docs/05-integrations/03-mcp.md:41"
+      ],
       "needs": {
         "env": [
           {
@@ -3631,7 +3657,9 @@
       "has": "ghcr.io/karakeep-app/karakeep-mcp:latest",
       "from_docs": true,
       "interface": "MCP server",
-      "also_in": "apps/mcp/README.md:81",
+      "also_in": [
+        "apps/mcp/README.md:81"
+      ],
       "needs": {
         "tools": [
           {
@@ -4306,6 +4334,1702 @@
       "from_docs": true,
       "what": "Install the published TypeScript client of the API in a project that uses it.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/root",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "lint",
+        "--continue"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:26",
+      "has": "turbo lint --continue",
+      "also_in": [
+        ".github/workflows/ci.yml:45"
+      ],
+      "what": "Runs the lint script of every workspace package through turbo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/root",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "exec",
+        "sherif"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:45",
+      "has": "pnpm exec sherif",
+      "also_in": [
+        ".husky/pre-commit:2"
+      ],
+      "what": "Checks the package manifests of the monorepo with sherif.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/root",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "format",
+        "--continue"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:24",
+      "has": "turbo format --continue",
+      "also_in": [
+        ".github/workflows/ci.yml:58"
+      ],
+      "what": "Checks the format of every workspace package through turbo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/root",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "typecheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:29",
+      "has": "turbo typecheck",
+      "also_in": [
+        ".github/workflows/ci.yml:71"
+      ],
+      "what": "Type checks every workspace package through turbo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/root",
+      "root": ".",
+      "argv": [
+        "gh",
+        "actions-lock",
+        "--verify"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:32",
+      "has": "gh actions-lock --verify",
+      "what": "Verifies the lock file of the GitHub Actions the workflows use.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/root",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "run",
+        "typecheck",
+        "lint",
+        "format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:30",
+      "has": "turbo run typecheck lint format",
+      "also_in": [
+        ".husky/pre-commit:1"
+      ],
+      "what": "Runs type check, lint and format check of every package in one turbo run; the pre-commit hook starts it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/root",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "lint:fix",
+        "--continue"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:27",
+      "has": "turbo lint:fix --continue",
+      "what": "Lints every workspace package and writes the fixes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/root",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "format:fix",
+        "--continue"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "turbo format:fix --continue",
+      "what": "Formats the files of every workspace package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/root",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "run",
+        "typecheck",
+        "lint:fix",
+        "format:fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:31",
+      "has": "turbo run typecheck lint:fix format:fix",
+      "what": "Type checks every package and writes the lint and format fixes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@karakeep/root",
+      "root": ".",
+      "argv": [
+        "git",
+        "clean",
+        "-xdf",
+        "node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:9",
+      "has": "git clean -xdf node_modules",
+      "what": "Deletes the node_modules folder of the root with git clean.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@karakeep/root",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:10",
+      "has": "turbo clean",
+      "what": "Runs the clean script of mobile, web and the Tailwind configuration and the one of the root, which turbo.json registers as a root task. They delete the caches, the web build and the installed modules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@karakeep/web",
+      "root": "apps/web",
+      "argv": [
+        "git",
+        "clean",
+        "-xdf",
+        ".next",
+        ".turbo",
+        "node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/web/package.json:10",
+      "has": "git clean -xdf .next .turbo node_modules",
+      "what": "Deletes the build output, the turbo cache and the installed modules of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@karakeep/mobile",
+      "root": "apps/mobile",
+      "argv": [
+        "git",
+        "clean",
+        "-xdf",
+        ".expo",
+        ".turbo",
+        "node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mobile/package.json:6",
+      "has": "git clean -xdf .expo .turbo node_modules",
+      "what": "Deletes the build output, the turbo cache and the installed modules of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@karakeep/tailwind-config",
+      "root": "tooling/tailwind",
+      "argv": [
+        "rm",
+        "-rf",
+        ".turbo",
+        "node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tooling/tailwind/package.json:13",
+      "has": "rm -rf .turbo node_modules",
+      "what": "Deletes the turbo cache and the installed modules of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/web",
+      "root": "apps/web",
+      "argv": [
+        "oxlint",
+        "--ignore-path=../../.gitignore",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/web/package.json:13",
+      "has": "oxlint --ignore-path=../../.gitignore .",
+      "what": "Lints the package with oxlint.",
+      "in_daodan": "not measured",
+      "note": "lint:fix beside it writes the fixes."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/workers",
+      "root": "apps/workers",
+      "argv": [
+        "oxlint",
+        "--ignore-path=../../.gitignore",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/workers/package.json:82",
+      "has": "oxlint --ignore-path=../../.gitignore .",
+      "what": "Lints the package with oxlint.",
+      "in_daodan": "not measured",
+      "note": "lint:fix beside it writes the fixes."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/browser-extension",
+      "root": "apps/browser-extension",
+      "argv": [
+        "oxlint",
+        "--ignore-path=../../.gitignore",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/browser-extension/package.json:11",
+      "has": "oxlint --ignore-path=../../.gitignore .",
+      "what": "Lints the package with oxlint.",
+      "in_daodan": "not measured",
+      "note": "lint:fix beside it writes the fixes."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/cli",
+      "root": "apps/cli",
+      "argv": [
+        "oxlint",
+        "--ignore-path=../../.gitignore",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/cli/package.json:38",
+      "has": "oxlint --ignore-path=../../.gitignore .",
+      "what": "Lints the package with oxlint.",
+      "in_daodan": "not measured",
+      "note": "lint:fix beside it writes the fixes."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/landing",
+      "root": "apps/landing",
+      "argv": [
+        "oxlint",
+        "--ignore-path=../../.gitignore",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/landing/package.json:12",
+      "has": "oxlint --ignore-path=../../.gitignore .",
+      "what": "Lints the package with oxlint.",
+      "in_daodan": "not measured",
+      "note": "lint:fix beside it writes the fixes."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/mcp",
+      "root": "apps/mcp",
+      "argv": [
+        "oxlint",
+        "--ignore-path=../../.gitignore",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mcp/package.json:30",
+      "has": "oxlint --ignore-path=../../.gitignore .",
+      "what": "Lints the package with oxlint.",
+      "in_daodan": "not measured",
+      "note": "lint:fix beside it writes the fixes."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/mobile",
+      "root": "apps/mobile",
+      "argv": [
+        "oxlint",
+        "--ignore-path=../../.gitignore",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mobile/package.json:18",
+      "has": "oxlint --ignore-path=../../.gitignore .",
+      "what": "Lints the package with oxlint.",
+      "in_daodan": "not measured",
+      "note": "lint:fix beside it writes the fixes."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/api",
+      "root": "packages/api",
+      "argv": [
+        "oxlint",
+        "--ignore-path=../../.gitignore",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/api/package.json:11",
+      "has": "oxlint --ignore-path=../../.gitignore .",
+      "what": "Lints the package with oxlint.",
+      "in_daodan": "not measured",
+      "note": "lint:fix beside it writes the fixes."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/db",
+      "root": "packages/db",
+      "argv": [
+        "oxlint",
+        "--ignore-path=../../.gitignore",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/db/package.json:15",
+      "has": "oxlint --ignore-path=../../.gitignore .",
+      "what": "Lints the package with oxlint.",
+      "in_daodan": "not measured",
+      "note": "lint:fix beside it writes the fixes."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/open-api",
+      "root": "packages/open-api",
+      "argv": [
+        "oxlint",
+        "--ignore-path=../../.gitignore",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/open-api/package.json:23",
+      "has": "oxlint --ignore-path=../../.gitignore .",
+      "what": "Lints the package with oxlint.",
+      "in_daodan": "not measured",
+      "note": "lint:fix beside it writes the fixes."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/plugins",
+      "root": "packages/plugins",
+      "argv": [
+        "oxlint",
+        "--ignore-path=../../.gitignore",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/plugins/package.json:23",
+      "has": "oxlint --ignore-path=../../.gitignore .",
+      "what": "Lints the package with oxlint.",
+      "in_daodan": "not measured",
+      "note": "lint:fix beside it writes the fixes."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/sdk",
+      "root": "packages/sdk",
+      "argv": [
+        "oxlint",
+        "--ignore-path=../../.gitignore",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/sdk/package.json:37",
+      "has": "oxlint --ignore-path=../../.gitignore .",
+      "what": "Lints the package with oxlint.",
+      "in_daodan": "not measured",
+      "note": "lint:fix beside it writes the fixes."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/shared",
+      "root": "packages/shared",
+      "argv": [
+        "oxlint",
+        "--ignore-path=../../.gitignore",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/shared/package.json:31",
+      "has": "oxlint --ignore-path=../../.gitignore .",
+      "what": "Lints the package with oxlint.",
+      "in_daodan": "not measured",
+      "note": "lint:fix beside it writes the fixes."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/shared-react",
+      "root": "packages/shared-react",
+      "argv": [
+        "oxlint",
+        "--ignore-path=../../.gitignore",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/shared-react/package.json:43",
+      "has": "oxlint --ignore-path=../../.gitignore .",
+      "what": "Lints the package with oxlint.",
+      "in_daodan": "not measured",
+      "note": "lint:fix beside it writes the fixes."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/shared-server",
+      "root": "packages/shared-server",
+      "argv": [
+        "oxlint",
+        "--ignore-path=../../.gitignore",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/shared-server/package.json:37",
+      "has": "oxlint --ignore-path=../../.gitignore .",
+      "what": "Lints the package with oxlint.",
+      "in_daodan": "not measured",
+      "note": "lint:fix beside it writes the fixes."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/trpc",
+      "root": "packages/trpc",
+      "argv": [
+        "oxlint",
+        "--ignore-path=../../.gitignore",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/trpc/package.json:11",
+      "has": "oxlint --ignore-path=../../.gitignore .",
+      "what": "Lints the package with oxlint.",
+      "in_daodan": "not measured",
+      "note": "lint:fix beside it writes the fixes."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/tailwind-config",
+      "root": "tooling/tailwind",
+      "argv": [
+        "oxlint",
+        "--ignore-path=../../.gitignore",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tooling/tailwind/package.json:16",
+      "has": "oxlint --ignore-path=../../.gitignore .",
+      "what": "Lints the package with oxlint.",
+      "in_daodan": "not measured",
+      "note": "lint:fix beside it writes the fixes."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/seed-snapshot",
+      "root": "tools/seed-snapshot",
+      "argv": [
+        "oxlint",
+        "--ignore-path=../../.gitignore",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/seed-snapshot/package.json:10",
+      "has": "oxlint --ignore-path=../../.gitignore .",
+      "what": "Lints the package with oxlint.",
+      "in_daodan": "not measured",
+      "note": "lint:fix beside it writes the fixes."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/benchmarks",
+      "root": "packages/benchmarks",
+      "argv": [
+        "oxlint",
+        "--ignore-path=../../.gitignore",
+        "--ignore-pattern=setup/docker-logs/**",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/benchmarks/package.json:9",
+      "has": "oxlint --ignore-path=../../.gitignore --ignore-pattern='setup/docker-logs/**' .",
+      "what": "Lints the package with oxlint.",
+      "in_daodan": "not measured",
+      "note": "lint:fix beside it writes the fixes."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/e2e_tests",
+      "root": "packages/e2e_tests",
+      "argv": [
+        "oxlint",
+        "--ignore-path=../../.gitignore",
+        "--ignore-pattern=setup/docker-logs/**",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/e2e_tests/package.json:11",
+      "has": "oxlint --ignore-path=../../.gitignore --ignore-pattern='setup/docker-logs/**' .",
+      "what": "Lints the package with oxlint.",
+      "in_daodan": "not measured",
+      "note": "lint:fix beside it writes the fixes."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/web",
+      "root": "apps/web",
+      "argv": [
+        "oxfmt",
+        "--ignore-path=../../.gitignore",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/web/package.json:17",
+      "has": "oxfmt --ignore-path=../../.gitignore --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "format:fix beside it rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/workers",
+      "root": "apps/workers",
+      "argv": [
+        "oxfmt",
+        "--ignore-path=../../.gitignore",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/workers/package.json:84",
+      "has": "oxfmt --ignore-path=../../.gitignore --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "format:fix beside it rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/landing",
+      "root": "apps/landing",
+      "argv": [
+        "oxfmt",
+        "--ignore-path=../../.gitignore",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/landing/package.json:14",
+      "has": "oxfmt --ignore-path=../../.gitignore --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "format:fix beside it rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/api",
+      "root": "packages/api",
+      "argv": [
+        "oxfmt",
+        "--ignore-path=../../.gitignore",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/api/package.json:9",
+      "has": "oxfmt --ignore-path=../../.gitignore --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "format:fix beside it rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/db",
+      "root": "packages/db",
+      "argv": [
+        "oxfmt",
+        "--ignore-path=../../.gitignore",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/db/package.json:13",
+      "has": "oxfmt --ignore-path=../../.gitignore --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "format:fix beside it rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/open-api",
+      "root": "packages/open-api",
+      "argv": [
+        "oxfmt",
+        "--ignore-path=../../.gitignore",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/open-api/package.json:21",
+      "has": "oxfmt --ignore-path=../../.gitignore --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "format:fix beside it rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/plugins",
+      "root": "packages/plugins",
+      "argv": [
+        "oxfmt",
+        "--ignore-path=../../.gitignore",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/plugins/package.json:21",
+      "has": "oxfmt --ignore-path=../../.gitignore --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "format:fix beside it rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/shared",
+      "root": "packages/shared",
+      "argv": [
+        "oxfmt",
+        "--ignore-path=../../.gitignore",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/shared/package.json:29",
+      "has": "oxfmt --ignore-path=../../.gitignore --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "format:fix beside it rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/shared-react",
+      "root": "packages/shared-react",
+      "argv": [
+        "oxfmt",
+        "--ignore-path=../../.gitignore",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/shared-react/package.json:41",
+      "has": "oxfmt --ignore-path=../../.gitignore --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "format:fix beside it rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/shared-server",
+      "root": "packages/shared-server",
+      "argv": [
+        "oxfmt",
+        "--ignore-path=../../.gitignore",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/shared-server/package.json:35",
+      "has": "oxfmt --ignore-path=../../.gitignore --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "format:fix beside it rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/trpc",
+      "root": "packages/trpc",
+      "argv": [
+        "oxfmt",
+        "--ignore-path=../../.gitignore",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/trpc/package.json:9",
+      "has": "oxfmt --ignore-path=../../.gitignore --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "format:fix beside it rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/tailwind-config",
+      "root": "tooling/tailwind",
+      "argv": [
+        "oxfmt",
+        "--ignore-path=../../.gitignore",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tooling/tailwind/package.json:14",
+      "has": "oxfmt --ignore-path=../../.gitignore --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "format:fix beside it rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/seed-snapshot",
+      "root": "tools/seed-snapshot",
+      "argv": [
+        "oxfmt",
+        "--ignore-path=../../.gitignore",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/seed-snapshot/package.json:12",
+      "has": "oxfmt --ignore-path=../../.gitignore --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "format:fix beside it rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/browser-extension",
+      "root": "apps/browser-extension",
+      "argv": [
+        "oxfmt",
+        "--ignore-path=../../.gitignore",
+        "--ignore-path=./.gitignore",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/browser-extension/package.json:9",
+      "has": "oxfmt --ignore-path=../../.gitignore --ignore-path=./.gitignore --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "format:fix beside it rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/cli",
+      "root": "apps/cli",
+      "argv": [
+        "oxfmt",
+        "--ignore-path=../../.gitignore",
+        "--ignore-path=./.gitignore",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/cli/package.json:40",
+      "has": "oxfmt --ignore-path=../../.gitignore --ignore-path=./.gitignore --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "format:fix beside it rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/mcp",
+      "root": "apps/mcp",
+      "argv": [
+        "oxfmt",
+        "--ignore-path=../../.gitignore",
+        "--ignore-path=./.gitignore",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mcp/package.json:32",
+      "has": "oxfmt --ignore-path=../../.gitignore --ignore-path=./.gitignore --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "format:fix beside it rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/mobile",
+      "root": "apps/mobile",
+      "argv": [
+        "oxfmt",
+        "--ignore-path=../../.gitignore",
+        "--ignore-path=./.gitignore",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mobile/package.json:16",
+      "has": "oxfmt --ignore-path=../../.gitignore --ignore-path=./.gitignore --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "format:fix beside it rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/benchmarks",
+      "root": "packages/benchmarks",
+      "argv": [
+        "oxfmt",
+        "--ignore-path=../../.gitignore",
+        "--ignore-path=./.gitignore",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/benchmarks/package.json:11",
+      "has": "oxfmt --ignore-path=../../.gitignore --ignore-path=./.gitignore --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "format:fix beside it rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/e2e_tests",
+      "root": "packages/e2e_tests",
+      "argv": [
+        "oxfmt",
+        "--ignore-path=../../.gitignore",
+        "--ignore-path=./.gitignore",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/e2e_tests/package.json:9",
+      "has": "oxfmt --ignore-path=../../.gitignore --ignore-path=./.gitignore --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "format:fix beside it rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/sdk",
+      "root": "packages/sdk",
+      "argv": [
+        "oxfmt",
+        "--ignore-path=../../.gitignore",
+        "--ignore-path=./.gitignore",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/sdk/package.json:39",
+      "has": "oxfmt --ignore-path=../../.gitignore --ignore-path=./.gitignore --check .",
+      "what": "Checks the format of the package with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "format:fix beside it rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/web",
+      "root": "apps/web",
+      "argv": [
+        "next",
+        "typegen",
+        "&&",
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/web/package.json:16",
+      "has": "next typegen && tsc --noEmit",
+      "what": "Type checks the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/workers",
+      "root": "apps/workers",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/workers/package.json:88",
+      "has": "tsc --noEmit",
+      "what": "Type checks the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/browser-extension",
+      "root": "apps/browser-extension",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/browser-extension/package.json:14",
+      "has": "tsc --noEmit",
+      "what": "Type checks the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/cli",
+      "root": "apps/cli",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/cli/package.json:42",
+      "has": "tsc --noEmit",
+      "what": "Type checks the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/mcp",
+      "root": "apps/mcp",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mcp/package.json:35",
+      "has": "tsc --noEmit",
+      "what": "Type checks the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/mobile",
+      "root": "apps/mobile",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mobile/package.json:20",
+      "has": "tsc --noEmit",
+      "what": "Type checks the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/docs",
+      "root": "docs",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/package.json:15",
+      "has": "tsc --noEmit",
+      "what": "Runs the TypeScript compiler in the documentation package without writing output.",
+      "in_daodan": "not measured",
+      "note": "It checks none of the package's own files: tsconfig.json includes only the type declarations of docusaurus-plugin-openapi-docs."
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/api",
+      "root": "packages/api",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/api/package.json:8",
+      "has": "tsc --noEmit",
+      "what": "Type checks the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/benchmarks",
+      "root": "packages/benchmarks",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/benchmarks/package.json:13",
+      "has": "tsc --noEmit",
+      "what": "Type checks the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/db",
+      "root": "packages/db",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/db/package.json:9",
+      "has": "tsc --noEmit",
+      "what": "Type checks the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/e2e_tests",
+      "root": "packages/e2e_tests",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/e2e_tests/package.json:8",
+      "has": "tsc --noEmit",
+      "what": "Type checks the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/open-api",
+      "root": "packages/open-api",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/open-api/package.json:18",
+      "has": "tsc --noEmit",
+      "what": "Type checks the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/plugins",
+      "root": "packages/plugins",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/plugins/package.json:20",
+      "has": "tsc --noEmit",
+      "what": "Type checks the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/sdk",
+      "root": "packages/sdk",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/sdk/package.json:41",
+      "has": "tsc --noEmit",
+      "what": "Type checks the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/shared",
+      "root": "packages/shared",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/shared/package.json:28",
+      "has": "tsc --noEmit",
+      "what": "Type checks the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/shared-react",
+      "root": "packages/shared-react",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/shared-react/package.json:40",
+      "has": "tsc --noEmit",
+      "what": "Type checks the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/shared-server",
+      "root": "packages/shared-server",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/shared-server/package.json:34",
+      "has": "tsc --noEmit",
+      "what": "Type checks the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/trpc",
+      "root": "packages/trpc",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/trpc/package.json:8",
+      "has": "tsc --noEmit",
+      "what": "Type checks the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/tailwind-config",
+      "root": "tooling/tailwind",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tooling/tailwind/package.json:18",
+      "has": "tsc --noEmit",
+      "what": "Type checks the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/compare-models",
+      "root": "tools/compare-models",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/compare-models/package.json:11",
+      "has": "tsc --noEmit",
+      "what": "Type checks the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/seed-snapshot",
+      "root": "tools/seed-snapshot",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/seed-snapshot/package.json:14",
+      "has": "tsc --noEmit",
+      "what": "Type checks the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/landing",
+      "root": "apps/landing",
+      "argv": [
+        "astro",
+        "sync",
+        "&&",
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/landing/package.json:16",
+      "has": "astro sync && tsc --noEmit",
+      "what": "Type checks the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/open-api",
+      "root": "packages/open-api",
+      "argv": [
+        "node",
+        "--import",
+        "tsx",
+        "index.ts",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/open-api/package.json:19",
+      "has": "node --import tsx index.ts check",
+      "also_in": [
+        ".husky/pre-commit:3"
+      ],
+      "what": "Compares the committed OpenAPI spec with the one the zod schemas give, without writing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@karakeep/benchmarks",
+      "root": "packages/benchmarks",
+      "argv": [
+        "node",
+        "--import",
+        "tsx",
+        "src/index.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/benchmarks/package.json:8",
+      "has": "node --import tsx src/index.ts",
+      "also_in": [
+        "packages/benchmarks/README.md:8"
+      ],
+      "runner": "tinybench",
+      "what": "Starts a Docker stack, seeds it with bookmarks, tags and lists, benchmarks the calls that list and search bookmarks and that read the lists of a bookmark, then stops the stack.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@karakeep/docs",
+      "root": "docs",
+      "argv": [
+        "docusaurus",
+        "swizzle"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/package.json:9",
+      "has": "docusaurus swizzle",
+      "what": "Copies a component of the Docusaurus theme into the site so that it can be changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@karakeep/docs",
+      "root": "docs",
+      "argv": [
+        "docusaurus",
+        "clear"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/package.json:11",
+      "has": "docusaurus clear",
+      "what": "Deletes the generated files and the caches of the documentation site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@karakeep/docs",
+      "root": "docs",
+      "argv": [
+        "docusaurus",
+        "write-translations"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/package.json:13",
+      "has": "docusaurus write-translations",
+      "what": "Writes the JSON files of the translatable strings of the documentation site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@karakeep/docs",
+      "root": "docs",
+      "argv": [
+        "docusaurus",
+        "write-heading-ids"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/package.json:14",
+      "has": "docusaurus write-heading-ids",
+      "what": "Writes explicit heading identifiers into the Markdown pages of the documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "pullfrog/pullfrog@v0.1.110"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pullfrog.yml:29",
+      "has": "pullfrog/pullfrog@v0.1.110",
+      "what": "Runs the Pullfrog AI agent on the repository with the prompt given by hand.",
+      "in_daodan": "not measured",
+      "note": "Runs only by hand."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "docker/docker-compose.dev.yml",
+        "logs",
+        "-f",
+        "web",
+        "workers"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/08-development/01-setup.md:212",
+      "has": "docker compose -f docker/docker-compose.dev.yml logs -f web workers",
+      "from_docs": true,
+      "what": "Follows the logs of the web and workers services of the development stack.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "docker/docker-compose.dev.yml",
+        "down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/08-development/01-setup.md:215",
+      "has": "docker compose -f docker/docker-compose.dev.yml down",
+      "from_docs": true,
+      "what": "Stops the development stack.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "docker/docker-compose.dev.yml",
+        "down",
+        "-v"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/08-development/01-setup.md:234",
+      "has": "docker compose -f docker/docker-compose.dev.yml down -v",
+      "from_docs": true,
+      "what": "Stops the development stack and deletes its volumes for a clean start.",
+      "in_daodan": "not measured",
+      "note": "It deletes the database and the files of Karakeep (volume data), the Meilisearch index, the installed modules and the pnpm cache."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "pull",
+        "chrome"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/06-administration/09-chrome-image-migration.md:41",
+      "has": "docker compose pull chrome",
+      "from_docs": true,
+      "also_in": [
+        "docs/docs/06-administration/09-chrome-image-migration.md:42"
+      ],
+      "what": "Pulls the new Chrome image of an installation; the next line recreates the service with it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "-d",
+        "meilisearch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/06-administration/10-meilisearch-upgrade.md:46",
+      "has": "docker compose up -d meilisearch",
+      "from_docs": true,
+      "also_in": [
+        "docs/docs/06-administration/10-meilisearch-upgrade.md:49"
+      ],
+      "what": "Restarts Meilisearch on the new image with the upgrade flag set, so that it migrates its existing database.",
+      "in_daodan": "not measured",
+      "note": "The migration cannot be undone."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "set",
+        "env",
+        "deployment/meilisearch",
+        "MEILI_UPGRADE_DB=true"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/06-administration/10-meilisearch-upgrade.md:60",
+      "has": "kubectl set env deployment/meilisearch MEILI_UPGRADE_DB=true",
+      "from_docs": true,
+      "also_in": [
+        "docs/docs/06-administration/10-meilisearch-upgrade.md:66"
+      ],
+      "what": "Sets the upgrade flag on the Meilisearch deployment in Kubernetes, so that it migrates its database.",
+      "in_daodan": "not measured",
+      "note": "The guide removes the variable again at line 66."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "-n",
+        "karakeep",
+        "patch",
+        "service",
+        "web",
+        "-p",
+        "{\"spec\":{\"type\":\"ClusterIP\"}}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/02-installation/04-kubernetes.md:72",
+      "has": "kubectl -n karakeep patch service web -p '{\"spec\":{\"type\":\"ClusterIP\"}}'",
+      "from_docs": true,
+      "what": "Changes the web service of a running deployment to the ClusterIP type.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "--namespace",
+        "karakeep",
+        "create",
+        "secret",
+        "tls",
+        "karakeep-web-tls",
+        "--cert=/path/to/crt",
+        "--key=/path/to/key"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/02-installation/04-kubernetes.md:82",
+      "has": "kubectl --namespace karakeep create secret tls karakeep-web-tls --cert=/path/to/crt --key=/path/to/key",
+      "from_docs": true,
+      "what": "Creates the TLS secret that the ingress uses for HTTPS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": "kubernetes",
+      "argv": [
+        "rm",
+        "-f",
+        "$(OUTPUT_FILE)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "kubernetes/Makefile:22",
+      "has": "rm -f $(OUTPUT_FILE)",
+      "what": "Deletes the generated Kubernetes manifest; make clean runs it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@karakeep/cli",
+      "root": "apps/cli",
+      "argv": [
+        "karakeep",
+        "--server-addr",
+        "https://src.example.com",
+        "--api-key",
+        "<SOURCE_API_KEY>",
+        "migrate",
+        "--dest-server",
+        "https://dest.example.com",
+        "--dest-api-key",
+        "<DEST_API_KEY>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/06-administration/06-server-migration.md:36",
+      "has": "karakeep --server-addr https://src.example.com",
+      "from_docs": true,
+      "what": "Copies the data of a user from one Karakeep server to another through the API.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npx",
+        "skills",
+        "add",
+        "karakeep-app/karakeep"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/05-integrations/07-agentic-skills.md:16",
+      "has": "npx skills add karakeep-app/karakeep",
+      "from_docs": true,
+      "what": "Installs the Karakeep skill for an AI assistant.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@karakeep/web",
+      "root": ".",
+      "argv": [
+        "node",
+        ".agents/skills/fill-translations/i18n.mjs",
+        "report"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".agents/skills/fill-translations/SKILL.md:31",
+      "has": "node .agents/skills/fill-translations/i18n.mjs report",
+      "from_docs": true,
+      "what": "Reports the missing, outdated and obsolete translation keys of the web app.",
+      "in_daodan": "not measured",
+      "note": "With --app mobile it reads the strings of the mobile app."
+    },
+    {
+      "kind": "maintains",
+      "unit": "@karakeep/web",
+      "root": ".",
+      "argv": [
+        "node",
+        ".agents/skills/fill-translations/i18n.mjs",
+        "apply",
+        "de",
+        "$TMPDIR/i18n-de.json",
+        "--prune"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".agents/skills/fill-translations/SKILL.md:54",
+      "has": "node .agents/skills/fill-translations/i18n.mjs apply de $TMPDIR/i18n-de.json --prune",
+      "from_docs": true,
+      "what": "Merges a file of new translations into the locale file of the web app and removes obsolete keys.",
+      "in_daodan": "not measured",
+      "note": "With --app mobile it writes the strings of the mobile app."
     }
   ],
   "environment": [
@@ -4509,6 +6233,11 @@
           "where": "script",
           "how": "variable",
           "at": "scripts/dev-worktree.sh:122"
+        },
+        {
+          "at": "apps/web/server/auth.test.ts:25",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Public address of the server, used for email links, the OAuth callback and secure cookies (http://localhost:3000 by default)."
@@ -4569,7 +6298,7 @@
           "at": "packages/e2e_tests/docker-compose.yml:51"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "packages/e2e_tests/vitest.config.ts:18"
         },
@@ -4597,6 +6326,11 @@
           "where": "script",
           "how": "variable",
           "at": "karakeep-linux.sh:258"
+        },
+        {
+          "at": "apps/web/server/auth.test.ts:26",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Random string that signs authentication cookies and tokens; the signing secret throws when it is unset (config.ts:380-383), so sign-in and asset URLs need it. dev-worktree.sh generates one into .env."
@@ -6563,6 +8297,11 @@
           "where": "script",
           "how": "variable",
           "at": "apps/workers/scripts/crawlAdhoc.ts:44"
+        },
+        {
+          "at": "apps/web/server/auth.test.ts:24",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Persistent data directory holding the SQLite database and, unless ASSETS_DIR is set, the assets; workers/scripts/crawlAdhoc.ts points it at a scratch directory (lines 42-45)."
@@ -7150,7 +8889,13 @@
       "used_for": [
         "starts"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "apps/web/server/clientIp.test.ts:114",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Reverse proxies whose X-Forwarded-For entries are skipped when finding the client IP: IPs, CIDRs, private or none (default)."
     },
     {
@@ -7919,9 +9664,14 @@
       "feature": "Restate queue",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "how": "literal",
           "at": "packages/plugins/queue-restate/src/tests/setup/startContainers.ts:73"
+        },
+        {
+          "at": "packages/plugins/queue-restate/src/tests/queue.test.ts:147",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Port the Restate services listen on; setting it selects the Restate queue instead of the SQLite one (queue-restate/index.ts:12)."
@@ -7942,9 +9692,14 @@
       "feature": "Restate queue",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "how": "variable",
           "at": "packages/plugins/queue-restate/src/tests/setup/startContainers.ts:71"
+        },
+        {
+          "at": "packages/plugins/queue-restate/src/tests/queue.test.ts:145",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Restate ingress URL the queue client calls (src/index.ts:136); http://localhost:8080 by default."
@@ -7964,9 +9719,14 @@
       "feature": "Restate queue",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "how": "variable",
           "at": "packages/plugins/queue-restate/src/tests/setup/startContainers.ts:72"
+        },
+        {
+          "at": "packages/plugins/queue-restate/src/tests/queue.test.ts:146",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Restate admin URL (http://localhost:9070 by default); outside env.ts only the plugin tests use it."
@@ -8918,22 +10678,22 @@
       ],
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "how": "variable",
           "at": "packages/e2e_tests/setup/startContainers.ts:85"
         },
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "packages/benchmarks/src/startContainers.ts:83"
         },
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "packages/benchmarks/src/startContainers.ts:75"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "variable",
           "at": "packages/e2e_tests/setup/startContainers.ts:63"
         },
@@ -8941,6 +10701,11 @@
           "where": "script",
           "how": "variable",
           "at": "tools/seed-snapshot/src/index.ts:372"
+        },
+        {
+          "at": "tools/seed-snapshot/src/index.ts:395",
+          "where": "script",
+          "how": "variable"
         }
       ],
       "what": "Host port of the Karakeep container in the e2e, benchmark and seed-snapshot stacks (3000 by default in compose); the benchmark tRPC client stops when it is unset (trpc.ts:9)."
@@ -8959,7 +10724,7 @@
       ],
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "how": "variable",
           "at": "packages/e2e_tests/setup/startContainers.ts:64"
         }
@@ -8980,12 +10745,12 @@
       ],
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "how": "variable",
           "at": "packages/e2e_tests/setup/startContainers.ts:87"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "variable",
           "at": "packages/e2e_tests/setup/startContainers.ts:66"
         }
@@ -9006,12 +10771,12 @@
       ],
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "how": "variable",
           "at": "packages/e2e_tests/setup/startContainers.ts:86"
         },
         {
-          "where": "script",
+          "where": "test",
           "how": "variable",
           "at": "packages/e2e_tests/setup/startContainers.ts:65"
         }
@@ -9092,7 +10857,7 @@
       ],
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "how": "variable",
           "at": "packages/plugins/queue-restate/src/tests/setup/startContainers.ts:60"
         }
@@ -9113,7 +10878,7 @@
       ],
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "how": "variable",
           "at": "packages/plugins/queue-restate/src/tests/setup/startContainers.ts:61"
         }
@@ -9134,7 +10899,7 @@
       ],
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "how": "variable",
           "at": "packages/plugins/ratelimit-redis/src/tests/setup/startContainers.ts:52"
         }
@@ -9175,10 +10940,7 @@
       "name": "EAS_SKIP_AUTO_FINGERPRINT",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/android.yml:42",
-        ".github/workflows/ios.yml:31"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "@karakeep/mobile"
@@ -9198,7 +10960,7 @@
           "at": ".github/workflows/ios.yml:31"
         }
       ],
-      "what": "Step env of `eas build`: skips EAS's automatic project fingerprint."
+      "what": "Step env of `eas build`, whose EAS command reads it: skips EAS's automatic project fingerprint."
     },
     {
       "name": "SENTRY_AUTH_TOKEN",
@@ -9423,9 +11185,7 @@
       "name": "FORCE_COLOR",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/ci.yml:16"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [],
       "used_for": [
@@ -9440,16 +11200,13 @@
           "at": ".github/workflows/ci.yml:16"
         }
       ],
-      "what": "Workflow-level env of ci.yml: forces coloured output in every job's tools."
+      "what": "Workflow-level env of ci.yml: forces coloured output in every job's tools, which read it themselves; no line of the project does."
     },
     {
       "name": "GH_TOKEN",
       "secret": true,
       "required": true,
-      "read_in": [
-        ".github/workflows/ci.yml:29",
-        ".github/workflows/ci.yml:32"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [],
       "used_for": [
@@ -9605,9 +11362,7 @@
       "name": "PUPPETEER_SKIP_DOWNLOAD",
       "secret": false,
       "required": false,
-      "read_in": [
-        "tooling/github/setup/action.yml:17"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [],
       "used_for": [
@@ -9626,9 +11381,7 @@
       "name": "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD",
       "secret": false,
       "required": false,
-      "read_in": [
-        "tooling/github/setup/action.yml:18"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [],
       "used_for": [
@@ -9667,7 +11420,7 @@
       "name": "pnpm_config_verify_deps_before_run",
       "secret": false,
       "required": false,
-      "read_in": "docker/Dockerfile:67",
+      "read_in": null,
       "default_in": null,
       "units": [
         "@karakeep/root"
@@ -9709,7 +11462,7 @@
       "name": "MEILI_NO_ANALYTICS",
       "secret": false,
       "required": false,
-      "read_in": "docker/docker-compose.yml:38",
+      "read_in": null,
       "default_in": null,
       "units": [],
       "used_for": [
@@ -9759,7 +11512,7 @@
       "name": "MEILI_UPGRADE_DB",
       "secret": false,
       "required": false,
-      "read_in": "docs/docs/06-administration/10-meilisearch-upgrade.md:43",
+      "read_in": null,
       "default_in": null,
       "units": [],
       "used_for": [
@@ -9783,7 +11536,7 @@
       "name": "HOSTNAME",
       "secret": false,
       "required": false,
-      "read_in": "docker/Dockerfile:128",
+      "read_in": null,
       "default_in": null,
       "units": [
         "@karakeep/web"
@@ -9803,13 +11556,13 @@
           "at": "docker/docker-compose.dev.yml:28"
         }
       ],
-      "what": "Address the Next.js server listens on in the image and in the dev stack; Next.js reads it."
+      "what": "Address the web server listens on in the image: the standalone server.js that Next.js generates reads it. The dev stack sets it too, but next dev, which it runs, does not read it."
     },
     {
       "name": "CHOKIDAR_USEPOLLING",
       "secret": false,
       "required": false,
-      "read_in": "docker/docker-compose.dev.yml:32",
+      "read_in": null,
       "default_in": null,
       "units": [
         "@karakeep/web"
@@ -9830,10 +11583,7 @@
       "name": "GARAGE_DEFAULT_ACCESS_KEY",
       "secret": true,
       "required": false,
-      "read_in": [
-        "packages/benchmarks/docker-compose.yml:47",
-        "packages/e2e_tests/docker-compose.yml:125"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "@karakeep/benchmarks",
@@ -9860,10 +11610,7 @@
       "name": "GARAGE_DEFAULT_SECRET_KEY",
       "secret": true,
       "required": false,
-      "read_in": [
-        "packages/benchmarks/docker-compose.yml:48",
-        "packages/e2e_tests/docker-compose.yml:126"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "@karakeep/benchmarks",
@@ -9890,10 +11637,7 @@
       "name": "GARAGE_DEFAULT_BUCKET",
       "secret": false,
       "required": false,
-      "read_in": [
-        "packages/benchmarks/docker-compose.yml:49",
-        "packages/e2e_tests/docker-compose.yml:127"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "@karakeep/benchmarks",
@@ -9920,7 +11664,7 @@
       "name": "NEXT_TELEMETRY_DISABLED",
       "secret": false,
       "required": false,
-      "read_in": "docker/Dockerfile:59",
+      "read_in": null,
       "default_in": null,
       "units": [
         "@karakeep/web"
@@ -9962,7 +11706,7 @@
       "name": "CI",
       "secret": false,
       "required": false,
-      "read_in": "docker/Dockerfile:101",
+      "read_in": null,
       "default_in": null,
       "units": [
         "@karakeep/workers"
@@ -9987,7 +11731,7 @@
           "at": "karakeep-linux.sh:443"
         }
       ],
-      "what": "Tells pnpm and the build tools that no person answers their questions."
+      "what": "Tells pnpm and the build tools, which read it, that no person answers their questions."
     },
     {
       "name": "PNPM_HOME",
@@ -10021,7 +11765,7 @@
       "name": "SENTRY_DISABLE_AUTO_UPLOAD",
       "secret": false,
       "required": false,
-      "read_in": "apps/mobile/package.json:10",
+      "read_in": null,
       "default_in": null,
       "units": [
         "@karakeep/mobile"
@@ -10057,7 +11801,7 @@
       "name": "GIT_USER",
       "secret": false,
       "required": false,
-      "read_in": "docs/README.md:38",
+      "read_in": null,
       "default_in": null,
       "units": [
         "@karakeep/docs"
@@ -10078,7 +11822,7 @@
       "name": "USE_SSH",
       "secret": false,
       "required": false,
-      "read_in": "docs/README.md:32",
+      "read_in": null,
       "default_in": null,
       "units": [
         "@karakeep/docs"
@@ -10254,7 +11998,9 @@
       "read_in": ".github/workflows/pullfrog.yml:34",
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -10271,7 +12017,9 @@
       "read_in": ".github/workflows/pullfrog.yml:35",
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -10288,7 +12036,9 @@
       "read_in": ".github/workflows/pullfrog.yml:38",
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -10305,7 +12055,9 @@
       "read_in": ".github/workflows/pullfrog.yml:39",
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -10322,7 +12074,9 @@
       "read_in": ".github/workflows/pullfrog.yml:40",
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -10339,7 +12093,9 @@
       "read_in": ".github/workflows/pullfrog.yml:41",
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -10356,7 +12112,9 @@
       "read_in": ".github/workflows/pullfrog.yml:42",
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -10373,7 +12131,9 @@
       "read_in": ".github/workflows/pullfrog.yml:43",
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -10390,7 +12150,9 @@
       "read_in": ".github/workflows/pullfrog.yml:44",
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -10407,7 +12169,9 @@
       "read_in": ".github/workflows/pullfrog.yml:45",
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -10424,7 +12188,9 @@
       "read_in": ".github/workflows/pullfrog.yml:46",
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -10441,7 +12207,9 @@
       "read_in": ".github/workflows/pullfrog.yml:47",
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -10455,7 +12223,10 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": ".github/workflows/chrome.yml:36",
       "required": false,
       "default_in": null,
@@ -10466,7 +12237,9 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests"
+      ],
       "read_in": ".github/workflows/ci.yml:113",
       "required": false,
       "default_in": null,
@@ -10477,7 +12250,9 @@
       "name": "GITHUB_RUN_ID",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "release"
+      ],
       "read_in": ".github/workflows/cli.yml:26",
       "required": false,
       "default_in": null,
@@ -10488,12 +12263,57 @@
       "name": "GITHUB_RUN_ATTEMPT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "release"
+      ],
       "read_in": ".github/workflows/cli.yml:26",
       "required": false,
       "default_in": null,
       "set_in": [],
       "what": "The workflow shell reads the value of GITHUB_RUN_ATTEMPT provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "NEXTAUTH_URL_INTERNAL",
+      "secret": false,
+      "units": [
+        "@karakeep/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "docker/Dockerfile:213",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Address at which the server reaches itself, written in the image. Nothing reads it: it was a variable of NextAuth, which the code no longer uses.",
+      "documented_in": "release-notes/2025-02-02-v0.22.0.md:41"
+    },
+    {
+      "name": "NEXT_PUBLIC_SECRET",
+      "secret": true,
+      "units": [
+        "@karakeep/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "kubernetes/.secrets_sample:4",
+          "where": "template",
+          "how": "literal"
+        }
+      ],
+      "what": "A secret the Kubernetes sample asks the operator to choose. Nothing reads it."
     }
   ],
   "logins": [
@@ -10897,24 +12717,6 @@
       "why": "Those files are made by the operator from docker/.env.sample, kubernetes/.env_sample and kubernetes/.secrets_sample and are not in the repository."
     },
     {
-      "class": "other_kind",
-      "unit": "@karakeep/root",
-      "what": "Lint, format, typecheck and lockfile checks: pnpm lint && pnpm exec sherif (.github/workflows/ci.yml:45), pnpm format (:58), pnpm typecheck (:71), gh actions-lock --verify (:32), pnpm preflight (package.json:30) and the three lines of .husky/pre-commit; their fixing forms lint:fix, format:fix and preflight:fix (package.json:25-31) and clean, clean:workspaces (:9-10); every package repeats lint, format and typecheck scripts of its own, which turbo runs.",
-      "why": "Static checks and cleaning, not tests, starts, builds or preparation."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@karakeep/open-api",
-      "what": "pnpm run check (packages/open-api/package.json:19) checks the OpenAPI spec without writing it.",
-      "why": "A check, not one of the five kinds; its generate step is a prepares entry."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@karakeep/benchmarks",
-      "what": "pnpm --filter @karakeep/benchmarks bench (packages/benchmarks/README.md:8, script at packages/benchmarks/package.json:8) starts its own docker compose stack and measures the main APIs.",
-      "why": "A performance measure, not a test of behaviour: none of the kinds covers it."
-    },
-    {
       "class": "no_tests",
       "unit": "@karakeep/browser-extension",
       "what": "No test files and no test script.",
@@ -11025,14 +12827,14 @@
     {
       "class": "not_established",
       "unit": null,
-      "what": "NEXTAUTH_URL_INTERNAL (docker/Dockerfile:213) and NEXT_PUBLIC_SECRET (kubernetes/.secrets_sample:4) are set and nothing in the repository reads them; they are not listed in environment.",
-      "why": "git grep finds only the setting lines. NEXTAUTH_URL_INTERNAL was read by NextAuth, which the code no longer uses. The names a tool fills in by itself (CLI_VERSION from apps/cli/vite.config.mts:34, DEV, EXPO_OS, NEXT_RUNTIME, npm_package_version, GITHUB_RUN_ID and GITHUB_RUN_ATTEMPT of cli.yml:26, PATH and HOME), the checksum arguments of the Dockerfiles and the locals of the shell scripts are no operator settings either."
+      "what": "The names a tool fills in by itself (CLI_VERSION from apps/cli/vite.config.mts:34, DEV, EXPO_OS, NEXT_RUNTIME, npm_package_version, PATH and HOME), the checksum arguments of the Dockerfiles and the locals of the shell scripts are not listed in environment.",
+      "why": "They are no operator settings: the tool, the Dockerfile or the script gives them their value."
     },
     {
       "class": "other_kind",
       "unit": "@karakeep/docs",
-      "what": "The docusaurus, swizzle, clear, write-translations and write-heading-ids scripts of the documentation (docs/package.json:6, :9, :11, :13, :14).",
-      "why": "Authoring and cleaning documentation."
+      "what": "The docusaurus script of docs/package.json:6.",
+      "why": "It is the bare Docusaurus command, which does nothing until a subcommand is given."
     },
     {
       "class": "port_not_declared",
@@ -11057,18 +12859,6 @@
       "unit": null,
       "what": "docker/docker-compose.dev.yml lines 22, 79 and 100 give NEXTAUTH_SECRET a literal fallback after ${NEXTAUTH_SECRET:-.",
       "why": "A development default written in the compose file; its value is not reproduced here."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": ".github/workflows/pullfrog.yml:28-47 runs the Pullfrog AI agent action by hand. Its 13 active provider keys are in environment; the Bedrock, Vertex, Azure and OpenAI-compatible keys (lines 50-80) are commented out.",
-      "why": "An AI agent run, not a test, start, build, preparation, debug or release."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Maintenance commands of the guides: docker compose logs and down (docs/docs/08-development/01-setup.md:212, :215, :234), docker compose pull chrome and up -d chrome (docs/docs/06-administration/09-chrome-image-migration.md:41-42), docker compose up -d meilisearch (docs/docs/06-administration/10-meilisearch-upgrade.md:46), kubectl set env (:60, :66), kubectl patch and create secret (docs/docs/02-installation/04-kubernetes.md:72, :82), make clean (kubernetes/Makefile:21), karakeep migrate between two servers (docs/docs/06-administration/06-server-migration.md:36), npx skills add for an AI assistant (docs/docs/05-integrations/07-agentic-skills.md:16) and the i18n.mjs report and apply commands that fill translations (.agents/skills/fill-translations/SKILL.md:31, :54).",
-      "why": "They stop, inspect or adjust a running installation, copy its data or keep its texts; the commands that start or deploy it have their entries."
     },
     {
       "class": "other_kind",

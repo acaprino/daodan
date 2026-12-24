@@ -332,7 +332,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "sqlmodel",
       "root": ".",
       "argv": [
@@ -346,7 +346,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/prepare-release.yml:51",
       "has": "uv run python scripts/prepare_release.py prepare",
-      "what": "Generate the release version and notes for the release pull request.",
+      "what": "Raises the version in sqlmodel/__init__.py and puts the heading of the new version, with its date, above the latest changes in docs/release-notes.md, for the release pull request.",
       "in_daodan": "not measured"
     },
     {
@@ -556,6 +556,325 @@
           "declared_in": ".github/workflows/build-docs.yml:69"
         }
       ]
+    },
+    {
+      "kind": "checks",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "prek",
+        "run",
+        "--from-ref",
+        "origin/${GITHUB_BASE_REF}",
+        "--to-ref",
+        "HEAD",
+        "--show-diff-on-failure"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pre-commit.yml:56",
+      "has": "uv run prek run --from-ref origin/${GITHUB_BASE_REF} --to-ref HEAD --show-diff-on-failure",
+      "what": "Runs the hooks of .pre-commit-config.yaml on the files a pull request changes.",
+      "in_daodan": "not measured",
+      "note": "Some of the hooks rewrite the files. A failure does not stop the job at this step: the next steps commit and push what changed."
+    },
+    {
+      "kind": "checks",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "https://github.com/pre-commit/pre-commit-hooks"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:4",
+      "has": "https://github.com/pre-commit/pre-commit-hooks",
+      "what": "Checks large files, TOML and YAML syntax, and fixes line ends and trailing spaces before a commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "https://github.com/crate-ci/typos"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:15",
+      "has": "https://github.com/crate-ci/typos",
+      "what": "Checks the spelling with typos before a commit.",
+      "in_daodan": "not measured",
+      "note": "The typos hook writes its corrections in the files unless its arguments say otherwise."
+    },
+    {
+      "kind": "checks",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "ty",
+        "check",
+        "sqlmodel",
+        "tests/test_asyncio.py",
+        "tests/test_dataclass_transform.py",
+        "tests/test_field_sa_type.py",
+        "tests/test_select_typing.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/lint.sh:6",
+      "has": "ty check sqlmodel tests/test_asyncio.py tests/test_dataclass_transform.py tests/test_field_sa_type.py tests/test_select_typing.py",
+      "also_in": [
+        ".pre-commit-config.yaml:40"
+      ],
+      "what": "Checks the types of the library and of four test files with ty.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "ruff",
+        "check",
+        "sqlmodel",
+        "tests",
+        "docs_src",
+        "scripts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/lint.sh:7",
+      "has": "ruff check sqlmodel tests docs_src scripts",
+      "what": "Lints the Python code with ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "ruff",
+        "format",
+        "sqlmodel",
+        "tests",
+        "docs_src",
+        "scripts",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/lint.sh:8",
+      "has": "ruff format sqlmodel tests docs_src scripts --check",
+      "what": "Checks the format of the Python code without changing the files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "ruff",
+        "check",
+        "sqlmodel",
+        "tests",
+        "docs_src",
+        "scripts",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/format.sh:6",
+      "has": "ruff check sqlmodel tests docs_src scripts --fix",
+      "also_in": [
+        ".pre-commit-config.yaml:25"
+      ],
+      "what": "Lints the Python code and fixes what ruff can fix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "ruff",
+        "format",
+        "sqlmodel",
+        "tests",
+        "docs_src",
+        "scripts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/format.sh:7",
+      "has": "ruff format sqlmodel tests docs_src scripts",
+      "also_in": [
+        ".pre-commit-config.yaml:32"
+      ],
+      "what": "Formats the Python code with ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "./scripts/generate_select.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:49",
+      "has": "uv run ./scripts/generate_select.py",
+      "what": "Writes again the generated module of the select expressions kept in the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "scripts/add_latest_release_date.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:55",
+      "has": "uv run python scripts/add_latest_release_date.py",
+      "what": "Adds the date to the title of the latest release in the release notes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "./scripts/docs.py",
+        "generate-readme"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:62",
+      "has": "uv run ./scripts/docs.py generate-readme",
+      "what": "Writes README.md again from the first page of the documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "zizmor",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:69",
+      "has": "uv run zizmor .",
+      "what": "Checks the security of the GitHub workflows with zizmor before a commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "zizmorcore/zizmor-action@v0.8.1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/zizmor.yml:25",
+      "has": "zizmorcore/zizmor-action@v0.8.1",
+      "what": "Checks the security of the GitHub workflows with zizmor in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "coverage",
+        "report",
+        "--fail-under=99"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:161",
+      "has": "uv run coverage report --fail-under=99",
+      "also_in": [
+        ".github/workflows/test.yml:153",
+        ".github/workflows/test.yml:154"
+      ],
+      "what": "Prints the coverage of all the test jobs, after the lines that combine it and write it as HTML.",
+      "in_daodan": "not measured",
+      "note": "It fails below 99 percent."
+    },
+    {
+      "kind": "maintains",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "smokeshow",
+        "upload",
+        "htmlcov"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/smokeshow.yml:41",
+      "has": "uv run smokeshow upload htmlcov",
+      "what": "Uploads the coverage report and sets the status of the commit from it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "tiangolo/issue-manager@0.8.1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/issue-manager.yml:32",
+      "has": "tiangolo/issue-manager@0.8.1",
+      "what": "Manages the labelled issues and pull requests every day and when a label or a comment is added.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "sqlmodel",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@v9.0.0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/guard-dependencies.yml:20",
+      "has": "actions/github-script@v9.0.0",
+      "what": "Closes a pull request that changes the dependency files when its author is not a member of the organization.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -646,7 +965,9 @@
       ],
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "what": "GitHub Actions supplies the pull request base ref to the cited steps."
     },
     {
@@ -740,10 +1061,7 @@
       "name": "CHECK_JINJA",
       "secret": false,
       "required": false,
-      "read_in": [
-        "scripts/generate_select.py:59",
-        "tests/test_select_gen.py:11"
-      ],
+      "read_in": "scripts/generate_select.py:59",
       "default_in": null,
       "units": [
         "sqlmodel"
@@ -751,7 +1069,14 @@
       "used_for": [
         "tests"
       ],
-      "what": "Input used by test fixtures and automated checks in scripts/generate_select.py."
+      "what": "Makes scripts/generate_select.py fail when the generated file is not up to date. The test of the generator sets it for the script it starts.",
+      "set_in": [
+        {
+          "at": "tests/test_select_gen.py:11",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "COMMIT_SHA",
@@ -791,7 +1116,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        ".github/workflows/test.yml:110"
+        "pyproject.toml:125"
       ],
       "default_in": null,
       "units": [
@@ -800,7 +1125,7 @@
       "used_for": [
         "tests"
       ],
-      "what": "Passed by the workflow to test fixtures and automated checks. The receiving tool is configured through the environment.",
+      "what": "Name of the coverage context, made by the workflow from the system, the Python version and the database of the job. coverage.py expands it in the context option of pyproject.toml.",
       "set_in": [
         {
           "at": ".github/workflows/test.yml:110",
@@ -813,9 +1138,7 @@
       "name": "COVERAGE_FILE",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/test.yml:109"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "sqlmodel"
@@ -823,7 +1146,7 @@
       "used_for": [
         "tests"
       ],
-      "what": "Passed by the workflow to test fixtures and automated checks. The receiving tool is configured through the environment.",
+      "what": "Coverage data file of each job of the matrix, set by the workflow for the tests. coverage.py reads it, over the data_file of pyproject.toml.",
       "set_in": [
         {
           "at": ".github/workflows/test.yml:109",
@@ -883,9 +1206,7 @@
       "name": "DYLD_FALLBACK_LIBRARY_PATH",
       "secret": false,
       "required": false,
-      "read_in": [
-        "scripts/docs.py:25"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "sqlmodel"
@@ -893,18 +1214,20 @@
       "used_for": [
         "starts"
       ],
-      "what": "Input used by application or CLI execution in scripts/docs.py."
+      "what": "Folder where macOS looks for the Cairo library, set by the documentation script for itself and for the commands it starts. The dynamic loader of macOS reads it; no line of the project does.",
+      "set_in": [
+        {
+          "at": "scripts/docs.py:25",
+          "where": "script",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "GH_TOKEN",
       "secret": true,
       "required": false,
-      "read_in": [
-        ".github/workflows/prepare-release.yml:63",
-        ".github/workflows/bump-pre-commit-hooks.yml:44",
-        ".github/workflows/create-draft-release.yml:46",
-        ".github/workflows/pre-commit.yml:73"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "sqlmodel"
@@ -912,7 +1235,7 @@
       "used_for": [
         "release"
       ],
-      "what": "Passed by the workflow to release or delivery automation. The receiving tool is configured through the environment.",
+      "what": "Token the workflow passes to the release and pre-commit automation; the gh command reads it to sign in git, open pull requests and create the draft release.",
       "set_in": [
         {
           "at": ".github/workflows/prepare-release.yml:63",
@@ -1084,6 +1407,11 @@
           "at": ".github/workflows/prepare-release.yml:49",
           "where": "ci",
           "how": "reference"
+        },
+        {
+          "at": "tests/test_prepare_release.py:237",
+          "where": "test",
+          "how": "literal"
         }
       ]
     },
@@ -1107,6 +1435,11 @@
           "at": ".github/workflows/prepare-release.yml:50",
           "where": "ci",
           "how": "reference"
+        },
+        {
+          "at": "tests/test_prepare_release.py:240",
+          "where": "test",
+          "how": "literal"
         }
       ]
     },
@@ -1137,6 +1470,11 @@
           "at": ".github/workflows/create-draft-release.yml:19",
           "where": "ci",
           "how": "literal"
+        },
+        {
+          "at": "tests/test_prepare_release.py:239",
+          "where": "test",
+          "how": "variable"
         }
       ]
     },
@@ -1168,6 +1506,11 @@
           "at": ".github/workflows/create-draft-release.yml:18",
           "where": "ci",
           "how": "literal"
+        },
+        {
+          "at": "tests/test_prepare_release.py:238",
+          "where": "test",
+          "how": "variable"
         }
       ]
     },
@@ -1254,9 +1597,7 @@
       "name": "SMOKESHOW_GITHUB_CONTEXT",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/smokeshow.yml:51"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "sqlmodel"
@@ -1264,7 +1605,7 @@
       "used_for": [
         "tests"
       ],
-      "what": "Passed by the workflow to test fixtures and automated checks. The receiving tool is configured through the environment.",
+      "what": "Name of the commit status of the coverage report, passed by the workflow. The smokeshow command reads it.",
       "set_in": [
         {
           "at": ".github/workflows/smokeshow.yml:51",
@@ -1277,9 +1618,7 @@
       "name": "SMOKESHOW_GITHUB_COVERAGE_THRESHOLD",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/smokeshow.yml:50"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "sqlmodel"
@@ -1287,7 +1626,7 @@
       "used_for": [
         "tests"
       ],
-      "what": "Passed by the workflow to test fixtures and automated checks. The receiving tool is configured through the environment.",
+      "what": "Coverage percentage below which the commit status fails, passed by the workflow. The smokeshow command reads it.",
       "set_in": [
         {
           "at": ".github/workflows/smokeshow.yml:50",
@@ -1300,9 +1639,7 @@
       "name": "SMOKESHOW_GITHUB_PR_HEAD_SHA",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/smokeshow.yml:53"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "sqlmodel"
@@ -1310,7 +1647,7 @@
       "used_for": [
         "tests"
       ],
-      "what": "Passed by the workflow to test fixtures and automated checks. The receiving tool is configured through the environment.",
+      "what": "Commit on which the coverage status is written, passed by the workflow. The smokeshow command reads it.",
       "set_in": [
         {
           "at": ".github/workflows/smokeshow.yml:53",
@@ -1323,9 +1660,7 @@
       "name": "SMOKESHOW_GITHUB_STATUS_DESCRIPTION",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/smokeshow.yml:49"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "sqlmodel"
@@ -1333,7 +1668,7 @@
       "used_for": [
         "tests"
       ],
-      "what": "Passed by the workflow to test fixtures and automated checks. The receiving tool is configured through the environment.",
+      "what": "Text of the coverage status, passed by the workflow. The smokeshow command reads it.",
       "set_in": [
         {
           "at": ".github/workflows/smokeshow.yml:49",
@@ -1346,9 +1681,7 @@
       "name": "SMOKESHOW_GITHUB_TOKEN",
       "secret": true,
       "required": false,
-      "read_in": [
-        ".github/workflows/smokeshow.yml:52"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "sqlmodel"
@@ -1356,7 +1689,7 @@
       "used_for": [
         "release"
       ],
-      "what": "Passed by the workflow to release or delivery automation. The receiving tool is configured through the environment.",
+      "what": "Token with which the coverage status is written on GitHub, passed by the workflow. The smokeshow command reads it.",
       "set_in": [
         {
           "at": ".github/workflows/smokeshow.yml:52",
@@ -1402,9 +1735,7 @@
       "name": "UV_NO_SYNC",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/test.yml:21"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "sqlmodel"
@@ -1412,7 +1743,7 @@
       "used_for": [
         "tests"
       ],
-      "what": "Passed by the workflow to test fixtures and automated checks. The receiving tool is configured through the environment.",
+      "what": "Makes uv run use the environment as it is, without syncing it first, in the test workflow; uv reads it.",
       "set_in": [
         {
           "at": ".github/workflows/test.yml:21",
@@ -1425,9 +1756,7 @@
       "name": "UV_PYTHON",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/test.yml:74"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "sqlmodel"
@@ -1435,7 +1764,7 @@
       "used_for": [
         "tests"
       ],
-      "what": "Passed by the workflow to test fixtures and automated checks. The receiving tool is configured through the environment.",
+      "what": "Python version of each job of the test matrix; uv reads it.",
       "set_in": [
         {
           "at": ".github/workflows/test.yml:74",
@@ -1448,9 +1777,7 @@
       "name": "UV_RESOLUTION",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/test.yml:75"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "sqlmodel"
@@ -1458,7 +1785,7 @@
       "used_for": [
         "tests"
       ],
-      "what": "Passed by the workflow to test fixtures and automated checks. The receiving tool is configured through the environment.",
+      "what": "Resolution strategy of the dependencies (highest or lowest-direct) in each job of the test matrix; uv reads it.",
       "set_in": [
         {
           "at": ".github/workflows/test.yml:75",
@@ -1504,7 +1831,7 @@
       "name": "POSTGRES_PASSWORD",
       "secret": true,
       "required": false,
-      "read_in": "compose.yml:6",
+      "read_in": null,
       "default_in": null,
       "units": [
         "sqlmodel"
@@ -1512,7 +1839,7 @@
       "used_for": [
         "tests"
       ],
-      "what": "Local test database password supplied to the container by Compose.",
+      "what": "Local test database password supplied to the container by Compose; the postgres image reads it.",
       "set_in": [
         {
           "at": "compose.yml:6",
@@ -1525,7 +1852,7 @@
       "name": "MYSQL_ROOT_PASSWORD",
       "secret": true,
       "required": false,
-      "read_in": "compose.yml:19",
+      "read_in": null,
       "default_in": null,
       "units": [
         "sqlmodel"
@@ -1533,7 +1860,7 @@
       "used_for": [
         "tests"
       ],
-      "what": "Local test database password supplied to the container by Compose.",
+      "what": "Local test database root password supplied to the container by Compose; the mysql image reads it.",
       "set_in": [
         {
           "at": "compose.yml:19",
@@ -1546,7 +1873,7 @@
       "name": "MYSQL_PASSWORD",
       "secret": true,
       "required": false,
-      "read_in": "compose.yml:21",
+      "read_in": null,
       "default_in": null,
       "units": [
         "sqlmodel"
@@ -1554,7 +1881,7 @@
       "used_for": [
         "tests"
       ],
-      "what": "Local test database password supplied to the container by Compose.",
+      "what": "Local test database password supplied to the container by Compose; the mysql image reads it.",
       "set_in": [
         {
           "at": "compose.yml:21",
@@ -1567,7 +1894,7 @@
       "name": "MARIADB_ROOT_PASSWORD",
       "secret": true,
       "required": false,
-      "read_in": "compose.yml:34",
+      "read_in": null,
       "default_in": null,
       "units": [
         "sqlmodel"
@@ -1575,7 +1902,7 @@
       "used_for": [
         "tests"
       ],
-      "what": "Local test database password supplied to the container by Compose.",
+      "what": "Local test database root password supplied to the container by Compose; the mariadb image reads it.",
       "set_in": [
         {
           "at": "compose.yml:34",
@@ -1588,7 +1915,7 @@
       "name": "MARIADB_PASSWORD",
       "secret": true,
       "required": false,
-      "read_in": "compose.yml:36",
+      "read_in": null,
       "default_in": null,
       "units": [
         "sqlmodel"
@@ -1596,7 +1923,7 @@
       "used_for": [
         "tests"
       ],
-      "what": "Local test database password supplied to the container by Compose.",
+      "what": "Local test database password supplied to the container by Compose; the mariadb image reads it.",
       "set_in": [
         {
           "at": "compose.yml:36",
@@ -1625,12 +1952,6 @@
   ],
   "logins": [],
   "gaps": [
-    {
-      "what": "Lint, pre-commit hooks, coverage reporting and issue management.",
-      "why": "The jobs in pre-commit, smokeshow, issue-manager, zizmor and guard-dependencies perform static checks, reporting or repository administration. Their dependency preparation is tracked separately.",
-      "class": "other_kind",
-      "unit": "sqlmodel"
-    },
     {
       "what": "Live credentials of the publication providers.",
       "why": "The PyPI and Pages workflows rely on configured service accounts or trusted publishing. No application login is defined by the library.",

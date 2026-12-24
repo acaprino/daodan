@@ -2216,7 +2216,7 @@
     },
     {
       "unit": "@react-email/ui",
-      "kind": "prepares",
+      "kind": "maintains",
       "argv": [
         "pnpm",
         "run",
@@ -3656,7 +3656,7 @@
       "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "root": ".",
       "argv": [
@@ -3673,7 +3673,7 @@
       "whole_system": true
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "root": ".",
       "argv": [
@@ -3690,7 +3690,7 @@
       "whole_system": true
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "root": ".",
       "argv": [
@@ -3704,23 +3704,10 @@
       "has": "\"version\":",
       "what": "Apply Changesets version changes, install without a frozen lockfile and apply lint fixes.",
       "in_daodan": "not measured",
-      "whole_system": true
-    },
-    {
-      "kind": "prepares",
-      "unit": null,
-      "root": ".",
-      "argv": [
-        "pnpm",
-        "run",
-        "version"
+      "whole_system": true,
+      "also_in": [
+        ".github/workflows/bump.yml:42"
       ],
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/bump.yml:42",
-      "has": "version: pnpm run version",
-      "what": "Prepare version and changelog changes for the Changesets pull request, including the dependency install and lint fixes.",
-      "in_daodan": "not measured",
       "before": [
         {
           "root": ".",
@@ -3732,8 +3719,530 @@
           ],
           "declared_in": ".github/workflows/bump.yml:34"
         }
+      ]
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "biome",
+        "check"
       ],
-      "whole_system": true
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:9",
+      "has": "biome check",
+      "also_in": [
+        ".github/workflows/lint.yml:30"
+      ],
+      "what": "Lints the repository and checks its format with Biome.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "biome",
+        "check",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:10",
+      "has": "biome check --write .",
+      "what": "Lints and formats the repository with Biome and corrects what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "turbo",
+        "run",
+        "typecheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:17",
+      "has": "turbo run typecheck",
+      "also_in": [
+        ".github/workflows/typecheck.yml:30"
+      ],
+      "what": "Runs the type check of every package that has one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "web",
+      "root": "apps/web",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/web/package.json:8",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package with TypeScript.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@react-email/editor",
+      "root": "packages/editor",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/editor/package.json:83",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package with TypeScript.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "react-email",
+      "root": "packages/react-email",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react-email/package.json:21",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package with TypeScript.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@react-email/editor",
+      "root": "packages/editor",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/editor/package.json:82",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@react-email/render",
+      "root": "packages/render",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/render/package.json:100",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email",
+      "root": "packages/react-email",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react-email/package.json:17",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-aws-ses",
+      "root": "examples/aws-ses",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/aws-ses/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-azure-communication-email",
+      "root": "examples/azure-communication-email",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/azure-communication-email/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-brevo",
+      "root": "examples/brevo",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/brevo/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-eusend",
+      "root": "examples/eusend",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/eusend/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-lettermint",
+      "root": "examples/lettermint",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/lettermint/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-mailchimp-transactional",
+      "root": "examples/mailchimp-transactional",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/mailchimp-transactional/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-mailersend",
+      "root": "examples/mailersend",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/mailersend/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-mailgun",
+      "root": "examples/mailgun",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/mailgun/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-mailtrap",
+      "root": "examples/mailtrap",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/mailtrap/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-nodemailer",
+      "root": "examples/nodemailer",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/nodemailer/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-plunk",
+      "root": "examples/plunk",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/plunk/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-postmark",
+      "root": "examples/postmark",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/postmark/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-rasket",
+      "root": "examples/rasket",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/rasket/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-sendgrid",
+      "root": "examples/sendgrid",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/sendgrid/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-email-with-zeptomail",
+      "root": "examples/zeptomail",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/zeptomail/package.json:14",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@react-email/ui",
+      "root": "packages/ui",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/ui/package.json:8",
+      "has": "rimraf dist",
+      "what": "Deletes the build output of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "exec",
+        "tsx",
+        "./scripts/check-dependency-versions.ts"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pin-dependencies-check.yml:30",
+      "has": "pnpm exec tsx ./scripts/check-dependency-versions.ts",
+      "what": "Checks that the dependencies of the root, the apps, the benchmarks and the playground are pinned to exact versions, and only the development dependencies of the folders in packages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "node",
+        "./scripts/pull-request-title-check.ts"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pull-request-title-check.yml:19",
+      "has": "node ./scripts/pull-request-title-check.ts",
+      "what": "Checks the title of a pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "config",
+        "--global",
+        "--add",
+        "safe.directory",
+        "$GITHUB_WORKSPACE"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:26",
+      "has": "git config --global --add safe.directory $GITHUB_WORKSPACE",
+      "also_in": [
+        ".github/workflows/bump.yml:30",
+        ".github/workflows/release.yml:26",
+        ".github/workflows/release.yml:95",
+        ".github/workflows/preview-release.yml:23",
+        ".github/workflows/e2e.yml:26"
+      ],
+      "what": "Makes Git trust the checkout in the container of the job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "config",
+        "user.name",
+        "resend-version-bump[bot]"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/bump.yml:37",
+      "has": "git config user.name \"resend-version-bump[bot]\"",
+      "also_in": [
+        ".github/workflows/bump.yml:38"
+      ],
+      "what": "Sets the name and the e-mail address of the bot that commits the new versions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "tsx",
+        "scripts/backfill-changelog-entries.mts",
+        "--since",
+        "YYYY-MM-DD"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/backfill-changelog-entries.mts:32",
+      "has": "--since YYYY-MM-DD",
+      "what": "Writes the missing entries of the changelog page from the GitHub releases with the claude command, and commits them.",
+      "in_daodan": "not measured",
+      "note": "No script or workflow starts it; it needs GITHUB_TOKEN."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "resend/public-shared-workflows/.github/actions/sync_prs_to_linear@a54e4298f03be11600192b1004b021501545f4c5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sync-prs-to-linear.yml:20",
+      "has": "resend/public-shared-workflows/.github/actions/sync_prs_to_linear@a54e4298f03be11600192b1004b021501545f4c5",
+      "what": "Copies the open pull requests to Linear each day.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3820,12 +4329,12 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/react-email/src/cli/commands/build.ts:162",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/react-email/src/cli/commands/build.ts:164",
           "how": "literal"
         }
@@ -3963,7 +4472,14 @@
       "used_for": [
         "starts"
       ],
-      "what": "Key of the Resend API that sends the test emails of the website and of the Resend example."
+      "what": "Key of the Resend API that sends the test emails of the website and of the Resend example.",
+      "set_in": [
+        {
+          "at": "apps/web/src/app/api/send/test/route.spec.ts:36",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "SUPABASE_URL",
@@ -3979,7 +4495,14 @@
       "used_for": [
         "starts"
       ],
-      "what": "Address of the Supabase project where the website records each test email. The route stops when one of the three is unset."
+      "what": "Address of the Supabase project where the website records each test email. The route stops when one of the three is unset.",
+      "set_in": [
+        {
+          "at": "apps/web/src/app/api/send/test/route.spec.ts:37",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "SUPABASE_ANON_KEY",
@@ -3995,7 +4518,14 @@
       "used_for": [
         "starts"
       ],
-      "what": "Anonymous key of the Supabase project where the website records each test email. The route stops when one of the three is unset."
+      "what": "Anonymous key of the Supabase project where the website records each test email. The route stops when one of the three is unset.",
+      "set_in": [
+        {
+          "at": "apps/web/src/app/api/send/test/route.spec.ts:38",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "SUPABASE_TABLE_NAME",
@@ -4011,7 +4541,14 @@
       "used_for": [
         "starts"
       ],
-      "what": "Name of the Supabase table where the website records each test email. The route stops when one of the three is unset."
+      "what": "Name of the Supabase table where the website records each test email. The route stops when one of the three is unset.",
+      "set_in": [
+        {
+          "at": "apps/web/src/app/api/send/test/route.spec.ts:39",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "URL",
@@ -4074,12 +4611,12 @@
       "what": "Folder of the templates. The preview app refuses every path outside it.",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:14"
         },
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "packages/react-email/src/cli/commands/build.ts:47"
         },
@@ -4087,6 +4624,16 @@
           "where": "script",
           "how": "variable",
           "at": "packages/ui/scripts/dev.mts:26"
+        },
+        {
+          "at": "packages/ui/src/actions/render-email-by-path.spec.ts:18",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "packages/ui/src/utils/is-path-within-emails-directory.spec.ts:21",
+          "where": "test",
+          "how": "variable"
         }
       ]
     },
@@ -4109,12 +4656,12 @@
       "what": "Folder of the project that uses the preview app.",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:19"
         },
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "packages/react-email/src/cli/commands/build.ts:49"
         },
@@ -4144,12 +4691,12 @@
       "what": "Folder of the preview app itself.",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:18"
         },
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "packages/react-email/src/cli/commands/build.ts:48"
         },
@@ -4177,7 +4724,7 @@
       "what": "Resend key that the command line saved with email resend setup and passes to the preview app, for the upload of templates.",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:20"
         }
@@ -4202,14 +4749,19 @@
       "what": "Module with the esbuild plugins of the user, from the option --esbuild-plugins.",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:26"
         },
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "packages/react-email/src/cli/commands/build.ts:52"
+        },
+        {
+          "at": "packages/ui/src/utils/esbuild/load-esbuild-plugins.spec.ts:40",
+          "where": "test",
+          "how": "variable"
         }
       ]
     },
@@ -4231,7 +4783,7 @@
       "what": "Marks the static preview made by email build: the page renders without the live parts.",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "literal",
           "at": "packages/react-email/src/cli/commands/build.ts:45"
         }
@@ -4277,7 +4829,7 @@
       "what": "Email clients the compatibility check covers, separated by commas. The option --clients replaces it.",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:23"
         }
@@ -4313,7 +4865,14 @@
       "used_for": [
         "starts"
       ],
-      "what": "Program of esbuild. When it is unset, the command line looks for the one of the platform and sets it."
+      "what": "Program of esbuild. When it is unset, the command line looks for the one of the platform and sets it.",
+      "set_in": [
+        {
+          "at": "packages/react-email/src/cli/utils/preview/start-dev-server.ts:158",
+          "where": "code",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "NPM_CONFIG_INCLUDE",
@@ -4332,9 +4891,14 @@
       "what": "Option of npm: email build sets it to dev while it installs the copied preview app, then puts the previous value back.",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "literal",
           "at": "packages/react-email/src/cli/commands/build.ts:269"
+        },
+        {
+          "at": "packages/react-email/src/cli/commands/build.ts:281",
+          "where": "code",
+          "how": "variable"
         }
       ]
     },
@@ -4379,7 +4943,19 @@
         "builds",
         "tests"
       ],
-      "what": "Set by the CI runner: the commands show no spinner."
+      "what": "Set by the CI runner: the commands show no spinner.",
+      "set_in": [
+        {
+          "at": "packages/react-email/src/cli/utils/spinner.spec.ts:22",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "packages/react-email/src/cli/utils/spinner.spec.ts:29",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "SKIP_NPM_PUBLISH",
@@ -4408,7 +4984,9 @@
       "units": [
         "react-email-monorepo"
       ],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "what": "File with the event of the run, written by GitHub Actions; the title check reads the pull request from it."
     },
     {
@@ -4559,9 +5137,7 @@
       "name": "GH_TOKEN",
       "secret": true,
       "required": true,
-      "read_in": [
-        ".github/workflows/sync-skills.yml:21"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "react-email-monorepo"
@@ -4635,7 +5211,9 @@
       "units": [
         "react-email-monorepo"
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "what": "Key of the Linear API for the daily synchronization of the open pull requests.",
       "set_in": [
         {
@@ -4656,7 +5234,9 @@
       "units": [
         "react-email-monorepo"
       ],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "what": "Linear team that receives the open pull requests; kept among the secrets.",
       "set_in": [
         {
@@ -5024,16 +5604,6 @@
     }
   ],
   "gaps": [
-    {
-      "class": "other_kind",
-      "what": "lint and lint:fix (package.json:9-10; lint.yml:30), typecheck (package.json:17; typecheck.yml:30; web, editor and react-email), clean (ui, render, editor, react-email and 15 examples), the check of pinned versions (pin-dependencies-check.yml:30), the check of the pull request title (pull-request-title-check.yml:19), git config steps of the workflows.",
-      "why": "Lint, format, type check, cleanup and checks of the repository are outside the command kinds."
-    },
-    {
-      "class": "other_kind",
-      "what": "scripts/backfill-changelog-entries.mts, which no script or workflow starts, and the daily synchronization of pull requests to Linear (sync-prs-to-linear.yml:5, 20).",
-      "why": "The first writes the changelog page from the GitHub releases with the claude command and commits it; it needs --since and GITHUB_TOKEN. Neither builds, tests, starts or publishes the project."
-    },
     {
       "class": "outside_repository",
       "what": "How the website, the demo and the documentation reach their hosts.",

@@ -256,7 +256,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
     from daodan.core import commands as kept
     from daodan.core import container_runner, dynamic, egress, node_preparation, pipeline, premap, resolve_edges, snapshot
     from daodan.core import stack_recognition
-    from daodan.core.dynamic import app, runner
+    from daodan.core.dynamic import app, recipe, runner
     from daodan.core.script_discovery import launchers
 
     project, output = Path("/work/project"), Path("/work/result")
@@ -353,8 +353,10 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                 planned = app.plan(record, project=project, verify=verify(), picked=picked, choices=choices,
                                    explore=explore())
                 enter("run")
+                attempts = recipe.predict(output / "apps", record, planned, project, picked, choices)
                 with egress.asking("app"):
-                    result = app.observe(project, planned, output / "apps")
+                    result = recipe.recorded(output / "apps", attempts, planned,
+                                             lambda: app.observe(project, planned, output / "apps"))
                 reports = _reports(result, output / "apps") if choices is not None and result["state"] == "ran" else {}
                 enter("tests")
                 # The older reference check approves starts alone. Only the planner also selects test proposals.
@@ -374,6 +376,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
             **({"discovery": model, "selected_proposals": approved} if review else {}),
             "declared_tests": native.get("tests", []),
             "apps": result["apps"], "gaps": result["gaps"], "premap_gaps": record.get("gaps", []),
+            "attempts": recipe.read(output / "apps"),
             "test_only": suites, **({"stages": stages} if stages else {}), **({"reports": reports} if reports else {}),
             **({"logs": _logs(output)} if result["gaps"] or result["state"] != "ran" else {}),
             **({"presses": tried} if (tried := window_handlers.presses(output / "apps", manifest if linked else None)) else {}),
@@ -383,7 +386,8 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
         if isinstance(error, subprocess.CalledProcessError) and error.stderr:
             cause = error.stderr.decode("utf-8", errors="replace").strip()
         return {**pilot, "state": "blocked", "phase": phase, "network_decisions": network,
-                "cause": cause[-1200:], "seconds": round(time.monotonic() - started, 1)}
+                "cause": cause[-1200:], "seconds": round(time.monotonic() - started, 1),
+                "attempts": recipe.read(output / "apps")}
 
 
 def _model_starts(discovery: dict) -> int:

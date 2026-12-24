@@ -675,6 +675,23 @@
         "ScreenToGif",
         "ScreenToGif.ViewModel"
       ]
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "nhevia/discord-styled-releases@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/discord-releases.yml:26",
+      "has": "nhevia/discord-styled-releases@main",
+      "what": "Announces a published release in a Discord channel with its notes; it also starts by hand.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -980,12 +997,6 @@
       "unit": "ScreenToGif",
       "what": "the UWP/MSIX packaging project ScreenToGif.UWP, the MSI installer project and the scripts that publish a release",
       "why": ".gitignore:15 leaves ScreenToGif.UWP out and only ScreenToGif/ScreenToGif.csproj:141 names it; README.md:131-133 lists Chocolatey, FossHub and the Microsoft Store and ScreenToGif/ViewModel/ApplicationViewModel.cs:1092 the .msi names, but no tracked file makes or uploads a package"
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "the workflow .github/workflows/discord-releases.yml, which posts the notes of a published release to a Discord channel with nhevia/discord-styled-releases@main (line 26)",
-      "why": "it announces a release made by hand and builds, publishes or deploys nothing; its two variables are in the environment"
     },
     {
       "class": "not_established",

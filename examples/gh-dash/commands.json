@@ -1327,7 +1327,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dlvhdr/gh-dash/v4",
       "root": ".",
       "argv": [
@@ -1365,7 +1365,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/dlvhdr/gh-dash/v4",
       "root": ".",
       "argv": [
@@ -1560,6 +1560,151 @@
       ],
       "interactive": true,
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/dlvhdr/gh-dash/v4",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run",
+        "--path-mode=abs",
+        "--config=.golangci.yml",
+        "--timeout=5m"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:111",
+      "has": "golangci-lint run --path-mode=abs --config=\".golangci.yml\" --timeout=5m",
+      "what": "Lints the Go code with golangci-lint (task lint).",
+      "in_daodan": "not measured",
+      "note": "The task sets GOEXPERIMENT to null."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/dlvhdr/gh-dash/v4",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run",
+        "--path-mode=abs",
+        "--config=.golangci.yml",
+        "--timeout=5m",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:118",
+      "has": "golangci-lint run --path-mode=abs --config=\".golangci.yml\" --timeout=5m --fix",
+      "what": "Lints the Go code with golangci-lint and corrects what it can (task lint:fix).",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files. The task sets GOEXPERIMENT to null."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/dlvhdr/gh-dash/v4",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yml:18",
+      "has": "golangci/golangci-lint-action@v9",
+      "what": "Lints the Go code with golangci-lint in the CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/dlvhdr/gh-dash/v4",
+      "root": ".",
+      "argv": [
+        "gofumpt",
+        "-w",
+        "$(git ls-files *.go)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:140",
+      "has": "gofumpt -w $(git ls-files '*.go')",
+      "what": "Formats the Go code with gofumpt (task fmt).",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/dlvhdr/gh-dash/v4",
+      "root": ".",
+      "argv": [
+        "nerdfix",
+        "check",
+        "$(fd --extension go)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:145",
+      "has": "nerdfix check $(fd --extension go)",
+      "what": "Looks in the Go code for icons of Nerd Fonts that are no longer valid.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/dlvhdr/gh-dash/v4",
+      "root": ".",
+      "argv": [
+        "nerdfix",
+        "fix",
+        "--format=json",
+        "$(fd --extension go)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:150",
+      "has": "nerdfix fix --format=json $(fd --extension go)",
+      "what": "Corrects in the Go code the icons of Nerd Fonts that are no longer valid.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/dlvhdr/gh-dash/v4",
+      "root": ".",
+      "argv": [
+        "sponsors",
+        "apply",
+        "sponsors.json",
+        "gh://dlvhdr/sponsors/readme.tpl.md",
+        "./README.md"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:178",
+      "has": "sponsors apply sponsors.json gh://dlvhdr/sponsors/readme.tpl.md ./README.md",
+      "also_in": [
+        ".github/workflows/sponsors.yml:26"
+      ],
+      "what": "Writes the list of the sponsors in README.md again, after generating it on the line before (task docs-sponsors).",
+      "in_daodan": "not measured",
+      "note": "A workflow runs it every day and commits the result to main."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "OctoGuide/bot@0.21.10"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/octoguide.yml:6",
+      "has": "OctoGuide/bot@0.21.10",
+      "what": "Checks that a pull request has a conventional title, its tasks done and a linked issue; for the owner only the title.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1578,7 +1723,18 @@
       ],
       "secret": false,
       "required": false,
-      "set_in": []
+      "set_in": [
+        {
+          "at": "internal/config/parser_test.go:63",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "internal/config/parser_test.go:264",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "XDG_CONFIG_HOME",
@@ -1595,7 +1751,13 @@
       ],
       "secret": false,
       "required": false,
-      "set_in": []
+      "set_in": [
+        {
+          "at": "internal/config/parser_test.go:59",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "XDG_STATE_HOME",
@@ -1687,7 +1849,18 @@
       ],
       "secret": false,
       "required": false,
-      "set_in": []
+      "set_in": [
+        {
+          "at": "internal/shell/shell_test.go:12",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "internal/shell/shell_test.go:25",
+          "where": "test",
+          "how": "empty"
+        }
+      ]
     },
     {
       "name": "COMSPEC",
@@ -1703,11 +1876,17 @@
       ],
       "secret": false,
       "required": false,
-      "set_in": []
+      "set_in": [
+        {
+          "at": "internal/shell/shell_test.go:13",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "HOST",
-      "read_in": "docs/Dockerfile:20",
+      "read_in": null,
       "default_in": null,
       "what": "Bind address of the packaged documentation server. The Node adapter of Astro reads it, outside the checkout.",
       "units": [
@@ -1728,7 +1907,7 @@
     },
     {
       "name": "PORT",
-      "read_in": "docs/Dockerfile:21",
+      "read_in": null,
       "default_in": null,
       "what": "Port of the packaged documentation server. The Node adapter of Astro reads it, outside the checkout.",
       "units": [
@@ -2047,13 +2226,19 @@
       ],
       "secret": false,
       "required": false,
-      "set_in": []
+      "set_in": [
+        {
+          "at": "internal/tui/components/section/section_test.go:24",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "DEBUG",
-      "read_in": "Taskfile.yaml:43",
+      "read_in": null,
       "default_in": null,
-      "what": "Set by the debug and profile tasks. The code that read it is commented out (internal/tui/ui_test.go:74), so it has no effect at this commit.",
+      "what": "Set by the debug and profile tasks. Nothing reads it at this commit: the code that did is commented out (internal/tui/ui_test.go:74), so it has no effect.",
       "units": [
         "github.com/dlvhdr/gh-dash/v4"
       ],
@@ -2087,9 +2272,9 @@
     },
     {
       "name": "CGO_ENABLED",
-      "read_in": ".goreleaser.yaml:17",
+      "read_in": null,
       "default_in": null,
-      "what": "Turns cgo off in the release build.",
+      "what": "Turns cgo off in the release build. The go command reads it.",
       "units": [
         "github.com/dlvhdr/gh-dash/v4"
       ],
@@ -2100,7 +2285,7 @@
       "required": false,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "how": "literal",
           "at": ".goreleaser.yaml:17"
         }
@@ -2108,9 +2293,9 @@
     },
     {
       "name": "GOPROXY",
-      "read_in": ".goreleaser.yaml:10",
+      "read_in": null,
       "default_in": null,
-      "what": "Module proxy of the release build.",
+      "what": "Module proxy of the release build. The go command reads it.",
       "units": [
         "github.com/dlvhdr/gh-dash/v4"
       ],
@@ -2121,7 +2306,7 @@
       "required": false,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "how": "literal",
           "at": ".goreleaser.yaml:10"
         }
@@ -2129,9 +2314,9 @@
     },
     {
       "name": "GOSUMDB",
-      "read_in": ".goreleaser.yaml:11",
+      "read_in": null,
       "default_in": null,
-      "what": "Checksum database of the release build.",
+      "what": "Checksum database of the release build. The go command reads it.",
       "units": [
         "github.com/dlvhdr/gh-dash/v4"
       ],
@@ -2142,7 +2327,7 @@
       "required": false,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "how": "literal",
           "at": ".goreleaser.yaml:11"
         }
@@ -2150,9 +2335,9 @@
     },
     {
       "name": "GOPRIVATE",
-      "read_in": ".goreleaser.yaml:12",
+      "read_in": null,
       "default_in": null,
-      "what": "Modules that the release build takes without the proxy: the project itself.",
+      "what": "Modules that the release build takes without the proxy: the project itself. The go command reads it.",
       "units": [
         "github.com/dlvhdr/gh-dash/v4"
       ],
@@ -2163,7 +2348,7 @@
       "required": false,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "how": "literal",
           "at": ".goreleaser.yaml:12"
         }
@@ -2171,9 +2356,9 @@
     },
     {
       "name": "GOPATH",
-      "read_in": "devbox.json:4",
+      "read_in": null,
       "default_in": null,
-      "what": "Go folder of the devbox shell, inside .devbox.",
+      "what": "Go folder of the devbox shell, inside .devbox. The go command reads it.",
       "units": [
         "github.com/dlvhdr/gh-dash/v4"
       ],
@@ -2184,7 +2369,7 @@
       "required": false,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "how": "literal",
           "at": "devbox.json:4"
         }
@@ -2216,9 +2401,9 @@
     },
     {
       "name": "DEVBOX_COREPACK_ENABLED",
-      "read_in": "docs/devbox.json:4",
+      "read_in": null,
       "default_in": null,
-      "what": "Makes the devbox shell of the docs provide pnpm through corepack.",
+      "what": "Makes the devbox shell of the docs provide pnpm through corepack. Devbox reads it.",
       "units": [
         "docs"
       ],
@@ -2229,7 +2414,7 @@
       "required": false,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "how": "literal",
           "at": "docs/devbox.json:4"
         }
@@ -2299,8 +2484,8 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "Lint, format, repository automation and generated content have no command kind.",
-      "why": "Lint: task lint and lint:fix (Taskfile.yaml:111, 118) which clear GOEXPERIMENT (Taskfile.yaml:113, 120), and the golangci-lint action (.github/workflows/lint.yml:18). Format and font checks: task fmt, check-nerd-font and fix-nerd-font (Taskfile.yaml:140, 145, 150). Generated content: task docs-sponsors (Taskfile.yaml:177), run and committed to main every day by .github/workflows/sponsors.yml:26. Automation: the OctoGuide bot (.github/workflows/octoguide.yml:6). Generic launcher: pnpm astro (docs/package.json:10)."
+      "what": "pnpm astro, docs/package.json:10.",
+      "why": "It is the bare command line of Astro and needs a subcommand; the uses with a subcommand have their own entries."
     },
     {
       "class": "no_ui_tests",

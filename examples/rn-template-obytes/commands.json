@@ -1827,6 +1827,242 @@
       "has": "ncipollo/release-action@v1",
       "what": "Publishes the GitHub release of a pushed tag, with generated notes and no files.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "obytesapp",
+      "root": ".",
+      "argv": [
+        "xed",
+        "-b",
+        "ios"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:17",
+      "has": "xed -b ios",
+      "what": "Opens the iOS project in Xcode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "obytesapp",
+      "root": ".",
+      "argv": [
+        "npx",
+        "expo-doctor@latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "npx expo-doctor@latest",
+      "also_in": [
+        ".github/scripts/expo-doctor.sh:4",
+        ".github/workflows/expo-doctor.yml:54",
+        "docs/src/content/docs/guides/upgrading-deps.mdx:68"
+      ],
+      "what": "Checks the dependencies and the configuration of the Expo project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "obytesapp",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:37",
+      "has": "eslint .",
+      "also_in": [
+        ".github/workflows/lint-ts.yml:49",
+        ".github/workflows/lint-ts.yml:41"
+      ],
+      "what": "Lints the application with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "obytesapp",
+      "root": ".",
+      "argv": [
+        "eslint",
+        ".",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:38",
+      "has": "eslint . --fix",
+      "what": "Lints the application and fixes what ESLint can fix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "obytesapp",
+      "root": ".",
+      "argv": [
+        "tsc",
+        "--noemit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:39",
+      "has": "tsc --noemit",
+      "also_in": [
+        ".github/workflows/type-check.yml:54",
+        ".husky/pre-commit:23"
+      ],
+      "what": "Checks the types of the application without writing files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "obytesapp",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "./src/translations/",
+        "--fix",
+        "--ext",
+        ".json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:40",
+      "has": "eslint ./src/translations/ --fix --ext .json",
+      "what": "Lints the translation files and fixes what ESLint can fix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "obytesapp",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "lint",
+        "&&",
+        "pnpm",
+        "run",
+        "type-check",
+        "&&",
+        "pnpm",
+        "run",
+        "lint:translations",
+        "&&",
+        "pnpm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:42",
+      "has": "pnpm run lint && pnpm run type-check && pnpm run lint:translations && pnpm run test",
+      "runner": "jest",
+      "what": "Runs the lint, the type check and the lint of the translations, then the unit tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "obytesapp",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "commitlint",
+        "--edit",
+        "$1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/commit-msg:1",
+      "has": "pnpm commitlint --edit $1",
+      "what": "Checks that a commit message follows the rules of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "obytesapp",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "lint-staged"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/pre-commit:24",
+      "has": "pnpm lint-staged",
+      "what": "Lints and fixes the files of a commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "obytesapp",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "expo",
+        "install",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/content/docs/guides/upgrading-deps.mdx:60",
+      "has": "pnpm expo install --fix",
+      "from_docs": true,
+      "what": "Moves the dependencies to the versions that the installed Expo asks for.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "obytesapp",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "up",
+        "-i"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/content/docs/guides/upgrading-deps.mdx:104",
+      "has": "pnpm up -i",
+      "from_docs": true,
+      "what": "Lists the dependencies and updates the chosen ones.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "obytesapp",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "calibreapp/image-actions@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/compress-images.yml:35",
+      "has": "calibreapp/image-actions@main",
+      "what": "Compresses the images of the repository; the next step opens a pull request with them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "obytesapp",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale.yml:16",
+      "has": "actions/stale@v1",
+      "what": "Marks and closes the issues and pull requests without activity.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2041,7 +2277,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "docs/src/content/docs/getting-started/environment-vars-config.mdx:28",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2051,7 +2287,8 @@
           "how": "literal"
         }
       ],
-      "what": "Build-only secret variable present in the committed .env file and documented in environment-vars-config.mdx, not currently read by env.ts."
+      "what": "Build-only secret variable present in the committed .env file and documented in environment-vars-config.mdx; no file of the repository reads it, env.ts included.",
+      "documented_in": "docs/src/content/docs/getting-started/environment-vars-config.mdx:28"
     },
     {
       "name": "STRICT_ENV_VALIDATION",
@@ -2200,7 +2437,7 @@
         "prepares",
         "builds"
       ],
-      "read_in": ".github/actions/setup-jdk-generate-apk/action.yml:46",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2444,8 +2681,10 @@
       "units": [
         "obytesapp"
       ],
-      "used_for": [],
-      "read_in": ".github/workflows/type-check.yml:48",
+      "used_for": [
+        "checks"
+      ],
+      "read_in": null,
       "required": false,
       "feature": "PR review annotations for tsc errors",
       "default_in": null,
@@ -2515,7 +2754,7 @@
         "prepares",
         "builds"
       ],
-      "read_in": ".github/actions/setup-jdk-generate-apk/action.yml:48",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2690,8 +2929,8 @@
     {
       "class": "other_kind",
       "unit": "obytesapp",
-      "what": "Scripts that are not a test, start, build or preparation: xcode (xed -b ios), doctor (npx expo-doctor@latest, and .github/scripts/expo-doctor.sh in CI), lint, lint:fix, type-check, lint:translations, check-all, commitlint, lint-staged, astro (docs/package.json:10), pnpm expo install --fix and pnpm up -i (upgrading-deps.mdx:60, 104), and the CI jobs that compress images and close stale issues",
-      "why": "They check, format, open an editor, upgrade dependencies or keep the repository in order. check-all (package.json:42) ends with the unit tests, which have their own command."
+      "what": "The astro script of docs (docs/package.json:10)",
+      "why": "It only passes its arguments to the astro program."
     },
     {
       "class": "secret_in_source",

@@ -14,6 +14,7 @@ sys.path.insert(0, str(TESTS))
 from daodan.core import edge_view  # noqa: E402
 from daodan.core import entry_points  # noqa: E402
 from daodan.core import flows  # noqa: E402
+from daodan.core import premap  # noqa: E402
 from daodan.core import system_map  # noqa: E402
 from daodan.core.entry_points import noir  # noqa: E402
 from test_codebase_map_flows import read_project  # noqa: E402
@@ -392,28 +393,18 @@ class LexicalConfigAndEnvConstantUrlTests(unittest.TestCase):
         work = Path(tempfile.mkdtemp(prefix="protocol-const-")).resolve()
         self.addCleanup(shutil.rmtree, work, True)
         manifest = _write_indexed_project(work, "python", self.SOURCES, self.OCCURRENCES, PY_PREFIX)
-        manifest.with_name("premap.json").write_text(
-            json.dumps({
-                "schema": "daodan/premap/v1",
-                "profiles": [
-                    {
-                        "profile": "default",
-                        "tool": "compose",
-                        "declared_in": "docker-compose.yml",
-                        "units": ["web", "ledger"],
-                        "config": {
-                            "environment": {
-                                "web": {
-                                    "BALANCES_ADDR": "ledger:8080",
-                                    "ORDERS_ENDPOINT": "http://ledger:8080/api/orders",
-                                }
-                            }
-                        },
-                    }
-                ],
-            }),
-            encoding="utf-8",
-        )
+        record = premap.load_record(manifest)
+        record["profiles"] = [{
+            "profile": "default",
+            "tool": "compose",
+            "declared_in": "docker-compose.yml",
+            "units": ["web", "ledger"],
+            "config": {"environment": {"web": {
+                "BALANCES_ADDR": "ledger:8080",
+                "ORDERS_ENDPOINT": "http://ledger:8080/api/orders",
+            }}},
+        }]
+        premap.path(manifest).write_text(json.dumps(record), encoding="utf-8")
         _write_noir_routes(manifest, [
             noir_route("/balances/{account_id}", "GET", "services/ledger.py", "get_balance", 1),
             noir_route("/api/orders", "POST", "services/ledger.py", "create_order", 4),

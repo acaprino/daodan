@@ -1662,6 +1662,54 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/lint.yml@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yml:8",
+      "has": "charmbracelet/meta/.github/workflows/lint.yml@main",
+      "what": "Lints the Go code with golangci-lint, through the shared workflow of Charm.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/dependabot-sync.yml@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dependabot-sync.yml:13",
+      "has": "charmbracelet/meta/.github/workflows/dependabot-sync.yml@main",
+      "what": "Brings the Dependabot settings that all the projects of Charm share into the repository, every Sunday.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/lint-sync.yml@main"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint-sync.yml:14",
+      "has": "charmbracelet/meta/.github/workflows/lint-sync.yml@main",
+      "what": "Brings the lint settings that all the projects of Charm share into the repository, every Sunday.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3499,10 +3547,7 @@
       "name": "NO_COLOR",
       "secret": false,
       "required": false,
-      "read_in": [
-        "internal/tty/tty.go:14",
-        "internal/tty/tty.go:18"
-      ],
+      "read_in": "internal/tty/tty.go:14",
       "default_in": null,
       "units": [
         "charm.land/gum/v2"
@@ -3510,7 +3555,8 @@
       "what": "Turns the colours of the output off. The colorprofile library reads it from the environment that gum passes.",
       "used_for": [
         "starts"
-      ]
+      ],
+      "documented_in": "internal/tty/tty.go:18"
     },
     {
       "name": "CLICOLOR",
@@ -3995,8 +4041,8 @@
     {
       "class": "other_kind",
       "unit": "charm.land/gum/v2",
-      "what": "Lint, settings sync and recordings have no command kind.",
-      "why": "Lint: golangci-lint with .golangci.yml, called by the shared workflow of .github/workflows/lint.yml:8. Sync: dependabot-sync.yml:13 and lint-sync.yml:14, every Sunday. Recordings: the ten VHS tapes of examples/ render the GIFs, for example examples/choose.tape:1, and no document says how to run them."
+      "what": "The ten VHS tapes of examples/, for example examples/choose.tape:1.",
+      "why": "They are the scripts of the demo GIF files, and the repository writes no command that records them."
     },
     {
       "class": "not_established",

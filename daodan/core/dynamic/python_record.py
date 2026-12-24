@@ -47,7 +47,7 @@ from __future__ import annotations
 import os
 import sys
 
-VERSION = "3"  # of the sites and protocol events this file writes: part of the observed edges' resolver
+VERSION = "4"  # of the sites and protocol events this file writes: part of the observed edges' resolver
 TOOL_IDS = (4, 3, 5)
 CALLS = {"CALL", "CALL_KW", "CALL_FUNCTION_EX", "LOAD_SUPER_ATTR"}  # CALL reports their callee
 NOT_CALLS = {"IMPORT_NAME", "IMPORT_FROM", "CALL_INTRINSIC_1", "CALL_INTRINSIC_2"}
@@ -361,7 +361,9 @@ def install(root: str, out: str) -> None:
     prefix = os.path.normcase(os.path.abspath(root)) + os.sep
     skip = [os.path.normcase(os.path.abspath(p)) + os.sep for p in {sys.prefix, sys.base_prefix}]
     skip.append(os.path.normcase(os.path.abspath(__file__)))
+    # A checkout under /tmp still owns its data. Exclude scratch directories *inside* the checkout.
     temp_prefix = os.path.normcase(os.path.abspath(tempfile.gettempdir())) + os.sep
+    excluded_dirs = tuple(d for d in (*_SYSTEM_PREFIXES, temp_prefix) if d.startswith(prefix) and d != prefix)
     write_flags = (
         getattr(os, "O_WRONLY", 1)
         | getattr(os, "O_RDWR", 2)
@@ -586,11 +588,8 @@ def install(root: str, out: str) -> None:
             raw_path = os.fsdecode(path_arg)
             if not raw_path or raw_path.startswith("<"):
                 return
-            norm_raw = raw_path.replace("\\", "/")
-            if norm_raw.startswith(_SYSTEM_PREFIXES):
-                return
             abs_target = os.path.abspath(raw_path)
-            if os.path.normcase(abs_target).startswith(temp_prefix):
+            if os.path.normcase(abs_target).startswith(excluded_dirs):
                 return
             rel_target = inside(abs_target)
             if rel_target is None or rel_target.endswith(_COMPILED_SUFFIXES) or is_test_path(rel_target):

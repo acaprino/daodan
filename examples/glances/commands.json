@@ -2058,7 +2058,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "Glances",
       "root": ".",
       "argv": [
@@ -2083,7 +2083,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "Glances",
       "root": ".",
       "argv": [
@@ -2108,7 +2108,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "Glances",
       "root": ".",
       "argv": [
@@ -2152,7 +2152,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "Glances",
       "root": ".",
       "argv": [
@@ -3175,6 +3175,769 @@
       "what": "Read the Docs builds docs/ with Sphinx from the repository and hosts the pages at glances.readthedocs.io.",
       "note": "The file has no command words: the service chooses the sphinx-build call, and which branches it builds is set in its own console.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "$(UV_RUN)",
+        "run",
+        "pre-commit",
+        "run",
+        "--all-files"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:154",
+      "has": "$(UV_RUN) run pre-commit run --all-files",
+      "what": "Runs every pre-commit hook on all the files.",
+      "in_daodan": "not measured",
+      "note": "Some of the hooks rewrite the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "/bin/bash",
+        "tests-data/tools/find-duplicate-lines.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:157",
+      "has": "/bin/bash tests-data/tools/find-duplicate-lines.sh",
+      "what": "Looks for the Python files whose last two lines are equal.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "$(UV_RUN)",
+        "run",
+        "ruff",
+        "format",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:160",
+      "has": "$(UV_RUN) run ruff format .",
+      "what": "Formats the Python code with Ruff.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "$(UV_RUN)",
+        "run",
+        "ruff",
+        "check",
+        ".",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:163",
+      "has": "$(UV_RUN) run ruff check . --fix",
+      "what": "Lints the Python code with Ruff and corrects what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "$(UV_RUN)",
+        "run",
+        "rstcheck",
+        "README.rst"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:166",
+      "has": "$(UV_RUN) run rstcheck README.rst",
+      "what": "Checks the syntax of README.rst; the next line checks README-pypi.rst.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "$(UV_RUN)",
+        "run",
+        "codespell",
+        "-S",
+        ".git,./docs/_build,./Glances.egg-info,./venv*,./glances/outputs,*.svg",
+        "-L",
+        "hart,bu,te,statics",
+        "-w"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:175",
+      "has": "$(UV_RUN) run codespell -S .git,./docs/_build,./Glances.egg-info,./venv*,./glances/outputs,*.svg -L hart,bu,te,statics -w",
+      "what": "Corrects common spelling mistakes in the text files with codespell.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "$(UV_RUN)",
+        "run",
+        "semgrep",
+        "scan",
+        "--config=auto"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:178",
+      "has": "$(UV_RUN) run semgrep scan --config=auto",
+      "what": "Looks for bugs and unsafe code with Semgrep.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "$(UV_RUN)",
+        "run",
+        "bandit",
+        "glances",
+        "-r"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:233",
+      "has": "$(UV_RUN) run bandit glances -r",
+      "what": "Looks for security weaknesses in the Python code with Bandit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "$(UV_RUN)",
+        "run",
+        "trivy",
+        "fs",
+        "./glances/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:230",
+      "has": "$(UV_RUN) run trivy fs ./glances/",
+      "what": "Looks for known vulnerabilities in the source folder with Trivy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "$(UV_RUN)",
+        "run",
+        "trivy",
+        "image",
+        "glances:local-alpine-full"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:318",
+      "has": "$(UV_RUN) run trivy image glances:local-alpine-full",
+      "what": "Looks for known vulnerabilities in the four local Docker images with Trivy, one line for each image.",
+      "in_daodan": "not measured",
+      "note": "The images must be built first."
+    },
+    {
+      "kind": "checks",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "$(UV_RUN)",
+        "tool",
+        "run",
+        "twine",
+        "check",
+        "--strict",
+        "dist/*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:172",
+      "has": "$(UV_RUN) tool run twine check --strict dist/*",
+      "what": "Checks that the description of the built packages renders on PyPI; make check-dist builds them first.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "python3",
+        "-m",
+        "twine",
+        "check",
+        "--strict",
+        "dist/*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:36",
+      "has": "python3 -m twine check --strict dist/*",
+      "what": "Installs twine and checks that the description of the built packages renders on PyPI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "$(UV_RUN)",
+        "run",
+        "python",
+        "-m",
+        "cProfile",
+        "-o",
+        "$(CPROF)",
+        "run-venv.py",
+        "-C",
+        "$(CONF)",
+        "--stop-after",
+        "$(TIMES)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:192",
+      "has": "$(UV_RUN) run python -m cProfile -o $(CPROF) run-venv.py -C $(CONF) --stop-after $(TIMES)",
+      "what": "Profiles the CPU time of Glances with cProfile; the next line draws the call graph in docs/_static.",
+      "in_daodan": "not measured",
+      "note": "The drawing needs Graphviz."
+    },
+    {
+      "kind": "debug",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "$(UV_RUN)",
+        "run",
+        "pyinstrument",
+        "-r",
+        "html",
+        "-o",
+        "$(OUT_DIR)/glances-pyinstrument.html",
+        "-m",
+        "glances",
+        "-C",
+        "$(CONF)",
+        "--stop-after",
+        "$(TIMES)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:199",
+      "has": "$(UV_RUN) run pyinstrument -r html -o $(OUT_DIR)/glances-pyinstrument.html -m glances -C $(CONF) --stop-after $(TIMES)",
+      "what": "Profiles the CPU time of Glances with PyInstrument and writes an HTML report in docs/_static.",
+      "in_daodan": "not measured",
+      "note": "The line before adds pyinstrument to the project."
+    },
+    {
+      "kind": "debug",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "$(UV_RUN)",
+        "run",
+        "memray",
+        "run",
+        "-o",
+        "$(OUT_DIR)/glances-memray.bin",
+        "-f",
+        "-m",
+        "glances",
+        "-C",
+        "$(CONF)",
+        "--quiet",
+        "--stop-after",
+        "$(TIMES)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:203",
+      "has": "$(UV_RUN) run memray run -o $(OUT_DIR)/glances-memray.bin -f -m glances -C $(CONF) --quiet --stop-after $(TIMES)",
+      "what": "Profiles the memory of Glances with Memray; the next line draws the flame graph in docs/_static.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "$(UV_RUN)",
+        "run",
+        "python",
+        "-m",
+        "glances",
+        "-C",
+        "$(CONF)",
+        "--memory-leak"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:211",
+      "has": "$(UV_RUN) run python -m glances -C $(CONF) --memory-leak",
+      "what": "Runs Glances in the mode that looks for memory leaks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "$(UV_RUN)",
+        "run",
+        "mprof",
+        "run",
+        "-T",
+        "1",
+        "-C",
+        "run-venv.py",
+        "-C",
+        "$(CONF)",
+        "--stop-after",
+        "$(TIMES)",
+        "--quiet"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:220",
+      "has": "$(UV_RUN) run mprof run -T 1 -C run-venv.py -C $(CONF) --stop-after $(TIMES) --quiet",
+      "what": "Records the memory Glances uses over time and plots it, first with the history of the values and then without.",
+      "in_daodan": "not measured",
+      "note": "It takes about four hours."
+    },
+    {
+      "kind": "maintains",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "$(UV_RUN)",
+        "export",
+        "--no-emit-workspace",
+        "--no-group",
+        "dev",
+        "--output-file",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:83",
+      "has": "$(UV_RUN) export --no-emit-workspace --no-group dev --output-file requirements.txt",
+      "what": "Writes requirements.txt again from uv.lock; lines 86, 89 and 92 do it for the full, the Docker and the development requirements.",
+      "in_daodan": "not measured",
+      "note": "The files are kept in the repository; the Docker images install from them."
+    },
+    {
+      "kind": "maintains",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-rf",
+        ".venv",
+        ".venv-uv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:62",
+      "has": "rm -rf .venv .venv-uv",
+      "what": "Deletes the virtual environments.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "$(UV_RUN)",
+        "run",
+        "python",
+        "./flatpak-builder-tools/pip/flatpak-pip-generator",
+        "glances"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:285",
+      "has": "$(UV_RUN) run python ./flatpak-builder-tools/pip/flatpak-pip-generator glances",
+      "what": "Generates the list of the Python packages for the Flatpak package, with a tool it clones first and deletes afterwards.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "git",
+        "--no-pager",
+        "log",
+        "$(LASTTAG)..HEAD",
+        "--pretty=format:* %s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:253",
+      "has": "git --no-pager log $(LASTTAG)..HEAD --pretty=format:\"* %s\"",
+      "what": "Prints the commits since the last tag for the release note; line 255 counts them by author.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "$(UV_RUN)",
+        "run",
+        "--with",
+        "jupyter",
+        "jupyter",
+        "lab"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:250",
+      "has": "$(UV_RUN) run --with jupyter jupyter lab",
+      "what": "Opens Jupyter Lab in the environment of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "$(UV_RUN)",
+        "run",
+        "python",
+        "-m",
+        "glances",
+        "-C",
+        "$(CONF)",
+        "-V"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:399",
+      "has": "$(UV_RUN) run python -m glances -C $(CONF) -V",
+      "what": "Prints the version of Glances.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "chartboost/ruff-action@e18ae971ccee1b2d7bbef113930f00c670b78da4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:26",
+      "has": "chartboost/ruff-action@e18ae971ccee1b2d7bbef113930f00c670b78da4",
+      "what": "Lints the Python code with Ruff before the tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@95e58e9a2cdfd71adc6e0353d5c52f41a045d225"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/quality.yml:55",
+      "has": "github/codeql-action/analyze@95e58e9a2cdfd71adc6e0353d5c52f41a045d225",
+      "what": "Analyses the code with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cyber.yml:22",
+      "has": "aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25",
+      "what": "Looks for critical and high vulnerabilities in the repository with Trivy; the next step sends them to the Security page of GitHub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "pip-audit",
+        "--no-deps",
+        "--disable-pip",
+        "-r",
+        "requirements.txt",
+        "-r",
+        "all-requirements.txt",
+        "-r",
+        "docker-requirements.txt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cyber.yml:56",
+      "has": "pip-audit --no-deps --disable-pip",
+      "what": "Looks for known vulnerabilities in the pinned Python dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@b5d41d4e1d5dceea10e7104786b73624c18a190f"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/inactive_issues.yml:16",
+      "has": "actions/stale@b5d41d4e1d5dceea10e7104786b73624c18a190f",
+      "what": "Marks the issues with no activity for 90 days as inactive, without closing them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [
+        "gh",
+        "issue",
+        "comment",
+        "$NUMBER",
+        "--body",
+        "$BODY"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/needs_contributor.yml:18",
+      "has": "gh issue comment \"$NUMBER\" --body \"$BODY\"",
+      "what": "Comments on an issue that receives the label needs contributor that anyone can work on it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "Glances",
+      "root": "tests-data/issues/issue3341-NATS",
+      "argv": [
+        "python",
+        "pub.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests-data/issues/issue3341-NATS/pub.py:11",
+      "has": "await nc.publish",
+      "what": "Publishes one test message on a local NATS server, as a by-hand check of the server.",
+      "in_daodan": "not measured",
+      "note": "It needs a NATS server on port 4222."
+    },
+    {
+      "kind": "debug",
+      "unit": "Glances",
+      "root": "tests-data/issues/issue3341-NATS",
+      "argv": [
+        "python",
+        "sub.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests-data/issues/issue3341-NATS/sub.py:23",
+      "has": "await nc.subscribe",
+      "what": "Prints for 30 seconds the messages of Glances on a local NATS server, to try the NATS export by hand.",
+      "in_daodan": "not measured",
+      "note": "It needs a NATS server on port 4222."
+    },
+    {
+      "kind": "checks",
+      "unit": "glances/outputs/static",
+      "root": "glances/outputs/static",
+      "argv": [
+        "eslint",
+        "./",
+        "--ext",
+        ".js,.vue"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "glances/outputs/static/package.json:38",
+      "has": "eslint ./ --ext .js,.vue",
+      "what": "Lints the JavaScript and Vue sources of the web interface with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "glances/outputs/static",
+      "root": "glances/outputs/static",
+      "argv": [
+        "eslint",
+        "./",
+        "--ext",
+        ".js,.vue",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "glances/outputs/static/package.json:39",
+      "has": "eslint ./ --ext .js,.vue --fix",
+      "what": "Lints the sources of the web interface with ESLint and corrects what it can.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "glances/outputs/static",
+      "root": "glances/outputs/static",
+      "argv": [
+        "rm",
+        "-rf",
+        "node_modules"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "glances/outputs/static/package.json:40",
+      "has": "rm -rf node_modules",
+      "what": "Deletes the installed npm packages of the web interface.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "glances/outputs/static",
+      "root": ".",
+      "argv": [
+        "cd",
+        "$(DIR)",
+        "&&",
+        "npm",
+        "audit",
+        "--omit=dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:271",
+      "has": "cd $(DIR) && npm audit --omit=dev",
+      "what": "Looks for known vulnerabilities in the npm packages of the web interface.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "glances/outputs/static",
+      "root": ".",
+      "argv": [
+        "cd",
+        "$(DIR)",
+        "&&",
+        "npm",
+        "ci",
+        "&&",
+        "{",
+        "npm",
+        "audit",
+        "fix",
+        "--omit=dev",
+        "||",
+        "true;",
+        "}",
+        "&&",
+        "npm",
+        "ci",
+        "&&",
+        "npm",
+        "run",
+        "build",
+        "&&",
+        "npm",
+        "audit",
+        "--omit=dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:274",
+      "has": "cd $(DIR) && npm ci && { npm audit fix --omit=dev || true; } && npm ci && npm run build && npm audit --omit=dev",
+      "what": "Moves the npm packages with known vulnerabilities to corrected versions, then installs, builds and audits the web interface again.",
+      "in_daodan": "not measured",
+      "note": "It changes the lockfile and the committed bundle."
+    },
+    {
+      "kind": "maintains",
+      "unit": "glances/outputs/static",
+      "root": ".",
+      "argv": [
+        "cd",
+        "$(DIR)",
+        "&&",
+        "npm",
+        "update",
+        "--save",
+        "&&",
+        "npm",
+        "ci",
+        "&&",
+        "npm",
+        "run",
+        "build",
+        "&&",
+        "npm",
+        "audit",
+        "--omit=dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:277",
+      "has": "cd $(DIR) && npm update --save && npm ci && npm run build && npm audit --omit=dev",
+      "what": "Moves the npm packages of the web interface to newer versions, then installs, builds and audits it.",
+      "in_daodan": "not measured",
+      "note": "It changes package.json, the lockfile and the committed bundle."
+    },
+    {
+      "kind": "checks",
+      "unit": "glances/outputs/static",
+      "root": ".",
+      "argv": [
+        "git",
+        "diff",
+        "--exit-code",
+        "--stat",
+        "--",
+        "glances/outputs/static/public"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/webui.yml:40",
+      "has": "git diff --exit-code --stat -- glances/outputs/static/public",
+      "what": "Fails when the committed bundle of the web interface differs from the one just built.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3249,7 +4012,13 @@
       "required": false,
       "feature": "LLM health report generation",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_plugin_llm_reporter.py:335",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "API key of the LLM provider, given through the GLANCES_<SECTION>__<KEY> overlay. It is required to use the report with every provider but Ollama; ANTHROPIC_API_KEY and OPENAI_API_KEY are ignored on purpose (llm_reporter.py:70-73).",
       "documented_in": "docs/aoa/llm_reporter.rst:65"
     },
@@ -3270,9 +4039,249 @@
       "default_in": "glances/config.py:255",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/test_webui_browser.py:63",
           "how": "reference"
+        },
+        {
+          "at": "tests/conftest.py:32",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_alerts.py:129",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_amps_list.py:35",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_api.py:39",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_client.py:471",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_config.py:52",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_fetch.py:32",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_history.py:165",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_issue.py:136",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_main.py:63",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_mcp_adapter.py:83",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_phase3_cve.py:241",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_amps.py:38",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_base.py:93",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_base_stop_and_threshold_field.py:47",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_connections.py:39",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_core.py:31",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_cpu.py:63",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_diskio.py:45",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_folders.py:51",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_fs.py:51",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_ip.py:41",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_list_base.py:37",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_load.py:39",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_mem.py:71",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_memswap.py:44",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_network.py:88",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_now.py:29",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_npu.py:33",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_percpu.py:55",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_processcount.py:30",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_processlist.py:31",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_programlist.py:30",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_quicklook.py:45",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_sensors.py:158",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_smart.py:39",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_system.py:29",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_uptime.py:31",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_version.py:30",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_vms.py:28",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_wifi.py:148",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_ratelimit.py:40",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_restful_doc.py:29",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_routes.py:88",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_scheduler.py:97",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_servers_list.py:264",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_version.py:30",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_webserver.py:55",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Overrides the user configuration directory searched for glances/glances.conf (defaults to ~/.config)."
@@ -3297,6 +4306,11 @@
           "where": "script",
           "at": "snap/local/launchers/glances-launch:22",
           "how": "reference"
+        },
+        {
+          "at": "tests/test_logger_private.py:53",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Overrides the cache directory where Glances writes its private rotating log file. The Snap launcher that sets it is named by no line of snapcraft.yaml."
@@ -3316,7 +4330,13 @@
       "required": false,
       "feature": "SVG graph exporter default output path",
       "default_in": "glances/exports/glances_graph/export.py:61",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_export_wave_e.py:183",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Overrides the base data directory for the Pygal SVG graph exporter (defaults to ~/.local/share)."
     },
     {
@@ -3334,7 +4354,13 @@
       "required": false,
       "feature": "Rootless Podman container socket discovery",
       "default_in": "glances/plugins/containers/model.py:47",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_plugin_containers.py:511",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Directory used to locate the rootless Podman Unix socket when running as a non-root user."
     },
     {
@@ -3363,6 +4389,11 @@
           "where": "dockerfile",
           "at": "docker-files/ubuntu.Dockerfile:168",
           "how": "literal"
+        },
+        {
+          "at": "tests/test_logger_private.py:145",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Path to a custom JSON logging configuration file (set to /app/docker-logger.json in Docker dev images)."
@@ -3493,6 +4524,11 @@
           "where": "script",
           "at": "tests-data/issues/issue3333-homeassistant/run-homeassistant.sh:7",
           "how": "literal"
+        },
+        {
+          "at": "tests/test_plugin_containers.py:471",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Time zone given to the containers."
@@ -3504,10 +4540,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "docker-compose/docker-compose.yml:55",
-        "docker-compose/docker-compose-tui.yml:44"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3522,7 +4555,7 @@
           "how": "literal"
         }
       ],
-      "what": "Redirects Python bytecode cache into /tmp/py_caches inside read-only rootfs Docker containers."
+      "what": "Redirects Python bytecode cache into /tmp/py_caches inside read-only rootfs Docker containers. The Python interpreter reads it."
     },
     {
       "name": "PYTHON_VERSION",
@@ -3863,9 +4896,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".github/workflows/build_docker.yml:107"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3899,7 +4930,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/test_main.py:548",
           "how": "literal"
         }
@@ -3923,7 +4954,7 @@
       "default_in": "glances/main.py:85",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/test_main.py:549",
           "how": "literal"
         }
@@ -3946,7 +4977,13 @@
       "required": false,
       "feature": "Public IP address lookup behind a proxy",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_plugin_ip.py:514",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "documented_in": "docs/aoa/ip.rst:62",
       "what": "Proxy of the public IP lookup for http addresses: urllib reads it when the opener is built (model.py:268)."
     },
@@ -4033,8 +5070,7 @@
         "starts"
       ],
       "read_in": [
-        "docs/build.sh:5",
-        "snap/snapcraft.yaml:54"
+        "glances/__init__.py:34"
       ],
       "required": false,
       "default_in": null,
@@ -4045,12 +5081,12 @@
           "how": "literal"
         },
         {
-          "where": "deployment",
+          "where": "config",
           "at": "snap/snapcraft.yaml:54",
           "how": "literal"
         }
       ],
-      "what": "Locale of the manual page build and of the Snap application."
+      "what": "Locale of the manual page build and of the Snap application. Glances takes its locale from it at start, through locale.setlocale."
     },
     {
       "name": "LANG",
@@ -4062,18 +5098,18 @@
         "starts"
       ],
       "read_in": [
-        "snap/snapcraft.yaml:53"
+        "glances/__init__.py:34"
       ],
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "at": "snap/snapcraft.yaml:53",
           "how": "literal"
         }
       ],
-      "what": "Locale of the Snap application."
+      "what": "Locale of the Snap application. Glances takes its locale from it at start, through locale.setlocale."
     },
     {
       "name": "INFLUXDB3_AUTH_TOKEN",
@@ -4104,9 +5140,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "tests/test_export_timescaledb.sh:20"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4116,7 +5150,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the TimescaleDB test container."
+      "what": "Password of the TimescaleDB test container. The timescaledb-ha image reads it."
     },
     {
       "name": "CLICKHOUSE_DB",
@@ -4125,9 +5159,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "tests/test_export_clickhouse.sh:23"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4137,7 +5169,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database the ClickHouse test container creates."
+      "what": "Database the ClickHouse test container creates. The entrypoint of the clickhouse-server image reads it."
     },
     {
       "name": "CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT",
@@ -4146,9 +5178,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "tests/test_export_clickhouse.sh:24"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4158,7 +5188,7 @@
           "how": "literal"
         }
       ],
-      "what": "Lets the default user of the ClickHouse test container manage access."
+      "what": "Lets the default user of the ClickHouse test container manage access. The entrypoint of the clickhouse-server image reads it."
     },
     {
       "name": "CLICKHOUSE_USER",
@@ -4167,9 +5197,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "tests/test_export_clickhouse.sh:25"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4179,7 +5207,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the ClickHouse test container."
+      "what": "User of the ClickHouse test container. The entrypoint of the clickhouse-server image reads it."
     },
     {
       "name": "CLICKHOUSE_PASSWORD",
@@ -4188,9 +5216,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "tests/test_export_clickhouse.sh:26"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4200,7 +5226,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the ClickHouse test container."
+      "what": "Password of the ClickHouse test container. The entrypoint of the clickhouse-server image reads it."
     },
     {
       "name": "OLLAMA_HOST",
@@ -4209,9 +5235,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "tests-data/tools/ollama-for-llm-plugin/docker-compose.yaml:21"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4221,7 +5245,7 @@
           "how": "literal"
         }
       ],
-      "what": "Address of the Ollama server for the container that pulls the model."
+      "what": "Address of the Ollama server for the container that pulls the model. The ollama command in that container reads it."
     },
     {
       "name": "HOMEPAGE_ALLOWED_HOSTS",
@@ -4230,9 +5254,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "tests-data/issues/issue3322-homepage/run-homepage.sh:6"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4242,16 +5264,16 @@
           "how": "literal"
         }
       ],
-      "what": "Host names the Homepage sample container answers to."
+      "what": "Host names the Homepage sample container answers to. The Homepage image reads it."
     },
     {
       "name": "GH_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": [],
-      "read_in": [
-        ".github/workflows/needs_contributor.yml:18"
+      "used_for": [
+        "maintains"
       ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4267,10 +5289,10 @@
       "name": "GH_REPO",
       "secret": false,
       "units": [],
-      "used_for": [],
-      "read_in": [
-        ".github/workflows/needs_contributor.yml:18"
+      "used_for": [
+        "maintains"
       ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4286,7 +5308,9 @@
       "name": "NUMBER",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/needs_contributor.yml:18"
       ],
@@ -4305,7 +5329,9 @@
       "name": "BODY",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/needs_contributor.yml:18"
       ],
@@ -4505,14 +5531,8 @@
     {
       "class": "other_kind",
       "unit": "Glances",
-      "what": "Lint, format, security scan, profiling, requirement export, cleaning and release-note targets of the Makefile and of the CI workflows",
-      "why": "No kind fits them. Makefile: pre-commit, find-duplicate-lines, format, lint, lint-readme, codespell, semgrep, bandit, trivy, trivy-docker, profiling-*, memory-leak, memory-profiling, requirements-*, venv-clean, flatpak, release-note, install (it opens a page), docs-jupyter (it starts Jupyter, not the project), show-version and the twine check of check-dist. CI: Ruff (test.yml:25), twine check (build.yml:36), CodeQL (quality.yml:54), Trivy and pip-audit (cyber.yml:22, 55), the stale issue job (inactive_issues.yml:16) and the issue comment (needs_contributor.yml:18). The NATS scripts of tests-data/issues/issue3341-NATS are by-hand helpers."
-    },
-    {
-      "class": "other_kind",
-      "unit": "glances/outputs/static",
-      "what": "Lint, clean, update and audit scripts of the Web UI, and the check of the committed bundle",
-      "why": "No kind fits them: lint, lint-fix and clean (package.json:38-40), webui-audit, webui-audit-fix and webui-update (Makefile:270-277), and the git diff of webui.yml:40, which fails when the committed bundle differs from a new build."
+      "what": "make install, Makefile:257.",
+      "why": "It only opens the installation page of the site in a browser."
     },
     {
       "class": "port_not_declared",

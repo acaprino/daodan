@@ -1422,6 +1422,161 @@
         "type": "openfga/.github/.github/workflows/undraft-release.yml@15d8dd0e50827f4233abbbc3c394413940ba8db4",
         "job": "undraft-release"
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/openfga/openfga",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run",
+        "-v",
+        "--fix",
+        "-c",
+        ".golangci.yaml",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:80",
+      "has": "golangci-lint run -v --fix -c .golangci.yaml ./...",
+      "what": "Lints the Go code with golangci-lint and writes the fixes; make lint runs it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/openfga/openfga",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pull_request.yaml:26",
+      "has": "golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a",
+      "what": "Lints the Go code in pull requests, without the fixes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/openfga/openfga",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golang/govulncheck-action@032d45514ae346b1db93c04b0c90b841c370344f"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pull_request.yaml:210",
+      "has": "golang/govulncheck-action@032d45514ae346b1db93c04b0c90b841c370344f",
+      "what": "Looks for known vulnerabilities in the Go code and its dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/openfga/openfga",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql.yml:105",
+      "has": "github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370",
+      "also_in": [
+        ".github/workflows/codeql.yml:77"
+      ],
+      "what": "Scans the Go code and the workflows with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/openfga/openfga",
+      "root": ".",
+      "argv": [
+        "rm",
+        "${BUILD_DIR}/${BINARY_NAME}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:30",
+      "has": "rm \"${BUILD_DIR}/${BINARY_NAME}\"",
+      "also_in": [
+        "Makefile:31"
+      ],
+      "what": "Deletes the built program; the next line cleans the output of Go. make clean runs both.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/openfga/openfga",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "snyk/actions/docker@86b1cee1b8e110a78d528b3e1328a80e218111d2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:116",
+      "has": "snyk/actions/docker@86b1cee1b8e110a78d528b3e1328a80e218111d2",
+      "also_in": [
+        ".github/workflows/release.yaml:136"
+      ],
+      "what": "Scans the published Docker image for vulnerabilities with Snyk; the last step sends the result to GitHub.",
+      "in_daodan": "not measured",
+      "note": "A vulnerability does not stop the workflow."
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/openfga/openfga",
+      "root": ".",
+      "argv": [
+        "slsa-verifier",
+        "verify-artifact",
+        "--provenance-path",
+        "$PROVENANCE",
+        "--source-uri",
+        "github.com/$GITHUB_REPOSITORY",
+        "--source-tag",
+        "$GITHUB_REF_NAME",
+        "*.tar.gz",
+        "*.tar.gz.sbom.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:223",
+      "has": "slsa-verifier verify-artifact",
+      "what": "Checks the provenance of the published archives after the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/openfga/openfga",
+      "root": ".",
+      "argv": [
+        "cosign",
+        "verify-attestation",
+        "--type",
+        "slsaprovenance",
+        "--certificate-oidc-issuer",
+        "https://token.actions.githubusercontent.com",
+        "--certificate-identity-regexp",
+        "^https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@refs/tags/v[0-9]+.[0-9]+.[0-9]+$",
+        "$IMAGE@$DIGEST"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:250",
+      "has": "cosign verify-attestation",
+      "what": "Checks the signed provenance of the published Docker image.",
+      "in_daodan": "not measured",
+      "note": "The command also gives a pattern for the identity of the certificate."
     }
   ],
   "environment": [
@@ -1452,7 +1607,13 @@
       ],
       "read_in": "cmd/run/flags.go:18",
       "default_in": "cmd/run/run.go:154",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "cmd/run/run_test.go:1638",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Enables the access control feature that authorizes API calls against an OpenFGA store."
     },
     {
@@ -1467,7 +1628,13 @@
       ],
       "read_in": "cmd/run/flags.go:21",
       "default_in": "cmd/run/run.go:156",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "cmd/run/run_test.go:1639",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Store ID of the OpenFGA store used as the access control store."
     },
     {
@@ -1482,7 +1649,13 @@
       ],
       "read_in": "cmd/run/flags.go:24",
       "default_in": "cmd/run/run.go:158",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "cmd/run/run_test.go:1640",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Model ID used in the access control store."
     },
     {
@@ -1918,6 +2091,21 @@
         {
           "where": "compose",
           "at": "docker-compose.yaml:41",
+          "how": "literal"
+        },
+        {
+          "at": "cmd/migrate/migrate_test.go:66",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "cmd/run/run_test.go:1625",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "cmd/validatemodels/validate_models_test.go:142",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -2422,7 +2610,13 @@
         "cmd/migrate/migrate.go:62"
       ],
       "default_in": "cmd/migrate/migrate.go:45",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "cmd/migrate/migrate_test.go:67",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Enables verbose migration logs."
     },
     {
@@ -2438,7 +2632,18 @@
       ],
       "read_in": "pkg/storage/postgres/postgres.go:143",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "pkg/storage/postgres/postgres_test.go:491",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "pkg/storage/postgres/postgres_test.go:520",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Path of a libpq password file read by the Postgres adapter (a path, not the password)."
     },
     {
@@ -2771,7 +2976,13 @@
       ],
       "read_in": "cmd/run/flags.go:207",
       "default_in": "cmd/run/run.go:282",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "cmd/run/run_test.go:1626",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Maximum number of type definitions per authorization model."
     },
     {
@@ -2921,7 +3132,13 @@
       ],
       "read_in": "cmd/run/flags.go:222",
       "default_in": "cmd/run/run.go:292",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "cmd/run/run_test.go:1637",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Maximum CEL condition evaluation cost before a request errors."
     },
     {
@@ -3221,7 +3438,13 @@
       ],
       "read_in": "cmd/run/flags.go:252",
       "default_in": "cmd/run/run.go:312",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "cmd/run/run_test.go:1628",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Size limit of the check query and iterator caches."
     },
     {
@@ -3251,7 +3474,13 @@
       ],
       "read_in": "cmd/run/flags.go:259",
       "default_in": "cmd/run/run.go:336",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "cmd/run/run_test.go:1630",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Enables invalidation of the check query and iterator caches from recent tuple writes."
     },
     {
@@ -3266,7 +3495,13 @@
       ],
       "read_in": "cmd/run/flags.go:262",
       "default_in": "cmd/run/run.go:338",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "cmd/run/run_test.go:1631",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Minimum interval between cache invalidations triggered by Check."
     },
     {
@@ -3281,7 +3516,13 @@
       ],
       "read_in": "cmd/run/flags.go:265",
       "default_in": "cmd/run/run.go:340",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "cmd/run/run_test.go:1602",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Percentage of the base TTL added as random jitter to each cache entry."
     },
     {
@@ -3341,7 +3582,13 @@
       ],
       "read_in": "cmd/run/flags.go:277",
       "default_in": "cmd/run/run.go:330",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "cmd/run/run_test.go:1627",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Enables caching of Check sub-problem results."
     },
     {
@@ -3356,7 +3603,13 @@
       ],
       "read_in": "cmd/run/flags.go:280",
       "default_in": "cmd/run/run.go:334",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "cmd/run/run_test.go:1629",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "TTL of the check query cache entries."
     },
     {
@@ -3416,7 +3669,13 @@
       ],
       "read_in": "cmd/run/flags.go:292",
       "default_in": "cmd/run/run.go:314",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "cmd/run/run_test.go:1642",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Enables sharing datastore iterators between consumers."
     },
     {
@@ -3431,7 +3690,13 @@
       ],
       "read_in": "cmd/run/flags.go:295",
       "default_in": "cmd/run/run.go:316",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "cmd/run/run_test.go:1643",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Maximum number of shared iterators."
     },
     {
@@ -3446,7 +3711,13 @@
       ],
       "read_in": "cmd/run/flags.go:298",
       "default_in": "cmd/run/run.go:343",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "cmd/run/run_test.go:1632",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Datastore query count buckets used to label request_duration_ms."
     },
     {
@@ -3476,7 +3747,13 @@
       ],
       "read_in": "cmd/run/flags.go:304",
       "default_in": "cmd/run/run.go:347",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "cmd/run/run_test.go:1641",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Propagates the request context to the datastore."
     },
     {
@@ -3818,13 +4095,18 @@
         "starts",
         "prepares"
       ],
-      "read_in": "Makefile:168",
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
           "where": "script",
           "at": "Makefile:168",
           "how": "literal"
+        },
+        {
+          "at": "pkg/testfixtures/storage/mysql.go:252",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Root password of the mysql:8 container started by make dev-run DATASTORE=mysql; read by the image, not by OpenFGA."
@@ -3838,13 +4120,18 @@
         "starts",
         "prepares"
       ],
-      "read_in": "Makefile:168",
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
           "where": "script",
           "at": "Makefile:168",
           "how": "literal"
+        },
+        {
+          "at": "pkg/testfixtures/storage/mysql.go:251",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Database the mysql:8 container creates at start; read by the image."
@@ -3858,10 +4145,7 @@
         "starts",
         "prepares"
       ],
-      "read_in": [
-        "docker-compose.yaml:11",
-        "Makefile:176"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -3886,10 +4170,7 @@
         "starts",
         "prepares"
       ],
-      "read_in": [
-        "docker-compose.yaml:12",
-        "Makefile:176"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -3901,6 +4182,16 @@
           "where": "script",
           "at": "Makefile:176",
           "how": "literal"
+        },
+        {
+          "at": "pkg/testfixtures/storage/postgres.go:207",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "pkg/testfixtures/storage/postgres.go:300",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Superuser password of the Postgres container; read by the postgres image."
@@ -4411,9 +4702,12 @@
       "name": "DOCKER_HOST",
       "secret": false,
       "required": false,
-      "read_in": "pkg/testutils/dockerclient_test.go:30",
+      "read_in": [
+        "pkg/testutils/dockerclient.go:26",
+        "cmd/openfga/main_test.go:57"
+      ],
       "default_in": null,
-      "what": "Environment setting for the test process.",
+      "what": "Address of the Docker daemon. The Docker client that the test fixtures create reads it. One test sets it to a wrong address.",
       "used_for": [
         "tests"
       ],
@@ -4421,7 +4715,7 @@
       "set_in": [
         {
           "at": "pkg/testutils/dockerclient_test.go:30",
-          "where": "script",
+          "where": "test",
           "how": "literal"
         }
       ]
@@ -4430,9 +4724,12 @@
       "name": "HOME",
       "secret": false,
       "required": false,
-      "read_in": "cmd/util/util.go:85",
+      "read_in": [
+        "cmd/root.go:29",
+        "pkg/storage/postgres/postgres.go:145"
+      ],
       "default_in": null,
-      "what": "Environment setting for the test process.",
+      "what": "Home folder of the user: viper looks there for .openfga/config.yaml, and the Postgres datastore for the password file when PGPASSFILE is not set. The tests of the commands point it at a temporary folder.",
       "used_for": [
         "tests"
       ],
@@ -4440,7 +4737,7 @@
       "set_in": [
         {
           "at": "cmd/util/util.go:85",
-          "where": "script",
+          "where": "test",
           "how": "reference"
         }
       ]
@@ -4449,9 +4746,9 @@
       "name": "OPENFGA_DISPATCH_THROTTLING_ENABLED",
       "secret": false,
       "required": false,
-      "read_in": "cmd/run/run_test.go:1633",
+      "read_in": "cmd/run/run_test.go:1657",
       "default_in": null,
-      "what": "Environment setting for the test process.",
+      "what": "Switch of the dispatch throttling under its older name, without the Check, ListObjects or ListUsers part. Only a test sets it and reads it back through viper; the server binds no setting to it.",
       "used_for": [
         "tests"
       ],
@@ -4459,7 +4756,7 @@
       "set_in": [
         {
           "at": "cmd/run/run_test.go:1633",
-          "where": "script",
+          "where": "test",
           "how": "literal"
         }
       ]
@@ -4468,9 +4765,9 @@
       "name": "OPENFGA_DISPATCH_THROTTLING_FREQUENCY",
       "secret": false,
       "required": false,
-      "read_in": "cmd/run/run_test.go:1634",
+      "read_in": "cmd/run/run_test.go:1658",
       "default_in": null,
-      "what": "Environment setting for the test process.",
+      "what": "Frequency of the dispatch throttling under its older name, without the Check, ListObjects or ListUsers part. Only a test sets it and reads it back through viper; the server binds no setting to it.",
       "used_for": [
         "tests"
       ],
@@ -4478,7 +4775,7 @@
       "set_in": [
         {
           "at": "cmd/run/run_test.go:1634",
-          "where": "script",
+          "where": "test",
           "how": "literal"
         }
       ]
@@ -4487,9 +4784,9 @@
       "name": "OPENFGA_DISPATCH_THROTTLING_MAX_THRESHOLD",
       "secret": false,
       "required": false,
-      "read_in": "cmd/run/run_test.go:1636",
+      "read_in": "cmd/run/run_test.go:1660",
       "default_in": null,
-      "what": "Environment setting for the test process.",
+      "what": "Maximum threshold of the dispatch throttling under its older name, without the Check, ListObjects or ListUsers part. Only a test sets it and reads it back through viper; the server binds no setting to it.",
       "used_for": [
         "tests"
       ],
@@ -4497,7 +4794,7 @@
       "set_in": [
         {
           "at": "cmd/run/run_test.go:1636",
-          "where": "script",
+          "where": "test",
           "how": "literal"
         }
       ]
@@ -4506,9 +4803,9 @@
       "name": "OPENFGA_DISPATCH_THROTTLING_THRESHOLD",
       "secret": false,
       "required": false,
-      "read_in": "cmd/run/run_test.go:1635",
+      "read_in": "cmd/run/run_test.go:1659",
       "default_in": null,
-      "what": "Environment setting for the test process.",
+      "what": "Threshold of the dispatch throttling under its older name, without the Check, ListObjects or ListUsers part. Only a test sets it and reads it back through viper; the server binds no setting to it.",
       "used_for": [
         "tests"
       ],
@@ -4516,7 +4813,7 @@
       "set_in": [
         {
           "at": "cmd/run/run_test.go:1635",
-          "where": "script",
+          "where": "test",
           "how": "literal"
         }
       ]
@@ -4679,8 +4976,8 @@
     {
       "class": "other_kind",
       "at": "Makefile:80",
-      "what": "golangci-lint (make lint at Makefile:80, and golangci-lint-action v2.15.0 at .github/workflows/pull_request.yaml:26), govulncheck (pull_request.yaml:210), CodeQL (codeql.yml:77), make clean and make help (Makefile:28, 25), and the release steps after GoReleaser (Snyk scan, SLSA provenance upload with gh release, slsa-verifier and cosign verify-attestation in release.yaml:116-254) are none of the five kinds",
-      "why": "the commands kinds have no lint or scan kind",
+      "what": "make help (Makefile:25).",
+      "why": "It only prints the list of the targets.",
       "unit": "github.com/openfga/openfga"
     },
     {

@@ -31,6 +31,7 @@ presses the button.
 """
 from __future__ import annotations
 
+import base64
 import contextlib
 import json
 import os
@@ -48,8 +49,10 @@ from daodan.core.embedding_worker import shared_cache_dir  # noqa: E402
 FILE = repository.PROJECT  # where a command is kept, its `declared_in` (`merged`): the project file
 KINDS = ("tests", "starts", "builds")
 GRADES = {"user": "confermato", "assistant": "proposto"}
-ENV_PROFILES = ("ci", "example")  # whole-source profiles a person can pick for a slot's variables (`T3.B.35`)
+ENV_PROFILES = ("ci", "example", "kubernetes")  # whole-source profiles a person can pick for a slot's variables (`T3.B.35`)
 ENV_VALUES_FILE = "command-env-values.json"  # per-user machine cache: user-written values stay here, never in `.daodan`
+START_FILES_FILE = "start-files.json"  # per-user machine cache: the files a person supplied to a start, never in `.daodan`
+MAX_START_FILE = 1024 * 1024  # bytes: the limit Kubernetes gives a Secret and a ConfigMap
 MEMORY_FILE = "run-memory.json"  # per-user machine cache: the memory a project's runs may take on this machine
 HELD: dict[str, dict] = {}  # {<project>: {"commands": [entry], "choice": {choices, author} | None}}, with no file
 _HELD_LOCK = threading.Lock()
@@ -101,9 +104,7 @@ def entry(project: str, given: dict, by: str) -> dict:
     if not _words(argv):
         raise ValueError("argv must be a nonempty list of nonempty strings")
     from daodan.core.registry_build import SURFACES
-    port, surface = given.get("port"), given.get("surface")
-    if port is not None and (type(port) is not int or not 0 < port < 65536):
-        raise ValueError(f"port must be a number from 1 to 65535: {port!r}")
+    port, surface = _port(given), given.get("surface")
     if surface is not None and surface not in SURFACES:
         raise ValueError(f"surface must be one of {', '.join(SURFACES)}: {surface!r}")
     kept = {"kind": kind, "root": _root(project, given.get("root", ".")), "argv": list(argv), "by": by,
@@ -251,10 +252,17 @@ def remove(project: str, kind: str, root: str, runner: str | None = None) -> lis
     return _add(project, decide)
 
 
+def _port(given: dict) -> int | None:
+    port = given.get("port")
+    if port is not None and (type(port) is not int or not 0 < port < 65536):
+        raise ValueError(f"port must be a number from 1 to 65535: {port!r}")
+    return port
+
+
 def _choice(project: str, given: dict) -> dict:
     """The choice `given` as it is kept, checked: a ValueError names what is wrong. Optional `env_profile`, `env`
-    (variable name -> source id or null, never a secret value) and `ci_steps` (list of `declared_in` paths) are kept
-    when given."""
+    (variable name -> source id or null, never a secret value), `ci_steps` (list of `declared_in` paths) and, for a
+    start, the `port` the app answers on are kept when given."""
     from daodan.core.dynamic import SOURCES, private_choice
     from daodan.core.dynamic.runner import STAGE_RUNNER
     if not isinstance(given, dict):
@@ -276,6 +284,10 @@ def _choice(project: str, given: dict) -> dict:
         raise ValueError("passive_scan requires an explicit start command and a boolean choice")
     if passive:
         out["passive_scan"] = True  # part of the locally approved fingerprint of the entire choice
+    if (port := _port(given)) is not None:
+        if kind != "starts":
+            raise ValueError("only a start has a port")
+        out["port"] = port
     if "env_profile" in given:
         profile = given["env_profile"]
         if profile is not None and profile not in ENV_PROFILES:
@@ -377,6 +389,32 @@ def set_memory_gb(project: str, value: int | None) -> int | None:
             store[key] = value
         _write_store(MEMORY_FILE, store)
     return value
+
+
+def start_files(project: str) -> dict[str, dict[str, bytes]]:
+    """The files the person supplied to the starts of `project`, keyed by `env_slot_key` and then by their path in the
+    container. They stay in this user's machine cache alone, as `env_values` does."""
+    with egress.locked():
+        held = _read_store(START_FILES_FILE).get(str(Path(project).resolve())) or {}
+    return {slot: {path: base64.b64decode(text) for path, text in files.items()} for slot, files in held.items()}
+
+
+def set_start_file(project: str, root: str, path: str, data: bytes | None) -> None:
+    """Keep `data` as the file at `path` in the container of the start of `root` (`start_files`); None forgets it."""
+    if not isinstance(path, str) or not path.startswith("/") or path != posixpath.normpath(path) or path.startswith("//"):
+        raise ValueError(f"path must be the absolute path of a file in the container: {path!r}")
+    if data is not None and not 0 < len(data) <= MAX_START_FILE:
+        raise ValueError("the file is empty or larger than 1 MiB")
+    key, slot = str(Path(project).resolve()), env_slot_key("starts", _root(project, root))
+    with egress.locked():
+        store = _read_store(START_FILES_FILE)
+        files = store.setdefault(key, {}).setdefault(slot, {})
+        if data is None:
+            files.pop(path, None)
+        else:
+            files[path] = base64.b64encode(data).decode("ascii")
+        store[key] = {name: held for name, held in store[key].items() if held}
+        _write_store(START_FILES_FILE, {name: held for name, held in store.items() if held})
 
 
 def env_values(project: str) -> dict[str, dict[str, str]]:

@@ -148,7 +148,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "harlequin",
       "root": ".",
       "argv": [
@@ -181,7 +181,7 @@
       "note": "The workflow then runs git diff --exit-code (publish-artifacts.yml:83) and stops when the committed file is not what the generator writes."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "harlequin",
       "root": ".",
       "argv": [
@@ -324,7 +324,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "harlequin",
       "root": ".",
       "argv": [
@@ -348,7 +348,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "hsql",
       "root": ".",
       "argv": [
@@ -375,7 +375,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "hsql",
       "root": ".",
       "argv": [
@@ -403,7 +403,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "harlequin",
       "root": ".",
       "argv": [
@@ -427,7 +427,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "harlequin",
       "root": ".",
       "argv": [
@@ -2375,6 +2375,244 @@
       "what": "Opens a pull request into tconbeer/harlequin-web with the config schema, the hsql CLI reference and the Agent Skill of this release, after a commit action pushes them to the branch artifacts/harlequin-v<version>.",
       "note": "publish.yml calls the workflow after the PyPI job; it also runs by hand for any ref (publish-artifacts.yml:21). The step is skipped when nothing changed or a pull request of the branch is already open. A person merges it (publish-artifacts.yml:7), so harlequin.sh itself is deployed from the other repository.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "make",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:17",
+      "has": "lint:",
+      "what": "Installs the tools, then formats the code and fixes its lint with Ruff, checks the types with mypy and checks the import rules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "format",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:19",
+      "has": "uv run ruff format .",
+      "also_in": [
+        "Makefile:8"
+      ],
+      "what": "Formats the Python code with Ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "check",
+        ".",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:20",
+      "has": "uv run ruff check . --fix",
+      "also_in": [
+        "Makefile:9"
+      ],
+      "what": "Lints the Python code with Ruff and fixes what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "mypy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:21",
+      "has": "uv run mypy",
+      "also_in": [
+        "Makefile:13",
+        ".github/workflows/static.yml:38"
+      ],
+      "what": "Checks the types with mypy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "lint-imports"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:22",
+      "has": "uv run lint-imports",
+      "also_in": [
+        "Makefile:14",
+        ".github/workflows/static.yml:39"
+      ],
+      "what": "Checks the import contracts of the package with import-linter.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "ruff",
+        "format",
+        ".",
+        "--diff"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/static.yml:36",
+      "has": "uv run --no-sync ruff format . --diff",
+      "what": "Checks the format of the Python code with Ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "ruff",
+        "check",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/static.yml:37",
+      "has": "uv run --no-sync ruff check .",
+      "what": "Lints the Python code with Ruff without changing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "https://github.com/astral-sh/ruff-pre-commit"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:2",
+      "has": "https://github.com/astral-sh/ruff-pre-commit",
+      "what": "The Git pre-commit hooks that format and lint the staged Python files with Ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "https://github.com/pre-commit/mirrors-mypy"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:8",
+      "has": "https://github.com/pre-commit/mirrors-mypy",
+      "what": "The Git pre-commit hook that checks the types with mypy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "--set-upstream",
+        "origin",
+        "release/v${{ github.event.inputs.newVersion }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:36",
+      "has": "git push --set-upstream origin release/v${{ github.event.inputs.newVersion }}",
+      "what": "Makes and pushes the branch of a new release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "thomaseizinger/keep-a-changelog-new-release@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:60",
+      "has": "thomaseizinger/keep-a-changelog-new-release@v3",
+      "what": "Moves the unreleased entries of CHANGELOG.md under the new version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "stefanzweifel/git-auto-commit-action@v7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:65",
+      "has": "stefanzweifel/git-auto-commit-action@v7",
+      "what": "Commits the new version and the changelog on the release branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "thomaseizinger/create-pull-request@1.4.0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:70",
+      "has": "thomaseizinger/create-pull-request@1.4.0",
+      "what": "Opens the pull request of the release into main.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2455,7 +2693,18 @@
       "required": false,
       "feature": "external SQL buffer editor",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/unit_tests/test_external.py:50",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_external.py:61",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Preferred external editor command invoked when editing the current SQL buffer outside Harlequin."
     },
     {
@@ -2474,7 +2723,28 @@
       "required": false,
       "feature": "external SQL buffer editor fallback",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/functional_tests/test_query_editor.py:680",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/functional_tests/test_query_editor.py:769",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/unit_tests/test_external.py:51",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_external.py:67",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Fallback external editor command used when VISUAL is unset."
     },
     {
@@ -2662,7 +2932,13 @@
       "required": false,
       "feature": "remote SSH session flag in diagnostics",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/unit_tests/test_environment.py:36",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Checked only for presence (boolean) to note whether Harlequin runs inside an SSH session."
     },
     {
@@ -2695,7 +2971,13 @@
       "required": false,
       "feature": "locating the ssh client executable",
       "default_in": "src/harlequin/ssh.py:970",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/unit_tests/test_ssh.py:204",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Searched directly (ignoring cwd) to locate the system ssh binary for SSH tunneling."
     },
     {
@@ -2730,7 +3012,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/test_plugin.py:168",
           "how": "reference"
         }
@@ -2768,7 +3050,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-artifacts.yml:127",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2778,7 +3060,7 @@
           "how": "reference"
         }
       ],
-      "what": "Token passed to gh pr list (sourced from SITE_TOKEN) to check for an existing artifact PR on harlequin-web."
+      "what": "Token passed to gh pr list (sourced from SITE_TOKEN) to check for an existing artifact PR on harlequin-web. gh itself reads it."
     },
     {
       "name": "HARLEQUIN_RELEASE_TOKEN",
@@ -2945,9 +3227,14 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/conftest.py:49",
           "how": "reference"
+        },
+        {
+          "at": "tests/unit_tests/test_config.py:1265",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Home folder on POSIX systems, where harlequin looks for harlequin.toml, .harlequin.toml, .duckdbrc and .sqliterc through Path.home()."
@@ -2972,7 +3259,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/conftest.py:50",
           "how": "reference"
         }
@@ -2995,7 +3282,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/conftest.py:51",
           "how": "reference"
         }
@@ -3018,7 +3305,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/conftest.py:57",
           "how": "reference"
         }
@@ -3040,7 +3327,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/conftest.py:52",
           "how": "reference"
         }
@@ -3065,7 +3352,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/conftest.py:53",
           "how": "reference"
         }
@@ -3087,7 +3374,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/conftest.py:58",
           "how": "reference"
         }
@@ -3109,7 +3396,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/conftest.py:59",
           "how": "reference"
         }
@@ -3131,9 +3418,14 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/test_ssh.py:738",
           "how": "reference"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:1106",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "File to which the fake ssh client of the tests appends the arguments of each call."
@@ -3153,8 +3445,13 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/test_ssh.py:282",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:310",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3178,8 +3475,13 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/functional_tests/test_ssh_recovery.py:224",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:262",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3200,7 +3502,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/test_ssh.py:463",
           "how": "literal"
         }
@@ -3222,7 +3524,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/test_ssh.py:448",
           "how": "literal"
         }
@@ -3244,8 +3546,13 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/functional_tests/test_ssh_recovery.py:225",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:366",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3266,8 +3573,13 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/test_ssh.py:355",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:404",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3288,8 +3600,13 @@
       "default_in": "tests/data/unit_tests/ssh/ssh:132",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/test_ssh.py:344",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:381",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3310,7 +3627,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/conftest.py:167",
           "how": "reference"
         }
@@ -3332,7 +3649,7 @@
       "default_in": "tests/data/unit_tests/ssh/ssh:97",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/test_ssh.py:261",
           "how": "literal"
         }
@@ -3354,8 +3671,13 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/test_ssh.py:322",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:625",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3376,8 +3698,13 @@
       "default_in": "tests/data/unit_tests/ssh/ssh:111",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/test_ssh.py:608",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:617",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3531,12 +3858,6 @@
       "unit": "harlequin",
       "what": "Config Wizard has no test that drives it in a terminal",
       "why": "tests/unit_tests/test_config_wizard.py:28 replaces every Questionary prompt with an answer from a dictionary; no other test runs harlequin --config"
-    },
-    {
-      "class": "other_kind",
-      "unit": "harlequin",
-      "what": "Lint, format, type check and import contracts (ruff, mypy, lint-imports in Makefile:8-22 and static.yml:36-39), the pre-commit hooks, and the steps of release.yml that push the release branch, update CHANGELOG.md, commit and open the pull request into main (release.yml:36, 60, 65, 70)",
-      "why": "They verify the code or prepare a release branch: they do not test, start, build, install or publish the product. The publication happens in publish.yml after the merge and is listed."
     },
     {
       "class": "outside_repository",

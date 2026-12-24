@@ -20,7 +20,7 @@ from unittest import mock
 import pytest
 
 from daodan.core import commands, dynamic
-from daodan.core.dynamic import app, runner
+from daodan.core.dynamic import app, recipe
 from daodan.core.dynamic import python as python_observer
 from daodan.core.pipeline import plan as planning
 from daodan.core.premap import renovate
@@ -449,15 +449,15 @@ def test_an_unlinked_install_of_the_root_is_offered_to_a_module_below_it():
     offered = dynamic.variables_of(record, None, "starts", "apps/desktop")["ci_steps"]
     assert [(step["packages"], step["preselected"]) for step in offered] == [(["libgtk-3-dev"], False)], offered
     app = {"root": "apps/desktop"}
-    assert not runner.beside(record, [app])["steps"]
+    assert not recipe.Needs(record).together([app])["steps"]
     choice = {"kind": "starts", **app, "ci_steps": [offered[0]["declared_in"]]}
-    [installed] = runner.beside(record, [app], choices=[choice])["steps"]
+    [installed] = recipe.Needs(record, choices=[choice]).together([app])["steps"]
     assert installed["packages"] == ["libgtk-3-dev"] and installed["cwd"] == "."
     [original] = record["ci_steps"]
     for other in ({"tests": "root-suite"}, {"proposed_by": "assistant"}, {"cwd": "apps/client"},
                   {"project": True}, {"unresolved": True}):
         record["ci_steps"] = [{**original, **other}]
-        assert not runner.beside(record, [app], choices=[choice])["steps"]
+        assert not recipe.Needs(record, choices=[choice]).together([app])["steps"]
 
 
 def test_the_preselected_ci_run_is_what_runs_beside_two_proposals():
@@ -487,7 +487,7 @@ def test_a_start_does_not_take_the_variables_of_the_ci_test_step_by_default():
     record = ci_record({"jobs": {"check": ubuntu_job({"run": "pytest", "env": {"RAILS_ENV": "test"}})}}, [PYTEST])
     bundle = dynamic.variables_of(record, None, "starts", ".")
     assert dynamic.resolve_env(bundle, record)["env"] == {}
-    assert runner.beside(record, [{"root": "."}])["env"] == {}
+    assert recipe.Needs(record).together([{"root": "."}])["env"] == {}
 
 
 def test_unbound_job_settings_are_private_options_only_for_a_suite_in_its_folder():
@@ -556,9 +556,9 @@ def test_ci_services_follow_the_job_of_the_module_being_started():
                     "worker": ubuntu_job({"run": "pytest", "working-directory": "worker"},
                                          services={"redis": {"image": "redis:7"}, "postgres": {"image": "postgres:13"}})}}
     record = ci_record(doc, [api, worker])
-    web = runner.beside(record, [{"root": "web"}])
+    web = recipe.Needs(record).together([{"root": "web"}])
     assert not web["services"] and not web["paths"] and not web["gaps"]
-    pair = runner.beside(record, [{"root": "api"}, {"root": "worker"}])
+    pair = recipe.Needs(record).together([{"root": "api"}, {"root": "worker"}])
     first, second = pair["per_app"]
     assert [s["image"] for s in first["services"]] == ["postgres:16"]
     assert {s["image"] for s in second["services"]} == {"postgres:13", "redis:7"}
@@ -577,7 +577,7 @@ def test_a_compose_step_supplies_only_its_suite_and_the_default_job_keeps_no_oth
                             "job_env": {"API_PORT": "5500"}}],
               "ci_steps": [{"declared_in": path + "2", "tests": "lib/pytest.ini", "test": True}]}
     for root in ("lib", ".", "web"):
-        resolved = runner.beside(record, [{"root": root}], choices=[])
+        resolved = recipe.Needs(record, choices=[]).together([{"root": root}])
         assert bool(resolved["services"]) == (root == "lib")
         assert resolved["env"] == ({"API_PORT": "5500"} if root == "lib" else {})
 
@@ -585,9 +585,9 @@ def test_a_compose_step_supplies_only_its_suite_and_the_default_job_keeps_no_oth
 def test_an_unbound_job_does_not_make_the_frontend_depend_on_its_database():
     record = ci_record({"jobs": {"db": ubuntu_job("./db-test", services={"db": {"image": "postgres:16"}},
                                                  env={"SCHEMA": "database"})}})
-    web = runner.beside(record, [{"root": "client"}])
+    web = recipe.Needs(record).together([{"root": "client"}])
     assert not web["services"] and not web["env"]
-    assert [s["name"] for s in runner.beside(record, [{"root": "."}])["services"]] == ["db"]
+    assert [s["name"] for s in recipe.Needs(record).together([{"root": "."}])["services"]] == ["db"]
 
 
 def test_ci_test_ports_belong_to_their_suites_and_do_not_leak_into_starts():
@@ -603,7 +603,7 @@ def test_ci_test_ports_belong_to_their_suites_and_do_not_leak_into_starts():
         assert dynamic.resolve_env(dynamic.variables_of(record, None, "starts", root), record)["env"] == {}
         explicit = dynamic.variables_of(record, None, "starts", root, choice={"env_profile": "ci"})
         assert dynamic.resolve_env(explicit, record)["env"] == {"PORT": value}
-    assert runner.beside(record, [{"root": "api"}, {"root": "web"}], choices=[])["env"] == {}
+    assert recipe.Needs(record, choices=[]).together([{"root": "api"}, {"root": "web"}])["env"] == {}
 
 
 def test_the_selected_suite_runs_in_both_the_observer_and_the_start_environment():

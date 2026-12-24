@@ -1876,7 +1876,7 @@
       "what": "Generates the Prisma client before the unit tests."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "umami",
       "root": ".",
       "argv": [
@@ -2081,7 +2081,7 @@
       "what": "Writes public/openapi.json from the routes' contracts."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "umami",
       "root": ".",
       "argv": [
@@ -2136,7 +2136,7 @@
       "what": "Generates the document and the client."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "umami",
       "root": ".",
       "argv": [
@@ -2154,7 +2154,7 @@
       "what": "Generates the icon components from the SVG files."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "umami",
       "root": ".",
       "argv": [
@@ -2170,7 +2170,7 @@
       "what": "Downloads the country and language names."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "umami",
       "root": ".",
       "argv": [
@@ -2185,7 +2185,7 @@
       "what": "Downloads the country names."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "umami",
       "root": ".",
       "argv": [
@@ -2375,6 +2375,280 @@
       },
       "in_daodan": "not measured",
       "what": "Builds the same image and pushes it to Docker Hub as umamisoftware/umami, only in the repository umami-software/umami."
+    },
+    {
+      "kind": "checks",
+      "unit": "umami",
+      "root": ".",
+      "argv": [
+        "biome",
+        "lint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:70",
+      "has": "biome lint .",
+      "what": "Lints the repository with Biome.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "umami",
+      "root": ".",
+      "argv": [
+        "eloqnt",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:71",
+      "has": "eloqnt lint",
+      "also_in": [
+        ".github/workflows/ci.yml:32"
+      ],
+      "what": "Lints the translated messages with eloqnt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "umami",
+      "root": ".",
+      "argv": [
+        "biome",
+        "format",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:72",
+      "has": "biome format --write .",
+      "what": "Formats the repository with Biome.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "umami",
+      "root": ".",
+      "argv": [
+        "biome",
+        "check",
+        "--write"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:73",
+      "has": "biome check --write",
+      "what": "Runs the lint and the format of Biome and writes the fixes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "umami",
+      "root": ".",
+      "argv": [
+        "tsc",
+        "-p",
+        "tsconfig.tracker.json",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:31",
+      "has": "tsc -p tsconfig.tracker.json --noEmit",
+      "what": "Type checks the tracker script.",
+      "in_daodan": "not measured",
+      "note": "The build:tracker script runs it first."
+    },
+    {
+      "kind": "checks",
+      "unit": "umami",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/check-missing-messages.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:44",
+      "has": "node scripts/check-missing-messages.js",
+      "what": "Looks for the messages that a language lacks or has in excess against the English file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "umami",
+      "root": ".",
+      "argv": [
+        "tsx",
+        "scripts/check-openapi.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:49",
+      "has": "tsx scripts/check-openapi.ts",
+      "also_in": [
+        ".github/workflows/ci.yml:34"
+      ],
+      "what": "Fails when the generated OpenAPI document does not match the contracts of the routes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "umami",
+      "root": ".",
+      "argv": [
+        "tsx",
+        "scripts/generate-api-client.ts",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:52",
+      "has": "tsx scripts/generate-api-client.ts --check",
+      "also_in": [
+        ".github/workflows/ci.yml:35"
+      ],
+      "what": "Fails when the generated part of the API client is not up to date.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "umami",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/postbuild.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:55",
+      "has": "node scripts/postbuild.js",
+      "what": "Sends a telemetry report after a build, unless DISABLE_TELEMETRY is set.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "umami",
+      "root": ".",
+      "argv": [
+        "tsx",
+        "scripts/test-api.ts",
+        "--down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:67",
+      "has": "tsx scripts/test-api.ts --down",
+      "what": "Stops the stack of the API tests and removes its containers and volumes, so the test databases are lost.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": "podman",
+      "argv": [
+        "podman-compose",
+        "down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "podman/README.md:10",
+      "has": "podman-compose down",
+      "from_docs": true,
+      "also_in": [
+        "podman/umami.service:10"
+      ],
+      "what": "Stops the stack started with Podman; the systemd unit runs the same command when it stops.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "umami",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "show-report"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playwright.config.ts:14",
+      "has": "pnpm exec playwright show-report",
+      "also_in": [
+        "scripts/test-api.ts:388"
+      ],
+      "what": "Opens the report of the last Playwright run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "umami",
+      "root": ".",
+      "argv": [
+        "gitleaks",
+        "git",
+        "--redact",
+        "--log-opts=$BASE_SHA..$HEAD_SHA"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/gitleaks.yml:50",
+      "has": "gitleaks git --redact --log-opts=\"$BASE_SHA..$HEAD_SHA\"",
+      "also_in": [
+        ".github/workflows/gitleaks.yml:53"
+      ],
+      "what": "Scans the new commits for secrets with Gitleaks; a manual run scans the whole history.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "umami",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@v8"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale-issues.yml:13",
+      "has": "actions/stale@v8",
+      "what": "Marks the inactive issues as stale and closes them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@umami/api-client",
+      "root": "packages/api-client",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/api-client/package.json:24",
+      "has": "tsc --noEmit",
+      "what": "Type checks the API client.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@umami/mcp",
+      "root": "packages/mcp",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/mcp/package.json:31",
+      "has": "tsc --noEmit",
+      "what": "Type checks the MCP server.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2427,6 +2701,16 @@
         {
           "where": "docs",
           "at": "README.md:46",
+          "how": "literal"
+        },
+        {
+          "at": "src/lib/db.test.ts:34",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "src/queries/prisma/website.test.ts:192",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -2538,6 +2822,16 @@
           "where": "docs",
           "at": "README.md:47",
           "how": "literal"
+        },
+        {
+          "at": "src/app/api/send/route.test.ts:5",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "src/lib/crypto.test.ts:118",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "The secret that signs the tokens; the server refuses to start without it or with the placeholder."
@@ -2566,6 +2860,31 @@
           "where": "compose",
           "at": "docker-compose.test.yml:36",
           "how": "literal"
+        },
+        {
+          "at": "src/app/api/2fa/status/route.test.ts:70",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "src/app/api/2fa/status/route.test.ts:85",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "src/lib/two-factor/crypto.test.ts:7",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "src/lib/two-factor/crypto.test.ts:45",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "src/lib/two-factor/crypto.test.ts:67",
+          "where": "test",
+          "how": "empty"
         }
       ],
       "what": "The key that encrypts the second factors, 64 hexadecimal characters."
@@ -2590,6 +2909,16 @@
           "where": "compose",
           "at": "docker-compose.test.yml:103",
           "how": "literal"
+        },
+        {
+          "at": "src/lib/db.test.ts:46",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "src/lib/db.test.ts:66",
+          "where": "test",
+          "how": "empty"
         }
       ],
       "what": "The address of ClickHouse, with its password; required by the build where CLOUD_URL is set."
@@ -2706,6 +3035,11 @@
           "where": "template",
           "at": "podman/env.sample:16",
           "how": "empty"
+        },
+        {
+          "at": "src/lib/api-key.test.ts:87",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Where the web app finds the API, a path or an address."
@@ -2749,7 +3083,78 @@
       "required": false,
       "feature": "hosted cloud behaviour",
       "default_in": "next.config.ts:16",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src/app/api/me/api-keys/[keyId]/route.test.ts:27",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "src/app/api/me/api-keys/[keyId]/route.test.ts:55",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "src/app/api/me/api-keys/route.test.ts:23",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "src/app/api/me/api-keys/route.test.ts:47",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "src/lib/api-key.test.ts:106",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "src/lib/api-key.test.ts:112",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "src/lib/auth.test.ts:94",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "src/lib/auth.test.ts:183",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "src/lib/load.test.ts:30",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "src/lib/load.test.ts:75",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "src/lib/mcp/auth.test.ts:21",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "src/lib/mcp/auth.test.ts:77",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "src/lib/password.test.ts:37",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "src/lib/password.test.ts:64",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Turns the hosted service's behaviour on and the local sign-in off."
     },
     {
@@ -2956,7 +3361,18 @@
       "read_in": "src/lib/ip.ts:180",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src/lib/detect.test.ts:22",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "src/lib/ip.test.ts:75",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "The header that holds the visitor's address."
     },
     {
@@ -2971,7 +3387,18 @@
       "read_in": "src/lib/ip.ts:73",
       "required": false,
       "default_in": "src/lib/ip.ts:73",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src/lib/ip.test.ts:132",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "src/lib/ip.test.ts:144",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "The proxies whose headers are believed."
     },
     {
@@ -2991,6 +3418,11 @@
         {
           "where": "compose",
           "at": "docker-compose.test.yml:38",
+          "how": "literal"
+        },
+        {
+          "at": "src/app/api/send/route.test.ts:254",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3087,7 +3519,18 @@
       "read_in": "src/lib/collection-session.ts:109",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src/app/api/send/route.test.ts:1036",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "src/lib/collection-session.test.ts:30",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Mixes the tracker's salt into the session."
     },
     {
@@ -3148,7 +3591,13 @@
       "read_in": "src/lib/flags.ts:8",
       "required": false,
       "default_in": "src/lib/flags.ts:8",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src/lib/flags.test.ts:42",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "The feature flags that are on."
     },
     {
@@ -3194,7 +3643,13 @@
       "read_in": "src/lib/detect.ts:151",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src/lib/detect.test.ts:80",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "The addresses whose visits are refused."
     },
     {
@@ -3309,6 +3764,16 @@
           "where": "docs",
           "at": "packages/mcp/README.md:73",
           "how": "literal"
+        },
+        {
+          "at": "src/app/mcp/route.test.ts:26",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "src/app/mcp/route.test.ts:35",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Opens the MCP endpoint."
@@ -3325,7 +3790,13 @@
       "read_in": "src/app/api/send/route.ts:170",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src/app/api/send/route.test.ts:491",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Stores paths without the last slash."
     },
     {
@@ -3370,7 +3841,13 @@
       "read_in": "src/lib/crypto.ts:66",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src/lib/crypto.test.ts:108",
+          "where": "test",
+          "how": "empty"
+        }
+      ],
       "what": "Uses ordered identifiers."
     },
     {
@@ -3467,7 +3944,7 @@
         "builds",
         "starts"
       ],
-      "read_in": "Dockerfile:39",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3482,7 +3959,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns Next.js' own telemetry off."
+      "what": "Turns Next.js' own telemetry off. Next.js reads it, no line of the project does."
     },
     {
       "name": "NODE_OPTIONS",
@@ -3745,12 +4222,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "src/app/(main)/websites/[websiteId]/(reports)/retention/Retention.test.tsx:41",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "src/app/(main)/websites/[websiteId]/(reports)/retention/Retention.test.tsx:45",
           "how": "variable"
         }
@@ -3988,7 +4465,10 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yml:26",
+      "read_in": [
+        "docker-compose.yml:33",
+        "podman/podman-compose.yml:28"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4023,7 +4503,10 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yml:27",
+      "read_in": [
+        "docker-compose.yml:33",
+        "podman/podman-compose.yml:29"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4058,7 +4541,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yml:28",
+      "read_in": "podman/podman-compose.yml:30",
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4092,7 +4575,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "docker-compose.test.yml:73",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4102,7 +4585,7 @@
           "how": "literal"
         }
       ],
-      "what": "The database of the ClickHouse container."
+      "what": "The database of the ClickHouse container; the clickhouse-server image reads it."
     },
     {
       "name": "CLICKHOUSE_USER",
@@ -4111,7 +4594,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "docker-compose.test.yml:74",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4121,7 +4604,7 @@
           "how": "literal"
         }
       ],
-      "what": "The user of the ClickHouse container."
+      "what": "The user of the ClickHouse container; the clickhouse-server image reads it."
     },
     {
       "name": "CLICKHOUSE_PASSWORD",
@@ -4130,7 +4613,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "docker-compose.test.yml:75",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4140,7 +4623,7 @@
           "how": "literal"
         }
       ],
-      "what": "The password of the ClickHouse container."
+      "what": "The password of the ClickHouse container; the clickhouse-server image reads it."
     },
     {
       "name": "UMAMI_URL",
@@ -4305,7 +4788,9 @@
       "name": "GITLEAKS_VERSION",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": ".github/workflows/gitleaks.yml:32",
       "required": false,
       "default_in": null,
@@ -4322,7 +4807,9 @@
       "name": "GITLEAKS_SHA256",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": ".github/workflows/gitleaks.yml:34",
       "required": false,
       "default_in": null,
@@ -4339,7 +4826,9 @@
       "name": "BASE_SHA",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": ".github/workflows/gitleaks.yml:45",
       "required": false,
       "default_in": null,
@@ -4356,7 +4845,9 @@
       "name": "HEAD_SHA",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": ".github/workflows/gitleaks.yml:50",
       "required": false,
       "default_in": null,
@@ -4373,7 +4864,9 @@
       "name": "DEFAULT_BRANCH",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": ".github/workflows/gitleaks.yml:46",
       "required": false,
       "default_in": null,
@@ -4407,7 +4900,9 @@
       "name": "RUNNER_TEMP",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": ".github/workflows/gitleaks.yml:28",
       "required": false,
       "default_in": null,
@@ -4418,7 +4913,9 @@
       "name": "GITHUB_PATH",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": ".github/workflows/gitleaks.yml:36",
       "required": false,
       "default_in": null,
@@ -4662,24 +5159,6 @@
       "unit": "umami",
       "what": "No browser test opens the share pages.",
       "why": "The eight specs of tests/e2e cover login, websites, users, teams, boards and a session dialog; shares are tested through the API (tests/api/shares.spec.ts) and by a component test (src/app/share/[slug]/[[...path]]/SharePage.test.tsx)."
-    },
-    {
-      "class": "other_kind",
-      "unit": "umami",
-      "what": "lint, lint:i18n, format, check, check:tracker, check:messages, openapi:check, check:api:client, postbuild, test:api:down, podman-compose down and playwright show-report; the workflows gitleaks.yml and stale-issues.yml.",
-      "why": "They lint, check, format, report a build, stop a stack, show a report, scan for secrets or close issues."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@umami/api-client",
-      "what": "typecheck.",
-      "why": "It checks types."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@umami/mcp",
-      "what": "typecheck.",
-      "why": "It checks types."
     },
     {
       "class": "external_account_required",

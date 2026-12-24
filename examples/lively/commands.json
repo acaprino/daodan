@@ -1260,7 +1260,7 @@
       "note": "It runs from the temporary folder of the installer. The x86 script does the same with the .NET 8.0.2 runtime, which cannot run a core built for .NET 9."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "root": ".",
       "argv": [

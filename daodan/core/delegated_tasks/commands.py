@@ -28,7 +28,7 @@ dynamic step reads (`root`, `argv`, `surface`, `port`, `runner`); `gaps`, a modu
 tests, and why. The schema is strict (every field present, `null` where it says nothing), so a small model decodes to
 it; `check` drops what the project does not show, with its gap. A reference of the corpus
 (`examples/*/commands.json`, `daodan/real-commands-expected/v1`, whose words are `KINDS`, `SOURCES`, `GAP_CLASSES` and
-`TEST_SCOPES`) is the label of its case through `label`.
+`TEST_SCOPES`, with more kinds that `label` leaves out) is the label of its case through `label`.
 
 In the pipeline `run_and_observe` keeps the record beside the snapshot (`FILE`, `ensure`) before it runs anything, fresh
 while its sources are (`state`); its commands are offered to the dynamic step as the assistant's, `proposto`,

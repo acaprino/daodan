@@ -119,7 +119,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "root": ".",
       "argv": [
@@ -143,7 +143,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".",
       "root": ".",
       "argv": [
@@ -919,8 +919,8 @@
     },
     {
       "kind": "deploys",
-      "unit": "com.biffweb/tasks",
-      "root": "libs/tasks",
+      "unit": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+      "root": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
       "argv": [],
       "source": "project",
       "grade": "dichiarato",
@@ -950,6 +950,300 @@
         "type": "task",
         "command": "(defn publish"
       }
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "clojure",
+        "-M:run",
+        "docs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/tasks.clj:8",
+      "has": "\"docs\"",
+      "what": "Writes again the API documentation of all the libraries.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "clojure",
+        "-M:run",
+        "profile-ns"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/tasks.clj:12",
+      "has": "\"profile-ns\"",
+      "what": "Measures how long each form of a namespace takes to load.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "clojure",
+        "-M:run",
+        "profile-requires"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/tasks.clj:16",
+      "has": "\"profile-requires\"",
+      "what": "Measures how long the namespaces that a namespace requires take to load.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "clojure",
+        "-M:run",
+        "format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "libs/tasks/src/com/biffweb/tasks/impl/base.clj:6",
+      "has": "\"format\"",
+      "what": "Formats the code of the repository with cljfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "clojure",
+        "-M:run",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "libs/tasks/src/com/biffweb/tasks/impl/base.clj:8",
+      "has": "\"lint\"",
+      "what": "Lints the code of the repository with clj-kondo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "clojure",
+        "-M:run",
+        "add"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "libs/tasks/src/com/biffweb/tasks/impl/base.clj:4",
+      "has": "\"add\"",
+      "what": "Adds the latest release of a dependency to deps.edn.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "clojure",
+        "-M:run",
+        "update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "libs/tasks/src/com/biffweb/tasks/impl/base.clj:16",
+      "has": "\"update\"",
+      "what": "Moves the dependencies to their latest versions and refreshes the clj-kondo files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bin/update-version",
+        "<old>",
+        "<new>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/update-version:1",
+      "has": "#!/bin/bash",
+      "what": "Replaces one version number with another in every file of the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "com.biffweb/graph",
+      "root": "libs/graph",
+      "argv": [
+        "clojure",
+        "-M:run",
+        "errors"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "libs/graph/dev/com/biffweb/graph/tasks.clj:7",
+      "has": "\"errors\"",
+      "what": "Writes again docs/error-examples.md, the page with examples of the error messages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "com.biffweb/tasks",
+      "root": "libs/tasks",
+      "argv": [
+        "clojure",
+        "-M:run",
+        "add"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "libs/tasks/src/com/biffweb/tasks/impl/base.clj:4",
+      "has": "\"add\"",
+      "what": "Adds the latest release of a dependency to deps.edn.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "com.biffweb/tasks",
+      "root": "libs/tasks",
+      "argv": [
+        "clojure",
+        "-M:run",
+        "format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "libs/tasks/src/com/biffweb/tasks/impl/base.clj:6",
+      "has": "\"format\"",
+      "what": "Formats the code with cljfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "com.biffweb/tasks",
+      "root": "libs/tasks",
+      "argv": [
+        "clojure",
+        "-M:run",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "libs/tasks/src/com/biffweb/tasks/impl/base.clj:8",
+      "has": "\"lint\"",
+      "what": "Lints the code with clj-kondo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "com.biffweb/tasks",
+      "root": "libs/tasks",
+      "argv": [
+        "clojure",
+        "-M:run",
+        "update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "libs/tasks/src/com/biffweb/tasks/impl/base.clj:16",
+      "has": "\"update\"",
+      "what": "Moves the dependencies to their latest versions and refreshes the clj-kondo files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "com.biffweb/tasks",
+      "root": "libs/tasks",
+      "argv": [
+        "clojure",
+        "-M:run",
+        "docs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "libs/tasks/src/com/biffweb/tasks/lib.clj:7",
+      "has": "\"docs\"",
+      "what": "Writes again the API documentation of the library.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+      "root": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+      "argv": [
+        "clojure",
+        "-M:run",
+        "prod-setup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "libs/tasks/dev/com/biffweb/tasks/e2e.clj:292",
+      "has": "prod-setup",
+      "what": "Prepares a server to receive the application.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "libs/tasks/src/com/biffweb/tasks/app.clj:15"
+      ]
+    },
+    {
+      "kind": "maintains",
+      "unit": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+      "root": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+      "argv": [
+        "clojure",
+        "-M:run",
+        "prod-logs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "libs/tasks/src/com/biffweb/tasks/app.clj:19",
+      "has": "\"prod-logs\"",
+      "what": "Reads the logs of the application on its server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+      "root": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+      "argv": [
+        "clojure",
+        "-M:run",
+        "prod-nrepl"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "libs/tasks/src/com/biffweb/tasks/app.clj:21",
+      "has": "\"prod-nrepl\"",
+      "what": "Opens a tunnel to the nREPL server of the application on its server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+      "root": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+      "argv": [
+        "clojure",
+        "-M:run",
+        "prod-restart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "libs/tasks/dev/com/biffweb/tasks/e2e.clj:321",
+      "has": "prod-restart",
+      "what": "Restarts the application on its server.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "libs/tasks/src/com/biffweb/tasks/app.clj:23"
+      ]
     }
   ],
   "environment": [
@@ -1109,7 +1403,7 @@
         "prepares",
         "starts"
       ],
-      "read_in": "libs/tasks/dev/com/biffweb/tasks/e2e-app/resources/TEMPLATE.config.env:1",
+      "read_in": null,
       "required": false,
       "feature": "e2e fixture config.env template verification",
       "default_in": null,
@@ -1125,7 +1419,7 @@
           "how": "literal"
         }
       ],
-      "what": "Sample environment entry rendered into config.env and config.prod.env by biff.tasks init during e2e tests."
+      "what": "Sample environment entry rendered into config.env and config.prod.env by biff.tasks init during e2e tests. Nothing reads it."
     },
     {
       "name": "LITESTREAM_ACCESS_KEY_ID",
@@ -1207,7 +1501,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "libs/tasks/resources/com/biffweb/tasks/server-setup.sh:17",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1217,7 +1511,7 @@
           "how": "literal"
         }
       ],
-      "what": "Set to noninteractive inside server-setup.sh so apt-get installs packages unattended."
+      "what": "Set to noninteractive inside server-setup.sh so apt-get installs packages unattended. The Debian package tools read it."
     }
   ],
   "logins": [
@@ -1294,24 +1588,6 @@
       "unit": "com.biffweb/admin",
       "what": "Admin dashboard has no seeded admin account in the repository",
       "why": "Host applications supply :biff.admin/admin-user-id and user authentication; without :biff.admin/admin-user-id set, /_biff/admin shows the Admin Setup page."
-    },
-    {
-      "class": "other_kind",
-      "unit": ".",
-      "what": "Monorepo maintenance, formatting, linting, profiling tasks: docs, profile-ns, profile-requires, format, lint, add, update, bin/update-version",
-      "why": "Documentation, dependency and code maintenance."
-    },
-    {
-      "class": "other_kind",
-      "unit": "com.biffweb/graph",
-      "what": "clojure -M:run errors (libs/graph/dev/com/biffweb/graph/tasks.clj:7)",
-      "why": "Generates docs/error-examples.md documentation."
-    },
-    {
-      "class": "other_kind",
-      "unit": "com.biffweb/tasks",
-      "what": "App/lib operational tasks: add, format, lint, update, docs, prod-setup, prod-logs, prod-nrepl, prod-restart",
-      "why": "Project maintenance and remote administration."
     },
     {
       "class": "not_established",

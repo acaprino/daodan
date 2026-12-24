@@ -204,7 +204,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "zls",
       "root": ".",
       "argv": [
@@ -234,7 +234,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "zls",
       "root": ".",
       "argv": [
@@ -1005,6 +1005,116 @@
       "what": "Publishes the release: the Zig program makes the JSON with the versions, sizes and SHA-256 of the archives, and curl posts it to the releases service of Zigtools.",
       "note": "Runs on a pushed tag, by hand, or every night when master has new commits (artifacts.yml:3-9, :26-42), only in the repositories of zigtools (line 17). A published build cannot be changed (line 10).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/zigtools/zls"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:19",
+      "has": "git clone https://github.com/zigtools/zls",
+      "from_docs": true,
+      "what": "Downloads the sources of ZLS before a build from source.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "zig",
+        "fmt",
+        "--check",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:30",
+      "has": "zig fmt --check .",
+      "what": "Checks the format of the Zig sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "nix",
+        "fmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "flake.nix:45",
+      "has": "formatter.${system} = pkgs.alejandra;",
+      "what": "Formats the Nix files with alejandra.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-H",
+        "Accept: application/vnd.github+json",
+        "-H",
+        "X-GitHub-Api-Version: 2022-11-28",
+        "-H",
+        "Authorization: Bearer $GH_TOKEN",
+        "https://api.github.com/repos/zigtools/zls/actions/workflows/artifacts.yml/runs?branch=master&status=success&per_page=1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/artifacts.yml:28",
+      "has": "curl -H \"Accept: application/vnd.github+json\" -H \"X-GitHub-Api-Version: 2022-11-28\" -H \"Authorization: Bearer $GH_TOKEN\" \"https://api.github.com/repos/zigtools/zls/actions/workflows/artifacts.yml/runs?branch=master&status=success&per_page=1\"",
+      "what": "Asks GitHub for the commit of the last successful release run, so that a scheduled run stops when nothing is new.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "nix",
+        "flake",
+        "update",
+        "--commit-lock-file"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.zig.zon:10",
+      "has": "nix flake update --commit-lock-file",
+      "what": "Updates the pinned inputs of the Nix flake and commits its lock file, after the minimum Zig version is raised.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "zls",
+      "root": ".",
+      "argv": [
+        "git",
+        "-C",
+        "$ROOT",
+        "--git-dir",
+        ".git",
+        "describe",
+        "--match",
+        "*.*.*",
+        "--tags"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.zig:368",
+      "has": "\"git\", \"-C\", root_path",
+      "what": "Reads the version of ZLS from the Git tags; the build script runs it by itself.",
+      "in_daodan": "not measured",
+      "note": "It is not run when the version is given with -Dversion-string."
     }
   ],
   "environment": [
@@ -1066,7 +1176,7 @@
         "builds",
         "tests"
       ],
-      "read_in": "flake.nix:68",
+      "read_in": null,
       "required": false,
       "feature": "isolated Zig cache inside Nix sandbox builds",
       "default_in": null,
@@ -1125,7 +1235,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/artifacts.yml:76",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1144,7 +1254,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/artifacts.yml:76",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1260,20 +1370,17 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "src/bsp.zig:107",
-        "src/bsp.zig:847"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "src/bsp.zig:107",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "src/bsp.zig:847",
           "how": "reference"
         }
@@ -1289,20 +1396,17 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "src/bsp.zig:106",
-        "src/bsp.zig:846"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "src/bsp.zig:106",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "src/bsp.zig:846",
           "how": "literal"
         }
@@ -1318,7 +1422,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "build.zig:572",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1610,8 +1714,8 @@
     {
       "class": "other_kind",
       "unit": "zls",
-      "what": "git clone of the project itself (README.md:19), zig fmt --check . (.github/workflows/main.yml:30), nix fmt with alejandra (flake.nix:45), the query of the last run with curl (.github/workflows/artifacts.yml:28), nix flake update --commit-lock-file (build.zig.zon:10), git describe (build.zig:368), and zls help and version (src/main.zig:15-16)",
-      "why": "The download of the project, format, a check that decides whether to release, the update of a lockfile, a query of the build script and one line of information: no kind fits them."
+      "what": "zls help and zls version (src/main.zig:15-16)",
+      "why": "They only print the help text and the version number of the program."
     },
     {
       "class": "external_account_required",

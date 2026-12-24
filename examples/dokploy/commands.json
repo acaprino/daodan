@@ -655,7 +655,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "dokploy@.",
       "root": ".",
       "argv": [
@@ -675,7 +675,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "dokploy@.",
       "root": ".",
       "argv": [
@@ -888,7 +888,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
@@ -906,7 +906,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
@@ -924,7 +924,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
@@ -938,8 +938,9 @@
       "declared_in": "apps/dokploy/package.json:25",
       "has": "\"migration:drop\": \"drizzle-kit drop --config ./server/db/drizzle.config.ts\"",
       "configured_in": "apps/dokploy/server/db/drizzle.config.ts:4",
-      "what": "Drops the latest generated Drizzle migration entry.",
-      "in_daodan": "not measured"
+      "what": "Asks which generated Drizzle migration to remove, then deletes its SQL file and its snapshot and takes it out of the migration journal.",
+      "in_daodan": "not measured",
+      "note": "It deletes files kept in the repository and does not touch the database."
     },
     {
       "kind": "prepares",
@@ -968,7 +969,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
@@ -992,11 +993,12 @@
           }
         ]
       },
-      "what": "Drops and recreates the public schema and drops the drizzle schema.",
-      "in_daodan": "not measured"
+      "what": "Drops the public schema with all its tables and creates it again empty, and drops the drizzle schema that records the applied migrations.",
+      "in_daodan": "not measured",
+      "note": "It erases all the data of the database without asking, and the migrations must be applied again. The script db:clean runs the same file."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
@@ -1079,7 +1081,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@dokploy/server",
       "root": "packages/server",
       "argv": [
@@ -1095,7 +1097,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@dokploy/server",
       "root": "packages/server",
       "argv": [
@@ -1116,7 +1118,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@dokploy/server",
       "root": "packages/server",
       "argv": [
@@ -1348,7 +1350,7 @@
       "what": "Installs the React Email preview application, which has its own lockfile outside the pnpm workspace."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
@@ -1383,7 +1385,7 @@
       "what": "Sets a random password for the owner, or for the email given as argument, and prints it."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
@@ -1414,7 +1416,7 @@
       "what": "Turns off two-factor authentication for the owner account."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
@@ -1442,10 +1444,11 @@
         ]
       },
       "in_daodan": "not measured",
-      "what": "Gives the ownership of the instance to another user."
+      "what": "Gives the ownership of the instance to another user.",
+      "note": "It needs the e-mail address of the new owner as an argument; without it the script prints its usage and changes nothing. It also transfers the organizations of the present owner."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
@@ -1486,7 +1489,7 @@
       "what": "Encrypts the stored two-factor secrets again after the authentication secret changes."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
@@ -1508,7 +1511,8 @@
         ]
       },
       "in_daodan": "not measured",
-      "what": "Development only: brings a test account back to before the onboarding."
+      "what": "Development only: brings the account of a given e-mail back to before the onboarding. It deletes from the database every project and server of all the organizations the account belongs to, and cancels its Stripe subscriptions when STRIPE_SECRET_KEY is set.",
+      "note": "It erases data. It needs the e-mail as an argument: pnpm reset-onboarding <email>."
     },
     {
       "kind": "prepares",
@@ -4219,6 +4223,359 @@
       },
       "in_daodan": "not measured",
       "what": "Pushes the new OpenAPI file to the Dokploy/sdk repository."
+    },
+    {
+      "kind": "checks",
+      "unit": "dokploy@.",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-r",
+        "run",
+        "typecheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "pnpm -r run typecheck",
+      "also_in": [
+        ".github/workflows/pull-request.yml:53"
+      ],
+      "what": "Checks the types of every package of the workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "dokploy@.",
+      "root": ".",
+      "argv": [
+        "biome",
+        "check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:21",
+      "has": "biome check .",
+      "what": "Checks the format and the lint rules of the repository with Biome.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "dokploy@.",
+      "root": ".",
+      "argv": [
+        "biome",
+        "check",
+        "--write",
+        "--no-errors-on-unmatched",
+        "--files-ignore-unknown=true"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true",
+      "what": "Checks the files with Biome and applies the safe fixes.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "dokploy@.",
+      "root": ".",
+      "argv": [
+        "biome",
+        "check",
+        ".",
+        "--write"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "biome check . --write",
+      "what": "Checks the whole repository with Biome and applies the safe fixes.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "dokploy@apps/dokploy",
+      "root": "apps/dokploy",
+      "argv": [
+        "biome",
+        "check",
+        "--write",
+        "--no-errors-on-unmatched",
+        "--files-ignore-unknown=true"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/dokploy/package.json:29",
+      "has": "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true",
+      "what": "Checks the web application with Biome and applies the safe fixes.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "dokploy@apps/dokploy",
+      "root": "apps/dokploy",
+      "argv": [
+        "biome",
+        "format",
+        "--write"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/dokploy/package.json:30",
+      "has": "biome format --write",
+      "what": "Formats the web application with Biome.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "dokploy@apps/dokploy",
+      "root": "apps/dokploy",
+      "argv": [
+        "biome",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/dokploy/package.json:31",
+      "has": "biome lint",
+      "what": "Lints the web application with Biome.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "dokploy@apps/dokploy",
+      "root": "apps/dokploy",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/dokploy/package.json:32",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the web application.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "dokploy@apps/dokploy",
+      "root": "apps/dokploy",
+      "argv": [
+        "echo",
+        "$(node -p require('./package.json').version)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/dokploy/package.json:39",
+      "has": "echo $(node -p",
+      "what": "Prints the version of the web application.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "dokploy@.",
+      "root": ".",
+      "argv": [
+        "biome",
+        "format",
+        "--write"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/format.yml:25",
+      "has": "biome format --write",
+      "also_in": [
+        ".github/workflows/format.yml:27"
+      ],
+      "what": "Formats the repository with Biome, and the next step sends the result to the branch.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "maintains",
+      "unit": "dokploy@.",
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "create"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/create-pr.yml:58",
+      "has": "gh pr create",
+      "what": "Opens the pull request from canary to main when the version changes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "dokploy@.",
+      "root": ".",
+      "argv": [
+        "git",
+        "cherry-pick",
+        "-x",
+        "$SHA"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/hotfix-cherry-pick.yml:35",
+      "has": "git cherry-pick -x \"$SHA\"",
+      "also_in": [
+        ".github/workflows/hotfix-cherry-pick.yml:33"
+      ],
+      "what": "Copies one commit to main, pushes it and merges main into canary.",
+      "in_daodan": "not measured",
+      "note": "It runs when a pull request with the label hotfix is merged."
+    },
+    {
+      "kind": "deploys",
+      "unit": "dokploy@.",
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s/\"version\": \"$CURRENT\"/\"version\": \"$NEW\"/",
+        "apps/dokploy/package.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/hotfix-release.yml:30",
+      "has": "sed -i",
+      "what": "Raises the patch version in apps/dokploy/package.json, commits it and pushes it to main. The push starts dokploy.yml, which publishes the latest and versioned Docker images and creates the GitHub release.",
+      "in_daodan": "not measured",
+      "note": "It runs only by hand."
+    },
+    {
+      "kind": "maintains",
+      "unit": "dokploy@.",
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "create",
+        "--repo",
+        "Dokploy/mcp",
+        "--base",
+        "main",
+        "--head",
+        "$BRANCH",
+        "--title",
+        "chore: bump version to $NPM_VERSION",
+        "--body",
+        "Automated version bump from $GITHUB_REPOSITORY@$GITHUB_SHA."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dokploy.yml:245",
+      "has": "gh pr create --repo Dokploy/mcp --base main --head \"$BRANCH\"",
+      "also_in": [
+        ".github/workflows/dokploy.yml:242"
+      ],
+      "what": "Opens in the MCP repository the pull request with the new version, after pushing its branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "dokploy@.",
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "create",
+        "--repo",
+        "Dokploy/website",
+        "--base",
+        "main",
+        "--head",
+        "$BRANCH",
+        "--title",
+        "chore: sync OpenAPI specification",
+        "--body",
+        "Automated OpenAPI sync from ${{ github.repository }}@${{ github.sha }}."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sync-openapi-docs.yml:78",
+      "has": "gh pr create --repo Dokploy/website --base main --head \"$BRANCH\"",
+      "also_in": [
+        ".github/workflows/sync-openapi-docs.yml:75",
+        ".github/workflows/sync-openapi-docs.yml:109",
+        ".github/workflows/sync-openapi-docs.yml:112",
+        ".github/workflows/sync-openapi-docs.yml:143",
+        ".github/workflows/sync-openapi-docs.yml:146"
+      ],
+      "what": "Opens in the website, MCP and CLI repositories the pull requests with the new API description, after pushing their branches.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@dokploy/api",
+      "root": "apps/api",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/api/package.json:10",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the deployment API.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@dokploy/schedules",
+      "root": "apps/schedules",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/schedules/package.json:8",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the schedules service.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@dokploy/server",
+      "root": "packages/server",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/server/package.json:28",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the server package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@dokploy/server",
+      "root": "packages/server",
+      "argv": [
+        "tsc",
+        "--emitDeclarationOnly",
+        "--experimenta-dts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/server/package.json:23",
+      "has": "tsc --emitDeclarationOnly --experimenta-dts",
+      "what": "Writes the type declarations of the server package.",
+      "in_daodan": "not measured",
+      "note": "Its flag --experimenta-dts is misspelled, so the TypeScript compiler refuses it."
     }
   ],
   "environment": [
@@ -4283,7 +4640,7 @@
       "default_in": "packages/server/src/db/constants.ts:6",
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "packages/server/src/setup/postgres-setup.ts:13",
           "how": "literal"
         }
@@ -4305,9 +4662,14 @@
       "default_in": "packages/server/src/db/constants.ts:7",
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "packages/server/src/setup/postgres-setup.ts:14",
           "how": "literal"
+        },
+        {
+          "at": "packages/server/src/utils/databases/postgres.ts:41",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "PostgreSQL database name used with POSTGRES_PASSWORD_FILE (default dokploy). The local setup also gives it to the PostgreSQL service it creates."
@@ -4498,6 +4860,11 @@
           "where": "dockerfile",
           "at": "Dockerfile.cloud:28",
           "how": "literal"
+        },
+        {
+          "at": "apps/dokploy/__test__/traefik/server/update-server-config.test.ts:182",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Node runtime mode controlling Next.js dev mode, Traefik auto-init, and /etc/dokploy vs .docker base path. The production build of the web server writes the value of .env.production in the bundle (apps/dokploy/esbuild.config.ts:15)."
@@ -4549,7 +4916,18 @@
       "read_in": "packages/server/src/lib/auth-secret.ts:5",
       "required": false,
       "default_in": "packages/server/src/lib/auth-secret.ts:3",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "apps/dokploy/__test__/env/encryption.test.ts:102",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/dokploy/__test__/traefik/forward-auth.test.ts:291",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Signing and encryption key for Better Auth sessions and 2FA secrets (falls back to deprecated hardcoded legacy secret). It also supplies the fallback input for at-rest encryption when the dedicated setting is absent."
     },
     {
@@ -4611,7 +4989,13 @@
       "required": false,
       "feature": "at-rest encryption for stored provider secrets",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "apps/dokploy/__test__/env/encryption.test.ts:59",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Encryption key for sensitive provider credentials stored in PostgreSQL."
     },
     {
@@ -4804,12 +5188,12 @@
           "how": "literal"
         },
         {
-          "where": "deployment",
+          "where": "code",
           "at": "packages/server/src/setup/monitoring-setup.ts:81",
           "how": "variable"
         },
         {
-          "where": "deployment",
+          "where": "code",
           "how": "variable",
           "at": "packages/server/src/setup/monitoring-setup.ts:149"
         }
@@ -5142,6 +5526,21 @@
           "where": "template",
           "at": "apps/dokploy/.env.example:6",
           "how": "empty"
+        },
+        {
+          "at": "apps/dokploy/__test__/server/cloud-server-default-vpc.test.ts:21",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/dokploy/__test__/server/cloud-server-project.test.ts:21",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/dokploy/__test__/server/cloud-server-usage.test.ts:73",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "DigitalOcean API bearer token for provisioning managed cloud servers."
@@ -5164,6 +5563,16 @@
           "where": "template",
           "at": "apps/dokploy/.env.example:7",
           "how": "empty"
+        },
+        {
+          "at": "apps/dokploy/__test__/server/cloud-server-firewall.test.ts:295",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/dokploy/__test__/server/cloud-server-firewall.test.ts:302",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Optional maximum count of DigitalOcean droplets allowed."
@@ -5186,6 +5595,16 @@
           "where": "template",
           "at": "apps/dokploy/.env.example:8",
           "how": "empty"
+        },
+        {
+          "at": "apps/dokploy/__test__/server/cloud-server-project.test.ts:34",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/dokploy/__test__/server/cloud-server-project.test.ts:43",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "DigitalOcean project ID receiving newly provisioned cloud server droplets."
@@ -5455,7 +5874,13 @@
       "required": false,
       "feature": "disabling stdout JSON audit streaming in cloud mode",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "apps/dokploy/__test__/audit/audit-stream.test.ts:311",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Disables structured audit event output to stdout when set to true."
     },
     {
@@ -5824,12 +6249,12 @@
         "prepares",
         "starts"
       ],
-      "read_in": "packages/server/src/setup/postgres-setup.ts:15",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "packages/server/src/setup/postgres-setup.ts:15",
           "how": "literal"
         }
@@ -5951,7 +6376,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/server/src/setup/server-setup.ts:834",
           "how": "literal"
         }
@@ -5988,12 +6413,12 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/server/src/setup/server-setup.ts:844",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/server/src/utils/builders/railpack.ts:89",
           "how": "variable"
         }
@@ -6030,7 +6455,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/upgrade-integration-test.yml:141",
+      "read_in": null,
       "required": false,
       "feature": "installing without an address lookup",
       "default_in": null,
@@ -6159,14 +6584,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/create-pr.yml:46",
-        ".github/workflows/create-pr.yml:79",
-        ".github/workflows/dokploy.yml:220",
-        ".github/workflows/sync-openapi-docs.yml:50",
-        ".github/workflows/sync-openapi-docs.yml:87",
-        ".github/workflows/sync-openapi-docs.yml:121"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6247,7 +6665,9 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/create-pr.yml:22",
         ".github/workflows/create-pr.yml:27",
@@ -6263,7 +6683,10 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/deploy.yml:25",
         ".github/workflows/deploy.yml:27",
@@ -6379,7 +6802,9 @@
       "name": "GITHUB_PATH",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests"
+      ],
       "read_in": ".github/workflows/pull-request.yml:42",
       "required": false,
       "default_in": null,
@@ -6416,23 +6841,117 @@
       "name": "HOME",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "packages/server/src/constants/index.ts:79",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/server/src/utils/sandbox/container.ts:110",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
       "what": "Home directory used by the server path selection."
     },
     {
       "name": "CI",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests"
+      ],
       "read_in": "apps/dokploy/__test__/traefik/certificate-reload.real.test.ts:137",
       "required": false,
       "default_in": null,
       "set_in": [],
       "what": "Marks the CI context in the real certificate reload test."
+    },
+    {
+      "name": "LEMON_SQUEEZY_API_KEY",
+      "secret": true,
+      "units": [
+        "@dokploy/api"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "apps/api/.env.example:1",
+          "how": "empty"
+        }
+      ],
+      "what": "Key of the Lemon Squeezy payment service in the template of apps/api. Nothing reads it."
+    },
+    {
+      "name": "LEMON_SQUEEZY_STORE_ID",
+      "secret": false,
+      "units": [
+        "@dokploy/api"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "apps/api/.env.example:2",
+          "how": "empty"
+        }
+      ],
+      "what": "Store of the Lemon Squeezy payment service in the template of apps/api. Nothing reads it."
+    },
+    {
+      "name": "INNGEST_EVENTS_RECEIVED_AFTER",
+      "secret": false,
+      "units": [
+        "@dokploy/api"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "apps/api/.env.example:9",
+          "how": "literal"
+        }
+      ],
+      "what": "Date from which GET /jobs should list the Inngest events, says the template, where the line is commented out. Nothing reads it."
+    },
+    {
+      "name": "INNGEST_JOBS_MAX_EVENTS",
+      "secret": false,
+      "units": [
+        "@dokploy/api"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "apps/api/.env.example:11",
+          "how": "literal"
+        }
+      ],
+      "what": "Most events GET /jobs should fetch, says the template, where the line is commented out. Nothing reads it: the code has a fixed limit (apps/api/src/service.ts:6)."
     }
   ],
   "logins": [
@@ -6970,30 +7489,6 @@
       "why": "Stripe, DigitalOcean, GitHub/Google OAuth, Inngest Cloud, SMTP/Resend, S3, AI, DNS, Vault, and Telemetry integrations need external credentials."
     },
     {
-      "class": "other_kind",
-      "unit": "dokploy@.",
-      "what": "Lint, format, type check, version and repository housekeeping: package.json:19, 21-23; apps/dokploy/package.json:29-32, 39; .github/workflows/format.yml, create-pr.yml, hotfix-cherry-pick.yml, hotfix-release.yml; and the pull requests that dokploy.yml:242 and sync-openapi-docs.yml:75, :109, :143 open in the website, MCP and CLI repositories",
-      "why": "They check or format the code, or move branches and versions; none of the six command kinds describes them."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@dokploy/api",
-      "what": "typecheck (tsc --noEmit at apps/api/package.json:10)",
-      "why": "Static type checking is outside the six command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@dokploy/schedules",
-      "what": "typecheck (tsc --noEmit at apps/schedules/package.json:8)",
-      "why": "Static type checking is outside the six command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@dokploy/server",
-      "what": "typecheck (tsc --noEmit at packages/server/package.json:28) and build:types (packages/server/package.json:23)",
-      "why": "They only check or emit types; build:types also spells its flag --experimenta-dts, which tsc does not know."
-    },
-    {
       "class": "outside_repository",
       "unit": "dokploy@.",
       "what": "The installer https://dokploy.com/install.sh (README.md:43) and the repositories Dokploy/website, Dokploy/mcp, Dokploy/cli and Dokploy/sdk",
@@ -7004,12 +7499,6 @@
       "unit": "dokploy@apps/dokploy",
       "what": "Declared scripts db:seed (apps/dokploy/package.json:33 -> ./server/db/seed.ts) and manual-migration:run (apps/dokploy/package.json:23 -> migrate.ts) point to missing files",
       "why": "apps/dokploy/server/db/seed.ts and apps/dokploy/migrate.ts do not exist at this commit."
-    },
-    {
-      "class": "not_established",
-      "unit": "@dokploy/api",
-      "what": "Who sets LEMON_SQUEEZY_API_KEY, LEMON_SQUEEZY_STORE_ID, INNGEST_EVENTS_RECEIVED_AFTER and INNGEST_JOBS_MAX_EVENTS to use (apps/api/.env.example:1, 2, 9, 11)",
-      "why": "The template names them, but no source file at this commit reads them."
     },
     {
       "class": "not_established",

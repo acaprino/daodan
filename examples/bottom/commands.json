@@ -973,6 +973,83 @@
         ]
       },
       "whole_system": true
+    },
+    {
+      "kind": "checks",
+      "unit": "bottom",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:105",
+      "has": "cargo fmt --all -- --check",
+      "also_in": [
+        ".github/workflows/ci.yml:311",
+        "scripts/hooks/pre-push:8"
+      ],
+      "what": "Checks the format of the Rust code; the optional push hook runs the same command.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bottom",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--all-targets",
+        "--workspace",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/hooks/pre-push:11",
+      "has": "cargo clippy --all-targets --workspace -- -D warnings",
+      "also_in": [
+        ".github/workflows/ci.yml:121",
+        ".github/workflows/ci.yml:368"
+      ],
+      "what": "Lints the Rust code with clippy and fails on any warning; the CI does the same through an action for the supported platforms, while on some others warnings do not fail it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bottom",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "rustsec/audit-check@858dc40f52ca2b8570b7a997c1c4e35c6fc9a432"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/audit.yml:44",
+      "has": "rustsec/audit-check@858dc40f52ca2b8570b7a997c1c4e35c6fc9a432",
+      "what": "Looks for known vulnerabilities in the Rust dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "bottom",
+      "root": ".",
+      "argv": [
+        "zizmor",
+        "./"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/zizmor.yml:40",
+      "has": "zizmor ./",
+      "what": "Scans the GitHub workflows with zizmor.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1128,7 +1205,13 @@
       "read_in": "src/options.rs:185",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src/options.rs:1881",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "feature": "custom configuration directory lookup on macOS and Linux",
       "what": "Overrides the base configuration directory for locating bottom/bottom.toml (read via dirs on Linux and explicitly on macOS)."
     },
@@ -1191,10 +1274,7 @@
         "starts",
         "builds"
       ],
-      "read_in": [
-        "scripts/schema/nightly.sh:8",
-        "scripts/schema/generate.sh:9"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1210,7 +1290,7 @@
         }
       ],
       "feature": "sharing the root Cargo target directory when building schema_gen",
-      "what": "Points scripts/schema_gen builds to the repository root ./target directory."
+      "what": "Points scripts/schema_gen builds to the repository root ./target directory; Cargo reads it."
     },
     {
       "name": "RUST_BACKTRACE",
@@ -1340,8 +1420,8 @@
         "builds"
       ],
       "read_in": [
-        ".github/workflows/ci.yml:28",
-        ".github/workflows/build_releases.yml:31"
+        ".github/workflows/ci.yml:114",
+        ".github/workflows/build_releases.yml:492"
       ],
       "required": false,
       "default_in": null,
@@ -1396,7 +1476,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/post_release.yml:100",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1624,12 +1704,6 @@
       "unit": "docs",
       "what": "local port of mkdocs serve and mike serve is not declared",
       "why": "docs/serve.sh:14 and docs/mike.sh:17 run mkdocs/mike serve without -a/--dev-addr, relying on MkDocs' built-in default port."
-    },
-    {
-      "class": "other_kind",
-      "unit": "bottom",
-      "what": "format, lint, security audit and git hook commands",
-      "why": "Formatting, static checks and local hook maintenance."
     },
     {
       "class": "not_established",

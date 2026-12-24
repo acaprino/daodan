@@ -695,7 +695,9 @@ def _boxed(
     held: dict = {"packages": {}, "requirements": [], "config": None}
 
     needs = preparation.setup(["node", "uv"] if environment is None else ["node"])
-    prepare_lines = ["set -u", f'mkdir -p {T}/bin "$HOME" {STATE}', *needs["lines"], INSTALL]
+    # The analyzer runs with the supplied environment or uv's project request when present.
+    chains = preparation.toolchains([], required=("python",) if environment is None and not stated_version else ())
+    prepare_lines = ["set -u", f'mkdir -p {T}/bin "$HOME" {STATE}', *needs["lines"], INSTALL, *chains["lines"]]
     if environment is None:
         prepare_lines.append(
             f"python3 {IN}/python_prep.py /work {shlex.quote(prefix)} {IN}/manifests.json"
@@ -708,7 +710,7 @@ def _boxed(
         *preparation.NODE_REGISTRIES,
         *(PYTHON_REGISTRIES if environment is None else ()),
         *(preparation.GITHUB if environment is None and stated_version else ()),
-        *needs["hosts"],
+        *needs["hosts"], *chains["hosts"],
         *declared_hosts,
     ]))
 
@@ -716,7 +718,7 @@ def _boxed(
         try:
             carried: dict[str, Path] = {
                 f"{IN}/{asset}": preparation.fetched(url, digest, asset)
-                for url, digest, asset in needs["files"]
+                for url, digest, asset in (*needs["files"], *chains["files"])
             }
         except (OSError, ValueError) as error:
             raise container.Gap(str(error), "check the network and free disk space") from error

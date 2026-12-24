@@ -10,7 +10,7 @@ Family: [C and C++](families/c-cpp.md).
 | Support level | 5/5 ([scale](README.md#support-scale)) |
 | Capabilities | manifest read (through Renovate), restore for a CMake consumer in steps 4, 5 and 7, package graph; no command nodes |
 | Official site | [conan.io](https://conan.io/) |
-| Pinned version | `2.34.0`, installed from PyPI with uv into `/daodan/state/tools/conan` (`CONAN_NEED` in `daodan/core/preparation/cmake.py`) |
+| Project version | The declared Conan release or the latest stable release from PyPI |
 | Trigger files | `conanfile.txt`, `conanfile.py`; beside them `conan.lock` and the profiles of a `profiles` folder (a file with a `[settings]` section) |
 | `build-tools.json` gate | none |
 
@@ -30,13 +30,8 @@ The initial cache and how every configure reads it are in the [family](families/
 
 ## Commands Daodan runs
 
-Setup (`CONAN_NEED`; the run's environment sets `CONAN_HOME=/daodan/state/conan-home`):
-
-```sh
-uv venv -q --python python3 /daodan/state/tools/conan \
-  && uv pip install -q --python /daodan/state/tools/conan conan==2.34.0 \
-  && ln -sf /daodan/state/tools/conan/bin/conan /daodan/state/tools/bin/conan
-```
+Kiri sets `CONAN_HOME=/daodan/state/conan-home`. [mise](mise.md) uses its PyPI backend
+with uv for the project release. The manager selection leaves `conan.lock` intact.
 
 Default install (`premap/cmake.py`, `conan`; `$1` is the folder's key):
 
@@ -66,7 +61,7 @@ conan install . $([ -f conan.lock ] && echo --lockfile=conan.lock) -pr:h "$2" -p
 
 ## Code
 
-- [`daodan/core/preparation/cmake.py`](../../../daodan/core/preparation/cmake.py): `CONAN_NEED`, `managed_restores`.
+- [`daodan/core/preparation/cmake.py`](../../../daodan/core/preparation/cmake.py) chooses the manager in `managed_restores`.
 - [`daodan/core/premap/cmake.py`](../../../daodan/core/premap/cmake.py): `conan`, `CONAN_PROFILE`, `GRAPHS`,
   `_manager`, `_profiles`, `_conan`.
 - [`daodan/core/premap/renovate.py`](../../../daodan/core/premap/renovate.py): the `conan` manager's packages.

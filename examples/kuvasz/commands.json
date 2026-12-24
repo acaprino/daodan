@@ -2006,7 +2006,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ":model",
       "root": ".",
       "argv": [
@@ -2031,7 +2031,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ":app",
       "targets": [
         "docs"
@@ -2058,7 +2058,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ":app",
       "targets": [
         "docs"
@@ -2858,6 +2858,454 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "kuvasz",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "detektAll"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:28",
+      "has": "./gradlew detektAll",
+      "from_docs": true,
+      "also_in": [
+        ".github/workflows/main.yml:88"
+      ],
+      "what": "Runs the static analysis of detekt on the Kotlin code of all the modules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "kuvasz",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "koverXmlReport"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:137",
+      "has": "./gradlew koverXmlReport",
+      "what": "Writes as XML the coverage report of the tests that the job has just run, for Codecov.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "kuvasz",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "codecov/codecov-action@v7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:139",
+      "has": "codecov/codecov-action@v7",
+      "what": "Uploads the coverage report to Codecov.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "kuvasz",
+      "root": ".",
+      "argv": [
+        "shellcheck",
+        "docker-examples/install.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/install-script.yml:22",
+      "has": "shellcheck docker-examples/install.sh",
+      "what": "Lints the installation script of the Docker examples with shellcheck.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "kuvasz",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "versionCatalogUpdate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.gradle.kts:88",
+      "has": "versionCatalogUpdate",
+      "what": "Moves the versions of gradle/libs.versions.toml to the newest stable ones, with the version catalog update plugin.",
+      "in_daodan": "not measured",
+      "note": "The build script only configures the plugin; no page or workflow runs its task."
+    },
+    {
+      "kind": "checks",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":app:validateJsonSchemas"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:64",
+      "has": "./gradlew :app:validateJsonSchemas",
+      "also_in": [
+        "AGENTS.md:32"
+      ],
+      "what": "Checks that the generated JSON schemas hold no reference to another schema.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "-q",
+        ":app:properties",
+        "--property",
+        "version"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker-build.sh:20",
+      "has": "./gradlew -q :app:properties --property version",
+      "also_in": [
+        ".github/workflows/docker.yml:56"
+      ],
+      "what": "Reads the version of the project from Gradle, for the label and the tag of the image to build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ":shared",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":shared:validateI18n"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:62",
+      "has": "./gradlew :shared:validateI18n",
+      "also_in": [
+        "AGENTS.md:30"
+      ],
+      "what": "Checks every translation file against the English one for missing keys and comments.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "kuvasz-uptime",
+      "root": "helm/kuvasz-uptime",
+      "argv": [
+        "helm",
+        "lint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "helm/kuvasz-uptime/TESTING.md:125",
+      "has": "helm lint .",
+      "from_docs": true,
+      "also_in": [
+        ".github/workflows/helm-ci.yml:24",
+        ".github/workflows/helm-ci.yml:60"
+      ],
+      "what": "Lints the Helm chart.",
+      "in_daodan": "not measured",
+      "note": "CI repeats it with the oldest supported version of Helm."
+    },
+    {
+      "kind": "prepares",
+      "unit": "kuvasz-uptime",
+      "root": ".",
+      "argv": [
+        "helm",
+        "registry",
+        "login",
+        "ghcr.io",
+        "-u",
+        "${{ github.actor }}",
+        "--password-stdin"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/helm.yml:23",
+      "has": "helm registry login ghcr.io",
+      "also_in": [
+        ".github/workflows/helm-manual.yml:26"
+      ],
+      "what": "Signs in to the GitHub container registry before the chart is published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "kuvasz-uptime",
+      "root": ".",
+      "argv": [
+        "helm",
+        "registry",
+        "logout",
+        "ghcr.io"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/helm.yml:45",
+      "has": "helm registry logout ghcr.io",
+      "also_in": [
+        ".github/workflows/helm-manual.yml:41"
+      ],
+      "what": "Signs out of the GitHub container registry after the chart is published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kuvasz-uptime",
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s/^version:.*/version: ${{ steps.version.outputs.version }}/",
+        "helm/kuvasz-uptime/Chart.yaml"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/helm.yml:33",
+      "has": "sed -i \"s/^version:.*/version: ${{ steps.version.outputs.version }}/\" helm/kuvasz-uptime/Chart.yaml",
+      "also_in": [
+        ".github/workflows/helm-manual.yml:29"
+      ],
+      "what": "Writes the version to publish in Chart.yaml before the chart is packaged; the next line writes the version of the application.",
+      "in_daodan": "not measured",
+      "note": "The change is not committed."
+    },
+    {
+      "kind": "builds",
+      "unit": "kuvasz-uptime",
+      "root": "helm/kuvasz-uptime",
+      "argv": [
+        "helm",
+        "template",
+        "test-release",
+        ".",
+        ">",
+        "rendered-default.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "helm/kuvasz-uptime/TESTING.md:16",
+      "has": "helm template test-release . > rendered-default.yaml",
+      "from_docs": true,
+      "also_in": [
+        "helm/kuvasz-uptime/TESTING.md:22",
+        "helm/kuvasz-uptime/TESTING.md:37",
+        "helm/kuvasz-uptime/TESTING.md:49",
+        "helm/kuvasz-uptime/TESTING.md:61",
+        "helm/kuvasz-uptime/TESTING.md:73",
+        "helm/kuvasz-uptime/TESTING.md:84"
+      ],
+      "what": "Renders the chart by hand to a file with the default values; the page repeats it for the external database, the internal database, OIDC and the three HTTPRoute cases.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "kuvasz-uptime",
+      "root": "helm/kuvasz-uptime",
+      "argv": [
+        "helm",
+        "template",
+        "test-release",
+        ".",
+        "--set",
+        "auth.enabled=false",
+        "--set",
+        "postgresql.enabled=false",
+        "--set",
+        "externalDatabase.host=postgres.example.com",
+        "--set",
+        "externalDatabase.user=kuvasz",
+        "--set",
+        "externalDatabase.password=<password>",
+        "--set",
+        "externalDatabase.database=kuvasz"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "helm/kuvasz-uptime/TESTING.md:139",
+      "has": "helm template test-release .",
+      "from_docs": true,
+      "also_in": [
+        "helm/kuvasz-uptime/TESTING.md:151",
+        "helm/kuvasz-uptime/TESTING.md:163",
+        "helm/kuvasz-uptime/TESTING.md:172",
+        "helm/kuvasz-uptime/TESTING.md:187",
+        "helm/kuvasz-uptime/TESTING.md:245"
+      ],
+      "what": "Renders the chart by hand for one scenario, here without authentication; the page also has generated credentials, existing secrets, OIDC, an HTTPRoute and another namespace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "kuvasz-uptime",
+      "root": "helm/kuvasz-uptime",
+      "argv": [
+        "helm",
+        "template",
+        "test-release",
+        ".",
+        "-f",
+        "test-values.yaml",
+        "|",
+        "kubectl",
+        "apply",
+        "--dry-run=client",
+        "-f",
+        "-"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "helm/kuvasz-uptime/TESTING.md:131",
+      "has": "helm template test-release . -f test-values.yaml | kubectl apply --dry-run=client -f -",
+      "from_docs": true,
+      "what": "Validates the rendered manifests against the Kubernetes schemas without applying them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "kuvasz-uptime",
+      "root": "helm/kuvasz-uptime",
+      "argv": [
+        "helm",
+        "template",
+        "test-release",
+        ".",
+        "-f",
+        "test-values.yaml",
+        "|",
+        "grep",
+        "^kind:",
+        "|",
+        "sort",
+        "|",
+        "uniq",
+        "-c"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "helm/kuvasz-uptime/TESTING.md:199",
+      "has": "helm template test-release . -f test-values.yaml | grep \"^kind:\" | sort | uniq -c",
+      "from_docs": true,
+      "what": "Counts the kinds of the rendered resources; the commands after it look in the same way for the database, the authentication and the HTTPRoute settings, and for errors.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "kuvasz-uptime",
+      "root": "helm/kuvasz-uptime",
+      "argv": [
+        "helm",
+        "template",
+        "test-release",
+        ".",
+        "-f",
+        "test-values.yaml",
+        "|",
+        "yamllint",
+        "-"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "helm/kuvasz-uptime/TESTING.md:284",
+      "has": "helm template test-release . -f test-values.yaml | yamllint -",
+      "from_docs": true,
+      "what": "Checks the YAML syntax of the rendered manifests with yamllint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "kuvasz-uptime",
+      "root": "helm/kuvasz-uptime",
+      "argv": [
+        "kubectl",
+        "port-forward",
+        "-n",
+        "kuvasz-uptime",
+        "svc/kuvasz-uptime",
+        "8080:8080"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/setup/helm-deployment.md:91",
+      "has": "kubectl port-forward -n kuvasz-uptime svc/kuvasz-uptime 8080:8080",
+      "from_docs": true,
+      "what": "Forwards the port of the installed application to the computer of the operator.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "kuvasz-uptime",
+      "root": "helm/kuvasz-uptime",
+      "argv": [
+        "helm",
+        "uninstall",
+        "kuvasz-uptime",
+        "--namespace",
+        "kuvasz-uptime"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/setup/helm-deployment.md:419",
+      "has": "helm uninstall kuvasz-uptime --namespace kuvasz-uptime",
+      "from_docs": true,
+      "also_in": [
+        "helm/kuvasz-uptime/README.md:317",
+        "helm/kuvasz-uptime/TESTING.md:268"
+      ],
+      "what": "Removes the application from the cluster.",
+      "in_daodan": "not measured",
+      "note": "The volumes and the generated Secret stay."
+    },
+    {
+      "kind": "maintains",
+      "unit": "kbench",
+      "root": "benchmark",
+      "argv": [
+        "docker",
+        "compose",
+        "down",
+        "--volumes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchmark/README.md:126",
+      "has": "docker compose down --volumes",
+      "from_docs": true,
+      "what": "Stops the stack of the benchmark and deletes its database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "kbench",
+      "root": "benchmark",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "-m",
+        "kbench.report",
+        "my-run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchmark/README.md:134",
+      "has": "uv run python -m kbench.report my-run",
+      "from_docs": true,
+      "what": "Writes the report and the charts of a benchmark campaign that has already run.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3206,7 +3654,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "app/src/main/resources/application.yml:64",
+      "read_in": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/Application.kt:76",
       "required": false,
       "default_in": "app/src/main/resources/application.yml:64",
       "set_in": [
@@ -4538,7 +4986,7 @@
         "starts",
         "builds"
       ],
-      "read_in": "app/docker/Dockerfile:7",
+      "read_in": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/Application.kt:76",
       "required": false,
       "default_in": "app/docker/Dockerfile:7",
       "set_in": [
@@ -4569,7 +5017,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "app/docker/Dockerfile:6",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4589,7 +5037,8 @@
           "how": "literal"
         }
       ],
-      "what": "Options of the JVM, the heap sizes by default."
+      "what": "Options of the JVM, the heap sizes by default. The JVM reads it when it starts.",
+      "documented_in": "docs/docs/setup/sizing.md:182"
     },
     {
       "name": "JDK_AOT_VM_OPTIONS",
@@ -4600,7 +5049,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "app/docker/training/train.sh:31",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4610,7 +5059,7 @@
           "how": "literal"
         }
       ],
-      "what": "Options of the JVM that writes the AOT cache."
+      "what": "Options of the JVM that writes the AOT cache; the JVM reads it."
     },
     {
       "name": "TZ",
@@ -4710,7 +5159,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "app/build.gradle.kts:205",
+      "read_in": "app/src/uiTest/kotlin/com/kuvaszuptime/kuvasz/uitest/UiTestSpec.kt:46",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4720,7 +5169,7 @@
           "how": "literal"
         }
       ],
-      "what": "Keeps Playwright from downloading every browser; read by the library."
+      "what": "Keeps Playwright from downloading every browser in the UI tests; the Playwright library reads it when the tests create it."
     },
     {
       "name": "POSTGRES_USER",
@@ -4729,7 +5178,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-examples/docker-compose.yml:8",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4754,7 +5203,7 @@
           "how": "variable"
         }
       ],
-      "what": "User the database container creates."
+      "what": "User the database container creates; the image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -4763,7 +5212,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-examples/docker-compose.yml:9",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4788,7 +5237,7 @@
           "how": "secret"
         }
       ],
-      "what": "Password of the user the database container creates."
+      "what": "Password of the user the database container creates; the image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -4797,7 +5246,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "helm/kuvasz-uptime/templates/postgresql-statefulset.yaml:40",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4807,7 +5256,7 @@
           "how": "variable"
         }
       ],
-      "what": "Database the chart's container creates."
+      "what": "Database the chart's container creates; the image reads it."
     },
     {
       "name": "POSTGRES_INITDB_ARGS",
@@ -4816,7 +5265,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "helm/kuvasz-uptime/templates/postgresql-statefulset.yaml:49",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4826,7 +5275,7 @@
           "how": "literal"
         }
       ],
-      "what": "Options of the initialization of the chart's database."
+      "what": "Options of the initialization of the chart's database; the image reads it."
     },
     {
       "name": "KC_BOOTSTRAP_ADMIN_USERNAME",
@@ -4835,7 +5284,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:39",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4845,7 +5294,7 @@
           "how": "literal"
         }
       ],
-      "what": "Administrator of the local Keycloak."
+      "what": "Administrator of the local Keycloak; the Keycloak image reads it."
     },
     {
       "name": "KC_BOOTSTRAP_ADMIN_PASSWORD",
@@ -4854,7 +5303,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:40",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4864,7 +5313,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the administrator of the local Keycloak."
+      "what": "Password of the administrator of the local Keycloak; the Keycloak image reads it."
     },
     {
       "name": "KC_HOSTNAME",
@@ -4873,7 +5322,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:42",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4883,7 +5332,7 @@
           "how": "literal"
         }
       ],
-      "what": "Address the local Keycloak advertises."
+      "what": "Address the local Keycloak advertises; the Keycloak image reads it."
     },
     {
       "name": "KC_HTTP_ENABLED",
@@ -4892,7 +5341,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:48",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4902,7 +5351,7 @@
           "how": "literal"
         }
       ],
-      "what": "Plain HTTP of the local Keycloak."
+      "what": "Plain HTTP of the local Keycloak; the Keycloak image reads it."
     },
     {
       "name": "KC_HTTP_PORT",
@@ -4911,7 +5360,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:49",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4921,7 +5370,7 @@
           "how": "literal"
         }
       ],
-      "what": "Port of the local Keycloak."
+      "what": "Port of the local Keycloak; the Keycloak image reads it."
     },
     {
       "name": "KC_DB",
@@ -4930,7 +5379,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:50",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4940,7 +5389,7 @@
           "how": "literal"
         }
       ],
-      "what": "Kind of database of the local Keycloak."
+      "what": "Kind of database of the local Keycloak; the Keycloak image reads it."
     },
     {
       "name": "KC_DB_URL",
@@ -4949,7 +5398,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:51",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4959,7 +5408,7 @@
           "how": "literal"
         }
       ],
-      "what": "Address of the database of the local Keycloak."
+      "what": "Address of the database of the local Keycloak; the Keycloak image reads it."
     },
     {
       "name": "KC_DB_USERNAME",
@@ -4968,7 +5417,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:52",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4978,7 +5427,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the database of the local Keycloak."
+      "what": "User of the database of the local Keycloak; the Keycloak image reads it."
     },
     {
       "name": "KC_DB_PASSWORD",
@@ -4987,7 +5436,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:53",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4997,7 +5446,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the database of the local Keycloak."
+      "what": "Password of the database of the local Keycloak; the Keycloak image reads it."
     },
     {
       "name": "PRIMARY_RESOLVER",
@@ -5007,7 +5456,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "localdev/docker-compose.yml:87",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5022,12 +5471,12 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "app/src/test/kotlin/com/kuvaszuptime/kuvasz/services/proxy/ProxyE2ETest.kt:195",
           "how": "literal"
         }
       ],
-      "what": "DNS resolver of the local proxies."
+      "what": "DNS resolver of the local proxies; the 3proxy image reads it."
     },
     {
       "name": "PROXY_LOGIN",
@@ -5037,7 +5486,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "localdev/docker-compose.yml:96",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5047,12 +5496,12 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "app/src/test/kotlin/com/kuvaszuptime/kuvasz/services/proxy/ProxyE2ETest.kt:198",
           "how": "reference"
         }
       ],
-      "what": "User of the authenticated local proxy."
+      "what": "User of the authenticated local proxy; the 3proxy image reads it."
     },
     {
       "name": "PROXY_PASSWORD",
@@ -5062,7 +5511,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "localdev/docker-compose.yml:97",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5072,12 +5521,12 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "app/src/test/kotlin/com/kuvaszuptime/kuvasz/services/proxy/ProxyE2ETest.kt:199",
           "how": "reference"
         }
       ],
-      "what": "Password of the authenticated local proxy; the documentation also uses the name in an example of kuvasz.yml."
+      "what": "Password of the authenticated local proxy, which the 3proxy image reads; the documentation also uses the name in an example of kuvasz.yml."
     },
     {
       "name": "HOST",
@@ -5086,7 +5535,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:107",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5096,7 +5545,7 @@
           "how": "literal"
         }
       ],
-      "what": "Address the local MCP inspector listens on."
+      "what": "Address the local MCP inspector listens on; the inspector reads it."
     },
     {
       "name": "MCP_AUTO_OPEN_ENABLED",
@@ -5105,7 +5554,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:108",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5115,7 +5564,7 @@
           "how": "literal"
         }
       ],
-      "what": "Keeps the local MCP inspector from opening a browser."
+      "what": "Keeps the local MCP inspector from opening a browser; the inspector reads it."
     },
     {
       "name": "UPTIME_DATA_RETENTION_DAYS",
@@ -5124,7 +5573,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:23",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5143,7 +5592,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "benchmark/compose.yml:64",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5162,7 +5611,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "benchmark/compose.yml:68",
+      "read_in": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/Application.kt:76",
       "required": false,
       "default_in": "app/src/main/resources/application.yml:143",
       "set_in": [
@@ -5952,7 +6401,7 @@
         "starts",
         "builds"
       ],
-      "read_in": "CONTRIBUTING.md:46",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5962,7 +6411,7 @@
           "how": "literal"
         }
       ],
-      "what": "Lets the documentation build find Cairo on Apple Silicon."
+      "what": "Lets the documentation build find Cairo on Apple Silicon; the dynamic linker of macOS reads it."
     },
     {
       "name": "SMTP_CONFIG_HOST",
@@ -6083,7 +6532,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/docs/management/examples.md:289",
+      "read_in": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/Application.kt:76",
       "required": false,
       "feature": "host resolution behind a proxy",
       "default_in": null,
@@ -6105,7 +6554,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/docs/management/examples.md:290",
+      "read_in": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/Application.kt:76",
       "required": false,
       "feature": "host resolution behind a proxy",
       "default_in": null,
@@ -6127,7 +6576,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/docs/management/proxies.md:200",
+      "read_in": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/Application.kt:76",
       "required": false,
       "feature": "notifications through a proxy",
       "default_in": null,
@@ -6149,7 +6598,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/docs/management/proxies.md:201",
+      "read_in": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/Application.kt:76",
       "required": false,
       "feature": "notifications through a proxy",
       "default_in": null,
@@ -6171,7 +6620,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/docs/management/proxies.md:203",
+      "read_in": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/Application.kt:76",
       "required": false,
       "feature": "notifications through a proxy",
       "default_in": null,
@@ -6193,7 +6642,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/docs/management/proxies.md:204",
+      "read_in": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/Application.kt:76",
       "required": false,
       "feature": "notifications through a proxy",
       "default_in": null,
@@ -6290,17 +6739,17 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "app/src/test/kotlin/com/kuvaszuptime/kuvasz/config/SMTPMailerConfigTest.kt:56",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "app/src/test/kotlin/com/kuvaszuptime/kuvasz/config/SMTPMailerConfigTest.kt:56",
           "how": "literal"
         }
       ],
-      "what": "Certificate of the mail server container of a test."
+      "what": "Certificate of the mail server container of a test. Mailpit, the program of that container, reads it."
     },
     {
       "name": "MP_SMTP_TLS_KEY",
@@ -6311,17 +6760,17 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "app/src/test/kotlin/com/kuvaszuptime/kuvasz/config/SMTPMailerConfigTest.kt:57",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "app/src/test/kotlin/com/kuvaszuptime/kuvasz/config/SMTPMailerConfigTest.kt:57",
           "how": "literal"
         }
       ],
-      "what": "Key of the mail server container of a test; the container makes a self-signed one."
+      "what": "Key of the mail server container of a test. Mailpit, the program of that container, reads it and makes a self-signed one."
     },
     {
       "name": "EVENT",
@@ -6782,36 +7231,6 @@
       "unit": ":app",
       "what": "No configuration of the application sets micronaut.server.port.",
       "why": "8080 is the framework's default; AGENTS.md, the Dockerfile and the compose files name it."
-    },
-    {
-      "class": "other_kind",
-      "unit": "kuvasz",
-      "what": "./gradlew detektAll (AGENTS.md:28) and the detekt job of the CI, ./gradlew koverXmlReport (main.yml:137) and the upload of its report with codecov/codecov-action (main.yml:139), shellcheck docker-examples/install.sh, and the version catalog update task.",
-      "why": "Lint, reports and upkeep of the dependencies: no kind of the format holds them."
-    },
-    {
-      "class": "other_kind",
-      "unit": ":app",
-      "what": "./gradlew :app:validateJsonSchemas, and ./gradlew -q :app:properties --property version in the releases.",
-      "why": "A check of generated files and a version lookup."
-    },
-    {
-      "class": "other_kind",
-      "unit": ":shared",
-      "what": "./gradlew :shared:validateI18n.",
-      "why": "A check of the translations."
-    },
-    {
-      "class": "other_kind",
-      "unit": "kuvasz-uptime",
-      "what": "helm lint, helm registry login and logout, the sed lines that set the version of the chart, the rendering commands of TESTING.md (lines 16 to 84, 131 and after), kubectl port-forward (docs/docs/setup/helm-deployment.md:91) and helm uninstall.",
-      "why": "Lint, sign-in, version writing, by-hand rendering to a file, access to a cluster and removal."
-    },
-    {
-      "class": "other_kind",
-      "unit": "kbench",
-      "what": "docker compose down --volumes (benchmark/README.md:126) and uv run python -m kbench.report (benchmark/README.md:134).",
-      "why": "The first tears the stack down, the second writes the report of a campaign that has already run."
     },
     {
       "class": "secret_in_source",

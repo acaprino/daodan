@@ -1049,7 +1049,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "ctk-theme-builder",
       "interface": "Asset migration command",
       "root": ".",
@@ -1072,7 +1072,7 @@
       "note": "One-shot command of the product; it reads the preferences database of the old install to find its theme folder (ctk_tb/controller/migrate_assets.py:45)."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "ctk-theme-builder",
       "interface": "V4 to V5 theme migrator",
       "root": ".",
@@ -1291,6 +1291,196 @@
       "what": "Checks the wheel and the source distribution with twine and uploads them to TestPyPI.",
       "note": "The upload is twine upload --repository testpypi, utils/publish.sh:235. The version of the example must be replaced: the script stops unless it equals pyproject.toml and ctk_tb/model/ctk_theme_builder.py, 6.0.0 at this commit (utils/publish.sh:205-213). twine is not a dependency of pyproject.toml.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "poetry",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/release-artefact-guide.md:37",
+      "has": "poetry check",
+      "from_docs": true,
+      "also_in": [
+        "utils/package.sh:118"
+      ],
+      "what": "Checks that the metadata of pyproject.toml is valid.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "eval",
+        "${TWINE}",
+        "check",
+        "${WHEEL_FILE}",
+        "${SDIST_FILE}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "utils/publish.sh:229",
+      "has": "eval \"${TWINE}\" check \"${WHEEL_FILE}\" \"${SDIST_FILE}\"",
+      "what": "Checks with twine the metadata of the wheel and the source archive before they are uploaded.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "python3",
+        "-m",
+        "tkinter"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/installs-upgrades.md:37",
+      "has": "python3 -m tkinter",
+      "from_docs": true,
+      "also_in": [
+        "README.md:30",
+        "docs/installs-upgrades.md:46",
+        "docs/installs-upgrades.md:71"
+      ],
+      "what": "Opens a small test window to prove that the chosen Python has Tk support before the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "poetry",
+        "env",
+        "use",
+        "/home/clive/.pyenv/versions/3.12.0/bin/python"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/release-artefact-guide.md:25",
+      "has": "poetry env use /home/clive/.pyenv/versions/3.12.0/bin/python",
+      "from_docs": true,
+      "what": "Selects the Python with which Poetry makes the environment of the project.",
+      "in_daodan": "not measured",
+      "note": "The path is the one of the author's computer."
+    },
+    {
+      "kind": "checks",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "bash",
+        "-n",
+        "<changed-script>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENT_CONTEXT.md:108",
+      "has": "bash -n <changed-script>",
+      "from_docs": true,
+      "what": "Checks the syntax of a changed Bash script without running it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "poetry",
+        "run",
+        "bump2version",
+        "patch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "utils/bump_patch.sh:28",
+      "has": "poetry run bump2version patch",
+      "also_in": [
+        "utils/bump_patch.sh:26"
+      ],
+      "what": "Raises the patch version of the project (utils/bump_patch.sh).",
+      "in_daodan": "not measured",
+      "note": "It makes no commit in either form (.bumpversion.cfg:3, commit = False), but it creates the tag v<version> on the current commit (.bumpversion.cfg:4). With the argument dirty it accepts uncommitted changes."
+    },
+    {
+      "kind": "maintains",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "poetry",
+        "run",
+        "bump2version",
+        "minor"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "utils/bump_minor.sh:28",
+      "has": "poetry run bump2version minor",
+      "also_in": [
+        "utils/bump_minor.sh:26"
+      ],
+      "what": "Raises the minor version of the project (utils/bump_minor.sh).",
+      "in_daodan": "not measured",
+      "note": "It makes no commit in either form (.bumpversion.cfg:3, commit = False), but it creates the tag v<version> on the current commit (.bumpversion.cfg:4). With the argument dirty it accepts uncommitted changes."
+    },
+    {
+      "kind": "maintains",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "poetry",
+        "run",
+        "bump2version",
+        "major"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "utils/bump_major.sh:28",
+      "has": "poetry run bump2version major",
+      "also_in": [
+        "utils/bump_major.sh:26"
+      ],
+      "what": "Raises the major version of the project (utils/bump_major.sh).",
+      "in_daodan": "not measured",
+      "note": "It makes no commit in either form (.bumpversion.cfg:3, commit = False), but it creates the tag v<version> on the current commit (.bumpversion.cfg:4). With the argument dirty it accepts uncommitted changes."
+    },
+    {
+      "kind": "maintains",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "if ! command -v entire >/dev/null 2>&1; then exit 0; fi; exec entire hooks claude-code stop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".claude/settings.json:62",
+      "has": "sh -c 'if ! command -v entire >/dev/null 2>&1; then exit 0; fi; exec entire hooks claude-code stop'",
+      "what": "Passes the events of a Claude Code session to the Entire command line when it is installed; the file has one such hook for each of its seven events.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "ctk-theme-builder",
+      "root": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "if ! command -v entire >/dev/null 2>&1; then exit 0; fi; exec entire hooks codex stop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".codex/hooks.json:33",
+      "has": "sh -c 'if ! command -v entire >/dev/null 2>&1; then exit 0; fi; exec entire hooks codex stop'",
+      "what": "Passes the events of a Codex session to the Entire command line when it is installed; the file has one such hook for each of its four events.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1364,7 +1554,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/conftest.py:8",
           "how": "reference"
         }
@@ -1477,7 +1667,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "utils/test_wheel_install.sh:113",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1589,12 +1779,6 @@
       "unit": "ctk-theme-builder",
       "what": "No start for the legacy ZIP installer theme_builder_setup.py",
       "why": "It needs -p with a release ZIP of the pre-wheel layout; no file of the repository writes the command, the packager that made those ZIPs (ctk_tb/utils/package.sh) cannot run at this commit, and after unpacking it reads the version from model/ctk_theme_builder.py under the installed folder (theme_builder_setup.py:650), a path the present layout does not have."
-    },
-    {
-      "class": "other_kind",
-      "unit": "ctk-theme-builder",
-      "what": "poetry check (docs/release-artefact-guide.md:37, utils/package.sh:118) and twine check (utils/publish.sh:229); python3 -m tkinter, the Tk check before installing (README.md:30, docs/installs-upgrades.md:37); poetry env use (docs/release-artefact-guide.md:25); bash -n on changed scripts (AGENT_CONTEXT.md:108); version bumps utils/bump_patch.sh, bump_minor.sh, bump_major.sh, each with an optional \"dirty\" argument (poetry run bump2version, line 26 or 28); the Entire hooks of the coding agents (.claude/settings.json, .codex/hooks.json)",
-      "why": "Checks of metadata and environment, interpreter selection, syntax lint, version bumping and agent tooling are none of the six kinds."
     },
     {
       "class": "external_account_required",

@@ -4320,6 +4320,1301 @@
       "what": "Starts the app in the simulator in the mode that draws its widgets to files.",
       "in_daodan": "not measured",
       "shell": true
+    },
+    {
+      "kind": "checks",
+      "unit": "opengym-frontend",
+      "root": "frontend",
+      "argv": [
+        "node",
+        "scripts/check-native-localizations.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:15",
+      "has": "node scripts/check-native-localizations.mjs",
+      "also_in": [
+        "frontend/package.json:11"
+      ],
+      "what": "Checks that the texts of the Android and iOS apps are translated in every language they need.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "opengym-frontend",
+      "root": "frontend",
+      "argv": [
+        "node",
+        "scripts/pdf/render-samples.mjs",
+        "--out",
+        "pdf-samples",
+        "--langs",
+        "en,de,ar",
+        "--paper",
+        "A4,Letter",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:14",
+      "has": "node scripts/pdf/render-samples.mjs --out pdf-samples --langs en,de,ar --paper A4,Letter --check",
+      "runner": "node",
+      "what": "Renders the PDF exports of a sample profile with headless Chrome and fails when a block is split across two pages or runs past the edge.",
+      "in_daodan": "not measured",
+      "note": "It needs Chrome and Python with PyMuPDF."
+    },
+    {
+      "kind": "checks",
+      "unit": "opengym-frontend",
+      "root": "frontend",
+      "argv": [
+        "node",
+        "scripts/check-season-clock.mjs",
+        "dist"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:171",
+      "has": "node scripts/check-season-clock.mjs dist",
+      "also_in": [
+        "frontend/package.json:9"
+      ],
+      "what": "Checks that the development hook that changes the season is not in the built web app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "opengym-frontend",
+      "root": "frontend",
+      "argv": [
+        "node",
+        "scripts/check-mobile-bundle.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:9",
+      "has": "node scripts/check-mobile-bundle.mjs",
+      "what": "Checks that the web bundle copied into the phone apps is the mobile one; the mobile build runs it as its last step.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "opengym-frontend",
+      "root": ".",
+      "argv": [
+        "node",
+        "$FRONT/scripts/check-app-media.mjs",
+        "$PUBLIC"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/ios/finish-ipa.sh:45",
+      "has": "node \"$FRONT/scripts/check-app-media.mjs\" \"$PUBLIC\"",
+      "what": "Checks that a phone build carries all the exercise media it needs, before the iOS package is signed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "opengym-frontend",
+      "root": "frontend",
+      "argv": [
+        "node",
+        "scripts/check-bundle-syntax.mjs",
+        "[dist",
+        "dir]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/scripts/check-bundle-syntax.mjs:14",
+      "has": "node scripts/check-bundle-syntax.mjs [dist dir]",
+      "what": "Checks that the built JavaScript uses no syntax that the oldest supported browsers refuse.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "opengym-frontend",
+      "root": "frontend",
+      "argv": [
+        "node",
+        "scripts/bundle-size.mjs",
+        "--out",
+        "bundle-size.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:174",
+      "has": "node scripts/bundle-size.mjs --out bundle-size.json",
+      "also_in": [
+        ".gitlab-ci.yml:169",
+        ".gitlab-ci.yml:173"
+      ],
+      "what": "Measures the size of the built bundle; GitLab then compares it with the one of the main branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "opengym-frontend",
+      "root": "frontend",
+      "argv": [
+        "node",
+        "scripts/check-locales.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:177",
+      "has": "node scripts/check-locales.mjs",
+      "also_in": [
+        ".gitlab-ci.yml:175",
+        "CLAUDE.md:56",
+        "CONTRIBUTING.md:65",
+        ".github/pull_request_template.md:16",
+        ".gitlab/merge_request_templates/Default.md:11"
+      ],
+      "what": "Checks that every language has all the texts of the app, with their placeholders.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "opengym-frontend",
+      "root": "frontend",
+      "argv": [
+        "node",
+        "scripts/check-source-strings.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:182",
+      "has": "node scripts/check-source-strings.mjs",
+      "also_in": [
+        ".gitlab-ci.yml:179",
+        "CLAUDE.md:56"
+      ],
+      "what": "Reports the texts of the sources that no language file holds.",
+      "in_daodan": "not measured",
+      "note": "It fails only with --strict, which CLAUDE.md uses."
+    },
+    {
+      "kind": "maintains",
+      "unit": "opengym-frontend",
+      "root": "frontend",
+      "argv": [
+        "node",
+        "scripts/pt-br-inheritance-fingerprint.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:68",
+      "has": "node scripts/pt-br-inheritance-fingerprint.mjs",
+      "from_docs": true,
+      "what": "Prints the numbers that the guard test of the Brazilian texts expects, to be copied into it when a new text is accepted as shared with Portuguese.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "opengym-frontend",
+      "root": "frontend",
+      "argv": [
+        "node",
+        "scripts/app-icons.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/MOBILE.md:735",
+      "has": "node scripts/app-icons.mjs",
+      "from_docs": true,
+      "what": "Draws the alternate app icons for iOS, Android and the settings page.",
+      "in_daodan": "not measured",
+      "note": "It rewrites files kept in the repository. With --check it only says whether they still match."
+    },
+    {
+      "kind": "maintains",
+      "unit": "opengym-frontend",
+      "root": "frontend",
+      "argv": [
+        "npx",
+        "@capacitor/assets@3.0.5",
+        "generate",
+        "--iconBackgroundColor",
+        "#0c0e12",
+        "--splashBackgroundColor",
+        "#0c0e12"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/MOBILE.md:725",
+      "has": "npx @capacitor/assets@3.0.5 generate",
+      "from_docs": true,
+      "what": "Generates the icons and splash screens of the phone apps from the source picture.",
+      "in_daodan": "not measured",
+      "note": "It rewrites files kept in the repository."
+    },
+    {
+      "kind": "checks",
+      "unit": "opengym-frontend",
+      "root": "frontend",
+      "argv": [
+        "docker",
+        "exec",
+        "web-check",
+        "wget",
+        "-qO-",
+        "http://127.0.0.1/"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".gitlab-ci.yml:488",
+      "has": "docker exec web-check wget -qO- http://127.0.0.1/",
+      "what": "Checks inside the built web image that the server runs without privileges, serves the page of the app and holds the Coach.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "gym-api",
+      "root": ".",
+      "argv": [
+        "node",
+        "api/scripts/check-core-loadable.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:253",
+      "has": "node api/scripts/check-core-loadable.mjs",
+      "also_in": [
+        ".gitlab-ci.yml:264"
+      ],
+      "what": "Checks that the shared core of the Coach loads under Node alone, outside the test runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "gym-api",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "exec",
+        "api",
+        "node",
+        "recover.js",
+        "Their name"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/SELF_HOSTING.md:1318",
+      "has": "docker compose exec api node recover.js \"Their name\"",
+      "from_docs": true,
+      "also_in": [
+        "docs/SELF_HOSTING.md:1320",
+        "docs/SELF_HOSTING.md:1328",
+        "docs/SELF_HOSTING.md:1329",
+        "api/recover.js:5"
+      ],
+      "what": "Asks the running server for a one-time code with which a person opens their account again.",
+      "in_daodan": "not measured",
+      "note": "The code works once, for a day. Making it signs the profile out on every device."
+    },
+    {
+      "kind": "maintains",
+      "unit": "gym-api",
+      "root": "api",
+      "argv": [
+        "node",
+        "scripts/build-checkin-copy.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "api/scripts/build-checkin-copy.mjs:7",
+      "has": "node scripts/build-checkin-copy.mjs",
+      "also_in": [
+        "api/scripts/build-nudge-copy.mjs:7",
+        "api/scripts/build-trainer-copy.mjs:7",
+        "api/scripts/build-wrapped-copy.mjs:8"
+      ],
+      "what": "Writes the texts of the check-in notifications from the translations of the app; three sister scripts do the same for the nudges, the trainers and the Wrapped recap.",
+      "in_daodan": "not measured",
+      "note": "It rewrites files kept in the repository. With --check each one only fails when its file is out of date."
+    },
+    {
+      "kind": "checks",
+      "unit": "gym-api",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "opengym-api:published",
+        "codex",
+        "--version"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:428",
+      "has": "docker run --rm opengym-api:published codex --version",
+      "also_in": [
+        ".github/workflows/test.yml:486",
+        ".gitlab-ci.yml:405",
+        ".gitlab-ci.yml:452"
+      ],
+      "what": "Checks that the published and the default images hold no AI runtime and no sandbox, by trying to run them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "gym-api",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "opengym-api:coach",
+        "codex",
+        "--version"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:478",
+      "has": "docker run --rm opengym-api:coach codex --version",
+      "also_in": [
+        ".gitlab-ci.yml:444"
+      ],
+      "what": "Checks that the Coach image holds the Agent SDK, Codex and its sandbox, and that its credential folder is closed to other users.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "gym-api",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "opengym-api:default",
+        "id",
+        "coach"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:493",
+      "has": "docker run --rm opengym-api:default id coach",
+      "also_in": [
+        ".gitlab-ci.yml:456"
+      ],
+      "what": "Checks that the default image has the unprivileged user under which the jobs of the Coach run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "opengym-mcp",
+      "root": "mcp",
+      "argv": [
+        "node",
+        "scripts/check-node-loadable.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mcp/package.json:15",
+      "has": "node scripts/check-node-loadable.mjs",
+      "also_in": [
+        ".github/workflows/test.yml:302",
+        ".gitlab-ci.yml:221"
+      ],
+      "what": "Checks that the modules of the MCP server load under Node alone, outside the test runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "opengym-mcp",
+      "root": ".",
+      "argv": [
+        "node",
+        "mcp/scripts/pair.mjs",
+        "https://gym.example.com",
+        "ABCD-1234"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mcp/README.md:139",
+      "has": "node mcp/scripts/pair.mjs https://gym.example.com ABCD-1234",
+      "from_docs": true,
+      "also_in": [
+        "mcp/scripts/pair.mjs:4"
+      ],
+      "what": "Exchanges a one-time pairing code of the app for the token with which the MCP server logs a workout.",
+      "in_daodan": "not measured",
+      "note": "It prints a token of a real session."
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/catalogue/build.mjs",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:333",
+      "has": "node scripts/catalogue/build.mjs --check",
+      "also_in": [
+        "CLAUDE.md:57"
+      ],
+      "what": "Checks that the exercise files of the app match the catalogue they are generated from.",
+      "in_daodan": "not measured",
+      "note": "Without --check it writes the files again."
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/catalogue/validate.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:331",
+      "has": "node scripts/catalogue/validate.mjs",
+      "also_in": [
+        "catalogue/README.md:107"
+      ],
+      "what": "Checks the fields, words and numbers of every exercise of the catalogue.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/catalogue/check-media.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:335",
+      "has": "node scripts/catalogue/check-media.mjs",
+      "what": "Checks that no exercise picture is larger than the licence allows or in a format that the app cannot show.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/catalogue/media-hashes.mjs",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:337",
+      "has": "node scripts/catalogue/media-hashes.mjs --check",
+      "what": "Checks that the committed list of checksums matches the exercise media.",
+      "in_daodan": "not measured",
+      "note": "Without --check it writes the list again."
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/catalogue/migration-check.mjs",
+        "<old-tree>",
+        "<state.json>..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/catalogue/migration-check.mjs:4",
+      "has": "node scripts/catalogue/migration-check.mjs <old-tree> <state.json>...",
+      "what": "Compares the old and the new catalogue on copies of real profiles, so that a change of the catalogue loses no data.",
+      "in_daodan": "not measured",
+      "note": "Run by hand by the maintainer."
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/build-coach-assets.mjs",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:247",
+      "has": "node scripts/build-coach-assets.mjs --check",
+      "also_in": [
+        ".gitlab-ci.yml:257",
+        "CLAUDE.md:58"
+      ],
+      "what": "Checks that the copy of the catalogue and the prompts of the Coach are up to date.",
+      "in_daodan": "not measured",
+      "note": "Without --check it writes them again."
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/build-api-docs.mjs",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:251",
+      "has": "node scripts/build-api-docs.mjs --check",
+      "also_in": [
+        ".gitlab-ci.yml:261",
+        "CLAUDE.md:59"
+      ],
+      "what": "Checks that the API page of the website matches the API description.",
+      "in_daodan": "not measured",
+      "note": "Without --check it writes the page again."
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/routines/validate.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:355",
+      "has": "node scripts/routines/validate.mjs",
+      "also_in": [
+        "routines/README.md:76"
+      ],
+      "what": "Checks the community routines of the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/ci/deps-audit.mjs",
+        "frontend",
+        "api",
+        "mcp"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/audit.yml:47",
+      "has": "node scripts/ci/deps-audit.mjs frontend api mcp",
+      "what": "Runs npm audit on the three packages and fails on a serious advisory in a dependency that is shipped.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "npm",
+        "outdated",
+        "--long"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/audit.yml:56",
+      "has": "npm outdated --long",
+      "what": "Lists the outdated dependencies of the web app, the API and the MCP server.",
+      "in_daodan": "not measured",
+      "note": "It never fails the workflow."
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/ci/release-check.mjs",
+        "$TAG"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-check.yml:34",
+      "has": "node scripts/ci/release-check.mjs $TAG",
+      "also_in": [
+        ".github/workflows/docker-publish.yml:66"
+      ],
+      "what": "Checks that the versions of the frontend and api packages and the changelog agree with the release tag; a different version of the Android, iOS or Garmin app gives only a warning.",
+      "in_daodan": "not measured",
+      "note": "Without a tag it only prints the versions."
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "git",
+        "merge-base",
+        "--is-ancestor",
+        "$CI_COMMIT_SHA",
+        "FETCH_HEAD",
+        "||",
+        "fail",
+        "$CI_COMMIT_TAG points at $CI_COMMIT_SHORT_SHA, which is not on $CI_DEFAULT_BRANCH"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".gitlab-ci.yml:139",
+      "has": "git merge-base --is-ancestor \"$CI_COMMIT_SHA\" FETCH_HEAD",
+      "what": "Before a GitLab release, checks that the tag agrees with the packages' versions, has a changelog section and points at a commit of the main branch.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/ci/test-audit.mjs",
+        "frontend/src",
+        "frontend/scripts",
+        "api/test",
+        "mcp/test"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:203",
+      "has": "node scripts/ci/test-audit.mjs frontend/src frontend/scripts api/test mcp/test",
+      "what": "Reads the test files without running them and reports those that assert nothing or repeat another.",
+      "in_daodan": "not measured",
+      "note": "It never fails the workflow."
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/ci/test-report.mjs",
+        "--label",
+        "Frontend",
+        "--root",
+        "frontend"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:197",
+      "has": "node scripts/ci/test-report.mjs --label Frontend --root frontend",
+      "also_in": [
+        ".github/workflows/test.yml:257",
+        ".github/workflows/test.yml:307",
+        ".github/workflows/test.yml:585",
+        ".github/workflows/audit.yml:140",
+        ".github/workflows/audit.yml:141"
+      ],
+      "what": "Turns the results and the coverage of the tests that ran into a report for the job summary; other steps do it for the API, the MCP server and all of them together.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "python3",
+        "scripts/ci/fork-mr-pipelines.py"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".gitlab-ci.yml:954",
+      "has": "python3 scripts/ci/fork-mr-pipelines.py",
+      "what": "Starts the GitLab pipelines of merge requests that come from forks of returning contributors, and labels the others.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/build-hevy-id-map.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/DATA_IMPORTS.md:229",
+      "has": "node scripts/build-hevy-id-map.mjs",
+      "from_docs": true,
+      "what": "Regenerates the table that links the exercises of Hevy to those of the app.",
+      "in_daodan": "not measured",
+      "note": "It needs HEVY_API_KEY."
+    },
+    {
+      "kind": "checks",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "scripts/android/check-fdroid.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:534",
+      "has": "scripts/android/check-fdroid.sh",
+      "what": "Checks that the F-Droid build of the Android app holds nothing of Google Play services, Firebase or ML Kit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "scripts/android/check-offline.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:537",
+      "has": "scripts/android/check-offline.sh",
+      "also_in": [
+        "scripts/android/build-release.sh:79"
+      ],
+      "what": "Checks that the offline build of the Android app has no network library and asks for no network permission.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "node",
+        "$ROOT/scripts/android/make-asset-packs.mjs",
+        "--builtin",
+        "$PLAY_PX",
+        "--src-root",
+        "$QUALITY_ROOT"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/android/build-release.sh:120",
+      "has": "node \"$ROOT/scripts/android/make-asset-packs.mjs\" --builtin \"$PLAY_PX\"",
+      "also_in": [
+        "scripts/android/build-release.sh:66"
+      ],
+      "what": "Puts the exercise animations into the Android project as asset packs before the Google Play bundle is built; with --clean the same script takes them out again.",
+      "in_daodan": "not measured",
+      "note": "It needs the private archive of the licensed media."
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bash",
+        "scripts/brand/build.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/brand/build.sh:4",
+      "has": "bash scripts/brand/build.sh",
+      "what": "Rebuilds the logos, pictures, guidelines and archive of the brand page of the website.",
+      "in_daodan": "not measured",
+      "note": "It rewrites files kept in the repository. It needs Chrome and the fonts."
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/media/build-media.py",
+        "/path/to/opengym-media",
+        "[--jobs",
+        "6]",
+        "[--only",
+        "0001,0002]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/media/build-media.py:6",
+      "has": "python3 -I scripts/media/build-media.py /path/to/opengym-media [--jobs 6] [--only 0001,0002]",
+      "also_in": [
+        "scripts/media/build-app-webp.py:5"
+      ],
+      "what": "Makes the exercise stills and animations that the web and Android apps ship from the private archive; build-app-webp.py makes those of the Android app as WebP.",
+      "in_daodan": "not measured",
+      "note": "Run by hand by the maintainer, who has the licensed media."
+    },
+    {
+      "kind": "prepares",
+      "unit": "App",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/media/make-pack-manifests.mjs",
+        "<out>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/APP_STORES.md:135",
+      "has": "node scripts/media/make-pack-manifests.mjs <out>",
+      "from_docs": true,
+      "also_in": [
+        "docs/MOBILE.md:387"
+      ],
+      "what": "Writes the lists and manifests from which the asset packs of the iOS app are packaged.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/site/apply-template.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/site/apply-template.mjs:2",
+      "has": "node scripts/site/apply-template.mjs",
+      "what": "Writes the shared header, contents and footer into the pages of the website.",
+      "in_daodan": "not measured",
+      "note": "It rewrites files kept in the repository. With --check it only fails when a page is out of date."
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/store/feature-graphic.mjs",
+        "<out.png>",
+        "<phone-shot.png>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/store/feature-graphic.mjs:5",
+      "has": "node scripts/store/feature-graphic.mjs <out.png> <phone-shot.png>",
+      "what": "Draws the banner of the Google Play page with headless Chrome.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "sh",
+        "docs/diagrams/render.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/diagrams/render.sh:4",
+      "has": "sh docs/diagrams/render.sh",
+      "what": "Renders the Mermaid diagrams of the documentation to pictures in a light and a dark version.",
+      "in_daodan": "not measured",
+      "note": "It rewrites files kept in the repository."
+    },
+    {
+      "kind": "prepares",
+      "unit": "cloudflare",
+      "root": ".",
+      "argv": [
+        "bash",
+        "website/build-images.sh",
+        "dist/img"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloudflare/build.sh:18",
+      "has": "bash website/build-images.sh dist/img",
+      "what": "Makes the pictures of the website in the sizes it serves, before the site is published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "npx",
+        "--yes",
+        "@redocly/cli",
+        "lint",
+        "api/openapi.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/API.md:13",
+      "has": "npx --yes @redocly/cli lint api/openapi.yaml",
+      "from_docs": true,
+      "what": "Lints the OpenAPI description of the API.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "ps"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/SELF_HOSTING.md:46",
+      "has": "docker compose ps",
+      "from_docs": true,
+      "what": "Shows the state of the running containers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "logs",
+        "-f"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/SELF_HOSTING.md:50",
+      "has": "docker compose logs -f",
+      "from_docs": true,
+      "what": "Follows the logs of the running containers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/SELF_HOSTING.md:50",
+      "has": "docker compose down",
+      "from_docs": true,
+      "what": "Stops and removes the running containers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "trivy",
+        "image",
+        "--scanners",
+        "vuln",
+        "--severity",
+        "HIGH,CRITICAL",
+        "--ignore-unfixed",
+        "--exit-code",
+        "1",
+        "$REF"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".gitlab-ci.yml:770",
+      "has": "trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1",
+      "also_in": [
+        ".gitlab-ci.yml:769"
+      ],
+      "what": "Scans the published API and web images for serious vulnerabilities, after writing the list of their components.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "renovate"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".gitlab-ci.yml:930",
+      "has": "renovate",
+      "what": "Opens merge requests that update the dependencies, on a schedule of GitLab.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cla.yml:30",
+      "has": "contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08",
+      "also_in": [
+        ".github/workflows/cla-issue.yml:35"
+      ],
+      "what": "Checks that the authors of a pull request have signed the contributor agreement; a second workflow records the signatures left as comments on an issue.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "opengym-zepp",
+      "root": "watch-zepp",
+      "argv": [
+        "node",
+        "zepp-strings.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "watch-zepp/package.json:11",
+      "has": "node zepp-strings.mjs",
+      "also_in": [
+        "docs/ZEPP_OS.md:130",
+        "docs/ZEPP_OS.md:140"
+      ],
+      "what": "Writes the texts of the Zepp OS watch app from those of the Wear OS app.",
+      "in_daodan": "not measured",
+      "note": "It rewrites files kept in the repository."
+    },
+    {
+      "kind": "checks",
+      "unit": "frontend/garmin",
+      "root": "frontend/garmin",
+      "argv": [
+        "node",
+        "check.mjs",
+        "$SDK"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/GARMIN.md:387",
+      "has": "node check.mjs",
+      "from_docs": true,
+      "also_in": [
+        ".github/workflows/test.yml:187",
+        "docs/GARMIN.md:8",
+        "docs/GARMIN.md:491"
+      ],
+      "what": "Checks the sources, the texts and the manifest of the Garmin app without the Garmin compiler; CI runs it without the SDK.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "frontend/garmin",
+      "root": ".",
+      "argv": [
+        "node",
+        "frontend/garmin/garmin-strings.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/GARMIN.md:458",
+      "has": "node frontend/garmin/garmin-strings.mjs",
+      "from_docs": true,
+      "what": "Writes the texts of the Garmin app in the languages that both the app and Connect IQ speak, mostly from the texts of the Wear OS app and for a few words from the translations of the app.",
+      "in_daodan": "not measured",
+      "note": "It rewrites files kept in the repository."
+    },
+    {
+      "kind": "prepares",
+      "unit": "frontend/garmin",
+      "root": ".",
+      "argv": [
+        "node",
+        "frontend/garmin/stand-in-devices.mjs",
+        "$SDK",
+        "<home>/.Garmin/ConnectIQ/Devices"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/GARMIN.md:448",
+      "has": "node frontend/garmin/stand-in-devices.mjs",
+      "from_docs": true,
+      "what": "Writes stand-in device files, so that the Garmin app can be compiled without a Garmin login.",
+      "in_daodan": "not measured",
+      "note": "The memory limits in them are guesses."
+    },
+    {
+      "kind": "debug",
+      "unit": "frontend/garmin",
+      "root": "frontend/garmin",
+      "argv": [
+        "sim/run.sh",
+        "key",
+        "fr55",
+        "enter"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/GARMIN.md:417",
+      "has": "sim/run.sh key fr55 enter",
+      "from_docs": true,
+      "also_in": [
+        "docs/GARMIN.md:418",
+        "docs/GARMIN.md:419",
+        "frontend/garmin/sim/run.sh:12",
+        "frontend/garmin/sim/run.sh:13"
+      ],
+      "what": "Drives by hand the app in the running simulator: presses a button, and with the sister actions taps, swipes and takes pictures of the screen or the window.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "frontend/garmin",
+      "root": "frontend/garmin",
+      "argv": [
+        "sim/run.sh",
+        "long",
+        "<dev>",
+        "[n]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/garmin/sim/run.sh:17",
+      "has": "sim/run.sh long <dev> [n]",
+      "also_in": [
+        "docs/GARMIN.md:15"
+      ],
+      "runner": "monkeydo",
+      "what": "Builds and loads the app in the simulator, plays a long workout and measures the peak of the memory.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "frontend/garmin",
+      "root": "frontend/garmin",
+      "argv": [
+        "sim/run.sh",
+        "stop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/GARMIN.md:420",
+      "has": "sim/run.sh stop",
+      "from_docs": true,
+      "also_in": [
+        "frontend/garmin/sim/run.sh:18"
+      ],
+      "what": "Stops the simulator and the display that the script started.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ":wear",
+      "root": "frontend/android",
+      "argv": [
+        "node",
+        "wear/wear-strings.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/WEAR_OS.md:180",
+      "has": "node wear/wear-strings.mjs",
+      "from_docs": true,
+      "also_in": [
+        "frontend/android/wear/wear-strings.mjs:8"
+      ],
+      "what": "Writes the texts of the Wear OS app from the translations of the app and of the Apple Watch.",
+      "in_daodan": "not measured",
+      "note": "It rewrites files kept in the repository."
+    },
+    {
+      "kind": "maintains",
+      "unit": "App",
+      "root": ".",
+      "argv": [
+        "node",
+        "frontend/ios/ci/voice-strings.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/MOBILE.md:675",
+      "has": "node frontend/ios/ci/voice-strings.mjs",
+      "from_docs": true,
+      "also_in": [
+        "frontend/ios/ci/voice-strings.mjs:13"
+      ],
+      "what": "Writes the texts of the Siri commands of the iOS app and of the Android launcher shortcuts in every language.",
+      "in_daodan": "not measured",
+      "note": "It rewrites files kept in the repository."
+    },
+    {
+      "kind": "maintains",
+      "unit": "App",
+      "root": ".",
+      "argv": [
+        "node",
+        "frontend/ios/ci/watch-strings.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/ios/ci/watch-strings.mjs:7",
+      "has": "node frontend/ios/ci/watch-strings.mjs",
+      "what": "Writes the texts of the Apple Watch app in every language.",
+      "in_daodan": "not measured",
+      "note": "It rewrites files kept in the repository."
+    },
+    {
+      "kind": "maintains",
+      "unit": "App",
+      "root": ".",
+      "argv": [
+        "node",
+        "frontend/ios/ci/widget-strings.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/ios/ci/widget-strings.mjs:8",
+      "has": "node frontend/ios/ci/widget-strings.mjs",
+      "what": "Writes the texts of the iOS widgets in every language.",
+      "in_daodan": "not measured",
+      "note": "It rewrites files kept in the repository."
+    },
+    {
+      "kind": "maintains",
+      "unit": "opengym",
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "port-forward",
+        "svc/opengym",
+        "8080:80"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "helm/README.md:94",
+      "has": "kubectl port-forward svc/opengym 8080:80",
+      "from_docs": true,
+      "what": "Opens a local port on the installed service, to try the chart in a browser.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "opengym",
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "-n",
+        "fitness",
+        "delete",
+        "deployment/opengym",
+        "service/opengym",
+        "httproute/opengym",
+        "certificate/opengym-tls",
+        "referencegrant/allow-gateway"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "helm/README.md:153",
+      "has": "kubectl -n fitness delete deployment/opengym service/opengym httproute/opengym",
+      "from_docs": true,
+      "what": "Deletes the resources of the plain Kubernetes installation before the chart takes over; the claim that holds the data stays.",
+      "in_daodan": "not measured",
+      "note": "The site is unreachable until the chart is installed."
     }
   ],
   "environment": [
@@ -4475,6 +5770,16 @@
           "where": "ci",
           "at": ".gitlab-ci.yml:425",
           "how": "literal"
+        },
+        {
+          "at": "api/test/helpers.mjs:49",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "api/test/warmup.test.js:8",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Filesystem directory storing db.json, per-user state JSON files, media, coach data, and audit logs."
@@ -4969,7 +6274,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:79",
+      "read_in": null,
       "required": false,
       "feature": "remote HTTP MCP container",
       "default_in": null,
@@ -4985,7 +6290,7 @@
           "how": "literal"
         }
       ],
-      "what": "Docker Compose profile selector enabling optional services such as mcp."
+      "what": "Docker Compose profile selector enabling optional services such as mcp. Docker Compose itself reads it and starts the services whose profiles it lists."
     },
     {
       "name": "API_TARGET",
@@ -5073,6 +6378,86 @@
         {
           "where": "script",
           "at": "frontend/package.json:9",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/channel.test.js:6",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/health-sync.read.test.js:7",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/health-sync.test.js:6",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/live-activity.test.js:7",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/mobile.listener.test.js:18",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/mobile.remote-file.test.js:28",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/rest-alert.native.test.js:11",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/sound.test.js:209",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/system-bars.test.js:8",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/widget-logger.test.js:7",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/widgets.test.js:7",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/store/useStore.adopt-hold.test.jsx:17",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/store/useStore.media-backup.test.jsx:9",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/store/useStore.mobile-durable.test.jsx:11",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/store/useStore.mobile-remote.test.jsx:18",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/store/useStore.stale-sync-server.test.jsx:14",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -6327,6 +7712,11 @@
           "where": "template",
           "at": ".env.example:310",
           "how": "literal"
+        },
+        {
+          "at": "api/test/chatgpt-plan.test.js:10",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Enables the preview ChatGPT plan OAuth sign-in flow for AI Coach."
@@ -6347,7 +7737,18 @@
       "required": false,
       "feature": "deterministic AI Coach test fixture adapter",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "api/test/coach-limits.test.js:164",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "api/test/jobs.test.js:72",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Selects the in-repo deterministic fixture adapter when testing AI Coach flows."
     },
     {
@@ -7112,6 +8513,16 @@
           "where": "docs",
           "at": "mcp/README.md:40",
           "how": "literal"
+        },
+        {
+          "at": "mcp/test/log-workout.e2e.test.js:66",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "mcp/test/state.test.js:36",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Path to a local openGym data directory read directly by the stdio MCP server."
@@ -7139,6 +8550,21 @@
           "where": "docs",
           "at": "mcp/README.md:40",
           "how": "variable"
+        },
+        {
+          "at": "mcp/test/log-workout.e2e.test.js:67",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "mcp/test/state.test.js:37",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "mcp/test/write-tools.test.js:247",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "User profile ID selected by the stdio MCP server when multiple profiles exist in OPENGYM_DATA."
@@ -7521,7 +8947,13 @@
       "read_in": "frontend/src/lib/exercises.js:194",
       "required": false,
       "default_in": "frontend/src/lib/exercises.js:194",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "frontend/src/lib/media-prefetch.test.js:39",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Address, baked in at build time, from which the app loads the still pictures of the exercises."
     },
     {
@@ -7536,7 +8968,13 @@
       "read_in": "frontend/src/lib/exercises.js:195",
       "required": false,
       "default_in": "frontend/src/lib/exercises.js:195",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "frontend/src/lib/media-prefetch.test.js:40",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Address, baked in at build time, from which the app loads the exercise animations."
     },
     {
@@ -7565,6 +9003,21 @@
           "where": "docs",
           "at": "docs/APP_STORES.md:104",
           "how": "literal"
+        },
+        {
+          "at": "frontend/src/components/Animations.test.jsx:12",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/exercises.clip-ext.test.js:17",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/print-pictures.test.js:42",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Set to webp in the store builds: the animations are animated WebP files instead of MP4."
@@ -7591,6 +9044,11 @@
           "where": "docs",
           "at": "docs/APP_STORES.md:104",
           "how": "variable"
+        },
+        {
+          "at": "frontend/src/lib/print-pictures.test.js:41",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Size in pixels of the animations packed into an app build, 180 when unset."
@@ -7842,6 +9300,16 @@
           "where": "script",
           "at": "contrib/nix/frontend.nix:30",
           "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/season-clock.build.test.js:12",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/season-clock.build.test.js:17",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Node mode read by libraries and by Vite. The images and the Nix packages set it to production."
@@ -8085,6 +9553,46 @@
           "where": "ci",
           "at": ".github/workflows/audit.yml:94",
           "how": "reference"
+        },
+        {
+          "at": "frontend/src/lib/import-apps.test.js:9",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "frontend/src/lib/seasonal.test.js:21",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/streak.test.js:103",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "frontend/src/lib/voice.test.js:122",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "frontend/src/lib/voice.test.js:126",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/wrapped.test.js:25",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "frontend/src/lib/wrapped.test.js:43",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "mcp/test/tools.test.js:950",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Time zone of the test process, which the scheduled audit changes."
@@ -8814,14 +10322,15 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "scripts/android/gym-reminder-emulator.sh:7",
-        "scripts/android/gym-reminder-approach-emulator.sh:4"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Device that adb talks to, read by adb itself."
+      "what": "Device that adb talks to, read by adb itself.",
+      "documented_in": [
+        "scripts/android/gym-reminder-emulator.sh:7",
+        "scripts/android/gym-reminder-approach-emulator.sh:4"
+      ]
     },
     {
       "name": "OPENGYM_DATA_DIR",
@@ -9536,7 +11045,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".gitlab-ci.yml:769",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -9557,7 +11066,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".gitlab-ci.yml:769",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -9578,7 +11087,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".gitlab-ci.yml:769",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9588,7 +11097,7 @@
           "how": "literal"
         }
       ],
-      "what": "Folder of the vulnerability database of Trivy, kept between the jobs."
+      "what": "Folder of the vulnerability database of Trivy, kept between the jobs. Trivy itself reads it."
     },
     {
       "name": "TRIVY_NO_PROGRESS",
@@ -9599,7 +11108,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".gitlab-ci.yml:769",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9609,7 +11118,7 @@
           "how": "literal"
         }
       ],
-      "what": "Hides the progress bars of Trivy in the job log."
+      "what": "Hides the progress bars of Trivy in the job log. Trivy itself reads it."
     },
     {
       "name": "RENOVATE_PLATFORM",
@@ -9620,7 +11129,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".gitlab-ci.yml:930",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9641,7 +11150,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".gitlab-ci.yml:930",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9651,7 +11160,7 @@
           "how": "reference"
         }
       ],
-      "what": "Address of the GitLab interface that Renovate calls."
+      "what": "Address of the GitLab interface that Renovate calls. Renovate itself reads it."
     },
     {
       "name": "RENOVATE_AUTODISCOVER",
@@ -9662,7 +11171,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".gitlab-ci.yml:930",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9672,7 +11181,7 @@
           "how": "literal"
         }
       ],
-      "what": "Keeps Renovate from looking for other projects."
+      "what": "Keeps Renovate from looking for other projects. Renovate itself reads it."
     },
     {
       "name": "RENOVATE_REPOSITORIES",
@@ -9683,7 +11192,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".gitlab-ci.yml:930",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9693,7 +11202,7 @@
           "how": "reference"
         }
       ],
-      "what": "The project that Renovate updates."
+      "what": "The project that Renovate updates. Renovate itself reads it."
     },
     {
       "name": "RENOVATE_ONBOARDING",
@@ -9704,7 +11213,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".gitlab-ci.yml:930",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9714,7 +11223,7 @@
           "how": "literal"
         }
       ],
-      "what": "Keeps Renovate from proposing a first configuration."
+      "what": "Keeps Renovate from proposing a first configuration. Renovate itself reads it."
     },
     {
       "name": "RENOVATE_REQUIRE_CONFIG",
@@ -9725,7 +11234,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".gitlab-ci.yml:930",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9735,7 +11244,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes Renovate stop when the project has no configuration of its own."
+      "what": "Makes Renovate stop when the project has no configuration of its own. Renovate itself reads it."
     },
     {
       "name": "LOG_LEVEL",
@@ -9746,7 +11255,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".gitlab-ci.yml:930",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9756,7 +11265,7 @@
           "how": "literal"
         }
       ],
-      "what": "Detail of the log of the Renovate job."
+      "what": "Detail of the log of the Renovate job. Renovate itself reads it."
     },
     {
       "name": "DOCKER_HOST",
@@ -9768,10 +11277,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".gitlab-ci.yml:346",
-        ".gitlab-ci.yml:395"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9793,10 +11299,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".gitlab-ci.yml:346",
-        ".gitlab-ci.yml:395"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9806,7 +11309,7 @@
           "how": "literal"
         }
       ],
-      "what": "Folder in which the Docker service of the GitLab jobs writes its certificates."
+      "what": "Folder in which the Docker service of the GitLab jobs writes its certificates. The program of the Docker-in-Docker image reads it."
     },
     {
       "name": "DOCKER_TLS_VERIFY",
@@ -9818,10 +11321,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".gitlab-ci.yml:346",
-        ".gitlab-ci.yml:395"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9831,7 +11331,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes the docker command check the certificate of the Docker service."
+      "what": "Makes the docker command check the certificate of the Docker service. The docker command reads it."
     },
     {
       "name": "DOCKER_CERT_PATH",
@@ -9843,10 +11343,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".gitlab-ci.yml:346",
-        ".gitlab-ci.yml:395"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9889,7 +11386,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".gitlab-ci.yml:548",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9911,10 +11408,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/audit.yml:128",
-        ".github/workflows/audit.yml:134"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9936,10 +11430,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/audit.yml:128",
-        ".github/workflows/audit.yml:134"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9949,13 +11440,19 @@
           "how": "literal"
         }
       ],
-      "what": "Lets faketime move only the wall clock, so that the timers keep their pace."
+      "what": "Lets faketime move only the wall clock, so that the timers keep their pace. The preloaded faketime library reads it."
     },
     {
       "name": "GITHUB_STEP_SUMMARY",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "release",
+        "checks"
+      ],
       "read_in": [
         ".github/workflows/audit.yml:59",
         ".github/workflows/audit.yml:139",
@@ -10006,7 +11503,12 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/docker-publish.yml:70",
         ".github/workflows/docker-publish.yml:81",
@@ -10039,7 +11541,11 @@
       "name": "GITHUB_SHA",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release",
+        "checks"
+      ],
       "read_in": [
         ".github/workflows/docker-publish.yml:79",
         ".github/workflows/docker-publish.yml:82",
@@ -10056,7 +11562,9 @@
       "name": "RUNNER_TEMP",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds"
+      ],
       "read_in": ".github/workflows/test.yml:357",
       "required": false,
       "default_in": null,
@@ -10605,32 +12113,14 @@
     {
       "class": "other_kind",
       "unit": "opengym-frontend",
-      "what": "Checks and generators of the web app outside the command kinds: check:native-localizations (frontend/package.json:15), pdf:check (frontend/package.json:14), check-season-clock.mjs, check-mobile-bundle.mjs, check-app-media.mjs, check-bundle-syntax.mjs, bundle-size.mjs, check-locales.mjs, check-source-strings.mjs, pt-br-inheritance-fingerprint.mjs, app-icons.mjs, sw-stamp.mjs in frontend/scripts/. Also the checks inside the built web image (.gitlab-ci.yml:482-490) and the icon generator npx @capacitor/assets generate (docs/MOBILE.md:725).",
-      "why": "They check translations, bundles and PDF pages or write icons. npm test and npm run build:mobile already call some of them."
-    },
-    {
-      "class": "other_kind",
-      "unit": "gym-api",
-      "what": "Scripts of the API outside the command kinds: api/scripts/check-core-loadable.mjs, api/recover.js and the four text generators api/scripts/build-checkin-copy.mjs, build-nudge-copy.mjs, build-trainer-copy.mjs, build-wrapped-copy.mjs. Also the checks that CI runs inside the built images: which runtimes they hold, the sandbox and the unprivileged user (.github/workflows/test.yml:424-493, .gitlab-ci.yml:401-456).",
-      "why": "The first checks that modules load, recover.js opens an account from the server console through the admin socket, the others write the texts of the notifications."
-    },
-    {
-      "class": "other_kind",
-      "unit": "opengym-mcp",
-      "what": "Scripts of the MCP server outside the command kinds: npm run check:node-loadable (mcp/package.json:15) and mcp/scripts/pair.mjs.",
-      "why": "The first checks that modules load under Node alone. The second exchanges a pairing code for a token: it is described among the logins."
+      "what": "frontend/scripts/sw-stamp.mjs.",
+      "why": "It is a module that the Vite configuration and a test import, not a command."
     },
     {
       "class": "other_kind",
       "unit": ".",
-      "what": "Checks, reports, generators and maintenance of the repository outside the command kinds: catalogue/build.mjs --check (.github/workflows/test.yml:333), build-coach-assets.mjs --check (test.yml:247), build-api-docs.mjs --check (test.yml:251), catalogue/validate.mjs, check-media.mjs, media-hashes.mjs, migration-check.mjs and the import scripts of scripts/catalogue/, routines/validate.mjs, ci/deps-audit.mjs (audit.yml:47), ci/release-check.mjs (release-check.yml:34), ci/test-audit.mjs, ci/test-report.mjs, ci/fork-mr-pipelines.py (.gitlab-ci.yml:954), build-hevy-id-map.mjs, build-coach-library.mjs, de-name-rules.mjs, android/check-fdroid.sh (test.yml:534), android/check-offline.sh (test.yml:537), android/make-asset-packs.mjs, the generators of scripts/brand/, scripts/media/, scripts/site/ and scripts/store/, docs/diagrams/render.sh and website/build-images.sh. Also npm outdated (audit.yml:56), the checks of a GitLab release tag (.gitlab-ci.yml:121-141), the linter of the API description (docs/API.md:13) and the docker compose ps, logs and down of the running stack (docs/SELF_HOSTING.md:46-50).",
-      "why": "They check committed files, scan or report, or write data, pictures and documents by hand. The Trivy scan (.gitlab-ci.yml:769), Renovate (.gitlab-ci.yml:930) and the contributor agreement workflows are of the same sort."
-    },
-    {
-      "class": "other_kind",
-      "unit": "opengym-zepp",
-      "what": "Localization helper script outside the five command kinds: npm run strings (node zepp-strings.mjs).",
-      "why": "Synchronizes Zepp OS watch translation strings."
+      "what": "The one-off scripts import-legacy.mjs, import-drafts.mjs, import-names.mjs and drafts-from-pack.py of scripts/catalogue/; scripts/brand/page.py; build-coach-library.mjs, de-name-rules.mjs and scripts/site/ref-template.mjs.",
+      "why": "The first four filled the catalogue once and are kept for the record. page.py writes the brand page, but only its description says so and no line holds its command. build-coach-library.mjs only forwards to build-coach-assets.mjs, and the last two are modules that other files import."
     },
     {
       "class": "external_account_required",
@@ -10675,24 +12165,6 @@
       "why": "docs/ZEPP_OS.md:132 says npx zeus preview needs a Zepp developer account login."
     },
     {
-      "class": "other_kind",
-      "unit": "frontend/garmin",
-      "what": "Checks and tools of the Garmin app outside the command kinds: check.mjs (.github/workflows/test.yml:187, docs/GARMIN.md:387), garmin-strings.mjs, stand-in-devices.mjs and the key, tap, swipe, shot, window, long and stop actions of sim/run.sh.",
-      "why": "check.mjs reads the sources and the manifest without running anything. The others write translations or drive a simulator that already runs."
-    },
-    {
-      "class": "other_kind",
-      "unit": ":wear",
-      "what": "Translation generator of the Wear OS app: frontend/android/wear/wear-strings.mjs (docs/WEAR_OS.md:180).",
-      "why": "It writes the string resources from the translations of the app."
-    },
-    {
-      "class": "other_kind",
-      "unit": "App",
-      "what": "Translation generators of the iOS and Apple Watch apps: voice-strings.mjs, watch-strings.mjs and widget-strings.mjs in frontend/ios/ci/.",
-      "why": "They write string files from the translations of the app."
-    },
-    {
       "class": "not_established",
       "unit": ":app",
       "what": "The upload of the signed APK to GitLab's package registry.",
@@ -10711,20 +12183,14 @@
       "why": "F-Droid builds the release tag from its own recipe, kept in the fdroiddata repository (docs/APP_STORES.md:77-81)."
     },
     {
-      "what": "Maintenance of a Helm or Kubernetes installation outside the command kinds: kubectl port-forward to try the chart (helm/README.md:94) and the kubectl delete of the resources that the chart takes over (helm/README.md:153).",
-      "why": "They look at or clean an installation that already runs. The install, upgrade and test commands are listed.",
-      "class": "other_kind",
-      "unit": "opengym"
-    },
-    {
       "what": "Names left out of the environment: the ones that GitHub Actions and GitLab describe a run with (CI_COMMIT_*, CI_PIPELINE_SOURCE, CI_PROJECT_DIR, GITHUB_*, RUNNER_TEMP), the ones a job makes for its own steps (IMAGE, CONTEXT, DOCKERFILE, IMAGE_TAG, UDID, TAG, NODE_VERSION) and the build flags of Vite (DEV, PROD, MODE).",
       "why": "Nobody chooses their value when the project is started or built. They exist only while the pipeline or the bundler runs.",
       "class": "not_established",
       "unit": null
     },
     {
-      "what": "Names that the server writes only into the process of an AI provider: ANTHROPIC_API_KEY, CLAUDE_CODE_OAUTH_TOKEN, CODEX_API_KEY, CODEX_HOME and CHATGPT_ACCESS_TOKEN.",
-      "why": "api/coach/config.js:349-363 builds that environment from the credential stored in the app. Setting them on the server has no effect.",
+      "what": "The names that the server writes only into the process of an AI provider: ANTHROPIC_API_KEY, CLAUDE_CODE_OAUTH_TOKEN, CODEX_API_KEY, CODEX_HOME and CHATGPT_ACCESS_TOKEN.",
+      "why": "They are variables, not commands: api/coach/config.js:349-363 builds that environment from the credential stored in the app, and setting them on the server has no effect.",
       "class": "other_kind",
       "unit": "gym-api"
     }

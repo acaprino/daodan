@@ -1418,7 +1418,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "opentelemetry-demo",
       "targets": [
         "github.com/open-telemetry/opentelemetry-demo/src/checkout",
@@ -1459,7 +1459,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "opentelemetry-demo",
       "targets": [
         "github.com/open-telemetry/opentelemetry-demo/src/checkout",
@@ -1481,7 +1481,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "opentelemetry-demo",
       "targets": [
         "github.com/open-telemetry/opentelemetry-demo/src/checkout",
@@ -1507,7 +1507,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "opentelemetry-demo",
       "targets": [
         "github.com/open-telemetry/opentelemetry-demo/src/checkout",
@@ -1553,7 +1553,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "opentelemetry-demo",
       "targets": [
         "currency",
@@ -1607,7 +1607,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "opentelemetry-demo",
       "targets": [
         "frontend"
@@ -1713,7 +1713,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "opentelemetry-demo",
       "targets": [
         "github.com/open-telemetry/opentelemetry-demo/src/checkout",
@@ -1738,7 +1738,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "opentelemetry-demo",
       "targets": [
         "frontend",
@@ -2777,7 +2777,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
       "root": "src/checkout",
       "argv": [
@@ -3755,7 +3755,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "frontend",
       "root": "src/frontend",
       "argv": [
@@ -4715,7 +4715,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
       "root": "src/product-catalog",
       "argv": [
@@ -4729,7 +4729,7 @@
       "has": "go generate ./...",
       "from_docs": true,
       "configured_in": "src/product-catalog/main.go:5",
-      "what": "Generates the protobuf code of the product catalog.",
+      "what": "Generates the protobuf code and the typed feature flag accessors (flags/flags_gen.go) of the product catalog.",
       "in_daodan": "not measured"
     },
     {
@@ -6569,6 +6569,848 @@
       "inside": "Makefile",
       "what": "The line of make build-multiplatform-and-push.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "make",
+        "all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:58",
+      "has": "all: install-tools markdownlint misspell yamllint",
+      "what": "Installs the tools of the repository, then runs the checks of Markdown style, spelling and YAML.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "$(MISSPELL)",
+        "-error",
+        "$(ALL_DOCS)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:68",
+      "has": "$(MISSPELL) -error $(ALL_DOCS)",
+      "also_in": [
+        ".github/workflows/checks.yml:76"
+      ],
+      "what": "Checks the spelling of the Markdown pages with misspell and fails on an error (make misspell).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "$(MISSPELL)",
+        "-w",
+        "$(ALL_DOCS)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:72",
+      "has": "$(MISSPELL) -w $(ALL_DOCS)",
+      "what": "Corrects the spelling errors of the Markdown pages with misspell (make misspell-correction).",
+      "in_daodan": "not measured",
+      "note": "It rewrites the pages."
+    },
+    {
+      "kind": "checks",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "npx",
+        "--no",
+        "-p",
+        "markdownlint-cli",
+        "markdownlint",
+        "-c",
+        ".markdownlint.yaml",
+        "$$f"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:79",
+      "has": "npx --no -p markdownlint-cli markdownlint -c .markdownlint.yaml $$f",
+      "also_in": [
+        ".github/workflows/checks.yml:48"
+      ],
+      "what": "Lints every Markdown page with markdownlint, one page at a time (make markdownlint).",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "yamllint",
+        "--version",
+        ">/dev/null",
+        "2>&1",
+        "||",
+        "pip",
+        "install",
+        "-U",
+        "yamllint~=$(YAMLLINT_VERSION)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:86",
+      "has": "yamllint --version >/dev/null 2>&1 || pip install -U yamllint~=$(YAMLLINT_VERSION)",
+      "also_in": [
+        ".github/workflows/checks.yml:63"
+      ],
+      "what": "Installs yamllint with pip when it is missing, for the YAML lint (make install-yamllint).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "yamllint",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:90",
+      "has": "yamllint .",
+      "also_in": [
+        ".github/workflows/checks.yml:65"
+      ],
+      "what": "Lints the YAML files of the repository with yamllint (make yamllint).",
+      "in_daodan": "not measured",
+      "note": "CI adds the options -f github --strict."
+    },
+    {
+      "kind": "checks",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "$(ADDLICENSE)",
+        "-check",
+        "-c",
+        "The OpenTelemetry Authors",
+        "-l",
+        "apache",
+        "-s=only",
+        "-y",
+        "\"\"",
+        "-ignore",
+        "node_modules/**",
+        "-ignore",
+        ".expo/**",
+        "-ignore",
+        "Pods/**",
+        "-ignore",
+        ".chloggen/**",
+        "-ignore",
+        "**/extras/**",
+        "-ignore",
+        "**/vendor/**",
+        "-ignore",
+        "**/.venv/**",
+        "-ignore",
+        "**/dist/**",
+        "-ignore",
+        "**/build/**",
+        "-ignore",
+        "**/*_pb2.py",
+        "-ignore",
+        "**/*_pb2_grpc.py",
+        "-ignore",
+        "**/genproto/**",
+        "-ignore",
+        "**/protos/*.ts",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:95",
+      "has": "$(ADDLICENSE) -check -c \"The OpenTelemetry Authors\" -l apache -s=only -y \"\"",
+      "also_in": [
+        ".github/workflows/checks.yml:128"
+      ],
+      "what": "Checks that the sources carry the licence header (make checklicense).",
+      "in_daodan": "not measured",
+      "note": "The following lines of the recipe name the folders it skips."
+    },
+    {
+      "kind": "maintains",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "$(ADDLICENSE)",
+        "-c",
+        "The OpenTelemetry Authors",
+        "-l",
+        "apache",
+        "-s=only",
+        "-y",
+        "\"\"",
+        "-ignore",
+        "node_modules/**",
+        "-ignore",
+        ".expo/**",
+        "-ignore",
+        "Pods/**",
+        "-ignore",
+        ".chloggen/**",
+        "-ignore",
+        "**/extras/**",
+        "-ignore",
+        "**/vendor/**",
+        "-ignore",
+        "**/.venv/**",
+        "-ignore",
+        "**/dist/**",
+        "-ignore",
+        "**/build/**",
+        "-ignore",
+        "**/*_pb2.py",
+        "-ignore",
+        "**/*_pb2_grpc.py",
+        "-ignore",
+        "**/genproto/**",
+        "-ignore",
+        "**/protos/*.ts",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:114",
+      "has": "$(ADDLICENSE) -c \"The OpenTelemetry Authors\" -l apache -s=only -y \"\"",
+      "what": "Adds the licence header to the sources that lack it (make addlicense).",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources."
+    },
+    {
+      "kind": "checks",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "lychee",
+        "--config",
+        ".github/lychee.toml",
+        "--cache",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:133",
+      "has": "lychee --config .github/lychee.toml --cache .",
+      "also_in": [
+        ".github/workflows/checks.yml:95"
+      ],
+      "what": "Checks the links of the repository with lychee (make checklinks).",
+      "in_daodan": "not measured",
+      "note": "CI runs the same check through the action lycheeverse/lychee-action."
+    },
+    {
+      "kind": "checks",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "make",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:137",
+      "has": "check: misspell markdownlint checklicense checklinks chlog-validate",
+      "what": "Runs the checks of spelling, Markdown style, licence headers, links and changelog fragments.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "make",
+        "fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:142",
+      "has": "fix: misspell-correction",
+      "what": "Runs the automatic corrections of the repository, today only the correction of the spelling.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the pages."
+    },
+    {
+      "kind": "maintains",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "$(CHLOGGEN)",
+        "new",
+        "--config",
+        "$(CHLOGGEN_CONFIG)",
+        "--filename",
+        "$(FILENAME)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:150",
+      "has": "$(CHLOGGEN) new --config $(CHLOGGEN_CONFIG) --filename $(FILENAME)",
+      "also_in": [
+        "CONTRIBUTING.md:324"
+      ],
+      "what": "Creates a changelog fragment named after the current branch, for the contributor to fill in (make chlog-new).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "$(CHLOGGEN)",
+        "validate",
+        "--config",
+        "$(CHLOGGEN_CONFIG)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:155",
+      "has": "$(CHLOGGEN) validate --config $(CHLOGGEN_CONFIG)",
+      "also_in": [
+        ".github/workflows/checks.yml:145",
+        "CONTRIBUTING.md:329"
+      ],
+      "what": "Checks that every changelog fragment of .chloggen is well formed (make chlog-validate).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "$(CHLOGGEN)",
+        "update",
+        "--config",
+        "$(CHLOGGEN_CONFIG)",
+        "--dry"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:160",
+      "has": "$(CHLOGGEN) update --config $(CHLOGGEN_CONFIG) --dry",
+      "also_in": [
+        "CONTRIBUTING.md:330"
+      ],
+      "what": "Prints the changelog that the current fragments would give, without writing it (make chlog-preview).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "$(CHLOGGEN)",
+        "update",
+        "--config",
+        "$(CHLOGGEN_CONFIG)",
+        "--version",
+        "$(VERSION)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:167",
+      "has": "$(CHLOGGEN) update --config $(CHLOGGEN_CONFIG) --version $(VERSION)",
+      "also_in": [
+        "CONTRIBUTING.md:470"
+      ],
+      "what": "Folds the changelog fragments into CHANGELOG.md under the given version and deletes them, during a release (make chlog-update).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "rm",
+        "otel-demo-builder"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:203",
+      "has": "docker buildx rm otel-demo-builder",
+      "what": "Removes the buildx builder of the multi-platform builds (make remove-multiplatform-builder).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "$(DOCKER_CMD)",
+        "rmi",
+        "$(shell $(DOCKER_CMD) images --filter=reference=\"ghcr.io/open-telemetry/demo:latest-*\" -q)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:220",
+      "has": "$(DOCKER_CMD) rmi $(shell $(DOCKER_CMD) images --filter=reference=\"ghcr.io/open-telemetry/demo:latest-*\" -q)",
+      "what": "Deletes the local images of the demo that are tagged latest (make clean-images).",
+      "in_daodan": "not measured",
+      "note": "The demo must be stopped first."
+    },
+    {
+      "kind": "maintains",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-rf",
+        "./src/{checkout,product-catalog}/genproto/oteldemo/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:299",
+      "has": "rm -rf ./src/{checkout,product-catalog}/genproto/oteldemo/",
+      "what": "Deletes the generated protobuf code of checkout and product-catalog and, with the next line, that of the frontend (make clean).",
+      "in_daodan": "not measured",
+      "note": "The deleted files are kept in the repository; make docker-generate-protobuf writes them again."
+    },
+    {
+      "kind": "checks",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "git",
+        "diff",
+        "--quiet"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:304",
+      "has": "git diff --quiet",
+      "also_in": [
+        ".github/workflows/component-build-images.yml:55"
+      ],
+      "what": "Fails when the working tree has changes, which tells that the generated protobuf code was not regenerated (make check-clean-work-tree).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "opentelemetry-demo",
+      "root": ".",
+      "argv": [
+        "$(DOCKER_COMPOSE_CMD)",
+        "$(DOCKER_COMPOSE_ENV)",
+        "$(DOCKER_COMPOSE_FILES)",
+        "down",
+        "--remove-orphans",
+        "--volumes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:383",
+      "has": "$(DOCKER_COMPOSE_CMD) $(DOCKER_COMPOSE_ENV) $(DOCKER_COMPOSE_FILES) down --remove-orphans --volumes",
+      "also_in": [
+        ".github/workflows/run-telemetry-tests.yml:172",
+        ".github/workflows/run-telemetry-tests.yml:218",
+        ".github/workflows/run-agentic-telemetry-tests.yml:198"
+      ],
+      "what": "Stops the demo and removes its containers and volumes; the next three lines do the same for the agent, profiling and test files (make stop).",
+      "in_daodan": "not measured",
+      "note": "It deletes the data of the volumes."
+    },
+    {
+      "kind": "maintains",
+      "unit": "src/ad",
+      "root": "src/ad",
+      "argv": [
+        "./gradlew",
+        "wrapper",
+        "--gradle-version",
+        "<new-version>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/ad/README.md:32",
+      "has": "./gradlew wrapper --gradle-version <new-version>",
+      "from_docs": true,
+      "also_in": [
+        "CONTRIBUTING.md:192"
+      ],
+      "what": "Moves the Gradle wrapper of the ad service to another version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+      "root": "src/checkout",
+      "argv": [
+        "go",
+        "get",
+        "-u",
+        "-t",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/checkout/README.md:46",
+      "has": "go get -u -t ./...",
+      "from_docs": true,
+      "what": "Updates all the Go dependencies of the service; go mod tidy on the next line then tidies the module files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
+      "root": "src/product-catalog",
+      "argv": [
+        "go",
+        "get",
+        "-u",
+        "-t",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/product-catalog/README.md:72",
+      "has": "go get -u -t ./...",
+      "from_docs": true,
+      "what": "Updates all the Go dependencies of the service; go mod tidy on the next line then tidies the module files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Accounting",
+      "root": "src/accounting",
+      "argv": [
+        "Update-Package",
+        "-ProjectName",
+        "Accounting"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/accounting/README.md:32",
+      "has": "Update-Package -ProjectName Accounting",
+      "from_docs": true,
+      "what": "Updates all the NuGet packages of the accounting service from the Package Manager console.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "system",
+        "prune",
+        "-a"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:201",
+      "has": "docker system prune -a",
+      "from_docs": true,
+      "what": "Clears the Docker build cache when a build uses stale layers; the next line gives the Podman form.",
+      "in_daodan": "not measured",
+      "note": "It removes all the unused images, stopped containers, networks and build cache of the computer, not only those of the demo. The page warns of volumes too, but without --volumes Docker keeps them."
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-native-app",
+      "root": "src/react-native-app/android",
+      "argv": [
+        "./gradlew",
+        "--stop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/react-native-app/README.md:135",
+      "has": "./gradlew --stop",
+      "from_docs": true,
+      "what": "Stops the Gradle daemons when an Android build fails; the next line then deletes the Gradle caches of the user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "react-native-app",
+      "root": "src/react-native-app/ios",
+      "argv": [
+        "bundle",
+        "exec",
+        "pod",
+        "cache",
+        "clean",
+        "--all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/react-native-app/README.md:147",
+      "has": "bundle exec pod cache clean --all",
+      "from_docs": true,
+      "what": "Clears the CocoaPods cache when an iOS build fails; the lines around it delete Podfile.lock, update the pod index and remove the pods from the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/open-telemetry/opentelemetry-specification/internal/tools",
+      "root": ".",
+      "argv": [
+        "python3",
+        "./internal/tools/sanitycheck.py"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/checks.yml:115",
+      "has": "python3 ./internal/tools/sanitycheck.py",
+      "what": "Checks the text files of the repository for empty files, mixed line endings, a missing last newline and similar slips.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/open-telemetry/opentelemetry-specification/internal/tools",
+      "root": ".",
+      "argv": [
+        "python3",
+        "./internal/tools/check_collector_pipelines.py"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/checks.yml:117",
+      "has": "python3 ./internal/tools/check_collector_pipelines.py",
+      "what": "Checks that each configuration layer of the collector repeats the pipeline components set by the layers before it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "frontend",
+      "root": "src/frontend",
+      "argv": [
+        "next",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/frontend/package.json:9",
+      "has": "next lint",
+      "what": "Lints the sources of the web shop with the Next.js linter.",
+      "in_daodan": "not measured",
+      "note": "The project installs Next.js 16, which no longer has the command next lint, so the script fails."
+    },
+    {
+      "kind": "checks",
+      "unit": "react-native-app",
+      "root": "src/react-native-app",
+      "argv": [
+        "expo",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/react-native-app/package.json:10",
+      "has": "expo lint",
+      "also_in": [
+        "src/react-native-app/android.Dockerfile:22"
+      ],
+      "what": "Lints the sources of the mobile app with the Expo linter.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "src/telemetry-docs",
+      "root": ".",
+      "argv": [
+        "registry",
+        "check",
+        "-r",
+        "source"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/checks.yml:165",
+      "has": "registry check -r source",
+      "what": "Checks the telemetry schema with Weaver, in the Weaver image pinned by the Dockerfile of the telemetry documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dyladan/component-owners@7ff2b343629407c4dbe1c28ae66f55f723543d2b"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/assign-reviewers.yml:29",
+      "has": "dyladan/component-owners@7ff2b343629407c4dbe1c28ae66f55f723543d2b",
+      "what": "Asks the owners of the changed components to review a pull request, from .github/component_owners.yaml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/label-pr.yml:50",
+      "has": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+      "also_in": [
+        ".github/workflows/label-pr.yml:63"
+      ],
+      "what": "Labels a pull request whose files ask for an update of the documentation or of the Helm chart.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "open-telemetry/shared-workflows/.github/workflows/first-time-pr.yml@efc55838c9769c5476e0a5cf7183a8c5b4ae70a5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/first-time-pr.yml:15",
+      "has": "open-telemetry/shared-workflows/.github/workflows/first-time-pr.yml@efc55838c9769c5476e0a5cf7183a8c5b4ae70a5",
+      "what": "Welcomes the author of a first pull request, through a shared workflow of OpenTelemetry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale.yml:27",
+      "has": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+      "what": "Every night marks as stale the pull requests without activity for seven days and closes them seven days later; it leaves the issues alone.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "open-telemetry/shared-workflows/.github/workflows/chloggen.yml@efc55838c9769c5476e0a5cf7183a8c5b4ae70a5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/changelog.yml:21",
+      "has": "open-telemetry/shared-workflows/.github/workflows/chloggen.yml@efc55838c9769c5476e0a5cf7183a8c5b4ae70a5",
+      "what": "Checks that a pull request brings its changelog fragment, through a shared workflow of OpenTelemetry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "fossas/fossa-action@29693cc50323968e039056be419b32989fc5880c"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/fossa.yml:37",
+      "has": "fossas/fossa-action@29693cc50323968e039056be419b32989fc5880c",
+      "what": "Scans the dependencies and their licences with FOSSA.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "open-telemetry/shared-workflows/.github/workflows/scorecard.yml@efc55838c9769c5476e0a5cf7183a8c5b4ae70a5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ossf-scorecard.yml:26",
+      "has": "open-telemetry/shared-workflows/.github/workflows/scorecard.yml@efc55838c9769c5476e0a5cf7183a8c5b4ae70a5",
+      "what": "Rates the security practices of the repository with OSSF Scorecard, through a shared workflow of OpenTelemetry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "open-telemetry/shared-workflows/.github/workflows/zizmor.yml@efc55838c9769c5476e0a5cf7183a8c5b4ae70a5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/zizmor.yml:21",
+      "has": "open-telemetry/shared-workflows/.github/workflows/zizmor.yml@efc55838c9769c5476e0a5cf7183a8c5b4ae70a5",
+      "what": "Checks the security of the GitHub workflows with zizmor, through a shared workflow of OpenTelemetry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/gradle-wrapper-validation.yml:30",
+      "has": "gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c",
+      "what": "Checks that the Gradle wrapper files of the repository are the official ones.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:85",
+      "has": "github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066",
+      "what": "Scans the code of every language of the repository, and its workflows, for security defects with CodeQL.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -8130,7 +8972,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:546",
+      "read_in": "src/product-catalog/main.go:112",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8140,7 +8982,7 @@
           "how": "literal"
         }
       ],
-      "what": "Path of the declarative OpenTelemetry configuration mounted in product-catalog."
+      "what": "Path of the declarative OpenTelemetry configuration mounted in product-catalog, which the otelconf library reads when the service creates its SDK."
     },
     {
       "name": "_JAVA_OPTIONS",
@@ -8259,7 +9101,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:107",
+      "read_in": "src/cart/src/Program.cs:24",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8269,7 +9111,7 @@
           "how": "reference"
         }
       ],
-      "what": "Port ASP.NET Core listens on in the cart service."
+      "what": "Port ASP.NET Core listens on in the cart service; the framework reads it when the program creates its web application builder."
     },
     {
       "name": "CART_ADDR",
@@ -8465,7 +9307,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:234",
+      "read_in": "src/email/email_server.rb:6",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8475,7 +9317,7 @@
           "how": "literal"
         }
       ],
-      "what": "Sinatra environment of the email service."
+      "what": "Sinatra environment of the email service; Sinatra reads it when the service loads it."
     },
     {
       "name": "ENVOY_ADDR",
@@ -8593,7 +9435,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:271",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8603,7 +9445,7 @@
           "how": "reference"
         }
       ],
-      "what": "Port the standalone Next.js server listens on."
+      "what": "Port the standalone Next.js server listens on; the server.js that Next.js generates in the build reads it."
     },
     {
       "name": "FRONTEND_ADDR",
@@ -10511,7 +11353,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.agent.yaml:45",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -10521,7 +11363,8 @@
           "how": "reference"
         }
       ],
-      "what": "The same key under the name the OpenAI client library reads. Compose always fills it from API_KEY, so with Compose only API_KEY has effect, although a comment of .env.override suggests this name."
+      "what": "The same key under the name the OpenAI client library looks for when it is given none. The agent always gives its client the value of API_KEY (src/agent/src/agents/llm.py:35), so nothing uses this one. Compose always fills it from API_KEY, so with Compose only API_KEY has effect, although a comment of .env.override suggests this name.",
+      "documented_in": ".env.override:19"
     },
     {
       "name": "USE_VCR",
@@ -10701,7 +11544,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "compose.tests.yaml:18",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -10711,7 +11554,7 @@
           "how": "reference"
         }
       ],
-      "what": "Base URL of the Cypress tests in the tests' container."
+      "what": "Base URL of the Cypress tests in the tests' container; Cypress reads it, over the baseUrl of cypress.config.ts."
     },
     {
       "name": "TEST_SCOPE",
@@ -10954,7 +11797,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/run-telemetry-tests.yml:163",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -10974,7 +11817,7 @@
           "how": "literal"
         }
       ],
-      "what": "Extra pytest options set by the CI job; the Makefile's docker run does not pass it into the tests' container."
+      "what": "Extra pytest options set by the CI jobs. pytest would read it, but the Makefile's docker run does not pass it into the tests' container, so nothing does."
     },
     {
       "name": "FRONTEND_PROXY_HOST",
@@ -11245,7 +12088,9 @@
       "secret": true,
       "required": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": ".github/workflows/fossa.yml:39",
       "feature": "FOSSA licence scan in CI",
       "default_in": null,
@@ -11292,7 +12137,10 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": ".github/workflows/component-build-images.yml:185",
       "required": false,
       "default_in": null,
@@ -11303,7 +12151,11 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/component-build-images.yml:216",
         ".github/workflows/component-build-images.yml:236",
@@ -11329,7 +12181,10 @@
       "name": "GITHUB_EVENT_NAME",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/component-build-images.yml:225",
         ".github/workflows/component-build-images.yml:228",
@@ -11344,7 +12199,10 @@
       "name": "GITHUB_REF_NAME",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": ".github/workflows/component-build-images.yml:233",
       "required": false,
       "default_in": null,
@@ -11371,6 +12229,1303 @@
         ".github/workflows/checks.yml:163"
       ],
       "what": "Workspace path passed as the source of the telemetry schema mount for the validation container."
+    },
+    {
+      "name": "OTEL_EXPORTER_OTLP_INSECURE",
+      "secret": false,
+      "units": [
+        "src/agent",
+        "src/mcp",
+        "src/chatbot"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.agent.yaml:47",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.agent.yaml:86",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.agent.yaml:122",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Sends the telemetry to the collector without TLS. The OpenTelemetry SDK for Python reads it.",
+      "documented_in": [
+        "src/agent/README.md:79",
+        "src/mcp/README.md:57"
+      ]
+    },
+    {
+      "name": "OTEL_PYTHON_SDK_INTERNAL_METRICS_ENABLED",
+      "secret": false,
+      "units": [
+        "src/agent",
+        "src/mcp",
+        "src/chatbot",
+        "src/load-generator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.agent.yaml:52",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.agent.yaml:90",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.agent.yaml:123",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.yaml:451",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns on the metrics of the SDK about itself. The OpenTelemetry SDK for Python reads it."
+    },
+    {
+      "name": "OTEL_DOTNET_AUTO_TRACES_ENTITYFRAMEWORKCORE_INSTRUMENTATION_ENABLED",
+      "secret": false,
+      "units": [
+        "Accounting"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.full.yaml:34",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns off the traces of Entity Framework Core. The OpenTelemetry .NET auto-instrumentation reads it. At start the service only prints it, with every OTEL_, KAFKA_ and DOTNET_ variable (src/accounting/Program.cs:10)."
+    },
+    {
+      "name": "OTEL_DOTNET_AUTO_TRACES_ADDITIONAL_SOURCES",
+      "secret": false,
+      "units": [
+        "Accounting"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/accounting/Dockerfile:34",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Adds the activity source of the consumer to the traces. The OpenTelemetry .NET auto-instrumentation reads it. At start the service only prints it, with every OTEL_, KAFKA_ and DOTNET_ variable (src/accounting/Program.cs:10)."
+    },
+    {
+      "name": "OTEL_INSTRUMENTATION_KAFKA_EXPERIMENTAL_SPAN_ATTRIBUTES",
+      "secret": false,
+      "units": [
+        "src/fraud-detection"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.full.yaml:70",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Adds experimental attributes to the Kafka spans. The OpenTelemetry Java agent reads it."
+    },
+    {
+      "name": "OTEL_INSTRUMENTATION_MESSAGING_EXPERIMENTAL_RECEIVE_TELEMETRY_ENABLED",
+      "secret": false,
+      "units": [
+        "src/fraud-detection"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.full.yaml:71",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns on the telemetry of the receipt of messages. The OpenTelemetry Java agent reads it."
+    },
+    {
+      "name": "OTEL_EXPERIMENTAL_SDK_TELEMETRY_VERSION",
+      "secret": false,
+      "units": [
+        "src/ad",
+        "src/fraud-detection",
+        "src/recommendation"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.yaml:63",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.yaml:634",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.full.yaml:74",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.full.yaml:113",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns on the experimental metrics of the SDK about itself, for the self-observability dashboard of Grafana. The OpenTelemetry SDK for Java reads it, in the three services and in the Kafka container."
+    },
+    {
+      "name": "OTEL_LOGS_EXPORTER",
+      "secret": false,
+      "units": [
+        "src/ad"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.yaml:59",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Exports the logs over OTLP. The OpenTelemetry Java agent reads it."
+    },
+    {
+      "name": "OTEL_EXPORTER_OTLP_PROTOCOL",
+      "secret": false,
+      "units": [
+        "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+        "payment",
+        "shipping"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.yaml:145",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.yaml:494",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.yaml:675",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.yaml:711",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Protocol of the exported telemetry. The OpenTelemetry SDK for Node reads it in payment, and flagd reads it in its container. Checkout and shipping choose HTTP in their code (src/checkout/main.go:99, src/shipping/src/telemetry_conf.rs:46)."
+    },
+    {
+      "name": "OTEL_GO_X_OBSERVABILITY",
+      "secret": false,
+      "units": [
+        "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+        "github.com/opentelemetry/opentelemetry-demo/src/product-catalog"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.yaml:148",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.yaml:543",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns on the experimental metrics of the SDK about itself. The OpenTelemetry SDK for Go reads it."
+    },
+    {
+      "name": "OTEL_SEMCONV_STABILITY_OPT_IN",
+      "secret": false,
+      "units": [
+        "github.com/opentelemetry/opentelemetry-demo/src/product-catalog"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.yaml:547",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Chooses the stable names of the database attributes. The OpenTelemetry instrumentation libraries for Go read it."
+    },
+    {
+      "name": "OTEL_PHP_AUTOLOAD_ENABLED",
+      "secret": false,
+      "units": [
+        "openteletry-demo/quote"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.yaml:590",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Starts the SDK by itself when the program loads its classes. The OpenTelemetry SDK for PHP reads it."
+    },
+    {
+      "name": "OTEL_PHP_INTERNAL_METRICS_ENABLED",
+      "secret": false,
+      "units": [
+        "openteletry-demo/quote"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.yaml:592",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns on the metrics of the SDK about itself. The OpenTelemetry SDK for PHP reads it."
+    },
+    {
+      "name": "GOMEMLIMIT",
+      "secret": false,
+      "units": [
+        "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+        "github.com/opentelemetry/opentelemetry-demo/src/product-catalog"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.yaml:143",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.yaml:539",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.yaml:712",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.yaml:882",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Soft memory limit of a Go program. The Go runtime reads it, in the two services and in the flagd and collector containers."
+    },
+    {
+      "name": "PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION",
+      "secret": false,
+      "units": [
+        "src/load-generator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.yaml:452",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes protobuf use its implementation in Python. The protobuf library reads it."
+    },
+    {
+      "name": "JAVA_TOOL_OPTIONS",
+      "secret": false,
+      "units": [
+        "src/ad",
+        "src/fraud-detection",
+        "src/recommendation"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ad/Dockerfile:29",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "src/fraud-detection/Dockerfile:22",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "src/recommendation/Dockerfile:25",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Options of the JVM: the memory limit, and in ad and fraud-detection the OpenTelemetry Java agent. The JVM reads it."
+    },
+    {
+      "name": "NODE_OPTIONS",
+      "secret": false,
+      "units": [
+        "frontend",
+        "payment"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/payment/Dockerfile:40",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "src/frontend/package.json:6",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
+      "what": "Loads the OpenTelemetry instrumentation before the program: in the payment image and in the dev script of the frontend. Node reads it."
+    },
+    {
+      "name": "PLAYWRIGHT_BROWSERS_PATH",
+      "secret": false,
+      "units": [
+        "src/load-generator"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/load-generator/Dockerfile:18",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder where the image installs Chromium and where the load generator finds it. Playwright reads it."
+    },
+    {
+      "name": "PYTHONDONTWRITEBYTECODE",
+      "secret": false,
+      "units": [
+        "src/agent",
+        "src/chatbot",
+        "src/mcp"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/agent/Dockerfile:6",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "src/chatbot/Dockerfile:6",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "src/mcp/Dockerfile:6",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps Python from writing compiled files. Python reads it."
+    },
+    {
+      "name": "PYTHONUNBUFFERED",
+      "secret": false,
+      "units": [
+        "src/agent",
+        "src/chatbot",
+        "src/mcp"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/agent/Dockerfile:7",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "src/chatbot/Dockerfile:7",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "src/mcp/Dockerfile:7",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes Python write its output at once. Python reads it."
+    },
+    {
+      "name": "DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE",
+      "secret": false,
+      "units": [
+        "cart"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/cart/src/Dockerfile:51",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps the .NET host from watching its configuration files. The .NET host reads it."
+    },
+    {
+      "name": "LANG",
+      "secret": false,
+      "units": [
+        "flagd_ui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/flagd-ui/Dockerfile:96",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Locale of the Flagd UI image, in UTF-8. The Erlang runtime and the C library read the locale of the system."
+    },
+    {
+      "name": "LANGUAGE",
+      "secret": false,
+      "units": [
+        "flagd_ui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/flagd-ui/Dockerfile:97",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Order of the languages of the messages of the Flagd UI image, in UTF-8. The Erlang runtime and the C library read the locale of the system."
+    },
+    {
+      "name": "LC_ALL",
+      "secret": false,
+      "units": [
+        "flagd_ui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/flagd-ui/Dockerfile:98",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Locale that wins over LANG of the Flagd UI image, in UTF-8. The Erlang runtime and the C library read the locale of the system."
+    },
+    {
+      "name": "KAFKA_ADVERTISED_LISTENERS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.full.yaml:105",
+          "where": "compose",
+          "how": "reference"
+        }
+      ],
+      "what": "Address the broker gives to its clients. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_LISTENERS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.full.yaml:106",
+          "where": "compose",
+          "how": "reference"
+        }
+      ],
+      "what": "Addresses on which the broker and its controller listen. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_CONTROLLER_QUORUM_VOTERS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.full.yaml:107",
+          "where": "compose",
+          "how": "reference"
+        }
+      ],
+      "what": "The one controller of the cluster, with its address. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_HEAP_OPTS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.full.yaml:114",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Memory of the JVM of Kafka. The start scripts of Kafka read it."
+    },
+    {
+      "name": "KAFKA_CONTROLLER_LISTENER_NAMES",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:14",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the listener of the controller. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_LISTENER_SECURITY_PROTOCOL_MAP",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:15",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Security protocol of each listener: none has TLS. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:16",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Wait before the first assignment of a group of consumers. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_PROCESS_ROLES",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:17",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes the one process both controller and broker. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_NODE_ID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:18",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Number of the node in the cluster. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_METADATA_LOG_SEGMENT_MS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:19",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Age at which a segment of the metadata log is closed. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_METADATA_MAX_RETENTION_MS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:20",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Age at which the old metadata is deleted. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_METADATA_LOG_MAX_RECORD_BYTES_BETWEEN_SNAPSHOTS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:21",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Size of the metadata log between two snapshots. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_AUTO_CREATE_TOPICS_ENABLE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:22",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Creates a topic at its first use. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:23",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Copies of the topic of the offsets: one, as there is one broker. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:24",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Copies of the topic of the transactions: one, as there is one broker. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_OPTS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:25",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Options of the JVM of Kafka: the OpenTelemetry Java agent and its metrics of the broker. The start scripts of Kafka read it."
+    },
+    {
+      "name": "CLUSTER_ID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:26",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Identifier of the Kafka cluster, for the format of its storage. The Kafka image reads it."
+    },
+    {
+      "name": "GF_INSTALL_PLUGINS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.observability.yaml:52",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Plugin that Grafana installs at its start, the data source of OpenSearch. The Grafana image reads it."
+    },
+    {
+      "name": "OPENSEARCH_JAVA_OPTS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.observability.yaml:112",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Memory of the JVM of OpenSearch. The OpenSearch image reads it."
+    },
+    {
+      "name": "DISABLE_INSTALL_DEMO_CONFIG",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.observability.yaml:113",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps OpenSearch from installing the demo configuration of its security plugin. The OpenSearch image reads it."
+    },
+    {
+      "name": "DISABLE_SECURITY_PLUGIN",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.observability.yaml:114",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns off the security plugin of OpenSearch, so that it answers without TLS and without a login. The OpenSearch image reads it."
+    },
+    {
+      "name": "BASE_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.profiling.yaml:37",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Path under which Firepit serves its pages behind the proxy. The Firepit image reads it."
+    },
+    {
+      "name": "SOME_APP_SSL_KEY_PATH",
+      "secret": false,
+      "units": [
+        "flagd_ui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a TLS key. Named only by a sample in a comment of the Phoenix configuration; nothing reads it.",
+      "documented_in": "src/flagd-ui/config/runtime.exs:78"
+    },
+    {
+      "name": "SOME_APP_SSL_CERT_PATH",
+      "secret": false,
+      "units": [
+        "flagd_ui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a TLS certificate. Named only by a sample in a comment of the Phoenix configuration; nothing reads it.",
+      "documented_in": "src/flagd-ui/config/runtime.exs:79"
+    },
+    {
+      "name": "MAILGUN_API_KEY",
+      "secret": true,
+      "units": [
+        "flagd_ui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "API key of Mailgun. Named only by a sample in a comment of the Phoenix configuration; nothing reads it.",
+      "documented_in": "src/flagd-ui/config/runtime.exs:108"
+    },
+    {
+      "name": "MAILGUN_DOMAIN",
+      "secret": false,
+      "units": [
+        "flagd_ui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Domain of Mailgun. Named only by a sample in a comment of the Phoenix configuration; nothing reads it.",
+      "documented_in": "src/flagd-ui/config/runtime.exs:109"
+    },
+    {
+      "name": "FEATURE_FLAG_GRPC_SERVICE_ADDR",
+      "secret": false,
+      "units": [
+        "src/ad"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ad/README.md:23",
+          "where": "docs",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of a feature flag service, which the page of the ad service sets before it starts it. Nothing reads it."
+    },
+    {
+      "name": "POSTGRES_DOCKERFILE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env:169",
+          "where": "env file",
+          "how": "literal"
+        }
+      ],
+      "what": "Path of a Dockerfile for PostgreSQL. Nothing reads it, and the file it names, src/postgresql/Dockerfile, does not exist."
+    },
+    {
+      "name": "AGENT_ADDR",
+      "secret": false,
+      "units": [
+        "src/agent"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env:214",
+          "where": "env file",
+          "how": "reference"
+        }
+      ],
+      "what": "Address of the agent, from its host and port. Nothing reads it."
+    },
+    {
+      "name": "KAFKA_PORT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": ".env:155",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env:153",
+          "where": "env file",
+          "how": "literal"
+        }
+      ],
+      "what": "Port of Kafka. Docker Compose uses it only inside .env, to build KAFKA_ADDR."
+    },
+    {
+      "name": "CGO_ENABLED",
+      "secret": false,
+      "units": [
+        "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+        "github.com/opentelemetry/opentelemetry-demo/src/product-catalog"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/checkout/Dockerfile:20",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "src/product-catalog/Dockerfile:19",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns cgo off, so that the Go service is one static program. The go command reads it."
+    },
+    {
+      "name": "GOOS",
+      "secret": false,
+      "units": [
+        "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+        "github.com/opentelemetry/opentelemetry-demo/src/product-catalog"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/checkout/Dockerfile:20",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "src/product-catalog/Dockerfile:19",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "System the Go services are built for, Linux. The go command reads it."
+    },
+    {
+      "name": "GO111MODULE",
+      "secret": false,
+      "units": [
+        "github.com/opentelemetry/opentelemetry-demo/src/product-catalog"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/product-catalog/Dockerfile:19",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns Go modules on for the build of the image. The go command reads it."
+    },
+    {
+      "name": "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER",
+      "secret": false,
+      "units": [
+        "shipping"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/shipping/Dockerfile:27",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Linker for the ARM64 build of the image on another machine. Cargo reads it."
     }
   ],
   "logins": [
@@ -11538,20 +13693,14 @@
     {
       "class": "environment_file",
       "unit": null,
-      "what": "The tracked .env sets 145 variables, .env.override none, and src/react-native-app/.env one. set_in names the file without a line, and a port that only .env sets is cited at the Compose or Dockerfile line that passes it.",
-      "why": "The three are environment files and not templates, and this corpus never cites a line of such a file."
+      "what": "The tracked .env sets 145 variables, .env.override none, and src/react-native-app/.env one. set_in cites each at its line of the file.",
+      "why": "The three are environment files and not templates."
     },
     {
       "class": "not_established",
       "unit": null,
-      "what": "KAFKA_PORT, POSTGRES_DOCKERFILE and AGENT_ADDR are names of .env that are not in environment. KAFKA_PORT is used only inside .env, to build KAFKA_ADDR; POSTGRES_DOCKERFILE names src/postgresql/Dockerfile, which does not exist; AGENT_ADDR has no reader.",
-      "why": "A search of every tracked file finds the three names only in .env."
-    },
-    {
-      "class": "not_established",
-      "unit": null,
-      "what": "These variables are not listed in environment. Set only for third-party software: the OTEL_* of the SDKs and agents that no file of the project reads, KAFKA_* and CLUSTER_ID of the Kafka image, GF_INSTALL_PLUGINS, OPENSEARCH_JAVA_OPTS, DISABLE_INSTALL_DEMO_CONFIG, DISABLE_SECURITY_PLUGIN, BASE_PATH of Firepit, GOMEMLIMIT, JAVA_TOOL_OPTIONS, NODE_OPTIONS, PLAYWRIGHT_BROWSERS_PATH, PYTHONDONTWRITEBYTECODE, PYTHONUNBUFFERED, PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION (compose.yaml:452), DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE and the locale variables. Internal to the build tools: the variables of one workflow step, the GITHUB_* of the runner other than GITHUB_TOKEN, the lists DOCKER_COMPOSE_FILES* and DOCKER_COMPOSE_ENV of the Makefile, FILENAME (Makefile:56) and the VERSION that make chlog-update takes (Makefile:167), which is not the VERSION of currency. Named only in comments or in documentation: SOME_APP_SSL_KEY_PATH, SOME_APP_SSL_CERT_PATH, MAILGUN_API_KEY and MAILGUN_DOMAIN (src/flagd-ui/config/runtime.exs:78, 79, 108, 109), and FEATURE_FLAG_GRPC_SERVICE_ADDR (src/ad/README.md:23).",
-      "why": "No code of the project reads them. The first group has its values where it is set, the second is filled by the tool that uses it, and a search finds no reader for the third."
+      "what": "These variables are not listed in environment. Internal to the build tools: the variables of one workflow step, the GITHUB_* of the runner other than GITHUB_TOKEN, the lists DOCKER_COMPOSE_FILES* and DOCKER_COMPOSE_ENV of the Makefile, FILENAME (Makefile:56) and the VERSION that make chlog-update takes (Makefile:167), which is not the VERSION of currency.",
+      "why": "No code of the project reads them: each is filled by the tool that uses it."
     },
     {
       "class": "secret_in_source",
@@ -11690,48 +13839,6 @@
       "unit": "shipping",
       "what": "No debug command.",
       "why": "None declared; Rust has no attach-by-flag convention to propose."
-    },
-    {
-      "class": "other_kind",
-      "unit": "opentelemetry-demo",
-      "what": "Makefile targets that are none of the kinds: all, misspell, misspell-correction, markdownlint, install-yamllint, yamllint, checklicense, addlicense, checklinks, check, fix, chlog-new, chlog-validate, chlog-preview, chlog-update, remove-multiplatform-builder, clean-images, clean, check-clean-work-tree, stop.",
-      "why": "Lint, format, changelog, stop, clean-up and maintenance commands."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Maintenance commands of the documentation: the upgrade of the Gradle wrapper (src/ad/README.md:32, CONTRIBUTING.md:192), the updates of the dependencies with go get -u -t ./... and go mod tidy (src/checkout/README.md:46, src/product-catalog/README.md:72) and with Update-Package (src/accounting/README.md:32), and the clean-ups with docker system prune -a (CONTRIBUTING.md:201), ./gradlew --stop (src/react-native-app/README.md:135) and the pod commands before the new install (src/react-native-app/README.md:147).",
-      "why": "They update or clean up, and none of the kinds covers that."
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/open-telemetry/opentelemetry-specification/internal/tools",
-      "what": "CI runs python3 ./internal/tools/sanitycheck.py and python3 ./internal/tools/check_collector_pipelines.py (.github/workflows/checks.yml:115, 117).",
-      "why": "Repository checks."
-    },
-    {
-      "class": "other_kind",
-      "unit": "frontend",
-      "what": "The script lint, next lint (src/frontend/package.json:9).",
-      "why": "Lint."
-    },
-    {
-      "class": "other_kind",
-      "unit": "react-native-app",
-      "what": "The script lint, expo lint (src/react-native-app/package.json:10), which android.Dockerfile:22 runs as npm run lint.",
-      "why": "Lint."
-    },
-    {
-      "class": "other_kind",
-      "unit": "src/telemetry-docs",
-      "what": "CI runs weaver registry check on telemetry-schema in the Weaver image (.github/workflows/checks.yml:165).",
-      "why": "A schema check."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Workflows that neither build, test, start nor publish: assign-reviewers.yml, label-pr.yml, first-time-pr.yml and stale.yml (care of the pull requests), changelog.yml, fossa.yml, ossf-scorecard.yml, zizmor.yml, gradle-wrapper-validation.yml and the analysis of codeql-analysis.yml.",
-      "why": "Each runs actions or shared workflows of others; of codeql-analysis.yml only the two go build lines are commands of the project."
     },
     {
       "class": "not_established",

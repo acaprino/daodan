@@ -1,0 +1,85 @@
+{
+  "case": "linkding",
+  "commit": "27b7303baf41bb28babc610ac8eaa486e1ddfab5",
+  "date": "2026-12-23",
+  "source": {
+    "kind": "owner-supplied replay summary",
+    "original_report": "misure-handoff-dopo-pep249.json",
+    "archive": "daodan-blind-linkding-d4e1a21b0.tgz",
+    "raw_inputs_available": false,
+    "independent_replay": false,
+    "use": "evaluation only"
+  },
+  "reported": {
+    "rules": [],
+    "model_calls": 0,
+    "capture_limit": 512,
+    "non_test_events_in_capture": 77,
+    "sql_events": 489,
+    "tableless_sql_events": 221,
+    "new_limit_tested": false,
+    "runs": [
+      {
+        "daodan": "da98aa1012d35cd77357d2f0aa878db9ca334ff1",
+        "stores_count": 0,
+        "sql_unique_suffix_matches": 0,
+        "functions_reaching_a_write": 0,
+        "precise_internal_arrows": 20
+      },
+      {
+        "daodan": "d4e1a21b03ad192e9eb0cae76fd8fd81d569ecab",
+        "stores_count": 33,
+        "sql_unique_suffix_matches": 3,
+        "functions_reaching_a_write": 1,
+        "precise_internal_arrows": 19
+      },
+      {
+        "daodan": "dd19e9b26f407c2fdbf59498bd14611a55dae7dd",
+        "stores_count": 47,
+        "stores_by_kind": {
+          "sql": 19,
+          "files": 23,
+          "localStorage": 3,
+          "sessionStorage": 1,
+          "memory": 1
+        },
+        "sql_unique_suffix_matches": 9,
+        "functions_reaching_a_write": 13,
+        "precise_internal_arrows": 25,
+        "beside_only": 11
+      }
+    ],
+    "entry_functions": 28,
+    "internal_arrows": 105,
+    "reference_tables": 10,
+    "diagnostic_only": {
+      "change": "database/* to sql/* by unique suffix",
+      "precise_internal_arrows": 30,
+      "beside_only": 9
+    }
+  },
+  "reference_check": {
+    "path": "examples/linkding/system.json",
+    "before_blob": "c0a363aa74c5ec3690b677760dcf2c1e10232c5d",
+    "after_blob": "4bd0cb3c31b9a9a06803d91040a88702fdea4d81",
+    "flows_before": 26,
+    "flows_after": 28,
+    "internal_arrows_before": 105,
+    "internal_arrows_after": 105,
+    "same_flow_and_endpoints_with_multiplicity": true,
+    "distinct_flow_and_endpoint_triples": 104,
+    "internal_arrows_with_changed_fields": 21,
+    "database_members": [
+      "store:database/auth_user",
+      "store:database/bookmarks_apitoken",
+      "store:database/bookmarks_bookmark",
+      "store:database/bookmarks_bookmarkasset",
+      "store:database/bookmarks_bookmarkbundle",
+      "store:database/bookmarks_feedtoken",
+      "store:database/bookmarks_globalsettings",
+      "store:database/bookmarks_tag",
+      "store:database/bookmarks_toast",
+      "store:database/bookmarks_userprofile"
+    ]
+  }
+}

@@ -3553,6 +3553,314 @@
         ]
       },
       "whole_system": true
+    },
+    {
+      "kind": "deploys",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "bin/setup_heroku"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/heroku/install.md:16",
+      "has": "bin/setup_heroku",
+      "from_docs": true,
+      "also_in": [
+        "bin/setup_heroku:1"
+      ],
+      "what": "Creates and configures a Heroku app, force-pushes the current branch to it, migrates its database and, on the first run, creates the administrator and example agents.",
+      "in_daodan": "not measured",
+      "note": "It asks before it creates the app, enables SendGrid, pushes and creates the administrator. It replaces the buildpacks, sets the configuration and adds the PostgreSQL add-on without asking."
+    },
+    {
+      "kind": "maintains",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "bin/screenshots"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/screenshots:5",
+      "has": "bin/screenshots",
+      "what": "Regenerates the README screenshots in doc/imgs from a seeded test database with headless Chrome.",
+      "in_daodan": "not measured",
+      "note": "It empties the test database."
+    },
+    {
+      "kind": "maintains",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "backup",
+        "decrypt",
+        "--encryptor",
+        "openssl",
+        "--base64",
+        "--salt",
+        "--in",
+        "#{in_file}",
+        "--out",
+        "#{out_file}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/decrypt_backup.rb:11",
+      "has": "bundle exec backup decrypt --encryptor openssl --base64 --salt --in #{in_file} --out #{out_file}",
+      "what": "Decrypts a backup made with the backup gem into a tar archive (the script bin/decrypt_backup.rb).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "rake",
+        "icons"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/icon.rake:5",
+      "has": "icons",
+      "what": "Regenerates the iOS and Android icons and the web manifest under public from the SVG icon.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "rake",
+        "agents:migrate_jsonpaths"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/jsonpath.rake:3",
+      "has": "migrate_jsonpaths",
+      "what": "Migrates the compatible JSONPaths in the options of the stored agents.",
+      "in_daodan": "not measured",
+      "note": "It changes the data in the database."
+    },
+    {
+      "kind": "maintains",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "rake",
+        "stats:containers:collect[.tmp/container-downloads.json]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/container-downloads.md:55",
+      "has": "bundle exec rake 'stats:containers:collect[.tmp/container-downloads.json]'",
+      "from_docs": true,
+      "also_in": [
+        "lib/tasks/stats.rake:6"
+      ],
+      "what": "Collects the download counters of the container images into a JSON snapshot.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "rake",
+        "stats:containers:record[.tmp/container-downloads.json,.tmp/container-stats]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/container-downloads.md:56",
+      "has": "bundle exec rake 'stats:containers:record[.tmp/container-downloads.json,.tmp/container-stats]'",
+      "from_docs": true,
+      "also_in": [
+        "lib/tasks/stats.rake:15"
+      ],
+      "what": "Adds a snapshot of the container downloads to the history and updates the summaries and the badge.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "rake",
+        "vendor:update_dotenv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/vendor.rake:7",
+      "has": "update_dotenv",
+      "what": "Replaces the vendored dotenv gem with a version fetched from RubyGems and updates the lock file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sudo",
+        "bundle",
+        "exec",
+        "rake",
+        "production:check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/manual/installation.md:422",
+      "has": "sudo bundle exec rake production:check",
+      "from_docs": true,
+      "also_in": [
+        "doc/manual/update.md:9",
+        "lib/tasks/production.rake:25"
+      ],
+      "what": "Checks that runit is installed and that no old upstart script of Huginn is left on the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sudo",
+        "bundle",
+        "exec",
+        "rake",
+        "production:stop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/manual/installation.md:378",
+      "has": "sudo bundle exec rake production:stop",
+      "from_docs": true,
+      "also_in": [
+        "lib/tasks/production.rake:31"
+      ],
+      "what": "Stops the Huginn services that runit runs on the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "rake",
+        "production:force_stop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/production.rake:41",
+      "has": "force_stop",
+      "what": "Stops the Huginn services that runit runs with its force-stop command.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sudo",
+        "bundle",
+        "exec",
+        "rake",
+        "production:status"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/manual/installation.md:325",
+      "has": "sudo bundle exec rake production:status",
+      "from_docs": true,
+      "also_in": [
+        "lib/tasks/production.rake:46"
+      ],
+      "what": "Shows the state of the Huginn services that runit runs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "rake",
+        "production:restart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/production.rake:50",
+      "has": "restart",
+      "also_in": [
+        "config/deploy.rb:50"
+      ],
+      "what": "Restarts the Huginn services that runit runs; the Capistrano deployment calls it too.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "update",
+        "--ruby"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/renovate_bundle_install_ruby.yml:34",
+      "has": "bundle update --ruby",
+      "what": "Updates the Ruby version in the lock file on a Renovate pull request; the next step commits and pushes it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "actions-lock",
+        "--verify"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/actions-lock.yml:29",
+      "has": "gh actions-lock --verify",
+      "what": "Checks that the actions of the workflows match their lock file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "-t",
+        "$DOCKER_IMAGE:$GITHUB_REF_NAME",
+        "-t",
+        "$DOCKER_IMAGE:$GITHUB_SHA",
+        "${digests[@]}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:322",
+      "has": "docker buildx imagetools create",
+      "what": "Publishes on GHCR the manifest that joins the images of the two platforms, tagged with the branch and the commit.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3678,6 +3986,11 @@
           "where": "script",
           "at": "docker/test/scripts/test_env:9",
           "how": "literal"
+        },
+        {
+          "at": "deployment/heroku/puma.rb:4",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Active Rails environment (development, test, or production)."
@@ -4455,7 +4768,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "app.json:17",
+      "read_in": null,
       "required": false,
       "feature": "selectable Procfile on Heroku",
       "default_in": null,
@@ -4463,6 +4776,11 @@
         {
           "where": "deployment",
           "at": "app.json:17",
+          "how": "literal"
+        },
+        {
+          "at": "bin/setup_heroku:90",
+          "where": "script",
           "how": "literal"
         }
       ],
@@ -4569,6 +4887,11 @@
         {
           "where": "script",
           "at": "bin/screenshots:69",
+          "how": "literal"
+        },
+        {
+          "at": "spec/db/seeds/admin_and_default_scenario_spec.rb:31",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -5827,6 +6150,11 @@
           "where": "template",
           "at": ".env.example:228",
           "how": "literal"
+        },
+        {
+          "at": "spec/lib/network_timeout_spec.rb:58",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Connection open timeout in seconds for outbound Agent HTTP and network calls."
@@ -5848,6 +6176,11 @@
           "where": "template",
           "at": ".env.example:229",
           "how": "literal"
+        },
+        {
+          "at": "spec/lib/network_timeout_spec.rb:27",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Overall read/write timeout in seconds for outbound Agent HTTP and network calls."
@@ -5868,6 +6201,11 @@
         {
           "where": "template",
           "at": ".env.example:233",
+          "how": "literal"
+        },
+        {
+          "at": "spec/support/shared_examples/web_request_concern.rb:115",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -5900,6 +6238,11 @@
         {
           "where": "env file",
           "at": "spec/env.test",
+          "how": "literal"
+        },
+        {
+          "at": "spec/models/agents/local_file_agent_spec.rb:134",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -6983,8 +7326,8 @@
         "tests"
       ],
       "read_in": [
-        "docker/test/develop.yml:6",
-        ".github/workflows/ci.yml:42"
+        "docker/single-process/docker-compose.yml:11",
+        "docker/multi-process/develop.yml:11"
       ],
       "required": false,
       "feature": "MySQL container root password",
@@ -7052,10 +7395,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "docker/test/develop.yml:17",
-        ".github/workflows/ci.yml:53"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "PostgreSQL container superuser name",
       "default_in": null,
@@ -7086,10 +7426,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "docker/test/develop.yml:18",
-        ".github/workflows/ci.yml:54"
-      ],
+      "read_in": "docker/single-process/postgresql.yml:11",
       "required": false,
       "feature": "PostgreSQL container password",
       "default_in": null,
@@ -7541,8 +7878,13 @@
       "set_in": [
         {
           "at": "spec/models/agents/jq_agent_spec.rb:81",
-          "where": "script",
+          "where": "test",
           "how": "literal"
+        },
+        {
+          "at": "spec/models/agents/jq_agent_spec.rb:87",
+          "where": "test",
+          "how": "variable"
         }
       ]
     }
@@ -7724,8 +8066,8 @@
     {
       "class": "other_kind",
       "unit": ".@bundler",
-      "what": "maintenance, lint, release, and utility commands: rubocop (Gemfile:158), bin/setup_heroku (bin/setup_heroku:1), bin/screenshots (bin/screenshots:1), bin/decrypt_backup.rb (bin/decrypt_backup.rb:11), rake icons (lib/tasks/icon.rake:5), rake agents:migrate_jsonpaths (lib/tasks/jsonpath.rake:3), rake stats:containers:collect and stats:containers:record (lib/tasks/stats.rake:6,15), rake vendor:update_dotenv (lib/tasks/vendor.rake:7), rake production:check/stop/force_stop/status/restart (lib/tasks/production.rake:25-50), bundle update --ruby (.github/workflows/renovate_bundle_install_ruby.yml:34), gh actions-lock --verify (.github/workflows/actions-lock.yml:28), and docker buildx imagetools create / build --push (.github/workflows/ci.yml:322,372, .github/workflows/docker-tag.yml:145)",
-      "why": "Maintenance, lint, release tagging, icon generation and migration tools."
+      "what": "rubocop (Gemfile:158)",
+      "why": "The Gemfile only lists the gem and its extensions; no script, workflow or page of the repository runs it."
     }
   ]
 }

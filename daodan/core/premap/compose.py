@@ -922,7 +922,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     steps = (getattr(context, "stated", None) or {}).get("compose") or []
     commands, results, gaps = _prepared(commands, results)
     gaps += env_examples(context)[1]  # the examples the secret check withholds: why Compose finds no file there
-    facts, starts, profile_facts, command_files, seen_starts = [], [], [], [], set()
+    facts, starts, image_builds, profile_facts, command_files, seen_starts = [], [], [], [], [], set()
     packages: dict[tuple[str, str], dict] = {}
     units = {}
     primaries = {PurePosixPath(rel).parent: rel for rel in _primary_files(context)}
@@ -1032,11 +1032,17 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 if key not in seen_starts:
                     seen_starts.add(key)
                     starts.append(entry)
+                    named = _named(service.get("image") or "", {})
+                    if named and "${" not in named:  # the name its build gives the image: a manifest can run it
+                        image_builds.append({"image": named, "declared_in": entry["declared_in"], **{
+                            field: entry["image"][field] for field in ("context", "dockerfile", "target")
+                            if entry["image"].get(field)}})
     out_facts = {
         **({"units": list(units.values())} if units else {}),
         **({"packages": list(packages.values())} if packages else {}),
         **({"services": facts} if facts else {}),
         **({"starts": starts} if starts else {}),
+        **({"image_builds": image_builds} if image_builds else {}),
         **({"profiles": profile_facts} if profile_facts else {}),
         **({"command_files": command_files} if command_files else {}),
     }

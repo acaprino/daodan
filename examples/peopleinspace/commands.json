@@ -2228,6 +2228,74 @@
       "what": "Deploys the backend's fat jar to Google App Engine, as the service default on Java 21.",
       "note": "No CI workflow deploys the backend.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ":compose-web",
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s#\"/sql-wasm.wasm\"#\"sql-wasm.wasm\"#g",
+        "compose-web/build/dist/wasmJs/productionExecutable/*.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-and-publish-web.yml:35",
+      "has": "sed -i 's#\"/sql-wasm.wasm\"#\"sql-wasm.wasm\"#g' compose-web/build/dist/wasmJs/productionExecutable/*.js",
+      "what": "Makes the address of the SQLite wasm file relative in the built web files, so that the published site finds it.",
+      "in_daodan": "not measured",
+      "note": "The publication of the site is the next step of the workflow."
+    },
+    {
+      "kind": "checks",
+      "unit": ":common",
+      "root": ".",
+      "argv": [
+        "if",
+        "($entries",
+        "-notcontains",
+        "runtimes/win-x64/native/kn_peopleinspace_kotlin.dll)"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows.yml:64",
+      "has": "if ($entries -notcontains 'runtimes/win-x64/native/kn_peopleinspace_kotlin.dll')",
+      "what": "Fails when the NuGet package just built does not hold the native Windows library.",
+      "in_daodan": "not measured",
+      "note": "The PowerShell of the step finds the package and lists its files with tar first (lines 61 to 66)."
+    },
+    {
+      "kind": "maintains",
+      "unit": ":common",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "mikepenz/action-junit-report@v6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/compose-ui-tests.yml:60",
+      "has": "mikepenz/action-junit-report@v6",
+      "what": "Publishes the results of the shared interface tests as a check of the commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":app:dependencyUpdates"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/build.gradle.kts:4",
+      "has": "com.github.ben-manes.versions",
+      "what": "Lists the dependencies that have a newer version.",
+      "in_daodan": "not measured",
+      "note": "The task comes from the Gradle versions plugin; no file of the project runs it."
     }
   ],
   "environment": [
@@ -2298,7 +2366,7 @@
         "builds",
         "prepares"
       ],
-      "read_in": ".github/workflows/windows.yml:23",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2350,7 +2418,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/ios.yml:72",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2672,30 +2740,6 @@
       "unit": ":compose-web",
       "what": "The settings of GitHub Pages.",
       "why": "The workflow pushes the branch gh-pages; whether and where it is served is in the settings of the repository on GitHub."
-    },
-    {
-      "class": "other_kind",
-      "unit": ":compose-web",
-      "what": "The sed rewrite of /sql-wasm.wasm in the built files (build-and-publish-web.yml:35).",
-      "why": "Post-processing before deployment."
-    },
-    {
-      "class": "other_kind",
-      "unit": ":common",
-      "what": "The PowerShell check that the NuGet package holds runtimes/win-x64/native/kn_peopleinspace_kotlin.dll (windows.yml:61).",
-      "why": "A check of a build output in CI."
-    },
-    {
-      "class": "other_kind",
-      "unit": ":common",
-      "what": "The report of the shared UI tests published as a check of the commit (compose-ui-tests.yml:60).",
-      "why": "It publishes a test report of CI, not the product."
-    },
-    {
-      "class": "other_kind",
-      "unit": ":app",
-      "what": "The tasks of the Gradle versions plugin (app/build.gradle.kts:4).",
-      "why": "A report of dependency updates; no file runs it."
     },
     {
       "class": "no_tests",

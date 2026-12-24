@@ -81,6 +81,18 @@ class SqlMaskingAndPep249StructuralTests(unittest.TestCase):
         rows, _dyn, _failed = sql.statement_tables(masked)
         self.assertEqual([(r["link"], r["table"]) for r in rows], [("scrive", "accounts")])
 
+    def test_quoted_sql_identifiers_preserve_schema_and_reject_broken_statements(self):
+        from daodan.core.languages import sql
+
+        for name in ("`line items`", "[line items]", '"line items"'):
+            with self.subTest(name=name):
+                query = f"SELECT id FROM shop.{name} WHERE id = 42"
+                rows, dynamic, failed = sql.statement_tables(python_record.mask_sql(query))
+                self.assertFalse(dynamic or failed)
+                self.assertEqual([(r["link"], r["schema"], r["table"]) for r in rows],
+                                 [("legge", "shop", "line items")])
+        self.assertEqual(sql.statement_tables("SELECT * FROM `audit` WHERE ("), ([], False, True))
+
     def test_pep249_placeholders_ansi_escape_subquery_identifiers_and_tx_noise_are_handled(self):
         from daodan.core.languages import sql
 
@@ -195,6 +207,7 @@ class SqlMaskingAndPep249StructuralTests(unittest.TestCase):
         (project / "helper_mod.py").write_text("VALUE = 1\n", encoding="utf-8")
         (project / "service.py").write_text(
             "import sqlite3\n"
+            "import os\n"
             "import tempfile\n"
             "import helper_mod\n"
             "import orm_driver\n\n"
@@ -207,7 +220,7 @@ class SqlMaskingAndPep249StructuralTests(unittest.TestCase):
             "    conn.cursor().execute(q)\n"
             "    with open('data/export.json', 'w', encoding='utf-8') as handle:\n"
             "        handle.write('CANARY_FILE_CONTENT_3')\n"
-            "    with open('data/export.json', 'r', encoding='utf-8') as handle:\n"
+            "    with open(os.path.abspath('data/export.json'), 'r', encoding='utf-8') as handle:\n"
             "        _ = handle.read()\n"
             "    with tempfile.NamedTemporaryFile('w', delete=True) as tmp:\n"
             "        tmp.write('ephemeral')\n"
@@ -219,7 +232,7 @@ class SqlMaskingAndPep249StructuralTests(unittest.TestCase):
         subprocess.run([sys.executable, str(CORE / "dynamic" / "python_record.py"), "site", str(site_dir)], check=True)
         env = {
             **os.environ,
-            "PYTHONPATH": os.pathsep.join([str(site_dir), str(ext)]),
+            "PYTHONPATH": os.pathsep.join([str(site_dir), str(ext), str(project)]),
             "DYN_ROOT": str(project),
             "DYN_OUT": str(out_dir / "observed-0-%p.json"),
         }
@@ -255,13 +268,17 @@ class SqlMaskingAndPep249StructuralTests(unittest.TestCase):
         )
         out_dir2 = work / "out2"
         out_dir2.mkdir()
-        env2 = {**env, "DYN_OUT": str(out_dir2 / "observed-0-%p.json")}
+        scratch = project / "scratch"
+        scratch.mkdir()
+        env2 = {**env, "TMPDIR": str(scratch), "DYN_OUT": str(out_dir2 / "observed-0-%p.json")}
         done2 = subprocess.run(
             [sys.executable, str(project / "tests" / "test_runner_entry.py")],
             cwd=project, env=env2, capture_output=True, text=True, timeout=30,
         )
         self.assertEqual(done2.returncode, 0, done2.stderr)
         events2 = dynamic_python.protocol_events(out_dir2)
+        self.assertIn(("scrive", "data/export.json"), [(e["link"], e["target"]) for e in events2 if e["kind"] == "file"])
+        self.assertFalse(any(ev.get("target", "").startswith("scratch/") for ev in events2))
         self.assertTrue(all(ev["file"] == "service.py" for ev in events2), events2)
         self.assertFalse(any("test_only_fixture" in ev.get("sql", "") for ev in events2))
         self.assertFalse(any("from_test_only.txt" in ev.get("target", "") for ev in events2))
@@ -370,7 +387,9 @@ class FlowsAndSystemMapObservedProtocolJoinTests(unittest.TestCase):
     def test_observed_sql_files_cookies_and_web_storage_join_and_upgrade_static_stores(self):
         work = Path(tempfile.mkdtemp(prefix="flows-4b-")).resolve()
         self.addCleanup(shutil.rmtree, work, True)
-        manifest = _write_indexed_project(work, "python", self.SOURCES, self.OCCURRENCES, PY_PREFIX)
+        # The directory must exist in the inventory. The archive itself will only exist at runtime.
+        sources = {**self.SOURCES, "data/backups/manifest.json": "{}"}
+        manifest = _write_indexed_project(work, "python", sources, self.OCCURRENCES, PY_PREFIX)
         _write_noir_routes(manifest, [
             noir_route("/api/login", "POST", "app/auth.py", "login_route", 1),
         ])
@@ -474,31 +493,6 @@ class FlowsAndSystemMapObservedProtocolJoinTests(unittest.TestCase):
         self.assertEqual(orm_edges[0]["origin"], "osservato")
         self.assertEqual(edge_view.generators(orm_edges[0]), ["run"])
 
-        # Verify system_map directory/file ownership on store:files/* and DDL ownership on store:sql/*
-        (work / "data" / "backups").mkdir(parents=True, exist_ok=True)
-        (work / "data" / "backups" / ".keep").write_text("", encoding="utf-8")
-        # Re-snapshot with `data/backups` directory present so directory member resolves in snapshot
-        manifest2 = _write_indexed_project(
-            work / "with_dir",
-            "python",
-            {**self.SOURCES, "data/backups/.keep": ""},
-            self.OCCURRENCES,
-            PY_PREFIX,
-        )
-        with open_snapshot(manifest2) as snap_store2:
-            digest2 = logical_digest(snap_store2)
-        dynamic.record_protocol_stores(
-            manifest2,
-            digest2,
-            "dynamic-record-python",
-            "dynamic-record-python@2+2",
-            "2026-12-23T11:00:00Z",
-            [
-                {"kind": "file", "file": "app/repo.py", "line": 8, "link": "scrive", "target": "data/backups/full.zip"},
-                {"kind": "file", "file": "app/repo.py", "line": 11, "link": "legge", "target": "data/backups/full.zip"},
-            ],
-        )
-        links2 = flows.link_facts(manifest2, [])
         proposal = system_map.validate({
             "scope": ["operazioni"],
             "nodes": [
@@ -515,9 +509,11 @@ class FlowsAndSystemMapObservedProtocolJoinTests(unittest.TestCase):
                 "arrows": [{"from": "Backup Writer", "to": "Backup Archive", "data": "archivio zip"}],
             }],
         })
-        verified = system_map.verify(manifest2, links2, proposal)["flows"][0]
+        verified = system_map.verify(manifest, links, proposal)["flows"][0]
         self.assertEqual((verified["status"], verified["reachability"]), ("accepted", "verified"))
         self.assertEqual(verified["arrows"][0]["via"], ["files/data/backups/full.zip"])
+        proposal["nodes"][1]["members"] = ["data/absent"]
+        self.assertEqual(system_map.verify(manifest, links, proposal)["flows"][0]["status"], "refused")
 
     def test_stale_observed_stores_and_untrusted_exploration_values_are_rejected(self):
         work = Path(tempfile.mkdtemp(prefix="flows-4b-stale-")).resolve()

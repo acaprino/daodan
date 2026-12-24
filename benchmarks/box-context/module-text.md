@@ -11,7 +11,7 @@ and how much of it repeats between the units of a project?
 
 `daodan/core/delegated_tasks/module_commands.py`: `prepared`, `_around`, `_ci` (since v7) and `repeated`, with `module_graph.text`
 (`daodan/core/delegated_tasks/module_graph.py`). The three levels
-([ADR](../../docs/adr/2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)):
+([ADR](../../docs/adr/2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md)):
 
 - prose and environment whole: the README files of the root, of each folder above the unit and of the unit, the
   root's first and the same for every unit of a project, then (since v7) the CI files and Daodan's verdict on each job,

@@ -290,9 +290,14 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test.js:426",
           "how": "literal"
+        },
+        {
+          "at": "test.js:434",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "A test helper saves it, sets it to linux so that is-unicode-supported reports no Unicode, and restores it; nobody has to set it."
@@ -317,12 +322,6 @@
       "unit": "ora",
       "what": "the system has no login",
       "why": "ora is an in-process terminal spinner library with no server, account or authentication."
-    },
-    {
-      "class": "other_kind",
-      "unit": "ora",
-      "what": "xo lint inside the test script (package.json:19)",
-      "why": "Linting is none of the command kinds; it runs as the first part of npm test, whose entry names it."
     },
     {
       "class": "not_established",

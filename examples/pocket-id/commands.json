@@ -2240,6 +2240,629 @@
       "what": "Starts the server with the test routes by hand in the security scanner image",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-frontend",
+      "root": "frontend",
+      "argv": [
+        "svelte-kit",
+        "sync",
+        "&&",
+        "svelte-check",
+        "--tsconfig",
+        "./tsconfig.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:13",
+      "has": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+      "also_in": [
+        ".github/workflows/ci.yml:240"
+      ],
+      "what": "Generates the SvelteKit types, then checks the types and the Svelte components of the frontend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-frontend",
+      "root": "frontend",
+      "argv": [
+        "svelte-kit",
+        "sync",
+        "&&",
+        "svelte-check",
+        "--tsconfig",
+        "./tsconfig.json",
+        "--watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:14",
+      "has": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+      "what": "Checks the types and the Svelte components of the frontend again at every change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-frontend",
+      "root": "frontend",
+      "argv": [
+        "vp",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:15",
+      "has": "vp lint",
+      "what": "Lints the frontend with the linter of Vite+.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-frontend",
+      "root": "frontend",
+      "argv": [
+        "vp",
+        "fmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:16",
+      "has": "vp fmt",
+      "what": "Formats the files of the frontend with Vite+.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-frontend",
+      "root": "frontend",
+      "argv": [
+        "vp",
+        "fmt",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:17",
+      "has": "vp fmt --check",
+      "what": "Checks the format of the frontend files without changing them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/pocket-id/pocket-id/backend",
+      "root": "backend",
+      "argv": [
+        "golangci-lint",
+        "run",
+        "-c",
+        ".golangci.yml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/Makefile:11",
+      "has": "golangci-lint run -c .golangci.yml",
+      "also_in": [
+        "AGENTS.md:24",
+        ".github/workflows/ci.yml:136"
+      ],
+      "what": "Lints the Go code of the backend with golangci-lint.",
+      "in_daodan": "not measured",
+      "note": "CI runs it through the action golangci/golangci-lint-action, at the version of .golangci-lint-version."
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id",
+      "root": ".",
+      "argv": [
+        "helm",
+        "lint",
+        "charts/pocket-id",
+        "--strict",
+        "--values",
+        "$values"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:261",
+      "has": "helm lint charts/pocket-id --strict --values \"$values\"",
+      "what": "Lints the Helm chart once for each values file of charts/pocket-id/ci.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-repo",
+      "root": ".",
+      "argv": [
+        "vp",
+        "-C",
+        "packages/ui",
+        "run",
+        "check",
+        "&&",
+        "vp",
+        "-C",
+        "frontend",
+        "run",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:10",
+      "has": "vp -C packages/ui run check && vp -C frontend run check",
+      "also_in": [
+        "AGENTS.md:27"
+      ],
+      "what": "Runs the type and component check of the UI package, then that of the frontend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-repo",
+      "root": ".",
+      "argv": [
+        "vp",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:11",
+      "has": "vp check",
+      "also_in": [
+        "AGENTS.md:28"
+      ],
+      "what": "Checks the lint rules and the format of the workspace with Vite+.",
+      "in_daodan": "not measured",
+      "note": "CI does not run it."
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-repo",
+      "root": ".",
+      "argv": [
+        "vp",
+        "fmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:12",
+      "has": "vp fmt",
+      "also_in": [
+        "AGENTS.md:29"
+      ],
+      "what": "Formats the files of the workspace with Vite+.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-repo",
+      "root": ".",
+      "argv": [
+        "vp",
+        "fmt",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:13",
+      "has": "vp fmt --check",
+      "what": "Checks the format of the workspace files without changing them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@pocket-id/ui",
+      "root": "packages/ui",
+      "argv": [
+        "svelte-check",
+        "--tsconfig",
+        "./tsconfig.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/ui/package.json:55",
+      "has": "svelte-check --tsconfig ./tsconfig.json",
+      "also_in": [
+        ".github/workflows/ci.yml:243"
+      ],
+      "what": "Checks the types and the Svelte components of the UI package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-tests",
+      "root": "packages/tests",
+      "argv": [
+        "vp",
+        "fmt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tests/package.json:7",
+      "has": "vp fmt",
+      "what": "Formats the end-to-end tests with Vite+.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-tests",
+      "root": "packages/tests",
+      "argv": [
+        "vp",
+        "fmt",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tests/package.json:8",
+      "has": "vp fmt --check",
+      "what": "Checks the format of the end-to-end tests without changing them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pocket-id-repo",
+      "root": ".",
+      "argv": [
+        "npx",
+        "only-allow",
+        "pnpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:5",
+      "has": "npx only-allow pnpm",
+      "what": "Stops an installation started with a package manager other than pnpm; it runs by itself before every install.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pocket-id-frontend",
+      "root": "frontend",
+      "argv": [
+        "npx",
+        "only-allow",
+        "pnpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:9",
+      "has": "npx only-allow pnpm",
+      "what": "Stops an installation started with a package manager other than pnpm; it runs by itself before every install.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pocketid-email-templates",
+      "root": "packages/email-templates",
+      "argv": [
+        "npx",
+        "only-allow",
+        "pnpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/email-templates/package.json:5",
+      "has": "npx only-allow pnpm",
+      "what": "Stops an installation started with a package manager other than pnpm; it runs by itself before every install.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pocket-id-tests",
+      "root": "packages/tests",
+      "argv": [
+        "npx",
+        "only-allow",
+        "pnpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tests/package.json:5",
+      "has": "npx only-allow pnpm",
+      "what": "Stops an installation started with a package manager other than pnpm; it runs by itself before every install.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": "dist",
+      "argv": [
+        "sh",
+        "../scripts/development/generate-binary-sbom.sh",
+        "$artifact",
+        "$document",
+        "pocket-id_{{ .Os }}_{{ .Arch }}{{ targetVariant . }}",
+        "{{ .Version }}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".goreleaser.yaml:105",
+      "has": "../scripts/development/generate-binary-sbom.sh",
+      "what": "Writes with Syft the SPDX list of the components of one released binary, frontend included; GoReleaser runs it for each binary of a release.",
+      "in_daodan": "not measured",
+      "note": "GoReleaser skips it when BUILD_NEXT is set."
+    },
+    {
+      "kind": "checks",
+      "unit": "pocket-id-repo",
+      "root": ".",
+      "argv": [
+        "vp",
+        "staged"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vite-hooks/pre-commit:1",
+      "has": "vp staged",
+      "what": "Before a commit, checks the format of the frontend and packages folders with Vite+ and that of the staged Go files with gofmt, as vite.config.ts says.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "pocket-id-tests",
+      "root": "packages/tests",
+      "argv": [
+        "vp",
+        "exec",
+        "playwright",
+        "merge-reports",
+        "--reporter",
+        "html",
+        ".blob/all"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:501",
+      "has": "vp exec playwright merge-reports --reporter html .blob/all",
+      "also_in": [
+        ".github/workflows/ci.yml:643"
+      ],
+      "what": "Merges the reports of the shards of an end-to-end run into one HTML report.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "cliff",
+        "--bumped-version",
+        "--unreleased",
+        "--offline",
+        "--bump",
+        "$BUMP"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:70",
+      "has": "git cliff --bumped-version --unreleased --offline --bump \"$BUMP\"",
+      "what": "Computes the version of the next release from the conventional commits; a later step writes it in .version and in the Helm chart.",
+      "in_daodan": "not measured",
+      "note": "The release stops when no commit asks for a new version."
+    },
+    {
+      "kind": "maintains",
+      "unit": "@pocket-id/ui",
+      "root": ".",
+      "argv": [
+        "git",
+        "cliff",
+        "--bumped-version",
+        "--unreleased",
+        "--offline",
+        "--tag-pattern",
+        "^ui-v",
+        "--include-path",
+        "packages/ui/**"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:91",
+      "has": "git cliff --bumped-version --unreleased --offline --tag-pattern '^ui-v' --include-path 'packages/ui/**'",
+      "what": "Computes the next version of the UI package from the commits that touched it since its last tag.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "cliff",
+        "--prepend",
+        "CHANGELOG.md",
+        "--tag",
+        "$RELEASE_TAG",
+        "--unreleased"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:131",
+      "has": "git cliff --prepend CHANGELOG.md --tag \"$RELEASE_TAG\" --unreleased",
+      "what": "Adds to CHANGELOG.md the section of the release, written from the commits since the last one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:270",
+      "has": "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
+      "also_in": [
+        ".github/workflows/release.yml:275"
+      ],
+      "what": "Publishes the provenance attestations of the released binaries, listed in checksums.txt, and of the container images, listed in digests.txt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/pocket-id/pocket-id/backend",
+      "root": ".",
+      "argv": [
+        "pocket-id",
+        "export"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/internal/cmds/export.go:24",
+      "has": "\"export\"",
+      "what": "Exports all the data of an instance into a ZIP file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/pocket-id/pocket-id/backend",
+      "root": ".",
+      "argv": [
+        "pocket-id",
+        "import"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/internal/cmds/import.go:30",
+      "has": "\"import\"",
+      "what": "Imports all the data of an instance from a ZIP file.",
+      "in_daodan": "not measured",
+      "note": "It replaces the data of the instance."
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/pocket-id/pocket-id/backend",
+      "root": ".",
+      "argv": [
+        "pocket-id",
+        "key-rotate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/internal/cmds/key_rotate.go:32",
+      "has": "\"key-rotate\"",
+      "what": "Generates a new signing key and replaces the current one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/pocket-id/pocket-id/backend",
+      "root": ".",
+      "argv": [
+        "pocket-id",
+        "encryption-key-rotate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/internal/cmds/encryption_key_rotate.go:32",
+      "has": "\"encryption-key-rotate\"",
+      "what": "Encrypts the stored data again with a new encryption key.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/pocket-id/pocket-id/backend",
+      "root": ".",
+      "argv": [
+        "pocket-id",
+        "one-time-access-token",
+        "<username>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/internal/cmds/one_time_access_token.go:23",
+      "has": "\"one-time-access-token",
+      "also_in": [
+        ".oss-scanner/threat_model.md:89"
+      ],
+      "what": "Creates a one-time access token for a user, to sign in without a passkey.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/pocket-id/pocket-id/backend",
+      "root": ".",
+      "argv": [
+        "/app/pocket-id",
+        "healthcheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:65",
+      "has": "\"healthcheck\"",
+      "also_in": [
+        "docker/Dockerfile-prebuilt:24",
+        "docker/Dockerfile-prebuilt-debian:31",
+        "docker-compose.yml:13",
+        "backend/internal/cmds/healthcheck.go:34"
+      ],
+      "what": "Asks a running instance whether it is healthy; the images and the compose file run it as the health check of the container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crowdin/github-action@d651c77756acbe11a31d77a6fb79d8a239e1e05a"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/crowdin-upload.yml:30",
+      "has": "crowdin/github-action@d651c77756acbe11a31d77a6fb79d8a239e1e05a",
+      "what": "Uploads the English texts of the frontend and of the emails to Crowdin when they change on main.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crowdin/github-action@d651c77756acbe11a31d77a6fb79d8a239e1e05a"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/crowdin-download.yml:46",
+      "has": "crowdin/github-action@d651c77756acbe11a31d77a6fb79d8a239e1e05a",
+      "what": "Downloads the translations from Crowdin every Monday and before a release; a later step commits the changed files and pushes them to main.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peakoss/anti-slop@57858eead489d08b255fab2af45a506c2ca6eab2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-quality.yml:23",
+      "has": "peakoss/anti-slop@57858eead489d08b255fab2af45a506c2ca6eab2",
+      "what": "Screens the pull requests of outside authors, when they are opened or reopened, against the quality rules of the project, and closes the ones that do not pass.",
+      "in_daodan": "not measured",
+      "note": "It also sets the label quality/verified or quality/rejected and leaves a message on a rejected pull request."
     }
   ],
   "environment": [
@@ -2291,6 +2914,16 @@
           "where": "ci",
           "at": ".github/workflows/ci.yml:614",
           "how": "reference"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:37",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:102",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Public URL of the instance; the e2e suite also uses it as the base URL under test"
@@ -2349,6 +2982,11 @@
           "where": "docs",
           "at": ".oss-scanner/threat_model.md:88",
           "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:17",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Key that encrypts stored secrets; validation rejects it under 16 bytes (env_config.go:255); ENCRYPTION_KEY_FILE is the alternative, and one of the two is needed"
@@ -2389,6 +3027,16 @@
           "where": "docs",
           "at": "charts/pocket-id/README.md:18",
           "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:36",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:47",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "SQLite path or postgres:// URL of the database; empty uses the SQLite default; required by the Helm chart, whose high-availability mode needs Postgres; can be read from a file"
@@ -2419,7 +3067,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": ".vscode/launch.json:10",
           "how": "literal"
         },
@@ -2452,6 +3100,11 @@
           "where": "dockerfile",
           "at": "docker/Dockerfile-prebuilt-debian:29",
           "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:270",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Runtime environment (production, development or test)"
@@ -2479,6 +3132,11 @@
           "where": "template",
           "at": "backend/.env.development-example:8",
           "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:272",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "HTTP port of the server; the PORT line of frontend/.env.development-example has no reader, since the dev script passes --port 3000"
@@ -2502,8 +3160,13 @@
       "default_in": "backend/internal/common/env_config.go:205",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:21",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:273",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -2531,6 +3194,16 @@
           "where": "deployment",
           "at": "charts/pocket-id/values.yaml:8",
           "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:146",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:164",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Whether the server trusts a reverse proxy in front of it"
@@ -2547,7 +3220,13 @@
       "read_in": "backend/internal/common/env_config.go:73",
       "required": false,
       "default_in": "backend/internal/common/env_config.go:201",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:247",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Days audit log entries are kept; validated to be above 0"
     },
     {
@@ -2578,7 +3257,13 @@
       "read_in": "backend/internal/common/env_config.go:90",
       "required": false,
       "default_in": "backend/internal/common/env_config.go:200",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:295",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Folder of files Pocket ID can download or render again, such as the GeoLite database"
     },
     {
@@ -2634,6 +3319,11 @@
           "where": "deployment",
           "at": "charts/pocket-id/ci/shared-filesystem-values.yaml:6",
           "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:306",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Storage backend for uploads: filesystem, shared-filesystem, s3 or database; the high-availability mode refuses filesystem"
@@ -2653,7 +3343,18 @@
       ],
       "required": false,
       "default_in": "backend/internal/common/env_config.go:599",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:271",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:307",
+          "where": "test",
+          "how": "empty"
+        }
+      ],
       "what": "Folder of uploaded files for the filesystem backend"
     },
     {
@@ -2678,6 +3379,11 @@
         {
           "where": "template",
           "at": "backend/.env.development-example:9",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:275",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -2710,7 +3416,13 @@
       "read_in": "backend/internal/common/env_config.go:128",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:150",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Trusts location headers of a Cloudflare proxy instead of GeoLite"
     },
     {
@@ -2725,7 +3437,13 @@
       "read_in": "backend/internal/common/env_config.go:133",
       "required": false,
       "default_in": "backend/internal/common/env_config.go:210",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:744",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Base URL of the icon collection for OIDC client logos; disabled turns it off"
     },
     {
@@ -2770,7 +3488,13 @@
       "read_in": "backend/internal/common/env_config.go:144",
       "required": false,
       "default_in": "backend/internal/common/env_config.go:206",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:277",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Port where this replica listens for the other replicas"
     },
     {
@@ -2791,6 +3515,11 @@
           "where": "deployment",
           "at": "charts/pocket-id/templates/deployment.yaml:69",
           "how": "variable"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:278",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Address where this replica listens for the other replicas"
@@ -2812,6 +3541,21 @@
         {
           "where": "compose",
           "at": "packages/tests/setup/docker-compose-francis.yml:35",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:485",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:495",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:517",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -2835,6 +3579,11 @@
           "where": "compose",
           "at": "packages/tests/setup/docker-compose-francis.yml:37",
           "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:507",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Pre-shared key matching the runtime's bootstrap.hostPSK; one of it or FRANCIS_HOST_JWT_FILE is needed with a standalone runtime"
@@ -2852,7 +3601,18 @@
       "required": false,
       "feature": "connection to a standalone Francis runtime",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:563",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:574",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Path of the host JWT file, the alternative to FRANCIS_HOST_PSK"
     },
     {
@@ -2887,6 +3647,11 @@
         {
           "where": "deployment",
           "at": "charts/pocket-id/templates/deployment.yaml:66",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:768",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -2934,7 +3699,18 @@
       "read_in": "backend/internal/common/env_config.go:175",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:413",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:424",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Dismisses the SQLite storage warning when set to the exact confirmation phrase"
     },
     {
@@ -3036,6 +3812,16 @@
           "where": "compose",
           "at": "packages/tests/setup/docker-compose.yml:27",
           "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:352",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:449",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Path of the TLS certificate file, set together with TLS_KEY_FILE; the e2e stack serves HTTPS with it"
@@ -3329,7 +4115,18 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:147",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:182",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Trusted senders whose PROXY protocol header the TCP listener accepts; not used with a Unix socket"
     },
     {
@@ -3365,7 +4162,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:148",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Turns off the daily analytics heartbeat of production instances"
     },
     {
@@ -3401,7 +4204,13 @@
       ],
       "required": false,
       "default_in": "backend/internal/common/env_config.go:202",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:149",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Accepts non-HTTPS OIDC redirect URLs; true by default"
     },
     {
@@ -3419,7 +4228,18 @@
       ],
       "required": false,
       "default_in": "backend/internal/common/env_config.go:546",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:122",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:132",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Base URL of the token, userinfo, introspection, JWKS and PAR endpoints in the OIDC discovery document; APP_URL when unset"
     },
     {
@@ -3437,7 +4257,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:143",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "The environment holds the whole application configuration, which the admin interface then cannot change"
     },
     {
@@ -3491,7 +4317,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:200",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Origins allowed to embed Pocket ID in a frame (CSP frame-ancestors)"
     },
     {
@@ -3677,7 +4509,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:220",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Unix socket path the server listens on instead of TCP; exclusive with SYSTEMD_SOCKET and PROXY_PROTOCOL"
     },
     {
@@ -3803,7 +4641,18 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:330",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:709",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "TLS certificate given inline; any TLS variable turns on HTTPS"
     },
     {
@@ -3821,7 +4670,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:341",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "TLS private key given inline"
     },
     {
@@ -3845,6 +4700,16 @@
           "where": "compose",
           "at": "packages/tests/setup/docker-compose.yml:28",
           "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:363",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:392",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Path of the TLS private key file"
@@ -3864,7 +4729,13 @@
       ],
       "required": false,
       "default_in": "backend/internal/common/env_config.go:309",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:276",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Path of the GeoLite2 City database; GeoLite2-City.mmdb in CACHE_PATH by default"
     },
     {
@@ -4236,9 +5107,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/build-next.yml:81"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4422,13 +5291,7 @@
         "tests",
         "release"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:36",
-        ".github/workflows/crowdin-download.yml:69",
-        ".github/workflows/release.yml:149",
-        ".github/workflows/release.yml:203",
-        ".github/workflows/release.yml:295"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4845,9 +5708,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:444"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4894,10 +5755,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:501",
-        ".github/workflows/ci.yml:643"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4912,7 +5770,7 @@
           "how": "literal"
         }
       ],
-      "what": "Folder of the merged Playwright HTML report"
+      "what": "Folder of the merged Playwright HTML report. Playwright reads it."
     },
     {
       "name": "ENCRYPTION_KEY_FILE",
@@ -4929,7 +5787,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:653",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Path of a file that holds ENCRYPTION_KEY; it wins over the variable itself. The way .env.example recommends (commented line 12)"
     },
     {
@@ -4947,7 +5811,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:654",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Path of a file that holds DB_CONNECTION_STRING; it wins over the variable itself"
     },
     {
@@ -5019,7 +5889,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:618",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Path of a file that holds FRANCIS_HOST_PSK; it wins over the variable itself"
     },
     {
@@ -5037,7 +5913,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:619",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Path of a file that holds FRANCIS_CA; it wins over the variable itself"
     },
     {
@@ -5055,7 +5937,13 @@
       ],
       "required": false,
       "default_in": "backend/internal/appconfig/model.go:143",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/appconfig/service_test.go:87",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Name of the instance shown in the interface and in the emails. A value set here wins over the one saved in the interface"
     },
     {
@@ -5109,7 +5997,13 @@
       ],
       "required": false,
       "default_in": "backend/internal/appconfig/model.go:146",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/appconfig/service_test.go:498",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Marks the email addresses of new users as verified. A value set here wins over the one saved in the interface"
     },
     {
@@ -5199,7 +6093,13 @@
       ],
       "required": false,
       "default_in": "backend/internal/appconfig/model.go:150",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/appconfig/service_test.go:88",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Custom claims given to new sign-ups, as a JSON array. A value set here wins over the one saved in the interface"
     },
     {
@@ -5217,7 +6117,13 @@
       ],
       "required": false,
       "default_in": "backend/internal/appconfig/model.go:153",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/appconfig/service_test.go:704",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Makes the email address of a user mandatory. A value set here wins over the one saved in the interface"
     },
     {
@@ -5236,7 +6142,13 @@
       "required": false,
       "feature": "email delivery",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/appconfig/service_test.go:490",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Host of the SMTP server. A value set here wins over the one saved in the interface"
     },
     {
@@ -5274,7 +6186,13 @@
       "required": false,
       "feature": "email delivery",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/appconfig/service_test.go:491",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Sender address of the emails. A value set here wins over the one saved in the interface"
     },
     {
@@ -5312,7 +6230,13 @@
       "required": false,
       "feature": "email delivery",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/appconfig/service_test.go:441",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Password of the SMTP server. A value set here wins over the one saved in the interface"
     },
     {
@@ -5331,7 +6255,13 @@
       "required": false,
       "feature": "email delivery",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/appconfig/service_test.go:748",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Path of a file that holds SMTP_PASSWORD; it wins over the variable itself"
     },
     {
@@ -5459,7 +6389,13 @@
       ],
       "required": false,
       "default_in": "backend/internal/appconfig/model.go:165",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/appconfig/service_test.go:506",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Email verification mode. A value set here wins over the one saved in the interface"
     },
     {
@@ -5535,7 +6471,13 @@
       "required": false,
       "feature": "LDAP synchronization",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/appconfig/service_test.go:758",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Password of the LDAP bind. A value set here wins over the one saved in the interface"
     },
     {
@@ -5554,7 +6496,13 @@
       "required": false,
       "feature": "LDAP synchronization",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/appconfig/service_test.go:737",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Path of a file that holds LDAP_BIND_PASSWORD; it wins over the variable itself"
     },
     {
@@ -6039,7 +6987,13 @@
       ],
       "required": false,
       "default_in": "backend/internal/bootstrap/observability_boostrap.go:86",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/bootstrap/observability_boostrap.go:86",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "OpenTelemetry exporter of the logs; the server sets none when it is empty"
     },
     {
@@ -6057,7 +7011,13 @@
       ],
       "required": false,
       "default_in": "backend/internal/bootstrap/observability_boostrap.go:147",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/bootstrap/observability_boostrap.go:147",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "OpenTelemetry exporter of the traces; the server sets none when it is empty. With otlp the browser traces are forwarded too"
     },
     {
@@ -6074,7 +7034,13 @@
       ],
       "required": false,
       "default_in": "backend/internal/bootstrap/observability_boostrap.go:191",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/bootstrap/observability_boostrap.go:191",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "OpenTelemetry exporter of the metrics; the server sets none when it is empty"
     },
     {
@@ -6133,7 +7099,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose.yml:29",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6203,10 +7169,7 @@
         "prepares",
         "tests"
       ],
-      "read_in": [
-        "packages/tests/setup/kubernetes/cluster.sh:9",
-        "packages/tests/setup/kubernetes/up.sh:8"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6232,7 +7195,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose.yml:9",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6258,7 +7221,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose.yml:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6284,7 +7247,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose.yml:11",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6310,7 +7273,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose.yml:12",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6336,7 +7299,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose-postgres.yml:14",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6363,7 +7326,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose-postgres.yml:15",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6399,7 +7362,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose-postgres.yml:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6425,7 +7388,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose-s3.yml:13",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6446,7 +7409,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose-s3.yml:14",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6467,7 +7430,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose-s3.yml:15",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6488,7 +7451,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose-s3.yml:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6573,17 +7536,17 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".goreleaser.yaml:111",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": ".goreleaser.yaml:111",
           "how": "literal"
         }
       ],
-      "what": "Turns off the update check of syft while the SBOMs are written"
+      "what": "Turns off the update check of syft while the SBOMs are written. syft itself reads it."
     },
     {
       "name": "SYFT_CACHE_DIR",
@@ -6592,17 +7555,17 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".goreleaser.yaml:112",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": ".goreleaser.yaml:112",
           "how": "empty"
         }
       ],
-      "what": "Cache folder of syft; empty turns the cache off"
+      "what": "Cache folder of syft; empty turns the cache off. syft itself reads it."
     },
     {
       "name": "GITHUB_REF_NAME",
@@ -6625,7 +7588,10 @@
       "name": "GITHUB_ENV",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/build-next.yml:65",
         ".github/workflows/build-next.yml:66",
@@ -6644,7 +7610,13 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "builds",
+        "release",
+        "checks",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/ci.yml:77",
         ".github/workflows/ci.yml:82",
@@ -6668,7 +7640,11 @@
       "name": "GITHUB_STEP_SUMMARY",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "release",
+        "checks",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/ci.yml:110",
         ".github/workflows/crowdin-download.yml:82",
@@ -6688,7 +7664,10 @@
       "name": "GITHUB_REF",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "release",
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/crowdin-download.yml:34",
         ".github/workflows/release.yml:47"
@@ -6702,7 +7681,9 @@
       "name": "RUNNER_TEMP",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "release"
+      ],
       "read_in": [
         ".github/workflows/release.yml:127",
         ".github/workflows/release.yml:128",
@@ -7042,30 +8023,6 @@
       "why": "frontend/package.json declares no test script"
     },
     {
-      "class": "other_kind",
-      "unit": "pocket-id-frontend",
-      "what": "svelte-check (frontend/package.json:13-14, ci.yml:240), and the lint and format scripts (frontend/package.json:15-17)",
-      "why": "Type checking and formatting are none of the six kinds"
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/pocket-id/pocket-id/backend",
-      "what": "golangci-lint run -c .golangci.yml (backend/Makefile:11, AGENTS.md:24), run in CI by golangci-lint-action (ci.yml:136)",
-      "why": "Lint is none of the six kinds"
-    },
-    {
-      "class": "other_kind",
-      "unit": "pocket-id",
-      "what": "helm lint charts/pocket-id --strict (ci.yml:261)",
-      "why": "Lint is none of the six kinds"
-    },
-    {
-      "class": "other_kind",
-      "unit": "pocket-id-repo",
-      "what": "check, lint, format and format:check root scripts (package.json:10-13), svelte-check of packages/ui (packages/ui/package.json:55, ci.yml:243), the format scripts of packages/tests (package.json:7-8) and the preinstall guard npx only-allow pnpm of four packages (package.json:5)",
-      "why": "Checks and formatting are none of the six kinds"
-    },
-    {
       "class": "environment_file",
       "unit": null,
       "what": ".env.example:17-18 sets PUID and PGID, which nothing reads",
@@ -7091,27 +8048,9 @@
     },
     {
       "class": "other_kind",
-      "unit": null,
-      "what": "the SBOM script scripts/development/generate-binary-sbom.sh that GoReleaser runs for each binary (.goreleaser.yaml:97-109), the vp staged pre-commit hook (.vite-hooks/pre-commit:1), the merge of the Playwright shard reports (ci.yml:501, ci.yml:643), the version choice and changelog of git-cliff (release.yml:70, 91, 131) and the attestations (release.yml:270, 275)",
-      "why": "SBOMs, staged-file checks, reports, changelogs and attestations are none of the six kinds; they run inside the CI and release jobs already listed"
-    },
-    {
-      "class": "other_kind",
       "unit": "github.com/pocket-id/pocket-id/backend",
-      "what": "the maintenance commands of the pocket-id binary: export, import, key-rotate, encryption-key-rotate, one-time-access-token, healthcheck and version (backend/internal/cmds, listed as entry points of graph.json)",
-      "why": "Backup, restore, key rotation, account recovery and health checks of a running instance are none of the six kinds; the e2e suite runs them in packages/tests/specs/cli.spec.ts"
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "the Crowdin workflows: crowdin-upload.yml:30 uploads the English texts on a push to main, crowdin-download.yml:46 downloads the translations every Monday and before each release and crowdin-download.yml:85 pushes them to main",
-      "why": "Moving translations between the repository and Crowdin neither builds nor publishes the product; the flow Translation sync of system.json describes it"
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "the pull request screening of pr-quality.yml:23, which runs peakoss/anti-slop on every opened pull request",
-      "why": "It judges the pull request, not the product; the flow Pull request quality screening of system.json describes it"
+      "what": "The version command of the pocket-id binary (backend/internal/cmds/version.go:13).",
+      "why": "It only prints the version number of the program and acts on nothing."
     }
   ]
 }

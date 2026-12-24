@@ -310,7 +310,7 @@ def test_env_files_are_scanned_whole_before_the_model_sees_only_clean_examples(t
 def test_env_example_cannot_be_a_default_or_reused_from_cache_if_unsafe(
         tmp_path, monkeypatch, secretlint_token, offline):
     from daodan.core import commands, dynamic
-    from daodan.core.dynamic import runner
+    from daodan.core.dynamic import recipe
     from daodan.core.premap import compose
 
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
@@ -338,8 +338,9 @@ def test_env_example_cannot_be_a_default_or_reused_from_cache_if_unsafe(
         assert secretlint_token not in json.dumps(bundle)
         assert [item["name"] for item in bundle["items"]] == ([] if offline else ["PORT"])
         assert any(gap["path"] == ".env.example" and "secret check" in gap["cause"] for gap in bundle["gaps"])
+    given = recipe.Needs({}, root).together([{"root": ".", "argv": ["x"], "declared_in": "package.json"}])
+    assert given["dotenv_env"] == ([] if offline else [("*", ".env.sample")])
     assert text not in parsed
-    assert runner.examples(root, [{"root": "."}]) == ([] if offline else [("*", ".env.sample")])
     inventory = SimpleNamespace(files=["compose.yaml", ".env.example"],
                                 text=lambda rel: "services:\n  db:\n    image: db\n    env_file: .env\n")
     # no copy of the example, and a gap that says why Compose finds no .env: the cause, never the text

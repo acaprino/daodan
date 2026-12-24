@@ -27,7 +27,7 @@ for the remaining checks before enabling a model during an analysis.
 | **Reads** | `RunAndObserve.INPUTS`: `snapshot`, `premap` (`tests`, `starts`, `builds`, `targets`, `services`, `ci_steps`), `technologies`, `modules`, `entry_points`, `edges` (`engine-edges.sqlite`); the commands the person and the assistant stated (`commands.py`) and `ui.json`; the mode `run_commands` (`dynamic.RUN_COMMANDS`: `none`, `preselected`, `chosen`) |
 | **Planning records** | The [`commands` task](../../../daodan/core/delegated_tasks/README.md#the-commands-task) writes `commands-box.json` (a stub without an engine). Each run writes the alternatives to `dynamic-runs/offered.json` and the base plan to `dynamic-runs/base.json`. |
 | **Module edges** | Before command discovery, `script_discovery.assist` calls `modules.ensure_graph` to fill missing `imports` and `calls` in `modules.json`. In a full pass this step writes them [before step 8](../../adr/2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md). |
-| **Observation records** | When commands run, `code_graph.write_observed` stores observed edges in `engine-edges.sqlite`. Observer records go under `dynamic-runs/<observer>/`, Dockerfile test stages in `dynamic-runs/stages/stages.json` and explored controls in `observed-controls.json`. |
+| **Observation records** | When commands run, `code_graph.write_observed` stores observed edges in `engine-edges.sqlite`. Observer records go under `dynamic-runs/<observer>/`, Dockerfile test stages in `dynamic-runs/stages/stages.json` and explored controls in `observed-controls.json`. The prediction and the outcome of each start go in `dynamic-runs/app/attempts.jsonl`. |
 | **Executes project code** | Only in Daodan's container (`EXECUTES = "container"`, through `container.run_in_container`) |
 | **Failure** | A missing, corrupt or stale [pre-map](04-find-modules.md#pre-map-ownership-and-recovery) raises `StepFailed` before command discovery, even in mode `none`. On observation failure the static graph remains available. |
 | **Default** | `chosen` uses the local selection, or the preselection when no choice exists. An empty selection stays empty. With `none`, the step lists alternatives and ends `step.skipped` without starting a container. [Execution decision](../../adr/2026-12-21-verify-only-selected-suites-before-application-starts.md) |
@@ -66,6 +66,7 @@ The departures of the `commands` task itself are in
 | `dynamic/python.py`, `javascript.py`, `jvm.py`, `go.py`, `dotnet.py`, `rust.py`, `clang.py` | One observer per technology, with its recorder beside it (`python_record.py`, `javascript_record.js`, `jvm_record/`, `go_record.go`, `dotnet_record/`, `callgrind.py`) |
 | `dynamic/runner.py`, `module_runtime.py`, `app.cjs` | The container run of a build, test or start: runner families, preparation scripts, readiness, memory accounting |
 | `dynamic/app.py`, `explore.cjs`, `webkit.cjs`, `login_wall.cjs`, `window_probe.py`, `window_reader.py`, `window_tk.py` | Surface planning and the exploration of a started app |
+| `dynamic/recipe.py` | What each selected start gets beside its command (`Needs`, for the plan and the run), said before it runs, and the record of prediction and outcome |
 | `dynamic/execution_cache.py` | Reuse and retry of a run |
 | `commands.py`, `script_discovery/`, `delegated_tasks/commands.py` | Stated commands and their authors, proposals from `ui.json` and from the `commands` task |
 | `test_runners.py` | The runner names the pre-map and the observers share |
@@ -169,6 +170,11 @@ can affect timed assertions. Daodan keeps the recorded calls and does not repeat
    **Example.** Cedar approves a private setting for its web start. The build and tests see only
    placeholders. If a test fails, the approved start can still receive the setting and answer
    a request. Its module stays `not_verified`. A failed build prevents delivery and startup.
+
+   Before anything is built, the [start recipe](../../specs/module-preparation-and-start.md#the-start-recipe) says
+   whether each selected start is `ready`, `to_verify` or `incomplete`, and why. The outcome is recorded beside it.
+   The prediction changes no plan, no command and no outcome. The App shows the same state for every start it offers,
+   [before the approval](../../specs/module-preparation-and-start.md#before-the-approval).
 
    Services without a UI appear in the plan and start without a browser. For
    web content `explore.cjs` reads the controls from the accessibility tree and presses each once, within `LIMITS`

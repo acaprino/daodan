@@ -3,14 +3,13 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 import json
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import posixpath
 import shlex
 
 from daodan.core import versions as versioning
 from daodan.core.paths import inside
 from daodan.core.tree_scope import workspace_glob
-from daodan.formats import detection
 
 from .base import (
     PreparationPlan,
@@ -22,6 +21,7 @@ from .base import (
     folder,
     folder_of,
     local_refusals,
+    nearest_toolchains,
     rebuild_line,
     refused,
     restore_line,
@@ -129,7 +129,7 @@ NEWEST = (
 # `lts/<line>` as aliases (`get_aliases`, node.rs:695); it has no `node` alias.
 NVM = {"node": "latest", "stable": "latest", "lts/*": "lts"}
 
-TOOLCHAINS = ("node", "bun")
+TOOLCHAINS = ("node", "bun", "npm")
 NODE_PROGRAMS = ("node", "npm", "npx")
 MISE_RUNNERS = ("bun",)
 NX_ENV = "export NX_DAEMON=false NX_NO_CLOUD=true"
@@ -144,7 +144,7 @@ COREPACK_INSTALL = (
     f" --prefix {T}/corepack --engine-strict --no-audit --no-fund --loglevel=error"
     f' "corepack@>=0.31.0 <=0.36.0" >&2 || echo \'DAODAN-MISSING corepack@>=0.31.0\' >&2; }}'
 )
-BUN = "1.4.4"
+BUN = "latest"
 BUN_INSTALL = (
     f"export PATH=$PATH:{T}/bun/bin; command -v bun > /dev/null || npm install -g --prefix {T}/bun"
     f" --no-audit --no-fund --loglevel=error bun@{BUN} >&2 || echo 'DAODAN-MISSING bun@{BUN}' >&2"
@@ -164,7 +164,6 @@ SCRIPTS_PROXY = (
     'export NODE_USE_ENV_PROXY=1; if [ -n "${HTTPS_PROXY:-}" ]; then export npm_config_https_proxy="$HTTPS_PROXY"'
     ' npm_config_proxy="${HTTP_PROXY:-$HTTPS_PROXY}"; fi; ' + YARN_PROXY
 )
-PNPM_LOCKS = {"6": "8"}
 YARN_LINE = "case $(corepack yarn --version) in"  # Classic (1.x) or Berry: what Corepack runs here says
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies")
 LERNA_PACKAGES = ["packages/*"]
@@ -272,18 +271,6 @@ def family(entry: dict, _record: dict) -> str | None:
     if runner in RESTORES:
         return RESTORES[runner].get("family", runner)
     return None
-
-
-def unprepared(entry: dict, stated_toolchains: list[dict]) -> str | None:
-    runner = entry["runner"]
-    if runner not in MISE_RUNNERS:
-        return None
-    if any(item.get("tool") == runner and item.get("version") for item in stated_toolchains):
-        return None
-    return (
-        f"mise installs {runner} at the version the project states, and the pre-map states no {runner} "
-        "version (a version file, `packageManager` or `engines`, as Renovate reads them)"
-    )
 
 
 def newest(tool: str, ranges: list[str], said: str, mise: str, *, named=None) -> tuple[list, str]:
@@ -639,24 +626,7 @@ def _rebuild(manager: str, folders: list[str], *, scoped: bool = False) -> str:
 
 
 def toolchains_at(stated, root: str) -> list[dict]:
-    """Prefer the nearest native runtime declaration; a Dockerfile describes its image at that root."""
-    nearest: dict[str, tuple[tuple[int, bool], list[dict]]] = {}
-    for item in stated:
-        tool = item.get("tool")
-        if tool not in TOOLCHAINS or not item.get("declared_in"):
-            continue
-        source = item["declared_in"].partition("#")[0]
-        directory = folder_of(source)
-        if not inside(root, directory):
-            continue
-        depth = 0 if directory == "." else directory.count("/") + 1
-        native = detection.linguist_name(PurePosixPath(source)) != ["Dockerfile"]
-        rank = (depth, native)
-        if tool not in nearest or rank > nearest[tool][0]:
-            nearest[tool] = (rank, [])
-        if rank == nearest[tool][0]:
-            nearest[tool][1].append(item)
-    return [item for _, items in nearest.values() for item in items]
+    return nearest_toolchains(stated, root, TOOLCHAINS)
 
 
 def _parents(target_folder: str, manifests: dict) -> list[str]:
@@ -673,26 +643,31 @@ def corepack_names(target_folder: str, manifests: dict) -> bool:
 
 
 def pnpm(target_folder: str, manifests: dict, read) -> dict | None:
-    """Installable pnpm version from `engines.pnpm` or `pnpm-lock.yaml` format when Corepack finds no declaration."""
+    """Let Corepack handle packageManager. A lockfile format is not a version of pnpm."""
     if corepack_names(target_folder, manifests):
         return None
-    version = None
     for root in _parents(target_folder, manifests):
         engines = manifests[root].get("engines")
         version = engines.get("pnpm") if isinstance(engines, dict) else None
-        if isinstance(version, str) and versioning.tool_request(version) == "pin":
-            return {"version": version, "declared_in": posixpath.join(root, "package.json#engines.pnpm")}
         if version:
-            break
-    lock = posixpath.normpath(f"{target_folder}/pnpm-lock.yaml")
-    try:
-        fmt = (pnpm_lock_version(read(lock) or "") or "").partition(".")[0]
-    except OSError:
-        return None
-    default = PNPM_LOCKS.get(fmt)
-    # A lockfile describes a format. Do not force its fallback across a narrower engines.pnpm.
-    if default and (not version or versioning.constrain_tool("pnpm", default, version) == "keep"):
-        return {"version": default, "declared_in": lock}
+            if isinstance(version, str) and versioning.tool_request(version) == "pin":
+                return {"version": version, "declared_in": posixpath.join(root, "package.json#engines.pnpm")}
+            return None
+    return {"version": "latest"}
+
+
+def npm_request(root: str, manifests: dict) -> dict | None:
+    """The nearest npm constraint, including Corepack's optional integrity suffix."""
+    for parent in _parents(root, manifests):
+        manifest = manifests[parent]
+        manager = manifest.get("packageManager")
+        if isinstance(manager, str) and manager.startswith("npm@"):
+            version, field = manager[4:].partition("+sha")[0], "packageManager"
+        elif isinstance(engines := manifest.get("engines"), dict) and isinstance(engines.get("npm"), str):
+            version, field = engines["npm"], "engines.npm"
+        else:
+            continue
+        return {"tool": "npm", "version": version, "declared_in": posixpath.join(parent, "package.json#" + field)}
     return None
 
 
@@ -706,24 +681,33 @@ def plan_runtime(roots, restores: dict, manifests: dict, read, stated) -> dict:
     for target_folder in restores.get("lerna", ()):
         owners.setdefault(target_folder, "lerna")
     scopes, chains = {}, {}
+    runners = roots if isinstance(roots, dict) else {}
     for root in sorted({*(posixpath.normpath(root or ".") for root in roots), *owners}):
         declarations = toolchains_at(stated, root)
-        # what mise installs (a version, a name, a range): an image's tag that names no release installs nothing
-        # here and is only verified, as before; the chains are keyed by tool and version alone
-        valid = [item for item in declarations if item["tool"] in _prep.mised_tools([item])]
-        versions = tuple(sorted({(item["tool"], str(item["version"])) for item in valid}))
-        if versions and versions not in chains:
-            bin_dir = f"{T}/node-env/{len(chains)}/bin"
-            chains[versions] = (bin_dir, _prep.toolchains(valid, bin_dir=bin_dir))
         owner = max(
             (target_folder for target_folder in owners if inside(root, target_folder)),
             key=lambda target_folder: (target_folder != ".", len(target_folder)),
             default=None,
         )
+        required = {"node", *runners.get(root, ())}
+        if owners.get(owner) in {"bun", "npm"}:
+            required.add(owners[owner])
+        if "npm" in required and (request := npm_request(root, manifests)):
+            declarations.append(request)
+        valid = [item for item in declarations if item["tool"] in _prep.mised_tools([item])]
+        # Never turn a rejected declaration into permission to select another version.
+        defaults = required.difference(item["tool"] for item in declarations)
+        versions = tuple(sorted({(item["tool"], str(item.get("version") or "")) for item in valid}
+                                | {(tool, "") for tool in defaults}))
+        if versions and versions not in chains:
+            bin_dir = f"{T}/node-env/{len(chains)}/bin"
+            chains[versions] = (bin_dir, _prep.toolchains(valid, required=defaults, bin_dir=bin_dir))
         manager = pnpms.get(owner) if owners.get(owner) == "pnpm" else None
+        yarn = owners.get(owner) == "yarn" and not corepack_names(owner, manifests)
         scopes[root] = {
             "bin": chains[versions][0] if versions else "",
             "pnpm": manager,
+            **({"yarn": "latest"} if yarn else {}),
             "manager": owners.get(owner),
             "declared": declarations,
             "failure": failure_marker(owners[owner], owner) if owner else "",
@@ -778,8 +762,8 @@ def restore_scoped(scope: dict, line: str, *, install: bool = True) -> str:
         return line
     pin = scope.get("pnpm")
     activate = ""
-    if pin and install:
-        version = shlex.quote(f"pnpm@{pin['version']}")
+    if (pin or scope.get("yarn")) and install:
+        version = shlex.quote(f"pnpm@{pin['version']}" if pin else "yarn@latest")
         activate = (
             f"{COREPACK_INSTALL}; {COREPACK}; "
             f"corepack install -g {version} >&2 || {{ echo 'DAODAN-MISSING {version}' >&2;"
@@ -787,7 +771,7 @@ def restore_scoped(scope: dict, line: str, *, install: bool = True) -> str:
         )
     # Refuse the image's fallback binary when installation failed or a declared range is unmet.
     # This runs inside Kiri, before dependency installation and before any lifecycle script.
-    if scope.get("declared") and scope.get("required"):
+    if scope.get("required"):
         check = verify({**scope, "failure": ""})
         marker = 'touch "$DAODAN_RESTORE_FAILURE"; ' if scope.get("failure") else ""
         manager_name = scope.get("manager") or "node"
@@ -1045,11 +1029,17 @@ def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -
     else:
         lines = []
         for manager, folders, unlocked in found:
+            yarn_default = (
+                f"{COREPACK}; corepack install -g yarn@latest >&2 || echo 'DAODAN-MISSING yarn@latest' >&2; "
+                if manager == "yarn" and any(not corepack_names(root, manifests) for root in folders)
+                else ""
+            )
             head = (
                 (f"{COREPACK_INSTALL}; " if RESTORES[manager].get("before") == COREPACK else "")
+                + yarn_default
                 + (f"{YARN_PROXY}; " if manager == "yarn" else "")
             )
-            if manager == "pnpm" and not unlocked:
+            if manager == "pnpm":
                 by_ver: dict[str | None, list[str]] = {}
                 non_named: set[str | None] = set()
                 for target_folder in folders:

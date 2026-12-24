@@ -2705,7 +2705,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "mysql",
       "root": "mysql",
       "argv": [
@@ -3184,6 +3184,173 @@
       "shell": true,
       "what": "Installs the three Fluentd plugins of the log shipper: the Elasticsearch output, the Kubernetes metadata and the parser of several formats.",
       "note": "A RUN step of the image, on the base image fluentd with no version. The gems have no version either.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": "DCOS",
+      "argv": [
+        "dcos",
+        "marathon",
+        "app",
+        "remove",
+        "robotshop/cart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "DCOS/destroy.sh:3",
+      "has": "dcos marathon app remove robotshop/cart",
+      "what": "Removes the services of the shop from DC/OS one by one; the lines after it name the other services.",
+      "in_daodan": "not measured",
+      "note": "The databases are removed too. Their manifests declare no volumes, so the users, the orders and the ratings kept in them are lost."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker-compose",
+        "down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fluentd/Docker-Compose/README.md:27",
+      "has": "docker-compose down",
+      "from_docs": true,
+      "what": "Stops the shop and removes its containers, before it is started again with the fluentd logging.",
+      "in_daodan": "not measured",
+      "note": "docker-compose.yaml declares no volumes, so the users, the carts and the orders kept in the databases are lost. The next start loads the initial data again."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "get",
+        "svc",
+        "web"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:92",
+      "has": "kubectl get svc web",
+      "from_docs": true,
+      "also_in": [
+        "README.md:91"
+      ],
+      "what": "Shows the port of the web service on Minikube; the line before prints the address.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "-n",
+        "istio-system",
+        "get",
+        "svc",
+        "istio-ingressgateway"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "K8s/README.md:37",
+      "has": "kubectl -n istio-system get svc istio-ingressgateway",
+      "from_docs": true,
+      "what": "Shows the address of the Istio gateway of the shop.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "oc",
+        "get",
+        "svc",
+        "web"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "OpenShift/README.md:27",
+      "has": "oc get svc web",
+      "from_docs": true,
+      "also_in": [
+        "OpenShift/README.md:25"
+      ],
+      "what": "Shows the port of the web service on OpenShift; the line before prints the address of Minishift.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "-n",
+        "kube-system",
+        "get",
+        "deployment"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "load-gen/README.md:52",
+      "has": "kubectl -n kube-system get deployment",
+      "from_docs": true,
+      "what": "Lists the system deployments, to see that the metrics server which autoscaling needs is installed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "curl",
+        "http://<host>:8080/api/cart/metrics"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:125",
+      "has": "curl http://<host>:8080/api/cart/metrics",
+      "from_docs": true,
+      "also_in": [
+        "README.md:126"
+      ],
+      "what": "Reads the metrics of the cart service; the next line reads those of the payment service.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "robot-shop",
+      "root": "K8s/helm",
+      "argv": [
+        "kubectl",
+        "taint",
+        "node",
+        "<node_name>",
+        "pool_0=true:NoSchedule"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "K8s/helm/README.md:174",
+      "has": "kubectl taint node <node_name> pool_0=true:NoSchedule",
+      "from_docs": true,
+      "also_in": [
+        "K8s/helm/README.md:175",
+        "K8s/helm/README.md:180",
+        "K8s/helm/README.md:181"
+      ],
+      "what": "Reserves a node of the cluster for the pods that tolerate its taint; the example uses two node pools and two effects.",
       "in_daodan": "not measured"
     }
   ],
@@ -4206,7 +4373,11 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "cart/Dockerfile:3",
+      "read_in": [
+        "cart/server.js:4",
+        "catalogue/server.js:4",
+        "user/server.js:4"
+      ],
       "also_in": [
         "catalogue/Dockerfile:3",
         "user/Dockerfile:3"
@@ -4231,7 +4402,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns on the profiling of Instana's Node sensor: the sensor reads it, no line of the project does."
+      "what": "Turns on the profiling of Instana's Node sensor. No line of the project names it in code: the sensor's library reads it when the service starts the sensor."
     },
     {
       "name": "MYSQL_ALLOW_EMPTY_PASSWORD",
@@ -4242,7 +4413,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "mysql/Dockerfile:5",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4263,7 +4434,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "mysql/Dockerfile:6",
+      "read_in": null,
       "required": true,
       "default_in": "mysql/Dockerfile:6",
       "set_in": [
@@ -4284,7 +4455,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "mysql/Dockerfile:7",
+      "read_in": null,
       "required": true,
       "default_in": "mysql/Dockerfile:7",
       "set_in": [
@@ -4305,7 +4476,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "mysql/Dockerfile:8",
+      "read_in": null,
       "required": true,
       "default_in": "mysql/Dockerfile:8",
       "set_in": [
@@ -4406,7 +4577,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "OpenShift/README.md:39",
+      "read_in": null,
       "required": false,
       "feature": "deployment on OpenShift 4",
       "default_in": null,
@@ -4621,12 +4792,6 @@
       "unit": "load-gen",
       "what": "the password of the seeded user the load generator signs in with, load-gen/robot-shop.py:39",
       "why": "it is written in the code, not read from a variable."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "DCOS/destroy.sh and docker-compose down (fluentd/Docker-Compose/README.md:27) remove a deployment; minikube ip, minishift ip, kubectl get and oc get read its state (README.md:91 and 92, K8s/README.md:37, OpenShift/README.md:25 and 27, load-gen/README.md:52); curl reads the metrics (README.md:125 and 126); kubectl taint reserves nodes (K8s/helm/README.md:174 to 181)",
-      "why": "removing, reading the state and administering the nodes are none of the six kinds. No lint or format command is declared."
     },
     {
       "class": "outside_repository",

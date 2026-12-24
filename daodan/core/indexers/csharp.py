@@ -573,7 +573,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     shutil.rmtree(back, ignore_errors=True)
     for phase in ("prepare", "execute"):
         (out_dir / f"{phase}.log").unlink(missing_ok=True)
-    chains = preparation.toolchains(list(toolchains))
+    chains = preparation.toolchains(list(toolchains), required=("dotnet",))
     sdk = chains if chains["lines"] else preparation.setup(["dotnet"])  # the stated SDK, else the pin
     prepare, execute = scripts(sdk["lines"], wanted)
     result = container.run_in_container(

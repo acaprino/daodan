@@ -2528,6 +2528,128 @@
       "what": "Publishes the template package to nuget.org when a GitHub release is published, with the short-lived key of the login step; a version already there is skipped.",
       "note": "The step before it, NuGet/login, exchanges the OIDC identity of the job for the key (.github/workflows/release.yml:71).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "src/Web/ClientApp-React",
+      "root": "src/Web/ClientApp-React",
+      "argv": [
+        "eslint",
+        "./src/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Web/ClientApp-React/package.json:33",
+      "has": "eslint ./src/",
+      "what": "Lints the sources of the React client with ESLint.",
+      "in_daodan": "not measured",
+      "note": "The repository tracks no configuration of ESLint."
+    },
+    {
+      "kind": "maintains",
+      "unit": "src/Web/ClientApp",
+      "root": "src/Web/ClientApp",
+      "argv": [
+        "ng",
+        "generate",
+        "component",
+        "component-name"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Web/ClientApp/README.md:11",
+      "has": "ng generate component component-name",
+      "from_docs": true,
+      "what": "Creates the files of a new Angular component.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Clean.Architecture.Solution.Template",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "new",
+        "uninstall",
+        "Clean.Architecture.Solution.Template"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build/repack.ps1:9",
+      "has": "dotnet new uninstall Clean.Architecture.Solution.Template",
+      "what": "Removes the installed templates before the script packs and installs them again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "Clean.Architecture.Solution.Template",
+      "root": "src/Application",
+      "argv": [
+        "dotnet",
+        "new",
+        "ca-usecase",
+        "--name",
+        "CreateTodoList",
+        "--feature-name",
+        "TodoLists",
+        "--usecase-type",
+        "command",
+        "--return-type",
+        "int"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README-template.md:40",
+      "has": "dotnet new ca-usecase --name CreateTodoList --feature-name TodoLists --usecase-type command --return-type int",
+      "from_docs": true,
+      "also_in": [
+        "README-template.md:46",
+        "AGENTS.md:45"
+      ],
+      "what": "Adds the source files of a new command or query to a solution, from the item template.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "CleanArchitecture",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@v4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql.yml:44",
+      "has": "github/codeql-action/analyze@v4",
+      "also_in": [
+        ".github/workflows/codeql.yml:35",
+        ".github/workflows/codeql.yml:38"
+      ],
+      "what": "Scans the code for security defects with CodeQL, after the autobuild of the action has built it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "src/Web/ClientApp-React",
+      "root": "src/Web/ClientApp-React",
+      "argv": [
+        "dotnet",
+        "dev-certs",
+        "https",
+        "--export-path",
+        "$certFilePath",
+        "--format",
+        "Pem",
+        "--no-password"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Web/ClientApp-React/aspnetcore-https.cjs:25",
+      "has": "spawn('dotnet'",
+      "what": "Exports the HTTPS development certificate of ASP.NET Core for the Vite server.",
+      "in_daodan": "not measured",
+      "note": "No script, configuration or workflow calls the file; only the README (line 54) says that npm start does."
     }
   ],
   "environment": [
@@ -2548,12 +2670,12 @@
       "default_in": "src/Web/appsettings.json:3",
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Program.cs:26",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/Application.FunctionalTests/Infrastructure/WebApiFactory.cs:15",
           "how": "reference"
         }
@@ -2614,32 +2736,32 @@
       "default_in": "src/AppHost/Extensions.cs:11",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Web/Properties/launchSettings.json:11",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Web/Properties/launchSettings.json:21",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:10",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:23",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:34",
           "how": "literal"
         },
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Extensions.cs:13",
           "how": "reference"
         }
@@ -2655,22 +2777,22 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/AppHost/Properties/launchSettings.json:11",
+      "read_in": "src/AppHost/Program.cs:3",
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:11",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:24",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:35",
           "how": "literal"
         }
@@ -2686,17 +2808,17 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/AppHost/Properties/launchSettings.json:12",
+      "read_in": "src/AppHost/Program.cs:3",
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:12",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:25",
           "how": "literal"
         }
@@ -2712,17 +2834,17 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/AppHost/Properties/launchSettings.json:13",
+      "read_in": "src/AppHost/Program.cs:3",
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:13",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:26",
           "how": "literal"
         }
@@ -2741,23 +2863,23 @@
         "starts",
         "tests"
       ],
-      "read_in": "src/AppHost/Properties/launchSettings.json:22",
+      "read_in": "src/AppHost/Program.cs:3",
       "required": false,
       "feature": "start of the app host over plain http",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:22",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/Application.FunctionalTests/FunctionalTestSetup.cs:28",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/Web.AcceptanceTests/AspireSetup.cs:27",
           "how": "literal"
         }
@@ -2783,7 +2905,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Program.cs:43",
           "how": "reference"
         }
@@ -2809,7 +2931,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Program.cs:41",
           "how": "reference"
         }
@@ -2835,7 +2957,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Program.cs:41",
           "how": "reference"
         }
@@ -2913,7 +3035,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/codeql.yml:41",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3197,27 +3319,9 @@
     },
     {
       "class": "other_kind",
-      "unit": "src/Web/ClientApp-React",
-      "what": "lint (eslint ./src/, package.json:33)",
-      "why": "lint has no kind; no eslint configuration is tracked either"
-    },
-    {
-      "class": "other_kind",
       "unit": "src/Web/ClientApp",
-      "what": "the script ng (package.json:5), ng generate component (README.md:11) and ng e2e (README.md:23)",
-      "why": "the script only forwards to the Angular CLI and ng generate scaffolds; angular.json has no e2e target, and the README itself says a package must be added first"
-    },
-    {
-      "class": "other_kind",
-      "unit": "Clean.Architecture.Solution.Template",
-      "what": "dotnet new uninstall (repack.ps1:9) and dotnet new ca-usecase (README-template.md:40 and :46, AGENTS.md:45)",
-      "why": "one removes the installed templates, the other adds source files of a new use case to a solution: neither prepares, builds, tests, starts or deploys"
-    },
-    {
-      "class": "other_kind",
-      "unit": "CleanArchitecture",
-      "what": "the CodeQL autobuild and analysis (codeql.yml:38 and :44)",
-      "why": "security analysis; the action holds its own commands"
+      "what": "The script ng (src/Web/ClientApp/package.json:5) and ng e2e (src/Web/ClientApp/README.md:23).",
+      "why": "The script only forwards to the Angular CLI. angular.json has no e2e target, and the README says that a package must be added first."
     },
     {
       "class": "port_not_declared",
@@ -3302,12 +3406,6 @@
       "unit": "AppHost",
       "what": "the image, the port and the credentials of the database container that a start or a test runs with PostgreSQL or SQL Server",
       "why": "src/AppHost/Program.cs:8-19 and tests/TestAppHost/Program.cs:12-16 only name the server and the database; Aspire chooses the rest at run time"
-    },
-    {
-      "class": "other_kind",
-      "unit": "src/Web/ClientApp-React",
-      "what": "the export of the HTTPS development certificate, dotnet dev-certs https (aspnetcore-https.cjs:25)",
-      "why": "no script, configuration or workflow calls the file; only the README (line 54) says that npm start does"
     },
     {
       "class": "not_established",

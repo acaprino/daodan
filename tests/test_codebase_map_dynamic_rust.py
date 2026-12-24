@@ -721,7 +721,7 @@ class ObserveTest(unittest.TestCase):
     def test_the_dependencies_arrive_in_the_preparation_and_the_tests_run_behind_the_same_proxy(self):
         self.play_run()
         self.observe()
-        _owned, proxy, _tools, prepare, execute = self.created()  # `T3.A`: the copy given to 65532, the recipes as root
+        _owned, proxy, prepare, execute = self.created()  # rustup is installed in the preparation
         for phase in (prepare, execute):
             self.assertIn("CARGO_BUILD_JOBS", " ".join(phase))
             self.assertIn("RUST_TEST_THREADS", " ".join(phase))
@@ -752,13 +752,12 @@ class ObserveTest(unittest.TestCase):
         carried = self.state / "containers" / prepare[prepare.index("--name") + 1] / "fs"
         self.assertEqual((carried / preparation.IN.lstrip("/") / "callgrind_sites.py").read_bytes(),
                          callgrind.READER.read_bytes())
-        for name in ("valgrind.deb", "pyelftools.whl", "rustc.tar.xz", "cargo.tar.xz", "rust-std.tar.xz"):
+        for name in ("valgrind.deb", "pyelftools.whl", "mise"):
             self.assertTrue((carried / preparation.IN.lstrip("/") / name).is_file(), name)
         self.assertEqual((carried / "work/src/lib.rs").read_text(encoding="utf-8"), SOURCE)
-        prepared = self.script("prepare")  # rustc and cargo alone compile nothing: the standard library beside them
-        self.assertIn(observer.STD_SETUP, prepared)
-        self.assertIn("rust-std-*/rust-std-*/.", observer.STD_SETUP)
-        self.assertNotIn("for c in rustc cargo", prepared)  # rustc and cargo before it, as root (`tools`)
+        prepared = self.script("prepare")
+        self.assertIn("latest rust", prepared)
+        self.assertNotIn("rust-std.tar.xz", prepared)
 
     def test_a_rust_version_a_rustup_file_names_is_installed_by_the_preparation(self):
         self.play_run()

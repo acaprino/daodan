@@ -230,7 +230,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "clash-verge@.",
       "root": ".",
       "argv": [
@@ -271,7 +271,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "root": ".",
       "argv": [
@@ -1872,7 +1872,7 @@
       ]
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "root": ".",
       "argv": [
@@ -1904,7 +1904,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "root": ".",
       "argv": [
@@ -1932,7 +1932,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "root": ".",
       "argv": [
@@ -1998,7 +1998,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "root": ".",
       "argv": [],
@@ -2761,6 +2761,736 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "clash-verge@.",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "-c",
+        "eslint.config.ts",
+        "--max-warnings=0",
+        "--cache",
+        "--cache-location",
+        ".eslintcache",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "eslint -c eslint.config.ts --max-warnings=0 --cache --cache-location .eslintcache src",
+      "also_in": [
+        "package.json:22",
+        ".github/workflows/frontend-check.yml:56"
+      ],
+      "what": "Lints the frontend sources with ESLint and accepts no warning.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "clash-verge@.",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "-c",
+        "eslint.config.ts",
+        "--max-warnings=0",
+        "--cache",
+        "--cache-location",
+        ".eslintcache",
+        "--fix",
+        "src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:24",
+      "has": "eslint -c eslint.config.ts --max-warnings=0 --cache --cache-location .eslintcache --fix src",
+      "what": "Lints the frontend sources with ESLint and corrects what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "clash-verge@.",
+      "root": ".",
+      "argv": [
+        "biome",
+        "format",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "biome format --write .",
+      "what": "Rewrites the files in the format of Biome.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "clash-verge@.",
+      "root": ".",
+      "argv": [
+        "biome",
+        "format",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:26",
+      "has": "biome format .",
+      "also_in": [
+        ".github/workflows/frontend-check.yml:53"
+      ],
+      "what": "Checks the format of the files with Biome.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "clash-verge@.",
+      "root": ".",
+      "argv": [
+        "knip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:35",
+      "has": "knip",
+      "also_in": [
+        ".github/workflows/frontend-check.yml:65",
+        "Makefile.toml:43"
+      ],
+      "what": "Fails on unused frontend code and dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "clash-verge@.",
+      "root": ".",
+      "argv": [
+        "knip",
+        "--no-exit-code"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:36",
+      "has": "knip --no-exit-code",
+      "also_in": [
+        "Makefile.toml:34"
+      ],
+      "what": "Reports unused frontend code and dependencies without failing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "clash-verge@.",
+      "root": ".",
+      "argv": [
+        "tsrs",
+        "-p",
+        ".",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:32",
+      "has": "tsrs -p . --noEmit",
+      "also_in": [
+        ".github/workflows/frontend-check.yml:59",
+        "Makefile.toml:25"
+      ],
+      "what": "Checks the types of the frontend with tsrs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "clash-verge@.",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/cleanup-unused-i18n.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:27",
+      "has": "node scripts/cleanup-unused-i18n.mjs",
+      "what": "Looks for unused and missing translation keys in the locale files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "clash-verge@.",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/cleanup-unused-i18n.mjs",
+        "--align",
+        "--apply"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:28",
+      "has": "node scripts/cleanup-unused-i18n.mjs --align --apply",
+      "also_in": [
+        "Makefile.toml:61"
+      ],
+      "what": "Aligns the locale files with the source locale and removes the unused keys.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the locale files."
+    },
+    {
+      "kind": "checks",
+      "unit": "clash-verge@.",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/check-architecture.mjs",
+        "listen",
+        "emit",
+        "invoke"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:31",
+      "has": "node scripts/check-architecture.mjs listen emit invoke",
+      "also_in": [
+        ".github/workflows/frontend-check.yml:68"
+      ],
+      "what": "Checks that Tauri listen and emit are used only in the event bus and invoke only in the services.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "gen:contract",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/contract-parity.yml:80",
+      "has": "pnpm gen:contract --check",
+      "what": "Checks that the generated TypeScript bindings match the Rust command contract, without changing the checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "clash-verge@src-tauri",
+      "root": ".",
+      "argv": [
+        "touch",
+        "src-tauri/sidecar/${bin}-x86_64-unknown-linux-gnu"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/contract-parity.yml:76",
+      "has": "touch \"src-tauri/sidecar/${bin}-x86_64-unknown-linux-gnu\"",
+      "what": "Creates empty sidecar files, and an empty dist/index.html, so that tauri-build accepts the tree in the contract check.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "clash-verge@src-tauri",
+      "root": "src-tauri",
+      "argv": [
+        "cargo",
+        "clippy-all"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint-clippy.yml:65",
+      "has": "cargo clippy-all",
+      "also_in": [
+        ".cargo/config.toml:8"
+      ],
+      "what": "Lints the Rust program with Clippy on all targets and features, with warnings as errors.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "clash-verge@src-tauri",
+      "root": "src-tauri",
+      "argv": [
+        "clash-verge-logging-check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint-clippy.yml:77",
+      "has": "clash-verge-logging-check",
+      "what": "Runs the logging check of the project on the Rust sources, after installing it from its own repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@cargo",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--manifest-path",
+        "./src-tauri/Cargo.toml",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rustfmt.yml:34",
+      "has": "cargo fmt --manifest-path ./src-tauri/Cargo.toml --all -- --check",
+      "what": "Checks the format of the Rust code with rustfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@cargo",
+      "root": "src-tauri",
+      "argv": [
+        "cargo",
+        "check",
+        "--target",
+        "${{ matrix.target }}",
+        "--workspace",
+        "--all-features"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cross_check.yaml:67",
+      "has": "cargo check --target ${{ matrix.target }} --workspace --all-features",
+      "what": "Checks that the whole Cargo workspace compiles for each target of the matrix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@cargo",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "rustsec/audit-check@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cargo-audit.yml:36",
+      "has": "rustsec/audit-check@v2",
+      "what": "Looks for known vulnerabilities in the locked Rust dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "clash-verge@src-tauri",
+      "root": ".",
+      "argv": [
+        "!",
+        "grep",
+        "-rn",
+        "Handle::refresh",
+        "src-tauri/src/feat"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/backend-guardrails.yml:20",
+      "has": "! grep -rn \"Handle::refresh\" src-tauri/src/feat",
+      "also_in": [
+        ".github/workflows/backend-guardrails.yml:23",
+        ".github/workflows/backend-guardrails.yml:26"
+      ],
+      "what": "Fails when the Rust sources hold one of three forbidden patterns: a refresh call in feat, notice_message outside core/notify, manual update flags.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "grep",
+        "-q",
+        "$2",
+        "$1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs-consistency.yml:55",
+      "has": "grep -q \"$2\" \"$1\"",
+      "what": "Checks that the contribution and agent documents still hold the headings and phrases they refer to in each other.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "make",
+        "pre-commit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/pre-commit:13",
+      "has": "cargo make pre-commit",
+      "also_in": [
+        "Makefile.toml:109"
+      ],
+      "what": "At each commit, formats the changed Rust, frontend, translation and changelog files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "make",
+        "pre-push"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/pre-push:9",
+      "has": "cargo make pre-push",
+      "also_in": [
+        "Makefile.toml:134"
+      ],
+      "what": "Before a push, runs Clippy, the type check and Knip on what has changed since the upstream branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/check-contract-changes.mjs",
+        "--push",
+        "$1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/pre-push:8",
+      "has": "node scripts/check-contract-changes.mjs --push \"$1\"",
+      "what": "Before a push, checks the generated bindings when the pushed commits touch the inputs of the command contract.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/telegram.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:723",
+      "has": "node scripts/telegram.mjs",
+      "also_in": [
+        ".github/workflows/autobuild.yml:544",
+        ".github/workflows/telegram-notify.yml:99"
+      ],
+      "what": "Announces a release or an autobuild in the Telegram chat.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/attest-build-provenance@v4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:268",
+      "has": "actions/attest-build-provenance@v4",
+      "also_in": [
+        ".github/workflows/release.yml:274",
+        ".github/workflows/release.yml:280",
+        ".github/workflows/release.yml:402",
+        ".github/workflows/release.yml:511"
+      ],
+      "what": "Publishes on GitHub a signed attestation of the provenance of the Windows, macOS and Linux bundles of a release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "signpath/github-action-submit-signing-request@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/signpath-test.yml:63",
+      "has": "signpath/github-action-submit-signing-request@v3",
+      "what": "Signs the test installer with the test certificate of SignPath; the next step checks that the file has a signature.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cat",
+        "package.json",
+        "|",
+        "jq",
+        "-r",
+        ".version"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check-commit-needs-build.yml:71",
+      "has": "cat package.json | jq -r '.version'",
+      "also_in": [
+        ".github/workflows/autobuild.yml:22",
+        ".github/workflows/autobuild-check-test.yml:28"
+      ],
+      "what": "Decides whether an autobuild runs, from the version, the changed sources and the assets already published.",
+      "in_daodan": "not measured",
+      "note": "autobuild-check-test.yml tries a copy of the same logic."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "bash",
+        "./scripts-workflow/group_platforms.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:85",
+      "has": "bash ./scripts-workflow/group_platforms.sh",
+      "also_in": [
+        ".github/workflows/release.yml:654",
+        ".github/workflows/autobuild.yml:39",
+        ".github/workflows/autobuild.yml:472",
+        "Makefile.toml:125",
+        "scripts-workflow/bump_changelog.sh:35"
+      ],
+      "what": "Groups the entries of the changelog by platform.",
+      "in_daodan": "not measured",
+      "note": "With --check it only verifies the grouping."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "bash",
+        "./scripts/extract_update_logs.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:89",
+      "has": "bash ./scripts/extract_update_logs.sh",
+      "also_in": [
+        ".github/workflows/release.yml:658",
+        ".github/workflows/autobuild.yml:43",
+        ".github/workflows/autobuild.yml:476",
+        ".github/workflows/telegram-notify.yml:31"
+      ],
+      "what": "Takes the notes of the latest version from the changelog, for the text of the release and of its announcement.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "bash",
+        "scripts-workflow/bump_changelog.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts-workflow/release.mjs:758",
+      "has": "scripts-workflow/bump_changelog.sh",
+      "what": "Moves the changelog of the released version into its history and starts a new one from the template.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/sync-mihomo-version.mjs",
+        "${args[@]}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sync-mihomo-changelog.yml:43",
+      "has": "node scripts/sync-mihomo-version.mjs \"${args[@]}\"",
+      "also_in": [
+        ".github/workflows/sync-mihomo-changelog.yml:47"
+      ],
+      "what": "Writes the latest version of Mihomo in the changelog each week; the next step opens the labelled pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/renovate-assist.yml:43",
+      "has": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+      "also_in": [
+        ".github/workflows/renovate-assist.yml:36"
+      ],
+      "what": "Assigns to Copilot the repair of a Renovate pull request whose checks fail, after line 36 has chosen the pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-ownership-trigger.yml:15",
+      "has": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+      "what": "Starts the ownership review of a pull request whose author has no write access.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "grep",
+        "-Eq",
+        "#[0-9]+|issues/[0-9]+"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ai-slop-gate.yml:46",
+      "has": "grep -Eq '#[0-9]+|issues/[0-9]+'",
+      "also_in": [
+        ".github/workflows/ai-slop-gate.yml:21"
+      ],
+      "what": "Warns when the title and the text of a pull request name no issue; the other job of the gate fails while the label ai-slop:high is present.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "awf",
+        "--config",
+        "${RUNNER_TEMP}/gh-aw/awf-config.json",
+        "--container-workdir",
+        "${GITHUB_WORKSPACE}",
+        "--mount",
+        "${RUNNER_TEMP}/gh-aw:${RUNNER_TEMP}/gh-aw:ro",
+        "--mount",
+        "${RUNNER_TEMP}/gh-aw:/host${RUNNER_TEMP}/gh-aw:ro",
+        "${GH_AW_ENGINE_STEP_TIMEOUT_MINUTES:+--agent-timeout",
+        "$GH_AW_ENGINE_STEP_TIMEOUT_MINUTES}",
+        "${GH_AW_TOOL_CACHE_MOUNT:+--mount",
+        "$GH_AW_TOOL_CACHE_MOUNT}",
+        "${GH_AW_DOCKER_HOST:+--docker-host",
+        "$GH_AW_DOCKER_HOST}",
+        "--env-all",
+        "--exclude-env",
+        "ACTIONS_ID_TOKEN_REQUEST_TOKEN",
+        "--exclude-env",
+        "ACTIONS_ID_TOKEN_REQUEST_URL",
+        "--exclude-env",
+        "COPILOT_GITHUB_TOKEN",
+        "--exclude-env",
+        "GH_AW_OTLP_ALL_HEADERS",
+        "--exclude-env",
+        "GH_AW_OTLP_ENDPOINTS",
+        "--exclude-env",
+        "GH_AW_RUNTIME_TMP_DIR",
+        "--exclude-env",
+        "GH_AW_RUNTIME_TMP_ID",
+        "--exclude-env",
+        "GH_TOKEN",
+        "--exclude-env",
+        "GITHUB_MCP_SERVER_TOKEN",
+        "--exclude-env",
+        "MCP_GATEWAY_AGENT_ID",
+        "--exclude-env",
+        "OTEL_EXPORTER_OTLP_ENDPOINT",
+        "--exclude-env",
+        "OTEL_EXPORTER_OTLP_HEADERS",
+        "--exclude-env",
+        "TMPDIR",
+        "--mount",
+        "/tmp/gh-aw:/tmp/gh-aw:rw",
+        "--log-level",
+        "info",
+        "--session-state-dir",
+        "/tmp/gh-aw/sandbox/agent/session-state",
+        "--skip-pull",
+        "--difc-proxy-host",
+        "awmg-cli-proxy:18443",
+        "--difc-proxy-ca-cert",
+        "/tmp/gh-aw/difc-proxy-tls/ca.crt",
+        "--",
+        "/bin/bash",
+        "-c",
+        "set +o histexpand; export PATH=\"${RUNNER_TEMP}/gh-aw/mcp-cli/bin:$PATH\" && : \"${RUNNER_TOOL_CACHE:?RUNNER_TOOL_CACHE must be set}\"; GH_AW_TOOL_CACHE=\"$RUNNER_TOOL_CACHE\"; GH_AW_TOOL_BINS=\"$(find \"$GH_AW_TOOL_CACHE\" -maxdepth 5 -type d -name bin 2>/dev/null | tr \"\\n\" \":\")\"; GH_AW_TOOL_BINS=\"${GH_AW_TOOL_BINS%:}\"; export PATH=\"$PATH${GH_AW_TOOL_BINS:+:}$GH_AW_TOOL_BINS\"; [ -n \"$GOROOT\" ] && export PATH=\"$GOROOT/bin:$PATH\" || true; [ -n \"$ERLANG_HOME\" ] && export PATH=\"$ERLANG_HOME/bin:$PATH\" || true && GH_AW_NODE_EXEC=\"${GH_AW_NODE_BIN:-}\"; if [ -z \"$GH_AW_NODE_EXEC\" ] || [ ! -x \"$GH_AW_NODE_EXEC\" ]; then GH_AW_NODE_EXEC=\"$(command -v node 2>/dev/null || true)\"; fi; if [ -z \"$GH_AW_NODE_EXEC\" ]; then echo \"node runtime missing on this runner — check runtimes.node in workflow YAML\" >&2; exit 127; fi; GH_AW_NPM_GLOBAL_ROOT=\"$(npm root -g 2>/dev/null || true)\"; if [ -n \"$GH_AW_NPM_GLOBAL_ROOT\" ]; then export NODE_PATH=\"${GH_AW_NPM_GLOBAL_ROOT}${NODE_PATH:+:${NODE_PATH}}\"; fi; \"$GH_AW_NODE_EXEC\" \"${RUNNER_TEMP}/gh-aw/actions/copilot_harness.cjs\" \"${RUNNER_TEMP}/gh-aw/bin/copilot\" --add-dir /tmp/gh-aw/ --log-level all --log-dir /tmp/gh-aw/sandbox/agent/logs/ --disable-builtin-mcps --no-ask-user --allow-all-tools --deny-tool workflow --allow-all-paths --add-dir \"${GITHUB_WORKSPACE}\" --prompt-file /tmp/gh-aw/aw-prompts/prompt.txt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-ai-slop-review.lock.yml:1091",
+      "has": "awf --config \"${RUNNER_TEMP}/gh-aw/awf-config.json\"",
+      "also_in": [
+        ".github/workflows/pr-verify-fix.lock.yml:1093",
+        ".github/workflows/renovate-minor-review.lock.yml:1081"
+      ],
+      "what": "Runs a Copilot agent on a pull request. The three workflows compiled from Markdown review its ownership, recheck the earlier findings and analyse the minor updates of Renovate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/gh-aw-actions/setup-cli@6147e7c2fba711fb36ac73c79cba401d1e213c4e"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/copilot-setup-steps.yml:34",
+      "has": "github/gh-aw-actions/setup-cli@6147e7c2fba711fb36ac73c79cba401d1e213c4e",
+      "what": "Prepares the environment of the GitHub Copilot agent: the gh-aw extension, then Rust, the system packages, pnpm and the JavaScript packages.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2768,10 +3498,7 @@
       "name": "RUST_BACKTRACE",
       "secret": false,
       "required": false,
-      "read_in": [
-        "package.json:7",
-        "package.json:8"
-      ],
+      "read_in": null,
       "default_in": "package.json:7",
       "units": [
         "clash-verge@src-tauri"
@@ -2808,22 +3535,18 @@
           "how": "literal"
         },
         {
-          "where": "dockerfile",
+          "where": "config",
           "how": "literal",
           "at": ".devcontainer/devcontainer.json:89"
         }
       ],
-      "what": "Development scripts set full Rust backtraces in their own environment; CI sets short ones and the development container 1."
+      "what": "Detail of the backtrace of a Rust panic, read by the Rust standard library and by no line of the project. Development scripts set full Rust backtraces in their own environment; CI sets short ones and the development container 1."
     },
     {
       "name": "NODE_OPTIONS",
       "secret": false,
       "required": false,
-      "read_in": [
-        "package.json:9",
-        "package.json:10",
-        "package.json:11"
-      ],
+      "read_in": null,
       "default_in": "package.json:9",
       "units": [
         "clash-verge@."
@@ -2889,12 +3612,12 @@
           "how": "literal"
         },
         {
-          "where": "dockerfile",
+          "where": "config",
           "how": "literal",
           "at": ".devcontainer/devcontainer.json:90"
         }
       ],
-      "what": "Desktop packaging scripts set a larger Node heap for the frontend bundle; the CI build steps and the development container set it too."
+      "what": "Options that Node reads, and no line of the project. Desktop packaging scripts set a larger Node heap for the frontend bundle; the CI build steps and the development container set it too."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -3369,15 +4092,7 @@
       "name": "TAURI_SIGNING_PRIVATE_KEY",
       "secret": true,
       "required": false,
-      "read_in": [
-        ".github/workflows/release.yml:247",
-        ".github/workflows/release.yml:398",
-        ".github/workflows/release.yml:484",
-        ".github/workflows/autobuild.yml:201",
-        ".github/workflows/autobuild.yml:333",
-        ".github/workflows/autobuild.yml:422",
-        ".github/workflows/dev.yml:134"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [],
       "used_for": [
@@ -3427,15 +4142,7 @@
       "name": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
       "secret": true,
       "required": false,
-      "read_in": [
-        ".github/workflows/release.yml:248",
-        ".github/workflows/release.yml:399",
-        ".github/workflows/release.yml:485",
-        ".github/workflows/autobuild.yml:202",
-        ".github/workflows/autobuild.yml:334",
-        ".github/workflows/autobuild.yml:423",
-        ".github/workflows/dev.yml:135"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [],
       "used_for": [
@@ -3479,7 +4186,7 @@
           "how": "secret"
         }
       ],
-      "what": "Password of the updater signing key. The workflows fill it from the repository secret TAURI_KEY_PASSWORD."
+      "what": "Password of the updater signing key. The workflows fill it from the repository secret TAURI_KEY_PASSWORD; the Tauri CLI reads it."
     },
     {
       "name": "RUST_LOG",
@@ -3525,12 +4232,12 @@
       ],
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "src-tauri/src/utils/linux/workarounds.rs:16",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "src-tauri/src/utils/linux/workarounds.rs:44",
           "how": "literal"
         }
@@ -3634,7 +4341,7 @@
       "name": "LISTEN_NAMEDPIPE_SDDL",
       "secret": false,
       "required": false,
-      "read_in": "src-tauri/src/core/manager/state.rs:243",
+      "read_in": null,
       "default_in": null,
       "units": [
         "clash-verge@src-tauri"
@@ -3644,7 +4351,7 @@
       ],
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "src-tauri/src/core/manager/state.rs:243",
           "how": "reference"
         }
@@ -3961,10 +4668,7 @@
       "name": "PKG_CONFIG_ALLOW_CROSS",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/release.yml:387",
-        ".github/workflows/autobuild.yml:322"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "clash-verge@src-tauri"
@@ -3985,7 +4689,7 @@
           "how": "literal"
         }
       ],
-      "what": "Lets pkg-config work for another architecture in the Linux ARM builds."
+      "what": "Lets pkg-config work for another architecture in the Linux ARM builds; the pkg-config crate of the build scripts reads it."
     },
     {
       "name": "PKG_CONFIG_PATH",
@@ -4033,12 +4737,7 @@
       "name": "PKG_CONFIG_SYSROOT_DIR",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/release.yml:390",
-        ".github/workflows/release.yml:393",
-        ".github/workflows/autobuild.yml:325",
-        ".github/workflows/autobuild.yml:328"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "clash-verge@src-tauri"
@@ -4075,7 +4774,7 @@
       "name": "CARGO_INCREMENTAL",
       "secret": false,
       "required": false,
-      "read_in": ".github/workflows/release.yml:13",
+      "read_in": null,
       "default_in": null,
       "units": [
         "clash-verge@src-tauri"
@@ -4112,12 +4811,14 @@
       "name": "RUSTFLAGS",
       "secret": false,
       "required": false,
-      "read_in": ".github/workflows/cross_check.yaml:19",
+      "read_in": null,
       "default_in": null,
       "units": [
         "clash-verge@src-tauri"
       ],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -4125,7 +4826,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes every compiler warning an error in the cross-platform cargo check."
+      "what": "Makes every compiler warning an error in the cross-platform cargo check; Cargo reads it."
     },
     {
       "name": "HUSKY",
@@ -4211,7 +4912,7 @@
       "name": "TAURI_DEV_WATCHER_IGNORE_FILE",
       "secret": false,
       "required": false,
-      "read_in": ".devcontainer/devcontainer.json:91",
+      "read_in": null,
       "default_in": null,
       "units": [
         "clash-verge@src-tauri"
@@ -4221,7 +4922,7 @@
       ],
       "set_in": [
         {
-          "where": "dockerfile",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:91",
           "how": "literal"
         }
@@ -5050,7 +5751,9 @@
       "read_in": ".github/workflows/sync-mihomo-changelog.yml:56",
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -5105,7 +5808,9 @@
       "read_in": ".github/workflows/cargo-audit.yml:38",
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -5122,7 +5827,9 @@
       "read_in": "scripts-workflow/renovate-assist.mjs:142",
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -5139,7 +5846,9 @@
       "read_in": "scripts-workflow/renovate-assist.mjs:144",
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -5156,7 +5865,9 @@
       "read_in": "scripts-workflow/renovate-assist.mjs:155",
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -5173,7 +5884,9 @@
       "read_in": "scripts-workflow/renovate-assist.mjs:193",
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -5190,7 +5903,9 @@
       "read_in": "scripts-workflow/renovate-assist.mjs:193",
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -5225,7 +5940,10 @@
       ],
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks",
+        "maintains"
+      ],
       "what": "Folder of the checkout, from which the workflow loads the helper; the CI runner sets it."
     },
     {
@@ -5239,7 +5957,9 @@
       ],
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -5270,7 +5990,9 @@
       ],
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -5301,7 +6023,9 @@
       ],
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -5332,7 +6056,9 @@
       ],
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -5363,7 +6089,9 @@
       ],
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -5387,7 +6115,10 @@
       "name": "RUNNER_TEMP",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "builds",
+        "checks"
+      ],
       "read_in": [
         ".github/workflows/pr-ai-slop-review.lock.yml:146",
         ".github/workflows/pr-ai-slop-review.lock.yml:232",
@@ -5593,7 +6324,9 @@
       "name": "RUNNER_TOOL_CACHE",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": [
         ".github/workflows/pr-ai-slop-review.lock.yml:579",
         ".github/workflows/pr-ai-slop-review.lock.yml:1073",
@@ -5614,7 +6347,9 @@
       "name": "RUNNER_ENVIRONMENT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "read_in": [
         ".github/workflows/pr-ai-slop-review.lock.yml:1294",
         ".github/workflows/pr-verify-fix.lock.yml:1296",
@@ -5628,7 +6363,9 @@
     {
       "name": "GITHUB_AW_OTEL_TRACE_ID",
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "secret": false,
       "required": false,
       "default_in": null,
@@ -5649,7 +6386,9 @@
     {
       "name": "GITHUB_AW_OTEL_PARENT_SPAN_ID",
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "secret": false,
       "required": false,
       "default_in": null,
@@ -5776,20 +6515,14 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "Checks of the code: eslint, biome format, knip, typecheck with tsrs, i18n check and i18n:format, architecture check (package.json:22-36; frontend-check.yml:53-68), cargo clippy-all and the logging check (lint-clippy.yml:65 and 76), rustfmt (rustfmt.yml:34), cargo check of the workspace (cross_check.yaml:67), cargo audit (cargo-audit.yml:36), pnpm gen:contract --check with its sidecar placeholders (contract-parity.yml:73 and 80), the grep guards (backend-guardrails.yml:20-26), docs-consistency.yml, and the pre-commit and pre-push tasks of .husky with Makefile.toml. The tauri script (package.json:12) is the bare command line of Tauri.",
-      "why": "Lint, format, type and dependency checks have no kind of command, and the bare tauri script has no fixed action."
+      "what": "The tauri script (package.json:12), the bare command line of Tauri.",
+      "why": "It passes its arguments to the tool and has no action of its own."
     },
     {
       "class": "other_kind",
       "unit": null,
-      "what": "Steps around the publication: the Telegram message (release.yml:723, autobuild.yml:544, telegram-notify.yml:99), the provenance attestations of the bundles (release.yml:268, 274, 280, 402 and 511), the SignPath test signing (signpath-test.yml:63), the check that decides whether an autobuild runs (check-commit-needs-build.yml:64, tried by autobuild-check-test.yml:21) and the changelog scripts group_platforms.sh, extract_update_logs.sh and bump_changelog.sh.",
-      "why": "They announce, attest, sign or decide, and publish no program by themselves. The changelog scripts that a release step needs are in its before."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Upkeep of the repository: the weekly mihomo changelog pull request (sync-mihomo-changelog.yml:43 and 47), the Renovate helper (renovate-assist.yml:43), pr-ownership-trigger.yml, ai-slop-gate.yml with its six PR variables (lines 29-34), copilot-setup-steps.yml, and the three agent workflows compiled from Markdown to .lock.yml files, whose GH_AW_ and runner variables are generated: about 265 names, including the two trace context identifiers and the five repository secrets are listed.",
-      "why": "They work on pull requests and not on the program; the generated variables come from the gh aw compiler and nobody sets them."
+      "what": "The variables of the three agent workflows compiled from Markdown to .lock.yml files, with their GH_AW_ and runner names: about 265 names, of which the two trace context identifiers and the five repository secrets are listed.",
+      "why": "They come from the gh aw compiler and nobody sets them."
     },
     {
       "class": "port_not_declared",

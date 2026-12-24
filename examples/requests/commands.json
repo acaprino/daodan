@@ -327,7 +327,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "requests",
       "root": "tests/certs/expired",
       "argv": [
@@ -354,7 +354,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "requests",
       "root": "tests/certs/expired/ca",
       "argv": [
@@ -381,7 +381,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "requests",
       "root": "tests/certs/expired/server",
       "argv": [
@@ -408,7 +408,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "requests",
       "root": "tests/certs/mtls",
       "argv": [
@@ -435,7 +435,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "requests",
       "root": "tests/certs/mtls/client",
       "argv": [
@@ -462,7 +462,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "requests",
       "root": "tests/certs/valid/server",
       "argv": [
@@ -1082,6 +1082,353 @@
           }
         ]
       }
+    },
+    {
+      "kind": "checks",
+      "unit": "requests",
+      "root": ".",
+      "argv": [
+        "python",
+        "setup.py",
+        "check",
+        "--restructuredtext",
+        "--strict"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:11",
+      "has": "python setup.py check --restructuredtext --strict",
+      "what": "Checks that the package metadata and its long description are valid (make test-readme).",
+      "in_daodan": "not measured",
+      "note": "The target only prints whether the check passed: it never fails."
+    },
+    {
+      "kind": "checks",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "$(SPHINXBUILD)",
+        "-b",
+        "linkcheck",
+        "$(ALLSPHINXOPTS)",
+        "$(BUILDDIR)/linkcheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:189",
+      "has": "$(SPHINXBUILD) -b linkcheck $(ALLSPHINXOPTS) $(BUILDDIR)/linkcheck",
+      "what": "Checks the external links of the documentation with Sphinx (make linkcheck).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "$(SPHINXBUILD)",
+        "-b",
+        "coverage",
+        "$(ALLSPHINXOPTS)",
+        "$(BUILDDIR)/coverage"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:202",
+      "has": "$(SPHINXBUILD) -b coverage $(ALLSPHINXOPTS) $(BUILDDIR)/coverage",
+      "what": "Reports which Python objects the documentation leaves out, with the Sphinx coverage builder (make coverage in docs).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "requests",
+      "root": "docs",
+      "argv": [
+        "rm",
+        "-rf",
+        "$(BUILDDIR)/*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:52",
+      "has": "rm -rf $(BUILDDIR)/*",
+      "what": "Deletes the built documentation (make clean in docs).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "requests",
+      "root": "tests/certs/expired",
+      "argv": [
+        "make",
+        "-C",
+        "ca",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/certs/expired/Makefile:12",
+      "has": "make -C ca clean",
+      "what": "Deletes the expired test certificates: the authority, then the server with make -C server clean.",
+      "in_daodan": "not measured",
+      "note": "The certificates are kept in the repository."
+    },
+    {
+      "kind": "maintains",
+      "unit": "requests",
+      "root": "tests/certs/expired/ca",
+      "argv": [
+        "rm",
+        "-f",
+        "cacert.pem",
+        "ca.crt",
+        "ca-private.key",
+        "*.csr"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/certs/expired/ca/Makefile:13",
+      "has": "rm -f cacert.pem ca.crt ca-private.key *.csr",
+      "what": "Deletes the certificate, the key and the requests of the test authority.",
+      "in_daodan": "not measured",
+      "note": "The files are kept in the repository."
+    },
+    {
+      "kind": "maintains",
+      "unit": "requests",
+      "root": "tests/certs/expired/server",
+      "argv": [
+        "rm",
+        "-f",
+        "server.*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/certs/expired/server/Makefile:16",
+      "has": "rm -f server.*",
+      "what": "Deletes the key, the request and the certificates of the test server with an expired certificate.",
+      "in_daodan": "not measured",
+      "note": "The files are kept in the repository."
+    },
+    {
+      "kind": "maintains",
+      "unit": "requests",
+      "root": "tests/certs/valid/server",
+      "argv": [
+        "rm",
+        "-f",
+        "server.*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/certs/valid/server/Makefile:16",
+      "has": "rm -f server.*",
+      "what": "Deletes the key, the request and the certificates of the test server with a valid certificate.",
+      "in_daodan": "not measured",
+      "note": "The files are kept in the repository."
+    },
+    {
+      "kind": "maintains",
+      "unit": "requests",
+      "root": "tests/certs/mtls",
+      "argv": [
+        "make",
+        "-C",
+        "client",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/certs/mtls/Makefile:7",
+      "has": "make -C client clean",
+      "what": "Deletes the client certificate of the mutual TLS tests.",
+      "in_daodan": "not measured",
+      "note": "The certificate is kept in the repository."
+    },
+    {
+      "kind": "maintains",
+      "unit": "requests",
+      "root": "tests/certs/mtls/client",
+      "argv": [
+        "rm",
+        "-f",
+        "client.*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/certs/mtls/client/Makefile:16",
+      "has": "rm -f client.*",
+      "what": "Deletes the key, the request and the certificates of the test client.",
+      "in_daodan": "not measured",
+      "note": "The files are kept in the repository."
+    },
+    {
+      "kind": "prepares",
+      "unit": "requests",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "pre-commit==4.6.0"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yml:23",
+      "has": "python -m pip install pre-commit==4.6.0",
+      "what": "Installs pre-commit for the lint job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "requests",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "-e",
+        ".",
+        "--group",
+        "typecheck"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/typecheck.yml:29",
+      "has": "python -m pip install -e . --group typecheck",
+      "what": "Installs the package and the tools of its type check for the typecheck job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "requests",
+      "root": ".",
+      "argv": [
+        "pre-commit",
+        "run",
+        "--show-diff-on-failure",
+        "--color=always",
+        "--all-files"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yml:24",
+      "has": "pre-commit run --show-diff-on-failure --color=always --all-files",
+      "what": "Runs the pre-commit hooks of the repository on all the files.",
+      "in_daodan": "not measured",
+      "note": "Some hooks rewrite the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "requests",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pyright",
+        "src/requests/"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/typecheck.yml:32",
+      "has": "python -m pyright src/requests/",
+      "what": "Checks the types of the package with Pyright.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "issue",
+        "close",
+        "$ISSUE_URL",
+        "--comment",
+        "As described in the template, we won't be able to answer questions on this issue tracker. Please use [Stack Overflow](https://stackoverflow.com/)",
+        "--reason",
+        "completed"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/close-issues.yml:21",
+      "has": "gh issue close $ISSUE_URL",
+      "what": "Closes with a comment an issue labelled as a question, then locks it with gh issue lock.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "issue",
+        "close",
+        "$ISSUE_URL",
+        "--comment",
+        "As described in the template, Requests is not accepting feature requests",
+        "--reason",
+        "not planned"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/close-issues.yml:35",
+      "has": "gh issue close $ISSUE_URL",
+      "what": "Closes with a comment, as not planned, an issue labelled as a feature request, then locks it with gh issue lock.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dessant/lock-threads@89ae32b08ed1a541efecbab17912962a5e38981c"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lock-issues.yml:16",
+      "has": "dessant/lock-threads@89ae32b08ed1a541efecbab17912962a5e38981c",
+      "what": "Locks the old closed issues and pull requests on a schedule.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "requests",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@6f2ac81f5cd81fe351a197ba0b00d91d03cd2aee"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:74",
+      "has": "github/codeql-action/analyze@6f2ac81f5cd81fe351a197ba0b00d91d03cd2aee",
+      "what": "Scans the Python code for security problems with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "zizmorcore/zizmor-action@85b2b9fb8e3325e7a23d7d0a9d7ba5ae0f999e3e"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/zizmor.yml:24",
+      "has": "zizmorcore/zizmor-action@85b2b9fb8e3325e7a23d7d0a9d7ba5ae0f999e3e",
+      "what": "Scans the GitHub Actions workflows for security problems with zizmor.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1109,20 +1456,45 @@
         "starts"
       ],
       "units": [],
-      "set_in": []
+      "set_in": [
+        {
+          "at": "tests/test_requests.py:736",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_utils.py:159",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "NO_PROXY",
       "secret": false,
       "required": false,
-      "read_in": "tests/test_utils.py:917",
+      "read_in": [
+        "src/requests/utils.py:820",
+        "src/requests/utils.py:144"
+      ],
       "default_in": null,
-      "what": "Environment setting for the test process.",
+      "what": "Hosts that requests reaches without a proxy, read when the lowercase no_proxy is missing or empty. The Windows registry tests empty it.",
       "used_for": [
         "tests"
       ],
       "units": [],
-      "set_in": []
+      "set_in": [
+        {
+          "at": "tests/test_utils.py:950",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "tests/test_utils.py:917",
+          "where": "test",
+          "how": "empty"
+        }
+      ]
     },
     {
       "name": "REQUESTS_CA_BUNDLE",
@@ -1150,14 +1522,20 @@
       "units": [
         "requests"
       ],
-      "set_in": []
+      "set_in": [
+        {
+          "at": "tests/test_utils.py:916",
+          "where": "test",
+          "how": "empty"
+        }
+      ]
     }
   ],
   "logins": [],
   "gaps": [
     {
-      "what": "Style, policy and maintenance targets.",
-      "why": "Makefile test-readme checks documentation markup. Documentation help, linkcheck, coverage and cleanup, certificate cleanup, repository lint, type-checking, issue maintenance, CodeQL and zizmor are separate checks.",
+      "what": "The help target of the documentation (docs/Makefile:23).",
+      "why": "It only prints the list of the targets and acts on nothing.",
       "class": "other_kind"
     },
     {

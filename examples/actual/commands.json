@@ -196,7 +196,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "actual",
       "targets": [
         "@actual-app/web"
@@ -216,7 +216,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "actual",
       "targets": [
         "@actual-app/web"
@@ -234,7 +234,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@actual-app/web",
       "root": "packages/desktop-client",
       "argv": [
@@ -249,7 +249,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "actual",
       "targets": [
         "@actual-app/web"
@@ -270,7 +270,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "actual",
       "targets": [
         "@actual-app/web"
@@ -287,7 +287,7 @@
       "also_in": [
         ".github/workflows/news-feed-check.yml:35"
       ],
-      "what": "Rebuilds the news feed and checks it is committed.",
+      "what": "Rebuilds the news feed kept in the repository from the blog. In the autofix workflow a later step commits the change; in the news feed check a later step fails if the committed file is out of date.",
       "in_daodan": "not measured"
     },
     {
@@ -332,7 +332,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@actual-app/crdt",
       "root": "packages/crdt",
       "argv": [
@@ -354,7 +354,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@actual-app/crdt",
       "root": "packages/crdt",
       "argv": [
@@ -374,7 +374,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@actual-app/components",
       "root": "packages/component-library",
       "argv": [
@@ -500,7 +500,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@actual-app/sync-server",
       "root": "packages/sync-server",
       "argv": [
@@ -511,8 +511,9 @@
       "grade": "dichiarato",
       "declared_in": "packages/sync-server/package.json:83",
       "has": "run-migrations.js down",
-      "what": "Takes the migrations of the server back.",
-      "in_daodan": "not measured"
+      "what": "Builds the server, then undoes all its migrations.",
+      "in_daodan": "not measured",
+      "note": "It destroys the data: the down steps drop the tables of the accounts, the sessions, the secrets and the files, and delete the folders with the server files and the user files (packages/sync-server/migrations/1694360000000-create-folders.ts:23)."
     },
     {
       "kind": "prepares",
@@ -530,7 +531,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@actual-app/sync-server",
       "root": "packages/sync-server",
       "argv": [
@@ -541,8 +542,9 @@
       "grade": "dichiarato",
       "declared_in": "packages/sync-server/package.json:85",
       "has": "NODE_ENV=test node build/scripts/run-migrations.js down",
-      "what": "Takes the migrations of the test files back.",
-      "in_daodan": "not measured"
+      "what": "Builds the server, then undoes all the migrations of the test files.",
+      "in_daodan": "not measured",
+      "note": "The down steps drop the tables and delete the folders of the server files (packages/sync-server/migrations/1694360000000-create-folders.ts:23)."
     },
     {
       "kind": "prepares",
@@ -601,7 +603,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@actual-app/sync-server",
       "root": "packages/sync-server",
       "argv": [
@@ -621,7 +623,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@actual-app/sync-server",
       "root": "packages/sync-server",
       "argv": [
@@ -662,7 +664,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@actual-app/sync-server",
       "root": ".",
       "argv": [
@@ -702,7 +704,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "@actual-app/sync-server",
       "root": "packages/sync-server",
       "argv": [
@@ -5580,6 +5582,1173 @@
       },
       "what": "Moves that app to the nightly image.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "actual",
+      "root": ".",
+      "argv": [
+        "oxfmt",
+        "--check",
+        ".",
+        "&&",
+        "oxlint",
+        "--type-aware",
+        "--quiet"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:61",
+      "has": "oxfmt --check . && oxlint --type-aware --quiet",
+      "also_in": [
+        ".github/workflows/check.yml:57"
+      ],
+      "what": "Checks the format of the sources with oxfmt and lints them with oxlint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "actual",
+      "root": ".",
+      "argv": [
+        "oxfmt",
+        ".",
+        "&&",
+        "oxlint",
+        "--fix",
+        "--type-aware",
+        "--quiet"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:62",
+      "has": "oxfmt . && oxlint --fix --type-aware --quiet",
+      "also_in": [
+        ".github/workflows/autofix.yml:30"
+      ],
+      "what": "Formats the sources and lints them, with the corrections that oxlint can make.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "actual",
+      "root": ".",
+      "argv": [
+        "knip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:63",
+      "has": "knip",
+      "also_in": [
+        ".github/workflows/check.yml:72"
+      ],
+      "what": "Looks for unused files, exports and dependencies with knip.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "actual",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "constraints"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:65",
+      "has": "yarn constraints",
+      "also_in": [
+        ".github/workflows/check.yml:42"
+      ],
+      "what": "Checks that the manifests of the workspace keep the constraints of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "actual",
+      "root": ".",
+      "argv": [
+        "tsgo",
+        "-p",
+        "tsconfig.root.json",
+        "--noEmit",
+        "&&",
+        "lage",
+        "typecheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:66",
+      "has": "tsgo -p tsconfig.root.json --noEmit && lage typecheck",
+      "also_in": [
+        ".github/workflows/check.yml:85"
+      ],
+      "what": "Checks the types of the root scripts and then of each package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "actual",
+      "root": ".",
+      "argv": [
+        "workspaces-to-typescript-project-references",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:67",
+      "has": "workspaces-to-typescript-project-references --check",
+      "also_in": [
+        ".github/workflows/check.yml:44"
+      ],
+      "what": "Checks that the TypeScript project references agree with the workspace dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "actual",
+      "root": ".",
+      "argv": [
+        "workspaces-to-typescript-project-references"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:68",
+      "has": "workspaces-to-typescript-project-references",
+      "what": "Rewrites the TypeScript project references of the packages from the workspace dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "actual",
+      "root": ".",
+      "argv": [
+        "node",
+        "./bin/release-note-generator.mts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:50",
+      "has": "node ./bin/release-note-generator.mts",
+      "what": "Asks a few questions and writes the release note file of a pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "actual",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "nano-staged"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/pre-commit:1",
+      "has": "yarn nano-staged",
+      "what": "Corrects the staged files before each commit: the publish imports, the TypeScript project references, the format and the lint.",
+      "in_daodan": "not measured",
+      "note": "It runs as a Git hook."
+    },
+    {
+      "kind": "checks",
+      "unit": "@actual-app/api",
+      "root": "packages/api",
+      "argv": [
+        "tsgo",
+        "-b",
+        "&&",
+        "tsc-strict"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/api/package.json:55",
+      "has": "tsgo -b && tsc-strict",
+      "what": "Checks the types of the API package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@actual-app/cli",
+      "root": "packages/cli",
+      "argv": [
+        "tsgo",
+        "-b"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/cli/package.json:32",
+      "has": "tsgo -b",
+      "what": "Checks the types of the command line package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@actual-app/components",
+      "root": "packages/component-library",
+      "argv": [
+        "tsgo",
+        "-b"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/component-library/package.json:59",
+      "has": "tsgo -b",
+      "what": "Checks the types of the component library.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@actual-app/crdt",
+      "root": "packages/crdt",
+      "argv": [
+        "tsgo",
+        "-b"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/crdt/package.json:39",
+      "has": "tsgo -b",
+      "what": "Checks the types of the CRDT package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@actual-app/web",
+      "root": "packages/desktop-client",
+      "argv": [
+        "node",
+        "--experimental-strip-types",
+        "bin/validate-theme-catalog.mts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/desktop-client/package.json:146",
+      "has": "node --experimental-strip-types bin/validate-theme-catalog.mts",
+      "also_in": [
+        ".github/workflows/nightly-theme-catalog-scan.yml:29"
+      ],
+      "what": "Downloads the themes of the catalogue and checks that their style sheets are valid.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@actual-app/web",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "workspace",
+        "@actual-app/web",
+        "run",
+        "playwright",
+        "merge-reports",
+        "--reporter",
+        "html",
+        "./all-blob-reports"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e-test.yml:302",
+      "has": "yarn workspace @actual-app/web run playwright merge-reports --reporter html ./all-blob-reports",
+      "what": "Merges the Playwright reports of the shards into one HTML report.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@actual-app/web",
+      "root": "packages/desktop-client",
+      "argv": [
+        "tsgo",
+        "-b",
+        "&&",
+        "tsc-strict"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/desktop-client/package.json:150",
+      "has": "tsgo -b && tsc-strict",
+      "what": "Checks the types of the web client.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "desktop-electron",
+      "root": "packages/desktop-electron",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/desktop-electron/package.json:8",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output of the desktop app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "desktop-electron",
+      "root": "packages/desktop-electron",
+      "argv": [
+        "tsgo",
+        "-b",
+        "&&",
+        "tsc-strict"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/desktop-electron/package.json:13",
+      "has": "tsgo -b && tsc-strict",
+      "what": "Checks the types of the desktop app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "docs",
+      "root": "packages/docs",
+      "argv": [
+        "docusaurus",
+        "swizzle"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs/package.json:9",
+      "has": "docusaurus swizzle",
+      "what": "Copies a component of the Docusaurus theme into the sources of the site, to change it there.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "docs",
+      "root": "packages/docs",
+      "argv": [
+        "docusaurus",
+        "clear"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs/package.json:11",
+      "has": "docusaurus clear",
+      "what": "Deletes the build output and the caches of the documentation site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "docs",
+      "root": "packages/docs",
+      "argv": [
+        "docusaurus",
+        "write-translations"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs/package.json:13",
+      "has": "docusaurus write-translations",
+      "what": "Writes the translation files of the texts of the documentation site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "docs",
+      "root": "packages/docs",
+      "argv": [
+        "docusaurus",
+        "write-heading-ids"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs/package.json:14",
+      "has": "docusaurus write-heading-ids",
+      "what": "Writes explicit identifiers on the headings of the documentation pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@actual-app/core",
+      "root": "packages/loot-core",
+      "argv": [
+        "tsgo",
+        "-b",
+        "&&",
+        "tsc-strict"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/loot-core/package.json:193",
+      "has": "tsgo -b && tsc-strict",
+      "what": "Checks the types of the core package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@actual-app/core",
+      "root": "packages/loot-core",
+      "argv": [
+        "node",
+        "scripts/restore-package-json.mts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/loot-core/package.json:196",
+      "has": "node scripts/restore-package-json.mts",
+      "what": "Puts the manifest back as it was after the package has been packed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "plugins-service",
+      "root": "packages/plugins-service",
+      "argv": [
+        "tsgo",
+        "-b",
+        "&&",
+        "tsc-strict"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/plugins-service/package.json:12",
+      "has": "tsgo -b && tsc-strict",
+      "what": "Checks the types of the plugins worker.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@actual-app/sync-server",
+      "root": "packages/sync-server",
+      "argv": [
+        "tsgo",
+        "-b",
+        "&&",
+        "tsc-strict"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/sync-server/package.json:80",
+      "has": "tsgo -b && tsc-strict",
+      "what": "Checks the types of the sync server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@c10b8064de6f491fea524254123dbe5e09572f13"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql.yml:35",
+      "has": "github/codeql-action/analyze@c10b8064de6f491fea524254123dbe5e09572f13",
+      "what": "Scans the code for security defects with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dependency-review.yml:27",
+      "has": "actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294",
+      "what": "Reviews the dependencies that a pull request changes for known vulnerabilities.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "docs",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crate-ci/typos@8951ef9cb569c860bc8f3f18070fbfaf65cdb349"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs-spelling.yml:52",
+      "has": "crate-ci/typos@8951ef9cb569c860bc8f3f18070fbfaf65cdb349",
+      "what": "Checks the spelling of the documentation with typos.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "zizmorcore/zizmor-action@71321a20a9ded102f6e9ce5718a2fcec2c4f70d8"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check.yml:132",
+      "has": "zizmorcore/zizmor-action@71321a20a9ded102f6e9ce5718a2fcec2c4f70d8",
+      "what": "Checks the security of the GitHub workflows with zizmor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@actual-app/crdt",
+      "root": ".",
+      "argv": [
+        "git",
+        "show",
+        "origin/${BASE_REF}:packages/crdt/package.json",
+        "|",
+        "jq",
+        "-r",
+        ".version"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/crdt-version-check.yml:32",
+      "has": "git show \"origin/${BASE_REF}:packages/crdt/package.json\" | jq -r .version",
+      "what": "Checks that a pull request that changes the CRDT package also raises its version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@actual-app/web",
+      "root": ".",
+      "argv": [
+        "git",
+        "diff",
+        "--quiet",
+        "--",
+        "packages/desktop-client/src/data/news.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/news-feed-check.yml:41",
+      "has": "git diff --quiet -- packages/desktop-client/src/data/news.json",
+      "what": "Checks that the news feed kept in the repository is the one that its generator writes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "autofix-ci/action@7a166d7532b277f34e16238930461bf77f9d7ed8"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/autofix.yml:31",
+      "has": "autofix-ci/action@7a166d7532b277f34e16238930461bf77f9d7ed8",
+      "what": "Commits to the pull request what the news feed generator and the lint with corrections changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "sarisia/actions-status-discord@eb045afee445dc055c18d3d90bd0f244fd062708"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly-theme-catalog-scan.yml:40",
+      "has": "sarisia/actions-status-discord@eb045afee445dc055c18d3d90bd0f244fd062708",
+      "what": "Tells the Discord channel that the nightly check of the theme catalogue has failed; nothing is sent when it succeeds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "node",
+        ".github/scripts/count-points.mjs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/count-points.yml:35",
+      "has": "node .github/scripts/count-points.mjs",
+      "what": "Counts the contribution points of the maintainers from their pull requests, their reviews, their issue work and the releases they merge.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@b5d41d4e1d5dceea10e7104786b73624c18a190f"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale.yml:14",
+      "has": "actions/stale@b5d41d4e1d5dceea10e7104786b73624c18a190f",
+      "also_in": [
+        ".github/workflows/stale.yml:27",
+        ".github/workflows/stale.yml:41"
+      ],
+      "what": "Marks and closes pull requests without activity and closes issues that still wait for information.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "echo",
+        "::error::This PR has the 'do not merge' label set."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/do-not-merge.yml:19",
+      "has": "echo \"::error::This PR has the 'do not merge' label set.\"",
+      "what": "Fails when a pull request has the label that forbids its merge.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "edit",
+        "$PR_NUMBER",
+        "--add-label",
+        "AI generated"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ai-generated-label.yml:29",
+      "has": "gh pr edit \"$PR_NUMBER\" --add-label \"AI generated\"",
+      "what": "Adds the label for generated code to a pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "marocchino/sticky-pull-request-comment@0ea0beb66eb9baf113663a64ec522f60e49231c0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/fork-pr-welcome.yml:34",
+      "has": "marocchino/sticky-pull-request-comment@0ea0beb66eb9baf113663a64ec522f60e49231c0",
+      "what": "Writes the welcome comment on a pull request that comes from a fork.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "issue",
+        "close",
+        "$ISSUE_NUMBER"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/issues-close-feature-requests.yml:40",
+      "has": "gh issue close \"$ISSUE_NUMBER\"",
+      "what": "Labels a feature request, adds a reaction and a comment that explains the votes, and closes it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "issue",
+        "close",
+        "$ISSUE_URL"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/issues-close-tech-support.yml:23",
+      "has": "gh issue close \"$ISSUE_URL\"",
+      "what": "Answers an issue that asks for technical support with where to ask, and closes it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "node",
+        ".github/actions/handle-feature-requests.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/issues-feature-implemented.yml:36",
+      "has": "node .github/actions/handle-feature-requests.js",
+      "what": "Removes the labels that ask for votes or help from the feature requests that a pull request implements and hides the old automatic comment as outdated. It then writes that they will be in the next version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "issue",
+        "edit",
+        "$ISSUE_NUMBER",
+        "--remove-label",
+        "help wanted"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/issues-remove-help-wanted.yml:20",
+      "has": "gh issue edit \"$ISSUE_NUMBER\" --remove-label \"help wanted\"",
+      "what": "Removes the label that asks for help from an issue.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "api",
+        "repos/$REPO/issues/$PR/comments",
+        "-f",
+        "body=$body"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/migration-warnings-comment.yml:98",
+      "has": "gh api \"repos/$REPO/issues/$PR/comments\" -f body=\"$body\"",
+      "also_in": [
+        ".github/workflows/migration-warnings-comment.yml:72",
+        ".github/workflows/migration-warnings-comment.yml:96"
+      ],
+      "what": "Writes, updates or deletes the comment with the migration warnings of a pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "marocchino/sticky-pull-request-comment@0ea0beb66eb9baf113663a64ec522f60e49231c0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e-vrt-comment.yml:59",
+      "has": "marocchino/sticky-pull-request-comment@0ea0beb66eb9baf113663a64ec522f60e49231c0",
+      "what": "Writes the comment of a pull request with the outcome of its visual tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "sarisia/actions-status-discord@eb045afee445dc055c18d3d90bd0f244fd062708"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/discord-release-notifications.yml:31",
+      "has": "sarisia/actions-status-discord@eb045afee445dc055c18d3d90bd0f244fd062708",
+      "also_in": [
+        ".github/workflows/discord-release-notifications.yml:43"
+      ],
+      "what": "Announces a release on Discord.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "desktop-electron",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "run",
+        "--command=flatpak-builder-lint",
+        "org.flatpak.Builder",
+        "appstream",
+        "$METAINFO_FILE"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/electron-master.yml:96",
+      "has": "flatpak run --command=flatpak-builder-lint org.flatpak.Builder appstream \"$METAINFO_FILE\"",
+      "what": "Checks the metadata of the Flatpak package of the desktop app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "yarn",
+        "lage",
+        "cache",
+        "--prune",
+        "7"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/setup/action.yml:70",
+      "has": "yarn lage cache --prune 7",
+      "what": "Deletes the entries of the task cache that are older than seven days.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cut-release-branch.yml:105",
+      "has": "peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1",
+      "what": "Opens the release notes branch and its pull request with the new version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "$bump_commit:refs/heads/release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cut-release-branch.yml:132",
+      "has": "git push origin \"$bump_commit:refs/heads/release\"",
+      "also_in": [
+        ".github/workflows/cut-release-branch.yml:163",
+        ".github/workflows/cut-release-branch.yml:173"
+      ],
+      "what": "Creates the release branch from the commit with the new version, or opens the pull request that updates it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "wlc",
+        "--url",
+        "https://hosted.weblate.org/api/",
+        "push",
+        "actualbudget/actual"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/i18n-string-extract-master.yml:62",
+      "has": "wlc \\",
+      "also_in": [
+        ".github/workflows/i18n-string-extract-master.yml:55",
+        ".github/workflows/i18n-string-extract-master.yml:96",
+        ".github/workflows/i18n-string-extract-master.yml:104"
+      ],
+      "what": "Locks the translations on Weblate, has it push them to their repository, then has it pull the new strings and unlocks them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/i18n-string-extract-master.yml:90",
+      "has": "git push",
+      "what": "Pushes the extracted source strings to the repository of the translations.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "HEAD:refs/heads/$HEAD_REF"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/vrt-update-apply.yml:139",
+      "has": "git push origin \"HEAD:refs/heads/$HEAD_REF\"",
+      "what": "Applies the renewed screenshots of the visual tests and pushes them to the branch of the pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@actual-app/ci-actions",
+      "root": "packages/ci-actions",
+      "argv": [
+        "tsgo",
+        "-b"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/ci-actions/package.json:8",
+      "has": "tsgo -b",
+      "what": "Checks the types of the CI scripts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@actual-app/ci-actions",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "workspace",
+        "@actual-app/ci-actions",
+        "tsx",
+        "bin/check-migrations.ts"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check.yml:152",
+      "has": "yarn workspace @actual-app/ci-actions tsx bin/check-migrations.ts",
+      "what": "Checks that the new database migrations of a pull request are dated after those of master and that no published one was changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@actual-app/ci-actions",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "workspace",
+        "@actual-app/ci-actions",
+        "tsx",
+        "bin/get-next-package-version.ts",
+        "--package-json",
+        "./packages/loot-core/package.json",
+        "--type",
+        "nightly"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-npm-packages.yml:35",
+      "has": "yarn workspace @actual-app/ci-actions tsx bin/get-next-package-version.ts --package-json ./packages/loot-core/package.json",
+      "also_in": [
+        ".github/workflows/publish-npm-packages.yml:36",
+        ".github/workflows/publish-npm-packages.yml:37",
+        ".github/workflows/publish-npm-packages.yml:38",
+        ".github/workflows/publish-npm-packages.yml:39",
+        ".github/workflows/publish-nightly-electron.yml:85",
+        ".github/workflows/electron-pr.yml:66"
+      ],
+      "what": "Works out the next version of a package for a nightly or a release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@actual-app/ci-actions",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "workspace",
+        "@actual-app/ci-actions",
+        "tsx",
+        "bin/get-next-package-version.ts",
+        "--package-json",
+        "./packages/$pkg/package.json",
+        "--version",
+        "$VERSION",
+        "--update"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cut-release-branch.yml:98",
+      "has": "yarn workspace @actual-app/ci-actions tsx bin/get-next-package-version.ts",
+      "what": "Writes the version of the coming release in the manifests of the packages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@actual-app/ci-actions",
+      "root": ".",
+      "argv": [
+        "node",
+        "packages/ci-actions/bin/release-notes-check.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/release-notes/check/action.yml:17",
+      "has": "node packages/ci-actions/bin/release-notes-check.mjs",
+      "what": "Checks that a pull request has a release note file in the right format.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@actual-app/ci-actions",
+      "root": ".",
+      "argv": [
+        "node",
+        "packages/ci-actions/bin/release-notes-generate.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/release-notes/generate/action.yml:31",
+      "has": "node packages/ci-actions/bin/release-notes-generate.mjs",
+      "what": "Writes the blog post and the release notes page of a release from the release note files of its branch, deletes the note files it used and rebuilds the news feed. It then commits the result and pushes it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@actual-app/ci-actions",
+      "root": ".",
+      "argv": [
+        "node",
+        "packages/ci-actions/bin/bundle-stats-comment.mjs",
+        "--base",
+        "desktop-client=./base/web-stats.json",
+        "--base",
+        "loot-core=./base/loot-core-stats.json",
+        "--base",
+        "api=./base/api-stats.json",
+        "--base",
+        "cli=./base/cli-stats.json",
+        "--base",
+        "crdt=./base/crdt-stats.json",
+        "--head",
+        "desktop-client=./head/web-stats.json",
+        "--head",
+        "loot-core=./head/loot-core-stats.json",
+        "--head",
+        "api=./head/api-stats.json",
+        "--head",
+        "cli=./head/cli-stats.json",
+        "--head",
+        "crdt=./head/crdt-stats.json",
+        "--identifier",
+        "combined",
+        "--format",
+        "pr-body",
+        ">",
+        "bundle-stats-comment.md"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/size-compare.yml:170",
+      "has": "node packages/ci-actions/bin/bundle-stats-comment.mjs",
+      "what": "Compares the sizes of the bundles of a pull request with those of its base and writes the comment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@actual-app/ci-actions",
+      "root": ".",
+      "argv": [
+        "node",
+        "packages/ci-actions/bin/update-bundle-stats-comment.mjs",
+        "--comment-file",
+        "bundle-stats-comment.md",
+        "--identifier",
+        "combined",
+        "--target",
+        "pr-body"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/size-compare.yml:189",
+      "has": "node packages/ci-actions/bin/update-bundle-stats-comment.mjs",
+      "what": "Puts the comparison of the bundle sizes in the text of the pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "version",
+        "$NEW_CORE_VERSION",
+        "--no-git-tag-version",
+        "--workspace=@actual-app/core",
+        "--no-workspaces-update"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-npm-packages.yml:42",
+      "has": "npm version $NEW_CORE_VERSION --no-git-tag-version --workspace=@actual-app/core --no-workspaces-update",
+      "also_in": [
+        ".github/workflows/publish-npm-packages.yml:43",
+        ".github/workflows/publish-npm-packages.yml:44",
+        ".github/workflows/publish-npm-packages.yml:45",
+        ".github/workflows/publish-npm-packages.yml:46"
+      ],
+      "what": "Writes the nightly number in the manifests of the five npm packages, one command for each, before they are packed.",
+      "in_daodan": "not measured",
+      "note": "Only for a nightly publication; the change is not committed."
+    },
+    {
+      "kind": "prepares",
+      "unit": "desktop-electron",
+      "root": ".",
+      "argv": [
+        "npm",
+        "version",
+        "$NEW_DESKTOP_APP_VERSION",
+        "--no-git-tag-version",
+        "--workspace=desktop-electron",
+        "--no-workspaces-update"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-nightly-electron.yml:88",
+      "has": "npm version $NEW_DESKTOP_APP_VERSION --no-git-tag-version --workspace=desktop-electron --no-workspaces-update",
+      "what": "Writes the nightly number in the manifest of the desktop app before it is packaged.",
+      "in_daodan": "not measured",
+      "note": "The change is not committed."
     }
   ],
   "environment": [
@@ -5675,6 +6844,21 @@
           "where": "script",
           "at": "packages/mobile-client/package.json:14",
           "how": "literal"
+        },
+        {
+          "at": "packages/loot-core/src/platform/server/fs/fs.web.test.ts:176",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "packages/loot-core/src/platform/server/fs/fs.web.test.ts:185",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "packages/loot-core/src/server/main.test.ts:180",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Development proxies the client and drops the rate limit; production serves the build."
@@ -5727,7 +6911,7 @@
       "default_in": "packages/sync-server/src/load-config.js:106",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/desktop-electron/index.ts:439",
           "how": "reference"
         }
@@ -5748,7 +6932,7 @@
       "default_in": "packages/sync-server/src/load-config.js:112",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/desktop-electron/index.ts:440",
           "how": "reference"
         }
@@ -5779,29 +6963,39 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/desktop-electron/e2e/fixtures.ts:56",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "packages/loot-core/vite.config.mts:116",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/desktop-electron/index.ts:78",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/desktop-electron/index.ts:443",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/sync-server/bin/actual-server.js:66",
           "how": "reference"
+        },
+        {
+          "at": "packages/loot-core/src/platform/server/asyncStorage/index.electron.test.ts:17",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "packages/sync-server/bin/actual-server.js:72",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Data folder of the server, of the desktop app, of the library and of the command line."
@@ -5828,14 +7022,19 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/desktop-electron/e2e/fixtures.ts:55",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "packages/loot-core/vite.config.mts:117",
           "how": "literal"
+        },
+        {
+          "at": "packages/desktop-electron/index.ts:74",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Folder that holds the budgets."
@@ -5854,7 +7053,7 @@
       "default_in": "packages/sync-server/src/load-config.js:121",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/desktop-electron/index.ts:441",
           "how": "reference"
         }
@@ -5875,7 +7074,7 @@
       "default_in": "packages/sync-server/src/load-config.js:130",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/desktop-electron/index.ts:442",
           "how": "reference"
         }
@@ -5896,7 +7095,7 @@
       "default_in": "packages/sync-server/src/load-config.js:136",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/desktop-electron/index.ts:444",
           "how": "reference"
         }
@@ -5917,12 +7116,12 @@
       "default_in": "packages/sync-server/src/load-config.js:333",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/sync-server/bin/actual-server.js:96",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/sync-server/bin/actual-server.js:107",
           "how": "reference"
         }
@@ -5972,7 +7171,13 @@
       "required": false,
       "feature": "SimpleFIN server on a private network",
       "default_in": "packages/sync-server/src/load-config.js:154",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/sync-server/src/simplefin-config.test.ts:21",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Private networks a SimpleFIN server may be on."
     },
     {
@@ -6195,7 +7400,7 @@
       "default_in": "packages/sync-server/src/load-config.js:265",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/sync-server/src/load-config-file-env.test.ts:24",
           "how": "literal"
         }
@@ -6218,7 +7423,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/sync-server/src/load-config-file-env.test.ts:21",
           "how": "reference"
         }
@@ -6364,7 +7569,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/desktop-electron/index.ts:321",
           "how": "reference"
         }
@@ -6385,7 +7590,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/desktop-electron/index.ts:56",
           "how": "literal"
         }
@@ -6406,7 +7611,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/desktop-electron/e2e/fixtures.ts:57",
           "how": "literal"
         }
@@ -6464,7 +7669,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "packages/desktop-electron/beforePackHook.ts:33",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6474,7 +7679,7 @@
           "how": "literal"
         }
       ],
-      "what": "Forces the native modules to be compiled."
+      "what": "Meant to force the native modules (better-sqlite3, bcrypt, argon2) to be compiled for each architecture. The hook sets it before it calls @electron/rebuild; only the build tools that this starts, such as node-gyp, can read it, no line of the project does."
     },
     {
       "name": "NODE_OPTIONS",
@@ -6487,7 +7692,7 @@
         "builds",
         "tests"
       ],
-      "read_in": "bin/package-electron:52",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6692,9 +7897,19 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "packages/desktop-client/vite.config.mts:271",
           "how": "reference"
+        },
+        {
+          "at": "packages/desktop-client/src/news/fetchNewsFeed.test.ts:27",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "packages/desktop-client/src/news/fetchNewsFeed.test.ts:35",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Identifier of a preview build."
@@ -6743,7 +7958,7 @@
       "default_in": "packages/desktop-client/src/hooks/useThemeCatalog.ts:5",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "packages/desktop-client/vite.config.mts:272",
           "how": "reference"
         }
@@ -6809,7 +8024,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "packages/desktop-client/vite.config.mts:282",
           "how": "reference"
         }
@@ -6836,9 +8051,14 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "packages/desktop-client/vite.config.mts:304",
           "how": "reference"
+        },
+        {
+          "at": "packages/desktop-client/vite.config.mts:307",
+          "where": "config",
+          "how": "literal"
         }
       ],
       "what": "Hash of the worker bundle, set by the build."
@@ -6856,7 +8076,18 @@
       "read_in": "packages/desktop-client/src/news/fetchNewsFeed.ts:29",
       "required": false,
       "default_in": "packages/desktop-client/src/news/fetchNewsFeed.ts:16",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/desktop-client/src/news/fetchNewsFeed.test.ts:26",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "packages/desktop-client/src/news/fetchNewsFeed.test.ts:40",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Another address of the news feed."
     },
     {
@@ -6886,7 +8117,18 @@
       "read_in": "packages/loot-core/vite.config.mts:115",
       "required": false,
       "default_in": "packages/loot-core/vite.config.mts:115",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/api/browser-worker.ts:41",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "packages/loot-core/src/platform/server/fs/index.test.ts:24",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Base address from which the worker reads its files."
     },
     {
@@ -7078,9 +8320,14 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/loot-core/src/server/schedules/app.test.ts:854",
           "how": "literal"
+        },
+        {
+          "at": "packages/loot-core/src/server/schedules/app.test.ts:877",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Time zone a test sets for itself."
@@ -7101,17 +8348,17 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:58",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:79",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:169",
           "how": "literal"
         },
@@ -7138,32 +8385,32 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:59",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:80",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:170",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:336",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:392",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:401",
           "how": "literal"
         },
@@ -7195,32 +8442,32 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:328",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:337",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:345",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:356",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:393",
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:402",
           "how": "reference"
         }
@@ -7257,7 +8504,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:365",
           "how": "reference"
         }
@@ -7280,7 +8527,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:381",
           "how": "literal"
         },
@@ -7308,12 +8555,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:60",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:81",
           "how": "literal"
         }
@@ -7336,7 +8583,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:366",
           "how": "reference"
         }
@@ -7358,17 +8605,17 @@
       "default_in": "packages/cli/src/config.ts:224",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:179",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:185",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:195",
           "how": "literal"
         }
@@ -7390,7 +8637,7 @@
       "default_in": "packages/cli/src/config.ts:235",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:205",
           "how": "literal"
         }
@@ -7412,17 +8659,17 @@
       "default_in": "packages/cli/src/config.ts:246",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:246",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:252",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:258",
           "how": "literal"
         }
@@ -7436,7 +8683,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/build.yml:120",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7455,7 +8702,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/build.yml:121",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7465,7 +8712,7 @@
           "how": "literal"
         }
       ],
-      "what": "Older name of the Android SDK."
+      "what": "Older name of the variable with the folder of the Android SDK; the Android tools that Gradle runs read it."
     },
     {
       "name": "XCODEBUILD_AUTH_ARGS",
@@ -7636,7 +8883,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-mac-app-store.yml:84",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7646,7 +8893,7 @@
           "how": "secret"
         }
       ],
-      "what": "Certificate of the Mac installer."
+      "what": "Certificate of the Mac installer; electron-builder reads it."
     },
     {
       "name": "CSC_INSTALLER_KEY_PASSWORD",
@@ -7655,7 +8902,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-mac-app-store.yml:85",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7665,7 +8912,7 @@
           "how": "secret"
         }
       ],
-      "what": "Password of that certificate."
+      "what": "Password of the certificate of the Mac installer; electron-builder reads it."
     },
     {
       "name": "PROFILE_BASE64",
@@ -7812,7 +9059,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/actions/app-store-connect-publish/action.yml:31",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7822,7 +9069,7 @@
           "how": "reference"
         }
       ],
-      "what": "Identifier of the upload key."
+      "what": "Identifier of the upload key of App Store Connect; the app-store-connect command of codemagic-cli-tools reads it."
     },
     {
       "name": "APP_STORE_CONNECT_ISSUER_ID",
@@ -7831,7 +9078,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/actions/app-store-connect-publish/action.yml:32",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7841,7 +9088,7 @@
           "how": "reference"
         }
       ],
-      "what": "Issuer of the upload key."
+      "what": "Issuer of the upload key of App Store Connect; the app-store-connect command of codemagic-cli-tools reads it."
     },
     {
       "name": "APP_STORE_CONNECT_PRIVATE_KEY",
@@ -7850,7 +9097,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/actions/app-store-connect-publish/action.yml:33",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7860,7 +9107,7 @@
           "how": "reference"
         }
       ],
-      "what": "Upload key."
+      "what": "Upload key of App Store Connect; the app-store-connect command of codemagic-cli-tools reads it."
     },
     {
       "name": "MICROSOFT_STORE_CLIENT_SECRET",
@@ -7969,7 +9216,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/netlify-release.yml:48",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7979,7 +9226,7 @@
           "how": "secret"
         }
       ],
-      "what": "Deploy token of Netlify."
+      "what": "Deploy token of Netlify; the netlify command reads it."
     },
     {
       "name": "DOCKERHUB_USERNAME",
@@ -8127,7 +9374,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/electron-master.yml:31",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -8650,29 +9897,34 @@
       "default_in": "packages/sync-server/src/load-config.test.js:24",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/sync-server/src/load-config.test.js:20",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/sync-server/src/load-config.test.js:64",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/sync-server/src/load-config.test.js:70",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/sync-server/src/load-config.test.js:99",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/sync-server/src/load-config.test.js:106",
           "how": "literal"
+        },
+        {
+          "at": "packages/sync-server/src/load-config.test.js:46",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Token lifetime in the test configuration schema."
@@ -8691,7 +9943,7 @@
       "default_in": "packages/sync-server/src/load-config.test.js:129",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/sync-server/src/load-config.test.js:118",
           "how": "reference"
         }
@@ -9014,7 +10266,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-ios.yml:133",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9035,7 +10287,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-ios.yml:134",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9177,7 +10429,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/electron-master.yml:32",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -9386,11 +10638,12 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "packages/docs/docs/troubleshooting/server.md:17",
+      "read_in": "packages/sync-server/src/load-config.js:13",
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Namespaces whose diagnostics the server prints, such as actual:config; the debug package reads it (packages/sync-server/src/load-config.js:13). The sensitive namespaces print secrets."
+      "what": "Namespaces whose diagnostics the server prints, such as actual:config; the debug package reads it (packages/sync-server/src/load-config.js:13). The sensitive namespaces print secrets.",
+      "documented_in": "packages/docs/docs/troubleshooting/server.md:17"
     },
     {
       "name": "NO_COLOR",
@@ -9417,7 +10670,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "packages/docs/docs/config/https.md:23",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9439,7 +10692,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "packages/docs/docs/api/cli.md:447",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9465,7 +10718,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "packages/docs/static/fly.toml:3",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9486,7 +10739,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "packages/docs/README.md:73",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9507,7 +10760,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "packages/docs/README.md:79",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9942,74 +11195,26 @@
     {
       "class": "other_kind",
       "unit": "actual",
-      "what": "lint, lint:fix, knip, constraints, typecheck, check:tsconfig-references, sync:tsconfig-references, generate:release-notes and playwright of package.json; the pre-commit hook .husky/pre-commit.",
-      "why": "Checks, formatting and release note generation have no kind among the commands."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@actual-app/api",
-      "what": "typecheck.",
-      "why": "A type check has no kind among the commands."
+      "what": "The script playwright of package.json",
+      "why": "It is a bare pass-through to the Playwright command of the web package."
     },
     {
       "class": "other_kind",
       "unit": "@actual-app/ci-actions",
-      "what": "tsx, typecheck; check-migrations, get-next-package-version, release-notes and bundle-stats scripts in the workflows; npm version with the nightly number in publish-npm-packages.yml:42 to 46 and publish-nightly-electron.yml:88.",
-      "why": "Checks of a pull request and support of the release; they publish nothing."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@actual-app/cli",
-      "what": "typecheck.",
-      "why": "A type check has no kind among the commands."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@actual-app/components",
-      "what": "typecheck.",
-      "why": "Type check."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@actual-app/crdt",
-      "what": "typecheck.",
-      "why": "A type check has no kind among the commands."
+      "what": "The script tsx of packages/ci-actions/package.json",
+      "why": "It is a bare pass-through that runs the script named after it with Node."
     },
     {
       "class": "other_kind",
       "unit": "@actual-app/web",
-      "what": "validate:theme-catalog, playwright (merge of the reports), typecheck.",
-      "why": "Checks and reports."
-    },
-    {
-      "class": "other_kind",
-      "unit": "desktop-electron",
-      "what": "clean, typecheck.",
-      "why": "Clean-up and type check."
+      "what": "The script playwright of packages/desktop-client/package.json",
+      "why": "It is a bare pass-through to the Playwright command."
     },
     {
       "class": "other_kind",
       "unit": "docs",
-      "what": "docusaurus, swizzle, clear, write-translations, write-heading-ids.",
-      "why": "Documentation maintenance."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@actual-app/core",
-      "what": "typecheck and postpack.",
-      "why": "postpack puts the manifest back after yarn pack; a type check has no kind."
-    },
-    {
-      "class": "other_kind",
-      "unit": "plugins-service",
-      "what": "typecheck.",
-      "why": "Type check."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@actual-app/sync-server",
-      "what": "typecheck.",
-      "why": "A type check has no kind among the commands."
+      "what": "The script docusaurus of packages/docs/package.json",
+      "why": "It is a bare pass-through to the Docusaurus command."
     },
     {
       "class": "no_tests",
@@ -10130,18 +11335,6 @@
       "unit": "mobile-client",
       "what": "mobile-client has no tests of its own scripts.",
       "why": "packages/mobile-client/package.json has no test script, and the only tracked test files are the two Capacitor examples of the Android project, listed under app."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Workflows that check or maintain the repository: codeql.yml, dependency-review.yml, docs-spelling.yml, zizmor and the migration check in check.yml, crdt-version-check.yml, news-feed-check.yml, autofix.yml, size-compare.yml, nightly-theme-catalog-scan.yml, count-points.yml, stale.yml, do-not-merge.yml, ai-generated-label.yml, fork-pr-welcome.yml, the issues-*.yml workflows, release-notes.yml, migration-warnings-comment.yml, e2e-vrt-comment.yml and discord-release-notifications.yml; flatpak-builder-lint in electron-master.yml:96; yarn lage cache --prune 7 in .github/actions/setup/action.yml:70.",
-      "why": "Static analysis, labels, comments, notices and the cleaning of a cache: none of the kinds of command covers them."
-    },
-    {
-      "class": "other_kind",
-      "unit": null,
-      "what": "cut-release-branch.yml opens the release branch and its notes, and i18n-string-extract-master.yml exchanges the strings with Weblate (wlc lock, push, pull and unlock, lines 55 to 107) and pushes to actualbudget/translations; vrt-update-apply.yml pushes the renewed screenshots to the branch of the pull request (line 139).",
-      "why": "They prepare a release, move translations or change a pull request; they do not publish the product. The extraction itself, yarn generate:i18n, has its entry."
     },
     {
       "class": "port_not_declared",

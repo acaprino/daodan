@@ -1017,7 +1017,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".@bundler",
       "root": ".",
       "argv": [
@@ -1034,7 +1034,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": ".@bundler",
       "root": ".",
       "argv": [
@@ -1256,6 +1256,122 @@
         ]
       },
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "rubocop"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:29",
+      "has": "bundle exec rubocop",
+      "what": "Lints the Ruby code with RuboCop.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "erb_lint",
+        "./app"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:54",
+      "has": "bundle exec erb_lint ./app",
+      "what": "Lints the ERB templates.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "brakeman",
+        "-q",
+        "--exit-on-warn"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:109",
+      "has": "bundle exec brakeman -q --exit-on-warn",
+      "what": "Scans the Rails code for security defects with Brakeman and fails on any warning.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-rf",
+        "pdfium-linux.zip",
+        "/tmp/pdfium-linux"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:158",
+      "has": "rm -rf pdfium-linux.zip /tmp/pdfium-linux",
+      "what": "Deletes the PDFium download once the library is installed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "annotate_rb",
+        "type": "AnnotateRb::Core.load_rake_tasks"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/annotate_rb.rake:9",
+      "has": "AnnotateRb::Core.load_rake_tasks",
+      "what": "Writes the columns of the tables as comments in the models after each database task in development.",
+      "in_daodan": "not measured",
+      "note": "ANNOTATERB_SKIP_ON_DB_TASKS turns it off."
+    },
+    {
+      "kind": "checks",
+      "unit": "docuseal",
+      "root": ".",
+      "argv": [
+        "./node_modules/eslint/bin/eslint.js",
+        "app/javascript/**/*.{js,vue}",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:73",
+      "has": "./node_modules/eslint/bin/eslint.js \\\"app/javascript/**/*.{js,vue}\\\" --fix",
+      "what": "Lints the scripts and the Vue components with ESLint and corrects what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "docuseal",
+      "root": ".",
+      "argv": [
+        "./node_modules/eslint/bin/eslint.js",
+        "app/javascript/**/*.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:81",
+      "has": "./node_modules/eslint/bin/eslint.js \"app/javascript/**/*.js\"",
+      "what": "Lints the scripts with ESLint in CI, without the Vue components.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1291,7 +1407,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "spec/rails_helper.rb:4",
           "how": "literal"
         },
@@ -1313,7 +1429,7 @@
         "builds",
         "tests"
       ],
-      "read_in": "Dockerfile:23",
+      "read_in": "config/webpack/webpack.config.js:5",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1357,9 +1473,14 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:40",
           "how": "empty"
+        },
+        {
+          "at": "config/dotenv.rb:60",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "The address of the database, with its password; empty in production means SQLite. When its host holds an underscore the code splits it into the DATABASE_* variables and deletes it (config/dotenv.rb:89)."
@@ -1379,7 +1500,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:94",
           "how": "reference"
         }
@@ -1401,7 +1522,7 @@
       "default_in": "config/dotenv.rb:95",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:95",
           "how": "reference"
         }
@@ -1423,7 +1544,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:96",
           "how": "reference"
         }
@@ -1445,7 +1566,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:97",
           "how": "reference"
         }
@@ -1467,7 +1588,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:98",
           "how": "reference"
         }
@@ -1504,7 +1625,7 @@
       "default_in": "config/dotenv.rb:41",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:41",
           "how": "reference"
         }
@@ -1593,7 +1714,7 @@
       "default_in": "config/dotenv.rb:108",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:108",
           "how": "reference"
         }
@@ -1614,7 +1735,7 @@
       "default_in": "config/dotenv.rb:109",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:109",
           "how": "reference"
         }
@@ -2435,7 +2556,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:103",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2469,7 +2590,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:51",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2488,7 +2609,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:105",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2498,7 +2619,7 @@
           "how": "literal"
         }
       ],
-      "what": "Read by jemalloc."
+      "what": "Settings of the jemalloc memory allocator, read by jemalloc and by no line of the project."
     },
     {
       "name": "HOME",
@@ -2507,7 +2628,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:100",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2517,7 +2638,7 @@
           "how": "literal"
         }
       ],
-      "what": "The home folder in the image."
+      "what": "The home folder in the image. The shell, Ruby and the other programs of the image read it, no line of the project does."
     },
     {
       "name": "BUNDLE_WITHOUT",
@@ -2527,7 +2648,7 @@
         "builds",
         "prepares"
       ],
-      "read_in": "Dockerfile:50",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2677,7 +2798,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yml:20",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2702,7 +2823,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yml:21",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2727,7 +2848,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yml:22",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3043,18 +3164,6 @@
       "unit": "docuseal",
       "what": "no debug command",
       "why": "nothing declares one and its code runs in the browser"
-    },
-    {
-      "class": "other_kind",
-      "unit": ".@bundler",
-      "what": "bundle exec rubocop, bundle exec erb_lint ./app, bundle exec brakeman -q --exit-on-warn (.github/workflows/ci.yml:29, :54, :109); the cleanup rm -rf of the CI (:158); the model annotations of annotate_rb after the database tasks (lib/tasks/annotate_rb.rake:9)",
-      "why": "lint, security scan, cleanup and source comments"
-    },
-    {
-      "class": "other_kind",
-      "unit": "docuseal",
-      "what": "the eslint script (package.json:73) and the ESLint step of the CI (.github/workflows/ci.yml:81)",
-      "why": "lint"
     },
     {
       "class": "port_not_declared",

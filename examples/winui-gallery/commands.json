@@ -328,7 +328,7 @@
     },
     {
       "unit": "CatalogExporter",
-      "kind": "prepares",
+      "kind": "maintains",
       "argv": [
         "dotnet",
         "run",
@@ -1024,7 +1024,7 @@
       "note": "Install.ps1 is written by the MSIX build tools and is not in the repository."
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "WinUIGallery.UITests",
       "root": ".",
       "argv": [
@@ -1810,6 +1810,138 @@
         ]
       },
       "note": "The push uses the credentials that the checkout keeps (line 40). The file declares no trigger."
+    },
+    {
+      "kind": "checks",
+      "unit": "CatalogExporter",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "tools/CatalogExporter",
+        "--",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "catalog/README.md:34",
+      "has": "dotnet run --project tools/CatalogExporter -- check",
+      "from_docs": true,
+      "what": "Compares the committed catalog index with a fresh generation and fails when they differ, without writing any file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": "WinUIGallery",
+      "argv": [
+        "..\\scripts\\Get-LatestAddedSamples.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/readme.md:25",
+      "has": "..\\scripts\\Get-LatestAddedSamples.ps1",
+      "from_docs": true,
+      "what": "Lists the control pages of the gallery by the date of their first commit.",
+      "in_daodan": "not measured",
+      "note": "It looks for a ControlPages folder that no longer exists at this commit (scripts/Get-LatestAddedSamples.ps1:8)."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "Get-LatestUpdatedSamples.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/readme.md:35",
+      "has": "Get-LatestUpdatedSamples tool",
+      "from_docs": true,
+      "what": "Lists the control pages of the gallery by the date of their latest commit.",
+      "in_daodan": "not measured",
+      "note": "The readme names the script without a command line, and the script looks for a ControlPages folder that no longer exists at this commit."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "msstore",
+        "flights",
+        "list",
+        "9P3JFPWWDZRC"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/PublishingNewVersion.md:223",
+      "has": "msstore flights list 9P3JFPWWDZRC",
+      "from_docs": true,
+      "what": "Lists the package flights of the app in the Microsoft Store.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "msstore",
+        "flights",
+        "submission",
+        "status",
+        "9P3JFPWWDZRC",
+        "<flightId>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/PublishingNewVersion.md:229",
+      "has": "msstore flights submission status 9P3JFPWWDZRC <flightId>",
+      "from_docs": true,
+      "what": "Reads the status of the submission of a package flight in the Microsoft Store.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "<commit-sha>:refs/heads/release/X.Y"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/PublishingNewVersion.md:97",
+      "has": "git push origin <commit-sha>:refs/heads/release/X.Y",
+      "from_docs": true,
+      "what": "Creates the release branch on the remote from the commit chosen for the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "cherry-pick",
+        "-x",
+        "<commit>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/PublishingNewVersion.md:239",
+      "has": "git cherry-pick -x <commit>",
+      "from_docs": true,
+      "what": "Brings a fix from the main branch into the release branch, with the original commit named in the message.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2170,6 +2302,198 @@
         }
       ],
       "what": "Matrix variable of the mirror job: the branch pushed to the internal mirror."
+    },
+    {
+      "name": "CDP_DEFINITION_BUILD_COUNT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:13",
+          "where": "ci",
+          "how": "variable"
+        }
+      ],
+      "what": "Pipeline variable: a counter of the runs. The version task of the OneBranch pipelines, in another repository, reads it."
+    },
+    {
+      "name": "system.debug",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:14",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "what": "Pipeline variable: detailed logs, from the parameter debug that a person chooses at the start of a run. Azure Pipelines reads it."
+    },
+    {
+      "name": "ENABLE_PRS_DELAYSIGN",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:15",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Pipeline variable about delayed signing, set to 1. The OneBranch templates, in another repository, are its possible readers; no file here reads it."
+    },
+    {
+      "name": "ROOT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:16",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "what": "Pipeline variable: the folder of the sources. The OneBranch templates, in another repository, are its possible readers; no file here reads it."
+    },
+    {
+      "name": "REPOROOT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:18"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:17",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "what": "Pipeline variable: the folder of the sources, from which OUTPUTROOT is made."
+    },
+    {
+      "name": "OUTPUTROOT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:18",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "what": "Pipeline variable: the folder out inside the sources. The OneBranch templates, in another repository, are its possible readers; no file here reads it."
+    },
+    {
+      "name": "NUGET_XMLDOC_MODE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:19",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Pipeline variable about the XML documentation of the restored packages, set to none. NuGet reads it."
+    },
+    {
+      "name": "WindowsContainerImage",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:22",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Pipeline variable: the container image that builds the project. The OneBranch templates, in another repository, read it."
+    },
+    {
+      "name": "Codeql.Enabled",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:24",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Pipeline variable: turns the CodeQL analysis on. The OneBranch templates, in another repository, read it."
+    },
+    {
+      "name": "ob_artifactSuffix",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:61",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "what": "Pipeline variable of OneBranch: the end of the name of the artifact, made of the platform and the configuration. The OneBranch templates, in another repository, read it."
     }
   ],
   "logins": [
@@ -2294,19 +2618,8 @@
       "why": "The pipeline starts WinAppDriver with the argument 4724 (.pipelines/WinUI-Gallery-OneBranch-Official.yml:143) and the tests connect only to 127.0.0.1:4723 (tests/WinUIGallery.UITests/SessionManager.cs:18), then start their own copy from Program Files. Only a run on that build machine tells whether the second driver starts."
     },
     {
-      "class": "other_kind",
-      "unit": "CatalogExporter",
-      "what": "dotnet run --project tools/CatalogExporter -- check",
-      "why": "It compares the committed index with a fresh generation and writes nothing (catalog/README.md:34, tools/CatalogExporter/Program.cs:63). A check of a generated file has no kind; the test project covers the same comparison in Azure Pipelines."
-    },
-    {
-      "class": "other_kind",
-      "what": "Commands of maintainers without a kind: scripts/Get-LatestAddedSamples.ps1, scripts/Get-LatestUpdatedSamples.ps1, msstore flights list, msstore flights submission status, git push of the release branch and git cherry-pick.",
-      "why": "The two scripts are written to list the control pages by the date of their commits (scripts/readme.md:25 and :35), but they look for a ControlPages folder that no longer exists (scripts/Get-LatestAddedSamples.ps1:8). The msstore commands read the state of a flight (docs/PublishingNewVersion.md:223 and :229). The git commands prepare release/X.Y, and no pipeline of the repository starts on that branch (docs/PublishingNewVersion.md:97 and :239)."
-    },
-    {
       "class": "outside_repository",
-      "what": "What starts and governs the internal pipelines, and the variables that .pipelines/WinUI-Gallery-OneBranch-Official.yml sets and no file reads: CDP_DEFINITION_BUILD_COUNT, system.debug, ENABLE_PRS_DELAYSIGN, ROOT, OUTPUTROOT, NUGET_XMLDOC_MODE, WindowsContainerImage, Codeql.Enabled and ob_artifactSuffix (lines 13-24 and 61). BuildDefinitionName only names the runs.",
+      "what": "What starts and governs the internal pipelines, and what their templates do with the variables that .pipelines/WinUI-Gallery-OneBranch-Official.yml sets and no file reads. BuildDefinitionName, given by Azure Pipelines, only names the runs and is not in the list.",
       "why": "The templates they extend, OneBranch.Pipelines/GovernedTemplates and 1ESPipelineTemplates, are other repositories and are not in this one. The approvals, the service connection and the default trigger of the mirror job are settings of Azure DevOps."
     },
     {

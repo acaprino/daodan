@@ -1919,6 +1919,85 @@
       "what": "Links the libFuzzer target cjson_read_fuzzer against libcjson.a into the OSS-Fuzz output folder.",
       "note": "The script then zips fuzzing/inputs as the seed corpus and copies json.dict next to the fuzzer (fuzzing/ossfuzz.sh:15-18).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "cJSON",
+      "root": ".",
+      "argv": [
+        "make",
+        "uninstall"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:157",
+      "has": "uninstall:",
+      "also_in": [
+        "README.md:147",
+        "CMakeLists.txt:268"
+      ],
+      "what": "Removes the headers and the shared libraries of both parts from the installation folders, then the folders when they are empty.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "cJSON",
+      "root": ".",
+      "argv": [
+        "make",
+        "uninstall-cjson"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:140",
+      "has": "uninstall-cjson:",
+      "what": "Removes both libraries and their headers, because it runs uninstall-utils first.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "cJSON",
+      "root": ".",
+      "argv": [
+        "make",
+        "uninstall-utils"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:147",
+      "has": "uninstall-utils:",
+      "what": "Removes the header and the shared library of cJSON_Utils.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "cJSON",
+      "root": ".",
+      "argv": [
+        "make",
+        "remove-dir"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:153",
+      "has": "remove-dir:",
+      "what": "Removes the installation folders when they are empty.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "cJSON",
+      "root": ".",
+      "argv": [
+        "make",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:159",
+      "has": "clean:",
+      "what": "Deletes the object files, the libraries and the test program.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2031,10 +2110,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/CI.yml:60",
-        ".github/workflows/CI.yml:102"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2697,12 +2773,6 @@
       "why": "A JSON library has no users, accounts or network interface."
     },
     {
-      "class": "other_kind",
-      "unit": "cJSON",
-      "what": "In the Makefile uninstall, uninstall-cjson, uninstall-utils, remove-dir and clean (Makefile:140-163), with the documented make PREFIX=/usr DESTDIR=temp uninstall (README.md:147), and the CMake uninstall target (CMakeLists.txt:268).",
-      "why": "Removing an installation and deleting build files are none of the six command kinds."
-    },
-    {
       "class": "outside_repository",
       "unit": "fuzzing",
       "what": "What the CIFuzz actions of .github/workflows/ci-fuzz.yml:8 and 13 execute, and the image that starts fuzzing/ossfuzz.sh with CXX, CXXFLAGS, SRC, OUT and LIB_FUZZING_ENGINE.",
@@ -2711,8 +2781,8 @@
     {
       "class": "other_kind",
       "unit": "tests",
-      "what": "The commands of the vendored Unity 2.4.3 are not listed: its CI (tests/unity/.travis.yml:13-29), the targets of tests/unity/test/Makefile (29-66), tests/unity/extras/fixture/test/Makefile (21-58) and the makefiles of examples 1 and 2, the rake tasks of tests/unity/test/rakefile, tests/unity/extras/fixture/rakefile.rb and tests/unity/examples/example_3/rakefile.rb, the rubocop lint (tests/unity/test/rakefile:78) and the Ruby and Python helper scripts of tests/unity/auto, with their variables TRAVIS_OS_NAME, OS and DEBUG.",
-      "why": "They build and test Unity itself. No workflow, CMake file or document of cJSON runs them: the project only compiles tests/unity/src/unity.c (tests/CMakeLists.txt:2), its test programs have their own main function, and Travis reads the configuration of the repository root alone. tests/json-patch-tests/package.json has no scripts."
+      "what": "The commands of the vendored Unity 2.4.3 are not listed: its CI, its makefiles and rake tasks, its rubocop lint and the helper scripts of tests/unity/auto.",
+      "why": "They build, test and lint Unity itself, and no workflow, CMake file or document of cJSON runs them. The project only compiles tests/unity/src/unity.c (tests/CMakeLists.txt:2). tests/json-patch-tests/package.json has no scripts."
     },
     {
       "class": "not_established",

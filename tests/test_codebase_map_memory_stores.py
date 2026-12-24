@@ -1,7 +1,6 @@
 """Deterministic shared in-memory stores deduced from non-local SCIP `project-value` containers."""
 from __future__ import annotations
 
-import importlib
 import json
 import shutil
 import sys
@@ -13,6 +12,7 @@ TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS))
 
 from daodan.core import code_graph  # noqa: E402
+from daodan.core.analyzer_strategy import ModuleIndexerAdapter  # noqa: E402
 from daodan.core import edge_view  # noqa: E402
 from daodan.core import engine_pass  # noqa: E402
 from daodan.core import flows  # noqa: E402
@@ -63,17 +63,18 @@ def _write_indexed_project(work: Path, language: str, sources: dict[str, str], o
     scip_path = work / "index.scip"
     scip_path.write_bytes(_build_scip(sources, occurrences, prefix))
     spec = engine_pass.ENGINE_LANGUAGES[language]
-    adapter = importlib.import_module(f"daodan.core.indexers.{spec.indexer}")
+    strategy = ModuleIndexerAdapter(spec.indexer)
+    adapter, version = strategy.module, strategy.version()
     with code_graph.Snapshot(manifest) as snap:
         index = code_graph.Index(snap.root)
         index.load(scip_path)
         hops, traversal, _prepared = code_graph.adapter_traversal(adapter, index, snap)
         static_sites = adapter.static(index) if hasattr(adapter, "static") else None
         built = code_graph.build(
-            index, snap, language, hops, {"name": spec.name, "version": adapter.VERSION}, {}, traversal, static_sites,
+            index, snap, language, hops, {"name": spec.name, "version": version}, {}, traversal, static_sites,
         )
         code_graph.write_store(
-            snap, resolve_edges.default_edge_store(manifest), {language: built}, f"{spec.name}@{adapter.VERSION}",
+            snap, resolve_edges.default_edge_store(manifest), {language: built}, f"{spec.name}@{version}",
         )
     return manifest
 
@@ -185,7 +186,7 @@ class PythonMemoryStoreTests(unittest.TestCase):
             (4, "SCALAR", 1, "`app.cache`/SCALAR.", DEFINITION),
             ("def save_user", "save_user", 1, "`app.cache`/save_user().", DEFINITION),
             ("def save_user", "uid", 1, "`app.cache`/save_user().(uid)", DEFINITION),
-            ("def save_user", "user", 1, "`app.cache`/save_user().(user)", DEFINITION),
+            ("def save_user", "user", 2, "`app.cache`/save_user().(user)", DEFINITION),
             ("USERS_CACHE[uid] = user", "USERS_CACHE", 1, "`app.cache`/USERS_CACHE.", READ),
             ("USERS_CACHE[uid] = user", "uid", 1, "`app.cache`/save_user().(uid)", READ),
             ("USERS_CACHE[uid] = user", "user", 1, "`app.cache`/save_user().(user)", READ),
@@ -232,8 +233,8 @@ class PythonMemoryStoreTests(unittest.TestCase):
             ("def fetch", "x", 1, "`app.service`/Helper#fetch().(x)", DEFINITION),
             ("return x", "x", 1, "`app.service`/Helper#fetch().(x)", READ),
             ("class Service:", "Service", 1, "`app.service`/Service#", DEFINITION),
-            ("helper: Helper", "helper", 1, "`app.service`/Service#helper.", DEFINITION),
-            ("helper: Helper", "Helper", 1, "`app.service`/Helper#", READ),
+            ("    helper: Helper", "helper", 1, "`app.service`/Service#helper.", DEFINITION),
+            ("    helper: Helper", "Helper", 1, "`app.service`/Helper#", READ),
             ("def __init__", "__init__", 1, "`app.service`/Service#__init__().", DEFINITION),
             ("def __init__", "helper", 1, "`app.service`/Service#__init__().(helper)", DEFINITION),
             ("def __init__", "Helper", 1, "`app.service`/Helper#", READ),
@@ -256,7 +257,7 @@ class PythonMemoryStoreTests(unittest.TestCase):
             ("import broker", "broker", 1, "scip-python python broker 1.0 `broker`/__init__:", READ),
             ("CLIENT = None", "CLIENT", 1, "`app.external_sdk`/CLIENT.", DEFINITION),
             ("def push_job", "push_job", 1, "`app.external_sdk`/push_job().", DEFINITION),
-            ("def push_job", "job", 1, "`app.external_sdk`/push_job().(job)", DEFINITION),
+            ("def push_job", "job", 2, "`app.external_sdk`/push_job().(job)", DEFINITION),
             ("CLIENT.publish(job)", "CLIENT", 1, "`app.external_sdk`/CLIENT.", READ),
             ("CLIENT.publish(job)", "publish", 1, BROKER_PUB, READ),
             ("CLIENT.publish(job)", "job", 1, "`app.external_sdk`/push_job().(job)", READ),

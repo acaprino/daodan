@@ -3216,6 +3216,405 @@
       "what": "Benchmark: compresses and uncompresses one file in memory, prints the times and compares the result with the input.",
       "note": "The solution builds it twice, as testzlib with the static library and as testzlibdll with zlibwapi.dll.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "uninstall"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile.in:338",
+      "has": "uninstall",
+      "what": "Deletes the installed libraries, headers, man page and zlib.pc.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "docs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile.in:347",
+      "has": "docs",
+      "also_in": [
+        "Makefile.in:350"
+      ],
+      "what": "Makes zlib.3.pdf from the man page with groff and ps2pdf.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "zconf.h.cmakein"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile.in:352",
+      "has": "zconf.h.cmakein",
+      "what": "Writes zconf.h.cmakein, the header template of the CMake build kept in the repository, again from zconf.h.in.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "zconf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile.in:359",
+      "has": "zconf",
+      "what": "Puts zconf.h back as it is in zconf.h.in, without the changes that configure made.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "minizip-clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile.in:365",
+      "has": "minizip-clean",
+      "what": "Deletes the build output of contrib/minizip.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile.in:369",
+      "has": "clean",
+      "also_in": [
+        "Makefile.in:368"
+      ],
+      "what": "Deletes the objects, the libraries, the test programs, the coverage data and the build output of minizip.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "distclean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile.in:381",
+      "has": "distclean",
+      "also_in": [
+        "Makefile.in:380",
+        "Makefile:4"
+      ],
+      "what": "Cleans the build and puts back the files that configure changed: zconf.h, its CMake template and the starting Makefile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "tags"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile.in:389",
+      "has": "tags",
+      "what": "Writes the tags file with which an editor finds the C definitions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "uninstall",
+        "-fwin32/Makefile.gcc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "win32/Makefile.gcc:146",
+      "has": "uninstall",
+      "what": "Deletes the installed Windows libraries and headers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "uninstall",
+        "-fmakefile.dj2"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "msdos/Makefile.dj2:89",
+      "has": "uninstall",
+      "what": "Deletes the library and the headers from the DJGPP folders.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "clean",
+        "-fwin32/Makefile.gcc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "win32/Makefile.gcc:155",
+      "has": "clean",
+      "also_in": [
+        "win32/Makefile.bor:103",
+        "win32/Makefile.msc:149"
+      ],
+      "what": "Deletes the output of a Windows build; the makefiles of Borland C++ and Visual C++ have the same target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "clean",
+        "-fmakefile.dj2"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "msdos/Makefile.dj2:94",
+      "has": "clean",
+      "also_in": [
+        "msdos/Makefile.bor:110",
+        "msdos/Makefile.tc:95",
+        "msdos/Makefile.emx:59",
+        "msdos/Makefile.msc:106"
+      ],
+      "what": "Deletes the output of a DOS build; the makefiles of the other four DOS compilers have the same target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "smake",
+        "-f",
+        "Makefile.sas",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "amiga/Makefile.sas:42",
+      "has": "clean",
+      "also_in": [
+        "amiga/Makefile.sas:41",
+        "amiga/Makefile.pup:40"
+      ],
+      "what": "Deletes the output of an Amiga build; the makefile for the PowerUP compiler has the same target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "wmake",
+        "-f",
+        "watcom_f.mak",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "watcom/watcom_f.mak:40",
+      "has": "clean",
+      "also_in": [
+        "watcom/watcom_l.mak:40"
+      ],
+      "what": "Deletes the output of an OpenWatcom build; the makefile of the large model has the same target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "zlib",
+      "root": "nintendods",
+      "argv": [
+        "make",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nintendods/Makefile:101",
+      "has": "clean",
+      "what": "Deletes the output of a Nintendo DS build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "-f",
+        "Makefile.os2",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "old/os2/Makefile.os2:86",
+      "has": "clean",
+      "also_in": [
+        "old/os2/Makefile.os2:89",
+        "old/Makefile.emx:59",
+        "old/Makefile.riscos:57",
+        "old/descrip.mms:28"
+      ],
+      "what": "Deletes the output of a build on an old system: OS/2, and in the other old makefiles EMX, RISC OS and VMS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "zlib",
+      "root": "contrib/delphi",
+      "argv": [
+        "make",
+        "-f",
+        "zlibd32.mak",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/delphi/zlibd32.mak:92",
+      "has": "clean",
+      "also_in": [
+        "contrib/pascal/zlibd32.mak:92"
+      ],
+      "what": "Deletes the output of a build for Delphi and C++ Builder; the Pascal folder has the same makefile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "minizip",
+      "root": "contrib/minizip",
+      "argv": [
+        "make",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/minizip/Makefile:28",
+      "has": "clean",
+      "what": "Deletes the objects, the two programs and the files of the test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "blast",
+      "root": "contrib/blast",
+      "argv": [
+        "make",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/blast/Makefile:7",
+      "has": "clean",
+      "what": "Deletes the program blast and its object.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "puff",
+      "root": "contrib/puff",
+      "argv": [
+        "make",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/puff/Makefile:41",
+      "has": "clean",
+      "what": "Deletes the programs puff and puft, the objects and the coverage data.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "untgz",
+      "root": "contrib/untgz",
+      "argv": [
+        "make",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/untgz/Makefile:13",
+      "has": "clean",
+      "what": "Deletes the program untgz and its object.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "untgz",
+      "root": "contrib/untgz",
+      "argv": [
+        "nmake",
+        "-f",
+        "Makefile.msc",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/untgz/Makefile.msc:15",
+      "has": "clean",
+      "what": "Deletes the program untgz.exe and its object on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "DotZLib",
+      "root": "contrib/dotzlib",
+      "argv": [
+        "nant",
+        "clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/dotzlib/readme.txt:50",
+      "has": "nant clean",
+      "from_docs": true,
+      "also_in": [
+        "contrib/dotzlib/DotZLib.build:14"
+      ],
+      "what": "Deletes the folder with the built .NET library.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3234,9 +3633,7 @@
       "read_in": [
         "configure:94",
         "configure:175",
-        "Makefile.in:15",
-        "contrib/minizip/Makefile:1",
-        "Makefile.in:363"
+        "contrib/minizip/Makefile:1"
       ],
       "required": false,
       "default_in": "configure:178",
@@ -3250,6 +3647,21 @@
           "where": "ci",
           "at": ".github/workflows/configure.yml:112",
           "how": "variable"
+        },
+        {
+          "at": "Makefile.in:15",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "contrib/minizip/Makefile:1",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "Makefile.in:363",
+          "where": "script",
+          "how": "reference"
         }
       ],
       "what": "C compiler executable used by configure, CMake, and Makefiles."
@@ -3269,9 +3681,7 @@
       "read_in": [
         "configure:95",
         "configure:199",
-        "Makefile.in:17",
-        "contrib/minizip/Makefile:2",
-        "Makefile.in:363"
+        "contrib/minizip/Makefile:2"
       ],
       "required": false,
       "default_in": "configure:199",
@@ -3285,6 +3695,21 @@
           "where": "ci",
           "at": ".github/workflows/configure.yml:113",
           "how": "variable"
+        },
+        {
+          "at": "Makefile.in:17",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "contrib/minizip/Makefile:2",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": "Makefile.in:363",
+          "where": "script",
+          "how": "reference"
         }
       ],
       "what": "C compiler flags passed during configuration and compilation."
@@ -3301,8 +3726,7 @@
       ],
       "read_in": [
         "configure:203",
-        "configure:875",
-        "Makefile.in:24"
+        "configure:875"
       ],
       "required": false,
       "default_in": null,
@@ -3310,6 +3734,16 @@
         {
           "where": "ci",
           "at": ".github/workflows/configure.yml:114",
+          "how": "variable"
+        },
+        {
+          "at": "Makefile.in:24",
+          "where": "script",
+          "how": "empty"
+        },
+        {
+          "at": "configure:203",
+          "where": "script",
           "how": "variable"
         }
       ],
@@ -3374,13 +3808,16 @@
         "prepares",
         "builds"
       ],
-      "read_in": [
-        "configure:52",
-        "Makefile.in:35"
-      ],
+      "read_in": "configure:52",
       "required": false,
       "default_in": "configure:52",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "Makefile.in:35",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
       "what": "Archiver command used to create libz.a."
     },
     {
@@ -3393,13 +3830,16 @@
         "prepares",
         "builds"
       ],
-      "read_in": [
-        "configure:58",
-        "Makefile.in:36"
-      ],
+      "read_in": "configure:58",
       "required": false,
       "default_in": "configure:58",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "Makefile.in:36",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
       "what": "Flags passed to AR when archiving libz.a."
     },
     {
@@ -3412,13 +3852,16 @@
         "prepares",
         "builds"
       ],
-      "read_in": [
-        "configure:60",
-        "Makefile.in:37"
-      ],
+      "read_in": "configure:60",
       "required": false,
       "default_in": "configure:60",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "Makefile.in:37",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
       "what": "Archive index generator run on libz.a."
     },
     {
@@ -3446,13 +3889,16 @@
         "prepares",
         "builds"
       ],
-      "read_in": [
-        "configure:235",
-        "Makefile.in:26"
-      ],
+      "read_in": "configure:235",
       "required": false,
       "default_in": "configure:235",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "Makefile.in:26",
+          "where": "script",
+          "how": "reference"
+        }
+      ],
       "what": "Linker command used to build the shared library libz.so/libz.dylib."
     },
     {
@@ -3465,13 +3911,16 @@
         "prepares",
         "builds"
       ],
-      "read_in": [
-        "configure:74",
-        "Makefile.in:39"
-      ],
+      "read_in": "configure:74",
       "required": false,
       "default_in": "configure:74",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "Makefile.in:39",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
       "what": "C runtime library flag linked into the shared library."
     },
     {
@@ -3483,13 +3932,16 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": [
-        "configure:73",
-        "Makefile.in:38"
-      ],
+      "read_in": "configure:73",
       "required": false,
       "default_in": "configure:73",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "Makefile.in:38",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
       "what": "Dynamic linker cache updater invoked during make install-libs."
     },
     {
@@ -3771,13 +4223,16 @@
         "prepares",
         "builds"
       ],
-      "read_in": [
-        "configure:877",
-        "Makefile.in:27"
-      ],
+      "read_in": "configure:877",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "Makefile.in:27",
+          "where": "script",
+          "how": "reference"
+        }
+      ],
       "what": "C preprocessor command that configure writes in the Makefile; only the match.S rules use it."
     },
     {
@@ -4057,42 +4512,6 @@
       "unit": "Zlib",
       "what": "no debug command is declared for Zlib (contrib/ada)",
       "why": "The tree has no launch profile and no debugger command; contrib/ada/zlib.gpr and readme.txt only build the demo programs."
-    },
-    {
-      "class": "other_kind",
-      "unit": "zlib",
-      "what": "In Makefile.in: uninstall (338), docs, which makes zlib.3.pdf with groff and ps2pdf (347), zconf.h.cmakein (352), zconf (359), minizip-clean (365), mostlyclean, clean, maintainer-clean and distclean (368-381) and tags (389); distclean of Makefile (4); uninstall of win32/Makefile.gcc (146) and msdos/Makefile.dj2 (89); and the clean targets of win32/, msdos/, amiga/, watcom/, nintendods/, old/ and of contrib/delphi and contrib/pascal.",
-      "why": "Removal, documentation, regeneration of a tracked header and editor tags are none of the command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "minizip",
-      "what": "make clean (contrib/minizip/Makefile:28)",
-      "why": "A cleanup target is none of the command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "blast",
-      "what": "make clean (contrib/blast/Makefile:7)",
-      "why": "A cleanup target is none of the command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "puff",
-      "what": "make clean (contrib/puff/Makefile:41)",
-      "why": "A cleanup target is none of the command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "untgz",
-      "what": "make clean (contrib/untgz/Makefile:13) and nmake clean (contrib/untgz/Makefile.msc:15)",
-      "why": "A cleanup target is none of the command kinds."
-    },
-    {
-      "class": "other_kind",
-      "unit": "DotZLib",
-      "what": "nant clean (contrib/dotzlib/DotZLib.build:14, contrib/dotzlib/readme.txt:50)",
-      "why": "A cleanup target is none of the command kinds."
     },
     {
       "class": "outside_repository",

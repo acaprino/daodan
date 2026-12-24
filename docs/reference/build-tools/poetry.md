@@ -11,7 +11,7 @@ Poetry is a Python build tool and package manager (`pyproject.toml` with `[tool.
 | Support level | 5/5 ([scale](README.md#support-scale)) |
 | Capabilities | Static read, model in the container, command nodes, restore, index (step 5), tests and starts (step 7) |
 | Official site | [python-poetry.org](https://python-poetry.org/) |
-| Pinned version | `2.5.0`: `POETRY_VERSION` in `daodan/core/preparation/python.py`, installed from PyPI by uv (`POETRY_NEED`) |
+| Project version | [mise](mise.md) installs the declared release or the latest stable release. |
 | Trigger files | A `poetry.lock` beside a `pyproject.toml` |
 | `build-tools.json` gate | `"poetry": ["poetry"]` |
 
@@ -35,13 +35,8 @@ poetry show --format json --all --why         # every locked package, its versio
 poetry show --format json --all --top-level   # the packages the project itself requires, every group
 ```
 
-Installing Poetry in the container (`POETRY_NEED`):
-
-```sh
-uv venv -q --python python3 /daodan/state/tools/poetry \
-  && uv pip install -q --python /daodan/state/tools/poetry poetry==2.5.0 \
-  && ln -sf /daodan/state/tools/poetry/bin/poetry /daodan/state/tools/bin/poetry
-```
+For a Poetry project, `poetry.lock` selects the installer. Without a declaration for the installer,
+`mise latest poetry` resolves the release in Kiri before the restore.
 
 Step 7 (`RESTORES["poetry"]`, `python_interpreter`):
 

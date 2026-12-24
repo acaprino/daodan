@@ -721,7 +721,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": null,
       "whole_system": true,
       "root": ".",
@@ -771,6 +771,274 @@
       "what": "Installs a local PowerShell 7 for the resource scripts when the machine has only Windows PowerShell 5.1.",
       "declared_in": ".agents/skills/sharex-resx/SKILL.md:8",
       "has": "dotnet tool install PowerShell --tool-path artifacts/pwsh"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "Scripts/ValidateTranslations.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/ValidateTranslations.ps1:1",
+      "has": "[CmdletBinding()]",
+      "what": "Checks the translation files of every project: missing or extra texts, encodings, placeholders and the list of supported languages.",
+      "in_daodan": "not measured",
+      "note": "It ends by running FormatTranslations.ps1, which rewrites the files in the agreed format; when the check finds an error it stops before that and changes nothing."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "Scripts/ValidateAccentContrast.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/ValidateAccentContrast.ps1:1",
+      "has": "[CmdletBinding()]",
+      "what": "Checks that the accent colour is used only through the brushes meant for each use, so that text stays readable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "Scripts/FormatTranslations.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/FormatTranslations.ps1:1",
+      "has": "[CmdletBinding()]",
+      "also_in": [
+        "Scripts/ValidateTranslations.ps1:838"
+      ],
+      "what": "Rewrites the translation files in the agreed format.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "Scripts/UpdateLicenseNotices.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/UpdateLicenseNotices.ps1:1",
+      "has": "#requires -Version 5.1",
+      "what": "Writes again the licence notice at the top of the C# source files.",
+      "in_daodan": "not measured",
+      "note": "With -Check it only reports the files that would change."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "Scripts/Resx.ps1",
+        "export",
+        "-Project",
+        "ShareX.Tools",
+        "-Prefix",
+        "AnimatedGifTrimmer_",
+        "-Path",
+        "artifacts/gif.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/Resx.ps1:6",
+      "has": "pwsh -File Scripts/Resx.ps1 export -Project ShareX.Tools -Prefix AnimatedGifTrimmer_ -Path artifacts/gif.json",
+      "what": "Writes to a JSON file the texts of a project that still need a translation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "Scripts/Resx.ps1",
+        "find",
+        "-Text",
+        "Pause",
+        "-Culture",
+        "tr,fr"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/Resx.ps1:8",
+      "has": "pwsh -File Scripts/Resx.ps1 find -Text 'Pause' -Culture tr,fr",
+      "what": "Looks up a text in the translations already kept, for the languages named.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "Scripts/Resx.ps1",
+        "import",
+        "-Path",
+        "artifacts/gif.json",
+        "-WhatIf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/Resx.ps1:10",
+      "has": "pwsh -File Scripts/Resx.ps1 import -Path artifacts/gif.json -WhatIf",
+      "what": "Checks a JSON file of translations and shows what its import would change in the translation files of the repository, without writing them.",
+      "in_daodan": "not measured",
+      "note": "Without -WhatIf the same command writes the translations."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "Scripts/Resx.ps1",
+        "check",
+        "-Project",
+        "ShareX.Tools",
+        "-Prefix",
+        "AnimatedGifTrimmer_"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/Resx.ps1:12",
+      "has": "pwsh -File Scripts/Resx.ps1 check -Project ShareX.Tools -Prefix AnimatedGifTrimmer_",
+      "what": "Checks that the texts of a project are translated in every language.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "Scripts/Resx.ps1",
+        "approve",
+        "-Project",
+        "ShareX.Tools",
+        "-Key",
+        "AnimatedGifTrimmerWindow_Navigator",
+        "-Culture",
+        "de,nl-NL"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/Resx.ps1:14",
+      "has": "pwsh -File Scripts/Resx.ps1 approve -Project ShareX.Tools -Key AnimatedGifTrimmerWindow_Navigator -Culture de,nl-NL",
+      "what": "Records that a text may stay in English in the languages named.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ShareX",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "azure/artifact-signing-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:146",
+      "has": "azure/artifact-signing-action@v2",
+      "what": "Signs the programs and libraries of ShareX before they are packaged.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ShareX",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "azure/artifact-signing-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:161",
+      "has": "azure/artifact-signing-action@v2",
+      "what": "Signs the Avalonia libraries before they are packaged with ShareX.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ShareX.Steam",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "azure/artifact-signing-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:174",
+      "has": "azure/artifact-signing-action@v2",
+      "what": "Signs the Steam launcher before it is packaged.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ShareX.Setup",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "azure/artifact-signing-action@v2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:199",
+      "has": "azure/artifact-signing-action@v2",
+      "what": "Signs the finished setup program before it is published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@v10"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale.yml:16",
+      "has": "actions/stale@v10",
+      "what": "Marks and closes the issues and pull requests that nobody has touched for a long time.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2272,11 +2540,6 @@
       "class": "external_account_required",
       "what": "Accounts and keys of the upload destinations, the URL shorteners and the image analysis providers",
       "why": "ShareX has no login of its own and a local capture needs none. Each login of a destination or provider listed here uses an account of the user on that service, and the repository holds no test account. The settings encrypt these values for the Windows user (ShareX.HelpersLib/Settings/DPAPIEncryptedStringPropertyResolver.cs:45). A custom uploader sends the headers and fields its .sxcu file declares (ShareX.UploadersLib/CustomUploader/CustomUploaderItem.cs:251), so its authentication cannot be listed."
-    },
-    {
-      "class": "other_kind",
-      "what": "Checks, formatting and maintenance: Scripts/ValidateTranslations.ps1, Scripts/ValidateAccentContrast.ps1, Scripts/FormatTranslations.ps1, Scripts/UpdateLicenseNotices.ps1, the export, find, import, check and approve commands of Scripts/Resx.ps1 (:6-:14), the four signing steps (.github/workflows/build.yml:146, :161, :174, :199) and the stale issue workflow (.github/workflows/stale.yml:16).",
-      "why": "They validate, format or edit files, sign existing files or close old issues: none installs, builds, starts, tests, debugs or publishes the application."
     },
     {
       "class": "no_tests",

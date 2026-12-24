@@ -888,6 +888,249 @@
       },
       "what": "Creates a user, or an administrator with --admin, asking for what is not given as an argument.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "symfony/symfony-demo",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker://ghcr.io/php-cs-fixer/php-cs-fixer:3-php8.4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yaml:24",
+      "has": "docker://ghcr.io/php-cs-fixer/php-cs-fixer:3-php8.4",
+      "what": "Checks the style of the PHP code with PHP-CS-Fixer and shows the differences, without rewriting.",
+      "in_daodan": "not measured",
+      "note": "The arguments are on line 26: check --diff --using-cache=no."
+    },
+    {
+      "kind": "checks",
+      "unit": "symfony/symfony-demo",
+      "root": ".",
+      "argv": [
+        "composer",
+        "validate",
+        "--no-check-publish",
+        "--strict"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yaml:48",
+      "has": "composer validate --no-check-publish --strict",
+      "what": "Checks that composer.json is valid and agrees with the lock file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "symfony/symfony-demo",
+      "root": ".",
+      "argv": [
+        "./bin/console",
+        "lint:yaml",
+        "config",
+        "--parse-tags"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yaml:56",
+      "has": "./bin/console lint:yaml config --parse-tags",
+      "what": "Checks the syntax of the YAML configuration files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "symfony/symfony-demo",
+      "root": ".",
+      "argv": [
+        "./bin/console",
+        "lint:twig",
+        "templates",
+        "--env=prod"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yaml:60",
+      "has": "./bin/console lint:twig templates --env=prod",
+      "what": "Checks the syntax of the Twig templates.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "symfony/symfony-demo",
+      "root": ".",
+      "argv": [
+        "./bin/console",
+        "lint:xliff",
+        "translations"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yaml:64",
+      "has": "./bin/console lint:xliff translations",
+      "what": "Checks the syntax of the XLIFF translation files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "symfony/symfony-demo",
+      "root": ".",
+      "argv": [
+        "./bin/console",
+        "lint:translations"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yaml:68",
+      "has": "./bin/console lint:translations",
+      "what": "Checks the contents of the translated messages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "symfony/symfony-demo",
+      "root": ".",
+      "argv": [
+        "./bin/console",
+        "lint:container",
+        "--no-debug"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yaml:72",
+      "has": "./bin/console lint:container --no-debug",
+      "what": "Checks that the arguments of the services agree with their types.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "symfony/symfony-demo",
+      "root": ".",
+      "argv": [
+        "./bin/console",
+        "doctrine:schema:validate",
+        "--skip-sync",
+        "-vvv",
+        "--no-interaction"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yaml:76",
+      "has": "./bin/console doctrine:schema:validate --skip-sync -vvv --no-interaction",
+      "what": "Checks that the mapping of the Doctrine entities is correct, without comparing it with the database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "symfony/symfony-demo",
+      "root": ".",
+      "argv": [
+        "composer",
+        "audit"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yaml:80",
+      "has": "composer audit",
+      "what": "Looks for known security problems in the installed PHP packages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "symfony/symfony-demo",
+      "root": ".",
+      "argv": [
+        "vendor/bin/phpstan",
+        "analyze",
+        "--no-progress"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yaml:100",
+      "has": "vendor/bin/phpstan analyze --no-progress",
+      "what": "Analyses the PHP code with PHPStan.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "symfony/symfony-demo",
+      "root": ".",
+      "argv": [
+        "php",
+        "bin/console",
+        "about"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/end_to_end_tests.yaml:131",
+      "has": "php bin/console about",
+      "what": "Shows the versions and the settings of the installed Symfony application.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "symfony/symfony-demo",
+      "root": ".",
+      "argv": [
+        "symfony",
+        "server:stop"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/end_to_end_tests.yaml:134",
+      "has": "symfony server:stop",
+      "what": "Stops the local web server after the page has been requested.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "symfony/symfony-demo",
+      "root": ".",
+      "argv": [
+        "php",
+        "bin/console",
+        "debug:router"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "config/routes.yaml:8",
+      "has": "php bin/console debug:router",
+      "what": "Lists the routes the application has registered.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "symfony/symfony-demo",
+      "root": ".",
+      "argv": [
+        "php",
+        "bin/console",
+        "app:list-users"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Command/ListUsersCommand.php:33",
+      "has": "php bin/console app:list-users",
+      "what": "Lists the users of the database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "symfony/symfony-demo",
+      "root": ".",
+      "argv": [
+        "php",
+        "bin/console",
+        "app:delete-user"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Command/DeleteUserCommand.php:33",
+      "has": "php bin/console app:delete-user",
+      "what": "Deletes a user from the database.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -913,7 +1156,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.dist.xml:16",
           "how": "literal"
         }
@@ -1155,7 +1398,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.dist.xml:17",
           "how": "literal"
         }
@@ -1178,7 +1421,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:17",
           "how": "literal"
         }
@@ -1201,7 +1444,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:18",
           "how": "literal"
         }
@@ -1323,6 +1566,32 @@
       "default_in": ".github/workflows/end_to_end_tests.yaml:58",
       "set_in": [],
       "what": "The configuration folder of the user, searched for the same logs."
+    },
+    {
+      "name": "fail-fast",
+      "secret": false,
+      "units": [
+        "symfony/symfony-demo"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/tests.yaml:10",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/lint.yaml:10",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Set to true for the whole workflow of the tests and for the one of the linters. Nothing in the checkout reads it. It has the name of a key of a job's strategy, which neither file sets, so what it is for is not established."
     }
   ],
   "logins": [
@@ -1449,12 +1718,6 @@
       "why": "No launch configuration, no Xdebug setting and no such script in the checkout; the profiler, the toolbar and the dump server of the dev environment (config/packages/debug.yaml:4) observe the application and attach no debugger, and no script, setting or page names a debugger port."
     },
     {
-      "class": "other_kind",
-      "unit": "symfony/symfony-demo",
-      "what": "Linters, audits and operations: PHP-CS-Fixer (check --diff --using-cache=no), composer validate, lint:yaml, lint:twig, lint:xliff, lint:translations, lint:container, doctrine:schema:validate, composer audit and phpstan analyze; php bin/console about, php bin/console debug:router and symfony server:stop; app:list-users and app:delete-user.",
-      "why": ".github/workflows/lint.yaml:26, :48, :56, :60, :64, :68, :72, :76, :80 and :100; .github/workflows/end_to_end_tests.yaml:131 and :134; config/routes.yaml:8; src/Command/ListUsersCommand.php:33 and src/Command/DeleteUserCommand.php:33. None of them tests, starts, builds, prepares or debugs."
-    },
-    {
       "class": "secret_in_source",
       "unit": "symfony/symfony-demo",
       "what": "The password of the three sample users is written in the fixtures.",
@@ -1519,12 +1782,6 @@
       "unit": "symfony/symfony-demo",
       "what": "The PHP version a person needs, by the documentation.",
       "why": "README.md:12 says 8.2.0 or higher and composer.json:9 requires 8.4 or higher: the commands follow the manifest."
-    },
-    {
-      "class": "not_established",
-      "unit": "symfony/symfony-demo",
-      "what": "What the workflow variable fail-fast is for.",
-      "why": ".github/workflows/tests.yaml:10 and .github/workflows/lint.yaml:10 set it to true in env and nothing in the checkout reads it, so it is not in environment. It has the name of a key of a job's strategy, which neither file sets."
     }
   ]
 }

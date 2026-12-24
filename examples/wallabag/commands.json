@@ -770,7 +770,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "wallabag/wallabag",
       "root": ".",
       "argv": [
@@ -1925,7 +1925,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "wallabag/wallabag",
       "root": ".",
       "argv": [
@@ -1945,7 +1945,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "wallabag/wallabag",
       "root": ".",
       "argv": [
@@ -1958,8 +1958,9 @@
       "declared_in": "Makefile:44",
       "has": "./scripts/update.sh",
       "inside": "Makefile",
-      "what": "Checks out the newest stable tag and updates to it.",
-      "in_daodan": "not measured"
+      "what": "Checks out by force the newest stable tag, installs its PHP dependencies, migrates the database and clears the cache.",
+      "in_daodan": "not measured",
+      "note": "The forced checkout discards local changes to the files tracked by git."
     },
     {
       "kind": "prepares",
@@ -2005,7 +2006,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "wallabag/wallabag",
       "root": ".",
       "argv": [
@@ -2095,7 +2096,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "wallabag/wallabag",
       "root": ".",
       "argv": [
@@ -2139,7 +2140,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "wallabag/wallabag",
       "root": ".",
       "argv": [
@@ -2165,7 +2166,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "wallabag/wallabag",
       "root": ".",
       "argv": [
@@ -2895,6 +2896,1032 @@
       "what": "Publishes the built documentation site on Netlify, and a preview of each deploy preview.",
       "note": "A build is skipped when doc did not change (line 2). What starts a deployment is in the settings of the site on Netlify.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "$(PHP_NO_XDEBUG)",
+        "bin/php-cs-fixer",
+        "fix",
+        "--verbose",
+        "--dry-run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:86",
+      "has": "$(PHP_NO_XDEBUG) bin/php-cs-fixer fix --verbose --dry-run",
+      "also_in": [
+        ".github/workflows/coding-standards.yml:66"
+      ],
+      "what": "Checks the PHP coding standards without changing the files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "$(PHP_NO_XDEBUG)",
+        "bin/php-cs-fixer",
+        "fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:89",
+      "has": "$(PHP_NO_XDEBUG) bin/php-cs-fixer fix",
+      "what": "Rewrites the PHP files by the coding standards.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "$(PHP_NO_XDEBUG)",
+        "bin/phpstan",
+        "analyse"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:92",
+      "has": "$(PHP_NO_XDEBUG) bin/phpstan analyse",
+      "also_in": [
+        ".github/workflows/coding-standards.yml:75"
+      ],
+      "what": "Analyses the PHP code with PHPStan.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "$(PHP_NO_XDEBUG)",
+        "bin/phpstan",
+        "analyse",
+        "--generate-baseline"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:95",
+      "has": "$(PHP_NO_XDEBUG) bin/phpstan analyse --generate-baseline",
+      "what": "Writes again the PHPStan baseline kept in the repository, the list of the known errors.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "$(PHP_NO_XDEBUG)",
+        "bin/twigcs",
+        "--severity=error",
+        "--display=blocking",
+        "app/",
+        "src/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:98",
+      "has": "$(PHP_NO_XDEBUG) bin/twigcs --severity=error --display=blocking app/ src/",
+      "also_in": [
+        ".github/workflows/coding-standards.yml:79"
+      ],
+      "what": "Lints the Twig templates.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "$(COMPOSER)",
+        "validate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:101",
+      "has": "$(COMPOSER) validate",
+      "also_in": [
+        ".github/workflows/coding-standards.yml:58"
+      ],
+      "what": "Checks that composer.json is valid.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "$(COMPOSER)",
+        "normalize",
+        "--dry-run",
+        "--no-check-lock"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:104",
+      "has": "$(COMPOSER) normalize --dry-run --no-check-lock",
+      "also_in": [
+        ".github/workflows/coding-standards.yml:83"
+      ],
+      "what": "Checks that composer.json is in its normal form, without changing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "$(PHP_NO_XDEBUG)",
+        "bin/composer-dependency-analyser"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:107",
+      "has": "$(PHP_NO_XDEBUG) bin/composer-dependency-analyser",
+      "also_in": [
+        ".github/workflows/coding-standards.yml:62"
+      ],
+      "what": "Looks for unused, missing and misplaced Composer dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "$(PHP)",
+        "bin/console",
+        "lint:yaml",
+        "translations",
+        "-v"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:116",
+      "has": "$(PHP) bin/console lint:yaml translations -v",
+      "also_in": [
+        ".github/workflows/translations.yml:44"
+      ],
+      "what": "Checks the syntax of the YAML translation files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "php",
+        "bin/console",
+        "doctrine:schema:validate",
+        "--no-interaction",
+        "--env=test",
+        "-v"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/bootstrap.php:49",
+      "has": "doctrine:schema:validate",
+      "what": "Checks that the test database agrees with the mapping of the entities, before the tests of a full run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "make",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:118",
+      "has": "lint:",
+      "what": "Runs all the lint and coding standard checks of the Makefile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "down",
+        "--remove-orphans",
+        "--volumes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:50",
+      "has": "docker compose down --remove-orphans --volumes",
+      "what": "Stops the development stack and deletes its volumes.",
+      "in_daodan": "not measured",
+      "note": "It erases the development data in the volumes."
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "pg_isready",
+        "-d",
+        "wallabag_test",
+        "-h",
+        "localhost",
+        "-p",
+        "5432",
+        "-U",
+        "wallabag"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/continuous-integration.yml:85",
+      "has": "pg_isready -d wallabag_test -h localhost -p 5432 -U wallabag",
+      "what": "Checks that the PostgreSQL server of the tests accepts connections.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "wallabag",
+      "root": ".",
+      "argv": [
+        "eslint",
+        "assets/*.js",
+        "assets/controllers/*.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:109",
+      "has": "eslint assets/*.js assets/controllers/*.js",
+      "also_in": [
+        "Makefile:110",
+        ".github/workflows/coding-standards.yml:87"
+      ],
+      "what": "Lints the JavaScript code with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "wallabag",
+      "root": ".",
+      "argv": [
+        "stylelint",
+        "assets/scss/*.scss",
+        "assets/scss/**/*.scss"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:110",
+      "has": "stylelint assets/scss/*.scss assets/scss/**/*.scss",
+      "also_in": [
+        "Makefile:113",
+        ".github/workflows/coding-standards.yml:91"
+      ],
+      "what": "Lints the style sheets with Stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": "docker/php",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "ca-certificates",
+        "curl",
+        "gnupg",
+        "lsb-release",
+        "openssl"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/php/Dockerfile:16",
+      "has": "apt-get install -y",
+      "what": "Installs the tools that the image needs to add a package repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": "docker/php",
+      "argv": [
+        "curl",
+        "-fsSL",
+        "https://deb.nodesource.com/setup_${NODE_VERSION}.x",
+        "|",
+        "bash",
+        "-"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/php/Dockerfile:23",
+      "has": "curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -",
+      "what": "Adds the Node.js package repository to the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": "docker/php",
+      "argv": [
+        "apt-get",
+        "update",
+        "&&",
+        "apt-get",
+        "install",
+        "-y",
+        "libmcrypt-dev",
+        "libicu-dev",
+        "libpq-dev",
+        "libxml2-dev",
+        "libpng-dev",
+        "libjpeg-dev",
+        "libwebp-dev",
+        "libsqlite3-dev",
+        "imagemagick",
+        "libmagickwand-dev",
+        "libtidy-dev",
+        "libonig-dev",
+        "libzip-dev",
+        "libfreetype6-dev",
+        "zlib1g-dev",
+        "git",
+        "build-essential",
+        "nodejs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/php/Dockerfile:25",
+      "has": "apt-get install -y",
+      "what": "Installs the libraries, the compiler, git and Node.js in the image.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": "docker/php",
+      "argv": [
+        "curl",
+        "-A",
+        "Docker",
+        "-o",
+        "/tmp/blackfire-probe.tar.gz",
+        "-D",
+        "-",
+        "-L",
+        "-s",
+        "https://blackfire.io/api/v1/releases/probe/php/linux/$architecture/$version",
+        "&&",
+        "mkdir",
+        "-p",
+        "/tmp/blackfire",
+        "&&",
+        "tar",
+        "zxpf",
+        "/tmp/blackfire-probe.tar.gz",
+        "-C",
+        "/tmp/blackfire",
+        "&&",
+        "mv",
+        "/tmp/blackfire/blackfire-*.so",
+        "$(php -r echo ini_get ('extension_dir');)/blackfire.so",
+        "&&",
+        "printf",
+        "extension=blackfire.so\\nblackfire.agent_socket=tcp://blackfire:8307\\n",
+        ">",
+        "$PHP_INI_DIR/conf.d/blackfire.ini",
+        "&&",
+        "rm",
+        "-rf",
+        "/tmp/blackfire",
+        "/tmp/blackfire-probe.tar.gz"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/php/Dockerfile:71",
+      "has": "curl -A \"Docker\" -o /tmp/blackfire-probe.tar.gz -D - -L -s https://blackfire.io/api/v1/releases/probe/php/linux/$architecture/$version",
+      "what": "Downloads the Blackfire probe, which the next lines unpack and enable as a PHP extension.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": "docker/php",
+      "argv": [
+        "curl",
+        "-A",
+        "Docker",
+        "-L",
+        "https://blackfire.io/api/v1/releases/cli/linux/$architecture",
+        "|",
+        "tar",
+        "zxp",
+        "-C",
+        "/tmp/blackfire",
+        "&&",
+        "mv",
+        "/tmp/blackfire/blackfire",
+        "/usr/bin/blackfire",
+        "&&",
+        "rm",
+        "-Rf",
+        "/tmp/blackfire"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/php/Dockerfile:80",
+      "has": "curl -A \"Docker\" -L https://blackfire.io/api/v1/releases/cli/linux/$architecture | tar zxp -C /tmp/blackfire",
+      "what": "Downloads the Blackfire client, which the next line moves into the path of the image.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": "docker/php",
+      "argv": [
+        "mkdir",
+        "-p",
+        "/var/www/html/app/config/",
+        "/var/www/html/var/cache",
+        "/var/www/html/web/assets",
+        "/var/www/html/data",
+        "/var/www/html/data/db",
+        "/var/www/.cache"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/php/Dockerfile:92",
+      "has": "mkdir -p",
+      "what": "Creates in the image the folders that the application writes to.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": "docker/php",
+      "argv": [
+        "usermod",
+        "-u",
+        "${USER_UID}",
+        "-g",
+        "www-data",
+        "www-data",
+        ";",
+        "touch",
+        "/usr/local/etc/php/conf.d/wallabag-php.ini",
+        "/var/www/.yarnrc",
+        ";",
+        "chown",
+        "-R",
+        "www-data:",
+        "/var/www/html",
+        "/usr/local/etc/php/conf.d/wallabag-php.ini",
+        "/var/www/.cache",
+        "/var/www/.yarnrc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/php/Dockerfile:109",
+      "has": "usermod -u ${USER_UID} -g www-data www-data",
+      "also_in": [
+        "docker/php/Dockerfile:108",
+        "docker/php/Dockerfile:112"
+      ],
+      "what": "Gives the user of the web server the user number passed as USER_UID (1000 by default) and its group the fixed number 1000; the next lines give it the folders.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "maintains",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "bin/console",
+        "wallabag:clean-downloaded-images"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/content/admin/console_commands.md:94",
+      "has": "wallabag:clean-downloaded-images",
+      "from_docs": true,
+      "also_in": [
+        "src/Command/CleanDownloadedImagesCommand.php:16"
+      ],
+      "what": "Deletes the downloaded images that no entry uses any more.",
+      "in_daodan": "not measured",
+      "note": "It erases data; --dry-run only counts the images."
+    },
+    {
+      "kind": "maintains",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "bin/console",
+        "wallabag:clean-duplicates",
+        "[<username>]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/content/admin/console_commands.md:109",
+      "has": "wallabag:clean-duplicates [<username>]",
+      "from_docs": true,
+      "also_in": [
+        "src/Command/CleanDuplicatesCommand.php:20"
+      ],
+      "what": "Deletes the duplicate entries of one user or of all of them.",
+      "in_daodan": "not measured",
+      "note": "It erases data."
+    },
+    {
+      "kind": "maintains",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "bin/console",
+        "wallabag:entry:reload",
+        "[<username>]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/content/admin/console_commands.md:125",
+      "has": "wallabag:entry:reload [<username>]",
+      "from_docs": true,
+      "also_in": [
+        "src/Command/ReloadEntryCommand.php:21"
+      ],
+      "what": "Fetches the content of the entries again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "bin/console",
+        "wallabag:export",
+        "<username>",
+        "[<filepath>]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/content/admin/console_commands.md:140",
+      "has": "wallabag:export <username> [<filepath>]",
+      "from_docs": true,
+      "also_in": [
+        "src/Command/ExportCommand.php:17"
+      ],
+      "what": "Exports all the entries of a user to a file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "bin/console",
+        "wallabag:generate-hashed-urls",
+        "<username>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/content/admin/console_commands.md:157",
+      "has": "wallabag:generate-hashed-urls <username>",
+      "from_docs": true,
+      "also_in": [
+        "src/Command/GenerateUrlHashesCommand.php:18"
+      ],
+      "what": "Writes the hash of the address of each entry of a user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "bin/console",
+        "wallabag:import",
+        "[--]",
+        "<username>",
+        "<filepath>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/content/admin/console_commands.md:173",
+      "has": "wallabag:import [--] <username> <filepath>",
+      "from_docs": true,
+      "also_in": [
+        "src/Command/Import/ImportCommand.php:34"
+      ],
+      "what": "Imports entries from a file into the account of a user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "bin/console",
+        "wallabag:import:url",
+        "<username>",
+        "<url>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Command/Import/UrlCommand.php:37",
+      "has": "wallabag:import:url",
+      "what": "Imports one address into the account of a user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "bin/console",
+        "wallabag:tag:all",
+        "<username>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/content/admin/console_commands.md:229",
+      "has": "wallabag:tag:all <username>",
+      "from_docs": true,
+      "also_in": [
+        "src/Command/TagAllCommand.php:18"
+      ],
+      "what": "Tags all the entries of a user with the tagging rules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "bin/console",
+        "wallabag:update-pictures-path",
+        "<old-url>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Command/UpdatePicturesPathCommand.php:15",
+      "has": "wallabag:update-pictures-path",
+      "what": "Replaces the old address of the instance in the pictures of the entries.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "bin/console",
+        "wallabag:user:show",
+        "<username>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/content/admin/console_commands.md:244",
+      "has": "wallabag:user:show <username>",
+      "from_docs": true,
+      "also_in": [
+        "src/Command/ShowUserCommand.php:16"
+      ],
+      "what": "Shows the details of a user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "bin/console",
+        "wallabag:user:list",
+        "[<search>]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/content/admin/console_commands.md:259",
+      "has": "wallabag:user:list [<search>]",
+      "from_docs": true,
+      "also_in": [
+        "src/Command/ListUserCommand.php:15"
+      ],
+      "what": "Lists the users.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "bin/console",
+        "fos:user:activate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/content/admin/console_commands.md:23",
+      "has": "fos:user:activate",
+      "from_docs": true,
+      "also_in": [
+        "doc/content/admin/console_commands.md:26"
+      ],
+      "what": "Activates a user; fos:user:deactivate does the opposite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "bin/console",
+        "fos:user:change-password"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/content/admin/console_commands.md:24",
+      "has": "fos:user:change-password",
+      "from_docs": true,
+      "what": "Changes the password of a user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "bin/console",
+        "fos:user:create"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/content/admin/console_commands.md:25",
+      "has": "fos:user:create",
+      "from_docs": true,
+      "what": "Creates a user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "bin/console",
+        "fos:user:promote"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/content/admin/console_commands.md:28",
+      "has": "fos:user:promote",
+      "from_docs": true,
+      "also_in": [
+        "doc/content/admin/console_commands.md:27"
+      ],
+      "what": "Adds a role to a user; fos:user:demote removes it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/continuous-integration.yml:126",
+      "has": "codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5",
+      "also_in": [
+        ".github/workflows/continuous-integration.yml:138",
+        ".github/workflows/continuous-integration.yml:175",
+        ".github/workflows/continuous-integration.yml:187",
+        ".github/workflows/continuous-integration.yml:224",
+        ".github/workflows/continuous-integration.yml:236",
+        ".github/workflows/continuous-integration.yml:350",
+        ".github/workflows/continuous-integration.yml:362",
+        ".github/workflows/continuous-integration.yml:399",
+        ".github/workflows/continuous-integration.yml:411",
+        ".github/workflows/continuous-integration.yml:448",
+        ".github/workflows/continuous-integration.yml:460",
+        ".github/workflows/continuous-integration.yml:564",
+        ".github/workflows/continuous-integration.yml:576",
+        ".github/workflows/continuous-integration.yml:613",
+        ".github/workflows/continuous-integration.yml:625",
+        ".github/workflows/continuous-integration.yml:662",
+        ".github/workflows/continuous-integration.yml:674",
+        ".github/workflows/continuous-integration.yml:740"
+      ],
+      "what": "Uploads the coverage and the results of the tests to Codecov, once for each test job, and at the end asks it to notify.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "gh",
+        "pr",
+        "merge",
+        "--auto",
+        "--merge",
+        "$PR_URL"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dependabot-automerge-js.yml:22",
+      "has": "gh pr merge --auto --merge \"$PR_URL\"",
+      "also_in": [
+        ".github/workflows/dependabot-automerge-js.yml:21"
+      ],
+      "what": "Merges the minor and patch npm updates of Dependabot, after the line before has approved them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "chown",
+        "-R",
+        "www-data:www-data",
+        "/var/www/wallabag/var"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/content/admin/installation/rightaccess.md:36",
+      "has": "chown -R www-data:www-data /var/www/wallabag/var",
+      "from_docs": true,
+      "also_in": [
+        "doc/content/admin/installation/rightaccess.md:49",
+        "doc/content/admin/installation/rightaccess.md:50",
+        "doc/content/admin/installation/rightaccess.md:51",
+        "doc/content/admin/installation/rightaccess.md:52"
+      ],
+      "what": "Gives the web server the folders it writes to; the lines after do the same for bin, vendor, data and web.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "getenforce"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/content/admin/installation/rightaccess.md:68",
+      "has": "getenforce",
+      "from_docs": true,
+      "what": "Tells whether SELinux is enabled on the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "semanage",
+        "fcontext",
+        "-a",
+        "-t",
+        "httpd_sys_content_t",
+        "/var/www/wallabag(/.*)?"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/content/admin/installation/rightaccess.md:77",
+      "has": "semanage fcontext -a -t httpd_sys_content_t \"/var/www/wallabag(/.*)?\"",
+      "from_docs": true,
+      "also_in": [
+        "doc/content/admin/installation/rightaccess.md:101"
+      ],
+      "what": "Adds the SELinux context of the installation folder; the table after gives the contexts of the others.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "restorecon",
+        "-R",
+        "-v",
+        "/var/www/wallabag"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/content/admin/installation/rightaccess.md:93",
+      "has": "restorecon -R -v /var/www/wallabag",
+      "from_docs": true,
+      "what": "Applies the SELinux contexts to the installation folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "semanage",
+        "fcontext",
+        "-l",
+        "-C"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/content/admin/installation/rightaccess.md:96",
+      "has": "semanage fcontext -l -C",
+      "from_docs": true,
+      "what": "Lists the SELinux rules added on the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "semanage",
+        "fcontext",
+        "-d",
+        "-t",
+        "httpd_sys_rw_content_t",
+        "/var/www/wallabag/var"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/content/admin/installation/rightaccess.md:107",
+      "has": "semanage fcontext -d -t httpd_sys_rw_content_t \"/var/www/wallabag/var\"",
+      "from_docs": true,
+      "also_in": [
+        "doc/content/admin/installation/rightaccess.md:108"
+      ],
+      "what": "Removes the SELinux context that only the first setup needs.",
+      "in_daodan": "not measured",
+      "note": "The line after spells restorecon as retorecon."
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "rabbitmq-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/content/admin/asynchronous.md:20",
+      "has": "apt-get install rabbitmq-server",
+      "from_docs": true,
+      "also_in": [
+        "doc/content/admin/asynchronous.md:17",
+        "doc/content/admin/asynchronous.md:18",
+        "doc/content/admin/asynchronous.md:19"
+      ],
+      "what": "Installs RabbitMQ on the server, after the lines that add its signing key.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "rabbitmq-plugins",
+        "enable",
+        "rabbitmq_management"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/content/admin/asynchronous.md:26",
+      "has": "rabbitmq-plugins enable rabbitmq_management",
+      "from_docs": true,
+      "what": "Enables the web interface of RabbitMQ.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wallabag/wallabag",
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "redis-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/content/admin/asynchronous.md:93",
+      "has": "apt-get install redis-server",
+      "from_docs": true,
+      "what": "Installs Redis on the server.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2948,7 +3975,7 @@
       "default_in": "web/app.php:11",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:29",
           "how": "literal"
         },
@@ -2980,7 +4007,7 @@
       "default_in": "web/app.php:12",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:30",
           "how": "literal"
         }
@@ -2994,7 +4021,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "scripts/update.sh:56",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3055,6 +4082,11 @@
           "where": "docs",
           "at": "doc/content/admin/installation/installation.md:87",
           "how": "literal"
+        },
+        {
+          "at": "tests/integration/Command/InstallCommandTest.php:62",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Address of the database; SQLite by default."
@@ -3317,6 +4349,21 @@
           "where": "env file",
           "at": ".env.test",
           "how": "literal"
+        },
+        {
+          "at": "tests/functional/Controller/Api/UserRestControllerTest.php:117",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/functional/Controller/Api/UserRestControllerTest.php:118",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/functional/Controller/CaptchaUserControllerTest.php:118",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Adds a captcha to the account forms."
@@ -3737,7 +4784,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "phpunit.xml.dist:31",
+      "read_in": null,
       "required": false,
       "default_in": "phpunit.xml.dist:31",
       "set_in": [
@@ -3757,12 +4804,12 @@
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:31",
           "how": "literal"
         }
       ],
-      "what": "How many deprecations make the tests fail, and the log of the rest."
+      "what": "How many deprecations make the tests fail, and the log of the rest. The PHPUnit bridge of Symfony reads it."
     },
     {
       "name": "WALLABAG_SYMFONY_DEPRECATIONS_HELPER_BASE",
@@ -3790,7 +4837,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/continuous-integration.yml:12",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3809,7 +4856,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".github/workflows/continuous-integration.yml:84",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3819,7 +4866,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the PostgreSQL client commands of the CI."
+      "what": "Password of the PostgreSQL client commands of the CI. createdb, a program of PostgreSQL, reads it."
     },
     {
       "name": "COMPOSER_TOKEN",
@@ -3830,7 +4877,7 @@
         "tests",
         "release"
       ],
-      "read_in": ".github/workflows/continuous-integration.yml:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3855,7 +4902,7 @@
           "how": "secret"
         }
       ],
-      "what": "GitHub token that the PHP setup action gives to Composer."
+      "what": "GitHub token that the PHP setup action gives to Composer. The action setup-php reads it."
     },
     {
       "name": "CODECOV_TOKEN",
@@ -3940,7 +4987,7 @@
         "prepares",
         "release"
       ],
-      "read_in": "scripts/release.sh:15",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3950,7 +4997,7 @@
           "how": "literal"
         }
       ],
-      "what": "Memory limit of Composer in the release script."
+      "what": "Memory limit of Composer in the release script. Composer itself reads it."
     },
     {
       "name": "PORT",
@@ -3978,7 +5025,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": ".github/CONTRIBUTING.md:25",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3988,7 +5035,8 @@
           "how": "literal"
         }
       ],
-      "what": "Name of the Compose project, to run several stacks; Docker Compose reads it."
+      "what": "Name of the Compose project, to run several stacks; Docker Compose reads it.",
+      "documented_in": ".github/CONTRIBUTING.md:25"
     },
     {
       "name": "PHP_MEMORY_LIMIT",
@@ -4074,7 +5122,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:33",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4094,7 +5142,7 @@
         "tests",
         "debug"
       ],
-      "read_in": "docker/php/Dockerfile:67",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4109,7 +5157,7 @@
           "how": "literal"
         }
       ],
-      "what": "Mode of Xdebug: off for the tests and the checks, debug in the optional file of the container."
+      "what": "Mode of Xdebug: off for the tests and the checks, debug in the optional file of the container. The Xdebug extension of PHP reads it."
     },
     {
       "name": "XDEBUG_CONFIG",
@@ -4118,7 +5166,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": "docker/php/Dockerfile:67",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4137,7 +5185,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker/php/blackfire.example:1",
+      "read_in": null,
       "required": false,
       "feature": "Blackfire profiling",
       "default_in": null,
@@ -4157,7 +5205,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:86",
+      "read_in": null,
       "required": false,
       "feature": "Blackfire profiling",
       "default_in": null,
@@ -4168,7 +5216,7 @@
           "how": "literal"
         }
       ],
-      "what": "Key of the Blackfire server account."
+      "what": "Key of the Blackfire server account. The blackfire image reads it. Its service in compose.yaml is commented out."
     },
     {
       "name": "BLACKFIRE_CLIENT_ID",
@@ -4177,7 +5225,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker/php/blackfire.example:3",
+      "read_in": null,
       "required": false,
       "feature": "Blackfire profiling",
       "default_in": null,
@@ -4197,7 +5245,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:38",
+      "read_in": null,
       "required": false,
       "feature": "Blackfire profiling",
       "default_in": null,
@@ -4208,7 +5256,7 @@
           "how": "literal"
         }
       ],
-      "what": "Key of the Blackfire client account."
+      "what": "Key of the Blackfire client account. The Blackfire client reads it. The line of compose.yaml that loads the file is commented out."
     },
     {
       "name": "MYSQL_ROOT_PASSWORD",
@@ -4218,7 +5266,7 @@
         "starts",
         "prepares"
       ],
-      "read_in": "compose.yaml:67",
+      "read_in": null,
       "required": false,
       "feature": "MariaDB as database",
       "default_in": null,
@@ -4229,7 +5277,7 @@
           "how": "literal"
         }
       ],
-      "what": "Root password of the optional MariaDB container."
+      "what": "Root password of the optional MariaDB container. The entrypoint of the mariadb image reads it. Its service in compose.yaml is commented out."
     },
     {
       "name": "MYSQL_DATABASE",
@@ -4238,7 +5286,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:67",
+      "read_in": null,
       "required": false,
       "feature": "MariaDB as database",
       "default_in": null,
@@ -4249,7 +5297,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database of the optional MariaDB container."
+      "what": "Database of the optional MariaDB container. The entrypoint of the mariadb image reads it. Its service in compose.yaml is commented out."
     },
     {
       "name": "POSTGRES_USER",
@@ -4258,7 +5306,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker/postgres/env:1",
+      "read_in": null,
       "required": false,
       "feature": "PostgreSQL as database",
       "default_in": null,
@@ -4269,7 +5317,7 @@
           "how": "literal"
         }
       ],
-      "what": "PostgreSQL user supplied to the image by this env file only if the optional service is enabled. Its Compose reference at compose.yaml:53 is commented out."
+      "what": "PostgreSQL user supplied to the image by this env file only if the optional service is enabled. Its Compose reference at compose.yaml:53 is commented out. The entrypoint of the postgres image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -4278,7 +5326,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:53",
+      "read_in": null,
       "required": false,
       "feature": "PostgreSQL as database",
       "default_in": null,
@@ -4289,7 +5337,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the optional PostgreSQL container."
+      "what": "Password of the optional PostgreSQL container. The entrypoint of the postgres image reads it. Its service in compose.yaml is commented out."
     },
     {
       "name": "POSTGRES_DB",
@@ -4298,7 +5346,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:53",
+      "read_in": null,
       "required": false,
       "feature": "PostgreSQL as database",
       "default_in": null,
@@ -4309,7 +5357,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database of the optional PostgreSQL container."
+      "what": "Database of the optional PostgreSQL container. The entrypoint of the postgres image reads it. Its service in compose.yaml is commented out."
     },
     {
       "name": "HUGO_VERSION",
@@ -4318,7 +5366,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "doc/netlify.toml:6",
+      "read_in": null,
       "required": false,
       "default_in": "doc/netlify.toml:6",
       "set_in": [
@@ -4328,7 +5376,7 @@
           "how": "literal"
         }
       ],
-      "what": "Version of Hugo that Netlify installs."
+      "what": "Version of Hugo that Netlify installs. Netlify reads it when it builds the documentation."
     },
     {
       "name": "GO_VERSION",
@@ -4337,7 +5385,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "doc/netlify.toml:7",
+      "read_in": null,
       "required": false,
       "default_in": "doc/netlify.toml:7",
       "set_in": [
@@ -4347,7 +5395,7 @@
           "how": "literal"
         }
       ],
-      "what": "Version of Go that Netlify installs."
+      "what": "Version of Go that Netlify installs. Netlify reads it when it builds the documentation."
     },
     {
       "name": "DEPLOY_PRIME_URL",
@@ -4487,8 +5535,10 @@
       "name": "GITHUB_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": [],
-      "read_in": ".github/workflows/dependabot-automerge-js.yml:21",
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4504,7 +5554,9 @@
       "name": "PR_URL",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/dependabot-automerge-js.yml:21",
         ".github/workflows/dependabot-automerge-js.yml:22"
@@ -4734,18 +5786,6 @@
       "why": "the module is a bundle that the pages of the site load; webpack.config.js:19 writes source maps in development and no launch configuration or debug script is in the project"
     },
     {
-      "class": "other_kind",
-      "unit": "wallabag/wallabag",
-      "what": "php-cs-fixer, phpstan (and its baseline), twigcs, composer validate, composer normalize, composer-dependency-analyser, lint:yaml of the translations, doctrine:schema:validate of the test bootstrap, make lint, make dev-docker-down, pg_isready",
-      "why": "format, lint, checks and stop (Makefile:49 and 85 to 118, the CS and Translations workflows, tests/bootstrap.php:49, .github/workflows/continuous-integration.yml:85); Makefile:50 runs docker compose down with --remove-orphans and --volumes. It can discard development data. There is no stop kind."
-    },
-    {
-      "class": "other_kind",
-      "unit": "wallabag",
-      "what": "lint:js and lint:scss",
-      "why": "lint (package.json, Makefile:109 and 112)"
-    },
-    {
       "class": "outside_repository",
       "unit": "wallabag/wallabag",
       "what": "make deploy runs bundle exec cap staging deploy",
@@ -4758,34 +5798,10 @@
       "why": "it is ignored by git; the contributor copies docker/php/env.example to it"
     },
     {
-      "class": "other_kind",
-      "unit": "wallabag/wallabag",
-      "what": "the other RUN lines of docker/php/Dockerfile have no entry: apt-get, the Node repository, the Blackfire probe and client, folders and users",
-      "why": "they prepare the image, not the project; the ones that install the compiler extensions and the package manager are entries"
-    },
-    {
       "class": "not_established",
       "unit": "wallabag/wallabag",
       "what": "whether the integration and functional suites pass without internet",
       "why": "several tests fetch pages through the content proxy; nothing was run"
-    },
-    {
-      "class": "other_kind",
-      "unit": "wallabag/wallabag",
-      "what": "the console commands of an administrator: wallabag:clean-downloaded-images, clean-duplicates, entry:reload, export, generate-hashed-urls, import, import:url, tag:all, update-pictures-path, user:list, user:show, and the fos:user commands",
-      "why": "they work on the data of a running instance and neither prepare, start nor test the project (src/Command, doc/content/admin/console_commands.md:18 to 44)"
-    },
-    {
-      "class": "other_kind",
-      "unit": "wallabag/wallabag",
-      "what": "the 19 uploads and notifications of the Codecov action, and the approval and merge of the Dependabot updates",
-      "why": "they report on or maintain the repository and publish no product (.github/workflows/continuous-integration.yml:126 to 740, .github/workflows/dependabot-automerge-js.yml:21 and 22)"
-    },
-    {
-      "class": "other_kind",
-      "unit": "wallabag/wallabag",
-      "what": "the ownership, SELinux, package manager and RabbitMQ plugin commands of the administration pages",
-      "why": "they set up the server of the administrator, on paths outside the project (doc/content/admin/installation/rightaccess.md:36 to 108, doc/content/admin/asynchronous.md:17 to 26 and 93)"
     },
     {
       "class": "outside_repository",

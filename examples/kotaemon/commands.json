@@ -1199,7 +1199,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "kotaemon-app",
       "root": ".",
       "argv": [
@@ -1226,7 +1226,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "kotaemon-app",
       "root": ".",
       "argv": [
@@ -1243,7 +1243,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "kotaemon-app",
       "root": ".",
       "argv": [
@@ -2303,6 +2303,66 @@
       "note": "No workflow or document runs it. The build section is empty, so flyctl would build the last stage of the Dockerfile, the ollama image.",
       "what": "Deploys the application to Fly.io in the region sin, with a volume mounted on the application data.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pre-commit",
+        "run",
+        "--all-files"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:44",
+      "has": "pre-commit run --all-files",
+      "from_docs": true,
+      "also_in": [
+        ".github/workflows/style-check.yaml:20"
+      ],
+      "what": "Runs all the hooks of pre-commit on the whole repository: Black, isort, autoflake and Prettier rewrite the files, while flake8, mypy, codespell and others check them.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files, and fails when a hook changes one."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "amannn/action-semantic-pull-request@v5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-lint.yaml:19",
+      "has": "amannn/action-semantic-pull-request@v5",
+      "also_in": [
+        ".github/workflows/pr-lint.yaml:24"
+      ],
+      "what": "Checks that the title of a pull request follows Conventional Commits; the next steps explain the error in a comment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "wagoid/commitlint-github-action@v6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-lint.yaml:53",
+      "has": "wagoid/commitlint-github-action@v6",
+      "what": "Checks the commit messages of a pull request with commitlint.",
+      "in_daodan": "not measured",
+      "note": "The job is switched off with if: false (line 47)."
     }
   ],
   "environment": [
@@ -2310,10 +2370,7 @@
       "name": "THEFLOW_TEMP_PATH",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/unit-test.yaml:10",
-        "scripts/run_windows.bat:275"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "kotaemon-app",
@@ -2426,17 +2483,17 @@
       "what": "Folder of the files Gradio serves and of the downloaded web pages; the entry points set it inside the application data when it is missing.",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "app.py:11",
           "how": "variable"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "sso_app.py:16",
           "how": "variable"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "sso_app_demo.py:19",
           "how": "variable"
         }
@@ -3141,9 +3198,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        ".env.example:31"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -3599,18 +3654,20 @@
         "tests"
       ],
       "read_in": [
-        "libs/kotaemon/kotaemon/__init__.py:18",
-        "libs/kotaemon/tests/test_telemetry.py:39"
+        "libs/kotaemon/kotaemon/__init__.py:19",
+        "libs/kotaemon/tests/test_telemetry.py:39",
+        "libs/kotaemon/tests/test_telemetry.py:44",
+        "libs/kotaemon/tests/test_telemetry.py:58"
       ],
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "libs/kotaemon/kotaemon/__init__.py:18",
           "how": "literal"
         }
       ],
-      "what": "Written by the library when it is imported, to turn off the telemetry of Haystack; its tests read it back."
+      "what": "Written by the library when it is imported, to turn off the telemetry of Haystack, which reads it when it is imported on the next line; the tests read it back."
     },
     {
       "name": "KH_APP_VERSION",
@@ -3812,17 +3869,18 @@
         "starts"
       ],
       "read_in": [
-        "flowsettings.py:62"
+        "libs/kotaemon/kotaemon/loaders/docling_loader.py:65",
+        "libs/kotaemon/kotaemon/embeddings/langchain_based.py:16"
       ],
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "flowsettings.py:62",
           "how": "variable"
         }
       ],
-      "what": "Written by the settings: folder of the downloaded Hugging Face models, inside the application data. The Hugging Face libraries read it."
+      "what": "Written by the settings: folder of the downloaded Hugging Face models, inside the application data. The Hugging Face Hub library reads it when Docling or the Hugging Face embeddings load their models."
     },
     {
       "name": "HF_HUB_CACHE",
@@ -3835,17 +3893,18 @@
         "starts"
       ],
       "read_in": [
-        "flowsettings.py:63"
+        "libs/kotaemon/kotaemon/loaders/docling_loader.py:65",
+        "libs/kotaemon/kotaemon/embeddings/langchain_based.py:16"
       ],
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "flowsettings.py:63",
           "how": "variable"
         }
       ],
-      "what": "Written by the settings beside HF_HOME, with the same folder."
+      "what": "Written by the settings beside HF_HOME, with the same folder. The Hugging Face Hub library reads it as the folder of its download cache."
     },
     {
       "name": "PDFJS_VERSION_DIST",
@@ -4144,9 +4203,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "Dockerfile:24"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4167,9 +4224,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "Dockerfile:25"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4190,9 +4245,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "Dockerfile:26"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4213,11 +4266,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "scripts/server_llamacpp_linux.sh:58",
-        "scripts/server_llamacpp_macos.sh:56",
-        "scripts/server_llamacpp_windows.bat:102"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4348,9 +4397,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/auto-bump-and-release.yaml:21"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4369,9 +4416,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/auto-bump-and-release.yaml:22"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4390,9 +4435,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/auto-bump-and-release.yaml:23"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4411,9 +4454,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/auto-bump-and-release.yaml:24"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4432,9 +4473,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/auto-bump-and-release.yaml:25"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4482,6 +4521,29 @@
         ".github/workflows/unit-test.yaml:89"
       ],
       "what": "The job matrix carries a shell reference to the output file. Steps expand this entry to pass values between steps."
+    },
+    {
+      "name": "KH_VLM_ENDPOINT",
+      "secret": false,
+      "units": [
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "docs/integrations/docling.md:19",
+          "where": "docs",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of the vision model that writes the captions of figures, which the page tells to put in .env. No line reads the variable: flowsettings.py:326 computes a setting of the same name from the Azure variables, and the readers take that setting.",
+      "documented_in": "docs/integrations/docling.md:16",
+      "feature": "figure captions of the Docling reader"
     }
   ],
   "logins": [
@@ -4647,22 +4709,10 @@
       "why": "The tracked tests are pytest files of libs/kotaemon/tests and libs/ktem/ktem_tests on Python objects; no manifest names a browser driver."
     },
     {
-      "class": "other_kind",
-      "unit": null,
-      "what": "Linters and checks of pull requests have no entry.",
-      "why": "pre-commit run --all-files (CONTRIBUTING.md:44), the pre-commit action (style-check.yaml:20), the title check (pr-lint.yaml:19) and commitlint, disabled with if: false (pr-lint.yaml:47), are not tests, builds or preparation."
-    },
-    {
       "class": "environment_file",
       "unit": "kotaemon-app",
       "what": "It is not settled that the variables read with os.getenv take their value from .env.",
       "why": "python-decouple reads .env for its own calls only, and no line of the repository loads the file into the process. GRAPHRAG_API_KEY, GRAPHRAG_EMBEDDING_MODEL, GRADIO_TEMP_DIR and OCR_READER_ENDPOINT use os.getenv, while README.md:232 says that .env works for the first: only a run shows whether a dependency loads it."
-    },
-    {
-      "class": "environment_file",
-      "unit": "kotaemon",
-      "what": "KH_VLM_ENDPOINT is documented as a variable of .env, but nothing reads it from there.",
-      "why": "docs/integrations/docling.md:19 sets it, while flowsettings.py:326 computes a setting of that name from the Azure variables. It is not in the environment list."
     },
     {
       "class": "secret_in_source",

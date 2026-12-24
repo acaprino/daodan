@@ -2385,6 +2385,486 @@
       },
       "what": "Tests the store after a change to the filter compiler, to check that every database accepts its SQL.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "tidy"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/backend-tests.yml:33",
+      "has": "go mod tidy",
+      "also_in": [
+        ".github/workflows/backend-tests.yml:34",
+        "AGENTS.md:46"
+      ],
+      "what": "Checks that go.mod and go.sum are clean: the next line fails when the command changed them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "fix",
+        "-diff",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/backend-tests.yml:37",
+      "has": "go fix -diff ./...",
+      "also_in": [
+        "AGENTS.md:48"
+      ],
+      "what": "Checks that the Go code has no modernization fix left to apply.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "fix",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:47",
+      "has": "go fix ./...",
+      "from_docs": true,
+      "what": "Applies the Go modernization fixes to the code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "golangci/golangci-lint-action@v9"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/backend-tests.yml:40",
+      "has": "golangci/golangci-lint-action@v9",
+      "what": "Lints the Go code with golangci-lint in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:49",
+      "has": "golangci-lint run",
+      "from_docs": true,
+      "what": "Lints the Go code with golangci-lint by hand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "golangci-lint",
+        "run",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:50",
+      "has": "golangci-lint run --fix",
+      "from_docs": true,
+      "what": "Lints the Go code and fixes what golangci-lint can fix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "codecov/codecov-action@v5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/backend-tests.yml:84",
+      "has": "codecov/codecov-action@v5",
+      "what": "Sends the coverage of the Go tests to Codecov.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "bash",
+        "scripts/release_version.sh",
+        "version",
+        "$REF_NAME"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:59",
+      "has": "bash scripts/release_version.sh version \"$REF_NAME\"",
+      "also_in": [
+        ".github/workflows/build-canary-image.yml:52",
+        ".github/workflows/release.yml:52",
+        ".github/workflows/release.yml:62",
+        ".github/workflows/release.yml:338",
+        ".agents/skills/release/SKILL.md:38",
+        ".agents/skills/release/SKILL.md:83"
+      ],
+      "what": "Works out the version of a release from its tag; the other subcommands give the development version, the previous tag and the tags of the images.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/usememos/memos",
+      "root": "artifacts",
+      "argv": [
+        "sha256sum",
+        "*",
+        ">",
+        "checksums.txt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:187",
+      "has": "sha256sum * > checksums.txt",
+      "what": "Writes the checksums of the release archives before they are published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "inspect",
+        "neosmemo/memos:${{ needs.prepare.outputs.version }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:351",
+      "has": "docker buildx imagetools inspect neosmemo/memos:${{ needs.prepare.outputs.version }}",
+      "also_in": [
+        ".github/workflows/build-canary-image.yml:160",
+        ".github/workflows/build-canary-image.yml:161",
+        ".agents/skills/release/SKILL.md:115"
+      ],
+      "what": "Shows what the published images hold.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "memos",
+        "config",
+        "validate",
+        "[--config-dir",
+        "DIR]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/design/declarative-configuration.md:674",
+      "has": "memos config validate [--config-dir DIR]",
+      "from_docs": true,
+      "also_in": [
+        "AGENTS.md:40"
+      ],
+      "what": "Checks the declarative configuration files without a database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "memos",
+        "config",
+        "plan",
+        "[--config-dir",
+        "DIR]",
+        "[--json]",
+        "[--detailed-exitcode]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/design/declarative-configuration.md:677",
+      "has": "memos config plan [--config-dir DIR] [--json] [--detailed-exitcode]",
+      "from_docs": true,
+      "also_in": [
+        "AGENTS.md:40"
+      ],
+      "what": "Shows what the declarative configuration would change in an installation, without changing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "memos",
+        "config",
+        "state",
+        "[--json]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/design/declarative-configuration.md:683",
+      "has": "memos config state [--json]",
+      "from_docs": true,
+      "also_in": [
+        "AGENTS.md:40"
+      ],
+      "what": "Prints the resources that the declarative configuration manages and when it was last applied.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "memos",
+        "version"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/memos/main.go:47",
+      "has": "\"version\"",
+      "what": "Prints the version of the program.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale.yml:25",
+      "has": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+      "what": "Marks and then closes every day the issues and pull requests without activity.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "fetch",
+        "origin",
+        "--tags",
+        "--prune"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".agents/skills/release/SKILL.md:36",
+      "has": "git fetch origin --tags --prune",
+      "from_docs": true,
+      "also_in": [
+        ".agents/skills/release/SKILL.md:37",
+        ".agents/skills/release/SKILL.md:39"
+      ],
+      "what": "Reads the tags of the remote before a release is chosen; the next lines read the commit of main and the published releases.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "run",
+        "list",
+        "--commit",
+        "<sha>",
+        "--json",
+        "name,status,conclusion"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".agents/skills/release/SKILL.md:67",
+      "has": "gh run list --commit <sha> --json name,status,conclusion",
+      "from_docs": true,
+      "also_in": [
+        ".agents/skills/release/SKILL.md:92"
+      ],
+      "what": "Reads whether the CI of the commit to release passed; after the tag the same command finds the run of the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "run",
+        "rerun",
+        "<id>",
+        "--failed"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".agents/skills/release/SKILL.md:98",
+      "has": "gh run rerun <id>",
+      "from_docs": true,
+      "also_in": [
+        ".agents/skills/release/SKILL.md:99"
+      ],
+      "what": "Runs again the failed jobs of a release after a failure of the infrastructure.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "view",
+        "<tag>",
+        "--json",
+        "isPrerelease,isLatest,assets"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".agents/skills/release/SKILL.md:110",
+      "has": "gh release view <tag> --json isPrerelease,isLatest,assets",
+      "from_docs": true,
+      "what": "Reads the published release, to verify its state and its files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "memos",
+      "root": "web",
+      "argv": [
+        "tsc",
+        "--noEmit",
+        "--skipLibCheck",
+        "&&",
+        "biome",
+        "check",
+        "src",
+        "tests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:12",
+      "has": "tsc --noEmit --skipLibCheck && biome check src tests",
+      "also_in": [
+        ".github/workflows/frontend-tests.yml:30",
+        "AGENTS.md:55"
+      ],
+      "what": "Checks the types and lints the web app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "memos",
+      "root": "web",
+      "argv": [
+        "biome",
+        "check",
+        "--write",
+        "src",
+        "tests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:13",
+      "has": "biome check --write src tests",
+      "what": "Lints the web app and fixes what Biome can fix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "memos",
+      "root": "web",
+      "argv": [
+        "biome",
+        "format",
+        "--write",
+        "src",
+        "tests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:14",
+      "has": "biome format --write src tests",
+      "what": "Formats the web app with Biome.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "proto",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "bufbuild/buf-lint-action@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/proto-linter.yml:29",
+      "has": "bufbuild/buf-lint-action@v1",
+      "also_in": [
+        "AGENTS.md:62"
+      ],
+      "what": "Lints the Protocol Buffers files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "proto",
+      "root": ".",
+      "argv": [
+        "buf",
+        "format",
+        "-d"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/proto-linter.yml:35",
+      "has": "buf format -d",
+      "also_in": [
+        "AGENTS.md:63"
+      ],
+      "what": "Checks the format of the Protocol Buffers files.",
+      "in_daodan": "not measured",
+      "note": "With -w, the form of AGENTS.md, it writes the format into the files."
     }
   ],
   "environment": [
@@ -2474,7 +2954,18 @@
       ],
       "required": false,
       "default_in": "cmd/memos/main.go:60",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "store/test/containers.go:306",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "store/test/containers.go:314",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "The database driver (also --driver): sqlite, mysql or postgres."
     },
     {
@@ -2498,6 +2989,11 @@
           "where": "script",
           "at": "scripts/entrypoint.sh:50",
           "how": "reference"
+        },
+        {
+          "at": "store/test/containers.go:315",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "The connection string of the database (also --dsn), with the credentials for MySQL and PostgreSQL; without it, the SQLite file in the data directory."
@@ -3053,7 +3549,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "scripts/Dockerfile:52",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3065,6 +3561,11 @@
         {
           "where": "script",
           "at": "scripts/release_version.sh:26",
+          "how": "literal"
+        },
+        {
+          "at": "scripts/release_version_test.go:37",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3260,10 +3761,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".github/workflows/release.yml:126",
-        "scripts/Dockerfile:21"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3289,7 +3787,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "scripts/build.sh:24",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3310,7 +3808,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "scripts/build.sh:25",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3668,6 +4166,131 @@
       "default_in": null,
       "set_in": [],
       "what": "The installer warns when its folder is not in it; the Go tests of the scripts put their fake commands before it."
+    },
+    {
+      "name": "MEMOS_MODE",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "scripts/release_smoke_test.sh:240",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "store/test/containers.go:294",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Mode of the server in the containers of the tests, some of which run older releases. No line of this source reads it: the options of the server (cmd/memos/main.go:82) have no mode."
+    },
+    {
+      "name": "TEST_POSTGRES_DSN",
+      "secret": true,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Address of a PostgreSQL for the tests of store/db/postgres, which a comment expects to be set. Nothing reads it: getTestDSN always returns an empty text and those tests are skipped.",
+      "documented_in": "store/db/postgres/user_setting_test.go:252"
+    },
+    {
+      "name": "SMTP_HOST",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Mail server. Named by the sample code for whoever calls the email package; nothing reads it: the server keeps its SMTP settings in the database.",
+      "documented_in": "internal/email/README.md:262"
+    },
+    {
+      "name": "SMTP_USERNAME",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "User of the mail server. Named by the sample code for whoever calls the email package; nothing reads it: the server keeps its SMTP settings in the database.",
+      "documented_in": "internal/email/README.md:264"
+    },
+    {
+      "name": "SMTP_PASSWORD",
+      "secret": true,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Password of the mail server. Named by the sample code for whoever calls the email package; nothing reads it: the server keeps its SMTP settings in the database.",
+      "documented_in": "internal/email/README.md:265"
+    },
+    {
+      "name": "SMTP_FROM_EMAIL",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Sender of the mails. Named by the sample code for whoever calls the email package; nothing reads it: the server keeps its SMTP settings in the database.",
+      "documented_in": "internal/email/README.md:266"
+    },
+    {
+      "name": "MYSQL_ROOT_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "store/test/containers.go:109",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "Password of the administrator of the MySQL container that the store tests start. The entrypoint of the MySQL image reads it."
     }
   ],
   "logins": [
@@ -3871,24 +4494,6 @@
       "why": "no file declares the command that runs the script (no Makefile or task runner): the builds entry cites the go build line inside the script, without inside because no entry calls it"
     },
     {
-      "class": "other_kind",
-      "unit": "github.com/usememos/memos",
-      "what": "declared commands of the back end that are none of the kinds",
-      "why": "lint and checks: go mod tidy with git diff --exit-code (backend-tests.yml:33), go fix -diff ./... (backend-tests.yml:37), golangci-lint through an action (backend-tests.yml:40) and the same commands in AGENTS.md:46-50; coverage upload to Codecov (backend-tests.yml:84); release helpers: scripts/release_version.sh (build-canary-image.yml:52, release.yml:52, 59, 62 and 338), sha256sum of the archives (release.yml:187), docker buildx imagetools inspect (build-canary-image.yml:160, release.yml:351); commands of the program that only read: memos config validate, plan and state (docs/design/declarative-configuration.md:674, 677, 683 and, from source, AGENTS.md:40) and memos version (cmd/memos/main.go:47); the daily action that closes stale issues and pull requests (stale.yml:25); the git and gh queries of the release guide and its rerun of failed jobs (.agents/skills/release/SKILL.md:36-39, 67, 92, 98, 110)"
-    },
-    {
-      "class": "other_kind",
-      "unit": "memos",
-      "what": "declared commands of the front end that are none of the kinds",
-      "why": "lint and format: the scripts lint, lint:fix and format (web/package.json:12, 13, 14) and pnpm lint in CI (frontend-tests.yml:30)"
-    },
-    {
-      "class": "other_kind",
-      "unit": "proto",
-      "what": "declared commands of the buf module that are none of the kinds",
-      "why": "lint and format: buf lint through an action (proto-linter.yml:29) and buf format -d (proto-linter.yml:35)"
-    },
-    {
       "class": "not_established",
       "unit": "github.com/usememos/memos",
       "what": "what the server needs when started with mysql or postgres",
@@ -3910,19 +4515,13 @@
       "class": "not_established",
       "unit": "github.com/usememos/memos",
       "what": "variables and credentials that are not in environment",
-      "why": "the declarative configuration files may name any variable with ${env:NAME} (core/configuration/decode.go:176): the names are in the operator's files, not in the repository, except MEMOS_EVAL_PASSWORD the examples of the documents (OIDC_CLIENT_SECRET, ADMIN_SSO_SUBJECT) and the MEMOS_TEST_* names that the tests set for themselves; TEST_FIXTURE, TEST_TAG and TEST_DOWNLOAD_LOG only pass from scripts/install_test.go:66 to the fake curl it writes; the SMTP_* names are in a sample of internal/email/README.md:262 that no code repeats; the credentials of SMTP, S3, the AI providers and the OAuth2 providers are not variables but instance settings in the database; store/test/store.go:93 also loads a .env file from the folder of the tests, which the repository does not have"
-    },
-    {
-      "class": "not_established",
-      "unit": "github.com/usememos/memos",
-      "what": "MEMOS_MODE is set but nothing in this source reads it",
-      "why": "scripts/release_smoke_test.sh:240 and store/test/containers.go:294 give it to the containers of the tests, which are partly older releases; the server's options (cmd/memos/main.go:82-98) have no mode, so it is not in environment"
+      "why": "the declarative configuration files may name any variable with ${env:NAME} (core/configuration/decode.go:176): the names are in the operator's files, not in the repository, except MEMOS_EVAL_PASSWORD, the examples of the documents (OIDC_CLIENT_SECRET, ADMIN_SSO_SUBJECT) and the MEMOS_TEST_* names that the tests set for themselves; TEST_FIXTURE, TEST_TAG and TEST_DOWNLOAD_LOG only pass from scripts/install_test.go:66 to the fake curl it writes; the credentials of SMTP, S3, the AI providers and the OAuth2 providers are not variables but instance settings in the database; store/test/store.go:93 also loads a .env file from the folder of the tests, which the repository does not have"
     },
     {
       "class": "not_established",
       "unit": "github.com/usememos/memos",
       "what": "no command runs the three PostgreSQL tests of store/db/postgres/user_setting_test.go",
-      "why": "their address comes from getTestDSN, which always returns an empty text (store/db/postgres/user_setting_test.go:251-254), so they are always skipped; a comment names TEST_POSTGRES_DSN, but no line reads it"
+      "why": "their address comes from getTestDSN, which always returns an empty text (store/db/postgres/user_setting_test.go:251-254), so they are always skipped"
     },
     {
       "class": "not_established",

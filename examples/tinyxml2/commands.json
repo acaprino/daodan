@@ -1833,7 +1833,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "tinyxml2",
       "root": ".",
       "argv": [
@@ -1939,6 +1939,77 @@
       },
       "what": "Publishes a version by hand: pushes its tag to GitHub, the last step the version script prints.",
       "note": "[tagname] stands for the version. The annotated form git tag -a is the declared alternative (setversion.py:139). No workflow starts on a tag to build or attach files: test.yml runs its tests on every push (.github/workflows/test.yml:2).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": [
+        "$(RM)",
+        "*.o",
+        "xmltest",
+        "libtinyxml2.a"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:38",
+      "has": "$(RM) *.o xmltest libtinyxml2.a",
+      "what": "Deletes the object files, the test program and the static library (make clean).",
+      "in_daodan": "not measured",
+      "also_in": [
+        "Makefile:42"
+      ]
+    },
+    {
+      "kind": "maintains",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": [
+        "$(RM)",
+        "$(DESTDIR)$(bindir)/xmltest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:73",
+      "has": "$(RM) $(DESTDIR)$(bindir)/xmltest",
+      "what": "Removes the installed test program and, with the next two lines, the header and the static library (make uninstall).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": [
+        "AStyle.exe",
+        "--style=1tbs",
+        "--indent-switches",
+        "--break-closing-brackets",
+        "--indent-preprocessor",
+        "tinyxml2.cpp",
+        "tinyxml2.h"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tinyxml2.h:50",
+      "has": "AStyle.exe --style=1tbs --indent-switches --break-closing-brackets --indent-preprocessor tinyxml2.cpp tinyxml2.h",
+      "what": "Formats the two source files of the library with Artistic Style.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the sources and runs only by hand."
+    },
+    {
+      "kind": "maintains",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": [
+        "${{matrix.tree}}",
+        "install"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:85",
+      "has": "${{matrix.tree}} install",
+      "what": "Lists the files that the CI has just installed, to look at them in the log.",
       "in_daodan": "not measured"
     }
   ],
@@ -2058,12 +2129,6 @@
       "unit": null,
       "what": "the system has no authentication or login flow",
       "why": "TinyXML-2 is a local C++ library and test suite with no user accounts, network endpoints, or interfaces"
-    },
-    {
-      "class": "other_kind",
-      "unit": "tinyxml2",
-      "what": "make clean (Makefile:37), make distclean (Makefile:41), make uninstall (Makefile:72), AStyle.exe code formatting (tinyxml2.h:50) and the CI listing of the install tree (.github/workflows/test.yml:85)",
-      "why": "cleanup, removal of an installation, formatting and a diagnostic listing are none of the six command kinds"
     },
     {
       "class": "not_established",

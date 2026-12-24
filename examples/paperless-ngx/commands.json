@@ -375,7 +375,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "paperless-ngx",
       "root": "src",
       "argv": [
@@ -818,7 +818,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "paperless-ngx-ui",
       "root": "src-ui",
       "argv": [
@@ -3724,6 +3724,686 @@
           "declared_in": ".github/workflows/ci-release.yml:138"
         }
       ]
+    },
+    {
+      "kind": "checks",
+      "unit": "paperless-ngx",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "pyrefly",
+        "check",
+        "src/"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-backend.yml:197",
+      "has": "uv run pyrefly",
+      "what": "Checks the types of the back end with Pyrefly; its outcome does not stop the workflow.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "paperless-ngx",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "mypy",
+        "--show-error-codes",
+        "--warn-unused-configs",
+        "src/",
+        "|",
+        "uv",
+        "run",
+        "mypy-baseline",
+        "filter"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-backend.yml:212",
+      "has": "uv run mypy",
+      "what": "Checks the types of the back end with mypy and reports only what the baseline does not hold; its outcome does not stop the workflow.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "prek",
+        "run",
+        "--files",
+        "<changed-files>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:42",
+      "has": "uv run prek run --files <changed-files>",
+      "from_docs": true,
+      "what": "Runs the pre-commit hooks on the changed files: format, lint, spelling and the checks of the shell scripts and Dockerfile.",
+      "in_daodan": "not measured",
+      "note": "Some hooks rewrite the files."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "j178/prek-action@44924fe9ef4a6f88253c4b6b1bf11c689d3ce53d"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-lint.yml:29",
+      "has": "j178/prek-action@44924fe9ef4a6f88253c4b6b1bf11c689d3ce53d",
+      "what": "Runs the pre-commit hooks of the project in CI.",
+      "in_daodan": "not measured",
+      "note": "Some of the hooks rewrite the files."
+    },
+    {
+      "kind": "prepares",
+      "unit": "paperless-ngx",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "prek",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/development.md:84",
+      "has": "uv run prek install",
+      "from_docs": true,
+      "what": "Installs the Git hooks that run the checks before each commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "zizmorcore/zizmor-action@53290badfa369cb0bf7ad16342cb62c2fa47ac7b"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-static-analysis.yml:30",
+      "has": "zizmorcore/zizmor-action@53290badfa369cb0bf7ad16342cb62c2fa47ac7b",
+      "what": "Checks the security of the GitHub workflows with zizmor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "semgrep",
+        "scan",
+        "--config",
+        "auto",
+        "--sarif-output",
+        "results.sarif"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-static-analysis.yml:46",
+      "has": "semgrep scan --config auto --sarif-output results.sarif",
+      "what": "Scans the code for security defects with Semgrep.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:50",
+      "has": "github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370",
+      "what": "Scans the code for security defects with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-backend.yml:140",
+      "has": "codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5",
+      "also_in": [
+        ".github/workflows/ci-backend.yml:146",
+        ".github/workflows/ci-frontend.yml:179",
+        ".github/workflows/ci-frontend.yml:185"
+      ],
+      "what": "Sends the test results and the coverage of the back end and of the web app to Codecov.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "stumpylog/image-cleaner-action/ephemeral@9796867b2a7994f0a3b6b1f2e38a6579f502c977"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cleanup-tags.yml:32",
+      "has": "stumpylog/image-cleaner-action/ephemeral@9796867b2a7994f0a3b6b1f2e38a6579f502c977",
+      "also_in": [
+        ".github/workflows/cleanup-tags.yml:59"
+      ],
+      "what": "Deletes from the registry the image tags of the feature and fix branches that no longer exist and, in a second job, the images without a tag.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crowdin/github-action@959dc74ac104447731cba99a016f85d0ae719788"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/crowdin.yml:25",
+      "has": "crowdin/github-action@959dc74ac104447731cba99a016f85d0ae719788",
+      "what": "Exchanges the source strings and the translations with Crowdin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/translate-strings.yml:71",
+      "has": "stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c",
+      "what": "Commits the strings extracted from the back end and from the web app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": "docs",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "${branch_name}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-release.yml:253",
+      "has": "git push origin \"${branch_name}\"",
+      "also_in": [
+        ".github/workflows/ci-release.yml:252",
+        ".github/workflows/ci-release.yml:255"
+      ],
+      "what": "Adds the notes of a release to the changelog page on a branch of its own, pushes it and opens the pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/issue-bot.yml:15",
+      "has": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+      "what": "Looks for the signs of a low quality issue or one opened without the form, and closes it with a comment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peakoss/anti-slop@57858eead489d08b255fab2af45a506c2ca6eab2"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-bot.yml:13",
+      "has": "peakoss/anti-slop@57858eead489d08b255fab2af45a506c2ca6eab2",
+      "what": "Judges whether a newly opened pull request has the signs of a low quality contribution, and closes it when it has several of them.",
+      "in_daodan": "not measured",
+      "note": "It adds the label ai and a message to the pull request it closes."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-bot.yml:38",
+      "has": "actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13",
+      "also_in": [
+        ".github/workflows/pr-bot.yml:42",
+        ".github/workflows/pr-bot.yml:68",
+        ".github/workflows/pr-bot.yml:93"
+      ],
+      "what": "Labels a pull request by its files, branch, title or author and writes the welcome comment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "release-drafter/release-drafter@978bb0b30c5ee8cdd332ced253758157150d43f0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/project-actions.yml:22",
+      "has": "release-drafter/release-drafter@978bb0b30c5ee8cdd332ced253758157150d43f0",
+      "what": "Runs Release Drafter on a new or reopened pull request, in a step meant to label it.",
+      "in_daodan": "not measured",
+      "note": ".github/release-drafter.yml holds no autolabeler rule, only the categories of the release notes, so the repository declares no label for it to add."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/repo-maintenance.yml:17",
+      "has": "actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93",
+      "what": "Marks and closes issues and pull requests without activity.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dessant/lock-threads@89ae32b08ed1a541efecbab17912962a5e38981c"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/repo-maintenance.yml:43",
+      "has": "dessant/lock-threads@89ae32b08ed1a541efecbab17912962a5e38981c",
+      "what": "Locks old closed issues, pull requests and discussions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/repo-maintenance.yml:65",
+      "has": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+      "also_in": [
+        ".github/workflows/repo-maintenance.yml:124",
+        ".github/workflows/repo-maintenance.yml:218"
+      ],
+      "what": "Closes the discussions that are answered, outdated or ask for a feature without support.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "paperless-ngx",
+      "root": "docker",
+      "argv": [
+        "./install_management_commands.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/install_management_commands.sh:25",
+      "has": "sed \"s/management_command/$command/g\" management_script.sh",
+      "what": "Writes again the wrappers of the management commands that the image holds in docker/rootfs/usr/local/bin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "down"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/administration.md:86",
+      "has": "docker compose down",
+      "from_docs": true,
+      "also_in": [
+        "docs/setup.md:501"
+      ],
+      "what": "Stops and removes the containers of an installation, before an update or a move.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "curl",
+        "-fs",
+        "-S",
+        "-L",
+        "--max-time",
+        "2",
+        "http://localhost:8000"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:254",
+      "has": "\"curl\", \"-fs\", \"-S\", \"-L\", \"--max-time\", \"2\", \"http://localhost:8000\"",
+      "what": "Asks the running container for its page, to tell Docker whether it is healthy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "paperless-ngx",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "exec",
+        "-T",
+        "webserver",
+        "document_exporter",
+        "../export"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/administration.md:286",
+      "has": "docker compose exec -T webserver document_exporter ../export",
+      "from_docs": true,
+      "also_in": [
+        "docs/administration.md:289"
+      ],
+      "what": "Writes the documents and the data of an installation in a folder, as a backup or to move it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "paperless-ngx",
+      "root": ".",
+      "argv": [
+        "document_importer",
+        "source"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/administration.md:404",
+      "has": "document_importer source",
+      "from_docs": true,
+      "what": "Restores into an empty installation what the exporter wrote.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "paperless-ngx",
+      "root": ".",
+      "argv": [
+        "document_retagger",
+        "[-h]",
+        "[-c]",
+        "[-T]",
+        "[-t]",
+        "[-i]",
+        "[--id-range]",
+        "[--use-first]",
+        "[-f]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/administration.md:437",
+      "has": "document_retagger [-h] [-c] [-T] [-t] [-i] [--id-range] [--use-first] [-f]",
+      "from_docs": true,
+      "what": "Matches the stored documents again with the current rules and assigns the tags, correspondents, types and storage paths chosen with -T, -c, -t and -s; without any of them it does nothing.",
+      "in_daodan": "not measured",
+      "note": "With -f it overwrites what is already assigned and removes the tags that no longer match."
+    },
+    {
+      "kind": "maintains",
+      "unit": "paperless-ngx",
+      "root": ".",
+      "argv": [
+        "document_create_classifier"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/administration.md:489",
+      "has": "document_create_classifier",
+      "from_docs": true,
+      "what": "Trains the automatic classifier again from the stored documents.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "paperless-ngx",
+      "root": ".",
+      "argv": [
+        "document_thumbnails"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/administration.md:502",
+      "has": "document_thumbnails",
+      "from_docs": true,
+      "what": "Makes the thumbnails of the stored documents again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "paperless-ngx",
+      "root": "src",
+      "argv": [
+        "python3",
+        "manage.py",
+        "invalidate_cachalot"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/administration.md:590",
+      "has": "python3 manage.py invalidate_cachalot",
+      "from_docs": true,
+      "what": "Clears the read cache of the database after changes made outside the application.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "paperless-ngx",
+      "root": ".",
+      "argv": [
+        "document_renamer"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/administration.md:609",
+      "has": "document_renamer",
+      "from_docs": true,
+      "what": "Renames the stored files after the file name format has changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "paperless-ngx",
+      "root": ".",
+      "argv": [
+        "document_sanity_checker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/administration.md:639",
+      "has": "document_sanity_checker",
+      "from_docs": true,
+      "what": "Checks that the stored files, their checksums and the database agree.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "paperless-ngx",
+      "root": ".",
+      "argv": [
+        "mail_fetcher"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/administration.md:652",
+      "has": "mail_fetcher",
+      "from_docs": true,
+      "what": "Takes the mail of the configured accounts at once, without waiting for the schedule.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "paperless-ngx",
+      "root": ".",
+      "argv": [
+        "document_archiver",
+        "--overwrite",
+        "--document",
+        "<id>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/administration.md:677",
+      "has": "document_archiver --overwrite --document <id>",
+      "from_docs": true,
+      "what": "Makes the archived PDF version of the stored documents, or of one of them, again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "paperless-ngx",
+      "root": ".",
+      "argv": [
+        "document_fuzzy_match",
+        "[--ratio]",
+        "[--processes",
+        "N]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/administration.md:712",
+      "has": "document_fuzzy_match [--ratio] [--processes N]",
+      "from_docs": true,
+      "what": "Looks for stored documents whose content is almost the same.",
+      "in_daodan": "not measured",
+      "note": "An option of the command deletes one of the two."
+    },
+    {
+      "kind": "maintains",
+      "unit": "paperless-ngx",
+      "root": ".",
+      "argv": [
+        "prune_audit_logs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/administration.md:734",
+      "has": "prune_audit_logs",
+      "from_docs": true,
+      "what": "Deletes the audit log entries of documents that no longer exist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "paperless-ngx-ui",
+      "root": "src-ui",
+      "argv": [
+        "ng",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src-ui/package.json:14",
+      "has": "ng lint",
+      "also_in": [
+        ".github/workflows/ci-frontend.yml:137"
+      ],
+      "what": "Lints the web app with the Angular command line.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "paperless-ngx-ui",
+      "root": "src-ui",
+      "argv": [
+        "npx",
+        "only-allow",
+        "pnpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src-ui/package.json:5",
+      "has": "npx only-allow pnpm",
+      "what": "Refuses an installation made with a package manager other than pnpm.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3760,12 +4440,12 @@
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:324",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "src-ui/e2e/backend.py:39",
           "how": "literal"
         },
@@ -3837,7 +4517,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "src-ui/e2e/backend.py:38",
           "how": "literal"
         }
@@ -3890,7 +4570,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "src-ui/e2e/backend.py:25",
           "how": "reference"
         }
@@ -3916,7 +4596,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "src-ui/e2e/backend.py:24",
           "how": "reference"
         }
@@ -4022,7 +4702,7 @@
       "default_in": "src/paperless/settings/__init__.py:105",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:331",
           "how": "literal"
         }
@@ -4063,7 +4743,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "src-ui/e2e/backend.py:23",
           "how": "reference"
         }
@@ -4089,7 +4769,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "src-ui/e2e/backend.py:26",
           "how": "reference"
         }
@@ -4127,7 +4807,7 @@
       "default_in": "src/paperless/settings/__init__.py:180",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:329",
           "how": "literal"
         }
@@ -4262,12 +4942,12 @@
       "default_in": "src/paperless/settings/__init__.py:273",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:327",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "src-ui/e2e/backend.py:37",
           "how": "literal"
         }
@@ -4289,7 +4969,7 @@
       "default_in": "src/paperless/settings/__init__.py:794",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:326",
           "how": "literal"
         }
@@ -4305,12 +4985,12 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "pyproject.toml:325",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:325",
           "how": "literal"
         }
@@ -4878,6 +5558,11 @@
           "where": "template",
           "how": "literal",
           "at": "docker/compose/docker-compose.env:18"
+        },
+        {
+          "at": "src/paperless/tests/settings/test_settings.py:269",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "The public address of the installation."
@@ -4894,7 +5579,13 @@
       "read_in": "src/paperless/settings/__init__.py:492",
       "required": false,
       "default_in": "src/paperless/settings/__init__.py:493",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src/paperless/tests/settings/test_settings.py:96",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "How many proxies stand in front."
     },
     {
@@ -6051,7 +6742,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "paperless.conf.example:78",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6387,7 +7078,18 @@
       "read_in": "src/paperless/settings/__init__.py:1119",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src/paperless/tests/settings/test_settings.py:132",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "src/paperless/tests/settings/test_settings.py:147",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "The stemming language of the search."
     },
     {
@@ -6655,7 +7357,7 @@
       "default_in": "src/paperless/settings/__init__.py:1228",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "src-ui/e2e/backend.py:36",
           "how": "literal"
         }
@@ -7501,13 +8203,28 @@
       "default_in": "src/manage.py:6",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:297",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "src-ui/e2e/backend.py:35",
+          "how": "literal"
+        },
+        {
+          "at": "src/paperless/asgi.py:9",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "src/paperless/celery.py:11",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "src/paperless/wsgi.py:14",
+          "where": "code",
           "how": "literal"
         }
       ],
@@ -7775,7 +8492,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker/rootfs/etc/s6-overlay/s6-rc.d/svc-webserver/run:13",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7790,7 +8507,7 @@
           "how": "reference"
         }
       ],
-      "what": "The path prefix of the server."
+      "what": "The path prefix of the server; Granian reads it."
     },
     {
       "name": "PAPERLESS_BIND_ADDR",
@@ -7897,7 +8614,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/ci-frontend.yml:198",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7907,7 +8624,7 @@
           "how": "literal"
         }
       ],
-      "what": "Where the browsers of the CI image are."
+      "what": "Where the browsers of the CI image are; Playwright reads it."
     },
     {
       "name": "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD",
@@ -7918,7 +8635,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/ci-frontend.yml:199",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7928,7 +8645,7 @@
           "how": "literal"
         }
       ],
-      "what": "Does not download browsers in CI."
+      "what": "Does not download browsers in CI; Playwright reads it."
     },
     {
       "name": "UV_LINK_MODE",
@@ -7938,7 +8655,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/ci-backend.yml:18",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8028,12 +8745,12 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".devcontainer/devcontainer.json:8",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:8",
           "how": "literal"
         },
@@ -8043,7 +8760,7 @@
           "at": ".devcontainer/Dockerfile:21"
         }
       ],
-      "what": "The cache of uv in the development container."
+      "what": "The cache of uv in the development container; uv reads it."
     },
     {
       "name": "COMPOSE_PROJECT_NAME",
@@ -8052,7 +8769,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker/compose/.env:1",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8067,7 +8784,7 @@
           "how": "literal"
         }
       ],
-      "what": "The project name of Docker Compose."
+      "what": "The project name of Docker Compose, which reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -8076,7 +8793,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker/compose/docker-compose.postgres.yml:39",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8096,7 +8813,7 @@
           "how": "literal"
         }
       ],
-      "what": "The database of the PostgreSQL container."
+      "what": "The database of the PostgreSQL container; the image reads it."
     },
     {
       "name": "POSTGRES_USER",
@@ -8105,7 +8822,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker/compose/docker-compose.postgres.yml:40",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8125,7 +8842,7 @@
           "how": "literal"
         }
       ],
-      "what": "The user of the PostgreSQL container."
+      "what": "The user of the PostgreSQL container; the image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -8135,7 +8852,7 @@
         "starts",
         "prepares"
       ],
-      "read_in": "docker/compose/docker-compose.postgres.yml:41",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -8160,7 +8877,7 @@
           "how": "literal"
         }
       ],
-      "what": "The password of the PostgreSQL container."
+      "what": "The password of the PostgreSQL container; the image reads it."
     },
     {
       "name": "MARIADB_DATABASE",
@@ -8169,7 +8886,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker/compose/docker-compose.mariadb.yml:39",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8184,7 +8901,7 @@
           "how": "literal"
         }
       ],
-      "what": "The database of the MariaDB container."
+      "what": "The database of the MariaDB container; the image reads it."
     },
     {
       "name": "MARIADB_USER",
@@ -8193,7 +8910,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker/compose/docker-compose.mariadb.yml:40",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8208,7 +8925,7 @@
           "how": "literal"
         }
       ],
-      "what": "The user of the MariaDB container."
+      "what": "The user of the MariaDB container; the image reads it."
     },
     {
       "name": "MARIADB_PASSWORD",
@@ -8217,7 +8934,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker/compose/docker-compose.mariadb.yml:41",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -8232,7 +8949,7 @@
           "how": "literal"
         }
       ],
-      "what": "The password of the MariaDB user."
+      "what": "The password of the MariaDB user; the image reads it."
     },
     {
       "name": "MARIADB_ROOT_PASSWORD",
@@ -8241,7 +8958,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker/compose/docker-compose.mariadb.yml:42",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -8256,7 +8973,7 @@
           "how": "literal"
         }
       ],
-      "what": "The password of the MariaDB administrator."
+      "what": "The password of the MariaDB administrator; the image reads it."
     },
     {
       "name": "GREENMAIL_OPTS",
@@ -8265,7 +8982,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "docker/compose/docker-compose.ci-test.yml:32",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8275,7 +8992,7 @@
           "how": "literal"
         }
       ],
-      "what": "The options of GreenMail, with the account of the tests."
+      "what": "The options of GreenMail, with the account of the tests; the GreenMail image reads it."
     },
     {
       "name": "DJANGO_SUPERUSER_PASSWORD",
@@ -8286,7 +9003,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "install-paperless-ngx.sh:405",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -8644,7 +9361,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:39",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8654,7 +9371,7 @@
           "at": "Dockerfile:39"
         }
       ],
-      "what": "What the supervisor does when the start of the container fails."
+      "what": "What the supervisor does when the start of the container fails; s6-overlay reads it."
     },
     {
       "name": "S6_CMD_WAIT_FOR_SERVICES_MAXTIME",
@@ -8663,7 +9380,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:40",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8673,7 +9390,7 @@
           "at": "Dockerfile:40"
         }
       ],
-      "what": "How long the supervisor waits for the services."
+      "what": "How long the supervisor waits for the services; s6-overlay reads it."
     },
     {
       "name": "S6_VERBOSITY",
@@ -8682,7 +9399,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:41",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8692,7 +9409,7 @@
           "at": "Dockerfile:41"
         }
       ],
-      "what": "How much the supervisor writes."
+      "what": "How much the supervisor writes; s6-overlay reads it."
     },
     {
       "name": "S6_READ_ONLY_ROOT",
@@ -8719,22 +9436,22 @@
       "used_for": [
         "debug"
       ],
-      "read_in": ".devcontainer/vscode/launch.json:25",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "how": "literal",
           "at": ".devcontainer/vscode/launch.json:25"
         },
         {
-          "where": "script",
+          "where": "config",
           "how": "literal",
           "at": ".devcontainer/vscode/launch.json:41"
         }
       ],
-      "what": "The folder of the source for the debugger."
+      "what": "The folder of the source for the debugger; Python reads it."
     },
     {
       "name": "OMP_THREAD_LIMIT",
@@ -8745,22 +9462,22 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/paperless/settings/__init__.py:53",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "literal",
           "at": "src/paperless/settings/__init__.py:53"
         },
         {
-          "where": "script",
+          "where": "code",
           "how": "literal",
           "at": "src/paperless/parsers/tesseract.py:519"
         }
       ],
-      "what": "How many threads Tesseract uses; the server always sets it itself."
+      "what": "How many threads Tesseract uses. The server always sets it itself, to one, and Tesseract, which it starts, reads it."
     },
     {
       "name": "DOCUMENT_ID",
@@ -8776,7 +9493,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "src/documents/consumer.py:357"
         }
@@ -8797,7 +9514,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "src/documents/consumer.py:362"
         }
@@ -8818,7 +9535,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "src/documents/consumer.py:358"
         }
@@ -8839,7 +9556,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "src/documents/consumer.py:364"
         }
@@ -8860,12 +9577,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "src/documents/consumer.py:315"
         },
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "src/documents/consumer.py:363"
         }
@@ -8886,7 +9603,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "src/documents/consumer.py:359"
         }
@@ -8907,7 +9624,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "src/documents/consumer.py:361"
         }
@@ -8928,7 +9645,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "src/documents/consumer.py:360"
         }
@@ -8949,7 +9666,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "src/documents/consumer.py:367"
         }
@@ -8970,7 +9687,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "src/documents/consumer.py:370"
         }
@@ -8991,7 +9708,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "src/documents/consumer.py:374"
         }
@@ -9012,7 +9729,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "src/documents/consumer.py:378"
         }
@@ -9033,7 +9750,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "src/documents/consumer.py:381"
         }
@@ -9054,7 +9771,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "src/documents/consumer.py:382"
         }
@@ -9070,17 +9787,21 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/documents/consumer.py:316",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "src/documents/consumer.py:316"
         }
       ],
-      "what": "The path of the working copy, before the document is consumed, given to the script of the person; no script of the repository reads it."
+      "what": "The path of the working copy, before the document is consumed, given to the script of the person; no script of the repository reads it.",
+      "documented_in": [
+        "docs/advanced_usage.md:219",
+        "docs/advanced_usage.md:241"
+      ]
     },
     {
       "name": "DOCUMENT_ORIGINAL_FILENAME",
@@ -9091,17 +9812,18 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/documents/consumer.py:385",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "src/documents/consumer.py:385"
         }
       ],
-      "what": "The original file name of the document, given to the script of the person; no script of the repository reads it."
+      "what": "The original file name of the document, given to the script of the person; no script of the repository reads it.",
+      "documented_in": "docs/advanced_usage.md:284"
     },
     {
       "name": "TASK_ID",
@@ -9112,22 +9834,26 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/documents/consumer.py:317",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "src/documents/consumer.py:317"
         },
         {
-          "where": "script",
+          "where": "code",
           "how": "variable",
           "at": "src/documents/consumer.py:386"
         }
       ],
-      "what": "The number of the task, given to the script of the person; no script of the repository reads it."
+      "what": "The identifier (UUID) of the task, given to the script of the person; no script of the repository reads it.",
+      "documented_in": [
+        "docs/advanced_usage.md:220",
+        "docs/advanced_usage.md:285"
+      ]
     },
     {
       "name": "PYTHONDONTWRITEBYTECODE",
@@ -9139,7 +9865,7 @@
         "starts",
         "prepares"
       ],
-      "read_in": "Dockerfile:105",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9159,7 +9885,8 @@
           "how": "empty"
         }
       ],
-      "what": "Keeps Python from writing bytecode files in the container; the step that compiles the libraries empties it."
+      "what": "Keeps Python from writing bytecode files in the container; the step that compiles the libraries empties it. The Python interpreter reads it.",
+      "documented_in": "docker/rootfs/etc/s6-overlay/s6-rc.d/init-compile-bytecode/run:5"
     },
     {
       "name": "PYTHONUNBUFFERED",
@@ -9170,7 +9897,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:106",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9196,7 +9923,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:108",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9211,7 +9938,7 @@
           "how": "literal"
         }
       ],
-      "what": "Hides one warning of Django about asynchronous iterators."
+      "what": "Hides one warning of Django about asynchronous iterators; Python reads it."
     },
     {
       "name": "REGISTRY",
@@ -9463,7 +10190,12 @@
       "name": "GITHUB_OUTPUT",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests",
+        "builds",
+        "prepares",
+        "release"
+      ],
       "read_in": [
         ".github/actions/apt-install/action.yml:28",
         ".github/workflows/ci-backend.yml:41",
@@ -9551,6 +10283,170 @@
       "default_in": null,
       "set_in": [],
       "what": "The workflow shell reads the value of GITHUB_REF provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "PAPERLESS_CONVERT_MEMORY_LIMIT",
+      "secret": false,
+      "units": [
+        "paperless-ngx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Memory limit of ImageMagick. Nothing reads it: the page calls it deprecated and without effect, because the PDF thumbnails no longer use ImageMagick.",
+      "documented_in": "docs/configuration.md:1347"
+    },
+    {
+      "name": "PAPERLESS_CONVERT_TMPDIR",
+      "secret": false,
+      "units": [
+        "paperless-ngx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Temporary folder of ImageMagick. Nothing reads it: the page calls it deprecated and without effect, because the PDF thumbnails no longer use ImageMagick.",
+      "documented_in": "docs/configuration.md:1354"
+    },
+    {
+      "name": "PAPERLESS_CONVERT_BINARY",
+      "secret": false,
+      "units": [
+        "paperless-ngx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of the convert program of ImageMagick. Nothing reads it: the page calls it deprecated and without effect, because the program no longer uses ImageMagick.",
+      "documented_in": "docs/configuration.md:1905"
+    },
+    {
+      "name": "PAPERLESS_GS_BINARY",
+      "secret": false,
+      "units": [
+        "paperless-ngx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of Ghostscript. Nothing reads it: the page calls it deprecated and without effect.",
+      "documented_in": "docs/configuration.md:1912"
+    },
+    {
+      "name": "PAPERLESS_SUPERVISORD_WORKING_DIR",
+      "secret": false,
+      "units": [
+        "paperless-ngx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Working folder of supervisord in the container. Nothing reads it: the page calls it deprecated and without effect.",
+      "documented_in": "docs/configuration.md:2038"
+    },
+    {
+      "name": "PAPERLESS_NLTK_DIR",
+      "secret": false,
+      "units": [
+        "paperless-ngx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the NLTK data. Nothing reads it: the page says it was removed in v3.2.",
+      "documented_in": "docs/configuration.md:425"
+    },
+    {
+      "name": "PAPERLESS_ENABLE_NLTK",
+      "secret": false,
+      "units": [
+        "paperless-ngx"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Switch of the NLTK processing in the automatic classification. Nothing reads it: the page says it was removed in v3.2 and is ignored.",
+      "documented_in": "docs/configuration.md:1218"
+    },
+    {
+      "name": "DEBIAN_FRONTEND",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "Dockerfile:96",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": ".devcontainer/Dockerfile:5",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps the installation of the Debian packages from asking questions in the two images. debconf reads it when apt-get runs."
+    },
+    {
+      "name": "LC_ALL",
+      "secret": false,
+      "units": [
+        "paperless-ngx"
+      ],
+      "used_for": [
+        "prepares",
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "install-paperless-ngx.sh:328",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "src/paperless/parsers/utils.py:312",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Plain C locale for two programs: tr, with which the installer makes a random key, and pdfinfo, whose labels the server reads."
     }
   ],
   "logins": [
@@ -9773,15 +10669,9 @@
   "gaps": [
     {
       "class": "other_kind",
-      "unit": "paperless-ngx",
-      "what": "pyrefly check and mypy with mypy-baseline (ci-backend.yml), prek (ci-lint.yml, prek install), zizmor and Semgrep (ci-static-analysis.yml), CodeQL (codeql-analysis.yml), codecov uploads, the cleanup of image tags (cleanup-tags.yml), the exchange with Crowdin (crowdin.yml:25), the commit of the translations (translate-strings.yml:71), the changelog branch and pull request (ci-release.yml:253-255), the bots of issues and pull requests, docker/install_management_commands.sh, docker compose down, the health check of the image (Dockerfile:254), and the management commands document_exporter, document_importer, document_retagger, document_renamer, document_archiver, document_thumbnails, document_fuzzy_match, document_sanity_checker, document_create_classifier, invalidate_cachalot, prune_audit_logs and mail_fetcher",
-      "why": "type checks, linting, scans, reports, changes of the repository itself, the scripts that write the wrappers of docker/rootfs/usr/local/bin, and the operation of a running installation (docs/administration.md): none tests, starts, builds, prepares or publishes"
-    },
-    {
-      "class": "other_kind",
       "unit": "paperless-ngx-ui",
-      "what": "lint (ng lint), ng and the preinstall check npx only-allow pnpm",
-      "why": "linting and a package manager check"
+      "what": "The script ng of src-ui/package.json",
+      "why": "It is a bare pass-through to the Angular command line."
     },
     {
       "class": "no_ui_tests",
@@ -9840,13 +10730,7 @@
     {
       "class": "not_established",
       "unit": "paperless-ngx",
-      "what": "PAPERLESS_CONVERT_MEMORY_LIMIT, PAPERLESS_CONVERT_TMPDIR, PAPERLESS_CONVERT_BINARY, PAPERLESS_GS_BINARY, PAPERLESS_SUPERVISORD_WORKING_DIR, PAPERLESS_NLTK_DIR and PAPERLESS_ENABLE_NLTK have no entry",
-      "why": "docs/configuration.md:1347, 1354, 1905, 1912 and 2038 call the first five deprecated and without effect, 425 and 1218 call the last two removed, and a search of the whole repository finds no code, script or image that reads any of them"
-    },
-    {
-      "class": "not_established",
-      "unit": "paperless-ngx",
-      "what": "the variables that hand a value from one workflow step to the next have no entry: EVENT_NAME, REF_NAME, BEFORE_SHA, DEFAULT_BRANCH, EVENT_CREATED, PR_BASE_SHA, SHA, FIRST_TAG, GH_REF, TOKEN (the login of cleanup-tags.yml, taken from GHA_CONTAINER_DELETE_TOKEN) and the ones that end in _RESULT or _CHANGED; nor have the package lists of the images: RUNTIME_PACKAGES, BUILD_PACKAGES, PYTHON_PACKAGES, S6_BUILD_TIME_PKGS and DEBIAN_FRONTEND",
+      "what": "the variables that hand a value from one workflow step to the next have no entry: EVENT_NAME, REF_NAME, BEFORE_SHA, DEFAULT_BRANCH, EVENT_CREATED, PR_BASE_SHA, SHA, FIRST_TAG, GH_REF, TOKEN (the login of cleanup-tags.yml, taken from GHA_CONTAINER_DELETE_TOKEN) and the ones that end in _RESULT or _CHANGED; nor have the package lists of the images: RUNTIME_PACKAGES, BUILD_PACKAGES, PYTHON_PACKAGES and S6_BUILD_TIME_PKGS",
       "why": "the workflow itself or the Dockerfile sets each of them next to its only use, and nobody chooses it: they are not configuration"
     }
   ]

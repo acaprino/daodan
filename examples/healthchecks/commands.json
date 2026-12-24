@@ -1680,6 +1680,220 @@
       },
       "note": "Runs when a GitHub release is published or by hand (lines 4 to 6); docker/metadata-action makes the tags (line 26).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "mypy",
+        "--strict",
+        "--show-traceback",
+        "hc"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/mypy.yml:28",
+      "has": "mypy --strict --show-traceback hc",
+      "what": "Checks the types of the application with mypy.",
+      "in_daodan": "not measured",
+      "note": "The step before creates an empty hc/local_settings.py, which the check needs."
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "coveralls",
+        "--service=github"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coverage.yml:32",
+      "has": "coveralls --service=github",
+      "what": "Sends the coverage of the tests to Coveralls.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": "docker",
+      "argv": [
+        "./fetchstatus.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:55",
+      "has": "./fetchstatus.py",
+      "what": "Asks the running server for /health and tells Docker whether the container is healthy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "curl",
+        "--url",
+        "smtp://127.0.0.1:2525",
+        "--mail-from",
+        "foo@example.org",
+        "--mail-rcpt",
+        "11111111-1111-1111-1111-111111111111@my-monitoring-project.com",
+        "-F",
+        "="
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:216",
+      "has": "curl --url 'smtp://127.0.0.1:2525'",
+      "from_docs": true,
+      "what": "Sends a test e-mail to the running SMTP listener.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "pruneusers"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:267",
+      "has": "./manage.py pruneusers",
+      "from_docs": true,
+      "what": "Deletes the accounts older than 30 days that never logged in and belong to no team, and also the accounts that got a deletion notice more than 30 days ago and have not logged in since, with their projects and checks.",
+      "in_daodan": "not measured",
+      "note": "It erases data, also of accounts that were in use; the README names only the first group."
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "prunetokenbucket"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:275",
+      "has": "./manage.py prunetokenbucket",
+      "from_docs": true,
+      "what": "Deletes the records of the rate limits that are older than a day.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "pruneobjects"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:288",
+      "has": "./manage.py pruneobjects",
+      "from_docs": true,
+      "what": "Deletes from the object storage the ping bodies of the checks that no longer exist.",
+      "in_daodan": "not measured",
+      "note": "It erases data."
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "submitchallenge",
+        "{challenge}",
+        "CAPTCHA-SOLUTION-HERE"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "hc/api/models.py:1097",
+      "has": "manage.py submitchallenge {challenge} CAPTCHA-SOLUTION-HERE",
+      "what": "Sends to Signal the solution of the CAPTCHA that unlocks its messages; the application writes the command in an e-mail to the administrators.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "prunepingsslow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "hc/api/management/commands/prunepingsslow.py:15",
+      "has": "Sequentially prune all checks in the database.",
+      "what": "For every check with more than 100 pings, one after the other, deletes the pings beyond the log limit of the owner, with their bodies in the object storage, and the notifications and status changes older than the pings that stay.",
+      "in_daodan": "not measured",
+      "note": "It erases data."
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "sendlogs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "hc/logs/management/commands/sendlogs.py:15",
+      "has": "Send notification to admins about new log events, delete old entries.",
+      "what": "Tells the administrators how many log records are new in the last day.",
+      "in_daodan": "not measured",
+      "note": "Its help says that it also deletes the old records, but its code deletes nothing."
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "sendinactivitynotices"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "hc/accounts/management/commands/sendinactivitynotices.py:29",
+      "has": "Send deletion notices to inactive user accounts.",
+      "what": "Sends the notice of deletion to the accounts not used for more than a year.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "senddeletionscheduled"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "hc/accounts/management/commands/senddeletionscheduled.py:19",
+      "has": "Send warnings to accounts marked for deletion.",
+      "what": "Sends a warning to the accounts marked for deletion.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "sendflappingnotices"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "hc/accounts/management/commands/sendflappingnotices.py:19",
+      "has": "Send notices about flapping checks.",
+      "what": "Sends a notice about the checks that change state too often.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2190,7 +2404,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker/docker-compose.yml:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2210,7 +2424,7 @@
         "starts",
         "prepares"
       ],
-      "read_in": "docker/docker-compose.yml:11",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4076,7 +4290,7 @@
       "default_in": "manage.py:7",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "hc/wsgi.py:16",
           "how": "literal"
         }
@@ -4187,7 +4401,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker/Dockerfile:27",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4197,7 +4411,7 @@
           "how": "literal"
         }
       ],
-      "what": "Python writes the logs of the container at once."
+      "what": "Python writes the logs of the container at once. The Python interpreter itself reads it."
     },
     {
       "name": "PGAUTO_ONESHOT",
@@ -4208,7 +4422,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker/README.md:153",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4278,7 +4492,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "README.md:105",
+      "read_in": null,
       "required": false,
       "feature": "compilation of pycurl on macOS",
       "default_in": null,
@@ -4300,7 +4514,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "README.md:106",
+      "read_in": null,
       "required": false,
       "feature": "compilation of pycurl on macOS",
       "default_in": null,
@@ -4311,7 +4525,7 @@
           "how": "literal"
         }
       ],
-      "what": "Where the linker finds OpenSSL."
+      "what": "Where the linker finds OpenSSL. The build of pycurl reads it."
     },
     {
       "name": "CPPFLAGS",
@@ -4322,7 +4536,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "README.md:107",
+      "read_in": null,
       "required": false,
       "feature": "compilation of pycurl on macOS",
       "default_in": null,
@@ -4333,7 +4547,7 @@
           "how": "literal"
         }
       ],
-      "what": "Where the compiler finds the headers of OpenSSL."
+      "what": "Where the compiler finds the headers of OpenSSL. The build of pycurl reads it."
     }
   ],
   "logins": [
@@ -4654,12 +4868,6 @@
       "unit": ".",
       "what": "no debug start or attach is declared",
       "why": "there is no .vscode, .idea or .run folder, and no file names debugpy, pdb or breakpoint; the one entry of kind debug is a proposal on the development server."
-    },
-    {
-      "class": "other_kind",
-      "unit": ".",
-      "what": "Type check and coverage upload: mypy --strict --show-traceback hc (.github/workflows/mypy.yml:28, after touch hc/local_settings.py, line 26) and coveralls --service=github (.github/workflows/coverage.yml:32). Health check of the image: ./fetchstatus.py (docker/Dockerfile:55). Test e-mail to the SMTP listener with curl (README.md:216). Maintenance by hand or by cron: ./manage.py pruneusers (README.md:267), prunetokenbucket (README.md:275), pruneobjects (README.md:288) and submitchallenge (hc/api/models.py:1097), and prunepingsslow, sendlogs, sendinactivitynotices, senddeletionscheduled and sendflappingnotices, which only their files declare (hc/api/management/commands, hc/logs/management/commands, hc/accounts/management/commands).",
-      "why": "None of the kinds of command covers a check, an upload or the maintenance of the data of a running instance."
     },
     {
       "class": "port_not_declared",

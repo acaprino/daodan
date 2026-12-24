@@ -64,17 +64,18 @@ class DesktopTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.folder = Path(temporary.name)
 
-    def run_held(self, command: list[str]):
+    def run_held(self, command: list[str], *, env=None):
         """A process with its input held open and its errors in the file `log`."""
         with (self.folder / "log").open("wb") as log:
-            process = subprocess.Popen(command, cwd=REPO, env=NEITHER_PYTHON_NOR_UV, stdin=subprocess.PIPE,
+            process = subprocess.Popen(command, cwd=REPO, env=env or NEITHER_PYTHON_NOR_UV, stdin=subprocess.PIPE,
                                        stdout=subprocess.PIPE, stderr=log)
         for end in (process.stdout.close, process.stdin.close, process.wait, process.kill):
             self.addCleanup(end)
         return process
 
-    def start(self, *words):
-        return self.run_held([*DAODAN, "app", "--desktop", "--work", str(self.folder / "work"), *words])
+    def start(self, *words, session=""):
+        env = {**NEITHER_PYTHON_NOR_UV, "DAODAN_DESKTOP_SESSION": session}
+        return self.run_held([*DAODAN, "app", "--desktop", "--work", str(self.folder / "work"), *words], env=env)
 
     def address(self, process):
         line = process.stdout.readline().decode("utf-8").strip()
@@ -109,6 +110,39 @@ class DesktopTests(unittest.TestCase):
         again = self.start("--port", str(address.port))  # the port is free again: the same origin at the next start
         self.assertEqual(self.address(again).port, address.port)
         self.ended(again)
+
+    def test_replacement_server_recovers_the_selected_map_only_in_its_window(self):
+        def request(address, route, body=None):
+            headers = {"Origin": f"http://127.0.0.1:{address.port}", "Content-Type": "application/json",
+                       "X-Daodan-Token": address.query.removeprefix("token=")}
+            status, data, _ = self.ask(address, "POST" if body else "GET", "/api/app/" + route, body, **headers)
+            self.assertEqual(status, 200, route)
+            return json.loads(data)
+
+        first = self.start(session="first")
+        address = self.address(first)
+        sample = REPO / "examples" / "koa" / "koa.daodan"
+        opened = request(address, "project/open", json.dumps({"path": str(sample)}))["state"]
+        self.assertEqual(opened["context"]["opened_file"], sample.name)
+        self.assertIsNone(opened["run"])
+        nodes = {node["id"] for node in request(address, "graph")["nodes"]}
+        self.assertTrue(nodes)
+        self.ended(first)
+
+        # A second listener would force --desktop to pick another port.
+        replacement = self.start("--port", str(address.port), session="first")
+        again = self.address(replacement)
+        self.assertEqual(again.port, address.port)
+        self.assertTrue(again.query != address.query, "the new server needs a fresh token")
+        restored = request(again, "state")
+        self.assertEqual(restored["context"], opened["context"])
+        self.assertIsNone(restored["run"])
+        self.assertEqual({node["id"] for node in request(again, "graph")["nodes"]}, nodes)
+        self.ended(replacement)
+
+        other = self.start(session="other")
+        self.assertIsNone(request(self.address(other), "state")["context"])
+        self.ended(other)
 
     def test_it_ends_with_its_input_while_a_page_observes(self):
         process = self.start()

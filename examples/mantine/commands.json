@@ -277,7 +277,7 @@
       }
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "mantine-a91763c0e2",
       "root": ".",
       "argv": [
@@ -4007,7 +4007,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "mantine-a91763c0e2",
       "root": ".",
       "argv": [
@@ -4051,7 +4051,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "mantine-a91763c0e2",
       "root": ".",
       "argv": [
@@ -4961,6 +4961,443 @@
         }
       ],
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "oxfmt",
+        "-c",
+        "oxfmt.config.mjs",
+        "--check",
+        "**/*.{ts,tsx,css}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:71",
+      "has": "oxfmt -c oxfmt.config.mjs --check \\\"**/*.{ts,tsx,css}\\\"",
+      "what": "Checks the format of the TypeScript and CSS files with oxfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "oxfmt",
+        "-c",
+        "oxfmt.config.mjs",
+        "--write",
+        "**/*.{ts,tsx,css}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:72",
+      "has": "oxfmt -c oxfmt.config.mjs --write \\\"**/*.{ts,tsx,css}\\\"",
+      "what": "Formats the TypeScript and CSS files with oxfmt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "oxfmt",
+        "-c",
+        "oxfmt.config.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:73",
+      "has": "oxfmt -c oxfmt.config.mjs",
+      "also_in": [
+        ".claude/settings.json:9"
+      ],
+      "what": "Formats the files given to it with oxfmt.",
+      "in_daodan": "not measured",
+      "note": "A hook of Claude Code runs it on each file the agent writes."
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "oxlint",
+        "&&",
+        "npm",
+        "run",
+        "stylelint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:65",
+      "has": "npm run oxlint && npm run stylelint",
+      "what": "Lints the sources with oxlint and the style sheets with stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npx",
+        "oxlint",
+        "-c",
+        "oxlint.config.mjs",
+        "packages",
+        "apps/mantine.dev/src",
+        "apps/help.mantine.dev/src",
+        "scripts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:66",
+      "has": "npx oxlint -c oxlint.config.mjs packages apps/mantine.dev/src apps/help.mantine.dev/src scripts",
+      "what": "Lints the packages, the two sites and the scripts with oxlint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "stylelint",
+        "**/*.css",
+        "--cache"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:67",
+      "has": "stylelint \\\"**/*.css\\\" --cache",
+      "what": "Lints the CSS files with stylelint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "syncpack",
+        "lint",
+        "--dependency-types",
+        "prod,dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:68",
+      "has": "syncpack lint --dependency-types prod,dev",
+      "what": "Checks that the packages of the workspace ask for the same versions of their dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "syncpack",
+        "fix-mismatches"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:69",
+      "has": "syncpack fix-mismatches",
+      "what": "Rewrites the package manifests so that they ask for the same versions of their dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "syncpack",
+        "format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:70",
+      "has": "syncpack format",
+      "what": "Formats the package manifests of the workspace with syncpack.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "tsc",
+        "--noEmit",
+        "&&",
+        "cd",
+        "apps/mantine.dev",
+        "&&",
+        "npm",
+        "run",
+        "typecheck",
+        "&&",
+        "cd",
+        "../help.mantine.dev",
+        "&&",
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:64",
+      "has": "tsc --noEmit && cd apps/mantine.dev && npm run typecheck && cd ../help.mantine.dev && npm run typecheck",
+      "what": "Type checks the packages and then the two sites.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "docs",
+      "root": "apps/mantine.dev",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mantine.dev/package.json:14",
+      "has": "tsc --noEmit",
+      "what": "Type checks the site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "help.mantine.dev",
+      "root": "apps/help.mantine.dev",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/help.mantine.dev/package.json:10",
+      "has": "tsc --noEmit",
+      "what": "Type checks the site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "tsx",
+        "scripts/docs/check-links"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:42",
+      "has": "tsx scripts/docs/check-links",
+      "what": "Looks for broken internal links in the pages of the documentation and of the help centre.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "ncu:docs",
+        "&&",
+        "npm",
+        "run",
+        "ncu:root"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:76",
+      "has": "npm run ncu:docs && npm run ncu:root",
+      "also_in": [
+        "package.json:74",
+        "package.json:75"
+      ],
+      "what": "Lists the newer versions of the dependencies of the two sites and of the root manifest.",
+      "in_daodan": "not measured",
+      "note": "As written it only lists them: npm-check-updates rewrites a manifest only with -u."
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "rimraf",
+        "--glob",
+        "packages/*/*/{esm,cjs,lib,dist}",
+        "packages/*/*/*.tsbuildinfo",
+        "packages/*/*/styles.css",
+        "packages/*/*/styles.layer.css",
+        "packages/@mantine/core/styles"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:43",
+      "has": "rimraf --glob packages/*/*/{esm,cjs,lib,dist} packages/*/*/*.tsbuildinfo packages/*/*/styles.css packages/*/*/styles.layer.css packages/@mantine/core/styles",
+      "what": "Deletes the build output of the packages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "docs",
+      "root": "apps/mantine.dev",
+      "argv": [
+        "rm",
+        "-rf",
+        ".next"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mantine.dev/package.json:10",
+      "has": "rm -rf .next",
+      "what": "Deletes the Next.js output of the documentation site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "tsx",
+        "scripts/list"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "tsx scripts/list",
+      "what": "Prints the components and hooks that a package exports as a Markdown list.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "tsx",
+        "scripts/docs/changelog"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:28",
+      "has": "tsx scripts/docs/changelog",
+      "what": "Prints the release notes and the Discord message of the commits since the previous release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "tsx",
+        "scripts/plop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "tsx scripts/plop",
+      "what": "Creates the files of a new package from the templates of scripts/plop.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npx",
+        "tsx",
+        "scripts/release/print-release-type.ts"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:49",
+      "has": "npx tsx scripts/release/print-release-type.ts",
+      "what": "Prints the type of the release, which decides the steps of the publication workflow.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "issue",
+        "close",
+        "$NUMBER",
+        "--comment",
+        "Fixed in [$VERSION]($RELEASE_URL)"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:235",
+      "has": "gh issue close \"$NUMBER\" --comment \"Fixed in [$VERSION]($RELEASE_URL)\"",
+      "what": "Closes with a comment each open issue labelled as fixed in the published release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "curl",
+        "-sf",
+        "-X",
+        "POST",
+        "-H",
+        "Content-Type: application/json",
+        "-d",
+        "@-",
+        "$DISCORD_WEBHOOK_URL"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:244",
+      "has": "curl -sf -X POST -H \"Content-Type: application/json\" -d @- \"$DISCORD_WEBHOOK_URL\"",
+      "what": "Announces a patch release on Discord with the message written from its commits.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "docs",
+      "root": ".",
+      "argv": [
+        "echo",
+        "mantine.dev",
+        ">",
+        "apps/mantine.dev/out/CNAME"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:166",
+      "has": "echo \"mantine.dev\" > apps/mantine.dev/out/CNAME",
+      "also_in": [
+        ".github/workflows/docs.yml:43"
+      ],
+      "what": "Writes the domain of the site in its built folder before the publication on GitHub Pages.",
+      "in_daodan": "not measured",
+      "note": "The build script of the site writes the same file already."
     }
   ],
   "environment": [
@@ -5145,9 +5582,7 @@
       "units": [
         "help.mantine.dev"
       ],
-      "read_in": [
-        ".github/workflows/deploy-help-mantine-dev.yml:37"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -5168,9 +5603,7 @@
       "units": [
         "help.mantine.dev"
       ],
-      "read_in": [
-        ".github/workflows/deploy-help-mantine-dev.yml:37"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -5189,11 +5622,7 @@
       "secret": true,
       "required": true,
       "units": [],
-      "read_in": [
-        ".github/workflows/publish.yml:216",
-        ".github/workflows/publish.yml:226",
-        ".github/workflows/publish.yml:235"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -5432,8 +5861,13 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "jest.timezone-environment.ts:30",
+          "how": "variable"
+        },
+        {
+          "at": "jest.timezone-environment.ts:38",
+          "where": "test",
           "how": "variable"
         }
       ],
@@ -5445,11 +5879,6 @@
   ],
   "logins": [],
   "gaps": [
-    {
-      "class": "other_kind",
-      "what": "Commands with no kind of their own: format (package.json:71-73), oxlint and stylelint (:65-67), syncpack (:68-70), typecheck (:64, and in the two apps), docs:links (:42), dependency updates (:74-76), clean (:43 and apps/mantine.dev/package.json:10), list (:23), changelog (:28) and plop (:25).",
-      "why": "They check, format, clean, print or scaffold. npm test (package.json:56) runs the checks before Jest, and .claude/settings.json:9 formats each file an agent edits. In publish.yml the same holds for the type of release (line 49), the closing of fixed issues (line 235) and the Discord message (line 244). The steps that write the CNAME file (docs.yml:43 and publish.yml:166) repeat what the build script of apps/mantine.dev already does."
-    },
     {
       "class": "no_login",
       "unit": null,

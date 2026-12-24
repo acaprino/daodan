@@ -177,7 +177,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "maintains",
       "unit": "heroui",
       "root": ".",
       "argv": [
@@ -1977,6 +1977,581 @@
       "has": "playwright install --with-deps chromium",
       "what": "Install Chromium and its system dependencies before the release tests.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "turbo lint",
+      "also_in": [
+        ".github/workflows/QA.yaml:40",
+        ".github/workflows/release.yml:34"
+      ],
+      "what": "Runs the lint script, ESLint, of every workspace package through Turborepo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "lint",
+        "--",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:26",
+      "has": "turbo lint -- --fix",
+      "what": "Runs ESLint in every workspace package and fixes what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "dotenv",
+        "--",
+        "turbo",
+        "lint",
+        "--filter=@heroui/docs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:27",
+      "has": "dotenv -- turbo lint --filter=@heroui/docs",
+      "what": "Lints the documentation site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "lint",
+        "--filter=@heroui/react"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:28",
+      "has": "turbo lint --filter=@heroui/react",
+      "what": "Lints the React package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "dotenv",
+        "--",
+        "turbo",
+        "lint",
+        "--filter=@heroui/storybook"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:29",
+      "has": "dotenv -- turbo lint --filter=@heroui/storybook",
+      "what": "Lints the Storybook package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--ignore-path",
+        ".prettierignore",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:30",
+      "has": "prettier --ignore-path .prettierignore --check .",
+      "what": "Checks the format of the repository with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--ignore-path",
+        ".prettierignore",
+        "--write",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:31",
+      "has": "prettier --ignore-path .prettierignore --write .",
+      "what": "Formats the files of the repository with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "typecheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:32",
+      "has": "turbo typecheck",
+      "also_in": [
+        ".github/workflows/QA.yaml:43",
+        ".github/workflows/release.yml:37"
+      ],
+      "what": "Runs the typecheck script of every workspace package through Turborepo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "dotenv",
+        "--",
+        "turbo",
+        "typecheck",
+        "--filter=@heroui/docs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:33",
+      "has": "dotenv -- turbo typecheck --filter=@heroui/docs",
+      "what": "Checks the types of the documentation site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "typecheck",
+        "--filter=@heroui/react"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:34",
+      "has": "turbo typecheck --filter=@heroui/react",
+      "what": "Checks the types of the React package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "dotenv",
+        "--",
+        "turbo",
+        "typecheck",
+        "--filter=@heroui/storybook"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:35",
+      "has": "dotenv -- turbo typecheck --filter=@heroui/storybook",
+      "what": "Checks the types of the Storybook package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "find",
+        ".",
+        "(",
+        "-name",
+        ".turbo",
+        "-o",
+        "-name",
+        ".next",
+        "-o",
+        "-name",
+        "dist",
+        "-o",
+        "-name",
+        "node_modules",
+        "-o",
+        "-name",
+        ".source",
+        "-o",
+        "-name",
+        ".contentlayer",
+        "-o",
+        "-name",
+        ".vitest-attachments",
+        "-o",
+        "-name",
+        "coverage",
+        "-o",
+        "-name",
+        "bundle-sizes.json",
+        "-o",
+        "-name",
+        "tsconfig.tsbuildinfo",
+        "-o",
+        "-name",
+        "pnpm-lock.yaml",
+        ")",
+        "-prune",
+        "-exec",
+        "rm",
+        "-rf",
+        "{}",
+        "+"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:43",
+      "has": "find . \\\\( -name '.turbo' -o -name '.next' -o -name 'dist' -o -name 'node_modules' -o -name '.source' -o -name '.contentlayer' -o -name '.vitest-attachments' -o -name 'coverage' -o -name 'bundle-sizes.json'  -o -name 'tsconfig.tsbuildinfo'  -o -name 'pnpm-lock.yaml' \\\\) -prune -exec rm -rf '{}' +",
+      "what": "Deletes the build outputs, the caches, node_modules and pnpm-lock.yaml in the whole workspace.",
+      "in_daodan": "not measured",
+      "note": "It deletes the lockfile too, so the next installation resolves the versions again."
+    },
+    {
+      "kind": "maintains",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "up",
+        "--filter",
+        "./**",
+        "-L",
+        "-i"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:44",
+      "has": "pnpm up --filter \\\"./**\\\"  -L -i",
+      "what": "Raises the dependencies of every workspace package to their latest versions, chosen by hand in a list.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "commitlint",
+        "--config",
+        "commitlint.config.mjs",
+        "--edit",
+        "${1}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/commit-msg:1",
+      "has": "pnpm commitlint --config commitlint.config.mjs --edit ${1}",
+      "what": "The Git commit-msg hook: checks the commit message with commitlint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "lint-staged",
+        "-c",
+        "lint-staged.config.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/pre-commit:1",
+      "has": "pnpm lint-staged -c lint-staged.config.mjs",
+      "what": "The Git pre-commit hook: ESLint fixes the staged scripts and Prettier formats the staged styles, pages and data files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "lint",
+        "--fix",
+        "${filePath}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".claude/hooks.mjs:36",
+      "has": "pnpm lint --fix \"${filePath}\"",
+      "what": "The editing hooks of a coding agent: they check the format of a script file before a change, then lint and fix it and check its types.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peter-evans/repository-dispatch@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/trigger-mcp-extraction.yml:18",
+      "has": "peter-evans/repository-dispatch@v3",
+      "also_in": [
+        ".github/workflows/trigger-mcp-extraction.yml:37"
+      ],
+      "what": "Tells the repository heroui-inc/heroui-mcp, by a repository event, that the native and the React documentation have been deployed.",
+      "in_daodan": "not measured",
+      "note": "It publishes nothing of this repository."
+    },
+    {
+      "kind": "maintains",
+      "unit": "@heroui/react",
+      "root": "packages/react",
+      "argv": [
+        "node",
+        "scripts/add-component.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:52",
+      "has": "node scripts/add-component.mjs",
+      "what": "Writes the starting files of a new component from templates.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@heroui/react",
+      "root": "packages/react",
+      "argv": [
+        "eslint",
+        ".",
+        "--max-warnings=0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:53",
+      "has": "eslint . --max-warnings=0",
+      "what": "Lints the package with ESLint; a warning fails it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@heroui/react",
+      "root": "packages/react",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:54",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@heroui/react",
+      "root": "packages/react",
+      "argv": [
+        "clean-package",
+        "restore"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:62",
+      "has": "clean-package restore",
+      "what": "The postpack hook: puts package.json back as it was before the package was packed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@heroui/styles",
+      "root": "packages/styles",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist",
+        ".turbo",
+        "tsconfig.tsbuildinfo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styles/package.json:54",
+      "has": "rm -rf dist .turbo tsconfig.tsbuildinfo",
+      "what": "Deletes the build output and the caches of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@heroui/styles",
+      "root": "packages/styles",
+      "argv": [
+        "eslint",
+        ".",
+        "--max-warnings=0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styles/package.json:55",
+      "has": "eslint . --max-warnings=0",
+      "what": "Lints the package with ESLint; a warning fails it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@heroui/styles",
+      "root": "packages/styles",
+      "argv": [
+        "clean-package",
+        "restore"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styles/package.json:57",
+      "has": "clean-package restore",
+      "what": "The postpack hook: puts package.json back as it was before the package was packed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@heroui/styles",
+      "root": "packages/styles",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styles/package.json:58",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "@heroui/styles",
+      "root": "packages/styles/scripts",
+      "argv": [
+        "node",
+        "fix-css-attributes.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styles/scripts/fix-css-attributes.js:9",
+      "has": "node fix-css-attributes.js",
+      "what": "Rewrites the attribute selectors of the component styles that lack the value \"true\".",
+      "in_daodan": "not measured",
+      "note": "The form with --dry-run only shows the changes; no script calls it."
+    },
+    {
+      "kind": "checks",
+      "unit": "@heroui/storybook",
+      "root": "packages/storybook",
+      "argv": [
+        "eslint",
+        ".",
+        "--max-warnings=0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/storybook/package.json:10",
+      "has": "eslint . --max-warnings=0",
+      "what": "Lints the package with ESLint; a warning fails it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@heroui/storybook",
+      "root": "packages/storybook",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/storybook/package.json:11",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@heroui/testing",
+      "root": "packages/testing",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/testing/package.json:19",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@heroui/docs",
+      "root": "apps/docs",
+      "argv": [
+        "eslint",
+        "--max-warnings=0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/package.json:13",
+      "has": "eslint --max-warnings=0",
+      "what": "Lints the package with ESLint; a warning fails it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@heroui/docs",
+      "root": "apps/docs",
+      "argv": [
+        "eslint",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/package.json:14",
+      "has": "eslint --fix",
+      "what": "Lints the package with ESLint and fixes what it can.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "@heroui/docs",
+      "root": "apps/docs",
+      "argv": [
+        "tsc",
+        "--noEmit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/package.json:15",
+      "has": "tsc --noEmit",
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2006,7 +2581,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/docs/vitest.config.ts:32",
           "how": "literal"
         }
@@ -2039,9 +2614,14 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/docs/vitest.config.ts:31",
           "how": "literal"
+        },
+        {
+          "at": "apps/docs/tests/agent-readiness.test.ts:416",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Deployment environment (production, preview, or development); controls canonical base URL, indexing headers, and PostHog capture. The template holds the list of the three choices, which env.ts refuses as it is: one must be kept."
@@ -2228,7 +2808,7 @@
       "default_in": "apps/docs/env.ts:40",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/docs/vitest.config.ts:33",
           "how": "literal"
         }
@@ -2366,8 +2946,18 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/docs/tests/agent-readiness.test.ts:96",
+          "how": "literal"
+        },
+        {
+          "at": "apps/docs/tests/agent-readiness.test.ts:120",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/docs/tests/agent-readiness.test.ts:160",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -2449,7 +3039,7 @@
       "default_in": "skills/heroui-react/scripts/get_component_docs.mjs:20",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/docs/test_skills_scripts.mjs:117",
           "how": "variable"
         }
@@ -2810,42 +3400,6 @@
       "why": "The start script names no port and no file of packages/storybook sets one for it."
     },
     {
-      "class": "other_kind",
-      "unit": "heroui",
-      "what": "lint, lint:fix, lint:docs, lint:react, lint:storybook (package.json:25-29; CI QA.yaml:40, release.yml:34), format, format:fix (package.json:30-31), typecheck, typecheck:docs, typecheck:react, typecheck:storybook (package.json:32-35; CI QA.yaml:43, release.yml:37), clean:cache, upli (package.json:43-44), the commit-msg and pre-commit hooks (.husky/commit-msg:1, .husky/pre-commit:1), .claude/hooks.mjs, the two repository-dispatch steps (trigger-mcp-extraction.yml:18, :37)",
-      "why": "Lint, format, type check, cleanup, interactive upgrade of dependencies and commit checks have no kind. The dispatch steps send an event to heroui-inc/heroui-mcp and publish nothing of this repository."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@heroui/react",
-      "what": "add:component (packages/react/package.json:52), lint (:53), typecheck (:54), postpack (:62)",
-      "why": "Scaffolding of a component, lint, type check and the restore of package.json after packing have no kind."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@heroui/styles",
-      "what": "clean (packages/styles/package.json:54), lint (:55), postpack (:57), typecheck (:58), scripts/fix-css-attributes.js (:8), which no script calls",
-      "why": "Cleanup, lint, the restore of package.json after packing, type check and a one-time rewrite of CSS selectors have no kind."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@heroui/storybook",
-      "what": "lint (packages/storybook/package.json:10), typecheck (:11)",
-      "why": "Lint and type check have no kind."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@heroui/testing",
-      "what": "typecheck (packages/testing/package.json:19)",
-      "why": "Type check has no kind."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@heroui/docs",
-      "what": "lint (apps/docs/package.json:13), lint:fix (:14), typecheck (:15)",
-      "why": "Lint and type check have no kind."
-    },
-    {
       "class": "outside_repository",
       "unit": "@heroui/docs",
       "what": "the HeroUI MCP API behind test:skills and the dispatch events of trigger-mcp-extraction.yml, and the website app that routes heroui.com to these docs",
@@ -2867,7 +3421,7 @@
       "class": "other_kind",
       "unit": "heroui",
       "what": "the 17 scripts of skills/*/scripts that a coding agent runs with node (skills/heroui-react/SKILL.md:105-121, skills/heroui-native/SKILL.md:75-85, skills/heroui-migration/SKILL.md:49-63, skills/heroui-theming/SKILL.md:42-45)",
-      "why": "Each one prints documentation, tokens or styles for the agent and ends. skills/ has no manifest, so no module of its own holds them, and the workspace unit may not own a starts command."
+      "why": "Each one only prints documentation, tokens or styles for the agent and ends; it does nothing to the project. skills/ has no manifest, so no module of its own holds them."
     },
     {
       "class": "outside_repository",

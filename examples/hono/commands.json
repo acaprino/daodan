@@ -3195,6 +3195,272 @@
       "has": "pnpm publish --access public",
       "what": "Publishes the first version of a new adapter to npm by hand, before a Trusted Publisher can be set for it.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "vp",
+        "check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "vp check",
+      "also_in": [
+        ".github/workflows/ci.yml:58"
+      ],
+      "what": "Runs the format and lint checks of Vite+ on the repository; the type check of Vite+ is not enabled in vite.config.ts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "vp",
+        "check",
+        "--fix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "vp check --fix",
+      "also_in": [
+        ".github/workflows/autofix.yml:33"
+      ],
+      "what": "Runs the same checks and writes the fixes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "vp",
+        "lint",
+        "src",
+        "runtime-tests",
+        "build",
+        "perf-measures",
+        "benchmarks",
+        "adapters"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:24",
+      "has": "vp lint src runtime-tests build perf-measures benchmarks adapters",
+      "also_in": [
+        ".github/workflows/ci-adapters.yml:45"
+      ],
+      "what": "Lints the sources, the runtime tests, the build scripts, the benchmarks and the adapters.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "vp",
+        "lint",
+        "--fix",
+        "src",
+        "runtime-tests",
+        "build",
+        "perf-measures",
+        "benchmarks",
+        "adapters"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "vp lint --fix src runtime-tests build perf-measures benchmarks adapters",
+      "what": "Lints the same folders and writes the fixes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "vp",
+        "fmt",
+        "--check",
+        "src/**/*.{js,ts,tsx}",
+        "runtime-tests/**/*.{js,ts,tsx}",
+        "build/**/*.{js,ts,tsx}",
+        "perf-measures/**/*.{js,ts,tsx}",
+        "benchmarks/**/*.{js,ts,tsx}",
+        "adapters/**/*.{js,ts,tsx}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:26",
+      "has": "vp fmt --check \\\"src/**/*.{js,ts,tsx}\\\" \\\"runtime-tests/**/*.{js,ts,tsx}\\\" \\\"build/**/*.{js,ts,tsx}\\\" \\\"perf-measures/**/*.{js,ts,tsx}\\\" \\\"benchmarks/**/*.{js,ts,tsx}\\\" \\\"adapters/**/*.{js,ts,tsx}\\\"",
+      "also_in": [
+        ".github/workflows/ci-adapters.yml:44"
+      ],
+      "what": "Checks the format of the sources and of the adapters.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "vp",
+        "fmt",
+        "src/**/*.{js,ts,tsx}",
+        "runtime-tests/**/*.{js,ts,tsx}",
+        "build/**/*.{js,ts,tsx}",
+        "perf-measures/**/*.{js,ts,tsx}",
+        "benchmarks/**/*.{js,ts,tsx}",
+        "adapters/**/*.{js,ts,tsx}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:27",
+      "has": "vp fmt \\\"src/**/*.{js,ts,tsx}\\\" \\\"runtime-tests/**/*.{js,ts,tsx}\\\" \\\"build/**/*.{js,ts,tsx}\\\" \\\"perf-measures/**/*.{js,ts,tsx}\\\" \\\"benchmarks/**/*.{js,ts,tsx}\\\" \\\"adapters/**/*.{js,ts,tsx}\\\"",
+      "what": "Formats the sources and the adapters.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "editorconfig-checker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:28",
+      "has": "editorconfig-checker",
+      "also_in": [
+        ".github/workflows/ci.yml:59"
+      ],
+      "what": "Checks the files against the rules of .editorconfig.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "rm",
+        "-rf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:35",
+      "has": "rm -rf dist",
+      "what": "Deletes the build output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hono",
+      "root": ".",
+      "argv": [
+        "deno",
+        "coverage",
+        "--lcov",
+        ">",
+        "coverage/deno-runtime-coverage-lcov.info"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:101",
+      "has": "deno coverage --lcov > coverage/deno-runtime-coverage-lcov.info",
+      "also_in": [
+        ".github/workflows/ci.yml:100"
+      ],
+      "what": "Turns the raw coverage of the Deno tests into an lcov report; the step before caches the modules it names.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hono",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:35",
+      "has": "codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f",
+      "what": "Sends the coverage of the test jobs to Codecov.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hono",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "k1LoW/octocov-action@b3b6ee60482a667950f87553abf1df63217235d9"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/perf-measures/action.yml:53",
+      "has": "k1LoW/octocov-action@b3b6ee60482a667950f87553abf1df63217235d9",
+      "also_in": [
+        ".github/actions/perf-measures/action.yml:63"
+      ],
+      "what": "Reports the measures of the bundle size and of the type check with octocov.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hono",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/perf.yml:68",
+      "has": "actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b",
+      "what": "Writes the results of the HTTP benchmark in a comment of the pull request and hides the older ones.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hono",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "autofix-ci/action@c5b2d67aa2274e7b5a18224e8171550871fc7e4a"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/autofix.yml:35",
+      "has": "autofix-ci/action@c5b2d67aa2274e7b5a18224e8171550871fc7e4a",
+      "what": "Commits the fixes of the checks to the pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "hono",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@1160a2240286f5da8ec72b1c0816ce2481aabf84"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/no-response.yml:16",
+      "has": "actions/stale@1160a2240286f5da8ec72b1c0816ce2481aabf84",
+      "what": "Closes the inactive issues that have the label \"not bug\".",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3223,22 +3489,22 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "runtime-tests/node/vitest.config.ts:6",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "runtime-tests/workerd/index.test.ts:10",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "runtime-tests/deno/hono.test.ts:9",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "runtime-tests/bun/index.test.tsx:19",
           "how": "literal"
         }
@@ -3263,22 +3529,22 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "src/utils/color.test.ts:13",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "src/middleware/logger/index.test.ts:134",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "src/helper/dev/index.test.ts:134",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "runtime-tests/workerd/index.test.ts:46",
           "how": "literal"
         }
@@ -3455,10 +3721,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/actions/perf-measures/action.yml:53",
-        ".github/actions/perf-measures/action.yml:63"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3473,7 +3736,7 @@
           "how": "literal"
         }
       ],
-      "what": "Path of the bundle size metrics, for the octocov action."
+      "what": "Path of the bundle size metrics, for the octocov action. octocov itself reads it."
     },
     {
       "name": "OCTOCOV_CUSTOM_METRICS_DIAGNOSTICS_TSC",
@@ -3484,10 +3747,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/actions/perf-measures/action.yml:53",
-        ".github/actions/perf-measures/action.yml:63"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3502,7 +3762,7 @@
           "how": "literal"
         }
       ],
-      "what": "Path of the tsc diagnostics, for the octocov action."
+      "what": "Path of the tsc diagnostics, for the octocov action. octocov itself reads it."
     },
     {
       "name": "OCTOCOV_CUSTOM_METRICS_DIAGNOSTICS_TSGO",
@@ -3513,10 +3773,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/actions/perf-measures/action.yml:53",
-        ".github/actions/perf-measures/action.yml:63"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3531,7 +3788,7 @@
           "how": "literal"
         }
       ],
-      "what": "Path of the tsgo diagnostics, for the octocov action."
+      "what": "Path of the tsgo diagnostics, for the octocov action. octocov itself reads it."
     },
     {
       "name": "OCTOCOV_GITHUB_REF",
@@ -3542,9 +3799,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/actions/perf-measures/action.yml:63"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3554,7 +3809,7 @@
           "how": "literal"
         }
       ],
-      "what": "Git reference the octocov action files the metrics under, on main."
+      "what": "Git reference the octocov action files the metrics under, on main. octocov itself reads it."
     },
     {
       "name": "GITHUB_REPOSITORY",
@@ -3582,10 +3837,10 @@
       "units": [
         "hono"
       ],
-      "used_for": [],
-      "read_in": [
-        ".github/workflows/ci.yml:59"
+      "used_for": [
+        "checks"
       ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3595,7 +3850,7 @@
           "how": "reference"
         }
       ],
-      "what": "Token of the workflow, passed to the editorconfig-checker step; a check has no kind among the commands."
+      "what": "Token of the workflow, passed to the editorconfig-checker step; a check has no kind among the commands. editorconfig-checker itself reads it."
     },
     {
       "name": "GITHUB_REF_NAME",
@@ -3692,12 +3947,6 @@
       "unit": null,
       "what": "the system has no login",
       "why": "basicAuth (src/middleware/basic-auth/index.ts:81), bearerAuth, jwt and jwk (src/middleware/jwk/jwk.ts:49) are middleware an application mounts with its own accounts and keys; the repository mounts them only in its tests"
-    },
-    {
-      "class": "other_kind",
-      "unit": "hono",
-      "what": "package.json:22-28 check, check:fix, lint, lint:fix, format, format:fix, editorconfig-checker (CI: ci.yml:58-59, ci-adapters.yml:44-45, autofix.yml:33); package.json:35 remove-dist; ci.yml:100-101 deno cache and deno coverage, which turn the raw coverage into an lcov report; the workflow steps that only send a report or a change to a service: ci.yml:35 codecov-action, action.yml:51 and 61 octocov-action, perf.yml:67 comment on the pull request, autofix.yml:35 autofix-ci/action, no-response.yml:16 actions/stale",
-      "why": "Checks, formatting, cleaning, coverage reports and repository upkeep have no kind among the commands."
     },
     {
       "class": "port_not_declared",

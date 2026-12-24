@@ -1436,6 +1436,283 @@
       "grade": "dichiarato",
       "what": "Read the Docs builds docs/ with Sphinx from the repository and hosts the pages at rich.readthedocs.io.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "black",
+        "--check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:6",
+      "has": "uv run black --check .",
+      "also_in": [
+        "tox.ini:41",
+        ".github/workflows/pythonpackage.yml:28"
+      ],
+      "what": "Checks that the Python code is formatted.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "black",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:8",
+      "has": "uv run black .",
+      "what": "Formats the Python code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "mypy",
+        "-p",
+        "rich",
+        "--no-incremental"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:10",
+      "has": "uv run mypy -p rich --no-incremental",
+      "also_in": [
+        "tox.ini:42",
+        ".github/workflows/pythonpackage.yml:30"
+      ],
+      "what": "Checks the types of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "mypy",
+        "-p",
+        "rich",
+        "--html-report",
+        "mypy_report"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:12",
+      "has": "uv run mypy -p rich --html-report mypy_report",
+      "what": "Checks the types of the package and writes the result as an HTML report.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "rich",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "https://github.com/pre-commit/pre-commit-hooks"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:5",
+      "has": "https://github.com/pre-commit/pre-commit-hooks",
+      "what": "Checks the syntax of the changed files, and corrects their line endings, final newline and trailing spaces, before each commit.",
+      "in_daodan": "not measured",
+      "note": "The hooks end-of-file-fixer, mixed-line-ending and trailing-whitespace rewrite the files."
+    },
+    {
+      "kind": "checks",
+      "unit": "rich",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "https://github.com/pre-commit/pygrep-hooks"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:20",
+      "has": "https://github.com/pre-commit/pygrep-hooks",
+      "what": "Looks for discouraged forms in the changed Python and reStructuredText files, before each commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "rich",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "https://github.com/hadialqattan/pycln"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:27",
+      "has": "https://github.com/hadialqattan/pycln",
+      "what": "Removes the unused imports of the Python code, before each commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--frozen",
+        "black"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:36",
+      "has": "uv run --frozen black",
+      "what": "Formats the changed Python files, before each commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "rich",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "pre-commit",
+        "type": "https://github.com/PyCQA/isort"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:41",
+      "has": "https://github.com/PyCQA/isort",
+      "what": "Puts in order the imports of the changed Python files, before each commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "codespell",
+        "--ignore-words-list=ba,fo,hel,revered,womens",
+        "--skip=./README.*.md,*.svg,*.ai,./benchmarks/snippets.py,./tests,./tools,*.lock"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codespell.yml:9",
+      "has": "codespell --ignore-words-list=\"ba,fo,hel,revered,womens\"",
+      "what": "Checks the spelling in the files of the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "rich",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/init@v3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql.yml:36",
+      "has": "github/codeql-action/init@v3",
+      "also_in": [
+        ".github/workflows/codeql.yml:50",
+        ".github/workflows/codeql.yml:63"
+      ],
+      "what": "Looks for vulnerabilities in the Python code with CodeQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "rich",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "codecov/codecov-action@v4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pythonpackage.yml:34",
+      "has": "codecov/codecov-action@v4",
+      "what": "Sends the coverage report of the tests to Codecov.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "faqtory",
+        "suggest",
+        "$TITLE",
+        ">",
+        "suggest.md"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/newissue.yml:19",
+      "has": "faqtory suggest \"$TITLE\" > suggest.md",
+      "what": "Looks in the frequent questions for answers close to the title of a new issue, which the next step posts as a comment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "rich",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peter-evans/create-or-update-comment@a35cf36e5301d70b76f316e867e7788a55a31dae"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/newissue.yml:26",
+      "has": "peter-evans/create-or-update-comment@a35cf36e5301d70b76f316e867e7788a55a31dae",
+      "also_in": [
+        ".github/workflows/comment.yml:12"
+      ],
+      "what": "Posts a comment on an issue: the suggested answers when it is opened, a greeting when it is closed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "rich",
+      "root": ".",
+      "argv": [
+        "gh",
+        "api",
+        "graphql",
+        "-H",
+        "GraphQL-Features: discussions_api",
+        "-f",
+        "body=$BODY",
+        "-F",
+        "discussionId=$DISCUSSIONID",
+        "-f",
+        "query=mutation($body: String!, $discussionId: ID!){addDiscussionComment(input:{body: $body , discussionId: $discussionId}){comment{id}}}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/readmechanged.yml:24",
+      "has": "gh api graphql -H 'GraphQL-Features: discussions_api' -f body=\"$BODY\" -F discussionId=\"$DISCUSSIONID\" -f query='mutation($body: String!, $discussionId: ID!){addDiscussionComment(input:{body: $body , discussionId: $discussionId}){comment{id}}}'",
+      "what": "Tells the authors of the README files, in a GitHub discussion, that README.md has changed.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1468,7 +1745,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tox.ini:23",
           "how": "reference"
         }
@@ -1777,17 +2054,17 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "tox.ini:25",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tox.ini:25",
           "how": "literal"
         }
       ],
-      "what": "Stops Python writing bytecode files in the tox test environments."
+      "what": "Stops Python writing bytecode files in the tox test environments. The Python interpreter reads it."
     },
     {
       "name": "PYTHONUNBUFFERED",
@@ -1798,17 +2075,17 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "tox.ini:26",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tox.ini:26",
           "how": "literal"
         }
       ],
-      "what": "Unbuffered output in the tox test environments."
+      "what": "Unbuffered output in the tox test environments. The Python interpreter reads it."
     },
     {
       "name": "SPHINXBUILD",
@@ -1923,8 +2200,10 @@
       "name": "GITHUB_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": [],
-      "read_in": ".github/workflows/readmechanged.yml:24",
+      "used_for": [
+        "maintains"
+      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1940,7 +2219,9 @@
       "name": "GIT_SHA",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": [
         ".github/workflows/readmechanged.yml:20",
         ".github/workflows/readmechanged.yml:22"
@@ -1960,7 +2241,9 @@
       "name": "TITLE",
       "secret": false,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "maintains"
+      ],
       "read_in": ".github/workflows/newissue.yml:19",
       "required": true,
       "default_in": null,
@@ -1982,17 +2265,17 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "asv.conf.json:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "asv.conf.json:16",
           "how": "literal"
         }
       ],
-      "what": "Set by the asv build command for pip wheel."
+      "what": "Set by the asv build command for pip wheel. pip reads it."
     }
   ],
   "logins": [],
@@ -2014,12 +2297,6 @@
       "unit": "rich",
       "what": "no debug command for the example scripts",
       "why": "no debug configuration is declared; each script can be run under python -m pdb like the Demo CLI proposal, but the reference proposes it once."
-    },
-    {
-      "class": "other_kind",
-      "unit": "rich",
-      "what": "format, lint, type check, spelling, security scan, coverage upload and issue commands",
-      "why": "make format-check (Makefile:6), make format (Makefile:8), make typecheck (Makefile:10), make typecheck-report (Makefile:12), tox lint env (tox.ini:41-42), pre-commit hooks (.pre-commit-config.yaml), codespell (.github/workflows/codespell.yml:9), CodeQL (.github/workflows/codeql.yml:36), the Codecov upload (.github/workflows/pythonpackage.yml:34), faqtory suggest (.github/workflows/newissue.yml:19), the comment action (.github/workflows/newissue.yml:26 and .github/workflows/comment.yml:12) and gh api graphql (.github/workflows/readmechanged.yml:24) are none of the six kinds."
     },
     {
       "class": "not_established",

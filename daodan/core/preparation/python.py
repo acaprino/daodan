@@ -170,6 +170,7 @@ def _pip_restore(make: str) -> str:
     )
 
 
+PROJECT_MANAGERS = frozenset({"uv", "poetry"})
 RESTORES = {
     "uv": {
         "marks": PYTHON,
@@ -686,9 +687,10 @@ def plan(
     for manager, folders in restores.items():
         entries = [(env, (manager, env) in required) for env in folders]
         restore_lines.extend(restore_manager_folders(build_restore, manager, entries, project_python=True))
-    needs = [need for manager in restores for need in RESTORES[manager].get("needs", ()) if need not in mised]
+    # A project lock chooses its manager. For plain pip installs uv is Daodan's own helper.
+    managers = sorted(restores.keys() & PROJECT_MANAGERS)
+    needs = ["uv"] if "uv" not in mised and "uv" not in managers else []
     if empty:
-        needs.append("uv")
         restore_lines.extend(f"uv venv -q --python python3 {shlex.quote(venv(env))}" for env in sorted(empty))
     seen_test_setup: dict[tuple[str, str], tuple[str, str | None]] = {}
     for env, manager, cwd, command in test_setup:
@@ -728,6 +730,7 @@ def plan(
     return {
         **system,
         "needs": needs,
+        "project_tools": managers,
         "lines": [f"mkdir -p {VENVS}", *restore_lines, *installs],
         "hosts": hosts,
         "module_setup": module_setup,

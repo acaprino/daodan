@@ -252,6 +252,60 @@
       },
       "what": "Builds and launches Ice.app under LLDB from Xcode using the shared Ice scheme.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Ice",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "norio-nomura/action-swiftlint@3.2.1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lint.yml:21",
+      "has": "norio-nomura/action-swiftlint@3.2.1",
+      "also_in": [
+        "Ice.xcodeproj/project.pbxproj:167"
+      ],
+      "what": "Lints the Swift code with SwiftLint in strict mode; every Xcode build also runs SwiftLint when it is installed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "Ice",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "xcode",
+        "type": "ProfileAction"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Ice.xcodeproj/xcshareddata/xcschemes/Ice.xcscheme:53",
+      "has": "ProfileAction",
+      "what": "Profiles the release build of the app with Instruments, from Xcode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Ice",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "-project",
+        "Ice.xcodeproj",
+        "-scheme",
+        "Ice",
+        "analyze"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Ice.xcodeproj/xcshareddata/xcschemes/Ice.xcscheme:70",
+      "has": "<AnalyzeAction",
+      "what": "Runs the static analyser of Xcode on the debug build.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -318,12 +372,6 @@
       "unit": null,
       "what": "the system has no login or user accounts",
       "why": "Ice is a local single-user macOS menu bar utility with no authentication flow; Accessibility and Screen Recording are consents that macOS asks for, not a login"
-    },
-    {
-      "class": "other_kind",
-      "unit": "Ice",
-      "what": "SwiftLint through norio-nomura/action-swiftlint@3.2.1 with --strict (.github/workflows/lint.yml:21), the SwiftLint shell phase of every Xcode build (project.pbxproj:167), and the Profile and Analyze actions of the scheme (Ice.xcscheme:53, 70)",
-      "why": "linting, static analysis and profiling with Instruments are none of the command kinds"
     },
     {
       "class": "not_established",

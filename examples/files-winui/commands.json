@@ -2385,6 +2385,230 @@
         ]
       },
       "note": "upload-artifact keeps the msixupload at line 168. No step signs the bundle."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "tool",
+        "install",
+        "--global",
+        "XamlStyler.Console"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:61",
+      "has": "dotnet tool install --global XamlStyler.Console",
+      "also_in": [
+        ".github/workflows/format-xaml.yml:79"
+      ],
+      "what": "Installs the XAML formatter.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "xstyler",
+        "-p",
+        "-l",
+        "None",
+        "-f",
+        "$file"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:69",
+      "has": "xstyler -p -l None -f $file",
+      "what": "Checks the format of the XAML files that the last commit changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "xstyler",
+        "-l",
+        "None",
+        "-r",
+        "-d",
+        "src/Files.App"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/format-xaml.yml:84",
+      "has": "xstyler -l None -r -d src/Files.App",
+      "also_in": [
+        ".github/workflows/format-xaml.yml:85",
+        ".github/workflows/format-xaml.yml:86"
+      ],
+      "what": "Formats the XAML files of the app, of its controls and of the UI tests, after a /format comment on a pull request.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "$url.Uri.AbsoluteUri",
+        "pr:$($data.Branch)"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/format-xaml.yml:129",
+      "has": "git push $url.Uri.AbsoluteUri pr:$($data.Branch)",
+      "also_in": [
+        ".github/workflows/format-xaml.yml:100"
+      ],
+      "what": "Pushes the formatted XAML files to the branch of the pull request, after git commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Files.App.Launcher",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "Azure/artifact-signing-action@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd-sideload-preview.yml:104",
+      "has": "Azure/artifact-signing-action@v1",
+      "also_in": [
+        ".github/workflows/cd-sideload-stable.yml:104",
+        ".github/workflows/cd-store-preview.yml:101",
+        ".github/workflows/cd-store-stable.yml:101"
+      ],
+      "what": "Signs the launcher program before it is packaged; the steps around it move NuGet.Config aside and back.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Files.App",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "Azure/artifact-signing-action@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd-sideload-preview.yml:177",
+      "has": "Azure/artifact-signing-action@v1",
+      "also_in": [
+        ".github/workflows/cd-sideload-stable.yml:177"
+      ],
+      "what": "Signs the sideload bundles before their upload; the steps around it move NuGet.Config aside and back.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "Files.App",
+      "root": ".",
+      "argv": [
+        "Get-ChildItem",
+        "$env:APPX_PACKAGE_DIR",
+        "-Recurse",
+        "-Include",
+        "*.msixbundle,",
+        "*.msix"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:179",
+      "has": "Get-ChildItem $env:APPX_PACKAGE_DIR -Recurse -Include *.msixbundle, *.msix",
+      "also_in": [
+        ".github/workflows/ci.yml:247"
+      ],
+      "what": "Measures the size of the built packages; a later job adds the sizes up in the summary of the run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Files.InteractionTests",
+      "root": ".",
+      "argv": [
+        "Copy-Item",
+        "-Path",
+        "$env:AUTOMATED_TESTS_PROJECT_DIR\\bin",
+        "-Destination",
+        "$env:AUTOMATED_TESTS_ASSEMBLY_DIR",
+        "-Recurse"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:213",
+      "has": "Copy-Item",
+      "what": "Copies the built interaction tests, and then the test certificate, to the folder that the test job downloads.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Files.App",
+      "root": ".",
+      "argv": [
+        "find",
+        "$ARTIFACTS_STAGING_DIR",
+        "-empty",
+        "-delete"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd-sideload-preview.yml:170",
+      "has": "find $ARTIFACTS_STAGING_DIR -empty -delete",
+      "also_in": [
+        ".github/workflows/cd-sideload-stable.yml:170",
+        ".github/workflows/cd-store-preview.yml:165",
+        ".github/workflows/cd-store-stable.yml:165"
+      ],
+      "what": "Deletes the empty files from the packages before they are signed and published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "package-ecosystem: nuget"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/dependabot.yml:3",
+      "has": "package-ecosystem: nuget",
+      "what": "Lets Dependabot open pull requests that update the dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "crowdin",
+        "type": "Crowdin"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "crowdin.yml:1",
+      "has": "Crowdin",
+      "what": "Lets Crowdin open pull requests with the translated resources of the app.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3791,7 +4015,9 @@
       ],
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "what": "Id of the GitHub App whose token lets the /format comment push formatted XAML to a pull request.",
       "set_in": [
         {
@@ -3810,7 +4036,9 @@
       ],
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "what": "Private key of the same GitHub App.",
       "set_in": [
         {
@@ -3824,13 +4052,12 @@
       "name": "GH_TOKEN",
       "secret": true,
       "required": true,
-      "read_in": [
-        ".github/workflows/format-xaml.yml:35",
-        ".github/workflows/format-xaml.yml:52"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "what": "Token of the GitHub App, made at line 17 and read by the gh command line in the later steps.",
       "set_in": [
         {
@@ -3849,7 +4076,9 @@
       ],
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "what": "Flag of the /format workflow: the steps stop when a check sets it to 0.",
       "set_in": [
         {
@@ -3873,7 +4102,9 @@
       ],
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests"
+      ],
       "what": "Pull request number for the link in the test report. Its only setting is in a commented step (ci.yml:381)."
     },
     {
@@ -3885,7 +4116,9 @@
       ],
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests"
+      ],
       "what": "Commit of the run, given by GitHub Actions, for the test report script that no active step calls."
     },
     {
@@ -3897,7 +4130,9 @@
       ],
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests"
+      ],
       "what": "Id of the run, given by GitHub Actions, for the same report."
     },
     {
@@ -3909,7 +4144,9 @@
       ],
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "tests"
+      ],
       "what": "Name of the job, given by GitHub Actions, for the same report."
     },
     {
@@ -3921,7 +4158,9 @@
       ],
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "what": "File of the job summary, given by GitHub Actions: the package sizes are written there."
     },
     {
@@ -3934,7 +4173,9 @@
       ],
       "default_in": null,
       "units": [],
-      "used_for": [],
+      "used_for": [
+        "checks"
+      ],
       "what": "File that passes variables to the next steps, given by GitHub Actions."
     },
     {
@@ -4222,8 +4463,8 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "Formatting, signing and upkeep steps that are none of the kinds.",
-      "why": "XamlStyler: installed and run as a check in ci.yml:61 and 69, and by the /format comment in format-xaml.yml:79 and 84-86, which commits and pushes with git and gh. Azure/artifact-signing-action signs the launcher in the four release workflows (line 104, or 101 for the Store) and the sideload bundles (line 177). ci.yml measures the package sizes (:179, :244) and copies the test files (:213). The release workflows move NuGet.Config aside while they sign and delete empty files (line 170, or 165). Convert-TrxToMarkdown.ps1 writes a test report, but its steps are commented out (ci.yml:374-392). crowdin.yml and dependabot.yml only configure services."
+      "what": "The step that would turn the test results into Markdown (ci.yml:374-392).",
+      "why": "It is commented out, so nothing runs .github/scripts/Convert-TrxToMarkdown.ps1."
     }
   ]
 }

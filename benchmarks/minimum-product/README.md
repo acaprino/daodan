@@ -1,6 +1,6 @@
 # Minimum product · W1 scorecard
 
-[W2 follow-up on commands, calls and entries](w2.md) · [W2 module comparison](../module-discovery/w2/README.md)
+[W0 package checks](w0.md) · [W2 follow-up on commands, calls and entries](w2.md) · [W2 module comparison](../module-discovery/w2/README.md)
 · [W3 interface controls](w3.md) · [Five-project pilot and 20 call scenarios](pilot.md)
 · [W4 calls in the graph](w4.md)
 
@@ -148,8 +148,8 @@ run on demand rather than as a PR GitHub Actions workflow (`minimum-product.yml`
 
 The Step 3 and Step 4 measurements below predate W1. Join by case and exact project commit in
 [cases.tsv](cases.tsv). Keep both the original run count and the number of unique projects.
-W0 remains on hold. [W2 passed its preservation checks](w2.md#w2-verdict) on 22 December.
-W3–W5 and the release verdict remain open.
+[W0 passed for 0.0.7](w0.md) on 24 December. [W2 passed its preservation checks](w2.md#w2-verdict) on 22 December.
+[W3](w3.md#exit-check-on-23-december-2026) and the W5 minimum product release remain open.
 
 ### D03.1 and D04.1 · Existing structural evidence
 

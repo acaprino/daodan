@@ -56,7 +56,7 @@ from daodan.core.dynamic import callgrind
 from daodan.core.container_runner import IMAGE  # Ubuntu 24.04: gcc for linking, dpkg, python3
 from daodan.core.paths import inside
 from daodan.core.preparation import pkgconfig
-from daodan.core.preparation.rust import RUST_STD, STD_SETUP, toolchain_at as _toolchain
+from daodan.core.preparation.rust import toolchain_at as _toolchain
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
 NAME, VERSION, LANGUAGES = "dynamic-callgrind-rust", f"{callgrind.VALGRIND_VERSION}+3", ("rust",)
@@ -152,12 +152,11 @@ def plan(record: dict, files: list[str], read) -> ObservationPlan:
 def scripts(planned: dict) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and what the preparation needs beside them (`{files, hosts,
     gaps, tools}`: the downloads the copy carries, the hosts beside the registries, the toolchains no installer has,
-    Daodan's Rust, installed as root before the preparation, which runs as `container.NOBODY`)."""
+    and an empty privileged tool phase. The project installs Rust during preparation as `container.NOBODY`)."""
     roots = list(dict.fromkeys(run["root"] for run in planned["runs"]))
-    chains = preparation.toolchains(planned.get("toolchains") or [])
-    needs = preparation.setup(["rust"])  # Daodan's Rust runs the tests where no rustup file names one
+    chains = preparation.toolchains(planned.get("toolchains") or [], required=("rust",))
     prepare = ["# dynamic-rust prepare", "set -u", f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']}",
-               pkgconfig.SETUP, STD_SETUP, callgrind.SETUP, *chains["lines"], preparation.restore("cargo", roots)]
+               pkgconfig.SETUP, callgrind.SETUP, *chains["lines"], preparation.restore("cargo", roots)]
     # Test helpers also read Cargo's runner to start child binaries. A second Valgrind would change their command.
     runner = " ".join(["/usr/bin/env", "-u", RUNNER_VARIABLE, callgrind.VALGRIND_BIN, *callgrind.OPTIONS])
     execute = ["# dynamic-rust execute", "set -u", *(f"export {key}={value}" for key, value in ENV.items()),
@@ -168,8 +167,7 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
         execute += callgrind.timed(number, f"( cd {folder} && exec timeout -k 30 {LIMIT} {shlex.join(run['argv'])} )")
     execute += [f"  {line}" for line in callgrind.symbolize("$OUT")]
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "fi", "exit 0"]) + "\n",
-            {"files": [*needs["files"], RUST_STD, *chains["files"]], "hosts": (*needs["hosts"], *chains["hosts"]),
-             "gaps": chains["gaps"], "tools": {"lines": needs["lines"], "caps": needs["caps"]}})
+            {**chains, "tools": {"lines": [], "caps": []}})
 
 
 def _text(path: Path) -> str:

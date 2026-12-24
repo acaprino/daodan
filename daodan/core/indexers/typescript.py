@@ -639,22 +639,21 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
     work_dir.mkdir(parents=True, exist_ok=True)
     runtime.clear(work_dir, "scip-typescript")
     aliases, gaps = _aliases(paths, members)
-    restored = _prepared(project_dir, roots, refused)
+    restored = node_modules(project_dir, _prepared(project_dir, roots, refused, runtime_roots=(), toolchains=toolchains),
+                            "TypeScript's resolver reads no .pnp.cjs")
     plan = restored["restores"]
     # A package another reaches by name (a member, a `file:` dependency) is installed by the restore that reaches it.
     reached = set((members or {}).values())
     gaps += [gap for gap in restored["gaps"] if gap["path"] not in reached]
-    # Resolve a range that excludes the image just as the dependency installer does. A range
-    # already met by the bundled interpreter needs no additional tool or network permission.
-    bundled = preparation.NEEDS["node"]["version"]
-    requested = [t for t in toolchains if t.get("tool") == "node" and t.get("version")]
-    use_bundled = all(versions.tool_request(str(t["version"])) == "range"
-                      and versions.admits("node", t["version"], bundled) is True for t in requested)
-    stated = [] if use_bundled else requested
-    chains = preparation.toolchains(stated)
+    stated = [t for t in toolchains if t.get("tool") == "node" and t.get("version")]
+    chains = preparation.toolchains(stated, required=("node",))
+    runtime_plan = restored.get("runtime", {})
+    gaps.extend(runtime_plan.get("gaps", ()))
+    chains["files"] = list(dict.fromkeys([*chains["files"], *runtime_plan.get("files", ())]))
+    chains["hosts"] = (*chains["hosts"], *runtime_plan.get("hosts", ()))
     # A name such as latest and a range need the interpreter selected inside Kiri.
     pin = next((str(t["version"]) for t in stated if versions.tool_request(str(t["version"])) == "pin"), "")
-    known = versions.npm_major(bundled if use_bundled else pin)
+    known = versions.npm_major(pin)
     major = str(known) if known is not None else """$(node -p 'process.versions.node.split(".")[0]')"""
     types = " ".join(["python3", TYPES, WORK, major, TYPES_DIR, *(shlex.quote(root or ".") for root in sorted(roots))])
     if files is None:
@@ -668,7 +667,8 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
                                               *components.include(parts)], tsconfig, aliases)
     extensions = list(_extending(project_dir, tsconfigs))
     generators = sorted({(folder, command) for _here, folder, _file, command in extensions if command})
-    restore_lines, shared = node_preparation.options(restored, stated, (declared or {}).get("hosts", ()))
+    restore_lines, shared = node_preparation.options(
+        restored, stated, (declared or {}).get("hosts", ()), install_runtime=True)
     prepare = PREPARE.format(node="\n".join(preparation.setup(["node"])["lines"]), install=INSTALL,
                              chains="\n".join(chains["lines"]),
                              restores="\n".join(restore_lines), types=types,

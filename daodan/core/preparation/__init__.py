@@ -42,7 +42,7 @@ from .base import (
     Technology,
     GITHUB,
     HOME,
-    IN,
+    IN as IN,  # public container input directory for runners and indexers
     JAVA_PROXY,
     JDK_HOME,
     JDK_IN,
@@ -51,7 +51,6 @@ from .base import (
     OUT,
     STATE,
     T,
-    TAR,
     TEMURIN,
     UNPACK_JDK,
     UNPACK_UV,
@@ -245,7 +244,6 @@ NEEDS = {
     "clojure": clojure.NEED,
     "dotnet": dotnet.NEED,
     "rust": rust.NEED,
-    "vcpkg": cmake.VCPKG_NEED,
     "uv": python.UV_NEED,
     "git": {
         "files": [],
@@ -257,20 +255,8 @@ NEEDS = {
         "hosts": ("http://deb.debian.org",),
         "version": "debian",
     },
-    "conan": cmake.CONAN_NEED,
     "poetry": python.POETRY_NEED,
     "tox": tox.NEED,
-    "arm-none-eabi": {
-        "files": [(
-            "https://developer.arm.com/-/media/Files/downloads/gnu/15.2.rel1/binrel/"
-            "arm-gnu-toolchain-15.2.rel1-x86_64-arm-none-eabi.tar.xz",
-            "597893282ac8c6ab1a4073977f2362990184599643b4c5ee34870a8215783a16",
-            "arm-none-eabi.tar.xz",
-        )],
-        "setup": [f"tar -xJf {IN}/arm-none-eabi.tar.xz -C {T} && ln -sf {T}/arm-gnu-toolchain-*/bin/* {T}/bin/"],
-        "version": "15.2.rel1",
-        "caps": TAR,
-    },
     "cmdline-tools": jvm.CMDLINE_TOOLS_NEED,
 }
 COMPILERS = {f"arm-none-eabi-{c}": "arm-none-eabi" for c in ("gcc", "g++", "cc", "c++")}
@@ -291,11 +277,18 @@ MISE_HOSTS = {
     "uv": GITHUB,
     "maven": GITHUB,
     "gradle": ("services.gradle.org", *GITHUB),
+    # These use the same egress policy as the other backends. New hosts prompt on first use.
+    "ant": (), "clojure": (), "sbt": (), "just": (), "task": (), "meson": (), "tox": (),
+    "poetry": (), "pnpm": (), "yarn": (), "npm": (), "helm": (), "ninja": (),
+    "conan": ("center2.conan.io",),
 }
+NATIVE_HOSTS = {"vcpkg": GITHUB, "arm-none-eabi": ()}
+PROJECT_HOSTS = {**MISE_HOSTS, **NATIVE_HOSTS}
 MISE_OWN = ("mise-versions.jdx.dev", *GITHUB)
 # The official resolver of a tool's ranges, run in the container: `(files, command)`, the command printing the newest
 # release that satisfies every range (`node.newest`: npm's semver over mise's list; `python.newest`: uv's PEP 440).
-RESOLVERS = {"node": node.newest, "bun": node.newest, "deno": node.newest, "python": python.newest}
+RESOLVERS = {"node": node.newest, "bun": node.newest, "deno": node.newest,
+             "npm": node.newest, "python": python.newest}
 MINIMUMS = {"go": go.MINIMUMS}
 
 RESTORES = {
@@ -326,9 +319,9 @@ def setup(names) -> dict:
     }
 
 
-def mised_tools(stated: list[dict]) -> set[str]:
-    """Tool names among `stated` that `mise` installs rather than falling back to Daodan's bundled binaries."""
-    wanted, ranges, _gaps, _hosts = _requests(stated or (), {"go": NEEDS["go"]["version"]})
+def mised_tools(stated: list[dict], *, required=()) -> set[str]:
+    """Project tools installed by mise, including those required without a version."""
+    wanted, ranges, _gaps, _hosts = _requests(stated or (), {"go": NEEDS["go"]["version"]}, required)
     return {*wanted, *ranges}
 
 
@@ -342,13 +335,19 @@ def _imaged(item: dict) -> bool:
         *compose.COMPOSE_FILES, "devcontainer.json", ".devcontainer.json")
 
 
-def _requests(stated, bundled: dict[str, str] | None = None) -> tuple[dict, dict, list, list]:
+def _requests(stated, bundled: dict[str, str] | None = None, required=()) -> tuple[dict, dict, list, list]:
     """`(wanted, ranges, gaps, hosts)`: per tool the version or name mise installs, and the ranges its resolver turns
     into one; the declarations nothing installs; the JDK vendors' hosts. A pin and range must agree.
     Names are resolved by mise and checked against the selected runtime in Kiri."""
     wanted, names, ranges, least, second, clashes, gaps, hosts_of = {}, {}, {}, {}, [], [], [], []
+    unversioned = set(required)
+    constrained = set()
     for item in stated:
-        tool, version = item.get("tool"), str(item.get("version") or "")
+        tool, version = item.get("tool"), str(item.get("version") or "").strip()
+        if not version and tool in PROJECT_HOSTS:
+            unversioned.add(tool)
+            continue
+        constrained.add(tool)
         vendor = item.get("vendor") if tool == "java" else None
         row = JDK_VENDORS.get(jdk_vendor(vendor) or "")
         minimum = posixpath.basename(str(item.get("declared_in") or "").split("#")[0]) in MINIMUMS.get(tool, ())
@@ -356,12 +355,13 @@ def _requests(stated, bundled: dict[str, str] | None = None) -> tuple[dict, dict
             version = version.removeprefix("go")
         if tool == "node":
             version = node.NVM.get(version, version)
-        kind = versions.tool_request(version)
+        # Native publishers use calendar tags or Arm release identifiers. Their installer checks
+        # the complete identifier against the upstream format before using it in a URL.
+        kind = "pin" if tool in NATIVE_HOSTS and version[:1].isdigit() else versions.tool_request(version)
         exact = kind == "pin"
         ranged = kind == "range" or (minimum and not exact)  # a minimum is a version (`go.mod`), never a name
         why = (
-            "no installer for this tool" if tool not in MISE_HOSTS else
-            "no version stated" if not version else
+            "no installer for this tool" if tool not in PROJECT_HOSTS else
             "an image's tag, which names no release" if not ranged and not exact and _imaged(item) else
             f"a range, and no resolver of {tool}'s ranges is wired" if ranged and tool not in RESOLVERS else
             f"mise has no JDK of the vendor {vendor}" if vendor and not (row and row["mise"]) else None
@@ -427,6 +427,13 @@ def _requests(stated, bundled: dict[str, str] | None = None) -> tuple[dict, dict
             del wanted[tool], ranges[tool]
         elif "resolve" in decisions.values():
             ranges[tool][wanted.pop(tool)] = {}
+    # Keep an absent constraint distinct from a declaration we couldn't satisfy (and from an explicit channel).
+    for tool in sorted(unversioned - constrained):
+        if tool in PROJECT_HOSTS:
+            wanted[tool] = None
+        else:
+            gaps.append({"kind": "toolchain_unavailable", "tool": tool, "version": "", "path": None,
+                         "detail": f"{tool}: no installer for this tool"})
     return wanted, {tool: list(asked) for tool, asked in ranges.items() if tool not in wanted or tool in named}, gaps, hosts_of
 
 
@@ -435,9 +442,12 @@ def _install(tool: str, version: str | None, said: str, mise_cmd: str, bin_dir: 
     at the release `resolve` leaves in `$v`. A failure says `DAODAN-MISSING <said>`."""
     word, inner = (f"{tool}@{version}",) * 2 if version else (f'{tool}@"$v"', f"{tool}@'\"$v\"'")
     wrap = (
-        f'for d in $({mise_cmd} bin-paths {word}); do for b in "$d"/*; do n=${{b##*/}};'
-        f" printf '#!/bin/sh\\nexec env {mise_cmd} x {inner} -- %s \"$@\"\\n' \"$n\" > {bin_dir}/$n"
-        f" && chmod 755 {bin_dir}/$n; done; done"
+        f'dirs=$({mise_cmd} bin-paths {word}) && [ -n "$dirs" ] && written= && for d in $dirs; do'
+        ' for b in "$d"/*; do [ -f "$b" ] && [ -x "$b" ] || continue; n=${b##*/};'
+        ' case "$n" in *[!a-zA-Z0-9._+-]*) continue;; esac;'
+        f" printf '#!/bin/sh\\nexec env {mise_cmd} x {inner} -- %s \"$@\"\\n' \"$n\" > {bin_dir}/.$n.tmp"
+        f" && chmod 755 {bin_dir}/.$n.tmp && mv -f {bin_dir}/.$n.tmp {bin_dir}/$n || exit 70;"
+        ' written=yes; done; done && [ "$written" = yes ]'
     )
     failure = f"echo {shlex.quote(f'DAODAN-MISSING {said}')} >&2"
     if required:
@@ -445,15 +455,16 @@ def _install(tool: str, version: str | None, said: str, mise_cmd: str, bin_dir: 
     return f"{{ {resolve}{mise_cmd} install {word} >&2 && {wrap}; }} || {failure}"
 
 
-def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin_dir: str = f"{T}/bin") -> dict:
-    """`{files, lines, hosts, gaps}` installing the stated toolchains via `mise` at the most specific release each
-    allows: a version or a name as mise resolves it, a range as the newest release its tool's resolver finds."""
-    wanted, ranges, gaps, hosts_of = _requests(stated, bundled)
+def toolchains(stated: list[dict], *, required=(), bundled: dict[str, str] | None = None,
+               bin_dir: str = f"{T}/bin") -> dict:
+    """Install each declared request and the newest stable release of any other required project tool."""
+    wanted, ranges, gaps, hosts_of = _requests(stated, bundled, required)
     supplied = {"bundled": [tool for tool in bundled if tool not in {*wanted, *ranges}]} if bundled else {}
     if not wanted and not ranges:
         return {"files": [], "lines": [], "hosts": (), "gaps": gaps, **supplied}
     mise_cmd = f"MISE_DATA_DIR={T}/mise MISE_YES=1 {T}/bin/mise"
-    files, lines = [MISE], list(NEEDS["mise"]["setup"])
+    use_mise = bool(ranges or wanted.keys() - NATIVE_HOSTS.keys())
+    files, lines = ([MISE], list(NEEDS["mise"]["setup"])) if use_mise else ([], [])
     if bin_dir != f"{T}/bin":
         lines.append(f"mkdir -p {bin_dir}")
     # the ranges first: their resolvers run on Daodan's own uv, before a stated `uv` is wrapped in `T/bin`
@@ -466,10 +477,35 @@ def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin
         files += [file for file in needed if file not in files]
         # Never fall back to the image's runtime when the selected channel violates the range.
         lines.append(_install(tool, None, said, mise_cmd, bin_dir, f"v=$({newest}) && ", required=bool(name)))
+    if {"meson", "tox", "conan"} & wanted.keys():
+        # mise's PyPI backend uses uv when available. It must precede project tool installation.
+        if UV not in files:
+            files.append(UV)
+        lines.append(UNPACK_UV)
     for tool, version in sorted(wanted.items()):
-        lines.append(_install(tool, version, f"{tool}@{version}", mise_cmd, bin_dir))
+        if tool in NATIVE_HOSTS:
+            installer = Path(__file__).with_name("native_tools.py").read_text(encoding="utf-8")
+            request = version or "latest"
+            command = shlex.join(["python3", "-I", "-c", installer, tool, request, T, bin_dir])
+            error = shlex.quote(f"DAODAN-MISSING {tool}@{request}")
+            lines.append(f"{command} >&2 || {{ echo {error} >&2; exit 1; }}")
+            continue
+        backend = "pypi:tox" if tool == "tox" else tool
+        if version is not None:
+            lines.append(_install(backend, version, f"{tool}@{version}", mise_cmd, bin_dir))
+            continue
+        # Resolve once online. Only the concrete release reaches install, bin-paths and offline execution.
+        # The supported backends return dotted numbers, optionally with a numeric JDK build (+N).
+        resolve = (f"v=$({mise_cmd} latest {backend}) && "
+                   'case "$v" in ""|[!0-9]*|*[!0-9.+]*|*..*|*.+*|*+*+*|*+*.*|*[.+]) false;; *) true;; esac && '
+                   f'echo "DAODAN-RESOLVED {tool}@$v" >&2 && ')
+        lines.append(_install(backend, None, f"{tool}@latest", mise_cmd, bin_dir, resolve, required=True))
+        if tool == "java":
+            lines[-1] += (f'; home=$({mise_cmd} where "java@$v") && test -x "$home/bin/java"'
+                          f' && ln -sfn "$home" {T}/mise/default-jdk || exit 70')
     chosen = sorted({*wanted, *ranges})
-    hosts = tuple(dict.fromkeys([*MISE_OWN, *(h for tool in chosen for h in MISE_HOSTS[tool]), *hosts_of]))
+    hosts = tuple(dict.fromkeys([*(MISE_OWN if use_mise else ()),
+                                *(h for tool in chosen for h in PROJECT_HOSTS[tool]), *hosts_of]))
     return {"files": files, "lines": lines, "hosts": hosts, "gaps": gaps, **supplied}
 
 

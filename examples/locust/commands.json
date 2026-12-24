@@ -3941,6 +3941,582 @@
       "from_docs": true,
       "what": "Creates a LocustTest resource, for which the operator starts the master and the workers with the locustio/locust image.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "locust-ui",
+      "root": "locust/webui",
+      "argv": [
+        "rimraf",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "locust/webui/package.json:26",
+      "has": "rimraf dist",
+      "what": "Deletes the built web UI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "locust-ui",
+      "root": "locust/webui",
+      "argv": [
+        "eslint",
+        "./src/**/*.{ts,tsx}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "locust/webui/package.json:27",
+      "has": "eslint './src/**/*.{ts,tsx}'",
+      "also_in": [
+        "package.json:11",
+        ".pre-commit-config.yaml:27"
+      ],
+      "what": "Lints the web UI with ESLint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "locust-ui",
+      "root": "locust/webui",
+      "argv": [
+        "prettier",
+        "--write",
+        "**/**/*.{ts,tsx}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "locust/webui/package.json:28",
+      "has": "prettier --write '**/**/*.{ts,tsx}'",
+      "also_in": [
+        "package.json:12"
+      ],
+      "what": "Formats the web UI with Prettier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "locust-ui",
+      "root": "locust/webui",
+      "argv": [
+        "tsc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "locust/webui/package.json:29",
+      "has": "tsc",
+      "also_in": [
+        "package.json:13"
+      ],
+      "what": "Checks the types of the web UI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust-ui",
+      "root": "locust/webui",
+      "argv": [
+        "yarn",
+        "version",
+        "${{ needs.build_package.outputs.tag_short }}-next-${{ github.run_id }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:536",
+      "has": "version ${{ needs.build_package.outputs.tag_short }}-next-${{ github.run_id }}",
+      "also_in": [
+        ".github/workflows/tests.yml:544"
+      ],
+      "what": "Writes the version of the web UI library before a publication to npm; a tagged release writes its tag.",
+      "in_daodan": "not measured",
+      "note": "The publication that would follow is commented out."
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust-ui",
+      "root": "locust/webui",
+      "argv": [
+        "yarn",
+        "config",
+        "set",
+        "npmAuthToken",
+        "${{ secrets.NPM_AUTH_TOKEN }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:550",
+      "has": "config set npmAuthToken",
+      "what": "Gives Yarn the token of npm before a publication.",
+      "in_daodan": "not measured",
+      "note": "The publication that would follow is commented out."
+    },
+    {
+      "kind": "maintains",
+      "unit": "examples/terraform/aws",
+      "root": "examples/terraform/aws",
+      "argv": [
+        "terraform",
+        "destroy",
+        "--auto-approve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/terraform/aws/README.md:84",
+      "has": "terraform destroy --auto-approve",
+      "from_docs": true,
+      "what": "Deletes the AWS machines and the other resources of the example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "delete",
+        "loadtest",
+        "load-test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/kubernetes-operator.rst:133",
+      "has": "kubectl delete loadtest load-test",
+      "from_docs": true,
+      "also_in": [
+        "docs/kubernetes-operator.rst:383"
+      ],
+      "what": "Deletes a load test from the cluster.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "helm",
+        "uninstall",
+        "locust-operator",
+        "--namespace",
+        "locust-operator"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/kubernetes-operator.rst:391",
+      "has": "helm uninstall locust-operator --namespace locust-operator",
+      "from_docs": true,
+      "also_in": [
+        "docs/kubernetes-operator.rst:393"
+      ],
+      "what": "Removes the Locust operator from the cluster; the line at 393 deletes its resource definition.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "delete",
+        "-f",
+        "locust-operator.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/kubernetes-operator.rst:400",
+      "has": "kubectl delete -f locust-operator.yaml",
+      "from_docs": true,
+      "what": "Removes the Locust operator that was installed from its manifest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "LOCUST_LOCUSTFILE=custom_locustfile.py",
+        "locust"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/configuration.rst:34",
+      "has": "LOCUST_LOCUSTFILE=custom_locustfile.py locust",
+      "from_docs": true,
+      "what": "Starts Locust with the locustfile that an environment variable names.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "locust",
+        "--config",
+        "custom_config.conf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/configuration.rst:56",
+      "has": "locust --config custom_config.conf",
+      "from_docs": true,
+      "what": "Starts Locust with the options of a configuration file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "locust",
+        "-f",
+        "locustfiles/locustfile1.py,locustfiles/locustfile2.py,locustfiles/more_files/locustfile3.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/configuration.rst:136",
+      "has": "locust -f locustfiles/locustfile1.py,locustfiles/locustfile2.py,locustfiles/more_files/locustfile3.py",
+      "from_docs": true,
+      "also_in": [
+        "docs/configuration.rst:147",
+        "docs/configuration.rst:159",
+        "docs/configuration.rst:324",
+        "docs/configuration.rst:326"
+      ],
+      "what": "Starts Locust with several locustfiles; the other lines give a folder or an address.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "locust",
+        "-f",
+        "locustfiles",
+        "--class-picker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/configuration.rst:189",
+      "has": "locust -f locustfiles --class-picker",
+      "from_docs": true,
+      "what": "Starts Locust with the choice of the user classes in the web page.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "locust",
+        "--config-users",
+        "my_user_config.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/configuration.rst:238",
+      "has": "locust --config-users my_user_config.json",
+      "from_docs": true,
+      "also_in": [
+        "docs/configuration.rst:230",
+        "docs/configuration.rst:236",
+        "docs/configuration.rst:237"
+      ],
+      "what": "Starts Locust with the settings of the users from a file; the other lines write them as JSON on the command.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "locust",
+        "-f",
+        "locust_files/my_locust_file.py",
+        "--headless",
+        "-u",
+        "100",
+        "-r",
+        "5"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/running-without-web-ui.rst:12",
+      "has": "locust -f locust_files/my_locust_file.py --headless -u 100 -r 5",
+      "from_docs": true,
+      "also_in": [
+        "docs/running-without-web-ui.rst:35",
+        "docs/running-without-web-ui.rst:36",
+        "docs/running-without-web-ui.rst:49"
+      ],
+      "what": "Starts a load test without the web page; the other lines add how long it runs and how it stops.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "locust",
+        "-f",
+        "locust_file.py",
+        "WebUser",
+        "MobileUser"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/writing-a-locustfile.rst:207",
+      "has": "locust -f locust_file.py WebUser MobileUser",
+      "from_docs": true,
+      "what": "Starts Locust with only the user classes named on the command.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-p",
+        "8089:8089",
+        "-v",
+        "/c/Users/[YOUR_Windows_USER]/Documents/Locust/:/mnt/locust",
+        "locustio/locust:1.3.1",
+        "-f",
+        "/mnt/locust/locusttest1.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/faq.rst:76",
+      "has": "docker run -p 8089:8089 -v /c/Users/[YOUR_Windows_USER]/Documents/Locust/:/mnt/locust locustio/locust:1.3.1 -f /mnt/locust/locusttest1.py",
+      "from_docs": true,
+      "what": "Starts Locust in Docker on Windows with a folder of the person.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "swarm",
+        "-f",
+        "my_locustfile.py",
+        "--loadgen-list",
+        "worker-server1,worker-server2"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/running-distributed.rst:62",
+      "has": "swarm -f my_locustfile.py --loadgen-list worker-server1,worker-server2",
+      "from_docs": true,
+      "what": "Starts Locust on several machines with the wrapper locust-swarm.",
+      "in_daodan": "not measured",
+      "note": "The page says that locust-swarm is no longer actively maintained."
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "locust-swarm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/running-distributed.rst:60",
+      "has": "pip install locust-swarm",
+      "from_docs": true,
+      "what": "Installs the wrapper that starts Locust on several machines.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "ruff",
+        "check",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:285",
+      "has": "ruff check .",
+      "also_in": [
+        ".github/workflows/tests.yml:148"
+      ],
+      "what": "Lints the Python code with ruff.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "ruff",
+        "format",
+        "--check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:285",
+      "has": "ruff format --check",
+      "also_in": [
+        ".github/workflows/tests.yml:148"
+      ],
+      "what": "Checks the format of the Python code without changing the files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "mypy",
+        "locust/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:284",
+      "has": "mypy locust/",
+      "also_in": [
+        ".github/workflows/tests.yml:155"
+      ],
+      "what": "Checks the types of the Python code with mypy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "typos",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:286",
+      "has": "typos .",
+      "also_in": [
+        ".github/workflows/tests.yml:162",
+        ".pre-commit-config.yaml:19"
+      ],
+      "what": "Checks the spelling of the repository with typos.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "check",
+        "--fix",
+        "--show-fixes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:6",
+      "has": "uv run ruff check",
+      "what": "Lints the changed Python files before a commit and fixes what ruff can fix.",
+      "in_daodan": "not measured",
+      "note": "It rewrites the files. The arguments --fix and --show-fixes are at .pre-commit-config.yaml:9."
+    },
+    {
+      "kind": "checks",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "format"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:13",
+      "has": "uv run ruff format",
+      "what": "Formats the changed Python files before a commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "hatch",
+        "version"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:102",
+      "has": "uv run hatch version",
+      "also_in": [
+        ".github/workflows/tests.yml:104"
+      ],
+      "what": "Reads the version for the tags of the images and packages that the workflow publishes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "git",
+        "update-index",
+        "--assume-unchanged",
+        "uv.lock"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:65",
+      "has": "git update-index --assume-unchanged uv.lock",
+      "what": "Hides the changes of the lockfile from git, so that the package gets a clean version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "./generate_changelog.py",
+        "<version_number>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "generate_changelog.py:15",
+      "has": "github_changelog_generator",
+      "also_in": [
+        "Makefile:42"
+      ],
+      "what": "Writes the changelog again with github_changelog_generator.",
+      "in_daodan": "not measured",
+      "note": "It needs a GitHub token in CHANGELOG_GITHUB_TOKEN."
+    },
+    {
+      "kind": "maintains",
+      "unit": "locust",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/stale@v10"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/stale.yml:19",
+      "has": "actions/stale@v10",
+      "what": "Marks and then closes the issues and pull requests without activity.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3960,6 +4536,11 @@
         {
           "where": "docs",
           "at": "docs/configuration.rst:34",
+          "how": "literal"
+        },
+        {
+          "at": "locust/test/test_parser.py:144",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -4003,6 +4584,11 @@
           "where": "deployment",
           "at": "examples/azure/postgres.yaml:9",
           "how": "literal"
+        },
+        {
+          "at": "locust/test/test_parser.py:145",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Peak number of concurrent simulated Locust users."
@@ -4024,6 +4610,11 @@
         {
           "where": "deployment",
           "at": "examples/azure/grpc.yaml:11",
+          "how": "literal"
+        },
+        {
+          "at": "locust/test/test_parser.py:146",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -4051,6 +4642,11 @@
         {
           "where": "deployment",
           "at": "examples/azure/postgres.yaml:11",
+          "how": "literal"
+        },
+        {
+          "at": "locust/test/test_parser.py:147",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -4555,7 +5151,13 @@
       "read_in": "locust/argument_parser.py:785",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "locust/test/test_parser.py:148",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Resets statistics once all simulated users finish spawning."
     },
     {
@@ -4653,7 +5255,13 @@
       "read_in": "locust/argument_parser.py:868",
       "required": false,
       "default_in": "locust/argument_parser.py:866",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "locust/test/test_parser.py:149",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Seconds to wait for running tasks to finish gracefully before stopping users (default 0)."
     },
     {
@@ -4684,7 +5292,13 @@
       "read_in": "locust/argument_parser.py:896",
       "required": false,
       "default_in": "locust/argument_parser.py:896",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "locust/test/test_parser.py:150",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Space-separated list of User class names to execute."
     },
     {
@@ -4746,7 +5360,23 @@
       "read_in": "locust/runners.py:864",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "locust/test/test_main.py:1448",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "locust/test/test_runners.py:1071",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "locust/test/test_runners.py:3429",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Override wait timeout in seconds for worker user-count reports after distributed ramp-up."
     },
     {
@@ -4793,6 +5423,16 @@
           "where": "docs",
           "at": "docs/telemetry.rst:77",
           "how": "literal"
+        },
+        {
+          "at": "locust/test/test_opentelemetry.py:22",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "locust/test/test_opentelemetry_request_listener.py:21",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Comma-separated OpenTelemetry trace exporters (otlp, console, none; default otlp)."
@@ -4810,7 +5450,18 @@
       "required": false,
       "feature": "OpenTelemetry metrics export",
       "default_in": "locust/opentelemetry.py:25",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "locust/test/test_opentelemetry.py:21",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "locust/test/test_opentelemetry_request_listener.py:20",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Comma-separated OpenTelemetry metric exporters (otlp, console, none; default otlp)."
     },
     {
@@ -4826,7 +5477,18 @@
       "required": false,
       "feature": "OpenTelemetry logs export",
       "default_in": "locust/opentelemetry.py:26",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "locust/test/test_opentelemetry.py:23",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "locust/test/test_opentelemetry_request_listener.py:22",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Comma-separated OpenTelemetry log exporters (otlp, console, none; default otlp)."
     },
     {
@@ -4932,7 +5594,13 @@
       "required": false,
       "feature": "OpenAIUser contrib client",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "locust/test/test_oai.py:10",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "API key required at import time when using locust.contrib.oai.OpenAIUser."
     },
     {
@@ -4972,10 +5640,7 @@
         "prepares",
         "builds"
       ],
-      "read_in": [
-        "Dockerfile:31",
-        ".readthedocs.yaml:13"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4990,7 +5655,7 @@
           "how": "reference"
         }
       ],
-      "what": "Target virtual environment path used by uv sync and uv build."
+      "what": "Path of the virtual environment that uv sync and uv build use, in the image and in the Read the Docs build. Uv reads it."
     },
     {
       "name": "READTHEDOCS_VIRTUALENV_PATH",
@@ -5018,11 +5683,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "Dockerfile:43",
-        "Dockerfile.ci:22",
-        "pyproject.toml:254"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5040,9 +5701,19 @@
           "where": "script",
           "at": "pyproject.toml:254",
           "how": "literal"
+        },
+        {
+          "at": "locust/test/subprocess_utils.py:59",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "docs/running-without-web-ui.rst:110",
+          "where": "docs",
+          "how": "literal"
         }
       ],
-      "what": "Disables Python stdout/stderr buffering in Docker containers and the debugging_advanced test script."
+      "what": "Disables the buffering of Python's stdout and stderr in the Docker containers, in the debugging_advanced test script and in the processes the tests start. The Python interpreter reads it."
     },
     {
       "name": "HATCH_TEST_ARGS",
@@ -5675,14 +6346,8 @@
     {
       "class": "other_kind",
       "unit": "locust",
-      "what": "Lint, type, spelling and metadata commands of the Python project and of CI",
-      "why": "The command kinds do not cover ruff check, ruff format, mypy and typos (pyproject.toml:284-286, matrix rows at .github/workflows/tests.yml:148, 155 and 162, .pre-commit-config.yaml), hatch version and git update-index (.github/workflows/tests.yml:65 and 102), generate_changelog.py, make changelog, which only prints that message, and the scheduled job of .github/workflows/stale.yml that closes old issues."
-    },
-    {
-      "class": "other_kind",
-      "unit": "locust-ui",
-      "what": "Clean, lint, format, type-check and version commands of the web UI",
-      "why": "The command kinds do not cover rimraf dist, eslint, prettier and tsc (locust/webui/package.json:26-29 and their wrappers at package.json:11-13), nor yarn version and yarn config set, which prepare an npm publication that is commented out (.github/workflows/tests.yml:536, 544 and 550)."
+      "what": "make changelog (Makefile:41)",
+      "why": "It only prints a message that sends to generate_changelog.py."
     },
     {
       "class": "outside_repository",
@@ -5709,22 +6374,10 @@
       "why": "Vagrantfile:4 runs examples/vagrant/vagrant.sh, but the folder holds only an empty README.md and supervisord.conf. What it installs and how supervisord starts are unknown, so vagrant up has no entry."
     },
     {
-      "class": "other_kind",
-      "unit": "examples/terraform/aws",
-      "what": "Removal of the AWS machines",
-      "why": "terraform destroy --auto-approve (examples/terraform/aws/README.md:84) deletes what the example created, and no command kind covers a removal. The same holds for helm uninstall and kubectl delete in docs/kubernetes-operator.rst."
-    },
-    {
       "class": "no_login",
       "unit": "locust",
       "what": "Workers join a master without any login",
       "why": "No credential is in the client_ready message or in the ZeroMQ sockets of locust/rpc/zmqrpc.py, searched for curve, plain, username and password: whoever reaches port 5557 can register as a worker."
-    },
-    {
-      "class": "other_kind",
-      "unit": "locust",
-      "what": "Variants of the locust command shown in the documentation",
-      "why": "The option examples of docs/configuration.rst (config file, list, folder and address of locustfiles, class picker, user configuration), docs/running-without-web-ui.rst, docs/writing-a-locustfile.rst, docs/faq.rst and the locust-swarm wrapper start the same program as the entries here with other options. Only one entry for each way of running it is listed."
     }
   ]
 }
