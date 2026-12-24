@@ -48,7 +48,7 @@ from daodan.core.embedding_worker import shared_cache_dir  # noqa: E402
 FILE = repository.PROJECT  # where a command is kept, its `declared_in` (`merged`): the project file
 KINDS = ("tests", "starts", "builds")
 GRADES = {"user": "confermato", "assistant": "proposto"}
-ENV_PROFILES = ("ci", "example")  # whole-source profiles a person can pick for a slot's variables (`T3.B.35`)
+ENV_PROFILES = ("ci", "example", "kubernetes")  # whole-source profiles a person can pick for a slot's variables (`T3.B.35`)
 ENV_VALUES_FILE = "command-env-values.json"  # per-user machine cache: user-written values stay here, never in `.daodan`
 MEMORY_FILE = "run-memory.json"  # per-user machine cache: the memory a project's runs may take on this machine
 HELD: dict[str, dict] = {}  # {<project>: {"commands": [entry], "choice": {choices, author} | None}}, with no file

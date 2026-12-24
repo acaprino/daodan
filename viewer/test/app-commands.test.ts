@@ -381,6 +381,28 @@ test('the port typed for an image goes with its choice, and the field stays whil
   assert.deepEqual([slotOf(plan, other).port?.value, 'port' in sentOf(plan, other)], ['', false]);
 });
 
+test('what the Kubernetes manifests give a start is shown with its place, and what they keep is asked of the person', () => {
+  const deployed = { port: 8080, declared_in: 'k8s/web.yaml' };
+  const start = slotOf(lacking([], { deployed }));
+  assert.deepEqual([start.port?.declared, start.port?.help], ['8080', 'Dove risponde l’app nel container. Vuoto: quella di Kubernetes (k8s/web.yaml).']);
+  assert.match(start.choices[0].about, /porta 8080/);
+  assert.ok(!('port' in sentOf(lacking([], { deployed }))) && !('deployed' in sentOf(lacking([], { deployed }))));
+  const option = (value: string) => ({ id: `kubernetes:${value}`, kind: 'kubernetes' as const, source: 'skaffold.yaml (dev)', value, hidden: false, other_folder: false });
+  const items = [
+    { name: 'LOG', preselected: null, chosen: null, options: [option('info'), option('debug')] },
+    { name: 'MODE', preselected: null, chosen: null, options: [option('web')] },
+    { name: 'DB_PASSWORD', preselected: null, chosen: null, options: [], manual: 'secret' as const },
+  ];
+  const plan = lacking([{ ...doubt('variable_not_selected', 'DB_PASSWORD'), gap: 'manual_secret' }, doubt('deployment_file_missing', '/keys')], { port: 80 }, items);
+  const env = slotOf(plan, { profile: 'kubernetes', vars: {} }).variables!;
+  assert.deepEqual(env.items.map(({ name, pick }) => [name, pick]), [['DB_PASSWORD', ENV_NONE], ['LOG', ENV_NONE], ['MODE', 'kubernetes:web']]);
+  assert.equal(env.items[1].options[0].label, 'Kubernetes (skaffold.yaml (dev)): info');
+  const { fields, others, undecided } = slotOf(plan).start!;
+  assert.match(fields.DB_PASSWORD, /è un segreto/);
+  assert.match(others[0], /un file in \/keys/);
+  assert.deepEqual(undecided, ['DB_PASSWORD']);
+});
+
 test('a variable of a start nobody chose is not sent as left out, and «Non impostata» is, also after a reload', () => {
   const file = { id: 'dotenv:.env', kind: 'dotenv' as const, source: '.env', value: null, hidden: true, other_folder: false };
   const items = ['A', 'B'].map(name => ({ name, preselected: null, chosen: null, options: [file] }));

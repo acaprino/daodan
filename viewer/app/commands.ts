@@ -115,10 +115,11 @@ export const NONE = 'none';  // no command in the slot; a command's value is a l
 
 // A command in its slot: its words (the runner or the script where the project gives none); and where it comes from, with a start's port.
 const labelOf = (one: Alternative) => one.argv?.join(' ') || one.runner || one.mode || 'comando dello strumento';
-const aboutOf = (one: Alternative) => [sourceOf(one), one.port ? `porta ${one.port}` : ''].filter(Boolean).join(' · ');
+const aboutOf = (one: Alternative) => [sourceOf(one), one.port || one.deployed ? `porta ${one.port || one.deployed!.port}` : ''].filter(Boolean).join(' · ');
 
-// Environment variable picks per command slot (`T3.B.35`): whole-source profiles (`ci`, `example`), per-variable source
+// Environment variable picks per command slot (`T3.B.35`): whole-source profiles (`PROFILES`), per-variable source
 // selection, user-written custom values (sent separately and kept only on this PC, never in `.daodan`), and CI pre-steps.
+export const PROFILES: Readonly<Record<EnvProfile, string>> = { ci: 'CI', example: 'Esempio', kubernetes: 'Kubernetes' };
 export const ENV_NONE = '__none__';
 export const ENV_USER = 'user';
 export const ENV_NAME_RE = /^[A-Za-z_][A-Za-z0-9_.-]*$/;
@@ -153,6 +154,7 @@ export function envOptionLabel(option: EnvOption): string {
     const where = option.step_name ? `${option.step_name} · ${option.source}` : option.source;
     return `${scope} (${where}): ${clipValue(option.value ?? '')}`;
   }
+  if (option.kind === 'kubernetes') return `Kubernetes (${option.source}): ${clipValue(option.value ?? '')}`;
   if (option.kind === 'example') return `Esempio (${option.source}): ${clipValue(option.value ?? '')}`;
   if (option.kind === 'dotenv') {
     const scope = option.other_folder && option.folder ? ` (${option.folder})` : '';

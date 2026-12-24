@@ -237,8 +237,10 @@ disagree. `runner.py` looks for none of them. It adds only what the work itself 
 image, and reads a value the person wrote when it delivers it.
 
 **Sources of variables.** `dynamic.VARIABLE_SOURCES` lists them: the CI's jobs that declare services, the CI's test steps,
-the example files of the folder, the environment files Compose and the Dockerfiles name, and the person. Each source is a function that takes
-the command and gives names, each with where it comes from. A new source is one more function in that list.
+the example files of the folder, the environment files Compose and the Dockerfiles name, the Kubernetes manifests that run
+the start's image, and the person. Each source is a function that takes the command and gives names, each with where it
+comes from. The CI, the example files and the manifests are whole profiles, and the first of them that gives a value is
+the default. A new source is one more function in that list.
 
 **Example.** The shop's CI job declares a PostgreSQL service and sets `LOG_LEVEL=debug`. The shop's `.env.example` says
 `LOG_LEVEL=info`. Two sources give the same name, so the App shows both, with `debug` preselected. The start receives
@@ -248,7 +250,7 @@ that a CI job sets only for its tests is offered to a start and never preselecte
 | Part of the recipe | Holds | Comes from |
 | --- | --- | --- |
 | `command` | the way of starting and the technology that prepares it (`family`); the Dockerfile, context and target of an image; never the words of the command | the `starts` entry |
-| `port` | number, or none | the port the person gave for that start, else the `starts` entry |
+| `port` | number, or none; `port_declared_in` names the manifest it comes from | the port the person gave for that start, else the `starts` entry, else its Kubernetes manifests ([rule](../reference/build-tools/families/kubernetes-profiles.md#what-a-start-takes-from-the-manifests)) |
 | `variables` | names, each with its source (none where nothing chose one) and whether it has a value | Compose, `dynamic.variables_of` |
 | `files` | paths, each with what asks for it | Compose binds, the environment files the start takes |
 | `services` | names, each with the file that declares it | `dynamic.service_plans`, the Compose entry |
@@ -286,9 +288,11 @@ the observation that settles it (`settled_by`). A reason without the two does no
 | `image_port` | the port of an image that declares none | the ports of the built image |
 | `process_port` | the port of a web process that declares none | the listener that belongs to the started process |
 | `served_address` | whether a command of no stated kind serves the web | a listener, a clean exit or a live process at the deadline |
-| `variable_sources_disagree` | a variable to which two CI jobs give different values, so none is chosen | the outcome of the start without it |
-| `variable_not_selected` | a variable that a source of the folder names and nothing selects, or whose chosen source is gone (`gap: chosen_source_gone`) | the outcome of the start without it |
+| `variable_sources_disagree` | a variable to which two CI jobs, or two Kubernetes profiles, give different values, so none is chosen | the outcome of the start without it |
+| `variable_not_selected` | a variable that a source of the folder names and nothing selects, whose chosen source is gone (`gap: chosen_source_gone`), or that the manifests give and Daodan leaves to the person: a secret (`manual_secret`), a value only the cluster knows or that is not one alone (`manual_cluster`) | the outcome of the start without it |
 | `variable_not_delivered` | a variable of an example file chosen for an image: only a run with private settings gives it to the container | the outcome of the start without it |
+| `deployment_file_missing` | a file the manifests mount from a Secret or a ConfigMap; `about` is its place | the outcome of the start without it |
+| `deployment_config_missing` | a Secret or a ConfigMap that gives the start variables and is not in the project; `about` names it | the outcome of the start without it |
 | `companion_unresolved` | a service, a CI step or an example file that cannot be used as declared (`gap` says why) | the outcome of the start without it |
 
 **Example.** Two jobs of the shop's CI give `LOG_FORMAT` two different values, and Daodan chooses neither. The recipe

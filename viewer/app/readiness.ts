@@ -25,9 +25,11 @@ const PORTS: Record<string, string> = {
   served_address: 'Non è chiaro se l’app risponde a un indirizzo: si vede dopo l’avvio. Se ne ha uno, scrivi la porta.',
 };
 const VARIABLES: Record<string, string> = {
-  variable_sources_disagree: 'La CI le dà valori diversi. L’avvio prova senza: scegli tu la fonte.',
+  variable_sources_disagree: 'Le fonti le danno valori diversi. L’avvio prova senza: scegli tu la fonte.',
   variable_not_selected: 'Nessuna fonte scelta. L’avvio prova senza: se l’app si ferma, scegline una o scrivi il valore.',
   chosen_source_gone: 'La fonte scelta non c’è più. L’avvio prova senza: scegline un’altra o scrivi il valore.',
+  manual_secret: 'Nei manifesti Kubernetes è un segreto: Daodan non lo riporta. L’avvio prova senza: se serve, scrivi il valore.',
+  manual_cluster: 'Nei manifesti Kubernetes il suo valore dipende dal cluster, oppure non è uno solo. L’avvio prova senza: se serve, scrivilo.',
   variable_not_delivered: 'Questo file non arriva all’immagine. L’avvio prova senza: per darla, scrivi il valore.',
   private_settings_unavailable: 'Il file scelto non arriva all’avvio: Git lo ignora, oppure non c’è più. Scrivi il valore.',
   value_missing: 'Manca il valore.',
@@ -41,6 +43,8 @@ function othersWords({ kind, gap, about, state }: ReadinessReason): string {
     case 'variable_not_selected':
       if (gap === 'chosen_source_gone') return `La fonte scelta per ${about} non c’è più. L’avvio prova senza: se serve, scrivi il valore con «Aggiungi variabile».`;
       return `La CI calcola ${about} e Daodan non ne conosce il valore. L’avvio prova senza: se serve, scrivilo con «Aggiungi variabile».`;
+    case 'deployment_file_missing': return `In Kubernetes l’app trova un file in ${about}, che qui non c’è. L’avvio prova senza.`;
+    case 'deployment_config_missing': return `I manifesti Kubernetes prendono variabili da ${about}, che nel progetto non c’è. L’avvio prova senza: se servono, scrivile con «Aggiungi variabile».`;
     case 'value_missing': return `Manca il valore di ${about}: scrivilo con «Aggiungi variabile».`;
     case 'companion_unresolved':
       if (gap === 'chosen_step_gone') return 'Un passo della CI scelto prima non c’è più: scegli di nuovo i passi.';
@@ -68,10 +72,11 @@ const STATES: Record<ReadinessState, Pick<StartState, 'badge' | 'tone'> & { said
 // a start that needs none, as a desktop window.
 export function startPort(one: Alternative, draft: string | undefined, readiness: Readiness | null): StartPort | null {
   const doubt = readiness?.reasons.find(({ kind }) => kind in PORTS);
-  if (readiness && !doubt && !one.port && !one.given_port && draft === undefined) return null;
+  const known = one.port || one.deployed?.port;
+  if (readiness && !doubt && !known && !one.given_port && draft === undefined) return null;
   const value = draft ?? (one.given_port ? String(one.given_port) : ''), typed = value.trim(), error = portError(typed);
-  const help = doubt ? PORTS[doubt.kind] : `Dove risponde l’app nel container.${one.port ? ' Vuoto: quella dichiarata.' : ''}`;
-  return { value, declared: one.port ? String(one.port) : '', error, help, ...(typed && !error && { send: Number(typed) }) };
+  const help = doubt ? PORTS[doubt.kind] : `Dove risponde l’app nel container.${one.port ? ' Vuoto: quella dichiarata.' : one.deployed ? ` Vuoto: quella di Kubernetes (${one.deployed.declared_in}).` : ''}`;
+  return { value, declared: known ? String(known) : '', error, help, ...(typed && !error && { send: Number(typed) }) };
 }
 
 // The state of the start in view; none where the server says none (an opened file, an answer that did not come).

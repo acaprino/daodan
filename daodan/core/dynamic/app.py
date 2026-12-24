@@ -406,7 +406,7 @@ def plan(
     """
     from daodan.core import premap
     from daodan.core.commands import GRADES
-    from daodan.core.dynamic import given_port, passive_requested
+    from daodan.core.dynamic import deployment, given_port, passive_requested
 
     builds = builds_of(record)
     preselected = chosen(record)
@@ -488,8 +488,10 @@ def plan(
             )
             # the port the person gave wins: the only one an image that declares none can have before it is built
             port = given_port(entry, choices)
+            deployed = None if port else deployment.port(record, entry)
             planned_entry = {
-                **entry, **({"port": port} if port else {}), "surface": on, "family": kind, **({"build": build} if build else {}),
+                **entry, **({"port": port} if port else {}),
+                **({"port": deployed[0], "port_declared_in": deployed[1]} if deployed else {}), "surface": on, "family": kind, **({"build": build} if build else {}),
                 # A web probe is the default even for an unknown CLI. Only an actual web target requires HTTP.
                 **({("requires_http" if own or held.get(norm_root) else "surface_defaulted"): True} if on == WEB else {}),
                 "seeds": _pages(pages, root),

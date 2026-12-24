@@ -39,7 +39,7 @@ three tools; `find_modules` runs them in one container run ([step 4](../../../ar
   | `services` | the names of the `Service` objects |
   | `service_ports` | per Service, each `port` with its `targetPort` and name |
   | `service_targets` | per Service, the workloads whose pod labels hold its whole selector |
-  | `configmaps` | the `data` of each `ConfigMap`; a value whose key contains `password`, `passwd`, `secret`, `token`, `apikey` or `api_key` is `<masked>`, unless the key ends in `_path`, `_file`, `_name` or `_addr` |
+  | `configmaps` | the `data` of each `ConfigMap`, with the secrets Daodan's detector finds masked; a value it cannot mask in place, as an address with a password, is `<masked>` whole |
   | `env_from` | per workload, the ConfigMaps and Secrets its containers name in `envFrom` |
   | `env_keys` | per workload, the names of its `env` variables |
   | `artifacts` | Skaffold only: the images it builds ([card](../skaffold.md)) |
@@ -48,9 +48,31 @@ A second source, `profiles-files` (rank `reader`, same file), reads tracked Kube
 Helm folders on the host, as data. Where the same `ConfigMap` name carries different `data` in two folders, each
 folder becomes a profile fact with `tool: "kubernetes"` and the `file:line` of every key (`config_lines`).
 
+## What a start takes from the manifests
+
+Beside the profiles, the two sources state facts that the starts read and the map does not
+([ADR](../../../adr/2026-12-24-give-a-start-what-its-kubernetes-manifests-declare-only-over-an-exact-image-link.md)):
+
+- `workload_containers`: each container of a workload with its `image`, the `ports` it answers on, its literal `env`,
+  the names left to the person (`manual`, `secret` or `cluster`), the `files` mounted from a Secret or a ConfigMap and
+  the `unread` configurations that the project does not hold.
+- `image_builds`: the name a project file gives to an image it builds, with its `dockerfile` and `target` or, for Jib,
+  its `module`. Skaffold's artifacts and the Compose services with both `build` and `image` state them.
+
+`daodan/core/dynamic/deployment.py` joins the two where the names are equal without tag and digest. An image start that
+declares no port gets the one its containers answer on, and the variables become the profile `kubernetes` of
+`dynamic.variables_of`.
+
+**Example.** The shop's `skaffold.yaml` builds `web` from `web/Dockerfile`, and a Deployment runs `web` behind a Service
+whose `targetPort` is 8080. The list of commands shows port 8080 for `web/Dockerfile`, and `LOG_LEVEL=info` chosen from
+«Kubernetes». `DB_PASSWORD` comes from a Secret: the list asks the person for it.
+
+A Service's `targetPort` counts before `containerPort`, which Kubernetes treats as information. In a pod of several
+containers a numeric target counts only for the container that declares it.
+
 ## Dependencies, index and run
 
-The family restores no dependency, has no language to index in step 5 and runs nothing in step 7. Remote chart
+The family restores no dependency, has no language to index in step 5 and starts none of its workloads in step 7. Remote chart
 repositories and remote Kustomize bases are not fetched; a profile that needs one fails to render.
 
 ## What a profile contributes to the map

@@ -90,6 +90,9 @@ IDENTITY = {  # the fields that make two entries one fact, from the strictest to
     "ci_steps": (("declared_in", "tests"),),  # a step a CI job runs before the tests of an entry: the dynamic step's
     "docker_builds": (("dockerfile", "context"),),  # a Dockerfile's stages as BuildKit reads them (`dockerfile`)
     "profiles": (("profile", "tool", "declared_in"),),  # deployment/runtime profiles (`compose`, `profiles`)
+    "image_builds": (("image", "declared_in", "context", "dockerfile", "module"),),  # an image name a project file builds
+    # a container of a Kubernetes workload, with what it gives its program (`profiles`): read by `dynamic.deployment`
+    "workload_containers": (("declared_in", "profile", "tool", "workload", "container"),),
     "packages": (("ecosystem", "name", "declared_in"),),  # declared package/image signs for the stack step
     "package_graphs": (("ecosystem", "path"),),  # one native resolution per workspace manifest
     "package_origins": (("ecosystem", "path"),),  # where a folder or a requirements file takes packages from (`origins`)
@@ -637,7 +640,9 @@ def _check_rows(facts: dict) -> None:
     """Fields consumed unconditionally by the join. Matching can use additional, optional fields."""
     for facet, fields in (("units", ("kind", "root")), ("packages", ("ecosystem", "name")),
                           ("workspace", ("root", "tool")), ("excluded", ("path",)), ("command_files", ("path",)),
-                          ("package_origins", ("ecosystem", "path")), ("starts", ("root", "declared_in"))):
+                          ("package_origins", ("ecosystem", "path")), ("starts", ("root", "declared_in")),
+                          ("image_builds", ("image", "declared_in")),
+                          ("workload_containers", ("declared_in", "workload", "image"))):
         for item in facts.get(facet, ()):
             for name in fields:
                 if not isinstance(item.get(name), str) or not item[name]:

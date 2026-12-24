@@ -15,6 +15,8 @@ Zero regular expressions (`tests/test_codebase_map_patterns.py`).
 """
 from __future__ import annotations
 
+import functools
+import json
 import posixpath
 import shlex
 from collections import defaultdict
@@ -104,6 +106,129 @@ def _ascii_int(value) -> int | None:
     return int(text) if text.isascii() and text.isdigit() else None
 
 
+def _template(doc: dict[str, Any]) -> dict[str, Any]:
+    """The pod template of a workload; a Pod is its own."""
+    if _text(doc.get("kind")) == "Pod":
+        return doc
+    spec = _mapping(doc.get("spec"))
+    return _mapping(spec.get("template")) or _mapping(_mapping(_mapping(spec.get("jobTemplate")).get("spec")).get("template"))
+
+
+def _items(value) -> list[dict[str, Any]]:
+    return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
+
+
+SECRET, CLUSTER = "secret", "cluster"  # why a variable's value is left to the person
+
+
+def _configmaps(docs: list[dict[str, Any]]) -> dict[str, dict[str, str]]:
+    return {name: {key: value for key, value in _mapping(doc.get("data")).items() if isinstance(value, str)}
+            for doc in docs if _text(doc.get("kind")) == "ConfigMap"
+            and (name := _text(_mapping(doc.get("metadata")).get("name")))}
+
+
+def _project_configmaps(files: list[str], read_text) -> dict[str, dict[str, str | None]]:
+    """The ConfigMaps of the project's manifests by name, for a reference its own rendering does not hold. A key to
+    which two manifests give two values has None."""
+    found: dict[str, dict[str, str | None]] = {}
+    for rel in files:
+        if PurePosixPath(rel).suffix.lower() not in (".yaml", ".yml") or "ConfigMap" not in (text := read_text(rel)):
+            continue
+        for name, data in _configmaps(_yaml_docs(text)).items():
+            held = found.setdefault(name, {})
+            for key, value in data.items():
+                held[key] = value if held.get(key, value) == value else None
+    return found
+
+
+def _container_env(container: dict[str, Any], own: dict[str, dict[str, str]], elsewhere, secrets: dict[str, list[str]]) \
+        -> dict[str, Any]:
+    """`{env, manual, unread}`: the literal values a container gets, the names whose value the person has to write with
+    the reason (`SECRET`, `CLUSTER`), and what `envFrom` names that the project does not hold. Kubernetes' order:
+    `envFrom` first, the last of two with one name, then `env`."""
+    from daodan.core import secret_mask  # its container runner imports this source
+    env: dict[str, str | None] = {}
+    manual: dict[str, str] = {}
+    unread = []
+
+    def data(name: str) -> dict[str, str | None] | None:
+        return own[name] if name in own else elsewhere().get(name)
+
+    def give(name: str, value: str | None, why: str = CLUSTER) -> None:
+        env.pop(name, None)
+        manual.pop(name, None)
+        if value is None or "$(" in value:  # `$(NAME)` is Kubernetes' own expansion
+            manual[name] = why
+        elif secret_mask.credential(name, value):
+            manual[name] = SECRET
+        else:
+            env[name] = value
+
+    for source in _items(container.get("envFrom")):
+        prefix = _text(source.get("prefix"))
+        config, secret = _mapping(source.get("configMapRef")), _mapping(source.get("secretRef"))
+        name = _text(config.get("name")) or _text(secret.get("name"))
+        held = data(name) if config else dict.fromkeys(secrets[name]) if name in secrets else None
+        if held is not None:
+            for key, value in held.items():
+                give(prefix + key, value, CLUSTER if config else SECRET)
+        elif name and _text((config or secret).get("optional")) != "true":
+            unread.append(name)
+    for item in _items(container.get("env")):
+        name, source = _text(item.get("name")), _mapping(item.get("valueFrom"))
+        if not name:
+            continue
+        config, secret = _mapping(source.get("configMapKeyRef")), _mapping(source.get("secretKeyRef"))
+        value = (data(_text(config.get("name"))) or {}).get(_text(config.get("key"))) if config else (
+            None if source else _text(item.get("value")))
+        if value is None and _text((config or secret).get("optional")) == "true":
+            continue
+        give(name, value, SECRET if secret else CLUSTER)
+    return {"env": dict(sorted(env.items())), "manual": dict(sorted(manual.items())), "unread": sorted(set(unread))}
+
+
+def _containers(docs: list[dict[str, Any]], elsewhere, where: dict[str, str]) -> list[dict[str, Any]]:
+    """Each container of the workloads in `docs` with the ports it answers on, its variables and the files mounted from
+    a Secret or a ConfigMap (`workload_containers`), at `where` (`declared_in`, `profile`, `tool`). A Service's
+    `targetPort` is the port that counts; `containerPort` is only informative in Kubernetes, and used where no Service
+    selects the workload."""
+    own = _configmaps(docs)
+    secrets = {name: sorted({*_mapping(doc.get("data")), *_mapping(doc.get("stringData"))})
+               for doc in docs if _text(doc.get("kind")) == "Secret"
+               and (name := _text(_mapping(doc.get("metadata")).get("name")))}
+    services = [spec for doc in docs if _text(doc.get("kind")) == "Service" and (spec := _mapping(doc.get("spec")))
+                and _mapping(spec.get("selector"))]
+    found = []
+    for doc in docs:
+        workload = _text(_mapping(doc.get("metadata")).get("name"))
+        if _text(doc.get("kind")) not in WORKLOAD_KINDS or not workload:
+            continue
+        template = _template(doc)
+        pod, labels = _mapping(template.get("spec")), _mapping(_mapping(template.get("metadata")).get("labels"))
+        targets = [item.get("targetPort") or item.get("port") for spec in services
+                   if all(labels.get(key) == value for key, value in spec["selector"].items())
+                   for item in _items(spec.get("ports")) if _text(item.get("protocol")) in ("", "TCP")]
+        mounted = {_text(volume.get("name")) for volume in _items(pod.get("volumes"))
+                   if any(_mapping(volume.get(kind)) for kind in ("secret", "configMap", "projected"))}
+        containers = _items(pod.get("containers"))
+        for container in containers:
+            if not _text(container.get("image")):
+                continue
+            opened = {_text(port.get("name")): number for port in _items(container.get("ports"))
+                      if _text(port.get("protocol")) in ("", "TCP")
+                      and (number := _ascii_int(port.get("containerPort"))) is not None}
+            declared = {number for port in _items(container.get("ports")) if _text(port.get("protocol")) in ("", "TCP")
+                        and (number := _ascii_int(port.get("containerPort"))) is not None}
+            reached = {number for target in targets if (number := opened.get(target) or _ascii_int(target)) is not None
+                       and (len(containers) == 1 or number in declared)}
+            files = sorted({path for mount in _items(container.get("volumeMounts"))
+                            if _text(mount.get("name")) in mounted and (path := _text(mount.get("mountPath")))})
+            found.append({**where, "workload": workload, "container": _text(container.get("name")),
+                          "image": container["image"], "ports": sorted(reached or declared), "files": files,
+                          **_container_env(container, own, elsewhere, secrets)})
+    return found
+
+
 def _parse_k8s_manifests(text: str, docs: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     """Extract workloads (`units`), services, images, env refs and ConfigMaps from rendered Kubernetes YAML."""
     units: set[str] = set()
@@ -124,9 +249,7 @@ def _parse_k8s_manifests(text: str, docs: list[dict[str, Any]] | None = None) ->
             continue
         if kind in WORKLOAD_KINDS:
             units.add(name)
-            spec = _mapping(doc.get("spec"))
-            template = doc if kind == "Pod" else (  # a Pod is its own template
-                _mapping(spec.get("template")) or _mapping(_mapping(_mapping(spec.get("jobTemplate")).get("spec")).get("template")))
+            template = _template(doc)
             pod_spec = _mapping(template.get("spec"))
             held = _mapping(_mapping(template.get("metadata")).get("labels"))
             labels[name] = held
@@ -238,9 +361,9 @@ def _skaffold_commands(files: list[str], read_text) -> list[dict[str, Any]]:
         script = (
             "skaffold render --verbosity=error --offline=true --digest-source=none "
             f"-f {shlex.quote(fname)}{chosen} "
-            "--output=/tmp/daodan-skaffold.yaml >/dev/null && cat /tmp/daodan-skaffold.yaml"
-            " && { printf '\\036skaffold-diagnose\\n'"  # `DIAGNOSED`; its failure leaves the rendering
-            f" && skaffold diagnose --yaml-only -f {shlex.quote(fname)}{chosen} 2>/dev/null || true; }}"
+            "--output=/tmp/daodan-skaffold.yaml >/dev/null && cat /tmp/daodan-skaffold.yaml; code=$?"
+            "; printf '\\036skaffold-diagnose\\n'"  # `DIAGNOSED`: what is built is said even where the rendering fails
+            f"; skaffold diagnose --yaml-only -f {shlex.quote(fname)}{chosen} 2>/dev/null; exit $code"
         )
         out.append({
             "tool": NAME,
@@ -269,11 +392,16 @@ def _artifacts(text: str) -> list[dict[str, str]]:
             if context != WORKDIR and not context.startswith(WORKDIR + "/"):
                 continue
             rel = context[len(WORKDIR) + 1:] or "."
-            docker = item.get("docker")
+            docker, jib = item.get("docker"), item.get("jib")
             dockerfile = (_text(docker.get("dockerfile")) or "Dockerfile") if isinstance(docker, dict) else ""
+            target = _text(docker.get("target")) if isinstance(docker, dict) else ""
+            # `jib.project`: the module of a build of several, a path for Maven and `:name` for Gradle, which is no path
+            project = _text(jib.get("project")) if isinstance(jib, dict) else ""
+            module = posixpath.normpath(posixpath.join(rel, project)) if isinstance(jib, dict) and ":" not in project else ""
             found.setdefault(item["image"], {
                 "image": item["image"], "context": rel,
-                **({"dockerfile": posixpath.normpath(posixpath.join(rel, dockerfile))} if dockerfile else {})})
+                **({"dockerfile": posixpath.normpath(posixpath.join(rel, dockerfile))} if dockerfile else {}),
+                **({"target": target} if target else {}), **({"module": module} if module else {})})
     return [found[image] for image in sorted(found)]
 
 
@@ -432,11 +560,17 @@ def read(context: FactContext, described: list[NativeCommand], results: list[Com
     meta = [*sk_cmds, *ku_cmds, *hm_cmds]
 
     facts: list[dict[str, Any]] = []
+    builds: list[dict[str, Any]] = []
+    containers: list[dict[str, Any]] = []
+    elsewhere = functools.cache(lambda: _project_configmaps(files, read_text))
     gaps: list[dict[str, Any]] = [*ku_gaps, *hm_gaps]
     for cmd_meta, res in zip(meta, results):
         tool = cmd_meta["_kind"]
         prof = cmd_meta["_profile"]
         declared_in = cmd_meta["_declared_in"]
+        rendered, _, described = (res.get("stdout") or "").partition(DIAGNOSED + "\n")
+        artifacts = _artifacts(described) if tool == "skaffold" and not res.get("truncated") else []
+        builds += [{**item, "declared_in": declared_in} for item in artifacts]
         if res.get("returncode", 1) != 0:
             detail = quoted(res.get("stderr"))[-400:] or f"exit {res.get('returncode')}"
             gaps.append({
@@ -452,7 +586,6 @@ def read(context: FactContext, described: list[NativeCommand], results: list[Com
                 "detail": f"{declared_in} ({tool} profile {prof}): rendered output truncated",
             })
             continue
-        rendered, _, described = (res.get("stdout") or "").partition(DIAGNOSED + "\n")
         docs, yaml_error = _yaml_docs_checked(rendered)
         if yaml_error:
             gaps.append({
@@ -462,9 +595,10 @@ def read(context: FactContext, described: list[NativeCommand], results: list[Com
             })
             continue
         parsed = _parse_k8s_manifests(rendered, docs=docs)
-        artifacts = _artifacts(described) if tool == "skaffold" else []
+        containers += _containers(docs, elsewhere, {"declared_in": declared_in, "profile": prof, "tool": tool})
         if artifacts:
-            parsed["config"]["artifacts"] = artifacts
+            parsed["config"]["artifacts"] = [{key: item[key] for key in ("image", "context", "dockerfile") if key in item}
+                                             for item in artifacts]
         if not parsed["units"] and not parsed["config"]:
             continue
         facts.append({
@@ -475,24 +609,44 @@ def read(context: FactContext, described: list[NativeCommand], results: list[Com
             "config": parsed["config"],
         })
 
-    return _result(facts, gaps)
+    return _result(facts, gaps, builds, containers)
 
 
-def _result(facts: list[dict], gaps: list[dict]) -> dict[str, Any]:
+MASKED = "<masked>"
+
+
+def _checked(maps: list[dict[str, dict[str, str]]]) -> list[dict[str, dict[str, str]]] | None:
+    """The ConfigMaps with their secrets masked, checked at once. Where a match runs past the end of its value, as an
+    address with a password does in JSON, no part can be masked in place: each value is checked and masked whole. None
+    where the check itself fails."""
+    from daodan.core import secret_mask  # its container runner imports this source
+    checked = secret_mask.tool_result({"configmaps": maps})
+    if "configmaps" in checked:
+        return checked["configmaps"]
+    try:
+        return [{name: {key: MASKED if secret_mask.masked(json.dumps({key: value}), "tool-output.txt")["found"] else value
+                        for key, value in data.items()} for name, data in held.items()} for held in maps]
+    except Exception:  # noqa: BLE001 - whatever failed, an unchecked value does not go out
+        return None
+
+
+def _result(facts: list[dict], gaps: list[dict], builds: list[dict] = (), containers: list[dict] = ()) -> dict[str, Any]:
     """Compare the original overlays first, then check all published ConfigMaps for secrets at once."""
     configs = [fact["config"] for fact in facts if fact["config"].get("configmaps")]
     if configs:
-        from daodan.core import secret_mask  # its container runner imports this source
-        checked = secret_mask.tool_result({"configmaps": [config["configmaps"] for config in configs]})
-        if "configmaps" in checked:
-            for config, maps in zip(configs, checked["configmaps"], strict=True):
+        checked = _checked([config["configmaps"] for config in configs])
+        if checked is not None:
+            for config, maps in zip(configs, checked, strict=True):
                 config["configmaps"] = maps
         else:
+            from daodan.core import secret_mask
             for config in configs:
                 del config["configmaps"]
                 config.pop("config_lines", None)
             gaps.append({"kind": "source_unavailable", "detail": secret_mask.UNAVAILABLE})
-    return {"facts": {"profiles": facts} if facts else {}, **({"gaps": gaps} if gaps else {})}
+    found = {"profiles": facts, "image_builds": [one for at, one in enumerate(builds) if one not in builds[:at]],
+             "workload_containers": list(containers)}
+    return {"facts": {facet: rows for facet, rows in found.items() if rows}, **({"gaps": gaps} if gaps else {})}
 
 
 def _compose_configmaps_with_lines(text: str) -> list[tuple[str, dict[str, str], dict[str, int]]]:
@@ -563,6 +717,10 @@ def read_files(context) -> dict[str, Any] | None:
     dir_workloads: dict[str, set[str]] = defaultdict(set)
     dir_services: dict[str, set[str]] = defaultdict(set)
     dir_images: dict[str, dict[str, list[str]]] = defaultdict(dict)
+    dir_docs: dict[str, list[tuple[str, dict[str, Any]]]] = defaultdict(list)
+
+    containers: list[dict[str, Any]] = []
+    elsewhere = functools.cache(lambda: _project_configmaps(files, read_text))
 
     tfvars: list[str] = [
         rel for rel in excluded_paths
@@ -593,7 +751,9 @@ def read_files(context) -> dict[str, Any] | None:
         text = read_text(rel)
         if "apiVersion:" not in text or "kind:" not in text:
             continue
-        parsed = _parse_k8s_manifests(text)
+        docs = _yaml_docs(text)
+        parsed = _parse_k8s_manifests(text, docs=docs)
+        dir_docs[folder] += [(rel, doc) for doc in docs]
         dir_workloads[folder].update(parsed["units"])
         dir_services[folder].update(parsed["config"].get("services") or ())
         for wname, imgs in (parsed["config"].get("images") or {}).items():
@@ -651,9 +811,14 @@ def read_files(context) -> dict[str, Any] | None:
                 ),
             })
 
-    if not facts and not gaps:
+    for folder, held in sorted(dir_docs.items()):  # a folder is what `kubectl apply -f` takes at once
+        file_of = {_text(_mapping(doc.get("metadata")).get("name")): rel for rel, doc in held
+                   if _text(doc.get("kind")) in WORKLOAD_KINDS}
+        containers += [{**one, "declared_in": file_of[one["workload"]]} for one in _containers(
+            [doc for _, doc in held], elsewhere, {"profile": PurePosixPath(folder).name or "default", "tool": "kubernetes"})]
+    if not facts and not gaps and not containers:
         return None
-    return _result(facts, gaps)
+    return _result(facts, gaps, containers=containers)
 
 
 class _FilesReader:
