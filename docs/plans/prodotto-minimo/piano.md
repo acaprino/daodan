@@ -4,7 +4,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 **Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json), i [difetti e le verifiche di W2](#difetti-e-verifiche-di-w2) e il [confronto delle 20 chiamate](#confronto-delle-20-chiamate). La [verifica D03.2b](../../../benchmarks/stack-coverage/ownership.md) distingue i moduli osservati in Kiri dalle attribuzioni della scansione rapida. La sezione 3 riporta la sequenza delle attività principali.
 
-**Avanzamento al 24 dicembre 2026.** Il [registro](ciclo/registro.json) conta 61 attività principali completate su 63 del prodotto minimo (59 su 60 originali più D07.9 e D16.4; restano solo la corsa unica di candidatura D28.6 e il rilascio D28.5 in W5). [W0](../../../benchmarks/minimum-product/w0.md), W1, W2 e W4 hanno superato le verifiche di uscita. W4 ha verificato in anticipo i [due flussi guidati](../../../benchmarks/minimum-product/web-flows.md) e il [confronto delle 20 chiamate](../../../benchmarks/minimum-product/w4-calls.md). W3 ha completato tutte le sue 14 attività (inclusa [D07.9](../../../benchmarks/minimum-product/pilot.md#d079--classification-of-the-21-pilot-targets-and-candidate-run-profile)): il suo cancello resta aperto in attesa della corsa di candidatura D28.6. La [revisione del 24 dicembre](#15-revisione-del-24-dicembre-2026) confronta ogni cancello con le sue prove e descrive la strada che resta.
+**Avanzamento al 24 dicembre 2026.** Il [registro](ciclo/registro.json) conta 62 attività principali completate su 63 del prodotto minimo (59 su 60 originali più D07.9, D16.4 e [D28.6](../../../benchmarks/minimum-product/README.md#d286--single-candidate-measurement-at-fa44b825f-24-december-2026); resta solo il rilascio D28.5 in W5, in attesa delle correzioni `DR-D28` emerse dalla corsa di candidatura). [W0](../../../benchmarks/minimum-product/w0.md) e W1 restano passati; W2, W3 e W4 sono stati rigiudicati al giro 119 sul commit candidato `fa44b825f` e restano aperti per i rilievi `R-0017`–`R-0023` (il difetto JDK 27 in `container_runner.py` su `actual`, `klaxon` e `javapoet`, il timeout a `1.800 s` di `lldap`, la scelta Python `3.15.3` sul backend di Paperless, i due rilievi W4 su `F8` e `system_map._reachable` e l'allineamento delle fixture fuori da Verify dopo le PR #221, #229 e D28.3), mentre i [due flussi guidati W4](../../../benchmarks/minimum-product/web-flows.md#candidate-repeat-at-fa44b825f-on-24-december-2026-d286), l'[isolamento Kiri sul gateway trasparente](../../../benchmarks/minimum-product/isolation.md#d286--candidate-repeat-on-the-transparent-gateway-at-fa44b825f-24-december-2026), gli avvisi di sicurezza, i segreti e i `827/827` record di lacune spiegate sono verdi su `fa44b825f`. La [revisione del 24 dicembre](#15-revisione-del-24-dicembre-2026) confronta ogni cancello con le sue prove e descrive la strada che resta.
 
 **Riepilogo storico del 21 dicembre 2026.** W0 era in attesa della pre-release, poi pubblicata lo stesso giorno. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. W2 ha completato 8 attività principali su 12. La [PR #155](https://github.com/acaprino/daodan/pull/155) documenta i [risultati sui moduli](../../../benchmarks/module-discovery/w2/README.md) e le [prove sui passi 4–6](../../../benchmarks/minimum-product/w2.md). La [PR #158](https://github.com/acaprino/daodan/pull/158) completa D04.6. La [PR #159](https://github.com/acaprino/daodan/pull/159) completa D05.2. Restano quattro verifiche sui moduli. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 applica la definizione di modulo del proprietario. In W6 resta da verificare la prova indipendente dei due casi di D17.1. D17.2 deve poi produrre e verificare i rapporti prima che partano D17.3 e D17.4.
 
@@ -375,8 +375,8 @@ Le quattro righe con il numero a lettera (41a, 50a, 59a e 69a) sono le attività
 | 57 | D13.2 Recupero quando il grafo supera il limite | W5 | correzione | D13.1 |  | Fatta · PR #163 e #167 |
 | 58 | D28.3 Semplificazione | W5 | correzione | Cancello W2, D07.9, DR-D17, DR-D22 |  | Fatta il 24 dicembre |
 | 59 | D28.4 Governo e orchestrazione | W5 | correzione | D10.3, DR-D12, DR-D22 |  | Fatta |
-| 59a | D28.6 Misurare la candidata al rilascio (nuova) | W5 | misura | D07.9, D28.3, DR-D25, DR-D28 | Sì | Da fare · accettata il 24 dicembre |
-| 60 | D28.5 Release del prodotto minimo | W5 | rilascio | Tutte le attività W0–W5 |  | Da fare · aspetta D28.6 |
+| 59a | D28.6 Misurare la candidata al rilascio (nuova) | W5 | misura | D07.9, D28.3, DR-D25, DR-D28 | Sì | Fatta il 24 dicembre · `fa44b825f` |
+| 60 | D28.5 Release del prodotto minimo | W5 | rilascio | Tutte le attività W0–W5 |  | Da fare · aspetta correzioni DR-D28 sui cancelli W2–W4 |
 | 61 | D17.1 Due casi di review con difetti noti | W6 | misura | Nessuna |  | PR #138 unita il 20 dicembre · aspetta la tua risposta sulla prova indipendente |
 | 62 | D17.2 Assegnazioni, copertura e costo della review | W6 | misura | D17.1 | Su richiesta | Da fare |
 | 63 | D17.3 Difetti rilevati con e senza mappa | W6 | misura | D17.2 | Su richiesta | Da fare |
@@ -756,8 +756,8 @@ Stato dell'area nel foglio: Nuova. Attività: 6, di cui 6 nel prodotto minimo.
 | 6 | D28.2 Inventario dei rilievi aperti (nuova) | W1 | misura | Nessuna | Fatta |
 | 58 | D28.3 Semplificazione (nuova) | W5 | correzione | Cancello W2, D07.9, DR-D17, DR-D22 | Fatta il 24 dicembre |
 | 59 | D28.4 Governo e orchestrazione (nuova) | W5 | correzione | D10.3, DR-D12, DR-D22 | Fatta |
-| 59a | D28.6 Misurare la candidata al rilascio (nuova) | W5 | misura | D07.9, D28.3, DR-D25, DR-D28 | Da fare · accettata il 24 dicembre |
-| 60 | D28.5 Release del prodotto minimo (nuova) | W5 | rilascio | Tutte le attività W0–W5 | Da fare · aspetta D28.6 |
+| 59a | D28.6 Misurare la candidata al rilascio (nuova) | W5 | misura | D07.9, D28.3, DR-D25, DR-D28 | Fatta il 24 dicembre · `fa44b825f` |
+| 60 | D28.5 Release del prodotto minimo (nuova) | W5 | rilascio | Tutte le attività W0–W5 | Da fare · aspetta correzioni DR-D28 sui cancelli W2–W4 |
 
 ### 29 Mappa del flusso applicativo · `daodan-mappa-flusso`
 
@@ -3933,7 +3933,7 @@ W5 chiude il prodotto minimo: le superfici dicono la stessa cosa, nessun segreto
 
 **Cancello di uscita.** La scheda di D28.1 è tutta verde. App, CLI e MCP danno lo stesso esito sugli stessi dati. Nessun segreto di prova esce in chiaro da prompt, MCP, log, rapporti ed esportazioni. La release del prodotto minimo è pubblicata con wheel e zip della stessa versione.
 
-**Revisione del 24 dicembre.** Restano D28.6 e D28.5 (D16.4 e D28.3 sono chiuse il 24 dicembre; D16.4 e D28.6 sono accettate nel prodotto minimo con DR-D27 e DR-D25). Corse a pagamento: una, la corsa di candidatura (D28.6); D13.1 ha misurato nella sessione cloud, senza corsa a pagamento. D28.3 passa dopo D07.9 e prima della corsa di candidatura (DR-D29, decisa il 24 dicembre): così la candidata si misura una volta sola, sul codice che esce. La release (D28.5) viene dopo D16.4 e D28.6, con il driver automatico della finestra Windows nel flusso di release (DR-D30). La sequenza è nella [strada che resta](#la-strada-che-resta-fino-alla-release).
+**Revisione del 24 dicembre.** Resta solo D28.5 (D16.4, D28.3 e D28.6 sono chiuse il 24 dicembre; D16.4 e D28.6 sono accettate nel prodotto minimo con DR-D27 e DR-D25; D28.5 attende il lotto correttivo `DR-D28` sui rilievi `R-0017`–`R-0023` emersi da D28.6). Corse a pagamento: una, la corsa di candidatura (D28.6); D13.1 ha misurato nella sessione cloud, senza corsa a pagamento. D28.3 passa dopo D07.9 e prima della corsa di candidatura (DR-D29, decisa il 24 dicembre): così la candidata si misura una volta sola, sul codice che esce. La release (D28.5) viene dopo D16.4 e D28.6, con il driver automatico della finestra Windows nel flusso di release (DR-D30). La sequenza è nella [strada che resta](#la-strada-che-resta-fino-alla-release).
 
 **Prima di partire.** DR-D17 e DR-D22 sono decise su tua delega. DR-D12 è già presa con l’ADR del 14 dicembre. D28.3 riusa anche DR-D16 e DR-D18, già date in W4 e W2.
 
@@ -4629,7 +4629,8 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | D07.9; D28.3; DR-D25 e DR-D28 (decise il 24 dicembre) |
 | Sblocca | D28.5; il giudizio dei cancelli di W2, W3 e W4 sul commit della candidata |
 | Corsa a pagamento | Sì: una corsa su Modal, che parte solo su tua richiesta. Girano su Modal solo i lanci che chiedono Kiri |
-| Stato | Da fare. Accettata il 24 dicembre 2026 con DR-D25 e DR-D28 |
+| Stato | Fatta il 24 dicembre 2026 (accettata lo stesso giorno con DR-D25 e DR-D28) |
+| Esito | Fatta il 24 dicembre 2026 sul commit candidato `fa44b825fc433c6ef55349ce79f1f63f29440716` (Verify `51672056225` verde, 17 corse Modal, `20.344,93 s` di VM Kiri e `325,99 min` interni in Kiri, zero chiamate LLM): compilata l'[intera scheda](../../../benchmarks/minimum-product/README.md#d286--single-candidate-measurement-at-fa44b825f-24-december-2026) (`827/827` lacune strutturate spiegate), rigiudicati W2, W3 e W4 al giro 119 e aperti i rilievi `R-0017`–`R-0023` per il lotto correttivo `DR-D28` prima di D28.5 |
 | Origine | Rilievo R-0003 del registro, nato dalla [revisione del 24 dicembre](#la-strada-che-resta-fino-alla-release). Una scheda nata da un rilievo non ha un prompt |
 
 **Obiettivo.** Misurare una volta sola, su un commit fermo di `develop`, tutto ciò che la scheda del prodotto minimo dichiara, così che ogni riga abbia numeratore, denominatore, commit e corsa della stessa candidata.
@@ -4664,11 +4665,11 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Ogni riga della scheda ha numeratore, denominatore, commit e corsa
-- [ ] I cancelli di W2, W3 e W4 sono giudicati sul commit della candidata
-- [ ] Il tempo dei test dei rilievi senza Kiri è scritto, per decidere se entrano in Verify
-- [ ] Il costo è scritto in secondi di VM e minuti di Kiri
-- [ ] Ogni rilievo della deep review del 24 dicembre ha elenco, test e stato, senza riaprire D28.2
+- [x] Ogni riga della scheda ha numeratore, denominatore, commit e corsa ([scheda D28.6 a `fa44b825f`](../../../benchmarks/minimum-product/README.md#d286--single-candidate-measurement-at-fa44b825f-24-december-2026))
+- [x] I cancelli di W2, W3 e W4 sono giudicati sul commit della candidata (`giro: 119` in [`registro.json`](ciclo/registro.json), con i rilievi `R-0017`–`R-0023` aperti per le correzioni `DR-D28` prima di `D28.5`)
+- [x] Il tempo dei test dei rilievi senza Kiri è scritto, per decidere se entrano in Verify (`24,72 s` per i 273 test dei 10 file W2–W5 in [`ap-0hdZCQNDFnpf8Dte1FL4Rt`](https://modal.com/apps/alfio-caprino/main/ap-0hdZCQNDFnpf8Dte1FL4Rt))
+- [x] Il costo è scritto in secondi di VM e minuti di Kiri (`20.344,93 s` di VM Kiri e `19.559,44 s` = `325,99 min` interni in Kiri su 12 lanci, di cui `85,32 min` nel pilota `base-1` + retry `lldap`; `21.051,62 s` totali inclusi i 5 container regolari)
+- [x] Ogni rilievo della deep review del 24 dicembre ha elenco, test e stato, senza riaprire D28.2 ([`findings.md`](../../../benchmarks/minimum-product/findings.md#d286--candidate-execution-of-d282-and-24-december-review-tests-at-fa44b825f): `79/89` marcatori `D28.2` in perimetro verdi + `3` `F10` `xfail` W7, `111/115` test aggiunti il 24 dicembre verdi)
 
 ### 60 · D28.5 · Release del prodotto minimo
 

@@ -392,3 +392,22 @@ For each entry in `PINS`, initialise a bare repository at `<objects>/<owner>` an
 the listed commit with `git -C <objects>/<owner> fetch --depth 1 https://github.com/<owner>/<repo>.git <sha>`.
 Run `python -I -B benchmarks/module-discovery/transfer.py <objects>` in Daodan's environment.
 The first row uses the same four original pins with the reader from `0e0305522`.
+
+## Candidate full comparison at `fa44b825f` on 24 December 2026 (`D28.6`)
+
+[Modal run](https://modal.com/apps/alfio-caprino/main/ap-6YvaKCLZkVIj3srHNz0mUQ) · [15 project records](candidate-final.jsonl) · `8,130` VM seconds (`7,546.9` s inside the 45 passes)
+
+Measured under `DR-D25` against the 24 December `examples/<case>/graph.json` references on all 15 pinned commits (`3` full repeats each, `--parallel 4`):
+
+| Measure | W2 (`a6e1af6b8`, W1 refs) | Candidate (`fa44b825f`, 24 Dec refs) |
+| --- | ---: | ---: |
+| Completed full runs | 44 / 45 | **45 / 45** (`3/3` on Polar in `360 s`, `402 s`, `513 s`) |
+| Projects identical across all 3 runs | 14 / 15 | **15 / 15** |
+| Unit precision | 311 / 398 | **317 / 397** (`0` duplicates, `80` extra) |
+| Unit recall | 311 / 321 | **317 / 329** |
+| Link precision | 587 / 701 | **587 / 700** |
+| Link recall | 587 / 763 | **587 / 786** (`+20` expected Maven `<parent>` edges in `pdfsam`, `C09`) |
+| Correct file assignments | 21,450 / 21,802 (`352` wrong) | **21,512 / 21,825** (`313` wrong) |
+| Structured gaps with a cause (`DR-D26`) | — | **`257 / 257` `module_gaps` and `481 / 481` `premap.gaps`** on the 15 first maps (`2,214 / 2,214` across all 45 runs) |
+
+Fourteen of the 15 projects preserved every previously matched unit and link (with `kuvasz` gaining `+1` unit `6/8 -> 7/8` and cutting wrong file owners from `77` to `25`, and `bruno`, `bank-of-anthos` and `kotaemon` reflecting the 23 December `examples/` intake updates). **One project regressed (`R-0017`):** `actual` dropped from `17/18` to `15/18` units (`31/31 -> 30/31` links, `13 -> 35` wrong files) because `packages/mobile-client/android` failed `gradle settings` with `Unsupported class file major version 71` when `container_runner.py` (`2987079d2`) installed `mise` `java@latest` (JDK 27) instead of Temurin JDK 17. That single root cause also explains the `javapoet` and `klaxon` pre-map failures in the 20-call panel and keeps W2 open for `DR-D28` repair before `D28.5`.

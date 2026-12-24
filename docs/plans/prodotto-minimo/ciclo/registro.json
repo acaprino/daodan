@@ -91,41 +91,31 @@
     "W1"
    ],
    "cancello": "Soglie dei passi 1–6 superate; test dei rilievi F3 e F7 verdi senza xfail; F12 e F13 ricevono un test verde; nessun caso prima corretto ora sbagliato. D05.2 documenta le 20 chiamate di D05.1 con zero false certezze statiche e copertura separata per gruppo.",
-   "stato": "passato",
+   "stato": "aperto",
    "giudizio": {
-    "giro": 37,
-    "data": "2026-12-22",
-    "passato": true,
+    "giro": 119,
+    "data": "2026-12-24",
+    "passato": false,
     "parti": [
      {
-      "testo": "Inventario e letture",
+      "testo": "Inventario, letture e confronti incrementali",
       "stato": "provata",
-      "prova": "benchmarks/minimum-product/README.md. 15/15 e 23/23, 72/72 confronti incrementali, tre interruzioni con stato conservato."
+      "prova": "15/15 inventario, 23/23 letture (ap-GxbmNKm7prgDh9SeYUaHHo), 72/72 incrementali e 3/3 interruzioni (ap-01RilqIsf9VYtNX3OhHQCj) su fa44b825f."
      },
      {
-      "testo": "Stack per sito e modulo",
+      "testo": "Stack per sito e modulo e ingressi",
       "stato": "provata",
-      "prova": "benchmarks/minimum-product/w2.md#reviewed-stack-labels. Tutti i 234 pin selezionati invariati. 182/182 siti corretti conservati, 78/78 attribuzioni confermate. Sul pannello moduli precisione 14/14, richiamo 14/26, 25 attribuzioni sospese."
-     },
-     {
-      "testo": "Moduli e appartenenza dei file",
-      "stato": "provata",
-      "prova": "benchmarks/module-discovery/w2/README.md. Rapida 45/45 e completa 44/45 contro 43/45. Nessun calo sulle misure appaiate. Due unità spurie rimosse, 27 file corretti, tre legami uv e tredici Maven recuperati senza i tredici errati. Polar ha due mappe complete uguali."
+      "prova": "234/234 pin e service-registry verificati (ap-GxbmNKm7prgDh9SeYUaHHo); 5/5 rotte, 3/3 listener Linkding, 0/3 pagine Next 14.2.3 (ap-01RilqIsf9VYtNX3OhHQCj, ap-Xt41O43zW7Qg1ieg8SfaCl)."
      },
      {
       "testo": "CI e rilievi F3, F7, F12 e F13",
       "stato": "provata",
-      "prova": "benchmarks/minimum-product/w2.md#w2-verdict. 197 dichiarazioni mantenute, 165 controlli superati con --runxfail, 7 prove Kiri fuori da questa selezione."
+      "prova": "33/33 marcatori W2 di D28.2 verdi senza xfail (24 in test_findings_ci.py, 4 in test_findings_ci_conditions.py, 5 in test_findings_premap.py) più 21/21 test ordinari in test_findings_perimeter.py (ap-0hdZCQNDFnpf8Dte1FL4Rt)."
      },
      {
-      "testo": "Venti chiamate e dieci controlli",
-      "stato": "provata",
-      "prova": "benchmarks/minimum-product/w2.md#calls-d052. Conservate 9/10 dirette e 10/10 omissioni. Esaminati i dieci dispatch, zero certezze prive di prova."
-     },
-     {
-      "testo": "Ingressi",
-      "stato": "provata",
-      "prova": "benchmarks/minimum-product/w2.md#entries-d062. 5/5 rotte distinte anche nel grafo, 3/3 eventi recuperati. 0/3 pagine, Next 14.2.3 senza typegen."
+      "testo": "Moduli, 20 chiamate statiche e non-regressione su fa44b825f",
+      "stato": "manca",
+      "prova": "45/45 mappe complete e 15/15 identiche (317/329 unità, 587/786 legami, ap-6YvaKCLZkVIj3srHNz0mUQ) e 0/20 false certezze (ap-rRQSiJVDi3cKntwg5uUI5y), ma container_runner.py (2987079d2) installa java@latest JDK 27 (class file 71) facendo perdere 2 unità Gradle Android su actual e gli indici scip-java/kotlin su javapoet e klaxon (7/10 dirette vs 9/10, R-0017), più 3 test unitari del 24/12 falliti fuori da Verify (R-0023)."
      }
     ],
     "comando_corsa": "",
@@ -143,29 +133,29 @@
    "cancello": "Sul profilo automatico del pilota ogni obiettivo di D07.1 ha un esito, una causa scritta e una classe: raggiunto, regressione, difetto di Daodan visto in più progetti, limite dell’ambiente o dell’osservatore, fuori dal perimetro della sezione 1.1, chiede la persona, conservato per il modello o per una scelta esplicita (decisione del 22 dicembre), solo questo progetto. Nessun obiettivo resta in regressione, in difetto comune o senza causa. Nessun obiettivo raggiunto in una corsa precedente alle stesse revisioni e con lo stesso profilo è perso senza una decisione scritta. Gli obiettivi nelle altre classi restano nel denominatore come lacune dichiarate e non fermano il cancello. Test dei rilievi F2, F4, F5, F6 e F11 verdi senza xfail; F15 riceve un test verde. D07.3 e D07.4 documentano la copertura dinamica delle stesse 20 chiamate e i recuperi rispetto a W2, con zero false certezze e una traccia per ogni osservazione.",
    "stato": "aperto",
    "giudizio": {
-    "giro": 89,
-    "data": "2026-12-23",
+    "giro": 119,
+    "data": "2026-12-24",
     "passato": false,
     "parti": [
      {
-      "testo": "Tutti gli obiettivi di D07.1 nei cinque progetti. Restano 2 obiettivi di test superati su 15 e 1 avvio verificato su 6.",
+      "testo": "Isolamento Kiri e host sul gateway trasparente, webview W3 e decisioni scritte su Healthchecks e Alacritty",
+      "stato": "provata",
+      "prova": "10/10 RealEngineSmokeTest su Kiri 0.3.2 (ap-8BnXtkxGq8L6PZIntR0gZK), 354 controlli trappola host senza marcatori (ap-fvnTZCiHzAnAM78M9rsp6l), 3/3 Chromium/Electron/Tauri (ap-d05ErfVZwXOhrXgfM2jqCq), 3/3 CI_PACKAGES (ap-lkPnBwET84EVbiZ7lQb5pR), visita desktop attiva (ap-sxlcwutkMZQisEsPwr9CaD) e decisioni in benchmarks/minimum-product/pilot.md."
+     },
+     {
+      "testo": "Pilota base-1 sui cinque progetti senza regressioni non decise (DR-D24)",
       "stato": "manca",
-      "prova": "benchmarks/minimum-product/w3.md#exit-check-on-23-december-2026"
+      "prova": "3/15 suite e 1/6 avvio ready conservati sui 4 progetti completati (ap-8jkHCuz83HZz0McciItcKH), ma lldap va in timeout a 1.800,6 s Kiri (exit -1) sia nel lotto sia in --only lldap (ap-HZvzNoI5K5iz1uXHXhEj7i, R-0018, contro 1.062,0 s a 6b2966fe0) e pytest backend di paperless-ngx sceglie ancora Python 3.15.3 (exit 4, R-0019)."
      },
      {
-      "testo": "Motivi dei mancati avvii e condizioni delle prove separate.",
-      "stato": "provata",
-      "prova": "benchmarks/minimum-product/w3.md#exit-check-on-23-december-2026"
+      "testo": "Test dei rilievi F2, F4, F5, F6, F11 e F15 verdi senza xfail su fa44b825f",
+      "stato": "manca",
+      "prova": "F2 Kiri (7/7), F11 Kiri (4/4) e F6 Kiri (4/4) verdi, ma 7 test in test_findings_execution.py (F4/F5) e 1 controllo in test_findings_selection.py:362 richiedono approvazione per github.com:443 sotto PR #221 (ap-d05ErfVZwXOhrXgfM2jqCq), 3 casi in test_kiri_dotenv.py:207 falliscono su port di PR #229 (ap-3eBLtHl454JORZeM0JJnb1) e 2 stub non-Kiri falliscono in test_findings_system_packages.py:197 e test_findings_outcomes.py:122 (ap-0hdZCQNDFnpf8Dte1FL4Rt, R-0020)."
      },
      {
-      "testo": "F2, F4, F5, F6, F11 e F15. Passano 63 casi su 63, senza xfail.",
-      "stato": "provata",
-      "prova": "benchmarks/minimum-product/w3.md#exit-check-on-23-december-2026"
-     },
-     {
-      "testo": "Venti siti. Ogni osservazione ha una traccia. Quattro recuperi su undici rispetto a W2.",
-      "stato": "provata",
-      "prova": "benchmarks/minimum-product/pilot.md#recorded-calls-on-23-december-2026"
+      "testo": "Copertura dinamica delle 20 chiamate con zero false certezze",
+      "stato": "manca",
+      "prova": "Zero false certezze (0/20) e 4/20 siti confermati su chi e tinyxml2 (ap-FTAqkBKjqSZYF6IcvzSsZL), ma javapoet e klaxon perdono 4 siti dinamici (no-suite) per il difetto JDK 27 di container_runner.py (R-0017) e Clean.Architecture.FunctionalTests resta not_started su ardalis-cleanarchitecture."
      }
     ],
     "comando_corsa": "",
@@ -181,31 +171,31 @@
     "W3"
    ],
    "cancello": "Robot Shop e Linkding provati dal gesto all’effetto, con un controllo negativo; la mappa a fine analisi accetta le risposte valide; test F8 e F9 verdi. D08.2 e D08.3 confrontano le stesse 20 chiamate in W2, W3 e W4 con fonti, copertura e zero false certezze nel grafo.",
-   "stato": "passato",
+   "stato": "aperto",
    "giudizio": {
-    "giro": 71,
-    "data": "2026-12-22",
-    "passato": true,
+    "giro": 119,
+    "data": "2026-12-24",
+    "passato": false,
     "parti": [
      {
-      "testo": "Robot Shop e Linkding dal gesto al dato con perdita controllata",
+      "testo": "Robot Shop e Linkding dal gesto al dato con controllo negativo sulla candidata",
       "stato": "provata",
-      "prova": "benchmarks/minimum-product/web-flows.md e benchmarks/minimum-product/results/web-flows.jsonl · 2/2 flussi, 2/2 controlli validi."
+      "prova": "2/2 flussi guidati e 2/2 controlli negativi verdi al primo tentativo su fa44b825f (ap-3gGbUQk1Bx0DADW5Yx7mCn in 77 s, ap-yMCRiOyNJ3aJl3SvB1sHUh in 94 s, benchmarks/minimum-product/results/web-flows.jsonl)."
      },
      {
-      "testo": "Risposte valide conservate nella mappa finale",
-      "stato": "provata",
-      "prova": "tests/test_map_refused_answers.py · https://modal.com/apps/alfio-caprino/main/ap-34o8TOUBlYfacPHmtscdTb"
+      "testo": "Risposte valide conservate nella mappa finale (test_map_refused_answers.py)",
+      "stato": "manca",
+      "prova": "5 test falliti in tests/test_map_refused_answers.py su fa44b825f per KeyError: 'prodotto' in daodan/core/system_map.py:523 (_reachable), KeyError: 'nodes' alla riga 210 e stato 'incomplete' alla riga 330 (ap-Xt41O43zW7Qg1ieg8SfaCl, R-0022)."
      },
      {
       "testo": "F8 e F9 superati senza xfail",
-      "stato": "provata",
-      "prova": "tests/test_findings_model_tasks.py e tests/test_findings_pipeline.py · https://modal.com/apps/alfio-caprino/main/ap-34o8TOUBlYfacPHmtscdTb"
+      "stato": "manca",
+      "prova": "F9 e test_findings_reuse.py verdi (ap-0hdZCQNDFnpf8Dte1FL4Rt), ma tests/test_findings_model_tasks.py::test_a_partial_host_review_does_not_rerun_find_modules_forever (F8) fallisce con calls == 3 (ap-01RilqIsf9VYtNX3OhHQCj, R-0021)."
      },
      {
-      "testo": "Confronto delle 20 chiamate con provenienza, copertura e zero false certezze",
-      "stato": "provata",
-      "prova": "benchmarks/minimum-product/w4-calls.md · 14 siti con prova. https://modal.com/apps/alfio-caprino/main/ap-34o8TOUBlYfacPHmtscdTb"
+      "testo": "Confronto delle 20 chiamate nel grafo con zero false certezze e conservazione della copertura",
+      "stato": "manca",
+      "prova": "Zero false certezze (0/20) e test_edited_calls.py verde (ap-Xt41O43zW7Qg1ieg8SfaCl), ma l'unione scende da 14/20 a 9/20 (7/10 dirette, 2/10 dispatch) per l'assenza dei modelli pre-map JVM su javapoet e klaxon (R-0017) e il mancato avvio di FunctionalTests su Ardalis."
      }
     ],
     "comando_corsa": "",
@@ -4477,38 +4467,66 @@
     "DR-D28"
    ],
    "corsa": "si",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
    "nota": "24 dicembre 2026. Nasce dal rilievo R-0003 nella revisione dopo W0–W4. Accettata dal proprietario il 24 dicembre con DR-D25 e DR-D28: è nel prodotto minimo. Una corsa completa; un caso perso si rifà da solo con `--only`, al massimo due volte; ripete le prove di isolamento D10.1 e D10.2 sul gateway trasparente.",
    "criteri": [
     {
      "testo": "Ogni riga della scheda ha numeratore, denominatore, commit e corsa",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/README.md#d286--single-candidate-measurement-at-fa44b825f-24-december-2026 compila tutte le 8 righe sul commit fa44b825fc433c6ef55349ce79f1f63f29440716 con Verify 51672056225 verde, incluso il conteggio DR-D26 delle lacune con causa (827/827 nei record principali; 2.214/2.214 sulle 45 mappe)."
     },
     {
      "testo": "I cancelli di W2, W3 e W4 sono giudicati sul commit della candidata",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Giudizi aggiornati al giro 119 su fa44b825f per W2, W3 (testo DR-D24) e W4 in docs/plans/prodotto-minimo/ciclo/registro.json e benchmarks/minimum-product/{w2,w3,w4}.md: tutti e tre restano aperti (passato: false) per i rilievi R-0017..R-0023 da chiudere sotto DR-D28 prima di D28.5."
     },
     {
      "testo": "Il tempo dei test dei rilievi senza Kiri è scritto, per decidere se entrano in Verify",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "24,72 s di pytest (273 test: 271 passati, 2 falliti, 12 deselezionati) sui 10 file tests/test_findings_*.py senza Kiri con --durations=0 in https://modal.com/apps/alfio-caprino/main/ap-0hdZCQNDFnpf8Dte1FL4Rt (benchmarks/minimum-product/README.md#non-kiri-findings-execution-time-criterion-3-for-verify)."
     },
     {
      "testo": "Il costo è scritto in secondi di VM e minuti di Kiri",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/README.md#full-cost-of-d286-criterion-4: 20.344,93 s di VM Kiri (339,08 min) e 19.559,44 s interni in Kiri (325,99 min, di cui 85,32 min nel pilota base-1 + retry lldap) su 12 lanci VM, più 706,69 s su 5 container regolari (totale 21.051,62 s su 17 corse Modal, zero chiamate LLM)."
     },
     {
      "testo": "Ogni rilievo della deep review del 24 dicembre ha elenco, test e stato, senza riaprire D28.2",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/findings.md#d286--candidate-execution-of-d282-and-24-december-review-tests-at-fa44b825f: inventario intatto a 1f43562d3, stato dei 92 marcatori D28.2 (79/89 verdi, 10 falliti, 3 F10 xfail W7) e delle 115 funzioni di test aggiunte il 24 dicembre in 70e97e0e7, b487a90ef, e7bbd476e e b5f74eb63 (111/115 verdi, 4 fallite)."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "fa44b825fc433c6ef55349ce79f1f63f29440716",
+    "https://github.com/acaprino/daodan/actions/runs/51672056225",
+    "https://modal.com/apps/alfio-caprino/main/ap-6YvaKCLZkVIj3srHNz0mUQ",
+    "https://modal.com/apps/alfio-caprino/main/ap-8jkHCuz83HZz0McciItcKH",
+    "https://modal.com/apps/alfio-caprino/main/ap-HZvzNoI5K5iz1uXHXhEj7i",
+    "https://modal.com/apps/alfio-caprino/main/ap-sxlcwutkMZQisEsPwr9CaD",
+    "https://modal.com/apps/alfio-caprino/main/ap-rRQSiJVDi3cKntwg5uUI5y",
+    "https://modal.com/apps/alfio-caprino/main/ap-FTAqkBKjqSZYF6IcvzSsZL",
+    "https://modal.com/apps/alfio-caprino/main/ap-3gGbUQk1Bx0DADW5Yx7mCn",
+    "https://modal.com/apps/alfio-caprino/main/ap-yMCRiOyNJ3aJl3SvB1sHUh",
+    "https://modal.com/apps/alfio-caprino/main/ap-8BnXtkxGq8L6PZIntR0gZK",
+    "https://modal.com/apps/alfio-caprino/main/ap-fvnTZCiHzAnAM78M9rsp6l",
+    "https://modal.com/apps/alfio-caprino/main/ap-d05ErfVZwXOhrXgfM2jqCq",
+    "https://modal.com/apps/alfio-caprino/main/ap-lkPnBwET84EVbiZ7lQb5pR",
+    "https://modal.com/apps/alfio-caprino/main/ap-3eBLtHl454JORZeM0JJnb1",
+    "https://modal.com/apps/alfio-caprino/main/ap-0hdZCQNDFnpf8Dte1FL4Rt",
+    "https://modal.com/apps/alfio-caprino/main/ap-01RilqIsf9VYtNX3OhHQCj",
+    "https://modal.com/apps/alfio-caprino/main/ap-Xt41O43zW7Qg1ieg8SfaCl",
+    "https://modal.com/apps/alfio-caprino/main/ap-GxbmNKm7prgDh9SeYUaHHo"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 119,
+     "data": "2026-12-24",
+     "stato": "fatta",
+     "riga": "Corsa unica di candidatura completata su fa44b825f (17 lanci Modal, 20.344,93 s VM Kiri, 325,99 min Kiri): scheda compilata, cancelli W2/W3/W4 giudicati su fa44b825f e rilievi R-0017..R-0023 aperti per le correzioni DR-D28 prima di D28.5."
+    }
+   ]
   },
   {
    "codice": "D28.5",
@@ -7062,6 +7080,104 @@
    "proposta": "Resta lacuna classificata con casi: 1; visita desktop attiva inclusa fuori dai totali base-1 in D28.6.",
    "classe": "lacuna",
    "destinazione": "parcheggio"
+  },
+  {
+   "id": "R-0017",
+   "giro": 119,
+   "da": "D28.6",
+   "tipo": "entra",
+   "testo": "Dal commit 2987079d2 container_runner.py installa java@latest tramite mise (JDK 27, class file major version 71) invece di Temurin JDK 17 per i lettori pre-map Gradle e Maven senza JDK pinnato, facendo fallire la configurazione Groovy/Maven su tre progetti indipendenti: actual perde 2 unità Android Gradle (17/18 -> 15/18), 1 arco e 22 file; klaxon e javapoet diventano java/kotlin: unavailable e no-suite nel pannello delle 20 chiamate (-2 siti statici diretti, -4 siti dinamici).",
+   "prova": "https://modal.com/apps/alfio-caprino/main/ap-6YvaKCLZkVIj3srHNz0mUQ · https://modal.com/apps/alfio-caprino/main/ap-rRQSiJVDi3cKntwg5uUI5y · https://modal.com/apps/alfio-caprino/main/ap-FTAqkBKjqSZYF6IcvzSsZL",
+   "dove": "daodan/core/container_runner.py:194-240",
+   "casi": 3,
+   "blocca_cancello": true,
+   "proposta": "Usare Temurin JDK 17 bundled (come indexers/jvm.py wanted_jdk) quando il progetto non richiede un JDK > 17 per i comandi pre-map maven/gradle, poi rimisurare con --only actual e --only javapoet,klaxon.",
+   "classe": "entra",
+   "destinazione": "DR-D28 (D04.5, D05.2, D07.4)"
+  },
+  {
+   "id": "R-0018",
+   "giro": 119,
+   "da": "D28.6",
+   "tipo": "entra",
+   "testo": "Nel pilota base-1 su fa44b825f lldap raggiunge il limite di 1.800,6 s Kiri (state: blocked, cause: 'exit -1: ') sia nel lotto completo sia nella ripetizione singola --only lldap, mentre a 6b2966fe0 completava in 1.062,0 s (1.033,0 s Kiri).",
+   "prova": "https://modal.com/apps/alfio-caprino/main/ap-8jkHCuz83HZz0McciItcKH · https://modal.com/apps/alfio-caprino/main/ap-HZvzNoI5K5iz1uXHXhEj7i",
+   "dove": "benchmarks/minimum-product/results/pilot-2026-12-24-candidate.jsonl",
+   "casi": 1,
+   "blocca_cancello": true,
+   "proposta": "Isolare quale fase di lldap (build Dockerfile gpg --recv-keys dietro il gateway trasparente della PR #221, dialogo start_dialogue della PR #229 o suite Callgrind su rustc 1.100.1) trattiene l'esecuzione fino a 1.800 s e riverificare con --only lldap.",
+   "classe": "entra",
+   "destinazione": "DR-D28 (D07.9)"
+  },
+  {
+   "id": "R-0019",
+   "giro": 119,
+   "da": "D28.6",
+   "tipo": "entra",
+   "testo": "Nel pilota base-1 su fa44b825f l'osservatore Python standalone di paperless-ngx (pyproject.toml#tool.pytest, T3) seleziona ancora Python 3.15.3 ed esce con codice 4 (not_started) perché l'intervallo requires-python >=3.11 in uv.lock ammette 3.15.3, dove hiredis 3.3.0 non compila.",
+   "prova": "https://modal.com/apps/alfio-caprino/main/ap-8jkHCuz83HZz0McciItcKH · benchmarks/minimum-product/results/pilot-2026-12-24-candidate.jsonl",
+   "dove": "daodan/core/dynamic/python.py:335-338",
+   "casi": 1,
+   "blocca_cancello": true,
+   "proposta": "Allineare la scelta dell'interprete in dynamic/python.py a quella dei test browser dello stesso progetto o registrare una decisione esplicita su >=3.11 con Python 3.15.3.",
+   "classe": "entra",
+   "destinazione": "DR-D28 (D07.5, D07.9)"
+  },
+  {
+   "id": "R-0020",
+   "giro": 119,
+   "da": "D28.6",
+   "tipo": "verifica",
+   "testo": "Suite di test fuori da Verify disallineate dopo PR #199, PR #221, D28.3 e PR #229: 7 test Kiri in test_findings_execution.py e 1 in test_findings_selection.py:362 chiedono github.com:443 per uv python install senza decisione host sotto il gateway zero-whitelist; 3 casi in test_kiri_dotenv.py:207 passano port su una voce non-starts; stub obsoleti in test_findings_system_packages.py:169, FakeEngineTest.created (test_codebase_map_container.py:312), test_codebase_map_docker_build.py:75 (11 test), test_codebase_map_python_newer.py:88, test_codebase_map_app.py:620, test_findings_model_tasks.py:446 e test_codebase_map_honest_state.py:64 (10 test).",
+   "prova": "https://modal.com/apps/alfio-caprino/main/ap-d05ErfVZwXOhrXgfM2jqCq · https://modal.com/apps/alfio-caprino/main/ap-3eBLtHl454JORZeM0JJnb1 · https://modal.com/apps/alfio-caprino/main/ap-0hdZCQNDFnpf8Dte1FL4Rt · https://modal.com/apps/alfio-caprino/main/ap-fvnTZCiHzAnAM78M9rsp6l · https://modal.com/apps/alfio-caprino/main/ap-Xt41O43zW7Qg1ieg8SfaCl",
+   "dove": "tests/",
+   "casi": 1,
+   "blocca_cancello": true,
+   "proposta": "Allineare le fixture e gli stub alle firme correnti del gateway trasparente, di commands._choice, di PHASE_REPORT e di python_environment sotto DR-D28.",
+   "classe": "verifica",
+   "destinazione": "DR-D28 (D10.2, D07.6, D07.7)"
+  },
+  {
+   "id": "R-0021",
+   "giro": 119,
+   "da": "D28.6",
+   "tipo": "entra",
+   "testo": "Il test del rilievo F8 tests/test_findings_model_tasks.py::test_a_partial_host_review_does_not_rerun_find_modules_forever fallisce su fa44b825f (calls == 3, ['step.finished'] * 3 invece di saltare find_modules ai passaggi successivi dopo una host review parziale).",
+   "prova": "https://modal.com/apps/alfio-caprino/main/ap-01RilqIsf9VYtNX3OhHQCj",
+   "dove": "tests/test_findings_model_tasks.py:168",
+   "casi": 1,
+   "blocca_cancello": true,
+   "proposta": "Ripristinare il riuso della pre-map con host review parziale introdotto per F8 in W4.",
+   "classe": "entra",
+   "destinazione": "DR-D28 (D08.4)"
+  },
+  {
+   "id": "R-0022",
+   "giro": 119,
+   "da": "D28.6",
+   "tipo": "entra",
+   "testo": "Cinque test del cancello W4 in tests/test_map_refused_answers.py falliscono su fa44b825f: daodan/core/system_map.py:523 usa adjacent.__getitem__ in _reachable sollevando KeyError: 'prodotto', oltre a KeyError: 'nodes' alla riga 210 e stato 'incomplete' alla riga 330.",
+   "prova": "https://modal.com/apps/alfio-caprino/main/ap-Xt41O43zW7Qg1ieg8SfaCl",
+   "dove": "daodan/core/system_map.py:373,523 · tests/test_map_refused_answers.py:210,263,275,330",
+   "casi": 1,
+   "blocca_cancello": true,
+   "proposta": "Correggere la visita di raggiungibilità su inside_map e il formato di ritorno di system_map in D20.2 sotto DR-D28.",
+   "classe": "entra",
+   "destinazione": "DR-D28 (D20.2)"
+  },
+  {
+   "id": "R-0023",
+   "giro": 119,
+   "da": "D28.6",
+   "tipo": "entra",
+   "testo": "Quattro delle 115 funzioni di test aggiunte dalla deep review del 24 dicembre (e7bbd476e) falliscono alla prima esecuzione su Modal: test_w2_modules.py::test_requirements_unit_survives_nested_python_sources_but_not_nested_project, test_codebase_map_entry_sources.py::test_frameworks_folders_recognizes_npm_aliases_and_ignores_shadowed_names (prefisso maiuscolo NpM:), test_codebase_map_snapshot_split.py::SnapshotSplitTests.test_meta_changeset_records_git_head_from_git_commit e test_codebase_map_dynamic_app.py::test_join_control_calls_filters_uncertain_and_unexecuted_externals_and_paths_walks_revealed (ImportError di passive_run).",
+   "prova": "https://modal.com/apps/alfio-caprino/main/ap-01RilqIsf9VYtNX3OhHQCj · https://modal.com/apps/alfio-caprino/main/ap-Xt41O43zW7Qg1ieg8SfaCl",
+   "dove": "tests/test_w2_modules.py · tests/test_codebase_map_entry_sources.py · tests/test_codebase_map_snapshot_split.py · tests/test_codebase_map_dynamic_app.py",
+   "casi": 1,
+   "blocca_cancello": true,
+   "proposta": "Correggere i quattro casi (import daodan.core.dynamic.passive_run, casefold del prefisso npm:, snapshot changeset su riscrittura in-place e unità requirements annidata) sotto DR-D28.",
+   "classe": "entra",
+   "destinazione": "DR-D28 (D04.4, D06.2, D02.2, D11.3)"
   }
  ],
  "giri": [
@@ -8415,6 +8531,17 @@
    "chiuse": [],
    "riparazione": false,
    "nota": "Chiusura locale di W3/W5 prima della corsa unica di candidatura: completate D07.9 (tabella dei 21 obiettivi, decisioni sui due obiettivi persi, versioni strumenti nei record e 5 lacune single-project R-0012..R-0016 con casi: 1), D16.4 (valori della conversazione in test_secrets_channels.py in Verify) e D28.3 (inventario rifatto dopo PR #221 e 9 rimozioni atomiche 327f166ea..0eb2d1492, -458 righe nette in daodan/, -729 totali), più ripristino di viewer/test/window-recovery.mjs in release.yml (DR-D30)."
+  },
+  {
+   "n": 119,
+   "data": "2026-12-24",
+   "testa": "fa44b825fc433c6ef55349ce79f1f63f29440716",
+   "eseguite": [
+    "D28.6"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": "Corsa unica di candidatura D28.6 eseguita su Modal sul commit fermo fa44b825f (Verify 51672056225 verde, 17 corse Modal, 20.344,93 s di VM Kiri e 325,99 min di Kiri): compilata la scheda completa, rigiudicati W2, W3 e W4 su fa44b825f (aperti per i rilievi R-0017..R-0023 da correggere sotto DR-D28 prima di D28.5), misurati i test non-Kiri (24,72 s) e censiti tutti i 92 marcatori D28.2 e i 115 test della deep review del 24 dicembre."
   }
  ]
 }
