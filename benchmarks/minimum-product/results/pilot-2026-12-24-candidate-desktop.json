@@ -1,0 +1,107 @@
+{
+  "base_commit": "fa44b825fc433c6ef55349ce79f1f63f29440716",
+  "explore": true,
+  "planner": false,
+  "projects": {
+    "alacritty": {
+      "apps": [
+        {
+          "controls": 0,
+          "declared_in": "alacritty/src/main.rs",
+          "port": null,
+          "read": 0,
+          "root": "alacritty",
+          "seconds": 11,
+          "state": "ready",
+          "stopped": "term",
+          "tests": [],
+          "versions": {
+            "cargo": "1.100.1",
+            "rustc": "1.100.1"
+          },
+          "voices": [
+            {
+              "state": "passed",
+              "voice": "environment"
+            },
+            {
+              "exit_code": 0,
+              "state": "passed",
+              "voice": "build"
+            },
+            {
+              "state": "passed",
+              "voice": "start"
+            }
+          ],
+          "window": {}
+        }
+      ],
+      "commit": "791efff6d74c66bee390c259e322626ca93aadb6",
+      "gaps": [
+        "window_not_explored"
+      ],
+      "seconds": 338.0,
+      "state": "ran"
+    },
+    "normcap": {
+      "apps": [
+        {
+          "controls": 2,
+          "declared_in": "pyproject.toml#project.scripts.normcap",
+          "explored": {
+            "controls": 1,
+            "failed": 0,
+            "pages": 1,
+            "pressed": 1,
+            "recorded": 1,
+            "skipped": 0
+          },
+          "port": null,
+          "read": 5,
+          "root": ".",
+          "seconds": 2,
+          "state": "not_verified",
+          "stopped": "term",
+          "tests": [
+            {
+              "exit": 1,
+              "path": "pyproject.toml#tool.pytest.ini_options",
+              "state": "failed"
+            }
+          ],
+          "versions": {
+            "pip": "26.2.1",
+            "python": "3.14.6",
+            "uv": "0.14.0"
+          },
+          "voices": [
+            {
+              "state": "passed",
+              "voice": "environment"
+            },
+            {
+              "exit_code": 1,
+              "state": "failed",
+              "voice": "test:0"
+            },
+            {
+              "state": "passed",
+              "voice": "start"
+            }
+          ],
+          "window": {}
+        }
+      ],
+      "commit": "acaccb7604d548a56d80a91209647026ec1a9165",
+      "gaps": [
+        "module_test_failed"
+      ],
+      "presses_with_links": 1,
+      "seconds": 423.8,
+      "state": "ran"
+    }
+  },
+  "run": "ap-sxlcwutkMZQisEsPwr9CaD",
+  "verify": true
+}

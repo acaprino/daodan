@@ -95,6 +95,21 @@ The journal again left the first overlapping request unanswered. The two drivers
 96 seconds. The [replay](test_flow_probe.py) requires a complete set of trials per Daodan revision
 and retains the original failed setup separately.
 
+## Candidate repeat at `fa44b825f` on 24 December 2026 (`D28.6`)
+
+On frozen candidate commit `fa44b825fc433c6ef55349ce79f1f63f29440716`, behind PR #221's transparent gateway,
+both guided visits and both paired negative controls again passed on the first attempt in fresh Kiri VMs
+([records appended to `web-flows.jsonl`](results/web-flows.jsonl)):
+
+- **[Linkding](https://modal.com/apps/alfio-caprino/main/ap-3gGbUQk1Bx0DADW5Yx7mCn) (`77 s` driver / `77.93 s` pytest):**
+  both `POST /bookmarks/new` presses returned `302` to `/bookmarks/close` with the three recorded Python call sites
+  (`bookmarks.py:225`, `forms.py:97`, `bookmarks.py:35`); the normal trial stored `1` visible row (`verified`) and the
+  SQLite trigger control stored `0` (`missing bookmark`).
+- **[Robot Shop](https://modal.com/apps/alfio-caprino/main/ap-yMCRiOyNJ3aJl3SvB1sHUh) (`94 s` driver / `95.56 s` pytest):**
+  one temporary host approval (`ajax.googleapis.com`); the normal visit recorded `[67, 134]` and `[[1, 67], [2, 134]]`
+  (`verified`), while the 5-second Redis pause overlapped both lookups before either cart read and left `[67, 67]` with
+  `[[1, 67]]` (`missing second item`). Per `DR-D26`, the release declares this promise as a guided proof.
+
 ## Reproduction and resource use
 
 Run from the root with a Modal account. Each command starts one disposable VM with

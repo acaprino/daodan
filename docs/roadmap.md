@@ -6,11 +6,11 @@
 elenca anche i gestori senza supporto, con lo stato per fase e le prove che mancano.
 
 **Che cosa manca al prodotto minimo, e in che ordine?** Il [piano attivo](plans/prodotto-minimo/README.md)
-segue 113 attività: le 63 del prodotto minimo (61 già completate al 24 dicembre: restano la corsa unica di misura della candidata D28.6 su Modal e il rilascio D28.5) e le 50 successive. Il [registro](plans/prodotto-minimo/ciclo/registro.json)
+segue 113 attività: le 63 del prodotto minimo (62 già completate al 24 dicembre, inclusa la [corsa unica di misura della candidata D28.6](../benchmarks/minimum-product/README.md#d286--single-candidate-measurement-at-fa44b825f-24-december-2026) su `fa44b825f`; resta il rilascio D28.5 dopo le correzioni puntuali `DR-D28` sui rilievi `R-0017`–`R-0023`) e le 50 successive. Il [registro](plans/prodotto-minimo/ciclo/registro.json)
 riporta le prove raccolte, le dipendenze e le decisioni.
 Il [collaudo della 0.0.7](../benchmarks/minimum-product/w0.md) chiude W0 per il commit del 21 dicembre e si ripete sulla release del prodotto minimo con il driver automatico della finestra Windows ripristinato in `release.yml` (DR-D30).
-Il cancello di W3 è aperto e dal 24 dicembre si giudica su esiti, cause classificate e conservazione ([D07.9](../benchmarks/minimum-product/pilot.md#d079--classification-of-the-21-pilot-targets-and-candidate-run-profile)). Quel giorno passano
-[3 suite su 15 e 1 avvio verificato su 6](../benchmarks/minimum-product/pilot.md#pilot-on-24-december-2026) sui cinque progetti del pilota.
+I cancelli di W2, W3 ([D07.9](../benchmarks/minimum-product/pilot.md#d079--classification-of-the-21-pilot-targets-and-candidate-run-profile)) e W4 sono stati rigiudicati su `fa44b825f` al giro 119 e attendono il lotto correttivo `DR-D28` prima del rilascio D28.5; sulla candidata passano
+[3 suite su 15 e 1 avvio verificato su 6](../benchmarks/minimum-product/pilot.md#d286--candidate-pilot-and-20-call-measurement-at-fa44b825f-on-24-december-2026) sui quattro progetti completati del pilota (`lldap` al limite di `1.800 s`), `45/45` mappe dei moduli (`317/329` unità) e `2/2` flussi web guidati con controlli negativi.
 La [revisione del 24 dicembre](plans/prodotto-minimo/piano.md#15-revisione-del-24-dicembre-2026) descrive la strada che resta, le sette [decisioni](plans/prodotto-minimo/piano.md#2-decisioni-tue) DR-D24–DR-D30 (tutte decise il 24 dicembre) e la corsa unica di candidatura [D28.6](plans/prodotto-minimo/piano.md#59a--d286--misurare-la-candidata-al-rilascio).
 
 Per gli altri filoni lo stato di ogni voce si aggiorna nel [piano attivo di refactoring](plans/refactoring.md)

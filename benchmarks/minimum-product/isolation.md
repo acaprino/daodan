@@ -137,3 +137,19 @@ leaves a partial observation with no claim about the response code.
 * [Kiri settings and process outcomes](https://modal.com/apps/alfio-caprino/main/ap-Hp6M4pJTuNgmVAiSs2WLZo)
   passed 19 tests with two skips and three expected failures. This run preceded
   the change to image naming. Neither run supplies Windows or WSL evidence.
+
+## D28.6 · Candidate repeat on the transparent gateway at `fa44b825f` (24 December 2026)
+
+Per `DR-D28`, both isolation suites ran on frozen candidate commit `fa44b825fc433c6ef55349ce79f1f63f29440716`
+after PR #221 replaced explicit proxy variables with the run's zero-whitelist transparent gateway:
+
+- **[Real Kiri container and transparent gateway (`RealEngineSmokeTest`)](https://modal.com/apps/alfio-caprino/main/ap-8BnXtkxGq8L6PZIntR0gZK) (`43.89 s`):**
+  **`10 passed, 3 subtests passed, 2 skipped (Windows-only), 0 failed`**, confirming active preparation timeout and cleanup,
+  zero host markers, port-80 denial (`HTTP/1.1 403 Forbidden` on `wget http://pypi.org`), and approved TLS relay on Kiri `0.3.2`.
+- **[Host launchers and proxy policy suite](https://modal.com/apps/alfio-caprino/main/ap-fvnTZCiHzAnAM78M9rsp6l) (`136.83 s`):**
+  **`354 passed, 50 subtests passed, 2 skipped, 13 failed`**. Every real host trap test across `test_codebase_map_host_programs.py`,
+  `test_codebase_map_host_tools.py`, `test_codebase_map_egress.py`, `test_egress_proxy.py`, `test_codebase_map_kiri_linux.py`,
+  `test_xray_snapshot.py`, `test_senior_review_guard.py` and `test_ui_pipeline_and_runner.py` passed with **zero host markers or
+  isolation breaches**. The 13 failures are unit-test mock/unpack mismatches in three files (`11` in `test_codebase_map_docker_build.py:75`
+  unpacking 2 values from `PHASE_REPORT.get()` instead of 3, `1` in `test_codebase_map_python_newer.py:88` `refused(python, names)`
+  taking 2 args after `D28.3`, and `1` in `test_codebase_map_app.py:620` `App.__new__` missing `_wake` after PR #229; tracked as `R-0020`).
