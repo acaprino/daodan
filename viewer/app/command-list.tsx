@@ -60,7 +60,7 @@ function SlotVariables({ slot, draft, adding, sending, onCloseAdd }: {
             onValueChange={value => model.pickEnvVar(slot.key, item.name, value)} options={item.options} />
         </FormField>
         {item.pick === ENV_USER && <FormField label={`Valore per ${item.name}`} help={VAULTED}>
-          <Input type="password" autoComplete="off" disabled={sending} aria-label={`Valore personalizzato per ${item.name}`}
+          <Input type="password" autoComplete="new-password" disabled={sending} aria-label={`Valore personalizzato per ${item.name}`}
             placeholder={item.hasValue ? 'Nella cassaforte (vuoto per tenerlo)' : 'Scrivi il valore'}
             value={draft?.customValues?.[item.name] ?? ''}
             onChange={event => model.editEnvValue(slot.key, item.name, event.target.value)} onBlur={() => model.leaveField(slot.key)} />
@@ -80,7 +80,7 @@ function SlotVariables({ slot, draft, adding, sending, onCloseAdd }: {
           value={newName} onChange={event => setNewName(event.target.value)} />
       </FormField>
       <FormField label="Valore" help={VAULTED}>
-        <Input type="password" autoComplete="off" disabled={sending} aria-label={`Valore nuova variabile: ${slot.title}`}
+        <Input type="password" autoComplete="new-password" disabled={sending} aria-label={`Valore nuova variabile: ${slot.title}`}
           value={newValue} onChange={event => setNewValue(event.target.value)} />
       </FormField>
       <Cluster>

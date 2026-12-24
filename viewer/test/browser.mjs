@@ -1023,7 +1023,8 @@ try {
     await (await onField(shut, 'Password')).fill('sbagliata');
     await phone.keyboard.press('Enter');
     await shut.getByText('La password non apre la cassaforte.', { exact: true }).waitFor();
-    assert.equal(await (await onField(shut, 'Password')).getAttribute('type'), 'password');
+    const typed = async field => [await field.getAttribute('type'), await field.getAttribute('autocomplete')];
+    assert.deepEqual(await typed(await onField(shut, 'Password')), ['password', 'current-password']);  // the one password a browser may keep and fill in
     assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await button(shut, 'Più tardi').click();
     await shut.waitFor({ state: 'hidden' });
@@ -1037,6 +1038,7 @@ try {
     await button(sure, 'Annulla').click();
     await button(shut, 'Password dimenticata').click();
     await button(sure, 'Ricomincia da vuota').click();
+    assert.deepEqual(await typed(await onField(made, 'Password')), ['password', 'new-password']);
     await (await onField(made, 'Password')).fill('breve');
     await button(made, 'Crea la cassaforte').click();
     await made.getByText('Servono almeno 8 caratteri.', { exact: true }).waitFor();
@@ -1078,6 +1080,8 @@ try {
     assert.equal(await locked.count(), 0);
     await shut.getByRole('button', { name: 'Più tardi', exact: true }).click();
     await locked.getByText(/^Per aprire shop.daodan serve la password/).waitFor();
+    // Someone else chose it: a browser that keeps the vault's password must not fill it in here, where the right one would follow it.
+    assert.equal(await (await onField(locked, 'Password')).getAttribute('autocomplete'), 'new-password');
     await (await onField(locked, 'Password')).fill('sbagliata');
     await phone.keyboard.press('Enter');
     await locked.getByText('La password non apre questo file.', { exact: true }).waitFor();
@@ -1129,6 +1133,7 @@ try {
   }
   // The conversation of an exploration: what it asks waits in a card of its own, and a secret is typed in the field that hides it. What is
   // written meanwhile in the field of the chat would stay readable: it is not sent, and the person is told where the value goes.
+  // A field that hides a value is never the one a browser fills with a saved password: it would put the vault's there.
   {
     const at = '2026-12-18T07:30:00+00:00', sent = [];
     const secret = (n, question) => ({ n, at, from: 'explorer', kind: 'ask', text: question, id: `t-${n}`, state: 'waiting', ask: { kind: 'secret', question } });
@@ -1148,12 +1153,26 @@ try {
     const screen = tab.getByRole('main', { name: 'Esplorazione', exact: true });
     const card = screen.getByRole('region', { name: 'Dato riservato chiesto dall’esplorazione', exact: true });
     const message = screen.getByRole('textbox', { name: 'Messaggio', exact: true });
-    await card.getByLabel('Valore di SHOP_JWT_SECRET per api', { exact: true }).waitFor();
+    const hidden = async field => [await field.getAttribute('type'), await field.getAttribute('autocomplete')];
+    const value = card.getByLabel('Valore di SHOP_JWT_SECRET per api', { exact: true });
+    assert.deepEqual(await hidden(value), ['password', 'new-password']);
     assert.equal(await message.getAttribute('placeholder'), 'Scrivi all’esplorazione: un’indicazione');  // it asks for no value
     await message.fill('scritto nel campo sbagliato');
     await message.press('Enter');
     await tab.getByRole('status', { name: 'Notifiche', exact: true }).getByText('Scrivi il valore nel campo che lo nasconde: qui resterebbe leggibile.', { exact: true }).waitFor();
     assert.deepEqual([sent, await screen.getByText('scritto nel campo sbagliato', { exact: true }).count()], [[], 0]);
+    // The values of a start, in the list of the commands: one written for a variable it has, and one for a variable added.
+    await tab.getByRole('navigation', { name: 'Viste', exact: true }).getByRole('button', { name: /^Analisi/ }).click();
+    await tab.getByRole('list', { name: 'Percorso di analisi', exact: true }).getByRole('button', { name: /^Esecuzione/ }).click();
+    const web = tab.getByRole('region', { name: 'Comandi da eseguire', exact: true }).getByRole('region', { name: 'web', exact: true });
+    await web.getByRole('button', { name: 'Aggiungi variabile: Avvio dell’app in web', exact: true }).click();
+    const added = web.getByLabel('Valore nuova variabile: Avvio dell’app in web', { exact: true });
+    assert.deepEqual(await hidden(added), ['password', 'new-password']);
+    await web.getByRole('button', { name: 'Annulla', exact: true }).click();
+    await web.getByRole('combobox', { name: 'Variabile DATABASE_URL: Avvio dell’app in web', exact: true }).click();
+    await tab.getByRole('option', { name: 'Valore personalizzato…', exact: true }).click();
+    const own = web.getByLabel('Valore personalizzato per DATABASE_URL', { exact: true });
+    assert.deepEqual(await hidden(own), ['password', 'new-password']);
     await tab.context().close();
   }
   // ticket 22: the graph
@@ -1734,7 +1753,7 @@ try {
     await main.getByRole('combobox', { name: 'Protocollo', exact: true }).waitFor();
     await main.getByRole('combobox', { name: 'Effort', exact: true }).waitFor();
     await main.getByText('Chiave impostata: lasciare vuoto per tenerla.', { exact: true }).waitFor();
-    assert.equal(await field('Chiave').getAttribute('type'), 'password');
+    assert.deepEqual([await field('Chiave').getAttribute('type'), await field('Chiave').getAttribute('autocomplete')], ['password', 'new-password']);  // no saved password is filled in
     // The key's removal is confirmed, from «Annulla»: Escape and it leave the key, and the focus goes back.
     const forget = button('Rimuovi la chiave');
     const sure = page.getByRole('dialog', { name: 'Rimuovere la chiave?' });

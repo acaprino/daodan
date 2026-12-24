@@ -442,7 +442,7 @@ function CopyForm({ path, onPath, onDone }: { path: string; onPath: (path: strin
 function UnlockForm() {
   const [refused, setRefused] = useState('');
   const open = async (password: string) => { setRefused(''); setRefused(await model.unlockFile(password)); };
-  return <PasswordForm id={UNLOCK} ask="current" refused={refused} onSend={password => { open(password); }} />;
+  return <PasswordForm id={UNLOCK} ask="current" foreign refused={refused} onSend={password => { open(password); }} />;
 }
 
 // A file received that a password protects: it stays closed until the password arrives, and what is on the screen stays as it is.
