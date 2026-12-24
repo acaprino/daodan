@@ -1164,7 +1164,7 @@ try {
       return input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
     }, text);
     const MANY = 'Un valore di più righe non entra in questo campo: se i manifest indicano un file, sceglilo fra i file dell’avvio.';
-    assert.equal(await pasted(value, '-----BEGIN KEY-----\nAAAA\n-----END KEY-----\n'), false);
+    assert.equal(await pasted(value, 'prima riga\nseconda riga\nterza riga\n'), false);
     await card.getByRole('alert').filter({ hasText: MANY }).waitFor();
     assert.equal(await pasted(value, 'una riga sola\n'), true);  // the break at the end of a copied line
     await card.getByRole('alert').waitFor({ state: 'detached' });

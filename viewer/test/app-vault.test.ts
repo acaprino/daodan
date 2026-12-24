@@ -29,6 +29,6 @@ test('the list of the commands says when the vault keeps from the starts what th
 });
 
 test('a pasted value that goes on after a line break is of several lines; a break at its end comes with a copied line', () => {
-  assert.deepEqual(['a\nb', 'a\r\nb', '\na', 'a\n b', '-----BEGIN-----\nAAAA\n-----END-----\n'].map(manyLines), [true, true, true, true, true]);
+  assert.deepEqual(['a\nb', 'a\r\nb', '\na', 'a\n b', 'prima riga\nseconda riga\n'].map(manyLines), [true, true, true, true, true]);
   assert.deepEqual(['a', 'a\n', 'a\r\n', 'a\n\n', ' a b ', ''].map(manyLines), [false, false, false, false, false, false]);
 });
