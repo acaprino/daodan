@@ -64,6 +64,7 @@ from functools import lru_cache
 import graphlib
 import hashlib
 import io
+import ipaddress
 import json
 import lzma
 import os
@@ -80,7 +81,8 @@ import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path, PureWindowsPath
-from typing import Awaitable, Callable, NamedTuple
+from typing import Awaitable, Callable, Collection, NamedTuple
+from urllib.parse import urlsplit
 
 from daodan import secrets  # noqa: E402
 from daodan.core import compose_env, confinement  # noqa: E402
@@ -741,20 +743,45 @@ def supplied_tar(files: dict[str, bytes]):
     return out
 
 
+def _server(text: str, name: str = "") -> bool:
+    """Whether `text`, the value of the setting `name`, is only the address of a server, a name, an IP or an origin, or a
+    page of this container's own host: the person has to see a host to allow it, and Daodan reads the address of the
+    pages it visited."""
+    from daodan.core import secret_mask
+    try:
+        url = urlsplit(text if "//" in text else f"//{text}")
+        host, _ = url.hostname or "", url.port
+    except ValueError:
+        return False
+    if url.query or url.fragment or "@" in url.netloc or url.netloc != url.netloc.lower():
+        return False
+    try:
+        own = (address := ipaddress.ip_address(host)).is_loopback or address.is_unspecified
+    except ValueError:
+        labels, own = host.split("."), host == "localhost"
+        if not own and not (len(labels) > 1 and labels[-1].isalpha() and all(
+                0 < len(label) < 64 and label.replace("-", "").isalnum() for label in labels)):
+            return False
+    return (own or not url.path.strip("/")) and not secret_mask.credential(name, text)
+
+
 def file_pieces(files: dict[str, bytes]) -> dict[str, str]:
     """What the masks hide of the files a person supplied, each with its name, `path` or `path:<line>`: the whole text,
-    each line and what follows the first `:` or `=` of it, from 8 characters up. A file that is not UTF-8 text has none."""
+    each line and what follows the first `:` or `=` of it, from 8 characters up, but for the address of a server
+    (`_server`). A file that is not UTF-8 text has none."""
     found: dict[str, str] = {}  # piece -> the first place that has it
     for path, data in files.items():
         try:
             text = data.decode("utf-8-sig")
         except UnicodeDecodeError:
             continue
-        found.setdefault(text.strip(), path)
+        if not _server(text.strip()):
+            found.setdefault(text.strip(), path)
         for number, line in enumerate(text.splitlines(), 1):
+            key, value = parts if len(parts := re.split("[:=]", line, maxsplit=1)) == 2 else ("", line)
             for piece, name in ((line.strip(), f"{path}:{number}"),
-                                (re.split("[:=]", line, maxsplit=1)[-1].strip(" \t\"',;"), f"{path}:{number}:value")):
-                if len(piece) >= 8:
+                                (value.strip(" \t\"',;"), f"{path}:{number}:value")):
+                if len(piece) >= 8 and not _server(piece, key.strip(" \t\"',")):
                     found.setdefault(piece, name)
     return {name: piece for piece, name in found.items()}
 
@@ -1111,17 +1138,30 @@ def _labels(values: dict[str, dict[str, str]]) -> dict[str, list[str]]:
     return labels
 
 
+def _prefix_tree(words: Collection[str], depth: int = 0) -> str:
+    """The expression that matches the longest of `words` at a place, as a prefix tree (trie): a supplied file gives a word a
+    line, and as plain alternatives each place of a text would try them all. `re` has no such optimization, and an
+    Aho-Corasick library would be a native dependency for this one expression."""
+    if depth == 40:  # words that each extend the one before: past here `re` nests too deep, and plain alternatives do
+        return "|".join(map(re.escape, sorted(words, key=len, reverse=True)))
+    starts: dict[str, list[str]] = {}
+    for word in words:
+        starts.setdefault(word[0], []).append(word)
+    found = []
+    for group in starts.values():
+        shared = os.path.commonprefix(group)
+        rest = [word[len(shared):] for word in group if word != shared]
+        found.append(re.escape(shared) + (f"(?:{_prefix_tree(rest, depth + 1)}){'?' if len(rest) < len(group) else ''}" if rest else ""))
+    return "|".join(found)
+
+
 def masker(values: dict[str, dict[str, str]]) -> Callable[[str], str] | None:
     """Replace every non-empty private value, even a PIN inside a longer word. Never expand a reference."""
     labels = _labels(values)
     if not labels:
         return None
-    # Literal alternatives in unstructured output, longest first, so replacements are never matched again. Under their
-    # first character: a supplied file gives one a line, and each place of the text would try them all.
-    first: dict[str, list[str]] = {}
-    for value in sorted(labels, key=len, reverse=True):
-        first.setdefault(value[0], []).append(re.escape(value[1:]))
-    pattern = re.compile("|".join(f"{re.escape(start)}(?:{'|'.join(rest)})" for start, rest in first.items()))
+    # Literal alternatives in unstructured output, longest first, so replacements are never matched again.
+    pattern = re.compile(_prefix_tree(labels))
     references = {value: f"[{','.join(sorted(names))}]" for value, names in labels.items()}
     return lambda text: pattern.sub(lambda match: references[match.group()], text)
 

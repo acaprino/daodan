@@ -73,7 +73,7 @@ whose `targetPort` is 8080. The list of commands shows port 8080 for `web/Docker
 «Kubernetes». `DB_PASSWORD` comes from a Secret: the list asks the person for it.
 
 The files are named by the `items` of the volume, else by the keys of the Secret or of the ConfigMap that the project
-holds. The person [supplies them](../../../adr/2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md)
+holds, `binaryData` included. The person [supplies them](../../../adr/2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md)
 from the App. Daodan never takes their content from a manifest.
 
 **Example.** The same Deployment mounts a Secret in `/keys` with `items: [{key: jwt.pub, path: public.pem}]`. The list

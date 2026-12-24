@@ -291,7 +291,7 @@ the observation that settles it (`settled_by`). A reason without the two does no
 | `variable_sources_disagree` | a variable to which two CI jobs, or two Kubernetes profiles, give different values, so none is chosen | the outcome of the start without it |
 | `variable_not_selected` | a variable that a source of the folder names and nothing selects, whose chosen source is gone (`gap: chosen_source_gone`), or that the manifests give and Daodan leaves to the person: a secret (`manual_secret`), a value only the cluster knows or that is not one alone (`manual_cluster`) | the outcome of the start without it |
 | `variable_not_delivered` | a variable of an example file chosen for an image: only a run with private settings gives it to the container | the outcome of the start without it |
-| `deployment_file_missing` | a file the manifests mount from a Secret or a ConfigMap and the person has not supplied; `about` is its path, or its folder with a final `/` where nobody names the file | the outcome of the start without it |
+| `deployment_file_missing` | a file the manifests mount from a Secret, a ConfigMap or a projected volume and the person has not supplied; `about` is its path, or its folder with a final `/` where nobody names the file | the outcome of the start without it |
 | `deployment_config_missing` | a Secret or a ConfigMap that gives the start variables and is not in the project; `about` names it | the outcome of the start without it |
 | `companion_unresolved` | a service, a CI step or an example file that cannot be used as declared (`gap` says why) | the outcome of the start without it |
 
@@ -313,7 +313,7 @@ description fails, the list stays the same and shows no state.
 | --- | --- | --- |
 | Pronto | `ready` | run it |
 | Da verificare | `to_verify` | run it as it is, or settle the doubt: type the port, choose the source of a variable, write its value or choose «Non impostata», choose a missing file |
-| Incompleto | `incomplete` | write the missing value or the build command, turn off the CI's steps, or take the private value away from the folder's tests. The other causes need a change to the project or a start Daodan does not support yet |
+| Incompleto | `incomplete` | write the missing value or the build command, turn off the CI's steps (or take away the private value or the file that cannot go with them), or take the private value away from the folder's tests. The other causes need a change to the project or a start Daodan does not support yet |
 
 The state never disables the run button. A line beside the button counts the starts in each state.
 
@@ -426,7 +426,8 @@ When it prints the URL, the published log shows `database=[.env:DATABASE_URL]`.
 5. **Protect what leaves the run.** Replace known private values, including short PINs and booleans. Check
    the remaining text with the secret check before publishing a log, diagnostic or file. Withhold unchecked
    content and report `output_withheld`. If an approval would reveal a destination containing a private
-   value, keep the connection closed and omit the prompt. A hidden port must not turn a successful start
+   value, keep the connection closed and omit the prompt. A host that a supplied file only names is
+   [no private value](../adr/2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md#delivery). A hidden port must not turn a successful start
    into a failure. Model input, App and MCP results, the graph, `.daodan` and exports
    inherit the checked output. Keep the reverse mapping private. See the [limits of literal matching](../architecture/services/secrets-and-masking.md#how-daodan-checks-a-runs-output).
 

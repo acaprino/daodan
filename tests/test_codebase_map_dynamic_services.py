@@ -1332,6 +1332,28 @@ def test_private_output_masks_even_short_embedded_numeric_and_boolean_values():
     assert container.masker({".env": {"EMPTY": ""}}) is None
 
 
+def test_a_masker_takes_the_longest_of_its_values_at_each_place():
+    import itertools
+    import re
+    words = ["".join(word) for size in (1, 2, 4) for word in itertools.product("a.[", repeat=size)][::3] + ["a" * n for n in range(50, 120)]
+    text = "".join(itertools.chain(*itertools.product("a.[c", repeat=5))) + "c".join("a" * n for n in range(45, 125))
+    plain = re.compile("|".join(map(re.escape, sorted(words, key=len, reverse=True))))
+    labels = {word: str(number) for number, word in enumerate(words)}
+    assert container.masker({"x": {name: word for word, name in labels.items()}})(text) == plain.sub(
+        lambda match: f"[x:{labels[match.group()]}]", text)
+
+
+@pytest.mark.parametrize("line", ["host: localhost", "url: http://localhost:8080", "base=http://127.0.0.1:8080/Shop"])
+def test_a_page_keeps_its_address_when_a_supplied_file_names_it(tmp_path, line):
+    from daodan.core import observed_entries
+    page = "http://localhost:8080/Shop/cart" if "localhost" in line else "http://127.0.0.1:8080/Shop/cart"
+    (tmp_path / "explore-0.json").write_text(json.dumps({"pages": [{"url": page}], "note": "key-of-the-shop"}))
+    values = {"file": container.file_pieces({"/etc/app.conf": f"{line}\nkey-of-the-shop\n".encode()})}
+    container.scrubbed([str(tmp_path / "explore-0.json")], container.masker(values), values, tmp_path)
+    assert json.loads((tmp_path / "explore-0.json").read_text()) == {"pages": [{"url": page}], "note": "[file:/etc/app.conf:2]"}
+    assert observed_entries._path(page) == "/Shop/cart"
+
+
 @pytest.mark.parametrize("encoding", ["utf-16-le", "utf-32"])
 def test_private_output_decodes_json_before_masking(tmp_path, encoding, secretlint_token):
     path = tmp_path / "notice.json"

@@ -58,7 +58,7 @@ function othersWords({ kind, gap, about, state }: ReadinessReason): string {
       return `${about ?? 'Qualcosa'}, dichiarato accanto all’app, non parte com’è scritto. L’avvio prova senza.`;
     case 'private_settings_unavailable':
       if (about) return `Il file ${about} non arriva all’avvio: Git lo ignora, non c’è più, oppure l’immagine non lo monta.`;
-      return about === null ? 'Con un valore privato un’immagine non parte insieme ai passi della CI: spegni i passi.'
+      return about === null ? 'Con un valore privato o un file scelto da te un’immagine non parte insieme ai passi della CI: spegni i passi, oppure togli il valore o il file.'
         : 'I test di questa cartella usano un valore privato, e la verifica prima dell’avvio non può isolarlo: toglilo dalle variabili dei test.';
     case 'image_outside_project': return 'L’immagine si costruisce con file fuori dal progetto.';
     case 'build_command_missing': return 'Manca il comando di build che questo avvio richiede. Scrivilo con «Comando personalizzato», scegliendo Build.';

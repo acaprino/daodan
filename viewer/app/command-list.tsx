@@ -103,16 +103,18 @@ function StartFileField({ slot, file: { path, saved }, busy, off }: { slot: Slot
     used.current = false;
   }, [saved]);
   const working = busy === fileWork(slot.root, path), disabled = off || busy !== '' && !working;
-  const keep = (file: File | null) => {
+  const keep = async (file: File | null) => {
     used.current = true;
-    setError('');
-    return model.setStartFile(slot.root, path, file);
+    setError(file?.size === 0 ? 'Il file è vuoto.' : '');
+    const kept = file?.size !== 0 && await model.setStartFile(slot.root, path, file);
+    if (!kept) used.current = false;
+    return kept;
   };
   return saved
     ? <SettingRow label={<Text mono>{path}</Text>} description="Salvato su questo PC: non entra nel file .daodan. Daodan lo mette nel container quando avvii."
       control={<Button ref={control} variant="ghost" size="sm" disabled={disabled} loading={working} aria-label={`Togli il file ${path}: ${slot.title}`}
         onAction={() => keep(null)}>Togli</Button>} />
-    : <FileDrop ref={control} label={`Scegli il file ${path}`} dropLabel="Lascialo qui"
+    : <FileDrop ref={control} label={`Scegli il file ${path}: ${slot.title}`} dropLabel="Lascialo qui"
       hint="Fino a 1 MB. Resta su questo PC: non entra nel file .daodan. Daodan lo mette nel container quando avvii."
       maxFileBytes={MAX_START_FILE} disabled={disabled} busy={working ? `Salvo ${path}…` : null} error={error}
       onFiles={([file]) => { keep(file); }} onRefuse={([refused]) => setError(REFUSED[refused.reason])} />;

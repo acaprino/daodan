@@ -13,12 +13,12 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from daodan.core import commands, dynamic, premap, secret_mask  # noqa: E402
+from daodan.core import commands, container, dynamic, premap, secret_mask  # noqa: E402
 from daodan.core.dynamic import app, deployment, recipe, runner  # noqa: E402
 from daodan.core.pipeline import plan  # noqa: E402
 from daodan.core.premap import compose, profiles  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
-from test_codebase_map_dynamic_app import image_start, start  # noqa: E402
+from test_codebase_map_dynamic_app import Played, explorer, image_start, result as app_result, start  # noqa: E402
 from test_codebase_map_premap_profiles import _manifest_of  # noqa: E402
 
 WEB = image_start("web", service=None, port=None)
@@ -392,13 +392,27 @@ def test_a_file_a_secret_mounts_is_said(tmp_path):
      "mountPath: /all", ["/all/", "/all/one", "/all/token", "/all/two"]),
     ("secret: {secretName: jwt, items: [{key: a, path: ../../etc/passwd}]}", "mountPath: /keys", []),
     ("persistentVolumeClaim: {claimName: data}", "mountPath: /data", []),
+    ("configMap: {name: store}", "mountPath: /cfg", ["/cfg/app.conf", "/cfg/keystore.jks"]),
+    ("configMap: {name: page}", "mountPath: /srv/home.html, subPathExpr: $(POD).html", ["/srv/home.html/"]),
+    ("secret: {secretName: jwt, optional: true, items: [{key: a, path: a.pem}]}", "mountPath: /keys", []),
+    ("secret: {secretName: held, optional: true}", "mountPath: /keys", ["/keys/one", "/keys/two"]),
+    ("projected: {sources: [{secret: {name: jwt, optional: true}}, {configMap: {name: page}}]}", "mountPath: /all", ["/all/index.html"]),
 ])
 def test_the_volume_names_the_files_of_a_mount(tmp_path, volume, mount, paths):
-    held = "\n---\napiVersion: v1\nkind: Secret\nmetadata: {name: held}\ndata: {one: eA==}\nstringData: {two: x}\n"
+    held = ("\n---\napiVersion: v1\nkind: Secret\nmetadata: {name: held}\ndata: {one: eA==}\nstringData: {two: x}\n---\n"
+            "apiVersion: v1\nkind: ConfigMap\nmetadata: {name: store}\ndata: {app.conf: x}\nbinaryData: {keystore.jks: eA==}\n")
     record = read(tmp_path, deployment_of(pod=f"volumes: [{{name: v, {volume}}}]",
                                           container=f"volumeMounts: [{{name: v, {mount}}}]")
                   + held + config("page", **{"index.html": "x"}) + SERVICE)
     assert deployment.manual(record, WEB)["files"] == paths
+
+
+def test_the_keys_of_a_secret_the_project_holds_elsewhere_name_the_files_and_give_no_value(tmp_path):
+    record = read(tmp_path, deployment_of(pod="volumes: [{name: v, secret: {secretName: jwt}}]",
+                                          container="volumeMounts: [{name: v, mountPath: /keys}]") + SERVICE,
+                  files={"extras/jwt.yaml": "apiVersion: v1\nkind: Secret\nmetadata: {name: jwt}\ndata: {public.pem: c2VudGluZWw=}\n"})
+    assert deployment.manual(record, WEB)["files"] == ["/keys/public.pem"]
+    assert "c2VudGluZWw" not in json.dumps(record)
 
 
 KEYS = dict(pod="volumes: [{name: keys, secret: {secretName: jwt, items: [{key: k, path: public.pem}]}}]",
@@ -448,16 +462,51 @@ def test_a_supplied_file_has_the_size_of_a_secret(tmp_path, data):
         commands.set_start_file(str(tmp_path), ".", "/keys/public.pem", data)
 
 
-def test_the_run_gives_the_file_to_the_container_of_the_app(tmp_path):
+def test_the_run_gives_the_file_to_the_container_of_the_app(tmp_path, monkeypatch):
     """A process: a Jib module links by its folder. The file taken away after the plan stops the run with its cause."""
+    played = Played({"app-0.json": app_result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    monkeypatch.setattr(container, "run_in_container", played)
+    monkeypatch.setattr(container, "free_memory", lambda *_: 64 * 2**30)
+    monkeypatch.setattr(runner.preparation, "fetched", lambda url, digest, name: Path(name))
     module = {**start("src/ledger", "start"), "runner": "mvn"}
     record = read(tmp_path, deployment_of("ledger", **KEYS) + SERVICE, starts=[module])
     commands.set_start_file(str(tmp_path), "src/ledger", "/keys/public.pem", KEY)
     planned = app.plan(record, project=tmp_path)
     assert planned["beside"]["user_files"] == [("src/ledger", "/keys/public.pem")]
+    app.observe(tmp_path, planned, tmp_path / "runs")
+    assert played.given["secret_files"] == {"/keys/public.pem": KEY}
     commands.set_start_file(str(tmp_path), "src/ledger", "/keys/public.pem", None)
     seen = app.observe(tmp_path, planned, tmp_path / "runs")
     assert (seen["state"], seen["cause"]) == ("gap", runner.missing_file("src/ledger", "/keys/public.pem"))
+
+
+def test_another_content_of_the_file_runs_the_start_again(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(app, "observe", explorer(calls))
+    record = read(tmp_path, deployment_of("ledger", **KEYS) + SERVICE, starts=[{**start("src/ledger", "start"), "runner": "mvn"}])
+    again = []
+    for content in (KEY, KEY, KEY + b"other"):
+        commands.set_start_file(str(tmp_path), "src/ledger", "/keys/public.pem", content)
+        again.append(bool(app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snapshot", tmp_path / "runs", graphs={}).get("reused")))
+    assert again == [False, True, False]
+
+
+def test_the_plan_offers_the_files_of_a_start_and_says_which_the_person_supplied(tmp_path, monkeypatch):
+    from daodan.core import entry_points, stack_recognition
+    record = read(tmp_path, deployment_of(**KEYS) + SERVICE)
+    monkeypatch.setattr(premap, "state", lambda manifest: {"state": "fresh"})
+    monkeypatch.setattr(premap, "load_record", lambda manifest: record)
+    monkeypatch.setattr(entry_points, "state", lambda manifest: {"state": "stale"})
+    monkeypatch.setattr(stack_recognition, "fresh", lambda manifest: None)
+
+    def offered():
+        [action] = plan._found(tmp_path / "m" / "manifest.sqlite", {}, {}, [], lambda tools, hosts=(): None, str(tmp_path))["explore"]
+        [one] = action["alternatives"]
+        return one["files"], one["readiness"]["state"]
+
+    assert offered() == ([{"path": "/keys/public.pem", "saved": False}], "to_verify")
+    commands.set_start_file(str(tmp_path), "web", "/keys/public.pem", KEY)
+    assert offered() == ([{"path": "/keys/public.pem", "saved": True}], "ready")
 
 
 @pytest.mark.parametrize("name, value, withheld", [

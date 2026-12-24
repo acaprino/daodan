@@ -12,6 +12,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -175,6 +176,21 @@ class ServerTests(unittest.TestCase):
             status, payload = ask("GET", "/api/broken")
             self.assertEqual(status, 500)
             self.assertEqual(payload, {"error": "errore interno del server (LookupError)"})
+
+    def test_an_upload_cut_short_never_reaches_its_action(self):
+        taken = []
+        server = visual.make_server(None, self.assets, uploads={"/api/upload": lambda data, query: taken.append(data)})
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        port = server.server_address[1]
+        with socket.create_connection(("127.0.0.1", port), timeout=10) as sent:
+            sent.sendall((f"POST /api/upload HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nOrigin: http://127.0.0.1:{port}\r\n"
+                          "Content-Type: application/octet-stream\r\nContent-Length: 1000\r\n\r\nPARTIAL").encode())
+            sent.shutdown(socket.SHUT_WR)
+            answer = sent.makefile("rb").read()
+        self.assertIn(b" 400 ", answer.splitlines()[0])
+        self.assertEqual(taken, [])
 
     def test_sse_handles_project_busy_bad_first_json_and_midstream_errors(self):
         """SSE answers 503 on ProjectBusy, 500 on unserializable first frame, and emits `event: failure` + logs on mid-stream errors."""

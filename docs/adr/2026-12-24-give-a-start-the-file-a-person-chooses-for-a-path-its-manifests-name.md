@@ -17,7 +17,9 @@ The owner's decision of 24 December 2026: the person supplies the missing files 
 
 The reader of the manifests gives the path of each file, not only the folder of the mount. It takes the names from the
 volume: its `items`, else the keys of the Secret or of the ConfigMap that the project holds. With `subPath` the mount
-itself is the file. A folder whose files nobody names stays a folder: the recipe reports it and offers no field.
+itself is the file. A folder whose files nobody names stays a folder: the recipe reports it and offers no field. So does a
+mount with `subPathExpr`, which only the cluster expands. A source marked `optional` that the project does not hold is
+left out, because Kubernetes starts without it.
 
 The App offers a field for each file of the start in view. Only a path that the start's linked manifests name is ever
 delivered. The check is made again at each run, so a file chosen for a manifest that has since changed goes nowhere.
@@ -47,9 +49,16 @@ earlier.
 - What the run keeps is masked: the whole content, each line of eight characters or more, and what follows the first `:`
   or `=` of a line when it has that length. A shorter or reworked piece is not recognised, and neither is a file that is
   not UTF-8 text. Daodan's secret check still reads the output after the mask.
+- The address of a server alone is not masked, unless its name says it is a credential: a host, an IP or an origin such
+  as `https://api.example.com`. The person has to see a host to allow it, and Daodan reads the address of the pages it
+  visits.
 
-**Example.** The person chooses `public.pem` for `/keys/public.pem`. The API starts with it. If the API prints the key
-while failing, the log shows `[file:/keys/public.pem:2]` in place of the key's first line.
+**Example.** The person chooses `public.pem` for `/keys/public.pem`. The API starts with it. If the API prints the whole
+key while failing, the log shows `[file:/keys/public.pem]`. If it prints only the second line, the log shows
+`[file:/keys/public.pem:2]`.
+
+**Example.** The shop's API gets `/etc/app.yaml`, with `mail: smtp.example.com` and `pass: long-word`. The App asks whether
+the API can reach `smtp.example.com`. The log never shows `long-word`.
 
 ### The recipe
 
@@ -70,10 +79,16 @@ variable that holds the path of the file keeps its own doubt.
 ## Consequences
 
 - The person must choose the file again on another computer.
+- A file belongs to a folder of the project and a path, as a typed value belongs to a folder and a name. Two starts of one
+  folder that mount different Secrets at the same path share it: the App shows it as saved on both, and the person changes
+  it before running the other.
+- A path that no manifest names any more goes to no container. Its content stays in the user's cache, `start-files.json`,
+  until the person deletes it there, and is offered again if the path returns.
 - Kubernetes hides what an image has in the folder of a mount. Here the chosen files are added to it.
 - Files are readable by every user of the container (`0644`, Kubernetes' default). A program that demands `0600` refuses
   them, and the log says so.
-- Volumes that are neither Secrets, ConfigMaps nor projections of them are still not reported.
+- The files of a `projected` volume all count, a service account's token included. Other kinds of volume are still not
+  reported.
 
 ## Related
 

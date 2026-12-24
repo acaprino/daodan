@@ -336,7 +336,7 @@ test('a start says whether it has all it needs before it is approved, and the st
   assert.match(words({ about: 'compose.yml#services.db', gap: 'service_incomplete' }), /parte, ma senza qualcosa/);
   assert.match(words({ about: 'LABEL', kind: 'variable_not_selected', gap: 'chosen_source_gone' }), /La fonte scelta per LABEL non c’è più/);
   assert.match(words({ kind: 'private_settings_unavailable', state: 'incomplete' }), /I test di questa cartella/);
-  assert.match(words({ kind: 'private_settings_unavailable', state: 'incomplete', about: null }), /spegni i passi/);
+  assert.match(words({ kind: 'private_settings_unavailable', state: 'incomplete', about: null }), /un file scelto da te.*spegni i passi/);
   // A reason the App does not know yet still says something; an opened file, with none, no state.
   assert.deepEqual(slotOf(lacking([doubt('new_kind', 'x')])).start?.others, ['Qualcosa di questo avvio si vede solo dopo che è partito.']);
   assert.equal(slotOf(lacking([], { readiness: undefined })).start, null);
