@@ -5755,6 +5755,8 @@ Per tutti e due D30.1 deve rispondere a tre domande. Propongo che a nessuno dei 
 - Chi chiama il modello, e con quali dati? Lo chiamano da sé, mentre in Daodan [ogni chiamata passa da Mukade](../../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md). Va deciso, inoltre, se dare allo strumento il sorgente del progetto: arriverebbe anche al modello che usa.
 - Chi lo installa? È da decidere. Daodan è MIT, ARTEX AGPL-3.0 e Decepticon Apache-2.0: propongo che lo strumento resti un programma separato, senza il suo codice in Daodan.
 
+Una [prova in Kiri](../../../benchmarks/whitehat-socket/README.md) del 24 dicembre usa container innocui e più semplici al posto dei due strumenti. Funzionano sia la forma senza socket, simile a Decepticon, sia quella con un secondo Kiri, simile ad ARTEX. Non dice ancora se gli strumenti veri possono starci, né come chiamerebbero il modello. Il secondo Kiri chiede una rete chiusa da fuori e una modifica alla [decisione sul motore](../../adr/2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md). Propongo che nessuno strumento riceva il socket del Kiri che esegue il lavoro di Daodan.
+
 Fonti, rischi e punti non verificati sono nella [nota di ricerca](../../research/review-whitehat-tools.md).
 
 **Da dove viene.** Tua richiesta del 20 dicembre, con [Decepticon](https://github.com/BitterSecurity/Decepticon) da valutare. ARTEX e il confronto fra i due sono tue richieste del 24 dicembre. In Daodan non c'è ancora codice per l'analisi white-hat.
@@ -6740,8 +6742,8 @@ Non verificato:
 - Della misura di D04.1 ho letto il README del benchmark, il rapporto e le cause su `develop`: non l'ho rifatta e non ho aperto le 97 correzioni al corpus. Della correzione di D04.2 ho letto il commit e il suo test e ho visto Verify verde su `develop`.
 - D04.7 e D04.8 sono mie proposte, scritte dalle cause della misura: i loro prompt non sono stati provati.
 - Della misura di Senior Review (pull request 136) ho letto il README del benchmark: il caso sta fuori dal repository e non l'ho visto.
-- Niente è stato compilato, provato o lanciato su Modal per scrivere questo piano.
-- Le 23 attività aggiunte il 20 dicembre sono mie proposte, scritte dai documenti del repository. Di Decepticon e di ARTEX ho letto il 24 dicembre documentazione, avvisi di sicurezza e articoli: non li ho provati.
+- Niente è stato compilato, provato o lanciato su Modal per scrivere questo piano, tranne la prova in Kiri del 24 dicembre per D30.1.
+- Le 23 attività aggiunte il 20 dicembre sono mie proposte, scritte dai documenti del repository. Di Decepticon e di ARTEX ho letto il 24 dicembre documentazione, avvisi di sicurezza e articoli: non li ho provati. La prova in Kiri dello stesso giorno usa container innocui al loro posto.
 - Dell'intake degli strumenti UI ho letto i documenti su `develop` e la pull request 133: non ho rifatto nessuna misura e non ho provato nessuno dei progetti. Di Archify ho letto README, riferimento degli schemi e un esempio di workflow al commit `93151de4`.
 - Del metagrafo ho letto il modello su `develop` (`docs/concepts/map-model.md`) e il limite dei livelli in `daodan/core/app_view.py`: non ho aperto l'App.
 

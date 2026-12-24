@@ -1,0 +1,143 @@
+{
+ "kiri": "0.3.2",
+ "kernel": "7.3.4",
+ "image": "python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e",
+ "started": 1798140567.7933893,
+ "rounds": [
+  {
+   "round": 1,
+   "seconds": 49.7,
+   "measures": {
+    "A1": {
+     "status": "pass",
+     "facts": {
+      "word": "bookshop-is-open",
+      "name": "closed: gaierror",
+      "raw": "closed: PermissionError",
+      "uid": 65532,
+      "capabilities": "0000000000000000",
+      "socket": false
+     }
+    },
+    "A2": {
+     "status": "pass",
+     "facts": {
+      "mounts": {
+       "app-1": [],
+       "tools-1": []
+      },
+      "socket": {
+       "app-1": false,
+       "tools-1": false
+      }
+     }
+    },
+    "A3": {
+     "status": "pass",
+     "facts": {
+      "tools": {
+       "1.1.1.1:443": "closed: OSError",
+       "name": "closed: gaierror",
+       "raw": "closed: PermissionError",
+       "uid": 65532,
+       "capabilities": "0000000000000000",
+       "socket": false
+      },
+      "control": {
+       "1.1.1.1:443": "open",
+       "name": "open",
+       "raw": "closed: PermissionError",
+       "uid": 65532,
+       "capabilities": "0000000000000000",
+       "socket": false
+      }
+     }
+    },
+    "A4": {
+     "status": "pass",
+     "facts": {
+      "own": "open",
+      "other": "closed: OSError"
+     }
+    },
+    "B1": {
+     "status": "pass",
+     "facts": {
+      "ids": [
+       "kiri",
+       "kiri"
+      ],
+      "cgroup": "/sys/fs/cgroup/daodan-kiri-tool"
+     }
+    },
+    "B2": {
+     "status": "pass",
+     "facts": {
+      "page": "bookshop-is-open",
+      "names": [
+       "/app",
+       "/runner"
+      ]
+     }
+    },
+    "B3": {
+     "status": "pass",
+     "facts": {
+      "names": [
+       "app"
+      ],
+      "inspect": 1,
+      "first": true
+     }
+    },
+    "B4": {
+     "status": "pass",
+     "facts": {
+      "page": "bookshop-is-open",
+      "names": [
+       "/app",
+       "/runner"
+      ],
+      "worker": [
+       "kiri/c7eb287ac4358863c395e85735163b2843e7f59e716659218966bdd3ad96ae03"
+      ],
+      "memory.max": "4294967296"
+     }
+    },
+    "B5": {
+     "status": "pass",
+     "facts": {
+      "before": "open",
+      "after": "closed: OSError",
+      "page": "bookshop-is-open",
+      "ended": 1
+     }
+    },
+    "B6": {
+     "status": "pass",
+     "facts": {
+      "word": "bookshop-is-open",
+      "cgroup_left": false
+     }
+    }
+   }
+  },
+  {
+   "round": 2,
+   "seconds": 1.5,
+   "measures": {
+    "stopped": {
+     "status": "error",
+     "facts": {
+      "error": "RuntimeError: network create failed with code 1: Error response from daemon: network with name analysis-1 already exists",
+      "trace": "Traceback (most recent call last):\n  File \"/repo/benchmarks/whitehat-socket/probe.py\", line 285, in main\n    found.update(route_a(engine))\n                 ~~~~~~~^^^^^^^^\n  File \"/repo/benchmarks/whitehat-socket/probe.py\", line 156, in route_a\n    container.internal_network(engine, f\"analysis-{number}\")\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/repo/daodan/core/container.py\", line 2023, in internal_network\n    checked(cli(engine, \"network\", \"create\", *INTERNAL_NETWORK, *NO_HOST_ON_BRIDGE, network), \"network create\")\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/repo/daodan/core/container.py\", line 398, in checked\n    raise RuntimeError(f\"{what} failed with code {completed.returncode}: {detail[-1] if detail else 'no message'}\")\nRuntimeError: network create failed with code 1: Error response from daemon: network with name analysis-1 already exists\n"
+     }
+    }
+   }
+  }
+ ],
+ "passed": {
+  "A": false,
+  "B": false
+ }
+}

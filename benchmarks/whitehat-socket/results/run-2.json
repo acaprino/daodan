@@ -1,0 +1,125 @@
+{
+ "kiri": "0.3.2",
+ "kernel": "7.3.4",
+ "image": "python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e",
+ "date": "2026-12-24T19:32:15+00:00",
+ "seconds": 44.3,
+ "passed": {
+  "A": true,
+  "B": true
+ },
+ "measures": {
+  "A1": {
+   "status": "pass",
+   "facts": {
+    "word": "bookshop-is-open",
+    "name": "closed: gaierror",
+    "raw": "closed: PermissionError",
+    "uid": 65532,
+    "capabilities": "0000000000000000",
+    "socket": false
+   }
+  },
+  "A2": {
+   "status": "pass",
+   "facts": {
+    "mounts": {
+     "app-1": [],
+     "tools-1": []
+    },
+    "socket": {
+     "app-1": false,
+     "tools-1": false
+    }
+   }
+  },
+  "A3": {
+   "status": "pass",
+   "facts": {
+    "tools": {
+     "1.1.1.1:443": "closed: OSError",
+     "name": "closed: gaierror",
+     "raw": "closed: PermissionError",
+     "uid": 65532,
+     "capabilities": "0000000000000000",
+     "socket": false
+    },
+    "control": {
+     "1.1.1.1:443": "open",
+     "name": "open",
+     "raw": "closed: PermissionError",
+     "uid": 65532,
+     "capabilities": "0000000000000000",
+     "socket": false
+    }
+   }
+  },
+  "A4": {
+   "status": "pass",
+   "facts": {
+    "own": "open",
+    "other": "closed: OSError"
+   }
+  },
+  "B1": {
+   "status": "pass",
+   "facts": {
+    "ids": [
+     "kiri",
+     "kiri"
+    ],
+    "cgroup": "/sys/fs/cgroup/daodan-kiri-tool"
+   }
+  },
+  "B2": {
+   "status": "pass",
+   "facts": {
+    "page": "bookshop-is-open",
+    "names": [
+     "/app",
+     "/runner"
+    ]
+   }
+  },
+  "B3": {
+   "status": "pass",
+   "facts": {
+    "names": [
+     "app"
+    ],
+    "inspect": 1,
+    "first": true
+   }
+  },
+  "B4": {
+   "status": "pass",
+   "facts": {
+    "page": "bookshop-is-open",
+    "names": [
+     "/app",
+     "/runner"
+    ],
+    "worker": [
+     "kiri/07aaf51d5fc00896cedac956de273a2edbe0f1321c4693238c0d8de236859459"
+    ],
+    "memory.max": "4294967296"
+   }
+  },
+  "B5": {
+   "status": "pass",
+   "facts": {
+    "before": "open",
+    "after": "closed: OSError",
+    "page": "bookshop-is-open",
+    "ended": 1
+   }
+  },
+  "B6": {
+   "status": "pass",
+   "facts": {
+    "word": "bookshop-is-open",
+    "cgroup_left": false
+   }
+  }
+ }
+}

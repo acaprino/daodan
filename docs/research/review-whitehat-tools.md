@@ -144,6 +144,21 @@ modello per tutti gli strumenti.
 | Licenza | Apache-2.0 | AGPL-3.0 |
 | Abusi noti | Nessuno trovato | Attacchi reali segnalati dall'FBI |
 
+**Prova in Kiri, 24 dicembre 2026.** Con container innocui e più semplici al posto dei due strumenti, le due forme
+funzionano
+([misura](../../benchmarks/whitehat-socket/README.md)):
+
+- **Senza socket, come Decepticon.** Daodan avvia ogni container. Quello dei comandi lavora senza privilegi. Raggiunge
+  l'app della sua analisi e nessuna delle altre tre destinazioni provate: un indirizzo pubblico, un nome esterno, l'app di
+  un'altra analisi. Senza privilegi, però, non funzionano i programmi che costruiscono da sé i pacchetti di rete.
+- **Con un secondo Kiri, come servirebbe ad ARTEX.** Il socket del secondo motore non mostra i container del primo. I
+  due motori però condividono il kernel, e la prova non misura uno strumento ostile. La rete del secondo parte aperta e
+  va chiusa da fuori.
+
+Nella prova nessun container riceve il socket del Kiri che esegue il lavoro di Daodan, e propongo che resti così per gli
+strumenti veri. Resta da vedere se si adattano a queste forme. Nella prova non c'è nemmeno il modello: con la rete chiusa
+uno strumento non può chiamarlo, e la via verso Mukade è ancora da progettare.
+
 **Proposta: provare prima Decepticon.** Sulla carta evita l'ostacolo più grande, il socket, e ha una licenza permissiva.
 ARTEX resta il secondo, e ha tre punti a favore: separa meglio le analisi, dà meno privilegi ai comandi ed è andato un po'
 meglio nell'unica prova trovata, fatta però su versioni vecchie e con poche corse. Se Decepticon non parte in Kiri con meno
@@ -154,7 +169,8 @@ privilegi, la proposta si rovescia.
 Proposte e domande aperte per D30.1, da confermare:
 
 1. **Isolamento.** Almeno quello che la [specifica di ZAP](../specs/proposed/zap-passive-scan.md#proposal) chiede: VM di
-   analisi, reti separate, nessun socket del motore.
+   analisi, reti separate, nessun socket del motore. La via del secondo Kiri darebbe ad ARTEX il socket di quel motore:
+   sarebbe un'eccezione, da decidere in D30.1.
 2. **Modello.** In Daodan [ogni chiamata passa da Mukade](../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md),
    mentre questi strumenti lo chiamano da sé. D30.1 sceglie fra un'eccezione, un ponte verso Mukade, che sarebbe da
    scrivere, e la rinuncia.
@@ -168,8 +184,9 @@ Proposte e domande aperte per D30.1, da confermare:
 ### Solo per Decepticon
 
 1. **Versione.** La 2.2.2, a un commit fissato, perché `main` si comporta in modo diverso.
-2. **Rete e privilegi.** Propongo che il limite di rete lo metta Kiri, senza la via verso l'host. Va provato se il
-   container Kali funziona con meno privilegi.
+2. **Rete e privilegi.** Propongo che il limite di rete lo metta Kiri, senza la via verso l'host, che la
+   [prova](../../benchmarks/whitehat-socket/README.md) non ha controllato. Va provato se il container Kali vero funziona con meno
+   privilegi.
 3. **Un container per analisi.** Propongo un'installazione nuova per ogni analisi, eliminata alla fine.
 4. **Avvio senza una persona.** Va provato se la modalità del benchmark vale anche per un'app qualsiasi.
 
@@ -180,8 +197,9 @@ Proposte e domande aperte per D30.1, da confermare:
    codice).
 2. **Socket e rete.** L'app deve stare su una rete che il proxy di ARTEX accetta. Il socket è il primo ostacolo, perché
    chi ha quello di Kiri comanda tutti i container del motore. Tre vie da valutare, ciascuna con il suo limite:
-   - un motore separato solo per ARTEX, ma oggi Daodan ammette
-     [solo il suo Kiri](../adr/2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md);
+   - un secondo Kiri solo per ARTEX, il cui socket nella [prova](../../benchmarks/whitehat-socket/README.md) non mostra
+     i container del primo; adottarlo cambia la
+     [decisione sul motore](../adr/2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md);
    - Kubernetes, ma Daodan non avvia cluster e lì ARTEX non registra il traffico dei comandi;
    - la separazione spenta, ma i comandi degli agenti girano accanto alla chiave del modello.
 
