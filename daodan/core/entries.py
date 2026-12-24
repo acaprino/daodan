@@ -5,9 +5,9 @@ is `{reader, shape, site, symbol}`: the reader that found it, the shape it is wr
 with one of the entry kinds or as no entry, the file and line, and the symbol the flow starts from. The model
 classifies the shapes; it does not look for entries.
 
-The residual net reads the links; the other readers read the snapshot the links come from (`candidates`), code from
-its syntax tree: the grammar the snapshot read the file with, and what a framework writes is the data of
-`daodan/data/entry-queries.json`, one query per grammar. the reading of a tool's output (Noir's report, Nitro's routes file, Next.js's validator) is in the adapter of that tool
+The syntax readers read the snapshot (`cached_syntax`), code from its syntax tree: the grammar the snapshot read the
+file with, and what a framework writes is the data of `daodan/data/entry-queries.json`, one query per grammar. The
+reading of a tool's output (Noir's report, Nitro's routes file, Next.js's validator) is in the adapter of that tool
 (`entry_points/`), which uses this module's tree and queries.
 """
 from __future__ import annotations
@@ -28,44 +28,13 @@ from daodan.core import semantic_store  # noqa: E402
 from daodan.core.languages import _treesitter, get_adapter  # noqa: E402
 from daodan.core.snapshot_store import _unpack, inventory_digest, logical_digest, open_snapshot  # noqa: E402
 
-RESIDUAL, ARGUMENT, ATTRIBUTE, DECORATOR, NOIR, MANIFEST = "residuo", "argomento", "attributo", "decoratore", "noir", "manifesto"
+ARGUMENT, ATTRIBUTE, DECORATOR, NOIR, MANIFEST = "argomento", "attributo", "decoratore", "noir", "manifesto"
 NEXT = "next"
-CALLS = ("chiama", "attiva")  # the links by which a symbol is called
 QUERIES = json.loads((SCRIPT_DIR.parent / "data" / "entry-queries.json").read_text(encoding="utf-8"))
 ENTRY_KINDS = tuple(QUERIES["entry_kinds"])
 NO_ENTRY = "nessun ingresso"
 RECEIVERS = ("self", "this")  # the object a method is called on: D5 resolves its methods
 LOCALES = {".json": json.loads, ".toml": tomllib.loads}  # the locale formats read, each by its standard reader
-
-
-def _first(sites: list[str]) -> str:
-    """The site of the lowest line; one without a line (a file) comes last."""
-    def line(site: str) -> tuple[bool, int]:
-        number = site.rpartition(":")[2]
-        return (not number.isdigit(), int(number) if number.isdigit() else 0)
-    return min(sites, key=line)
-
-
-def _is_test_ref(symbol_or_site: str) -> bool:
-    path = symbol_or_site.split("::", 1)[0] if "::" in symbol_or_site else symbol_or_site.rsplit(":", 1)[0]
-    return bool(path) and flows.semantic_store._is_test_path(path)
-
-
-def residual(links: dict) -> list[dict]:
-    """A symbol that calls and that nothing calls, from the links of `flows.link_facts`: a link leaves it (a call, an
-    activation, the use of a library, a write or a read of a store) and no call or activation comes in. Test files stay
-    out so unit tests neither flood the candidates nor mask an uncalled product root. Its site is its first link."""
-    sites, called = {}, set()
-    for edge in links["edges"]:
-        read = edge["type"] == "legge" and edge["from"].startswith("store:")  # a read leaves its reader
-        actor = edge["to"] if read else edge["from"]
-        if _is_test_ref(actor) or _is_test_ref(edge.get("site", "")):
-            continue
-        sites.setdefault(actor, []).append(edge["site"])
-        if edge["type"] in CALLS:
-            called.add(edge["to"])
-    return [{"reader": RESIDUAL, "shape": RESIDUAL, "site": _first(sites[symbol]), "symbol": symbol}
-            for symbol in sorted(sites) if symbol not in called]
 
 
 def _project_names(db) -> dict[str, set[str]]:
@@ -1133,9 +1102,9 @@ def _stored_rows(manifest: Path, inputs=None, *, cached_only: bool = False) -> l
     return found
 
 
-def candidates(links: dict, manifest: Path) -> list[dict]:
-    """The candidates of every reader; a residual symbol is never a confirmed entry by itself."""
-    found = residual(links) + [row for row in _cached_rows(manifest) if not row.get("unbound")] + _declared_rows(manifest)
+def candidates(_links: dict, manifest: Path) -> list[dict]:
+    """The candidates of every syntax, declared and observed reader."""
+    found = [row for row in _cached_rows(manifest) if not row.get("unbound")] + _declared_rows(manifest)
     return found + _observed(manifest, found)
 
 
@@ -1202,8 +1171,7 @@ def registry_rules(found):
 
 def shape_questions(found, rules=()):
     """Only undecided shapes get a number; numbering stays stable as answers are recorded for this snapshot."""
-    rows = [row for row in found if not row.get("forwarded") and not row.get("unbound") and not row.get("component_gap")
-            and row["reader"] != RESIDUAL]
+    rows = [row for row in found if not row.get("forwarded") and not row.get("unbound") and not row.get("component_gap")]
     known = {(r.get("reader"), r.get("shape")) for r in [*rules, *registry_rules(rows)]}
     return [{"row": index, **shape} for index, shape in enumerate(shapes(rows), 1)
             if (shape["reader"], shape["shape"]) not in known]
