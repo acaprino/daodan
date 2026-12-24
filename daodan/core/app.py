@@ -178,7 +178,9 @@ class App:
         self.recorded = {"state": "idle", "rev": None, "cause": None}  # the project file: see `_record`
         self._following = self._followed = None  # the selection whose pass's end is followed, and followed: `_follow`
         self._key: sealing.Key | None = None  # what opens the file shown, where a password protects it: kept only here
-        self._awaiting: tuple[Path, str] | None = None  # the opened copy that waits for its password, and its name
+        # The opened copy that waits for its password, its name, and whether it is the one a server before this one
+        # showed: that one holds what the person changed in it.
+        self._awaiting: tuple[Path, str, bool] | None = None
         self._finalizing = False  # True while `_follow` runs card consolidation or records `project.daodan`
         self.offered = {"state": "idle", "cause": None}  # the commands planned again: see `_replan`
         self.marks = service_registry.Marks()  # the logos the two pages ask for
@@ -262,7 +264,7 @@ class App:
                 try:
                     context, head_rev, _ = self._file_context(target, run, saved["display"])
                 except project_file.Protected:
-                    self._awaiting = target, saved["display"]
+                    self._awaiting = target, saved["display"], True
                     return
                 self.recorded = {"state": "done", "rev": head_rev, "cause": None}
                 self.context = context
@@ -583,6 +585,7 @@ class App:
             with self._lock:
                 self._engine_cache = (engine_key, described_engine)
         return {"job": job, "context": context, "locked_file": awaiting and awaiting[1],
+                "locked_file_edited": bool(awaiting and awaiting[2]),
                 "engine": described_engine, "mcp": mcp,
                 "mcp_ready": mcp_ready, "asked": asked, "links": linked, "mapped": mapped, "project": recorded,
                 "offer": offered,
@@ -1288,7 +1291,7 @@ class App:
                 shutil.copyfile(received, staged)
                 with self._lock:
                     os.replace(staged, target)
-                    self._awaiting = target, display_name
+                    self._awaiting = target, display_name, False
                 self._prune_opened()
                 self._notify()
                 return {"project": None, "repository": None, "state": self.state({})}
@@ -1316,7 +1319,7 @@ class App:
         elif waiting is None:
             raise ValueError("Nessun file aspetta la password.")
         else:
-            target, display_name = waiting
+            target, display_name, _ = waiting
             try:
                 key = project_file.unlock(target, body.get("password"))
             except sealing.WrongPassword:

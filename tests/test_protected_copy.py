@@ -44,10 +44,12 @@ def _files(work) -> list:
 
 def test_a_protected_file_waits_for_its_password_and_leaves_what_is_shown_as_it_is(work, shop, sent):
     with closing(app.App(work, {})) as one:
-        before = one.project_open({"path": str(shop)})["state"]["context"]
+        before_state = one.project_open({"path": str(shop)})["state"]
+        before = before_state["context"]
         assert before["protected"] is False
         state = one.project_upload(sent.read_bytes(), {"name": "sent.daodan"})["state"]
         assert state["locked_file"] == "sent.daodan" and state["context"] == before
+        assert before_state["locked_file_edited"] is False and state["locked_file_edited"] is False  # as it came
         with pytest.raises(ValueError, match="non apre"):
             one.project_unlock({"password": "another password"})
         state = one.project_unlock({"forget": True})
@@ -114,6 +116,7 @@ def test_a_new_server_of_the_same_window_asks_the_password_again_and_finds_the_c
     with closing(app.App(work, {}, desktop_session="one")) as second:
         state = second.state({})
         assert state["context"] is None and state["locked_file"] == "shop.daodan"
+        assert state["locked_file_edited"] is True  # the copy that waits is the one the person changed
         assert second.project_unlock({"password": PASSWORD})["context"] == context
         assert second.project_history({})["head"] == 2
     with closing(app.App(work, {}, desktop_session="one")) as third:
