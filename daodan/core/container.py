@@ -60,6 +60,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import contextvars
+import functools
 from functools import lru_cache
 import graphlib
 import hashlib
@@ -81,7 +82,7 @@ import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path, PureWindowsPath
-from typing import Awaitable, Callable, Collection, NamedTuple
+from typing import Awaitable, BinaryIO, Callable, Collection, NamedTuple
 from urllib.parse import urlsplit
 
 class Gap(Exception):
@@ -117,6 +118,11 @@ VOLUMES = {"work", "state"}  # a run's volumes
 # two) and its network.
 CONTAINERS = {None, "proxy", "pod", "dotenv", "bkd", "bctl", "svc"}
 NETWORKS = {"net"}
+# A run's temporary folder (`run_scratch`): the copy of the project and the logs not checked yet. The only folders
+# `sweep` removes, by this prefix as `tempfile` completes it: a name in the temporary folder, never a path, and as a
+# name read by a regular expression.
+SCRATCH = "daodan-copy-"
+SCRATCH_NAME = re.compile(re.escape(SCRATCH) + "[a-z0-9_]+")
 
 
 def run_name(name, kinds: set) -> bool:
@@ -1218,8 +1224,11 @@ def _labels(values: dict[str, dict[str, str]]) -> dict[str, list[str]]:
     labels: dict[str, list[str]] = {}
     for path, found in values.items():
         for name, value in found.items():
-            if value:
-                labels.setdefault(value, []).append(f"{path}:{name}")
+            # also without the white space around it: a paste leaves a space nobody sees, and a reader that trims a
+            # line (`app.cjs`, `tail`) then shows the value without it
+            for form in dict.fromkeys((value, value.strip())):
+                if form:
+                    labels.setdefault(form, []).append(f"{path}:{name}")
     return labels
 
 
@@ -1284,29 +1293,63 @@ RUN_OUTPUT = contextvars.ContextVar("run_output", default=None)
 LOGIN_USER, LOGIN_PASSWORD = "DAODAN_LOGIN_USER", "DAODAN_LOGIN_PASSWORD"
 
 
-def _redact(item, hide: Callable[[str], str]):
+# The records of Daodan's own drivers that the host checks with a schema (`app.EXPLORATION`, `app.WINDOW_READING`).
+# A file name has no grammar: an expression reads it.
+_DRIVER_RECORD = re.compile(r"(explore|window)-\d+\.json")
+
+
+def _driver_names(name: str) -> frozenset[str] | None:
+    """The key names that the schemas of the driver's record `name` state (`properties`, `required`), None for any
+    other file. They are Daodan's own words, which no program wrote: masked, a short private value (`en` inside
+    `occurrence`) leaves no record. `jsonschema` checks a value against a schema and lists no name of one."""
+    if not (kind := _DRIVER_RECORD.fullmatch(name)):
+        return None
+    from daodan.core.dynamic import app
+
+    names: set[str] = set()
+    pending = [app.EXPLORATION] if kind[1] == "explore" else [app.WINDOW_READING, app.WINDOW_FAILED]
+    while pending:
+        for word, part in pending.pop().items():
+            if word == "required":
+                names.update(part)
+            elif word in ("properties", "$defs"):  # a name for each schema, where the others hold schemas
+                names.update(part if word == "properties" else ())
+                pending.extend(part.values())
+            else:
+                pending.extend(sub for sub in (part if isinstance(part, list) else [part]) if isinstance(sub, dict))
+    return frozenset(names)
+
+
+def _redact(item, hide: Callable[[str], str], named: frozenset[str] | None = None):
+    """`named` (`_driver_names`) says `item` is a record of Daodan's own driver: a key of those names stays, and so
+    does what is no text (a counter, a boolean, a null), which the driver counted. Every text is replaced as in any
+    other output, and so is a key that a page or the program gave."""
     if isinstance(item, str):
         return hide(item)
     if isinstance(item, (list, tuple)):
-        return [_redact(part, hide) for part in item]
+        return [_redact(part, hide, named) for part in item]
     if isinstance(item, dict):
-        result = {hide(key): _redact(part, hide) for key, part in item.items()}
+        result = {key if named and key in named else hide(key): _redact(part, hide, named) for key, part in item.items()}
         if len(result) != len(item):
             raise ValueError("ambiguous masked keys")
         return result
+    if named is not None:
+        return item
     raw = json.dumps(item)
     return said if (said := hide(raw)) != raw else item
 
 
-def _checked_output(items: list, hide: Callable[[str], str] | None, gaps: list[dict]) -> list | None:
-    """Scan only after substitution. A scanner diagnostic may itself quote the input."""
+def _checked_output(items: list, hide: Callable[[str], str] | None, gaps: list[dict],
+                    records: dict[int, frozenset[str]] | None = None) -> list | None:
+    """Scan only after substitution. A scanner diagnostic may itself quote the input. `records` gives, by its place
+    in `items`, the names of each record of Daodan's own driver (`_redact`)."""
     from daodan.core import secret_mask
 
     gap = {"kind": "output_withheld", "detail": secret_mask.UNAVAILABLE}
     if gap in gaps:
         return None
     try:
-        protected = _redact(items, hide) if hide else items
+        protected = [_redact(item, hide, (records or {}).get(place)) for place, item in enumerate(items)] if hide else items
         checked = secret_mask.tool_result({"output": protected})
         if "output" in checked:
             return checked["output"]
@@ -1338,7 +1381,8 @@ def scrubbed(paths: list[str], hide: Callable[[str], str] | None, values: dict[s
     gaps, pending, contents = [], [], []
 
     def flush() -> None:
-        checked = _checked_output(contents, hide, gaps)
+        records = {place: names for place, (path, *_) in enumerate(pending) if (names := _driver_names(path.name)) is not None}
+        checked = _checked_output(contents, hide, gaps, records)
         for index, (path, mode, editable, jsonl_flags) in enumerate(pending):
             if checked is None:
                 path.unlink()
@@ -1470,12 +1514,12 @@ def kept(path: str) -> bool:
 
 def volume_registry() -> Path:
     """One file per run holding what the engine keeps for it: the engine, the process, the volume names and, where
-    it has them, those of its kept images, its containers and its networks."""
+    it has them, those of its kept images, its containers, its networks and its temporary folder."""
     return shared_cache_dir() / "container-volumes"
 
 
 def record_volumes(entry: Path, engine: str, pid: int, names: list[str], images: list[str] = (),
-                   containers: list[str] = (), networks: list[str] = ()) -> None:
+                   containers: list[str] = (), networks: list[str] = (), folders: list[str] = ()) -> None:
     from daodan.core import engine_pass
     entry.parent.mkdir(parents=True, exist_ok=True)
     partial = entry.with_suffix(".partial")
@@ -1484,14 +1528,15 @@ def record_volumes(entry: Path, engine: str, pid: int, names: list[str], images:
                                    **({"process_started": started} if started else {}),
                                    **({"images": list(images)} if images else {}),
                                    **({"containers": list(containers)} if containers else {}),
-                                   **({"networks": list(networks)} if networks else {})}), encoding="utf-8")
+                                   **({"networks": list(networks)} if networks else {}),
+                                   **({"folders": list(folders)} if folders else {})}), encoding="utf-8")
     os.replace(partial, entry)
 
 
 def hold(kind: str, name: str) -> None:
-    """`name`, a container (`kind` `containers`) or a network (`networks`) the run in course (`HELD`) is about to
-    create, put on its registry entry first: the `finally` that removes it never runs in a process that is killed,
-    and `sweep` then removes it by this name. Nothing outside a run."""
+    """`name`, a container (`kind` `containers`), a network (`networks`) or a temporary folder (`folders`) of the
+    run in course (`HELD`), put on its registry entry before the run uses it: the `finally` that removes it never
+    runs in a process that is killed, and `sweep` then removes it by this name. Nothing outside a run."""
     held = HELD.get()
     if held is not None and name not in held[1][kind]:
         held[1][kind].append(name)
@@ -1509,7 +1554,23 @@ def running(engine: Engine, token: str) -> tuple[Path, dict]:
     """A run's registry entry (`HELD`): its file, named by the run's `token`, and what `record_volumes` writes
     there, nothing yet."""
     return (volume_registry() / f"{token}.json",
-            {"engine": engine.name, "pid": os.getpid(), "names": [], "images": [], "containers": [], "networks": []})
+            {"engine": engine.name, "pid": os.getpid(), "names": [], "images": [], "containers": [], "networks": [],
+             "folders": []})
+
+
+@contextlib.contextmanager
+def run_scratch():
+    """A run's temporary folder (`SCRATCH`), on its registry entry (`hold`) while it is there."""
+    with tempfile.TemporaryDirectory(prefix=SCRATCH) as folder:
+        hold("folders", Path(folder).name)
+        yield folder
+
+
+def _scratch_removed(name: str) -> bool:
+    """Whether the temporary folder `name` (`SCRATCH_NAME`) is gone, removed here where it was left."""
+    folder = Path(tempfile.gettempdir()) / name
+    shutil.rmtree(folder, ignore_errors=True)  # never through a link: `rmtree` refuses one
+    return not os.path.lexists(folder)
 
 
 def _removed(engine: Engine, kind: str, name: str) -> bool:
@@ -1528,16 +1589,17 @@ def _removed(engine: Engine, kind: str, name: str) -> bool:
 
 
 def remove_volumes(engine: Engine, entry: Path, pid: int, names: list[str], images: list[str] = (),
-                   containers: list[str] = (), networks: list[str] = (), *, keep_images: list[str] = (),
-                   keep_volumes: list[str] = ()) -> None:
+                   containers: list[str] = (), networks: list[str] = (), folders: list[str] = (), *,
+                   keep_images: list[str] = (), keep_volumes: list[str] = ()) -> None:
     """Each container removed by name, running or not, then each network, volume and image, which a container
-    would hold; the entry keeps only those still there, and goes when none is."""
+    would hold, and each temporary folder; the entry keeps only those still there, and goes when none is."""
     boxes = [name for name in containers if not _removed(engine, "container", name)]
     nets = [name for name in networks if not _removed(engine, "network", name)]
     left = [*keep_volumes, *(name for name in names if not _removed(engine, "volume", name))]
     kept = [*keep_images, *(name for name in images if not _removed(engine, "image", name))]
-    if left or kept or boxes or nets:
-        record_volumes(entry, engine.name, pid, left, kept, boxes, nets)
+    scratch = [name for name in folders if not _scratch_removed(name)]
+    if left or kept or boxes or nets or scratch:
+        record_volumes(entry, engine.name, pid, left, kept, boxes, nets, scratch)
     else:
         entry.unlink(missing_ok=True)
 
@@ -1549,7 +1611,7 @@ def clean_run(engine: Engine, run: tuple[Path, dict], *, keep_images=(), keep_vo
         remove_volumes(engine, entry, held["pid"] if keep_images or keep_volumes else 0,
                        [name for name in held["names"] if name not in keep_volumes],
                        [name for name in held["images"] if name not in keep_images],
-                       held["containers"][::-1], held["networks"],
+                       held["containers"][::-1], held["networks"], held.get("folders", ()),
                        keep_images=keep_images, keep_volumes=keep_volumes)
     except OSError:
         pass  # a failed registry write leaves the previous receipt in place
@@ -1557,8 +1619,8 @@ def clean_run(engine: Engine, run: tuple[Path, dict], *, keep_images=(), keep_vo
 
 def sweep(engine: Engine) -> None:
     """The containers, networks, volumes and kept images of this engine on record for a process that has ended,
-    removed by name. An entry without containers or networks, as a run wrote it before it recorded them, is read
-    all the same."""
+    removed by name, and its temporary folder, with the copy and the logs it had not checked. An entry without
+    containers, networks or folders, as a run wrote it before it recorded them, is read all the same."""
     folder = volume_registry()
     for entry in sorted(folder.glob("*.json")) if folder.is_dir() else []:
         try:
@@ -1578,10 +1640,11 @@ def sweep(engine: Engine) -> None:
                       and (IMAGE_NAME.fullmatch(name) or is_app_image(name))]
             containers = [name for name in held.get("containers") or () if run_name(name, CONTAINERS)]
             networks = [name for name in held.get("networks") or () if run_name(name, NETWORKS)]
+            folders = [name for name in held.get("folders") or () if isinstance(name, str) and SCRATCH_NAME.fullmatch(name)]
         except (OSError, ValueError, KeyError, TypeError, OverflowError):
             continue
         # A failed retry must not assign the receipt to the new holder of the PID.
-        remove_volumes(engine, entry, 0 if started else held["pid"], names, images, containers, networks)
+        remove_volumes(engine, entry, 0 if started else held["pid"], names, images, containers, networks, folders)
 
 
 Outputs = list[str] | tuple[str, ...] | dict[str, list[str]]
@@ -1655,7 +1718,7 @@ def _memory_kill(engine: Engine, box: str) -> bool:
 
 
 def phase(engine: Engine, name: str, *, image: str, command: list[str], network: str, env: dict[str, str],
-          limits: dict, timeout: float, copy: Path | None, outputs: Outputs, out_dir: Path,
+          limits: dict, timeout: float, copy: Path | Callable[[], BinaryIO] | None, outputs: Outputs, out_dir: Path,
           volumes: list[str] = (), commit: str | None = None, flags: tuple[str, ...] = CAPLESS,
           log: str | None = None, paused: Callable[[], bool] | None = None,
           entrypoint: str | None = None, box: str | None = None, exchange: Interaction | None = None) -> dict:
@@ -1664,7 +1727,8 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
     with 0 is first committed as that image (`committed` in the record, or `commit_failed` with the engine's
     answer). Its log is `<name>.log`, or with `log` the end of `<log>.log`, which an earlier phase began. `paused`:
     while it holds, the time does not count against `timeout` (`attached`). `box` names the container, so that its
-    caller can end it while it runs (`passive_run`)."""
+    caller can end it while it runs (`passive_run`). `copy` is a tar unpacked at the container's root: its path, or
+    what opens it."""
     # Pin the parent of the whole phase, including CI pre-steps and package lifecycle scripts.
     # The original argv stays intact. Only the built-in project images opt in.
     if limits.get("workers") and (name in ("prepare", "execute", "steps", "generate", "node-restore", "node-generate")
@@ -1700,7 +1764,7 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
         hold("containers", box)
         checked(cli(engine, *args, image, *command, **private_input), "create")
         if copy is not None:
-            with copy.open("rb") as handle:
+            with (copy() if callable(copy) else copy.open("rb")) as handle:
                 checked(cli(engine, "cp", "-", f"{box}:/", stdin=handle), "cp of the copy")
         path = out_dir / f"{log or name}.log"
         row["log"] = str(path)
@@ -2842,7 +2906,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             return cli(found, *args, timeout=timeout, stdin=stdin, **streams)
 
         pinned, served = [], []
-        with tempfile.TemporaryDirectory(prefix="daodan-copy-") as scratch:
+        with run_scratch() as scratch:
             copy = Path(scratch) / "copy.tar"
             given = inputs() if callable(inputs) else inputs
             if prepare and not all(kept(path) for path in given or {}):
@@ -2870,7 +2934,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             # what the person wrote or supplied may be a secret: masked in logs/outputs, never recorded
             hidden_values = {**hidden_values, **{kind: dict(found) for kind, found in given_values.items() if found}}
             hide = masker(hidden_values, shown_ports)
-            if login.get(LOGIN_USER) and in_project(copy, login[LOGIN_USER]):
+            if (user := login.get(LOGIN_USER, "").strip()) and in_project(copy, user):  # as masked: `_labels`
                 # `admin` is a word of many projects: masked, it takes away the pages and the files the login is given for
                 hide = masker({**hidden_values, "user": {**hidden_values["user"], LOGIN_USER: ""}}, shown_ports)
             output_mark = RUN_OUTPUT.set(RunOutput(Path(scratch), hidden_values, hide, withheld, bool(private or hide)))
@@ -3117,9 +3181,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 elif selected and not app_service:
                     run_copy = deliver(found, copy, selected, mounts, limits, out_dir, record)
                 if secret_files and not checking and not app_service:  # beside the volumes that hold the project
-                    run_copy = Path(scratch) / "supplied.tar"
-                    with supplied_tar(secret_files) as files:
-                        run_copy.write_bytes(files.read())
+                    run_copy = functools.partial(supplied_tar, secret_files)  # never at a path: a killed run would leave it
                 row = phase(found, "execute", image=image, command=before_start if checking else command,
                             network=joined or network, env=proxied if checking else execution_env,
                             limits=limits, timeout=timeout, copy=run_copy, outputs=outputs, out_dir=folder,
@@ -3468,7 +3530,7 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
         sweep(found)
         if cli(found, "image", "inspect", BUILDKIT_IMAGE, timeout=30).returncode != 0:
             checked(cli(found, "pull", BUILDKIT_IMAGE, timeout=timeout), f"pull of {BUILDKIT_IMAGE}")
-        with tempfile.TemporaryDirectory(prefix="daodan-img-") as scratch:
+        with run_scratch() as scratch:
             copy = Path(scratch) / "copy.tar"
             digest = copy_perimeter(project, copy, readable=True)
             if digest["gaps"]:

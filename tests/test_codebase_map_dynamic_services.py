@@ -2377,7 +2377,9 @@ class PodTest(unittest.TestCase):
         seen, original = [], container.phase
 
         def look(engine, name, **kwargs):
-            with tarfile.open(kwargs["copy"]) if kwargs["copy"] else contextlib.nullcontext([]) as bundle:
+            copy = kwargs["copy"]  # the project's tar at a path; the supplied files as what opens theirs, at no path
+            with (copy() if callable(copy) else copy.open("rb")) if copy else contextlib.nullcontext() as handle, \
+                    tarfile.open(fileobj=handle) if copy else contextlib.nullcontext([]) as bundle:
                 seen.append((name, [member.name for member in bundle if "public.pem" in member.name]))
             return original(engine, name, **kwargs)
 

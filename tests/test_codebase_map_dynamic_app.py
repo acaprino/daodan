@@ -2496,6 +2496,42 @@ def test_an_exploration_that_wrote_nothing_is_a_gap_with_the_drivers_reason(tmp_
     assert "explored" not in seen["apps"][0]
 
 
+@pytest.mark.parametrize("given", ["false", "2", "en", "es"])
+def test_a_short_private_value_leaves_the_driver_s_counters_and_words_in_its_record(tmp_path, given):
+    """The mask of what a run brings back (`container.scrubbed`) leaves the numbers, the booleans and the keys the
+    schema names in the driver's own records: every text, and a key that came from elsewhere, is still replaced."""
+    def explored(word: str) -> dict:
+        seen = {"role": "link", "name": f"Home {word}", "occurrence": 0}
+        control = {"role": "button", "name": f"Paga {word}", "state": "skipped", "occurrence": 2, "press_id": 2,
+                   "arrival": {"url": f"http://localhost:3000/{word}/paid", "login": False, "controls": [seen]},
+                   "requests": [{"method": "GET", "url": "http://localhost:3000/api", "status": 200, "failed": False}]}
+        return {"pages": [{"url": f"http://localhost:3000/{word}/cart", "title": f"Carrello {word}", "controls": [control]}],
+                "totals": {"pages": 1, "controls": 1}, f"said {word}": 2, "gaps": []}
+
+    def window(word: str) -> dict:
+        return {"apps": 1, "nodes": 2, "cut": False, "complete": True, f"said {word}": 2,
+                "controls": [{"role": "push button", "name": f"Paga {word}", "actions": ["click"], "path": [0, 2]}]}
+
+    values = {"user": {"SHOP_SETTING": given}}
+    written = {"explore-0.json": explored(given), "window-0.json": window(given), "report.json": explored(given)}
+    for name, record in written.items():
+        (tmp_path / name).write_text(json.dumps(record), encoding="utf-8")
+    _, gaps = container.scrubbed([str(tmp_path / name) for name in written], container.masker(values), values, tmp_path)
+    label = "[user:SHOP_SETTING]"
+    assert gaps == []
+    assert app._exploration(tmp_path, 0) == explored(label)
+    assert runner_module.checked_json(tmp_path / "window-0.json", app.WINDOW_READING) == window(label)
+    # an output that is no record of the driver's keeps the rule of every output
+    assert json.loads((tmp_path / "report.json").read_text(encoding="utf-8")) != explored(label)
+
+
+@pytest.mark.parametrize("written, why", [("[]", "explore-0.json is not"), (None, "no explore-0.json")])
+def test_an_exploration_dropped_with_no_word_of_the_driver_says_what_became_of_its_record(tmp_path, written, why):
+    files = {"app-0.json": result(), **({"explore-0.json": written} if written else {})}
+    seen = observe(tmp_path, Played(files, {"execute.log": "DAODAN-APP 0 exit 0 40\n"}), explore=True)
+    assert [gap["kind"] for gap in seen["gaps"]] == ["explore_failed"] and why in seen["gaps"][0]["detail"], seen["gaps"]
+
+
 def test_an_app_not_explored_carries_no_browser(tmp_path):
     played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
     observe(tmp_path, played)

@@ -164,6 +164,36 @@ elif verb == "logs":
 '''
 
 
+# A whole run of `FakeEngineTest` in a process of its own, to be killed while its execution prints a private value:
+# the folder of the tests, the text of a supplied file, the value.
+KILLED_RUN = r"""
+import sys
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, sys.argv[1])
+import test_codebase_map_container as tests
+from daodan.core import container
+
+case = tests.FakeEngineTest("run_operation")
+case.setUp()
+attach = container.attached
+
+
+def printing(engine, box, handle, *args, **kwargs):
+    if "sleep" in (case.state / "containers" / box / "command.json").read_text():
+        handle.write(f"booting with {sys.argv[3]}\n".encode())
+        handle.flush()
+        print("RUNNING", flush=True)
+    return attach(engine, box, handle, *args, **kwargs)
+
+
+with mock.patch.object(container, "attached", printing):
+    case.run_operation(["sleep", "60"], prepare=["exit", "0"], secret_files={"/keys/shop.txt": sys.argv[2].encode()},
+                       secret_env={"SHOP_SETTING": sys.argv[3]})
+"""
+
+
 def tree_digest(root: Path) -> dict[str, str]:
     """Every file under `root` but `.git`, with the sha256 of its bytes."""
     return {path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
@@ -334,18 +364,50 @@ class FakeEngineTest(unittest.TestCase):
             self.assertNotIn(value, "".join(scans))
             self.assertNotIn(value.encode(), retained)
 
+    def test_a_private_value_given_with_white_space_around_it_is_also_replaced_without_it(self):
+        """A pasted value keeps a space nobody sees, and a reader of Daodan's that trims a line (`app.cjs`, `tail`)
+        gives the value without it: the program still gets it as given."""
+        given = "-".join(("invented", "pair", "7"))
+        for number, around in enumerate((f"{given} ", f"{given}\t", f" {given}\n")):
+            self.out = self.out.with_name(f"out-{number}")
+            with self.subTest(around=around), mock.patch.object(secret_mask, "masked", lambda text, name: {"text": text, "found": 0}), \
+                    mock.patch.object(container, "cli", wraps=container.cli) as cli:
+                result = self.run_operation(["emit", "/out/driver-0.log", f"refused SHOP_SETTING: {given}"],
+                                            outputs=["/out"], secret_env={"SHOP_SETTING": around})
+                self.assertEqual(result["state"], "done")
+                handed = [word for call in cli.call_args_list
+                          for word in (*call.args[1:], *(call.kwargs.get("given", ("", b""))[1].decode().splitlines(True)))]
+                self.assertTrue({f"SHOP_SETTING={around}", f"SHOP_SETTING={around}\n"} & set(handed))
+                self.assertEqual((self.out / "out/driver-0.log").read_text(encoding="utf-8"),
+                                 "refused SHOP_SETTING: [user:SHOP_SETTING]")
+                self.assertNotIn(given.encode(), b"".join(p.read_bytes() for p in self.out.rglob("*") if p.is_file()))
+
     def test_the_user_of_a_login_that_is_a_word_of_the_project_does_not_hide_its_pages(self):
         (self.project / "admin").mkdir()
         (self.project / "admin/orders.js").write_text("fetch('/api/orders')\n", encoding="utf-8")
-        for user, said in (("admin", "/admin/orders by admin, "), ("ada", "/admin/orders by [user:DAODAN_LOGIN_USER], ")):
-            self.out = self.out.with_name(f"out-{user}")
+        hidden = "/admin/orders by [user:DAODAN_LOGIN_USER], "
+        # with a space at its end, as a paste leaves it: the page shows the user without it (`_labels`)
+        for user, said in (("admin", "/admin/orders by admin, "), ("ada", hidden), ("admin ", "/admin/orders by admin, "), ("ada ", hidden)):
+            self.out = self.out.with_name(f"out-{len(user)}")
             with self.subTest(user=user), mock.patch.object(secret_mask, "masked", lambda text, name: {"text": text, "found": 0}):
                 result = self.run_operation(
-                    ["emit", "/out/explore.json", json.dumps({"seen": f"/admin/orders by {user}, orders.js admin-pass"})], outputs=["/out"],
+                    ["emit", "/out/explore.json", json.dumps({"seen": f"/admin/orders by {user.strip()}, orders.js admin-pass"})], outputs=["/out"],
                     secret_env={container.LOGIN_USER: user, container.LOGIN_PASSWORD: "admin-pass"})
                 self.assertEqual(result["state"], "done")
                 self.assertEqual(json.loads((self.out / "out/explore.json").read_text(encoding="utf-8"))["seen"],
                                  f"{said}orders.js [user:DAODAN_LOGIN_PASSWORD]")
+
+    def test_the_user_of_a_login_stays_readable_where_a_longer_word_of_the_project_holds_its_letters(self):
+        """The mask replaces inside a word: with `ada` hidden, the project's own `metadata` would come back broken."""
+        (self.project / "src/page.js").write_text("export const metadata = { title: 'Shop' };\n", encoding="utf-8")
+        entered = "-".join(("invented", "pair", "9"))
+        with mock.patch.object(secret_mask, "masked", lambda text, name: {"text": text, "found": 0}):
+            result = self.run_operation(
+                ["emit", "/out/explore.json", json.dumps({"seen": f"metadata, Esci (ada) {entered}"})], outputs=["/out"],
+                secret_env={container.LOGIN_USER: "ada", container.LOGIN_PASSWORD: entered})
+        self.assertEqual(result["state"], "done")
+        self.assertEqual(json.loads((self.out / "out/explore.json").read_text(encoding="utf-8"))["seen"],
+                         "metadata, Esci (ada) [user:DAODAN_LOGIN_PASSWORD]")
 
     def test_private_output_timeout_withholds_text_instead_of_returning_the_unchecked_file(self):
         with mock.patch.object(secret_mask, "masked", side_effect=TimeoutError("scanner quoted unverified-content")):
@@ -398,6 +460,65 @@ class FakeEngineTest(unittest.TestCase):
         with mock.patch.object(container, "attached", interrupt), self.assertRaises(KeyboardInterrupt):
             self.run_operation(["exit", "0"], secret_env={"PIN": "6732"})
         self.assertFalse(any(b"unchecked-content" in p.read_bytes() for p in self.out.rglob("*") if p.is_file()))
+
+    def test_a_run_killed_in_its_execution_leaves_no_supplied_file_and_the_next_sweep_removes_its_scratch(self):
+        """A killed process runs no `finally` and does not remove its temporary folder: the file a person gave is never
+        written there, and the folder, with the log not checked yet, is on record for the next run to remove."""
+        from daodan.core import engine_pass
+
+        tmp = self.scratch / "tmp"
+        tmp.mkdir()
+        given, entered = "invented file " * 4, "-".join(("invented", "pair", "11"))
+        child = subprocess.Popen([sys.executable, "-c", KILLED_RUN, str(Path(__file__).parent), given, entered],
+                                 env={**os.environ, **dict.fromkeys(("TMPDIR", "TEMP", "TMP"), str(tmp))},
+                                 stdout=subprocess.PIPE, text=True, start_new_session=True)
+        watch = threading.Timer(90, child.kill)  # a child that never reaches its execution
+        watch.start()
+        try:
+            self.assertTrue(any(line.strip() == "RUNNING" for line in child.stdout))
+            engine_pass._terminate_tree(child.pid)  # as `stop_pass` and `reset_pass` end a pass
+            child.wait(30)
+        finally:
+            watch.cancel()
+            child.kill()
+            child.stdout.close()
+        [home] = tmp.glob("daodan-container-test-*")  # the child's own fake engine and registry
+        left = {path.name: path.read_bytes() for folder in tmp.iterdir() if folder != home
+                for path in folder.rglob("*") if path.is_file()}
+        self.assertIn(entered.encode(), left["execute.log"])  # what the run had not checked yet
+        self.assertEqual([name for name, data in left.items() if given.encode() in data], [])
+        with mock.patch.object(container, "volume_registry", return_value=home / "registry"), \
+                mock.patch.object(tempfile, "tempdir", str(tmp)):
+            container.sweep(container.Engine("fake", (sys.executable, str(home / "fake_docker.py"), str(home / "state"))))
+        self.assertEqual([path.name for path in tmp.iterdir()], [home.name])
+        self.assertEqual(list((home / "registry").glob("*")), [])
+
+    def test_sweep_removes_a_folder_only_by_a_scratch_name_in_the_temporary_folder_and_never_through_a_link(self):
+        """The registry is a file any program of the person can write: what it names is no path, and a link with a
+        scratch name stays, on record, with the folder it points to."""
+        tmp, other, mine, link = (self.scratch / "tmp", self.scratch / "other",
+                                  f"{container.SCRATCH}mine_0", f"{container.SCRATCH}link_0")
+        for folder in (tmp / mine, tmp / "kept", tmp / f"{container.SCRATCH}alive_0", other):
+            folder.mkdir(parents=True)
+            (folder / "file").write_text("kept", encoding="utf-8")
+        (tmp / link).symlink_to(other, target_is_directory=True)
+        dead = int(subprocess.run([sys.executable, "-c", "import os; print(os.getpid())"], capture_output=True,
+                                  text=True, check=True).stdout)
+        self.registry.mkdir()
+        (self.registry / "killed.json").write_text(json.dumps({"engine": "fake", "pid": dead, "volumes": [], "folders": [
+            mine, link, "kept", str(other), "../other", f"{mine}/../kept", f"{container.SCRATCH}x/../../other", str(tmp / mine),
+            f"{container.SCRATCH}MINE", container.SCRATCH, 7, None]}), encoding="utf-8")
+        (self.registry / "running.json").write_text(json.dumps({
+            "engine": "fake", "pid": os.getpid(), "volumes": [], "folders": [f"{container.SCRATCH}alive_0"]}), encoding="utf-8")
+        with mock.patch.object(tempfile, "tempdir", str(tmp)):
+            container.sweep(self.engine)
+            left = sorted(("kept", f"{container.SCRATCH}alive_0", link))
+            self.assertEqual(sorted(path.name for path in tmp.iterdir()), left)
+            self.assertEqual(json.loads((self.registry / "killed.json").read_text(encoding="utf-8"))["folders"], [link])
+            self.assertEqual(self.run_operation(["exit", "0"])["state"], "done")  # a run that ends leaves none of its own
+            self.assertEqual(sorted(path.name for path in tmp.iterdir()), left)
+        self.assertTrue(all((folder / "file").is_file() for folder in (tmp / "kept", other, tmp / f"{container.SCRATCH}alive_0")))
+        self.assertEqual(sorted(entry.stem for entry in self.registry.glob("*")), ["killed", "running"])
 
     def test_private_output_does_not_publish_a_password_cut_at_the_log_limit(self):
         def truncated(engine, box, handle, *_args, **_kwargs):
