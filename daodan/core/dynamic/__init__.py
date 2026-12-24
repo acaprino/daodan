@@ -1540,7 +1540,7 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
 
 def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None = None) -> dict:
     """Resolve a `variables_of` bundle into `{env, dotenv_env, secret_env, steps}` for container execution, and
-    `deployed_env`, the values chosen from the Kubernetes manifests: they belong to the program's own container."""
+    `deployed_env` where a start has values chosen from the Kubernetes manifests: they belong to its own container."""
     from daodan.core.dynamic import deployment
     env: dict[str, str] = {}
     deployed_env: dict[str, str] = {}
@@ -1588,7 +1588,8 @@ def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None =
     candidates = _slot_steps(record, bundle.get("root", "."), bundle.get("declared_in"), _test_roots(record))
     steps = [_runnable_step(item) for item in candidates
              if item["declared_in"] in wanted_steps and not item.get("test") and not item.get("cause")]
-    return {"env": env, "deployed_env": deployed_env, "dotenv_env": dotenv_env, "secret_env": secret_env, "steps": steps,
+    return {"env": env, "dotenv_env": dotenv_env, "secret_env": secret_env, "steps": steps,
+            **({"deployed_env": deployed_env} if deployed_env else {}),
             **({"file_env": bundle["file_env"]} if bundle.get("file_env") else {})}
 
 

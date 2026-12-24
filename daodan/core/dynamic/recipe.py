@@ -139,7 +139,7 @@ class Needs:
         if not one.get("image") or not self.record.get("workload_containers"):
             return one
         folder = dynamic.slot(one)[0]
-        chosen = dynamic.resolve_env(self.variables(folder), self.record, self.values(folder))["deployed_env"]
+        chosen = dynamic.resolve_env(self.variables(folder), self.record, self.values(folder)).get("deployed_env")
         return {**one, "image": {**one["image"], "env": {**(one["image"].get("env") or {}), **chosen}}} if chosen else one
 
     def of(self, one: dict) -> dict:
@@ -184,7 +184,7 @@ class Needs:
         steps = [step for number, step in enumerate(steps) if step not in steps[:number]]
         written = [(folder, name) for name in sorted(resolved["secret_env"])]
         return {
-            **found, "env": {**resolved["env"], **({} if one.get("image") else resolved["deployed_env"])}, "steps": steps if explicit else steps or stepped["steps"],
+            **found, "env": {**resolved["env"], **({} if one.get("image") else resolved.get("deployed_env") or {})}, "steps": steps if explicit else steps or stepped["steps"],
             "gaps": [*found["gaps"], *(gap for gap in bundle.get("gaps", ()) if gap not in stepped["gaps"])],
             "dotenv_env": resolved["dotenv_env"],
             **({"file_env": resolved["file_env"]} if resolved.get("file_env") else {}),

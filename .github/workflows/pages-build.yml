@@ -35,10 +35,4 @@ jobs:
           name: pages
           path: ${{ runner.temp }}/pages.patch
       - run: npx playwright install --with-deps chromium
-      - run: mkdir shots && python3 test/shots.py && npm run test:ui
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
-        with:
-          name: shots
-          path: viewer/shots
-          if-no-files-found: ignore
+      - run: npm run test:ui
