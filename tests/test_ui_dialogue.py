@@ -82,8 +82,8 @@ def test_a_secret_is_never_in_the_conversation(shared):
 def test_an_answer_that_waits_is_read_only_by_the_process_that_asked(shared, monkeypatch):
     ui_dialogue.begin(P)
     monkeypatch.setattr(ui_dialogue, "POLL", 0.5)
-    thread, found, ask_id = _asking({"kind": "secret", "question": "Password?", "password": True})
-    assert ui_dialogue.is_password(P, ask_id) and not ui_dialogue.is_password(P, "another")
+    thread, found, ask_id = _asking({"kind": "secret", "question": "Password?", "password": "open"})
+    assert ui_dialogue.password_of(P, ask_id) == "open" and ui_dialogue.password_of(P, "another") is None
     ui_dialogue.reply(P, ask_id, "hunter2-value")
     waiting = json.loads((shared / ui_dialogue.FILE).read_text())[P]["answers"]
     assert list(waiting) == [ask_id] and "hunter2" not in json.dumps(waiting)

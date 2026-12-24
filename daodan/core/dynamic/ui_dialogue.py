@@ -45,6 +45,7 @@ POLL = egress.POLL
 WAIT = 600  # seconds a request waits for the person before it expires: the app the exploration drives stays up meanwhile
 MESSAGES = 400  # the most a conversation keeps: the oldest go first, never a request still open
 TEXT, OPTIONS = 2000, 12  # characters of one text, choices of one request
+PASSWORDS = ("open", "new", "again")  # the vault's (`daodan.core.vault`): the one that opens it, a new one, the new one repeated
 PICTURE = 1024 * 1024  # bytes of one picture
 PNG = b"\x89PNG\r\n\x1a\n"
 NEEDS = ("input", "choice", "secret")
@@ -154,8 +155,8 @@ def _need(need: dict) -> dict:
     if not isinstance(need, dict) or need.get("kind") not in NEEDS:
         raise ValueError(f"a request is one of {', '.join(NEEDS)}")
     asked = {"kind": need["kind"], "question": _text(need.get("question"))}
-    if need["kind"] == "secret" and need.get("password") is True:
-        asked["password"] = True
+    if need["kind"] == "secret" and need.get("password") in PASSWORDS:
+        asked["password"] = need["password"]
     if isinstance(need.get("context"), str) and need["context"].strip():
         asked["context"] = need["context"].strip()[:TEXT]
     if need["kind"] == "choice":
@@ -183,8 +184,8 @@ def _sealed(value: str, asker: str) -> dict:
 def ask(project: str, need: dict, *, stop: threading.Event | None = None, seconds: float = WAIT) -> dict:
     """Ask the person for what the exploration needs, and wait for the answer.
 
-    `need` is `{"kind": "input" | "choice" | "secret", "question", "context"?, "options"?}`, with `password` true for a
-    secret that is the vault's password. Returns `{"state": "answered", "value": str}`, or a state without a value:
+    `need` is `{"kind": "input" | "choice" | "secret", "question", "context"?, "options"?}`, with `password` (`PASSWORDS`)
+    for a secret that is the vault's password. Returns `{"state": "answered", "value": str}`, or a state without a value:
     `declined` (the person said no), `expired` (nobody answered within `seconds`, or the exploration ended), `stopped`
     (`stop` was set) or `unanswerable` (no person answers this process). The value is read once and is no longer in the
     file."""
@@ -259,10 +260,10 @@ def reply(project: str, ask_id: str, value: str | None) -> None:
         egress._write(FILE, shared)
 
 
-def is_password(project: str, ask_id: str) -> bool:
-    """Whether the request asked the password of the vault (`daodan.core.vault`)."""
-    return any(item.get("id") == ask_id and bool(item.get("ask", {}).get("password"))
-               for item in _row(egress._read(FILE), project)["messages"])
+def password_of(project: str, ask_id: str) -> str | None:
+    """Which password of the vault the request asked (`PASSWORDS`); None where it asked something else."""
+    return next((item["ask"].get("password") for item in _row(egress._read(FILE), project)["messages"]
+                 if item.get("id") == ask_id), None)
 
 
 class Conversation:

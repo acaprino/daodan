@@ -70,8 +70,8 @@ class Talk:
     def secret(self, question: str, context: str = "") -> str | None:
         return self.ask({"kind": "secret", "question": question, "context": f"{context}\n{KEPT}".strip()})
 
-    def password(self, question: str, context: str) -> str | None:
-        return self.ask({"kind": "secret", "question": question, "context": context, "password": True})
+    def password(self, part: str, question: str, context: str) -> str | None:
+        return self.ask({"kind": "secret", "question": question, "context": context, "password": part})
 
     def end(self) -> None:
         if self.open:
@@ -112,38 +112,45 @@ def chosen(choices: list[dict] | None, start: dict, names: Iterable[str]) -> lis
             {**kept, "argv": row["argv"], "env": {**(kept.get("env") or {}), **dict.fromkeys(names, dynamic.USER_ENV)}}]
 
 
+def _state() -> str:
+    """The vault's state, where a file that cannot be read is `unreadable`: it holds nothing back from the starts."""
+    try:
+        return vault.state()
+    except (OSError, ValueError):
+        return "unreadable"
+
+
 def opened(talk: Talk) -> None:
-    """Open the vault with the password the person gives, or make it. Without one, what the person gives is kept in
-    this process alone, until the analysis ends."""
-    state = vault.state()
-    if state in ("open", "memory"):
-        return
-    if state == "locked":
-        said = "Contiene i valori che hai già dato. Daodan non la conserva."
-        for _ in range(PASSWORDS):
-            password = talk.password("Password della cassaforte di Daodan", said)
-            if password is None:
-                break
+    """Open the vault with the password the person gives, or make it. Without one, or where its file cannot be read, what
+    the person gives is kept in this process alone, until the analysis ends."""
+    said = ""
+    for _ in range(PASSWORDS):
+        state = _state()  # at each try: the person can make the vault in the App while the chat asks for its password
+        if state in ("open", "memory"):
+            return
+        if state == "unreadable":
+            talk.say("Daodan non riesce a leggere la cassaforte: i valori che dai valgono solo per questa analisi.")
+            break
+        if state == "locked":
+            password = talk.password("open", "Password della cassaforte di Daodan",
+                                     said or "Contiene i valori che hai già dato. Daodan non la conserva.")
+        else:
+            password = talk.password("new", "Scegli la password della cassaforte di Daodan", said or (
+                f"Daodan terrà i valori che dai in un file cifrato con questa password: almeno {vault.LEAST_PASSWORD} "
+                "caratteri. Se la perdi, dovrai reinserirli. Se non rispondi, valgono solo per questa analisi."))
+        if password is None:
+            break
+        if state == "none" and len(password) < vault.LEAST_PASSWORD:
+            said = f"Servono almeno {vault.LEAST_PASSWORD} caratteri."
+        elif state == "none" and talk.password("again", "Ripeti la password della cassaforte",
+                                               "Così un errore di battitura si vede subito.") != password:
+            said = "Le due password non sono uguali. Riprova."
+        else:
             try:
                 vault.unlock(password)
                 return commands.into_vault()
             except vault.WrongPassword:
                 said = "La password non apre la cassaforte. Riprova."
-    else:
-        said = (f"Daodan terrà i valori che dai in un file cifrato con questa password: almeno {vault.LEAST_PASSWORD} "
-                "caratteri. Se la perdi, dovrai reinserirli. Se non rispondi, valgono solo per questa analisi.")
-        for _ in range(PASSWORDS):
-            password = talk.password("Scegli la password della cassaforte di Daodan", said)
-            if password is None:
-                break
-            if len(password) < vault.LEAST_PASSWORD:
-                said = f"Servono almeno {vault.LEAST_PASSWORD} caratteri."
-            elif talk.password("Ripeti la password della cassaforte",
-                               "Così un errore di battitura si vede subito.") != password:
-                said = "Le due password non sono uguali. Riprova."
-            else:
-                vault.unlock(password)
-                return commands.into_vault()
     vault.only_here()
 
 
@@ -242,8 +249,8 @@ def explore(run: Callable[[list[dict], list[dict] | None], dict], record: dict, 
     logins = {id(start): 0 for start in picks}
     try:
         needs = Needs(record, project, choices)
-        if vault.state() == "locked" and any(missing(needs, start) or deployment.manual(record, start)["files"]
-                                             for start in picks):
+        if _state() == "locked" and any(missing(needs, start) or deployment.manual(record, start)["files"]
+                                        for start in picks):
             opened(talk)  # what lacks a value can have it there
         for start in picks:
             values = {}

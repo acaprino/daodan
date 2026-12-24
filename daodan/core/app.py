@@ -179,6 +179,7 @@ class App:
         self._lock, self._stop = threading.Lock(), threading.Event()
         self._wake, self._version = threading.Condition(), 0  # wakes SSE listeners on state changes or shutdown
         self._catalog_rev = self._commands_rev = 0
+        self._chosen: str | None = None  # a new password of the vault, until the answer after it repeats it: `_opened_with`
         self._engine_cache: tuple | None = None
         self._commands_cache: tuple | None = None
         self._views = view_cache.ViewCache(LEVELS)  # shared graph/flow/symbols cache for the active run or file
@@ -608,12 +609,17 @@ class App:
         return self.state({})
 
     def _opened_with(self, ask: str, value) -> None:
-        """The password an analysis asked opens the vault of the app too, so that it is asked once."""
-        if value is None or not ui_dialogue.is_password(self._project(), ask) or vault.state() != "locked":
-            return
-        with contextlib.suppress(ValueError):  # a wrong one: the analysis says so and asks again
-            vault.unlock(value)
-            commands.into_vault()
+        """The password an analysis asked opens the vault of the app too, or makes it once written twice, so that it is
+        asked once. The analysis finds the vault made with the same password."""
+        chosen, self._chosen = self._chosen, None
+        part = ui_dialogue.password_of(self._project(), ask) if value is not None else None
+        if part == "new":
+            self._chosen = value
+        elif (part == "open" and vault.state() == "locked"
+              or part == "again" and value == chosen and vault.state() == "none"):
+            with contextlib.suppress(ValueError):  # a wrong one: the analysis says so and asks again
+                vault.unlock(value)
+                commands.into_vault()
 
     @staticmethod
     def _vault_state() -> dict:

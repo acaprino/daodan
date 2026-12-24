@@ -16,6 +16,7 @@ def served(tmp_path, monkeypatch):
     monkeypatch.setenv("DAODAN_ANSWERS", "app")
     one = app.App.__new__(app.App)
     monkeypatch.setattr(one, "_project", lambda context=None: "demo", raising=False)
+    monkeypatch.setattr(one, "_chosen", None, raising=False)
     monkeypatch.setattr(one, "state", lambda query: {"dialogue": ui_dialogue.summary("demo")}, raising=False)
     return one
 
@@ -89,14 +90,29 @@ def test_a_vault_whose_password_is_lost_is_set_aside_only_when_asked(closed):
         closed.open_vault({"password": "short"})
 
 
-def test_the_password_an_analysis_asked_opens_the_app_too(closed):
-    got = {}
+def _passwords(closed, *asked):
+    """An analysis asks each password and the App's route answers it: the state of the App's vault after each."""
+    states = []
     with ui_dialogue.conversation("demo") as talk:
-        for answer, state in (("not this one", "locked"), ("long enough", "open")):
+        for part, answer in asked:
+            got = {}
             asking = threading.Thread(target=lambda: got.update(talk.ask(
-                {"kind": "secret", "question": "Password?", "password": True}, seconds=10)))
+                {"kind": "secret", "question": "Password?", "password": part}, seconds=10)))
             asking.start()
             _, ask = _waiting(closed)
-            assert closed.dialogue_reply({"ask": ask, "value": answer})["vault"]["state"] == state
+            states.append(closed.dialogue_reply({"ask": ask, "value": answer})["vault"]["state"])
             asking.join(10)
             assert got["value"] == answer
+    return states
+
+
+def test_the_password_an_analysis_asked_opens_the_app_too(closed):
+    assert _passwords(closed, ("open", "not this one"), ("open", "long enough")) == ["locked", "open"]
+
+
+def test_the_password_chosen_in_an_analysis_makes_the_vault_open_in_the_app_too(closed):
+    closed.open_vault({"restart": True})
+    assert _passwords(closed, ("new", "long enough"), ("again", "a slip of the hand"), ("again", "long enough"),
+                      ("new", "chosen now"), ("again", "chosen now")) == ["none", "none", "none", "none", "open"]
+    vault.close()
+    assert closed.open_vault({"password": "chosen now"})["vault"]["state"] == "open"

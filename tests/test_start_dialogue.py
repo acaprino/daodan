@@ -18,7 +18,8 @@ SOURCES = ['const secret = process.env.SHOP_JWT_SECRET;']
 
 @pytest.fixture
 def person(tmp_path, monkeypatch):
-    """Answers each request of the conversation with the next of `person.answers`; what was asked is in `asked`."""
+    """Answers each request of the conversation with the next of `person.answers`, or with what it returns when it is a
+    function; what was asked is in `asked`."""
     shared = tmp_path / "shared"
     for module in (egress, ui_dialogue, commands):
         monkeypatch.setattr(module, "shared_cache_dir", lambda: shared)
@@ -35,7 +36,8 @@ def person(tmp_path, monkeypatch):
             for ask in ui_dialogue.messages(one.project)["messages"]:
                 if ask["kind"] == "ask" and ask["state"] == "waiting" and ask.get("id"):
                     one.asked.append((ask["ask"]["kind"], ask["text"], ask["ask"].get("options"), ask["ask"].get("context", "")))
-                    ui_dialogue.reply(one.project, ask["id"], one.answers.pop(0) if one.answers else None)
+                    given = one.answers.pop(0) if one.answers else None
+                    ui_dialogue.reply(one.project, ask["id"], given() if callable(given) else given)
             time.sleep(0.01)
     thread = threading.Thread(target=answer, daemon=True)
     thread.start()
@@ -160,11 +162,37 @@ def test_the_first_value_makes_the_vault_and_the_next_analysis_opens_it(person):
     person.answers = ["jwt-value", "short", "long enough", "another one", "long enough", "long enough"]
     play(person, [stopped("SHOP_JWT_SECRET"), READY])
     assert vault.state() == "open" and not person.answers
+    assert [item["ask"].get("password") for item in ui_dialogue.messages(person.project)["messages"] if item["kind"] == "ask"] == [
+        None, "new", "new", "again", "new", "again"]
     assert "long enough" not in (person.shared / ui_dialogue.FILE).read_text()
     vault.close()
     person.answers = ["not this one", "long enough"]
     _, _, given = play(person, [READY], [{**START, "env": {"SHOP_JWT_SECRET": dynamic.USER_ENV}}])
     assert given == [({"SHOP_JWT_SECRET"}, {"SHOP_JWT_SECRET": "jwt-value"})]
+
+
+def test_a_vault_made_in_the_app_while_the_chat_asks_for_one_is_opened_with_its_own_password(person):
+    vault.close()
+
+    def made_in_the_app():
+        vault.unlock("made in the app")
+        vault.close()
+        return "long enough"
+    person.answers = ["jwt-value", made_in_the_app, "long enough", "made in the app"]
+    _, _, given = play(person, [stopped("SHOP_JWT_SECRET"), READY])
+    assert person.asked[-1][3] == "La password non apre la cassaforte. Riprova." and not person.answers
+    assert vault.state() == "open" and given[1][1] == {"SHOP_JWT_SECRET": "jwt-value"}
+
+
+def test_a_vault_that_cannot_be_read_stops_no_start_and_stays_as_it_is(person):
+    vault.close()
+    person.shared.mkdir(exist_ok=True)
+    vault.path().write_text("{}")
+    person.answers = ["jwt-value"]
+    _, _, given = play(person, [stopped("SHOP_JWT_SECRET"), READY])
+    assert [text for _, text, *_ in person.asked] == ["Valore di SHOP_JWT_SECRET per api"]
+    assert given[1][1] == {"SHOP_JWT_SECRET": "jwt-value"} and vault.path().read_text() == "{}"
+    assert any("non riesce a leggere la cassaforte" in item["text"] for item in ui_dialogue.messages(person.project)["messages"])
 
 
 def test_without_a_password_the_value_serves_this_analysis_alone(person):
