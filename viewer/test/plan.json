@@ -36,6 +36,7 @@
       {"kind": "starts", "root": "web", "source": "project", "declared_in": "web/package.json#scripts.start", "argv": null, "mode": "start", "surface": "web", "port": 3000, "unit": {"id": "npm:web", "name": "web"}, "preselected": true, "chosen": false,
        "readiness": {"state": "ready", "reasons": []}},
       {"kind": "starts", "root": "web", "source": "project", "declared_in": "web/package.json#scripts.dev", "argv": null, "mode": "dev", "surface": "web", "port": null, "unit": {"id": "npm:web", "name": "web"}, "preselected": false, "chosen": false,
+       "files": [{"path": "/keys/public.pem", "saved": false}],
        "readiness": {"state": "to_verify", "reasons": [{"kind": "process_port", "state": "to_verify", "about": "port", "settled_by": "process_listener"}]}}
     ], "none_chosen": [], "variables": [
       {"kind": "starts", "root": "web", "runner": null, "profiles": ["ci", "example"], "default_profile": "ci", "profile": "ci", "items": [

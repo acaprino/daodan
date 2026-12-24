@@ -7,7 +7,7 @@ import { reconcileProfile } from '../src/profiles.ts';
 import { blockGroupOf, parseFlowDetail, parseFlowList } from '../src/projection.ts';
 import { FAILURE } from '../src/words.ts';
 import {
-  commandList, confirmBody, confirmedWords, draftOf, ENV_NAME_RE, ENV_NONE, ENV_USER, foreseeBody, isReady, memoryField, removeBody, removedWords, runBody,
+  commandList, confirmBody, confirmedWords, draftOf, ENV_NAME_RE, ENV_NONE, ENV_USER, fileWords, fileWork, foreseeBody, isReady, memoryField, removeBody, removedWords, runBody,
   runOff, runWords, setBody, setWords, unsentOf, withMemory, workOf,
 } from './commands.ts';
 import type { Changes } from './changes.ts';
@@ -1089,7 +1089,7 @@ export function createModel(host: Host) {
     if (now.commandBusy) return false;
     set({ commandBusy: work });
     try {
-      const found = await post<AppState>(path, body);
+      const found = await (body instanceof Blob ? upload<AppState>(path, body) : post<AppState>(path, body));
       set({ commandBusy: '' });
       applyState(found);
       say(done);
@@ -1108,6 +1108,14 @@ export function createModel(host: Host) {
   }
   const confirmCommand = (command: Command) => commandWork(workOf('confirm', command), confirmBody(command, ctx(now)?.run_id), confirmedWords(command));
   const removeCommand = (command: Command) => commandWork(workOf('remove', command), removeBody(command), removedWords(command));
+  // A file of a start: kept on this PC as soon as it is chosen, or forgotten. What is picked and not sent is asked about again.
+  async function setStartFile(root: string, path: string, file: File | null): Promise<boolean> {
+    const kept = await (file
+      ? commandWork(fileWork(root, path), file, fileWords(path, true), `/api/app/start-file?${new URLSearchParams({ root, path })}`)
+      : commandWork(fileWork(root, path), { root, path }, fileWords(path, false), '/api/app/start-file/remove'));
+    if (kept && Object.keys(now.unsentStarts).length) foreseeSoon();
+    return kept;
+  }
   // The list of the commands to run: «Avvia» keeps the picks on the server and starts the analysis again (`app.run`); they stay in
   // view, since the state marks the command chosen in a slot but not a slot chosen empty. The preselection is sent as the server knows
   // it, and the picks go. Nothing is sent while the analysis runs.
@@ -1250,7 +1258,7 @@ export function createModel(host: Host) {
     editEngine, saveEngine, startNewProfile, selectEngineProfile, deleteEngineProfile, probeEngine, forgetKey, loadHarnesses, loadModels, setQuestion: (question: string) => set({ question }), ask, stopAsk,
     replyHosts, tellExplorer,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
-    pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, editPort, leaveField, toggleCiStep, editMemory, runCommands,
+    pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, editPort, setStartFile, leaveField, toggleCiStep, editMemory, runCommands,
     changeNode, releaseNode, confirmNode, editRecord, releaseRecord, confirmRecord, confirmFact, loadRecords, pickRecordKind, loadProjectLogs, loadFieldHistory, loadObjectHistory, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
   };
 }

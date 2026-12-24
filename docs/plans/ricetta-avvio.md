@@ -2,7 +2,7 @@
 
 [Decisione](../adr/2026-12-23-build-a-start-recipe-before-every-start-and-record-its-prediction.md) · [Come funziona il modulo](../specs/module-preparation-and-start.md#the-start-recipe) · [Roadmap](../roadmap.md)
 
-**Stato al 23 dicembre 2026 · Approvato dal proprietario. PR 1A, prima misura, PR 1B e fase 2 sono fatte. Il passo dopo si decide con il proprietario.**
+**Stato al 24 dicembre 2026 · Approvato dal proprietario. PR 1A, prima misura, PR 1B, fase 2, fase 4 e file mancanti dall'App sono fatti. La fase 3 è da confermare.**
 
 Prima di ogni avvio Daodan costruisce una ricetta: che cosa parte, che cosa serve, da dove viene ogni informazione e
 che cosa manca. Dice se l'avvio è pronto, da verificare o incompleto, e poi confronta la previsione con l'esito.
@@ -14,7 +14,8 @@ che cosa manca. Dice se l'avvio è pronto, da verificare o incompleto, e poi con
 | PR 1B · Integrazione | Nulla. L'esecutore usa la ricetta | Prima misura | Fatta |
 | Fase 2 · App | Vede e fornisce ciò che manca, prima di partire | PR 1B | Fatta |
 | Fase 3 · Dockerfile e Compose | Più variabili trovate da sole | Fase 2 | Da confermare |
-| Fase 4 · Kubernetes | Avvii dai manifesti, dove il legame è dimostrato | Fase 2 | Da confermare |
+| Fase 4 · Kubernetes | Avvii dai manifesti, dove il legame è dimostrato | Fase 2 | Fatta |
+| File mancanti dall'App | Sceglie il file che un avvio cerca, come una chiave pubblica | Fase 4 | Fatto |
 
 ## PR 1A · Osservazione
 
@@ -112,7 +113,11 @@ La specifica è in [Prima dell'approvazione](../specs/module-preparation-and-sta
   **Esito del 24 dicembre 2026.** Il legame c'è in 4 progetti su 16: 11 avvii, 8 dei quali ricevono la porta che
   mancava. Nessuna porta e nessun valore smentito, nessuna credenziale in chiaro. In Bank of Anthos il frontend ha la
   porta 8080 e undici variabili già scelte. Restano alla persona le password, quattro valori che i manifesti danno in più
-  versioni e il file della chiave, che l'App non può ancora fornire. Nessun avvio è stato eseguito in questa misura.
+  versioni e il file della chiave. Nessun avvio è stato eseguito in questa misura.
+- **File mancanti dall'App.** Accanto a ogni file che i manifesti nominano la persona sceglie quello da usare. Daodan lo
+  tiene su questo PC, lo mette solo nel container dell'avvio e ne registra solo il percorso. La regola è nel
+  [suo ADR](../adr/2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md). Da provare con un
+  avvio vero: il frontend di Bank of Anthos, con la chiave scelta e `PUB_KEY_PATH` impostata.
 
 La classificazione dei segreti è quella di Daodan. Il campo `secret` dei riferimenti in `examples/` serve solo a
 verificarla. Il motore riconosce la forma di una credenziale e lascia fuori quelle deboli, come

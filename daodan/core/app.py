@@ -554,6 +554,19 @@ class App:
             raise ValueError("the body needs the choices, and the names of the typed values by folder")
         return {"starts": service.foresee(run_id, project, [commands._choice(project, one) for one in given], typed)}
 
+    def start_file(self, data: bytes | None, query: dict) -> dict:
+        """Keep the file the person chose for `path`, a file the manifests of a start of `root` mount (`commands.start_files`):
+        on this computer alone. Without `data`, forget it."""
+        service, run_id = self._active()
+        self._idle("change the files when it ends")
+        project, root, path = self._project(), query.get("root"), query.get("path")
+        plan = service.status(run_id, delivery=False).get("plan") or {}
+        if data is not None and not any(one["root"] == root and file["path"] == path for action in plan.get("actions") or ()
+                                        for one in action.get("alternatives") or () for file in one.get("files") or ()):
+            raise ValueError(f"no start of {root} has the file {path}")
+        commands.set_start_file(project, root, path, data)
+        return self.state({})
+
     def state(self, query: dict) -> dict:
         with self._lock:
             service, context = self.service, self.context
@@ -1787,6 +1800,7 @@ class App:
                    "/api/app/retry": self.retry, "/api/app/egress": self.hosts, "/api/app/command": self.command,
                    "/api/app/dialogue": self.dialogue_reply,
                    "/api/app/run": self.run, "/api/app/foresee": self.foresee,
+                   "/api/app/start-file/remove": lambda body: self.start_file(None, body),
                    "/api/app/engine": self.configure, "/api/app/engine/models": self.engine_models,
                    "/api/app/probe": self.probe, "/api/app/ask": self.ask, "/api/app/ask/stop": self.stop_ask,
                    "/api/app/link": self.link, "/api/app/map": self.map, "/api/app/project/edit": self.project_edit,
@@ -1794,7 +1808,7 @@ class App:
                    "/api/app/project/resolve": self.project_resolve, "/api/app/project/confirm": self.project_confirm,
                    "/api/app/project/open": self.project_open, "/api/app/project/save": self.project_save,
                    "/api/app/project/network": self.network_confirm}
-        uploads = {"/api/app/project/upload": self.project_upload}
+        uploads = {"/api/app/project/upload": self.project_upload, "/api/app/start-file": self.start_file}
         stream = {"/api/stream": self.stream(visual.live_stream(active)["/api/stream"])}
         return visual.make_server(None, VIEWER, port, routes=routes, actions=actions, token=token, stream=stream,
                                   mounts={"app": PAGE},

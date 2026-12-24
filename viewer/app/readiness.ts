@@ -3,7 +3,7 @@
 // the field that settles it where there is one. It decides nothing: every start can be run as it is. It draws nothing.
 import type { BadgeTone } from '@acaprino/sigrid/primitives';
 import type { ResolvedSlotEnv } from './commands.ts';
-import type { Alternative, Readiness, ReadinessReason, ReadinessState } from './server.ts';
+import type { Alternative, Readiness, ReadinessReason, ReadinessState, StartFile } from './server.ts';
 
 export type StartPort = { value: string; declared: string; error: string; help: string; send?: number };
 // `line` names what is open; `others` are the reasons no field settles; `fields` the words beside each variable; `undecided` the variables
@@ -46,7 +46,9 @@ function othersWords({ kind, gap, about, state }: ReadinessReason): string {
       if (gap === 'manual_cluster') return `Nei manifesti Kubernetes il valore di ${about} dipende dal cluster, oppure non è uno solo. L’avvio prova senza: se serve, scrivilo con «Aggiungi variabile».`;
       return `La CI calcola ${about} e Daodan non ne conosce il valore. L’avvio prova senza: se serve, scrivilo con «Aggiungi variabile».`;
     case 'variable_sources_disagree': return `Le fonti danno a ${about} valori diversi. L’avvio prova senza: se serve, scrivila con «Aggiungi variabile».`;
-    case 'deployment_file_missing': return `In Kubernetes l’app trova un file in ${about}, che qui non c’è. L’avvio prova senza.`;
+    case 'deployment_file_missing': return about?.endsWith('/')
+      ? `I manifesti Kubernetes mettono dei file in ${about} e non ne dicono il nome. L’avvio prova senza.`
+      : `In Kubernetes l’app trova il file ${about}, che qui non c’è. L’avvio prova senza.`;
     case 'deployment_config_missing': return `I manifesti Kubernetes prendono variabili da ${about}, che nel progetto non c’è. L’avvio prova senza: se servono, scrivile con «Aggiungi variabile».`;
     case 'value_missing': return `Manca il valore di ${about}: scrivilo con «Aggiungi variabile».`;
     case 'companion_unresolved':
@@ -56,7 +58,7 @@ function othersWords({ kind, gap, about, state }: ReadinessReason): string {
       return `${about ?? 'Qualcosa'}, dichiarato accanto all’app, non parte com’è scritto. L’avvio prova senza.`;
     case 'private_settings_unavailable':
       if (about) return `Il file ${about} non arriva all’avvio: Git lo ignora, non c’è più, oppure l’immagine non lo monta.`;
-      return about === null ? 'Con un valore privato un’immagine non parte insieme ai passi della CI: spegni i passi.'
+      return about === null ? 'Con un valore privato o un file scelto da te un’immagine non parte insieme ai passi della CI: spegni i passi, oppure togli il valore o il file.'
         : 'I test di questa cartella usano un valore privato, e la verifica prima dell’avvio non può isolarlo: toglilo dalle variabili dei test.';
     case 'image_outside_project': return 'L’immagine si costruisce con file fuori dal progetto.';
     case 'build_command_missing': return 'Manca il comando di build che questo avvio richiede. Scrivilo con «Comando personalizzato», scegliendo Build.';
@@ -83,18 +85,19 @@ export function startPort(one: Alternative, draft: string | undefined, readiness
 }
 
 // The state of the start in view; none where the server says none (an opened file, an answer that did not come).
-export function startState(readiness: Readiness | null, env: ResolvedSlotEnv | null): StartState | null {
+export function startState(readiness: Readiness | null, env: ResolvedSlotEnv | null, files: readonly StartFile[] = []): StartState | null {
   if (!readiness) return null;
   const { state, reasons } = readiness, { badge, tone, said } = STATES[state];
   const rows = new Set(env?.items.map(({ name }) => name)), fields: Record<string, string> = {}, others = new Set<string>(), open = new Set<string>();
   let listed = false;
   for (const reason of [...reasons].sort((a, b) => Number(a.state !== 'incomplete') - Number(b.state !== 'incomplete'))) {
     const { kind, about, gap } = reason, named = Boolean(about && rows.has(about) && kind in VARIABLES);
+    const chosen = kind === 'deployment_file_missing' && files.some(({ path }) => path === about);  // its field says the rest
     if (named) fields[about!] ??= VARIABLES[gap ?? kind] ?? VARIABLES[kind];
-    else if (!(kind in PORTS)) others.add(othersWords(reason));
+    else if (!(kind in PORTS) && !chosen) others.add(othersWords(reason));
     if (reason.state !== state) continue;  // of an incomplete start, the line names what stops it
     if (kind in PORTS) open.add('porta');
-    else if (named) open.add(about!);
+    else if (named || chosen) open.add(about!);
     else listed = true;
   }
   const names = [...open, ...(listed ? ['ciò che segue'] : [])].join(', ');

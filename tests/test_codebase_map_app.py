@@ -20,6 +20,7 @@ import time
 from collections import Counter
 from contextlib import closing
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import quote, urlencode
 
 import keyring
@@ -2083,6 +2084,38 @@ def test_what_the_starts_lack_is_asked_with_the_choices_in_view_and_keeps_none(t
         with pytest.raises(ValueError):
             app.foresee(wrong)
     assert len(asked) == 1 and commands.chosen(app._project()) is None and service.ran == []
+
+
+def test_a_file_of_a_start_is_kept_on_this_computer_only_where_the_start_has_it(tmp_path, monkeypatch):
+    """`/api/app/start-file`: the bytes of a path that a start of the folder has are kept, forgotten on request, and
+    refused for any other path and while an analysis runs."""
+    from daodan.core import commands
+    monkeypatch.setattr(commands, "shared_cache_dir", lambda: tmp_path / "shared")
+    alternative = {"kind": "starts", "root": "web", "files": [{"path": "/keys/public.pem", "saved": False}]}
+    app = launcher.App(tmp_path / "work", environment={})
+    app.context = {"path": str(tmp_path)}
+    service = SimpleNamespace(status=lambda *_, **__: {"plan": {"actions": [{}, {"alternatives": [alternative]}]}})
+    monkeypatch.setattr(app, "_active", lambda: (service, "run-1"))
+    monkeypatch.setattr(app, "state", lambda query: {"run": None})
+    server = app.serve(token="t")
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        port = server.server_address[1]
+        assert _upload(port, "/api/app/start-file?root=web&path=%2Fkeys%2Fpublic.pem", b"\x00key") == (200, {"run": None})
+        assert commands.start_files(app._project()) == {commands.env_slot_key("starts", "web"): {"/keys/public.pem": b"\x00key"}}
+        store = tmp_path / "shared" / commands.START_FILES_FILE
+        assert os.name == "nt" or store.stat().st_mode & 0o777 == 0o600
+        for query, data in (("root=web&path=%2Fetc%2Fpasswd", b"x"), ("root=api&path=%2Fkeys%2Fpublic.pem", b"x"), ("root=web", b"x"),
+                            ("root=web&path=%2Fkeys%2Fpublic.pem", b"x" * (commands.MAX_START_FILE + 1))):
+            assert _upload(port, f"/api/app/start-file?{query}", data)[0] == 400
+        app._following = app.context
+        with pytest.raises(ValueError, match="running"):
+            app.start_file(None, {"root": "web", "path": "/keys/public.pem"})
+        app._following = None
+        app.start_file(None, {"root": "web", "path": "/keys/public.pem"})
+        assert commands.start_files(app._project()) == {}
+    finally:
+        app.close()
 
 
 def test_an_analysis_that_is_over_is_made_again_whatever_its_end_and_refused_while_it_runs(tmp_path, monkeypatch):

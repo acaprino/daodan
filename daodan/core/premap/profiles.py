@@ -26,7 +26,7 @@ from typing import Any
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 from daodan.core.paths import inside
 
-NAME, VERSION, RANK = "profiles", "daodan/premap/v2", "model"
+NAME, VERSION, RANK = "profiles", "daodan/premap/v3", "model"  # v3: the path of each mounted file
 
 # Official static Linux amd64 releases verified in `benchmarks/project-model/profile-tools.md` (`results/profile-tools-probe.json`).
 KUSTOMIZE = (
@@ -135,17 +135,29 @@ def _configmaps(docs: Iterable[dict[str, Any]]) -> dict[str, dict[str, str | Non
     return found
 
 
-def _project_configmaps(files: list[str], read_text) -> dict[str, dict[str, str | None]]:
-    """The ConfigMaps of the project's manifests by name, for a reference its own rendering does not hold."""
-    return _configmaps(doc for rel in files if PurePosixPath(rel).suffix.lower() in (".yaml", ".yml")
-                       and "ConfigMap" in (text := read_text(rel)) for doc in _yaml_docs(text))
+def _held_keys(docs: Iterable[dict[str, Any]]) -> dict[str, dict[str, set[str]]]:
+    """The keys of the ConfigMaps and of the Secrets of `docs`, by kind and name: a volume makes a file of each."""
+    found: dict[str, dict[str, set[str]]] = {"ConfigMap": {}, "Secret": {}}
+    for doc in docs:
+        kind, name = _text(doc.get("kind")), _text(_mapping(doc.get("metadata")).get("name"))
+        if kind in found and name:
+            found[kind].setdefault(name, set()).update(
+                key for part in ("data", "stringData" if kind == "Secret" else "binaryData") for key in _mapping(doc.get(part)))
+    return found
 
 
-def _container_env(container: dict[str, Any], own: dict[str, dict[str, str | None]], elsewhere,
-                   secrets: dict[str, set[str]]) -> dict[str, Any]:
+def _project_objects(files: list[str], read_text) -> tuple[dict[str, dict[str, str | None]], dict[str, dict[str, set[str]]]]:
+    """The ConfigMaps of the project's manifests by name, and the keys of its ConfigMaps and Secrets, for a reference
+    its own rendering does not hold."""
+    texts = (read_text(rel) for rel in files if PurePosixPath(rel).suffix.lower() in (".yaml", ".yml"))
+    docs = [doc for text in texts if "ConfigMap" in text or "Secret" in text for doc in _yaml_docs(text)]
+    return _configmaps(docs), _held_keys(docs)
+
+
+def _container_env(container: dict[str, Any], own: dict[str, dict[str, str | None]], elsewhere, keys) -> dict[str, Any]:
     """`{env, manual, unread}`: the literal values a container gets, the names whose value the person has to write with
     the reason (`SECRET`, `CLUSTER`), and what `envFrom` names that the project does not hold. Kubernetes' order:
-    `envFrom` first, the last of two with one name, then `env`."""
+    `envFrom` first, the last of two with one name, then `env`. `keys(kind, name)`: `_file_names`."""
     from daodan.core import secret_mask  # its container runner imports this source
     from daodan.core.premap.compose import PLACEHOLDER
     env: dict[str, str | None] = {}
@@ -153,7 +165,7 @@ def _container_env(container: dict[str, Any], own: dict[str, dict[str, str | Non
     unread = []
 
     def data(name: str) -> dict[str, str | None] | None:
-        return own[name] if name in own else elsewhere().get(name)
+        return own[name] if name in own else elsewhere()[0].get(name)
 
     def give(name: str, value: str | None, why: str = CLUSTER) -> None:
         env.pop(name, None)
@@ -170,7 +182,7 @@ def _container_env(container: dict[str, Any], own: dict[str, dict[str, str | Non
         prefix = _text(source.get("prefix"))
         config, secret = _mapping(source.get("configMapRef")), _mapping(source.get("secretRef"))
         name = _text(config.get("name")) or _text(secret.get("name"))
-        held = data(name) if config else dict.fromkeys(secrets[name]) if name in secrets else None
+        held = data(name) if config else None if (names := keys("Secret", name)) is None else dict.fromkeys(names)
         if held is not None:
             for key, value in held.items():
                 give(prefix + key, value, CLUSTER if config else SECRET)
@@ -183,7 +195,7 @@ def _container_env(container: dict[str, Any], own: dict[str, dict[str, str | Non
         config, secret = _mapping(source.get("configMapKeyRef")), _mapping(source.get("secretKeyRef"))
         if asked := config or secret:
             of, key = _text(asked.get("name")), _text(asked.get("key"))
-            held = (data(of) if config else secrets.get(of)) or {}
+            held = (data(of) if config else keys("Secret", of)) or {}
             if key not in held and _text(asked.get("optional")) == "true":
                 continue
             give(name, held.get(key) if config else None, CLUSTER if config else SECRET)
@@ -199,18 +211,64 @@ def _opened(container: dict[str, Any]) -> list[tuple[str, int]]:
             if _text(port.get("protocol")) in ("", "TCP") and (number := _ascii_int(port.get("containerPort"))) is not None]
 
 
+def _file_names(volume: dict[str, Any], keys) -> dict[str, bool] | None:
+    """The names of the files a volume takes from a Secret, a ConfigMap or the sources of a projected one, '' for those
+    nobody names, each with whether its content is private; None for a volume of another kind. `keys(kind, name)` are the keys of one, None where the project does
+    not hold it: an optional one is then left out, as Kubernetes does."""
+    projected = _mapping(volume.get("projected"))
+    if not projected:
+        secret, config = _mapping(volume.get("secret")), _mapping(volume.get("configMap"))
+        if not (secret or config):
+            return None
+        # a volume says `secretName`, a source of a projected one `name`
+        held = (keys("Secret", _text(secret.get("secretName")) or _text(secret.get("name"))) if secret
+                else keys("ConfigMap", _text(config.get("name"))))
+        if held is None and _text((secret or config).get("optional")) == "true":
+            return {}
+        named = [_text(item.get("path")) for item in _items((secret or config).get("items"))]
+        return dict.fromkeys(named or held or [""], bool(secret))
+    names: dict[str, bool] = {}
+    for source in _items(projected.get("sources")):
+        if token := _mapping(source.get("serviceAccountToken")):
+            found = {_text(token.get("path")): True}
+        elif items := _items(_mapping(source.get("downwardAPI")).get("items")):
+            found = {_text(item.get("path")): False for item in items}
+        elif (found := _file_names(source, keys)) is None:
+            found = {"": True}
+        names |= {name: private or names.get(name, False) for name, private in found.items()}
+    return names
+
+
+def _mounted(mount: dict[str, Any], names: dict[str, bool]) -> dict[str, bool]:
+    """The paths in the container of the files `names` of a volume, over one of its mounts, each as private as its file.
+    A folder whose files nobody names ends with `/`. With `subPath` the mount is one file of the volume, or one folder of
+    it; only the cluster expands a `subPathExpr`."""
+    at, part = _text(mount.get("mountPath")).strip("/"), _text(mount.get("subPath")).strip("/")
+    if not at or not names:
+        return {}
+    at = posixpath.normpath(f"/{at}")
+    if _text(mount.get("subPathExpr")):
+        return {f"{at}/": True}
+    held = {name: private for name, private in names.items() if not part or name == part or name.startswith(part + "/")}
+    paths: dict[str, bool] = {}
+    for name, private in (held or {part: any(names.values())}).items():
+        path = f"{at}/" if not name else at if name == part else posixpath.normpath(f"{at}/{name[len(part):]}")
+        if inside(path, at):
+            paths[path] = private or paths.get(path, False)
+    return paths
+
+
 def _containers(held: list[tuple[str, dict[str, Any]]], elsewhere, where: dict[str, str]) -> list[dict[str, Any]]:
     """Each container of the workloads in `held`, `(declared_in, document)` each, with the ports it answers on, its
-    variables and the files mounted from a Secret or a ConfigMap (`workload_containers`), at `where` (`profile`,
-    `tool`). A Service's `targetPort` is the port that counts; `containerPort` is only informative in Kubernetes, and
+    variables and the files mounted from a Secret or a ConfigMap (`workload_containers`; `config_files` are those with
+    nothing from a Secret), at `where` (`profile`, `tool`). A Service's `targetPort` is the port that counts; `containerPort` is only informative in Kubernetes, and
     used where no Service selects the workload or its target is another container's."""
     docs = [doc for _, doc in held]
-    own = _configmaps(docs)
-    secrets: dict[str, set[str]] = defaultdict(set)
-    for doc in docs:
-        if _text(doc.get("kind")) == "Secret":
-            secrets[_text(_mapping(doc.get("metadata")).get("name"))] |= {
-                *_mapping(doc.get("data")), *_mapping(doc.get("stringData"))}
+    own, held_keys = _configmaps(docs), _held_keys(docs)
+
+    def keys(kind: str, name: str) -> set[str] | None:
+        return held_keys[kind][name] if name in held_keys[kind] else elsewhere()[1][kind].get(name)
+
     services = [(_text(_mapping(doc.get("metadata")).get("namespace")), spec) for doc in docs
                 if _text(doc.get("kind")) == "Service" and (spec := _mapping(doc.get("spec")))
                 and _mapping(spec.get("selector"))]
@@ -227,8 +285,8 @@ def _containers(held: list[tuple[str, dict[str, Any]]], elsewhere, where: dict[s
                    for space, spec in services if not (space and namespace) or space == namespace
                    if all(labels.get(key) == value for key, value in spec["selector"].items())
                    for item in _items(spec.get("ports")) if _text(item.get("protocol")) in ("", "TCP")]
-        mounted = {_text(volume.get("name")) for volume in _items(pod.get("volumes"))
-                   if any(_mapping(volume.get(kind)) for kind in ("secret", "configMap", "projected"))}
+        mounted = {_text(volume.get("name")): names for volume in _items(pod.get("volumes"))
+                   if (names := _file_names(volume, keys)) is not None}
         containers = _items(pod.get("containers"))
         known = {text for container in containers for name, number in _opened(container) for text in (name, str(number))}
         alone = len(containers) == 1
@@ -241,12 +299,15 @@ def _containers(held: list[tuple[str, dict[str, Any]]], elsewhere, where: dict[s
             declared = {number for _, number in _opened(container)}
             reached = {number for target in targets if (number := opened.get(target) or _ascii_int(target)) is not None
                        and (alone or number in declared)}
-            files = sorted({path for mount in _items(container.get("volumeMounts"))
-                            if _text(mount.get("name")) in mounted and (path := _text(mount.get("mountPath")))})
+            files: dict[str, bool] = {}
+            for mount in _items(container.get("volumeMounts")):
+                for path, private in _mounted(mount, mounted.get(_text(mount.get("name")), {})).items():
+                    files[path] = private or files.get(path, False)
             found.append({**where, "declared_in": declared_in, "kind": doc["kind"], "workload": workload,
                           **({"namespace": namespace} if namespace else {}), "container": _text(container.get("name")),
-                          "image": container["image"], "ports": sorted(reached or (() if lost else declared)), "files": files,
-                          **_container_env(container, own, elsewhere, secrets)})
+                          "image": container["image"], "ports": sorted(reached or (() if lost else declared)), "files": sorted(files),
+                          "config_files": sorted(path for path, private in files.items() if not private),
+                          **_container_env(container, own, elsewhere, keys)})
     return found
 
 
@@ -583,7 +644,7 @@ def read(context: FactContext, described: list[NativeCommand], results: list[Com
     facts: list[dict[str, Any]] = []
     builds: list[dict[str, Any]] = []
     containers: list[dict[str, Any]] = []
-    elsewhere = functools.cache(lambda: _project_configmaps(files, read_text))
+    elsewhere = functools.cache(lambda: _project_objects(files, read_text))
     gaps: list[dict[str, Any]] = [*ku_gaps, *hm_gaps]
     for cmd_meta, res in zip(meta, results):
         tool = cmd_meta["_kind"]
@@ -739,7 +800,7 @@ def read_files(context) -> dict[str, Any] | None:
     dir_docs: dict[str, list[tuple[str, dict[str, Any]]]] = defaultdict(list)
 
     containers: list[dict[str, Any]] = []
-    elsewhere = functools.cache(lambda: _project_configmaps(files, read_text))
+    elsewhere = functools.cache(lambda: _project_objects(files, read_text))
 
     tfvars: list[str] = [
         rel for rel in excluded_paths

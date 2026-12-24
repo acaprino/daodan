@@ -1247,6 +1247,12 @@ def explore(
                  runner.preparation.libraries.TABLE):
         drivers.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())
     secret_hashes = {}
+    for beside in (planned["beside"], *(planned["beside"].get("per_app") or ())):
+        if beside.get("user_files"):
+            supplied = commands.start_files(str(Path(project).resolve()))
+            for root, path, _ in beside["user_files"]:
+                if data := (supplied.get(commands.env_slot_key("starts", root)) or {}).get(path):
+                    secret_hashes[f"{root}:{path}"] = hashlib.sha256(data).hexdigest()
     if planned["beside"].get("user_vars"):
         all_user = commands.env_values(str(Path(project).resolve()))
         for root, var_name in planned["beside"]["user_vars"]:

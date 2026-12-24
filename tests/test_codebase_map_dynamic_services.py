@@ -1332,6 +1332,71 @@ def test_private_output_masks_even_short_embedded_numeric_and_boolean_values():
     assert container.masker({".env": {"EMPTY": ""}}) is None
 
 
+def test_a_masker_takes_the_longest_of_its_values_at_each_place():
+    import itertools
+    import re
+    words = ["".join(word) for size in (1, 2, 4) for word in itertools.product("a.[", repeat=size)][::3] + ["a" * n for n in range(50, 120)]
+    text = "".join(itertools.chain(*itertools.product("a.[c", repeat=5))) + "c".join("a" * n for n in range(45, 125))
+    plain = re.compile("|".join(map(re.escape, sorted(words, key=len, reverse=True))))
+    labels = {word: str(number) for number, word in enumerate(words)}
+    assert container.masker({"x": {name: word for word, name in labels.items()}})(text) == plain.sub(
+        lambda match: f"[x:{labels[match.group()]}]", text)
+
+
+@pytest.mark.parametrize("path, content, hidden", [
+    ("/run/secrets/db", "correct.horse\n", True), ("/etc/password", "correct.horse\n", True), ("/etc/motd", "correct.horse\n", False),
+    ("/etc/app.yaml", "region: x\ndb.password: 'correct.horse'\n", True), ("/etc/app.yaml", "name: correct.horse\n", False),
+    ("/etc/app.yaml", "url: postgres://shop:correct.horse@db/shop\n", True)])
+def test_a_config_file_hides_its_credentials_alone_and_a_secret_everything(path, content, hidden):
+    config = [path] if path.startswith("/etc") else ()
+    hide = container.masker({"file": container.file_pieces({path: content.encode()}, config)}) or str
+    assert ("correct.horse" not in hide(content)) is hidden
+
+
+@pytest.mark.parametrize("config", [True, False])
+@pytest.mark.parametrize("content", [
+    "redis: localhost:6379,password=long-word", "password: long-word # the shop",
+    '{"password": "long-word"}', '{"db": {"user": "shop", "password": "long-word"}, "port": 1}',
+    "db=Server=db;Password=long-word;Port=1", "- https://shop:long-word@pay.example.com/a"])
+def test_a_password_is_hidden_wherever_its_file_writes_it(content, config):
+    hide = container.masker({"file": container.file_pieces({"/etc/app": content.encode()}, ["/etc/app"] * config)})
+    assert "long-word" not in hide("Connecting to localhost:6379,password=long-word") + hide("refused 'long-word'")
+
+
+def test_a_password_that_begins_as_the_container_s_own_address_is_hidden():
+    assert "localhost:long-word" in container.file_pieces({"/etc/app": b"password=localhost:long-word"}, ["/etc/app"]).values()
+
+
+def test_each_secret_of_a_config_file_is_hidden(monkeypatch):
+    from daodan.core import secret_mask
+    monkeypatch.setattr(secret_mask, "masked", lambda text, path, secrets: secrets.update(text.split()))
+    pieces = container.file_pieces({"/etc/app": b"first-word second-word"}, ["/etc/app"])
+    assert set(pieces.values()) >= {"first-word", "second-word"}
+
+
+def test_a_secret_the_engine_knows_is_hidden_in_a_config_file(secretlint_token):
+    pieces = container.file_pieces({"/etc/app.txt": f"we use {secretlint_token} here\n".encode()}, ["/etc/app.txt"])
+    assert secretlint_token not in container.masker({"file": pieces})(f"said {secretlint_token}")
+
+
+def test_an_address_with_a_mask_in_it_is_still_read():
+    from daodan.core import observed_entries
+    masked = "http://localhost:8080[file:/etc/app.conf:1:value]/cart"
+    assert observed_entries._path(masked) == observed_entries._asked(masked) == masked
+
+
+@pytest.mark.parametrize("line, config", [
+    ("host: localhost", False), ("url: http://localhost:8080", False), ("context-path=/Shop/cart", True), ("host: localhost", True)])
+def test_a_page_keeps_its_address_when_a_supplied_file_names_it(tmp_path, line, config):
+    from daodan.core import observed_entries
+    page = "http://localhost:8080/Shop/cart"
+    (tmp_path / "explore-0.json").write_text(json.dumps({"pages": [{"url": page}], "note": "key-of-the-shop"}))
+    values = {"file": container.file_pieces({"/etc/app.conf": f"{line}\nkey=key-of-the-shop\n".encode()}, ["/etc/app.conf"] * config)}
+    container.scrubbed([str(tmp_path / "explore-0.json")], container.masker(values), values, tmp_path)
+    assert json.loads((tmp_path / "explore-0.json").read_text()) == {"pages": [{"url": page}], "note": "[file:/etc/app.conf:2:value]"}
+    assert observed_entries._path(page) == "/Shop/cart"
+
+
 @pytest.mark.parametrize("encoding", ["utf-16-le", "utf-32"])
 def test_private_output_decodes_json_before_masking(tmp_path, encoding, secretlint_token):
     path = tmp_path / "notice.json"
@@ -2231,6 +2296,40 @@ class PodTest(unittest.TestCase):
             else:
                 assert "changethis" not in path.read_text() and "MODE=app-only" not in args
         assert "MODE=app-only" not in self.phases()[-1]
+
+    def test_a_supplied_file_reaches_the_app_alone_and_is_masked_in_what_it_prints(self):
+        key = "-----BEGIN KEY-----\nMFkwEwYHKoZIzj0CAQYI\npassphrase: 'correct horse'\n-----END KEY-----\n"
+        project, files = self.dotenv_project(), {"/keys/a/public.pem": key.encode(), "/keys/raw": b"\xff\x00\x01"}
+        with container.beside([{**SPEC, "proxied": True, "name": name} for name in ("app", "sibling")], {}):
+            result = container.run_in_container(
+                project, ["sh", "-c", "echo MFkwEwYHKoZIzj0CAQYI; echo bad correct horse"], image="fake/runtime:1",
+                out_dir=self.out, engine=self.engine, app_service="app", secret_files=files)
+        assert result["state"] == "done", result
+        app, sibling = (self.state / "containers" / args[args.index("--name") + 1] / "fs" for args in self.created("daodan-svc-"))
+        assert (app / "keys/a/public.pem").read_text() == key and (app / "keys/raw").read_bytes() == files["/keys/raw"]
+        assert not (sibling / "keys").exists()
+        assert (self.out / "execute.log").read_text().endswith(
+            "\n[file:/keys/a/public.pem:2]\nbad [file:/keys/a/public.pem:3:value]\n")
+        kept = "\n".join(path.read_text(encoding="utf-8") for path in self.out.rglob("*") if path.is_file())
+        assert "MFkw" not in kept + json.dumps(result) and "correct horse" not in kept
+
+    def test_a_supplied_file_reaches_a_process_after_its_build_and_its_tests(self):
+        seen, original = [], container.phase
+
+        def look(engine, name, **kwargs):
+            with tarfile.open(kwargs["copy"]) if kwargs["copy"] else contextlib.nullcontext([]) as bundle:
+                seen.append((name, [member.name for member in bundle if "public.pem" in member.name]))
+            return original(engine, name, **kwargs)
+
+        options = dict(image="fake/runtime:1", out_dir=self.out, engine=self.engine, secret_files={"/keys/public.pem": b"key"})
+        with mock.patch.object(container, "phase", look):
+            result = container.run_in_container(self.dotenv_project(), ["exit", "0"], prepare=["exit", "0"],
+                                                before_start=["exit", "0"], **options)
+        assert result["state"] == "done", result
+        assert seen[-1] == ("execute", ["keys/public.pem"]) and len(seen) == 3
+        assert not any(found for _, found in seen[:-1])
+        with pytest.raises(ValueError, match="preparation"):
+            container.run_in_container(self.dotenv_project(), ["exit", "0"], **options)
 
     def test_selected_file_is_cleaned_up_even_when_the_execution_is_cancelled(self):
         project = self.dotenv_project()

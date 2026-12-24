@@ -182,8 +182,8 @@ Daodan treats the two uses separately.
   [selected keys in the file or the process](../reference/configuration.md#project-settings-in-kiri).
   Each module with private start inputs gets its own copy after preparation. Services and Dockerfile build
   arguments use their own declared references. The project's files on disk stay unchanged.
-- **When a run prints a value.** In a private run Daodan replaces known values, including short PINs, with
-  references such as `[.env:DATABASE_URL]`. The secret check reads what every run says, its log, record, result and
+- **When a run prints a value.** In a private run Daodan replaces the values of variables and environment files, including
+  short PINs, and what a file the person supplied keeps private, with references such as `[.env:DATABASE_URL]`. The secret check reads what every run says, its log, record, result and
   gaps, before Daodan keeps or shows it, and a private run's files too. Another run brings its files back as printed,
   because Daodan's readers parse them: what a reader states from them reaches a model only through the checks
   below, and the pre-map and the entry points check the gaps they keep. A failed check leaves an `output_withheld`
@@ -200,6 +200,9 @@ Daodan treats the two uses separately.
 
 - Use test credentials. The secret check can miss an unknown password. Encoding a known value or printing it
   in separate pieces can defeat literal matching. A short PIN can also hide unrelated digits.
+  Of a file the person supplied for a start, short pieces, files that are not text and, where a ConfigMap names it,
+  whatever Daodan does not recognise as a credential
+  [stay readable](../architecture/services/secrets-and-masking.md#known-secret-holes).
 - Other project files can still be indexed on disk without a full secret scan.
 - The review page shows the environment-file lines a finding cites as the project wrote them, masked only by the
   secret check: a short chosen password stays readable there.

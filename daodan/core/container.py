@@ -80,7 +80,8 @@ import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path, PureWindowsPath
-from typing import Awaitable, Callable, NamedTuple
+from typing import Awaitable, Callable, Collection, NamedTuple
+from urllib.parse import urlsplit
 
 from daodan import secrets  # noqa: E402
 from daodan.core import compose_env, confinement  # noqa: E402
@@ -728,6 +729,98 @@ def no_selection(file: str) -> str:
     return f"{file}: unavailable or invalid .env selection"
 
 
+def supplied_tar(files: dict[str, bytes]):
+    """A tar of the files a person supplied to a start, each at its path in the container and readable by every user, as
+    Kubernetes mounts a Secret."""
+    out = tempfile.TemporaryFile()
+    with tarfile.open(fileobj=out, mode="w", format=tarfile.PAX_FORMAT) as target:
+        for path, data in sorted(files.items()):
+            entry = tarfile.TarInfo(path.lstrip("/"))
+            entry.size, entry.mode = len(data), 0o644
+            target.addfile(entry, io.BytesIO(data))
+    out.seek(0)
+    return out
+
+
+def _own_origin(text: str) -> bool:
+    """Whether `text` is only the container's own host, or an origin on it: the pages Daodan visits have that address."""
+    try:
+        url = urlsplit(text if "//" in text else f"//{text}")
+        url.port  # what follows the host is a port, or this raises: `localhost:6379,password=x`
+    except ValueError:
+        return False
+    return "@" not in url.netloc and url.hostname in ("localhost", "127.0.0.1", "0.0.0.0", "::1") \
+        and not (url.path.strip("/") or url.query or url.fragment)
+
+
+def _address(value: str) -> tuple[str, str]:
+    """The host and the password of an address, '' for what it does not have."""
+    _, scheme, rest = value.partition("://")
+    try:
+        url = urlsplit(f"//{rest or value}")
+        return (url.hostname or "" if scheme or url.port else ""), url.password or ""
+    except ValueError:
+        return "", ""
+
+
+def file_pieces(files: dict[str, bytes], config: Collection[str] = ()) -> dict[str, str]:
+    """What the masks hide of the files a person supplied, from 8 characters up, each with its name, `path` or
+    `path:<line>`. Of a file that takes a Secret's place: the whole text, each line, what follows the first `:` or `=` of
+    it and the values of a JSON object, with the host, the password and the settings in them, but for the container's own
+    address. Of one of `config`, which takes a ConfigMap's: of these only the credentials (`secret_mask`), as of the
+    variables a ConfigMap gives. A file that is not UTF-8 text has none."""
+    from daodan.core import secret_mask
+    found: dict[str, str] = {}  # piece -> the first place that has it
+
+    def add(piece: str, name: str) -> None:
+        if len(piece) >= 8 and not _own_origin(piece):
+            found.setdefault(piece, name)
+
+    for path, data in files.items():
+        try:
+            text = data.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            continue
+        named, private = set(), path not in config
+        if not private:
+            try:
+                secret_mask.masked(text, path, secrets=named)
+            except secret_mask.Gap:  # it could not be checked
+                private = True
+
+        def setting(key: str, value: str, name: str) -> None:
+            if not private and not secret_mask.named_credential(key, value):
+                return
+            host, password = _address(value)
+            add(value, name)
+            add(value.partition(" #")[0].strip(" \t\"',;{}[]"), f"{name}:bare")  # a comment, or the end of an object
+            add(password, f"{name}:password")
+            if private:
+                add(host, f"{name}:host")
+            for number, (inner, held) in enumerate(secret_mask.SETTING.findall(value), 1):
+                if private or secret_mask.named_credential(inner, held):
+                    add(held, f"{name}:{number}")
+
+        for number, piece in enumerate(sorted(named), 1):
+            add(piece.strip(), f"{path}:secret:{number}")
+        if private or secret_mask.named_credential(posixpath.basename(path), text.strip()):
+            add(text.strip(), path)
+        for number, line in enumerate(text.splitlines(), 1):
+            key, value = parts if len(parts := re.split("[:=]", line, maxsplit=1)) == 2 else ("", line)
+            if value.startswith("//"):  # the line is an address, not a setting
+                key, value = "", line.strip(" \t\"',;-")
+            if private:
+                add(line.strip(), f"{path}:{number}")
+            setting(key.strip(" \t\"',{"), value.strip(" \t\"',;"), f"{path}:{number}:value")
+        pairs: list[tuple[str, object]] = []
+        with contextlib.suppress(ValueError, RecursionError):  # not JSON; one of its lines can hold many settings
+            json.loads(text, object_pairs_hook=pairs.extend)
+        for number, (key, value) in enumerate(pairs, 1):
+            if isinstance(value, str):
+                setting(key, value, f"{path}:setting:{number}")
+    return {name: piece for piece, name in found.items()}
+
+
 def not_isolated(service: str) -> str:
     return f"{service}: cannot isolate the selected start inputs in this image"
 
@@ -1080,13 +1173,30 @@ def _labels(values: dict[str, dict[str, str]]) -> dict[str, list[str]]:
     return labels
 
 
+def _prefix_tree(words: Collection[str], depth: int = 0) -> str:
+    """The expression that matches the longest of `words` at a place, as a prefix tree (trie): a supplied file gives a word a
+    line, and as plain alternatives each place of a text would try them all. `re` has no such optimization, and an
+    Aho-Corasick library would be a native dependency for this one expression."""
+    if depth == 40:  # words that each extend the one before: past here `re` nests too deep, and plain alternatives do
+        return "|".join(map(re.escape, sorted(words, key=len, reverse=True)))
+    starts: dict[str, list[str]] = {}
+    for word in words:
+        starts.setdefault(word[0], []).append(word)
+    found = []
+    for group in starts.values():
+        shared = os.path.commonprefix(group)
+        rest = [word[len(shared):] for word in group if word != shared]
+        found.append(re.escape(shared) + (f"(?:{_prefix_tree(rest, depth + 1)}){'?' if len(rest) < len(group) else ''}" if rest else ""))
+    return "|".join(found)
+
+
 def masker(values: dict[str, dict[str, str]]) -> Callable[[str], str] | None:
     """Replace every non-empty private value, even a PIN inside a longer word. Never expand a reference."""
     labels = _labels(values)
     if not labels:
         return None
     # Literal alternatives in unstructured output, longest first, so replacements are never matched again.
-    pattern = re.compile("|".join(map(re.escape, sorted(labels, key=len, reverse=True))))
+    pattern = re.compile(_prefix_tree(labels))
     references = {value: f"[{','.join(sorted(names))}]" for value, names in labels.items()}
     return lambda text: pattern.sub(lambda match: references[match.group()], text)
 
@@ -2278,6 +2388,9 @@ def start_services(run: Callable, services: list[dict], network: str, limits: di
                     raise RuntimeError("its bind mounts name files of the project, and the run has no copy of it")
                 with bound(copy, service["files"], selected=(service_files or {}).get(service["name"])) as files:
                     checked(run("cp", "-", f"{box}:/", stdin=files), "cp of its files")
+            if service.get("supplied") and not created:
+                with supplied_tar(service["supplied"]) as files:
+                    checked(run("cp", "-", f"{box}:/", stdin=files), "cp of the supplied files")
             checked(run("start", box), "start")
         except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
             row.update(outcome="failed", cause=str(error))
@@ -2470,6 +2583,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
              real_env: bool = False, helper_values: bool = False, node_restore: dict | None = None, tools: dict | None = None,
              generate: str | None = None, entrypoint: str | None = None,
              keep_engine: bool = False, secret_env: dict[str, str] | None = None,
+             secret_files: dict[str, bytes] | None = None, config_files: Collection[str] = (),
              prepare_steps: Callable[[list[dict]], list[dict]] | None = None,
              replay_execution: bool = True, after_execute: Callable[[dict], dict] | None = None,
              in_pod: bool = False, exchange: Interaction | None = None) -> dict:
@@ -2496,7 +2610,9 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     runs without a service that failed. Within `beside` with steps, they run at the end of the preparation
     (`steps_script`), with the services beside them; `ci_steps` gives each one's `{declared_in, name, outcome, exit_code,
     duration_seconds, cause}` (`stepped`). `dotenv_env` and `secret_env` are process inputs, `file_env` names
-    the assignments to preserve in their files. They reach only execution (or the selected `app_service`),
+    the assignments to preserve in their files, `secret_files` holds the files the person supplied, by their path in the
+    container (with a preparation or an `app_service`), and `config_files` the paths of those that take a ConfigMap's
+    place (`file_pieces`). They reach only execution (or the selected `app_service`),
     after the build and verification in `before_start`. A Dockerfile stage grants its ARG separately to the
     preparation with `prepare_dotenv`. With `keep_root`, execution starts from
     everything the preparation wrote
@@ -2534,6 +2650,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     if prepare and any(kept(path) for path in outputs):
         raise ValueError(f"with a preparation, outputs lie outside {WORKDIR} and {STATE}: the engine copies no "
                          "file out of a volume")
+    if secret_files and not (prepare or app_service):
+        raise ValueError("the supplied files need a preparation: the execution then receives them apart from the project")
     out_dir.mkdir(parents=True, exist_ok=True)
     record = out_dir / RECORD_NAME
     limits = {"memory": int(memory), "pids": int(pids), "cpus": cpus}
@@ -2546,7 +2664,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     dotenv_env = [*beside_dotenv, *dotenv_env]
     file_env = {**beside_files, **(file_env or {})}
     merged_secrets = {**beside_secret, **(secret_env or {})}
-    hide = masker({"user": merged_secrets})
+    given_values = {"user": merged_secrets, "file": file_pieces(secret_files or {}, config_files)}
+    hide = masker(given_values)
     env = {**variables, **(env or {})}
     try:
         for key, value in merged_secrets.items():
@@ -2605,7 +2724,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             for path, keys in file_env.items():
                 if path not in files or secrets.is_env_example(path) or not keys or "*" in keys:
                     raise Gap(no_selection(path), "select named keys of a private .env file")
-            private = bool(file_env or merged_secrets or prepare_dotenv or any(s.get("dotenv") for s in services)
+            private = bool(file_env or merged_secrets or secret_files or prepare_dotenv or any(s.get("dotenv") for s in services)
                            or any(not secrets.is_env_example(p) for _, p in dotenv_env))
             values, public = dotenv_values(engine_cli, copy, files, token, digest["published"], placeholders=named_texts,
                                            blind=blind and not services and not dotenv_env and not prepare_dotenv,
@@ -2614,8 +2733,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             copy = dotenv_copy(copy, files, named_texts, gaps=digest["gaps"], blind=blind, real_env=real_env,
                                helper_values=values if helper_values else None)
             hidden_values = secret(values, () if private else public, digest.get("protected", ()))
-            if merged_secrets:  # user-written custom values may be secrets: masked in logs/outputs, never recorded
-                hidden_values = {**hidden_values, "user": dict(merged_secrets)}
+            # what the person wrote or supplied may be a secret: masked in logs/outputs, never recorded
+            hidden_values = {**hidden_values, **{kind: dict(found) for kind, found in given_values.items() if found}}
             hide = masker(hidden_values)
             output_mark = RUN_OUTPUT.set(RunOutput(Path(scratch), hidden_values, hide, withheld, bool(private or hide)))
             exported_values = exported(dotenv_env, values)
@@ -2633,7 +2752,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                             if not any(inside(path, src) for src, _ in service.get("files", ())):
                                 raise Gap(no_mount(app_service, path), "select a mounted .env file")
                         service_files[app_service] = selected
-                        service = {**service, "env": {**exported_values, **service.get("env", {}), **merged_secrets}}
+                        service = {**service, "env": {**exported_values, **service.get("env", {}), **merged_secrets},
+                                   **({"supplied": secret_files} if secret_files else {})}
                     if service.get("local_image"):
                         tag = service["image"]
                     elif build := service.get("build"):
@@ -2857,6 +2977,10 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     folder.mkdir(exist_ok=True)
                 elif selected and not app_service:
                     run_copy = deliver(found, copy, selected, mounts, limits, out_dir, record)
+                if secret_files and not checking and not app_service:  # beside the volumes that hold the project
+                    run_copy = Path(scratch) / "supplied.tar"
+                    with supplied_tar(secret_files) as files:
+                        run_copy.write_bytes(files.read())
                 row = phase(found, "execute", image=image, command=before_start if checking else command,
                             network=joined or network, env=proxied if checking else execution_env,
                             limits=limits, timeout=timeout, copy=run_copy, outputs=outputs, out_dir=folder,

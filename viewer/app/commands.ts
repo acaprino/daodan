@@ -6,7 +6,7 @@ import type { BadgeTone } from '@acaprino/sigrid/primitives';
 import { portError, startPort, startState } from './readiness.ts';
 import type { StartPort, StartState } from './readiness.ts';
 import type {
-  Alternative, AppState, CiStepOption, Command, CommandKind, CommandSource, EnvOption, EnvProfile, EnvVariable, Foreseen, Plan, Readiness, SlotVariables,
+  Alternative, AppState, CiStepOption, Command, CommandKind, CommandSource, EnvOption, EnvProfile, EnvVariable, Foreseen, Plan, Readiness, SlotVariables, StartFile,
 } from './server.ts';
 
 // The three kinds (`commands.KINDS`), in the order the form offers them, with their words.
@@ -240,6 +240,7 @@ export type Slot = {
   key: string; kind: 'tests' | 'starts'; root: string; runner: string | null; title: string;
   choices: Choice[]; pick: string; variables: ResolvedSlotEnv | null;
   port: StartPort | null; start: StartState | null;  // of the start picked (`readiness.ts`)
+  files: readonly StartFile[];  // of the start picked, those the person can supply
 };
 export type Group = { key: string; title: string; slots: Slot[] };
 // What the person picked in the slots, by slot, before it is sent.
@@ -275,7 +276,8 @@ export function commandList(plan: Plan | null | undefined, picked: Picks = {}, e
     const readiness = unsent[key]?.pick === pick ? unsent[key].readiness : start?.readiness ?? null;
     const slot: Slot = {
       key, kind: one.kind, root: one.root, runner, title: [titleOf(one), runner].filter(Boolean).join(': '), choices,
-      pick, variables, port: start && startPort(start, typed?.pick === pick ? typed.value : undefined, readiness ?? start.readiness ?? null), start: startState(readiness, variables),
+      pick, variables, port: start && startPort(start, typed?.pick === pick ? typed.value : undefined, readiness ?? start.readiness ?? null), start: startState(readiness, variables, start?.files),
+      files: start?.files ?? [],
     };
     const group = one.unit ? `unit:${one.unit.id}` : `root:${one.root}`;
     const title = one.unit?.name ?? (one.root === '.' ? 'Radice del progetto' : one.root);
@@ -388,6 +390,12 @@ export function offerNote(server: AppState | null | undefined): { tone: 'info' |
   if (offer?.state === 'skipped') return { tone: 'info', title: 'L’elenco segue il comando alla prossima analisi.', text: offer.cause ?? '' };
   return null;
 }
+
+// A file the person supplies to a start: at most what Kubernetes puts in a Secret (`commands.MAX_START_FILE`).
+export const MAX_START_FILE = 1024 * 1024;
+export const fileWork = (root: string, path: string) => JSON.stringify(['file', root, path]);
+export const fileWords = (path: string, saved: boolean) => saved
+  ? `File ${path} salvato su questo PC. Entra nel container al prossimo avvio.` : `File ${path} tolto da questo PC.`;
 
 export const runWords = (enabled: boolean) => enabled
   ? 'Analisi dinamica avviata nel container, test inclusi.'

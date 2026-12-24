@@ -1400,7 +1400,13 @@ def make_server(export_dir: Path | None, assets_dir: Path, port: int = 0, routes
                     return self._json(403, {"error": "refused"})
                 if not 0 < length <= MAX_UPLOAD:
                     return self._json(400, {"error": "il file è vuoto o supera il limite di 64 MB"})
-                return self._call(lambda: uploads[address.path](self.rfile.read(length), dict(parse_qsl(address.query))))
+
+                def take():
+                    if len(data := self.rfile.read(length)) != length:  # the connection closed first
+                        raise ValueError("il file non è arrivato intero")
+                    return uploads[address.path](data, dict(parse_qsl(address.query)))
+
+                return self._call(take)
             action = actions.get(address.path)
             if (action is None or self.headers.get("Origin") not in origins or not 0 < length <= 16384
                     or self.headers.get("Content-Type") != "application/json" or not self._authorized()):

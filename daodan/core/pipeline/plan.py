@@ -313,7 +313,7 @@ def foresee(manifest, project: str, choices: list[dict], typed: list[dict]) -> l
         values[key] = {**dict.fromkeys(one["names"], ""), **values.get(key, {})}
     picked = dynamic.picked(_starts(offered, ctx["record"]), choices)
     said = recipe.foreseen(ctx["record"], picked, choices, units, ctx["ui"], project,
-                           {"tracked": ctx["tracked"], "user_values": values, "examples": ctx["examples"]})
+                           {**{key: ctx[key] for key in ("tracked", "examples", "start_files")}, "user_values": values})
     return [{"root": one["root"], **said[id(one)]} for one in picked if id(one) in said]
 
 
@@ -372,7 +372,7 @@ def _env_context(manifest, project: str | None, *, history: bool = False) -> dic
     user_vals = commands.env_values(project) if project else {}
     examples = commands._read_store(dynamic.example_store(project)) if project else {}
     return {"record": record, "ui": ui, "project": project, "tracked": tracked, "user_values": user_vals,
-            "examples": examples, "gaps": []}
+            "examples": examples, "start_files": commands.start_files(project) if project else {}, "gaps": []}
 
 
 def _listed(shown: list[dict], choices: list[dict] | None, env_ctx: dict | None = None) -> dict:
@@ -466,6 +466,7 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
     offered (`dynamic.offered_of`, `kind` `starts`), else the pre-map's (`dynamic.offered(None, record)`); `offers` is `_offers`' reading,
     made here where it is not given."""
     import json
+    from daodan.core import commands
     from daodan.core import entry_points
     from daodan.core import premap
     from daodan.core import stack_recognition
@@ -507,8 +508,11 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
                 if not history:
                     from daodan.core.dynamic import recipe
                     said = recipe.foreseen(record, shown, choices, units, ui_record, project,
-                                            {key: ctx[key] for key in ("tracked", "user_values", "examples")})
-                    shown = [{**one, **({"readiness": said[id(one)]} if id(one) in said else {})} for one in shown]
+                                            {key: ctx[key] for key in ("tracked", "user_values", "examples", "start_files")})
+                    shown = [{**one, **({"readiness": said[id(one)]} if id(one) in said else {}),
+                              **({"files": [{"path": path, "saved": path in (ctx["start_files"].get(
+                                  commands.env_slot_key("starts", one["root"])) or {})} for path in one["files"]]}
+                                 if one.get("files") else {})} for one in shown]
                 start_roots = {one["root"] for one in shown}
                 found["explore"] = [_action(f"{RUN_AND_OBSERVE}:{APP}:{root}", RUN_AND_OBSERVE, "explore",
                                             {"root": root, **{key: chosen[root][key] for key in ("argv", "surface", "declared_in")

@@ -54,8 +54,10 @@ Beside the profiles, the two sources state facts that the starts read and the ma
 ([ADR](../../../adr/2026-12-24-give-a-start-what-its-kubernetes-manifests-declare-only-over-an-exact-image-link.md)):
 
 - `workload_containers`: each container of a workload with its `image`, the `ports` it answers on, its literal `env`,
-  the names left to the person (`manual`, `secret` or `cluster`), the `files` mounted from a Secret or a ConfigMap and
-  the `unread` configurations that the project does not hold.
+  the names left to the person (`manual`, `secret` or `cluster`), the paths of the `files` mounted from a Secret, a ConfigMap
+  or a projected volume (a folder, with a final `/`, where nobody names its files), the `config_files` among them with
+  nothing from a Secret, and the `unread` configurations that the project does not
+  hold.
 - `image_builds`: the name a project file gives to an image it builds, with its `context`, `dockerfile` and `target` or,
   for Jib, its `module`. Skaffold's artifacts and the Compose services with both `build` and `image` state them.
 
@@ -70,6 +72,13 @@ with Daodan's tools as every process start does.
 **Example.** The shop's `skaffold.yaml` builds `web` from `web/Dockerfile`, and a Deployment runs `web` behind a Service
 whose `targetPort` is 8080. The list of commands shows port 8080 for `web/Dockerfile`, and `LOG_LEVEL=info` chosen from
 «Kubernetes». `DB_PASSWORD` comes from a Secret: the list asks the person for it.
+
+The files are named by the `items` of the volume, else by the keys of the Secret or of the ConfigMap that the project
+holds, `binaryData` included. The person [supplies them](../../../adr/2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md)
+from the App. Daodan never takes their content from a manifest.
+
+**Example.** The same Deployment mounts a Secret in `/keys` with `items: [{key: jwt.pub, path: public.pem}]`. The list
+shows `/keys/public.pem` with «Scegli il file». The chosen file is in the container when the app starts.
 
 A Service's `targetPort` counts before `containerPort`, which Kubernetes treats as information. In a pod of several
 containers a numeric target counts only for the container that declares it, and a target that none declares leaves the

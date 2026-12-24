@@ -161,9 +161,21 @@ SETTING = re.compile(r"([\w.-]+)\s*=\s*([^;&\s]+)")
 @functools.lru_cache(maxsize=4096)
 def credential(name: str, value: str) -> bool:
     """Whether the value a project writes in clear for the variable `name` is left to the person. The engine knows the
-    shape of a credential and leaves short words out, which a manifest often holds, so the name counts too, of the
-    variable and of a setting its value holds, and so does the password of an address. A value that could not be
-    checked is one."""
+    shape of a credential and leaves short words out, which a manifest often holds, so what `named_credential` reads
+    counts too. A value that could not be checked is one."""
+    if named_credential(name, value) or any(credential(*setting) for setting in SETTING.findall(value)):
+        return True
+    if not value or value.lower() in ConfigParser.BOOLEAN_STATES and not value.isdigit():
+        return False
+    try:
+        return bool(masked(f"{name}={value}\n", ".env")["found"])
+    except Gap:
+        return True
+
+
+def named_credential(name: str, value: str) -> bool:
+    """Whether a name says that its value is a credential, the name of the setting or of one its value holds, or an
+    address in it has a password: what the engine does not read."""
     if not value or value.lower() in ConfigParser.BOOLEAN_STATES and not value.isdigit():
         return False
     last = ([word.lower() for word in WORDS.findall(name)] or [""])[-1]
@@ -174,12 +186,7 @@ def credential(name: str, value: str) -> bool:
             return True
     except ValueError:  # no address
         pass
-    if any(credential(*setting) for setting in SETTING.findall(value)):
-        return True
-    try:
-        return bool(masked(f"{name}={value}\n", ".env")["found"])
-    except Gap:
-        return True
+    return any(named_credential(*setting) for setting in SETTING.findall(value))
 
 
 def read_by_name(name: str) -> bool:

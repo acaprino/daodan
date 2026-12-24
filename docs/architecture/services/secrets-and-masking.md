@@ -22,7 +22,7 @@ what a reader can see.
 
 - **Reads** file names, environment files within each consumer's scope, and outgoing text on guarded channels.
 - **Writes** the private container copy, filtered logs and outputs, and masked responses. Local caches
-  hold verified example defaults and, separately, values the person entered. A
+  hold verified example defaults and, separately, the values the person entered and the files they supplied. A
   [command choice](../../reference/configuration.md#project-settings-in-kiri) records references.
 
 ### Guarantees
@@ -116,7 +116,13 @@ command, and their values stay on this computer.
    `dotenv_env` and locally typed `secret_env` reach execution as engine `-e` arguments. A Dockerfile stage grants
    its build arguments separately through `prepare_dotenv`. Each service gets its declared references through
    `filled`. When the app itself is an image, only its service gets the start inputs. A selected file must
-   have a bind mount. A service needed before the start cannot receive the app's private start inputs.
+   have a bind mount. A service needed before the start cannot receive the app's private start inputs. A file the person
+   [supplied for a path of the manifests](../../adr/2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md)
+   (`secret_files`) goes to the same two places: the app's service before it starts, or the execution after the build and
+   the tests.
+
+   **Example.** The person supplies `/keys/public.pem` for the shop's API. The build, the tests and the database beside the
+   API do not see it. The API finds it at that path.
 
 ### Reading a private file at start
 
@@ -154,7 +160,7 @@ has nothing to do with the PIN.
    listener, `module_runtime.Progress`, keeps only Daodan's marks.
 2. **Replace known values.** `container.masker` substitutes each non-empty literal, longest first, including
    PINs, booleans and matches inside words. A file value becomes `[.env:DATABASE_URL]`, a typed one
-   `[user:PIN]`. If several keys share a value the label lists all of them. The labels are inert text.
+   `[user:PIN]`, a line of a supplied file `[file:/keys/public.pem:2]`. If several keys share a value the label lists all of them. The labels are inert text.
    The command schema rejects model-supplied environment selections.
 3. **Check the remainder.** `secret_mask.tool_result` runs on the substituted text. This includes log and
    command streams, diagnostic fields, commands, image references, names supplied by the program and decoded
@@ -287,6 +293,7 @@ Betterleaks's rule for `password = value`, with its own filters, reports 1,865 t
 | Process values passed with `-e` can appear in the host's process list during the authorised phase | medium | `container.exported`, `run_once` | pass a private environment file with mode `0600` |
 | An example can contain an unrecognised password that reaches the plan or a prompt | medium | `secret_mask.read_env`, `dynamic._example_files` | keep real credentials out of examples |
 | A service image filled from a tracked value is pulled by the engine, which sends the value to that registry | medium | `container.filled`, `pin` | refuse such an image with a gap |
+| Of a file the person supplied, a piece under 8 characters, a piece the program prints in another form and the whole of a file that is not UTF-8 text are not known values. Of one that takes a ConfigMap's place only the credentials are, by their name or their shape. In `/etc/app.yaml` with `pin: 4821`, a log that says «pin is 4821» keeps it | medium | `container.file_pieces` | [the rule](../../adr/2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md#delivery); supply disposable test files |
 | An application can encode a value or print its parts in separate fields. Literal matching can miss both forms | medium | `container.masker` | use disposable test credentials and avoid printing credentials |
 | `.daodan` stores node names and descriptions and a command's `argv` with no secret check, and export copies the file as is | medium | `project_rows.from_envelope`, `commands.entry`, `project_file.copy` | scan free-text columns on export |
 | The review guard does not match Bash | medium | `plugins/senior-review/hooks/hooks.json` | match Bash and check the files a command names |

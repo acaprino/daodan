@@ -1,17 +1,18 @@
 // One Yes or No for the whole dynamic step. The list configures how each command runs.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Badge, Button, Card, Cluster, Column, Grid, Icon, Input, RadioGroup, RadioGroupItem, Section, Select, Split, Switch, Text,
   TextList, ToggleGroup, ToggleGroupItem,
 } from '@acaprino/sigrid/primitives';
-import { Empty, FormField, Note, SettingRow } from '@acaprino/sigrid/components';
+import { Empty, FileDrop, FormField, Note, SettingRow } from '@acaprino/sigrid/components';
+import type { FileDropReason } from '@acaprino/sigrid/components';
 import {
-  commandList, ENV_NONE, ENV_USER, envNameError, FEW_PICKS, memoryField, NONE, offerNote, pickedCount, PROFILES, runAsk, runOff,
+  commandList, ENV_NONE, ENV_USER, envNameError, FEW_PICKS, fileWork, MAX_START_FILE, memoryField, NONE, offerNote, pickedCount, PROFILES, runAsk, runOff,
 } from './commands.ts';
 import type { EnvDraft, Slot } from './commands.ts';
 import { planSteps } from './plan.ts';
 import { startsLine } from './readiness.ts';
-import type { EnvProfile } from './server.ts';
+import type { EnvProfile, StartFile } from './server.ts';
 import { model, useModel } from './use-model.ts';
 
 const STEP = 'run_and_observe';
@@ -89,10 +90,40 @@ function SlotVariables({ slot, draft, adding, sending, onCloseAdd }: {
   </Column>;
 }
 
+// A file its manifests put in the container of a start: the person chooses it, or takes away the one chosen. The control that takes
+// the place of the one just used gets its focus.
+const REFUSED: Record<FileDropReason, string> = {
+  type: 'Serve un file.', size: 'Il file supera il limite di 1 MB.', count: 'Scegli un solo file.',
+};
+function StartFileField({ slot, file: { path, saved }, busy, off }: { slot: Slot; file: StartFile; busy: string; off: boolean }) {
+  const [error, setError] = useState('');
+  const control = useRef<HTMLButtonElement>(null), used = useRef(false);
+  useEffect(() => {
+    if (used.current) control.current?.focus();
+    used.current = false;
+  }, [saved]);
+  const working = busy === fileWork(slot.root, path), disabled = off || busy !== '' && !working;
+  const keep = async (file: File | null) => {
+    used.current = true;
+    setError(file?.size === 0 ? 'Il file è vuoto.' : '');
+    const kept = file?.size !== 0 && await model.setStartFile(slot.root, path, file);
+    if (!kept) used.current = false;
+    return kept;
+  };
+  return saved
+    ? <SettingRow label={<Text mono>{path}</Text>} description="Salvato su questo PC: non entra nel file .daodan. Daodan lo mette nel container quando avvii."
+      control={<Button ref={control} variant="ghost" size="sm" disabled={disabled} loading={working} aria-label={`Togli il file ${path}: ${slot.title}`}
+        onAction={() => keep(null)}>Togli</Button>} />
+    : <FileDrop ref={control} label={`Scegli il file ${path}: ${slot.title}`} dropLabel="Lascialo qui"
+      hint="Fino a 1 MB. Resta su questo PC: non entra nel file .daodan. Daodan lo mette nel container quando avvii."
+      maxFileBytes={MAX_START_FILE} disabled={disabled} busy={working ? `Salvo ${path}…` : null} error={error}
+      onFiles={([file]) => { keep(file); }} onRefuse={([refused]) => setError(REFUSED[refused.reason])} />;
+}
+
 // One control for a slot: of a start, whether it has all it needs and what it lacks, above the fields and said again only once a field is left, so
-// that none moves while the person types in it; its alternative commands, as radios when they are few; a start's port; its variables, each with what is open about it; and
+// that none moves while the person types in it; its alternative commands, as radios when they are few; a start's port; its variables, each with what is open about it; its files; and
 // the way to write one's own for its folder.
-function SlotPick({ slot, draft, sending }: { slot: Slot; draft: EnvDraft | undefined; sending: boolean }) {
+function SlotPick({ slot, draft, sending, busy, off }: { slot: Slot; draft: EnvDraft | undefined; sending: boolean; busy: string; off: boolean }) {
   const [adding, setAdding] = useState(false);
   const pick = (value: string) => model.pickCommand(slot.key, value);
   return <Column gap="sm">
@@ -115,6 +146,10 @@ function SlotPick({ slot, draft, sending }: { slot: Slot; draft: EnvDraft | unde
         onBlur={() => model.leaveField(slot.key)} />
     </FormField>}
     {slot.pick !== NONE && <SlotVariables slot={slot} draft={draft} adding={adding} sending={sending} onCloseAdd={() => setAdding(false)} />}
+    {slot.files.length > 0 && <Column gap="sm">
+      <Text variant="strong">File che l’app cerca</Text>
+      {slot.files.map(file => <StartFileField key={file.path} slot={slot} file={file} busy={busy} off={off} />)}
+    </Column>}
     <Cluster>
       <Button variant="ghost" size="sm" disabled={sending} aria-label={`Comando personalizzato: ${slot.title}`} onClick={() => model.showCommand(slot.kind, slot.root)}>
         <Icon name="rename" />Comando personalizzato</Button>
@@ -161,7 +196,7 @@ export function CommandsResult() {
           <Grid min="md" gap="lg">{groups.map(group => <Card key={group.key}>
             <Section title={group.title} level={4} icon={<Icon name="package" />} gap="lg">
               {group.slots.map(slot => <SlotPick key={slot.key} slot={slot} draft={s.envDrafts[slot.key]}
-                sending={sending} />)}
+                sending={sending} busy={busy} off={off !== ''} />)}
             </Section>
           </Card>)}</Grid>
         </>}

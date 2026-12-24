@@ -312,7 +312,7 @@ def offered(module, record: dict, files: list[str] = (), read=None, *, planner=N
     `module` None, the app's (`APP`): each of the record's `starts`, `{kind: "starts", root, source, declared_in, argv,
     mode, surface, port}` with the same four where stated, and the `reaches` of a surface `script_discovery.launchers`
     found (`app.stated`), its slot its folder. `deployed` is the port its Kubernetes manifests give one that declares
-    none (`deployment.port`)."""
+    none (`deployment.port`), `files` the paths of the files they mount and a person can supply."""
     from daodan.core.dynamic import deployment
     if module is None:  # a start is its own alternative: nothing to plan
         starts = {}
@@ -325,6 +325,8 @@ def offered(module, record: dict, files: list[str] = (), read=None, *, planner=N
                       if key in entry}}
             if deployed := deployment.port(record, entry):  # apart from `port`, which orders the starts of a folder
                 one["deployed"] = dict(zip(("port", "declared_in"), deployed, strict=True))
+            if files := [path for path in deployment.manual(record, entry)["files"] if not path.endswith("/")]:
+                one["files"] = files
             starts.setdefault((one["root"], one["source"], one["declared_in"]), one)
         return list(starts.values())
     groups = collections.defaultdict(list)

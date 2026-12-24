@@ -621,6 +621,10 @@ def image_stopped(one: dict, cause: str) -> str:
     return f"{command_text(one)} in {one['root']} did not start: {cause}"
 
 
+def missing_file(root: str, path: str) -> str:
+    return f"{root or '.'}: the supplied file {path} is no longer on this computer"
+
+
 def missing_value(root: str, name: str) -> str:
     """How a run says it stopped for a variable the person chose to supply and did not."""
     return f"{root}: missing selected value for {name}"
@@ -920,6 +924,17 @@ def run_processes(
                     return {"state": "gap", "cause": missing_value(root, var_name),
                             "remedy": "supply the value or change the selection", "apps": [], "gaps": unrun}
                 secret_env[var_name] = val
+        secret_files: dict[str, bytes] = {}
+        config_files: list[str] = []
+        if beside_cfg.get("user_files"):
+            from daodan.core import commands
+            held = commands.start_files(str(project))
+            for root, path, private_file in beside_cfg["user_files"]:
+                if (data := (held.get(commands.env_slot_key("starts", root)) or {}).get(path)) is None:
+                    return {"state": "gap", "cause": missing_file(root, path),
+                            "remedy": "supply the file again", "apps": [], "gaps": unrun}
+                secret_files[path] = data
+                config_files += [] if private_file else [path]
 
         node_roots: dict[str, set[str]] = {}
         for one in runnable_apps:
@@ -956,7 +971,7 @@ def run_processes(
                        dependency_manager=scope.get("manager"), tests=[test["path"] for test in one.get("verify", ())])
         make_scripts = script_builder or build_scripts
         file_env = beside_cfg.get("file_env")
-        private = bool(file_env or secret_env or any(not secrets.is_env_example(p) for _, p in dotenv_env))
+        private = bool(file_env or secret_env or secret_files or any(not secrets.is_env_example(p) for _, p in dotenv_env))
         before_start = None
         if private:
             run_plan = {**run_plan, "_private": True}
@@ -1037,6 +1052,7 @@ def run_processes(
                     **({"app_service": runnable_apps[0]["_service"]} if private and has_images else {}),
                     **({"keep_engine": True} if has_images else {}),
                     **({"secret_env": secret_env} if secret_env else {}),
+                    **({"secret_files": secret_files, "config_files": tuple(config_files)} if secret_files else {}),
                     **shared,
                     **({"pids": preparation.JVM_PIDS} if others["jvm"] else {}),
                     registries=tuple(dict.fromkeys([

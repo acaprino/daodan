@@ -76,8 +76,8 @@ class Needs:
     def __init__(self, record: dict, project: Path | str | None = None, choices: list[dict] | None = None,
                  held: dict | None = None):
         self.record, self.project, self.choices = record, project, choices
-        # What was read of the project, `held` what the caller already has: `tracked`, `user_values`, `carried` and the
-        # `examples` already checked (`dynamic.example_store`), without which they are checked now.
+        # What was read of the project, `held` what the caller already has: `tracked`, `user_values`, `start_files`,
+        # `carried` and the `examples` already checked (`dynamic.example_store`), without which they are checked now.
         self._held = {} if held is None else held
         self._bundles: dict[str, dict] = {}
 
@@ -114,6 +114,16 @@ class Needs:
         from daodan.core import commands
         return self._values.get(commands.env_slot_key("starts", folder)) or {}
 
+    def files(self, one: dict) -> list[tuple[str, bool]]:
+        """The paths, of those the manifests of this start name, for which the person supplied a file, each with whether
+        it takes a Secret's place. No other path is ever delivered."""
+        from daodan.core import commands, dynamic
+        from daodan.core.dynamic import deployment
+        kept = self._read("start_files", lambda project: commands.start_files(str(project)))
+        saved = kept.get(commands.env_slot_key("starts", dynamic.slot(one)[0])) or {}
+        named = deployment.manual(self.record, one) if saved else {"files": ()}
+        return [(path, path not in named["config_files"]) for path in named["files"] if path in saved]
+
     def choice(self, folder: str) -> dict | None:
         from daodan.core import dynamic
         return dynamic._slot_choice(self.choices, "starts", folder)
@@ -143,7 +153,7 @@ class Needs:
         return {**one, "image": {**one["image"], "env": {**(one["image"].get("env") or {}), **chosen}}} if chosen else one
 
     def of(self, one: dict) -> dict:
-        """What one start gets: `{services, env, steps, paths, gaps, dotenv_env, file_env, user_vars}`, or
+        """What one start gets: `{services, env, steps, paths, gaps, dotenv_env, file_env, user_vars, user_files}`, or
         `unavailable` with the reason it cannot get its private settings."""
         from daodan.core import dynamic
         record, folder = self.record, dynamic.slot(one)[0]
@@ -189,6 +199,7 @@ class Needs:
             "dotenv_env": resolved["dotenv_env"],
             **({"file_env": resolved["file_env"]} if resolved.get("file_env") else {}),
             **({"user_vars": written} if written else {}),
+            **({"user_files": [(folder, path, private) for path, private in supplied]} if (supplied := self.files(one)) else {}),
         }
 
     def together(self, apps: list[dict]) -> dict:
@@ -202,7 +213,7 @@ class Needs:
         gaps = [gap for config in each for gap in config.pop("gaps")]
         # A shell subscope cannot isolate a file or revoke access from a background process.
         folders = {dynamic.slot(one)[0] for one in apps}
-        private = any("unavailable" in config for config in each) or any(
+        private = any("unavailable" in config or "user_files" in config for config in each) or any(
             c.get("kind") == "starts" and dynamic.slot(c)[0] in folders and dynamic.private_choice(c)
             for c in self.choices or ())
         if private or any(config != each[0] for config in each):
@@ -251,8 +262,8 @@ def recipes(record: dict, planned: dict, project: Path | str | None = None, pick
         variables, doubts = _variables(start, needs.variables(folder), choice, of_tests, facts, beside)
         reasons += doubts
         # what the project's manifests put beside the program and the run does not
-        left = deployment.manual(record, start)
-        reasons += [*(_doubt("deployment_file_missing", path) for path in left["files"]),
+        left, supplied = deployment.manual(record, start), [path for _, path, _ in beside.get("user_files") or ()]
+        reasons += [*(_doubt("deployment_file_missing", path) for path in left["files"] if path not in supplied),
                     *(_doubt("deployment_config_missing", name) for name in left["unread"])]
         reasons += [_doubt("companion_unresolved", "ci_steps" if gap["kind"] == "chosen_step_gone"  # its path is the saved text
                            else gap.get("path") or gap.get("name"), gap=gap["kind"])
@@ -267,7 +278,7 @@ def recipes(record: dict, planned: dict, project: Path | str | None = None, pick
                 "port": start.get("port"),
                 **({"port_declared_in": start["port_declared_in"]} if start.get("port_declared_in") else {}),
                 "variables": variables,
-                "files": _files(start, variables, choice),
+                "files": [*_files(start, variables, choice), *({"path": path, "source": dynamic.USER_ENV} for path in supplied)],
                 "services": _services(start, beside),
                 "success": _success(one, window) if one else None,
             },
@@ -325,7 +336,7 @@ def _private_image(start: dict, beside: dict) -> bool:
     """Whether an image runs with settings of its own: only then do the environment files the person chose reach it,
     below its own values (`private` in `runner.run_processes`)."""
     from daodan import secrets
-    return bool(start.get("image")) and bool(beside.get("file_env") or beside.get("user_vars") or any(
+    return bool(start.get("image")) and bool(beside.get("file_env") or beside.get("user_vars") or beside.get("user_files") or any(
         not secrets.is_env_example(path) for _, path in beside.get("dotenv_env") or ()))
 
 
