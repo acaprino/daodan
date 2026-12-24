@@ -132,6 +132,10 @@ the steps inside it. You can do this on the saved map without running the analys
 The App also opens a `.daodan` project file someone sends you, without a new analysis. The network answers and
 commands in that file apply only after you confirm them.
 
+To send yours, choose **Salva una copia del file di progetto…** in the command palette. Turn on **Proteggi con una
+password** and the copy opens only for whoever knows the password you choose
+([example](../adr/2026-12-24-protect-a-saved-copy-of-the-project-file-with-a-password.md#decision)).
+
 ### With Claude Code
 
 1. Open Claude Code in the project's folder.

@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from daodan.core import commands, dynamic, egress, vault
+from daodan.core import commands, dynamic, egress, sealing, vault
 from daodan.core.container import LOGIN_PASSWORD, LOGIN_USER
 from daodan.core.dynamic import start_dialogue, ui_dialogue
 
@@ -25,7 +25,7 @@ def person(tmp_path, monkeypatch):
         monkeypatch.setattr(module, "shared_cache_dir", lambda: shared)
     monkeypatch.setenv(egress.ANSWERS, "app")
     monkeypatch.setattr(ui_dialogue, "POLL", 0.01)
-    monkeypatch.setattr(vault, "COST", {"n": 2**4, "r": 8, "p": 1})
+    monkeypatch.setattr(sealing, "COST", {"n": 2**4, "r": 8, "p": 1})
     project = tmp_path / "project"
     project.mkdir()
     one = type("Person", (), {})()

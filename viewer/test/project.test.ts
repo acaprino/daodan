@@ -411,3 +411,46 @@ test('uploading a .daodan file activates its context, switches to the graph and 
   assert.equal(calls.filter(call => call.path === '/api/app/graph').length, graphsBefore + 1);
   assert.equal(calls.filter(call => call.path === '/api/app/project/history').length, historiesBefore + 1);
 });
+
+test('a protected file waits for its password without touching what is shown, and a copy is protected only when asked', async () => {
+  const calls: { path: string; body: unknown }[] = [], sources: Source[] = [], notices: string[] = [];
+  const before = { context: null, job: { state: 'idle' }, run: null, engine: { engine: null, engines: [] }, locked_file: null };
+  const waiting = { ...before, locked_file: 'shop.daodan' };
+  const shown = { ...before, job: { state: 'ready' }, project: { state: 'done', rev: 1 },
+    context: { repository: { owner: 'demo', name: 'shop' }, branch: '', commit: '1'.repeat(40), run_id: 'file-abc', opened_file: 'shop.daodan', protected: true } };
+  const model = createModel({
+    token: 't',
+    fetch: async (address, init) => {
+      const { pathname: path } = new URL(address, 'http://daodan.test'), body = typeof init?.body === 'string' ? JSON.parse(init.body) : null;
+      calls.push({ path, body });
+      const wrong = path === '/api/app/project/unlock' && body.password === 'sbagliata';
+      const answer = wrong ? { error: 'La password non apre questo file.' } : path === '/api/app/project/upload' ? { state: waiting }
+        : path === '/api/app/project/unlock' ? (body.forget ? before : shown) : {};
+      return { status: wrong ? 400 : 200, ok: !wrong, json: async () => answer } as Response;
+    },
+    stream: () => { const source = new Source(); sources.push(source); return source as never; },
+    storage: () => ({ getItem: () => null, setItem() {} }),
+  });
+  model.start(text => { notices.push(text); });
+  sources[0].send('app', before);
+  await turn();
+  const screen = model.snapshot().kept.screen, sent = (path: string) => calls.filter(call => call.path === path).map(call => call.body);
+  const upload = () => model.uploadProject(new File([new Uint8Array([1])], 'shop.daodan'));
+  assert.equal(await upload(), true);
+  assert.deepEqual([model.snapshot().server?.locked_file, model.snapshot().kept.screen, model.snapshot().projectBusy, notices], ['shop.daodan', screen, '', []]);
+  await model.leaveFile();
+  assert.equal(model.snapshot().server?.locked_file, null);
+  assert.equal(await model.unlockFile('una password'), '');  // no file waits: nothing is sent
+  await upload();
+  assert.equal(await model.unlockFile('sbagliata'), 'La password non apre questo file.');
+  assert.deepEqual([model.snapshot().server?.locked_file, model.snapshot().projectBusy, notices], ['shop.daodan', '', []]);
+  assert.equal(await model.unlockFile('quella giusta'), '');
+  assert.deepEqual([model.snapshot().server?.context?.protected, model.snapshot().kept.screen, notices], [true, 'overview', ['File di progetto aperto: shop.daodan.']]);
+  assert.deepEqual(sent('/api/app/project/unlock'), [{ forget: true }, { password: 'sbagliata' }, { password: 'quella giusta' }]);
+  await model.saveProject('/tmp/a.daodan', false, 'dimenticata nel campo');
+  await model.saveProject('/tmp/b.daodan', true, '');
+  await model.saveProject('/tmp/c.daodan', true, 'un’altra password');
+  assert.deepEqual(sent('/api/app/project/save'), [{ path: '/tmp/a.daodan', protect: false }, { path: '/tmp/b.daodan', protect: true },
+    { path: '/tmp/c.daodan', protect: true, password: 'un’altra password' }]);
+  assert.deepEqual(notices.filter(text => text.startsWith('Copia')), ['Copia del file di progetto salvata in /tmp/a.daodan.', 'Copia protetta da password salvata in /tmp/b.daodan.', 'Copia protetta da password salvata in /tmp/c.daodan.']);
+});

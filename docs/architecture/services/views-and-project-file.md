@@ -201,13 +201,13 @@ The format and its rules are in the [project file specification](../../specs/pro
 
 | Function | What it does | Rule |
 |---|---|---|
-| `open_project` | checks the file, then turns trusted schema off, with foreign keys on | [Recognising and opening the file](../../specs/project-file.md#recognising-and-opening-the-file) |
+| `open_project` | checks the file, then turns trusted schema off, with foreign keys on; opens a copy protected with a password in memory, with the key `unlock` makes | [Recognising and opening the file](../../specs/project-file.md#recognising-and-opening-the-file) |
 | `create`, `commit`, `check` | write a new file beside the path and move it in place; write one revision | [Integrity at save](../../specs/project-file.md#integrity-at-save) |
 | `analyse` | reconciles the incoming rows, merges the manual edits on them (`_merge_all`), computes what opens and closes (`_delta`), calls `commit` | [Manual edits and conflicts](../../specs/project-file.md#manual-edits-and-conflicts) |
 | `edit`, `release`, `resolve` | set one field by JSON Pointer (the App allows `name` and `description`, `FIELDS`), let it follow the analysis again, settle a conflict | the same |
 | `confirm`, `pair` | settle an identity proposal | [Recognising the same node](../../specs/project-file.md#recognising-the-same-node-at-re-analysis) |
 | `applied`, `history`, `conflicts`, `changes` | lay the manual edits on a run's envelope; read the revisions | |
-| `copy` | consistent, whole copy; nothing in it is approved at the new place | [Copies](../../specs/project-file.md#copies), [ADR](../../adr/2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md) |
+| `copy` | consistent, whole copy, sealed with a password where one is chosen; nothing in it is approved at the new place | [Copies](../../specs/project-file.md#copies), [ADR](../../adr/2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md) |
 
 ### Card store (`card_store.py`)
 
@@ -227,7 +227,8 @@ question to the engine, the link search or the system mapping runs; it clears th
 one off the request: checkout, then a `MapService` beside the checkout and the run
 `app-<first 12 digits of the commit>`. Before a selection the routes that need a repository answer 400, «no
 repository is selected». Opening a `.daodan` file replaces the selection with a context that has no service: views
-come from `ViewCache.for_project_file`, and the source of a file cannot be read.
+come from `ViewCache.for_project_file`, and the source of a file cannot be read. One that a password protects does not
+replace it yet: its name is `locked_file` in the App's state until `project/unlock` brings the password or leaves it closed.
 
 **After the pass.** When the selected run's pass ends `fresh`, `_follow` finds the links, maps the system, then
 `_record` passes the cached envelope to `project_recording.record`. After the delivery and freshness checks and
@@ -239,9 +240,9 @@ describes the destination and the independent result of the project write.
 | Purpose | Endpoints under `/api/app/` |
 |---|---|
 | Repository | `check`, `select`, `retry`, `state` |
-| Views of the run | `premap`, `entries`, `unlinked`, `paths`, `graph`, `flow`, `symbols`, `source`, `mark` |
-| Project file | `project/history`, `project/object`, `project/records`, `project/field`, `project/conflicts`, `project/edit`, `project/release`, `project/resolve`, `project/confirm`, `project/open`, `project/upload`, `project/save`, `project/network` |
-| Running the project | `command`, `run`, `foresee`, `egress`, `start-file` (an upload of at most 1 MiB, only for [a path a start has](../../specs/module-preparation-and-start.md#before-the-approval)), `start-file/remove` |
+| Views of the run | `premap`, `entries`, `unlinked`, `paths`, `graph`, `flow`, `symbols`, `source`, `mark`, `changes`, `security` |
+| Project file | `project/history`, `project/object`, `project/records`, `project/field`, `project/conflicts`, `project/edit`, `project/release`, `project/resolve`, `project/confirm`, `project/open`, `project/upload`, `project/unlock`, `project/save`, `project/network`, `project/logs` |
+| Running the project | `command`, `run`, `foresee`, `egress`, `dialogue`, `vault`, `start-file` (an upload of at most 1 MiB, only for [a path a start has](../../specs/module-preparation-and-start.md#before-the-approval)), `start-file/remove` |
 | Engine | `engine`, `engine/harnesses`, `engine/models`, `probe`, `ask`, `ask/stop`, `answer`, `link`, `map` |
 
 The explorer's routes (`live_routes`) are bound to the active service; `/api/view`, `/api/flow` and `/api/symbols`
@@ -305,5 +306,5 @@ Both the graph and the system map report a projection gap if a cyclic witness se
 - **Egress and commands:** the network answers and the commands kept in the project file, read by
   [Container and egress](container-and-egress.md) and by the
   [preparation and start specification](../../specs/module-preparation-and-start.md).
-- **Another person:** a copy of the `.daodan` file (`/api/app/project/save`), opened with `project/open` or
-  `project/upload`.
+- **Another person:** a copy of the `.daodan` file (`/api/app/project/save`), with a password if the sender chose one,
+  opened with `project/open` or `project/upload`.
