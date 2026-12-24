@@ -554,3 +554,170 @@ def test_a10_ui_window_snapshot_id_is_alphanumeric_and_ui_dialogue_prevents_leak
     persisted = real_read(ui_dialogue.FILE)[project]
     assert persisted["answers"] == {}
     assert persisted["messages"][-1]["state"] == "expired"
+
+
+# -------------------------------------------------------------------------------- A11: transparent gateway review fixes
+
+def _tls_client_hello(host: str) -> bytes:
+    """Real OpenSSL TLS ClientHello naming `host` in SNI, without completing a handshake."""
+    import ssl
+
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
+    incoming, outgoing = ssl.MemoryBIO(), ssl.MemoryBIO()
+    client = context.wrap_bio(incoming, outgoing, server_hostname=host)
+    try:
+        client.do_handshake()
+    except ssl.SSLWantReadError:
+        pass
+    return outgoing.read()
+
+
+def test_a11_egress_proxy_unreachable_open_host_emits_mark_unreached_not_host_denied(tmp_path, monkeypatch):
+    """An upstream `OSError` on an allowed host must emit `MARK_UNREACHED` rather than `MARK_REFUSED`, so
+    `egress.collect(..., egress.refused(log))` emits zero false `host_denied` gaps."""
+    import socket
+    from daodan.core import egress_proxy
+
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    monkeypatch.setattr(egress_proxy, "connect_public",
+                        lambda _host, _port, timeout=30.0: (_ for _ in ()).throw(socket.gaierror("offline")))
+    output = io.StringIO()
+    with egress_proxy.EgressProxy(allowed=("pypi.org", "http://archive.ubuntu.com"),
+                                  bind="127.0.0.1", out=output) as proxy:
+        with socket.create_connection(("127.0.0.1", proxy.tls_port), timeout=5) as tls_sock:
+            tls_sock.sendall(_tls_client_hello("pypi.org"))
+            assert tls_sock.recv(64) == egress_proxy.TLS_UNREACHED
+        with socket.create_connection(("127.0.0.1", proxy.tunnel_port), timeout=5) as tun_sock:
+            tun_sock.sendall(b"CONNECT pypi.org:443 HTTP/1.1\r\n\r\n")
+            assert tun_sock.recv(64).startswith(b"HTTP/1.1 502")
+        with socket.create_connection(("127.0.0.1", proxy.http_port), timeout=5) as http_sock:
+            http_sock.sendall(b"GET /dists/noble/InRelease HTTP/1.1\r\nHost: archive.ubuntu.com\r\n\r\n")
+            assert http_sock.recv(64).startswith(b"HTTP/1.1 502")
+
+    log = output.getvalue()
+    assert egress.refused(log, egress.UNREACHED) == [
+        {"host": "pypi.org", "port": "443"},
+        {"host": "archive.ubuntu.com", "port": "80"},
+    ]
+    assert egress.refused(log) == []
+    assert egress.collect(str((tmp_path / "proj").resolve()), egress.refused(log)) == ([], [])
+
+
+def test_a11_egress_proxy_half_pool_overflow_emits_gone_without_premature_refusal(tmp_path, monkeypatch):
+    """When half the connection pool already waits, an undecided host must log `MARK_ASKED` + `MARK_GONE` without
+    `MARK_REFUSED`, so approving it during the run produces zero `host_denied`, while refusing it reports it via
+    `Asked.settle()`. `node_preparation._seed` must also settle `Asked`."""
+    import socket
+    import time
+    from daodan.core import egress_proxy, node_preparation
+
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    monkeypatch.setattr(egress, "resolve", lambda rows, *_: [{**row, "address": None, "network": True} for row in rows])
+    output = io.StringIO()
+    waiting = []
+    with egress_proxy.EgressProxy(allowed=("pypi.org",), ask_dir=str(tmp_path / "ask"), bind="127.0.0.1",
+                                  out=output, max_connections=4) as proxy:
+        try:
+            for idx in range(2):
+                sock = socket.create_connection(("127.0.0.1", proxy.tls_port), timeout=5)
+                waiting.append(sock)
+                sock.sendall(_tls_client_hello(f"held{idx}.example.org"))
+            deadline = time.monotonic() + 5
+            while len(egress_proxy.parse_events(output.getvalue(), egress_proxy.MARK_ASKED)) < 2:
+                assert time.monotonic() < deadline
+                time.sleep(0.01)
+            with socket.create_connection(("127.0.0.1", proxy.tls_port), timeout=5) as overflow:
+                overflow.sendall(_tls_client_hello("third.example.org"))
+                assert overflow.recv(64) != b""
+        finally:
+            for sock in waiting:
+                sock.close()
+
+    log = output.getvalue()
+    assert {"host": "third.example.org", "port": "443"} in egress.refused(log, egress.ASKED)
+    assert {"host": "third.example.org", "port": "443"} in egress.refused(log, egress.GONE)
+    assert egress.refused(log) == []
+
+    project = str((tmp_path / "proj").resolve())
+    asked = container.Asked(None, "unused", project)
+    row = {"host": "third.example.org", "port": "443"}
+    asked.rows[row["host"]] = row
+    asked.gone.add(row["host"])
+    asked.deadlines[row["host"]] = time.monotonic() + 60
+    egress.respond(row["host"], project, "once")
+    assert asked.settle() == ([], True)
+    assert egress.collect(project, egress.refused(log)) == ([], [])
+
+    project_denied = str((tmp_path / "proj-denied").resolve())
+    asked_denied = container.Asked(None, "unused", project_denied)
+    asked_denied.rows[row["host"]] = row
+    asked_denied.gone.add(row["host"])
+    asked_denied.deadlines[row["host"]] = time.monotonic() + 60
+    egress.respond(row["host"], project_denied, "no")
+    denied_late, again = asked_denied.settle()
+    assert (denied_late, again) == ([row], False)
+    _, gaps = egress.collect(project_denied, denied_late)
+    assert [g["host"] for g in gaps if g["kind"] == "host_denied"] == ["third.example.org"]
+
+    assert "active_ask.settle()" in inspect.getsource(node_preparation._seed)
+
+
+def test_a11_premap_egress_state_and_ask_again_keep_bare_host_on_port_80(tmp_path, monkeypatch):
+    """Port-80 requests must be decided by bare host in `premap`, matching `egress.requests()` and `egress.wait()`:
+    a canonical bare registry (`pypi.org`) stays `'allow'` on port 80, and an `http://`-only canonical archive
+    (`http://apt.example.org`) stays `'ask'` on a refused port-80 request and is re-published by `ask_again`."""
+    from daodan.core import premap
+
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    monkeypatch.setattr(egress, "resolve", lambda rows, *_: [{**row, "address": None, "network": False} for row in rows])
+    monkeypatch.setattr(egress, "REGISTRIES", (*egress.REGISTRIES, "http://apt.example.org"))
+    project = tmp_path / "proj"
+    project.mkdir()
+
+    denied_record = {
+        "binding": {"root": str(project)},
+        "sources": [{"source": "probe@1", "tools": ["probe-tool"], "state": "ran"}],
+        "gaps": [{
+            "kind": "host_denied",
+            "source": "probe@1",
+            "host": "pypi.org",
+            "port": "80",
+            "requests": [{"host": "pypi.org", "port": "80"}],
+            "detail": "443 only",
+        }],
+    }
+    assert premap.egress_state(denied_record) == {"pypi.org": "allow"}
+
+    asked_record = {
+        "binding": {"root": str(project)},
+        "sources": [{"source": "probe@1", "tools": ["probe-tool"], "state": "ran"}],
+        "gaps": [{
+            "kind": "approval_required",
+            "source": "probe@1",
+            "hosts": ["apt.example.org"],
+            "requests": [{"host": "apt.example.org", "port": "80"}],
+            "detail": "asked",
+        }],
+    }
+    assert premap.egress_state(asked_record) == {"apt.example.org": "ask"}
+    premap.ask_again(asked_record)
+    pending = egress.pending(str(project.resolve()))
+    assert len(pending) == 1
+    assert (pending[0]["host"], pending[0]["port"], pending[0]["tool"]) == ("apt.example.org", "80", "probe-tool")
+
+
+def test_a11_browser_pilot_blocks_gvt1_and_resolvers_has_lock():
+    """Both `browserPilot` and `electronPilot` must pass `UNRESOLVED_GVT1`, and `container._RESOLVERS_LOCK` must guard
+    `RESOLVERS` across concurrent threads."""
+    import threading
+
+    explore_js = (Path(runner.__file__).with_name("explore.cjs")).read_text(encoding="utf-8")
+    assert "const UNRESOLVED_GVT1 = '--host-resolver-rules=MAP *.gvt1.com ~NOTFOUND';" in explore_js
+    browser_start = explore_js.index("async function browserPilot(")
+    electron_start = explore_js.index("async function electronPilot(")
+    assert "UNRESOLVED_GVT1" in explore_js[browser_start:electron_start]
+    assert "UNRESOLVED_GVT1" in explore_js[electron_start:]
+    assert isinstance(container._RESOLVERS_LOCK, type(threading.Lock()))
+

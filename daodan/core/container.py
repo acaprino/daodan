@@ -213,6 +213,7 @@ HELD = contextvars.ContextVar("held", default=None)  # the run in course: its re
 # Each key is one run's own network or pod, set and removed by that run alone, and nothing reads the table whole: runs
 # in parallel never meet on a key.
 RESOLVERS: dict[str, str] = {}
+_RESOLVERS_LOCK = threading.Lock()
 RESOLV_CONF = "resolv.conf"
 PHASE_REPORT = contextvars.ContextVar("phase_report", default=None)
 
@@ -1547,7 +1548,8 @@ def record_volumes(entry: Path, engine: str, pid: int, names: list[str], images:
 def resolver(network: str) -> list[str]:
     """The words that give a new container on `network` the run's proxy as its resolver (`RESOLVERS`): none on a
     network that has no proxy, where Kiri's own resolver stays."""
-    volume = RESOLVERS.get(network)
+    with _RESOLVERS_LOCK:
+        volume = RESOLVERS.get(network)
     return ["--mount", f"type=volume,src={volume},dst=/etc/{RESOLV_CONF},volume-subpath={RESOLV_CONF},readonly"
             ] if volume else []
 
@@ -1626,8 +1628,9 @@ def remove_volumes(engine: Engine, entry: Path, pid: int, names: list[str], imag
 def clean_run(engine: Engine, run: tuple[Path, dict], *, keep_images=(), keep_volumes=()) -> None:
     """Retry registered cleanup, keeping ownership only while a caller still uses an image or volume."""
     entry, held = run
-    for name in (*held["networks"], *(f"container:{box}" for box in held["containers"])):
-        RESOLVERS.pop(name, None)
+    with _RESOLVERS_LOCK:
+        for name in (*held["networks"], *(f"container:{box}" for box in held["containers"])):
+            RESOLVERS.pop(name, None)
     try:
         remove_volumes(engine, entry, held["pid"] if keep_images or keep_volumes else 0,
                        [name for name in held["names"] if name not in keep_volumes],
@@ -2155,7 +2158,8 @@ def name_resolver(engine: Engine, box: str, network: str) -> None:
     finally:
         if _removed(engine, "container", writer):
             forget_container(writer)
-    RESOLVERS[network] = volume
+    with _RESOLVERS_LOCK:
+        RESOLVERS[network] = volume
 
 
 class Asked:
@@ -2696,8 +2700,9 @@ def start_pod(engine: Engine, services: list[dict], network: str, token: str, se
                     "python3", "-I", "-c", "import signal; signal.pause()"),
                 "create of the pod")
         checked(cli(engine, "start", pod), "start of the pod")
-        if network in RESOLVERS:  # a container that joins the pod mounts the resolver itself: its files are its own
-            RESOLVERS[f"container:{pod}"] = RESOLVERS[network]
+        with _RESOLVERS_LOCK:
+            if network in RESOLVERS:  # a container that joins the pod mounts the resolver itself: its files are its own
+                RESOLVERS[f"container:{pod}"] = RESOLVERS[network]
         return pod, None
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
         return None, str(error)

@@ -785,7 +785,9 @@ def test_half_the_gateway_at_most_waits_for_a_person_and_the_rest_stays_for_open
                 client.close()
     asked = [row["host"] for row in egress_proxy.parse_events(output.getvalue(), egress_proxy.MARK_ASKED)]
     assert asked == ["held0.example", "held1.example", "third.example"]
-    assert {"host": "third.example", "port": "443"} in egress_proxy.parse_events(output.getvalue())
+    assert {"host": "third.example", "port": "443"} in egress_proxy.parse_events(output.getvalue(),
+                                                                                 egress_proxy.MARK_GONE)
+    assert egress_proxy.parse_events(output.getvalue()) == []
 
 
 def test_a_head_has_one_time_for_all_of_it(monkeypatch):
@@ -834,13 +836,15 @@ def test_reading_a_long_log_takes_time_in_proportion():
 
 
 def test_an_open_host_the_gateway_cannot_reach_is_said_to_the_client_and_in_the_log(monkeypatch):
-    """Not a bare close: a TLS client reads an alert, a tunnel's client `502`, and the host has a line to read."""
+    """Not a bare close, and not a policy refusal: a TLS client reads an alert, an apt client or tunnel `502`, and
+    the log records `MARK_UNREACHED` rather than `MARK_REFUSED`."""
     def unreachable(host: str, port: int, timeout: float = 30.0):
         raise socket.gaierror("no address")
 
     monkeypatch.setattr(egress_proxy, "connect_public", unreachable)
     output = io.StringIO()
-    with egress_proxy.EgressProxy(allowed=("ok.example",), bind="127.0.0.1", out=output) as proxy:
+    with egress_proxy.EgressProxy(allowed=("ok.example", "http://archive.example"), bind="127.0.0.1",
+                                  out=output) as proxy:
         with socket.create_connection(("127.0.0.1", proxy.tls_port), timeout=5) as client:
             client.sendall(greeting("ok.example"))
             assert client.recv(64) == egress_proxy.TLS_UNREACHED
@@ -849,7 +853,13 @@ def test_an_open_host_the_gateway_cannot_reach_is_said_to_the_client_and_in_the_
             with socket.create_connection(("127.0.0.1", proxy.tls_port), timeout=5) as raw:
                 context.wrap_socket(raw, server_hostname="ok.example")
         assert ask(proxy.tunnel_port, b"CONNECT ok.example:443 HTTP/1.1\r\n\r\n").startswith(b"HTTP/1.1 502")
-    assert egress_proxy.parse_events(output.getvalue()) == [{"host": "ok.example", "port": "443"}]
+        assert ask(proxy.http_port,
+                   b"GET /dists/bookworm/InRelease HTTP/1.1\r\nHost: archive.example\r\n\r\n").startswith(b"HTTP/1.1 502")
+    assert egress_proxy.parse_events(output.getvalue(), egress_proxy.MARK_UNREACHED) == [
+        {"host": "ok.example", "port": "443"},
+        {"host": "archive.example", "port": "80"},
+    ]
+    assert egress_proxy.parse_events(output.getvalue()) == []
 
 
 @pytest.mark.parametrize("name", ["registry.npmjs.org,evil.example", "*.github.com", "-rf.example", "a%20b.example",

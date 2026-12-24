@@ -292,12 +292,14 @@ IPv4-mapped IPv6 and NAT64 `64:ff9b::/96`. A name that leads to no public addres
    ([ADR][zap]). A `CONNECT` to another port, and any other request there, gets `403`.
 6. **Failures.** A request head over 64 KiB (`HEAD_CAP`) gets `431`, and a head or a TLS greeting has 30 seconds
    in all (`HEAD_SECONDS`). An open host that cannot be reached gets `502` over HTTP or a tunnel and the TLS alert
-   `internal_error` over TLS, and the log says it. A proxy with no room answers `503` at ports 80 and 3128 and
-   closes the connection at port 443.
+   `internal_error` over TLS, logged as `@@daodan-unreached` rather than `@@daodan-refused` so an upstream socket
+   error never produces a false `host_denied`. A proxy with no room answers `503` at ports 80 and 3128 and closes the
+   connection at port 443.
 7. **Waiting and the log.** At most half the proxy's connections wait for a person at once (`hold`): past that, a
-   host nobody decided is asked and refused at once, so the open hosts keep their room. Each event is one line of
-   the log, written once, and no more than `EVENTS` of them. A name with a sign no host name has is neither asked
-   about nor logged.
+   host nobody decided is asked, answered with the refusal and recorded as `@@daodan-gone` without `@@daodan-refused`,
+   so the open hosts keep their room and approving the host in the same turn leaves no false `host_denied`. Each event
+   is one line of the log, written once, and no more than `EVENTS` of them. A name with a sign no host name has is
+   neither asked about nor logged.
 
 **Example.** Many waits at once. A test suite of the shop opens 300 connections to `https://hooks.example.org`,
 which nobody decided, while its restore still downloads from `registry.npmjs.org`. The App shows one request for
@@ -323,6 +325,10 @@ looked up outside. The run's gap is `host_denied`, with the host and the port.
 as it does without an answer. After the run the host is a request with port 80. A yes opens it at port 443 only, so
 the same `POST` is then a `host_denied` gap. `http://deb.debian.org` is different: it is open without asking as an
 apt archive, so `apt-get` reads its `dists` and `pool` files, and any other request to it is refused the same way.
+
+**Example.** An allowed host that does not answer. During the shop's restore, a mirror of `registry.npmjs.org` drops
+one connection, and `npm` retries and finishes. The proxy sends the failed attempt the TLS `internal_error` alert and
+logs `@@daodan-unreached`, not a refusal. You see no `host_denied` gap, and the restore cache is kept.
 
 #### What does not pass
 
@@ -354,6 +360,7 @@ stops at that line. Nothing reached the proxy: the App asks nothing, and no gap 
 |---|---|---|
 | Startup, on stdout | `ready <dns> <http> <tls> <tunnel>`, the four ports it took | |
 | Refusal | `@@daodan-refused {"host": "...", "port": "..."}`, both empty where the client named no host and port number: what it wrote in their place can be a credential | `parse_events(log, MARK_REFUSED)`, which drops a row without a host |
+| Unreachable open host | `@@daodan-unreached {"host": "...", "port": "..."}` | `parse_events(log, MARK_UNREACHED)` |
 | Held for an answer | `@@daodan-asked {"host": "...", "port": "443"}` | `parse_events(log, MARK_ASKED)` |
 | Client left while held | `@@daodan-gone {"host": "...", "port": "443"}` | `parse_events(log, MARK_GONE)` |
 | Connection limit reached | `@@daodan-full` | `count_full(log)` |

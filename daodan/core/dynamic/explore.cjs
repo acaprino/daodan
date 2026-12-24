@@ -350,12 +350,19 @@ async function ran(cdp, read, origin, unmapped) {
   return found;
 }
 
+// A new profile fetches the spelling dictionary of its language (with the spell checker off too) from a Google CDN, at a host of
+// another name each time, which nobody could answer for once: the run's gateway would hold each for the person. Chromium's own
+// resolver rule (`--host-resolver-rules`, a hostname mapped to a NOTFOUND error) gives those names no address: the fetch goes
+// nowhere, and asks nothing. Everything else resolves as the container does. shortcut: not measured on a real Electron, the old
+// `--proxy-bypass-list` was; measure it at the next corpus run that has an Electron app.
+const UNRESOLVED_GVT1 = '--host-resolver-rules=MAP *.gvt1.com ~NOTFOUND';
+
 // A pilot opens the app's page for one visit, with nothing of the visits before: `visit()` gives `{page, context, close}`; `first` is
 // the page a visit meets by itself (None for a browser, which is sent to a URL). The browser's is a context of its own, which starts
 // from `session`, the cookies and the local storage left by the person's login, once there is one, and answers an HTTP login of the
 // app's origin. `keeps`: the pilot takes a session. A token kept only in `sessionStorage`, in IndexedDB or in memory is lost with its page.
 async function browserPilot() {
-  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'],
+  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', UNRESOLVED_GVT1],
     ...(ZAP ? { proxy: { server: ZAP.server, bypass: ZAP.bypass } } : {}) });
   return { first: null, close: () => browser.close(), left: () => [],
     keeps: true,
@@ -370,16 +377,10 @@ async function browserPilot() {
 // that allows one instance is not refused the next. A window that does not close in 5 s (a native dialog holds it) is killed.
 async function electronPilot(dir, seconds) {
   const executablePath = require(require.resolve('electron', { paths: [dir] })), launched = [], activeVisits = new Set();
-  // A new profile fetches the spelling dictionary of its language (with the spell checker off too) from a Google CDN, at a host of
-  // another name each time, which nobody could answer for once: the run's gateway would hold each for the person. Chromium's own
-  // resolver rule (`--host-resolver-rules`, a hostname mapped to a NOTFOUND error) gives those names no address: the fetch goes
-  // nowhere, and asks nothing. Everything else resolves as the container does. shortcut: not measured on a real Electron, the old
-  // `--proxy-bypass-list` was; measure it at the next corpus run that has an Electron app.
-  const unresolved = '--host-resolver-rules=MAP *.gvt1.com ~NOTFOUND';
   const visit = async () => {
     const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'daodan-electron-'));
     const electron = await _electron.launch({ executablePath, cwd: dir, timeout: seconds * 1000,
-      args: ['--no-sandbox', '--disable-dev-shm-usage', `--user-data-dir=${profile}`, unresolved, dir] });
+      args: ['--no-sandbox', '--disable-dev-shm-usage', `--user-data-dir=${profile}`, UNRESOLVED_GVT1, dir] });
     const child = electron.process();
     let said = '';
     for (const stream of [child.stdout, child.stderr]) if (stream) stream.on('data', chunk => { said = (said + chunk).slice(-4000); });

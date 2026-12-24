@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "nota": "Questo registro tiene traccia dell’avanzamento del piano. Il 20 dicembre 2026 le 117 attività e le 23 decisioni sono state confrontate con develop (86f28abe0) e con le schede di Ethel prima della loro rimozione. Il ruolo aggiornatore registra ogni giro secondo README.md. Il 24 dicembre la revisione dopo W0–W4 (giro 113) ha aggiunto quattro attività proposte e sette decisioni aperte: le attività sono 121 e le decisioni 30.",
+ "nota": "Questo registro tiene traccia dell’avanzamento del piano. Il 20 dicembre 2026 le 117 attività e le 23 decisioni sono state confrontate con develop (86f28abe0) e con le schede di Ethel prima della loro rimozione. Il ruolo aggiornatore registra ogni giro secondo README.md. Il 24 dicembre la revisione dopo W0–W4 (giro 113) ha aggiunto quattro attività proposte e sette decisioni aperte: le attività sono 121 e le decisioni 30. Lo stesso giorno la review di W10 (giro 116) ha aggiunto cinque criteri a D31.1 e D29.1, senza attività nuove né decisioni nuove.",
  "base": {
   "ramo": "develop",
   "commit": "4bb14d02",
@@ -6014,7 +6014,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Review di W10: tre criteri aggiunti (R-0010), vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "Il documento dice, per ogni natura e ogni livello, quali nodi si vedono, in che cosa si aprono e quali frecce restano",
@@ -6033,6 +6033,21 @@
     },
     {
      "testo": "Ogni scelta aperta è scritta come domanda per te",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Dice da dove vengono le cinque nature e che cosa mostra il grafo quando la mappa del sistema manca",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Decide come un nodo della mappa del sistema entra nel grafo quando un file che lo realizza ha già un genitore e può realizzare anche altri nodi, e come envelope e mappa del sistema condividono l'identità di un nodo",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nomina i progetti del cancello e scrive, prima della misura, la regola con cui il cancello si giudica",
      "stato": "aperto",
      "prova": null
     }
@@ -6057,7 +6072,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Review di W10: due criteri aggiunti (R-0011), vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "Una specifica dice che cosa è una schermata, quando due schermate sono la stessa, che cosa porta una freccia e dove sta il file",
@@ -6066,6 +6081,16 @@
     },
     {
      "testo": "I due riferimenti disegnati a mano sono nel repository",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Ogni punto dell'elenco «Proposta del 24 dicembre» e la scelta fra sola lettura e modifica sono decisi oppure scritti come domanda per te",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Per stati e ruoli la specifica confronta le vie che esistono già e dice quale prova fa di un nodo un arrivo",
      "stato": "aperto",
      "prova": null
     }
@@ -6089,7 +6114,7 @@
    "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Review di W10: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "Su Robot Shop e Linkding la mappa generata è confrontata con il riferimento di D29.1: schermate e frecce giuste, mancanti e in più sono contate",
@@ -6121,7 +6146,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Review di W10: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "Su due progetti reali il grafo mostra le cinque nature, e un nodo logico si apre nei file e nei simboli che lo realizzano",
@@ -6232,7 +6257,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Review di W10: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "La tela si apre da un file `.daodan` senza i sorgenti",
@@ -6269,7 +6294,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Review di W10: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "Dopo una nuova analisi le modifiche valide restano e quelle su schermate scomparse sono segnalate",
@@ -6893,6 +6918,34 @@
    "proposta": "Rifare le due mappe con una regola scritta prima e il punteggio corretto (D20.4).",
    "classe": "entra",
    "destinazione": "D20.4"
+  },
+  {
+   "id": "R-0010",
+   "giro": 116,
+   "da": "D31.1",
+   "tipo": "verifica",
+   "testo": "I quattro criteri di D31.1 non chiedono da dove vengono le cinque nature, come un nodo della mappa del sistema entra nel grafo dell'App, né su quali progetti e con quale regola si giudica il cancello di W10.",
+   "prova": "docs/plans/prodotto-minimo/fonti/review-w10-2026-12-24.md",
+   "dove": "docs/plans/prodotto-minimo/piano.md#98--d311--scrivere-il-modello-del-metagrafo-a-prospettive-e-livelli",
+   "casi": 1,
+   "blocca_cancello": false,
+   "proposta": "Tre criteri in più su D31.1 (voci C1, C6 e C11 del rapporto).",
+   "classe": "verifica",
+   "destinazione": "D31.1"
+  },
+  {
+   "id": "R-0011",
+   "giro": 116,
+   "da": "D29.1",
+   "tipo": "verifica",
+   "testo": "I due criteri di D29.1 non coprono la proposta del 24 dicembre (stati come nodi, ruoli, legami con funzionalità, moduli e sorgente) né il confronto con ciò che esiste già: la scheda si può chiudere senza quella decisione.",
+   "prova": "docs/plans/prodotto-minimo/fonti/review-w10-2026-12-24.md",
+   "dove": "docs/plans/prodotto-minimo/piano.md#99--d291--definire-il-modello-della-mappa-del-flusso-applicativo",
+   "casi": 1,
+   "blocca_cancello": false,
+   "proposta": "Due criteri in più su D29.1 (voci C2, C3 e C16 del rapporto).",
+   "classe": "verifica",
+   "destinazione": "D29.1"
   }
  ],
  "giri": [
@@ -8215,6 +8268,15 @@
    "chiuse": [],
    "riparazione": false,
    "nota": "Risposta del proprietario a DR-D29: D28.3 parte dopo D07.9, W3 esce dalle attese di W5. Nessuna attività eseguita."
+  },
+  {
+   "n": 116,
+   "data": "2026-12-24",
+   "testa": "dfbed9032d52e821e6b67ae757e9afd3496a9d41",
+   "eseguite": [],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": "Review di W10 (D31.1–D31.4, D29.1–D29.4), senza attività eseguite: frasi inesatte corrette nell'introduzione della wave e nelle schede di D29.1 e D29.3, tre criteri aggiunti a D31.1 e due a D29.1 (R-0010, R-0011). Ordine delle attività, immagine della schermata e D29.4 restano proposte scritte nelle schede. Nulla è stato compilato, provato o lanciato."
   }
  ]
 }
