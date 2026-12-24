@@ -1100,7 +1100,7 @@ try {
     // Another file, chosen from the disk: its window takes the place of the one it was chosen in, and closed leaves what was open.
     await phone.keyboard.press('Control+k');
     await phone.getByRole('option', { name: 'Apri un file .daodan…' }).first().click();
-    await phone.locator('input[type="file"]').setInputFiles({ name: 'altro.daodan', mimeType: 'application/octet-stream', buffer: Buffer.from('chiuso') });
+    await dialog('Apri un file .daodan').locator('input[type="file"]').setInputFiles({ name: 'altro.daodan', mimeType: 'application/octet-stream', buffer: Buffer.from('chiuso') });
     await locked.getByText(/^Per aprire altro.daodan serve la password/).waitFor();
     await onField(locked, 'Password');
     assert.equal(await phone.getByRole('dialog').count(), 1);
