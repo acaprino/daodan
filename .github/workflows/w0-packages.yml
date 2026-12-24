@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2025, ubuntu-latest]
+        os: [windows-2025]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:

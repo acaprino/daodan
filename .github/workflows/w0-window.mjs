@@ -26,13 +26,17 @@ try {
   page.setDefaultTimeout(45000);
   await page.getByLabel('URL GitHub').waitFor();
   const toolbar = page.getByRole('toolbar', { name:'Daodan', exact:true });
-  const selected = page.getByLabel('Contesto attivo', {exact:true}).getByText('koa.daodan', {exact:true});
+  const selected = page.getByRole('status').filter({hasText:'File aperto'}).getByText('koa.daodan', {exact:true});
   async function check() {
     const names = ['Panoramica','Analisi','Grafo','Codice','Esplorazione','Motore'];
     await toolbar.waitFor();
     assert.deepEqual((await toolbar.getByRole('button').allInnerTexts()).slice(0,6),names);
-    await toolbar.getByRole('button',{name:/^Analisi/}).click();
-    await page.getByRole('list',{name:'Percorso di analisi'}).getByRole('button',{name:/^Repository/}).click();
+    await selected.waitFor();
+    for (const name of names) {
+      await toolbar.getByRole('button',{name, exact:true}).click();
+      await page.getByRole('main',{name,exact:true}).waitFor();
+      console.log('View:', name);
+    }
     await selected.waitFor();
     console.log('Selected project visible, toolbar:', names.join(', '));
   }
@@ -47,10 +51,15 @@ try {
   page.on('framenavigated', frame => {
     if (frame === page.mainFrame() && frame.url().startsWith('http://127.0.0.1:')) reloaded = true;
   });
-  const restored = page.waitForResponse(r=>reloaded && new URL(r.url()).pathname==='/api/app/state' && r.ok());
+  const restored = page.waitForRequest(r => reloaded && new URL(r.url()).pathname === '/api/stream');
   console.log('Ending the server of the test window', owner, first);
   process.kill(first);
-  const next = await (await restored).json();
+  const stream = new URL((await restored).url());
+  const next = await page.evaluate(async token => {
+    const response = await fetch('/api/app/state', {headers:{'X-Daodan-Token':token}});
+    if (!response.ok) throw Error('Could not read the restored selection');
+    return response.json();
+  }, stream.searchParams.get('token'));
   assert.deepEqual(next.context,state.context);
   assert.equal(next.run,null);
   await check();
