@@ -9,9 +9,9 @@ elenca anche i gestori senza supporto, con lo stato per fase e le prove che manc
 segue 110 attività: le 60 del prodotto minimo e le 50 successive. Il [registro](plans/prodotto-minimo/ciclo/registro.json)
 riporta le prove raccolte, le dipendenze e le decisioni aperte.
 Il [collaudo della 0.0.7](../benchmarks/minimum-product/w0.md) chiude W0 per il commit del 21 dicembre e si ripete sulla release del prodotto minimo.
-Il cancello di W3 è aperto: il 24 dicembre passano
+Il cancello di W3 è aperto e dal 24 dicembre si giudica su esiti, cause classificate e conservazione. Quel giorno passano
 [3 suite su 15 e 1 avvio verificato su 6](../benchmarks/minimum-product/pilot.md#pilot-on-24-december-2026) sui cinque progetti del pilota.
-La [revisione del 24 dicembre](plans/prodotto-minimo/piano.md#15-revisione-del-24-dicembre-2026) descrive la strada che resta, propone quattro attività e apre sette [decisioni](plans/prodotto-minimo/piano.md#2-decisioni-tue), da DR-D24 a DR-D30.
+La [revisione del 24 dicembre](plans/prodotto-minimo/piano.md#15-revisione-del-24-dicembre-2026) descrive la strada che resta, propone quattro attività e apre sette [decisioni](plans/prodotto-minimo/piano.md#2-decisioni-tue), da DR-D24 a DR-D30. La prima è decisa.
 
 Per gli altri filoni lo stato di ogni voce si aggiorna nel [piano attivo di refactoring](plans/refactoring.md)
 o nel [backlog differito](backlog.md). La [documentazione tecnica](architecture/README.md) descrive i passi in uso.

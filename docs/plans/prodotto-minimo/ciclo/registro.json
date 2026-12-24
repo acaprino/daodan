@@ -140,7 +140,7 @@
    "dopo": [
     "W2"
    ],
-   "cancello": "Il pilota dei cinque progetti raggiunge gli obiettivi di D07.1; ogni avvio mancato ha una causa; test dei rilievi F2, F4, F5, F6 e F11 verdi senza xfail; F15 riceve un test verde. D07.3 e D07.4 documentano la copertura dinamica delle stesse 20 chiamate e i recuperi rispetto a W2, con zero false certezze e una traccia per ogni osservazione.",
+   "cancello": "Sul profilo automatico del pilota ogni obiettivo di D07.1 ha un esito, una causa scritta e una classe: raggiunto, regressione, difetto di Daodan visto in più progetti, limite dell’ambiente o dell’osservatore, fuori dal perimetro della sezione 1.1, chiede la persona, conservato per il modello o per una scelta esplicita (decisione del 22 dicembre), solo questo progetto. Nessun obiettivo resta in regressione, in difetto comune o senza causa. Nessun obiettivo raggiunto in una corsa precedente alle stesse revisioni e con lo stesso profilo è perso senza una decisione scritta. Gli obiettivi nelle altre classi restano nel denominatore come lacune dichiarate e non fermano il cancello. Test dei rilievi F2, F4, F5, F6 e F11 verdi senza xfail; F15 riceve un test verde. D07.3 e D07.4 documentano la copertura dinamica delle stesse 20 chiamate e i recuperi rispetto a W2, con zero false certezze e una traccia per ogni osservazione.",
    "stato": "aperto",
    "giudizio": {
     "giro": 89,
@@ -3357,7 +3357,7 @@
    "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": "24 dicembre 2026. Nasce dal rilievo R-0002 nella revisione dopo W0–W4. Proposta: resta ferma finché il proprietario non risponde a DR-D24. Nessuna corsa completa: un obiettivo si rifà da solo con `--only`, al massimo due volte per correzione.",
+   "nota": "24 dicembre 2026. Nasce dal rilievo R-0002 nella revisione dopo W0–W4. Accettata dal proprietario il 24 dicembre con DR-D24. Nessuna corsa completa: un obiettivo si rifà da solo con `--only`, al massimo due volte per correzione.",
    "criteri": [
     {
      "testo": "La tabella dei 21 obiettivi ha esito, causa, classe e record per ogni riga",
@@ -6696,8 +6696,8 @@
    "blocca": [
     "D07.9"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Esiti, cause e conservazione. W3 passa quando ogni obiettivo ha esito e causa e nulla si perde. D07.9 entra nel prodotto minimo e fa il lavoro, senza corse complete. (scelta del proprietario sulla scheda della decisione, 24 dicembre 2026)"
   },
   {
    "sigla": "DR-D25",
@@ -8197,6 +8197,15 @@
    "chiuse": [],
    "riparazione": false,
    "nota": "Revisione della roadmap dopo W0–W4, senza attività eseguite: sette decisioni nuove (DR-D24–DR-D30), quattro attività proposte (D07.9, D16.4, D28.6, D20.4), campi «corsa» e dipendenze corretti. Nulla è stato compilato, provato o lanciato."
+  },
+  {
+   "n": 114,
+   "data": "2026-12-24",
+   "testa": "d97d49a991b28a0b01fa07236487c774e3aba2b0",
+   "eseguite": [],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": "Risposta del proprietario a DR-D24: il cancello di W3 si giudica su esiti, cause classificate e conservazione. Nessuna attività eseguita."
   }
  ]
 }
