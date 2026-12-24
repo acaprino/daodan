@@ -158,3 +158,26 @@ def test_the_password_chosen_in_an_analysis_makes_the_vault_open_in_the_app_too(
                       ("new", "chosen now"), ("again", "chosen now")) == ["none", "none", "none", "none", "open"]
     vault.close()
     assert closed.open_vault({"password": "chosen now"})["vault"]["state"] == "open"
+
+
+def test_the_password_given_in_the_window_answers_the_analysis_that_asks_for_it(closed):
+    got, other = {}, {}
+    with ui_dialogue.conversation("demo") as talk:
+        asking = threading.Thread(target=lambda: got.update(talk.ask(
+            {"kind": "secret", "question": "Password della cassaforte di Daodan", "password": "open"}, seconds=10)))
+        asking.start()
+        _waiting(closed)
+        with pytest.raises(ValueError, match="non apre"):
+            closed.open_vault({"password": "not this one"})
+        assert ui_dialogue.summary("demo")["waiting"]  # a wrong one answers nothing
+        assert closed.open_vault({"password": "long enough"})["vault"]["state"] == "open"
+        asking.join(10)
+        assert got == {"state": "answered", "value": "long enough"}
+        asking = threading.Thread(target=lambda: other.update(talk.ask({"kind": "secret", "question": "Valore di SHOP_JWT_SECRET per api"}, seconds=10)))
+        asking.start()
+        _, ask = _waiting(closed)
+        closed.open_vault({"password": "long enough"})
+        assert ui_dialogue.summary("demo")["waiting"] == [ask]  # another secret is not the vault's password
+        closed.dialogue_reply({"ask": ask, "value": None})
+        asking.join(10)
+    assert other == {"state": "declined"}

@@ -662,8 +662,21 @@ class App:
         except vault.WrongPassword:
             raise ValueError("La password non apre la cassaforte.") from None
         commands.into_vault()
+        self._answer_with(body["password"])
         self._notify()
         return self.state({})
+
+    def _answer_with(self, password: str) -> None:
+        """`_opened_with` the other way round: the password that opened the vault in its window answers the analysis
+        that asks for it in the conversation, so that it is asked once."""
+        try:
+            project = self._project()
+        except ValueError:
+            return  # no repository is selected: no analysis asks
+        for ask in ui_dialogue.summary(project)["waiting"]:
+            if ui_dialogue.password_of(project, ask) == "open":
+                with contextlib.suppress(ValueError):  # answered or expired meanwhile
+                    ui_dialogue.reply(project, ask, password)
 
     def command(self, body: dict) -> dict:
         """The person's command of a folder of the selected checkout, kept as the user's (`confermato`, `commands`):
