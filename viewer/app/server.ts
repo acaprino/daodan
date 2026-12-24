@@ -7,6 +7,7 @@ export type Context = {
   repository: { owner: string; name: string; url?: string };
   branch: string; commit: string; run_id: string;
   opened_file?: string; name?: string;
+  protected?: boolean;  // a password protects the opened file
 };
 export type Job = { state: string; step?: string | null; detail?: string };
 // The bytes free and needed of an analyzer that did not start for want of memory.
@@ -153,6 +154,7 @@ export type AppState = {
   egress?: HostGroup[];
   dialogue?: DialogueSummary | null;  // the conversation of the selected checkout's UI exploration, null without a checkout
   vault?: Vault;
+  locked_file?: string | null;  // the name of an opened file that waits for its password
   commands?: Command[];  // the selected checkout's or the opened document's
   offer?: { state: 'idle' | 'running' | 'done' | 'skipped' | 'failed'; cause: string | null };  // the commands planned again after one is set
   project?: { state: string; rev?: number | null; cause?: string | null };  // the repository's project file, written at each analysis

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { asksFirst, isShut, LEAST_PASSWORD, VAULT, vaultErrors, vaultNote } from '../app/vault.ts';
+import { LEAST_PASSWORD, passwordErrors } from '../app/password.ts';
+import { asksFirst, isShut, VAULT, vaultNote } from '../app/vault.ts';
 import type { Vault } from '../app/server.ts';
 
 const vault = (state: Vault['state'], plain = false): Vault => ({ state, cause: null, path: '/home/ada/.cache/daodan/secrets.daodan-vault', plain });
@@ -13,11 +14,11 @@ test('a closed vault that holds something asks for its password; one nobody made
 });
 
 test('a new password has its least length and is written twice, one that opens is sent as it is', () => {
-  assert.deepEqual(vaultErrors('none', '1234567', '1234567'), { password: `Servono almeno ${LEAST_PASSWORD} caratteri.` });
-  assert.deepEqual(vaultErrors('none', '😀😀😀😀', '😀😀😀😀'), { password: `Servono almeno ${LEAST_PASSWORD} caratteri.` });  // four, as the server counts them
-  assert.deepEqual(vaultErrors('none', '12345678', '1234567'), { again: 'Le due password non sono uguali.' });
-  assert.deepEqual(vaultErrors('none', '12345678', '12345678'), {});
-  assert.deepEqual([vaultErrors('locked', '', ''), vaultErrors('locked', 'breve', '')], [{ password: 'Scrivi la password.' }, {}]);
+  assert.deepEqual(passwordErrors('new', '1234567', '1234567'), { password: `Servono almeno ${LEAST_PASSWORD} caratteri.` });
+  assert.deepEqual(passwordErrors('new', '😀😀😀😀', '😀😀😀😀'), { password: `Servono almeno ${LEAST_PASSWORD} caratteri.` });  // four, as the server counts them
+  assert.deepEqual(passwordErrors('new', '12345678', '1234567'), { again: 'Le due password non sono uguali.' });
+  assert.deepEqual(passwordErrors('new', '12345678', '12345678'), {});
+  assert.deepEqual([passwordErrors('current', '', ''), passwordErrors('current', 'breve', '')], [{ password: 'Scrivi la password.' }, {}]);
 });
 
 test('the list of the commands says when the vault keeps from the starts what the person gave', () => {

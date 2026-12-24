@@ -602,13 +602,20 @@ export function createModel(host: Host) {
   }
   const openProjectDialog = (which: 'open' | 'save' = 'open') => set({ projectDialog: which });
   const closeProjectDialog = () => set({ projectDialog: null });
-  function applyOpened(answer: { state?: AppState } | undefined) {
+  // What an opening answers: the file, shown, or one that waits for its password, which its window asks for (`LockedFile`).
+  function applyOpened(answer: { state?: AppState } | undefined, done: string) {
+    if (answer?.state?.locked_file) {
+      set({ projectBusy: '', projectDialog: null });  // one window at a time
+      applyState(answer.state);
+      return;
+    }
     graphRun = '';
     graphAsked += 1;
     set({ projectBusy: '', graphLoading: false });
     if (answer?.state) applyState(answer.state);
     if (isOpenedFile(now)) navigate('overview');
     if (graphRun === '' && !now.graphLoading) loadGraph();
+    say(done);
   }
   // A project file opened by path or chosen from the disk: always reload graph/history, and show the overview when opened directly.
   async function openProject(path: string): Promise<boolean> {
@@ -617,8 +624,7 @@ export function createModel(host: Host) {
     set({ projectBusy: 'open' });
     try {
       const answer = await post<{ state?: AppState }>('/api/app/project/open', { path: path.trim() });
-      applyOpened(answer);
-      say('File di progetto aperto: le sue modifiche sono nella cronologia.');
+      applyOpened(answer, 'File di progetto aperto: le sue modifiche sono nella cronologia.');
       return true;
     } catch (error) {
       set({ projectBusy: '' });
@@ -632,17 +638,32 @@ export function createModel(host: Host) {
     try {
       const query = new URLSearchParams({ name: file.name });
       const answer = await upload<{ state?: AppState }>(`/api/app/project/upload?${query}`, file);
-      applyOpened(answer);
-      say(`File di progetto aperto: ${file.name}.`);
+      applyOpened(answer, `File di progetto aperto: ${file.name}.`);
       return true;
     } catch (error) {
       set({ projectBusy: '' });
       throw error;
     }
   }
-  async function saveProject(path: string): Promise<boolean> {
+  // The password of the file that waits for it: answers why it does not open, or nothing. `leaveFile`: the file stays closed.
+  async function unlockFile(password: string): Promise<string> {
+    const file = now.server?.locked_file;
+    if (!file || now.projectBusy) return '';
+    set({ projectBusy: 'unlock' });
+    try {
+      applyOpened({ state: await post<AppState>('/api/app/project/unlock', { password }) }, `File di progetto aperto: ${file}.`);
+      return '';
+    } catch (error) {
+      set({ projectBusy: '' });
+      return causeOf(error);
+    }
+  }
+  const leaveFile = () => act('/api/app/project/unlock', { forget: true });
+  // A protected copy without a password of its own has the one of the file shown.
+  async function saveProject(path: string, protect: boolean, password: string): Promise<boolean> {
     if (pathError(path)) { say(pathError(path), 'error'); return false; }
-    return projectWork('save', '/api/app/project/save', { path: path.trim() }, `Copia del file di progetto salvata in ${path.trim()}.`);
+    return projectWork('save', '/api/app/project/save', { path: path.trim(), protect, ...(protect && password && { password }) },
+      protect ? `Copia protetta da password salvata in ${path.trim()}.` : `Copia del file di progetto salvata in ${path.trim()}.`);
   }
 
   // -- the repository ----------------------------------------------------------------------------------------------
@@ -1300,6 +1321,6 @@ export function createModel(host: Host) {
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
     pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, editPort, setStartFile, leaveField, toggleCiStep, editMemory, runCommands,
     showVault, hideVault, openVault, restartVault,
-    changeNode, releaseNode, confirmNode, editRecord, releaseRecord, confirmRecord, confirmFact, loadRecords, pickRecordKind, loadProjectLogs, loadFieldHistory, loadObjectHistory, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
+    changeNode, releaseNode, confirmNode, editRecord, releaseRecord, confirmRecord, confirmFact, loadRecords, pickRecordKind, loadProjectLogs, loadFieldHistory, loadObjectHistory, resolveConflict, openProject, uploadProject, unlockFile, leaveFile, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
   };
 }

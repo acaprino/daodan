@@ -1047,6 +1047,59 @@ try {
     await dialog('La cassaforte è aperta').getByText('/home/ada/.cache/daodan/secrets.daodan-vault', { exact: true }).waitFor();
     await phone.context().close();
   }
+  // The password of a `.daodan`: a file that has one waits for it, in a window that comes after the vault's. A copy of it keeps the password,
+  // takes another written twice, or goes without.
+  {
+    const file = { ...fresh, context: { ...run, run_id: 'file-shop', opened_file: 'shop.daodan', protected: true }, run: null };
+    const vault = { state: 'locked', cause: null, path: '/home/ada/.cache/daodan/secrets.daodan-vault', plain: false }, path = '/home/ada/shop.daodan', sent = [];
+    const phone = await opened(browser, { width: 390 });
+    await phone.addInitScript(stream, { ...fresh, vault, locked_file: 'shop.daodan' });
+    await phone.route(/\/api\/app\/project\/(unlock|save)/, route => {
+      const body = route.request().postDataJSON();
+      sent.push(body);
+      return route.fulfill(body.password === 'sbagliata' ? { status: 400, json: { error: 'La password non apre questo file.' } } : { json: body.path ? { path } : file });
+    });
+    const dialog = name => phone.getByRole('dialog', { name, exact: true });
+    const onField = async (where, name) => { const field = where.getByLabel(name, { exact: true }); await field.and(phone.locator(':focus')).waitFor(); return field; };
+    const shut = dialog('Apri la cassaforte'), locked = dialog('Il file è protetto da una password'), copy = dialog('Salva una copia del file di progetto');
+    await phone.goto('http://daodan.test/app/?token=test');
+    await onField(shut, 'Password');
+    assert.equal(await locked.count(), 0);
+    await shut.getByRole('button', { name: 'Più tardi', exact: true }).click();
+    await locked.getByText(/^Per aprire shop.daodan serve la password/).waitFor();
+    await (await onField(locked, 'Password')).fill('sbagliata');
+    await phone.keyboard.press('Enter');
+    await locked.getByText('La password non apre questo file.', { exact: true }).waitFor();
+    await (await onField(locked, 'Password')).fill('quella giusta');
+    await phone.keyboard.press('Enter');
+    await locked.waitFor({ state: 'hidden' });
+    const protect = copy.getByRole('switch', { name: 'Proteggi con una password', exact: true }), password = copy.getByLabel('Password', { exact: true });
+    const copying = async () => {
+      await phone.keyboard.press('Control+k');
+      await phone.getByRole('option', { name: 'Salva una copia del file di progetto…' }).first().click();
+      await (await onField(copy, 'Percorso del file')).fill(path);
+      assert.deepEqual([await protect.isChecked(), await password.inputValue()], [true, '']);  // as the file shown is, and nothing typed before
+    };
+    await copying();
+    await password.fill('un’altra password');
+    await phone.keyboard.press('Enter');
+    await copy.getByText('Le due password non sono uguali.', { exact: true }).waitFor();
+    assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await (await onField(copy, 'Ripeti la password')).fill('un’altra password');
+    await phone.keyboard.press('Enter');
+    await copy.waitFor({ state: 'hidden' });
+    await copying();
+    await phone.keyboard.press('Enter');
+    await copy.waitFor({ state: 'hidden' });
+    await copying();
+    await protect.click();
+    await password.waitFor({ state: 'detached' });
+    await copy.getByRole('button', { name: 'Salva la copia', exact: true }).click();
+    await copy.waitFor({ state: 'hidden' });
+    assert.deepEqual(sent, [{ password: 'sbagliata' }, { password: 'quella giusta' }, { path, protect: true, password: 'un’altra password' },
+      { path, protect: true }, { path, protect: false }]);
+    await phone.context().close();
+  }
   // ticket 22: the graph
   {
     const tab = name => page.getByRole('navigation', { name: 'Viste', exact: true }).getByRole('button', { name: new RegExp(`^${name}`) });

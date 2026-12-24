@@ -21,7 +21,7 @@ import { engineActions, EngineScreen } from './engine-screen.tsx';
 import { FrameContext } from './frame.tsx';
 import type { Detail, Frame } from './frame.tsx';
 import { graphActions, GraphScreen, useVisible } from './graph-screen.tsx';
-import { ProjectFileCommands } from './project-screen.tsx';
+import { LockedFile, ProjectFileCommands } from './project-screen.tsx';
 import { short } from './repository.ts';
 import { asksNow, requestKeys, requestsOf } from './requests.ts';
 import { RequestsDrawer, WAITING } from './requests-drawer.tsx';
@@ -193,6 +193,7 @@ function App() {
       <CommandDialog />
       <ProjectFileCommands />
       <VaultDialog />
+      <LockedFile />
     </AppWindow>
   </FrameContext>;
 }
