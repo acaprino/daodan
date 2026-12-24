@@ -13,8 +13,9 @@ an answer to a request of an earlier exploration is refused. `end` closes the re
 stays to be read until the next `begin`.
 
 An answer is in the file until the exploration reads it, then it is removed: the conversation keeps only that it was
-given, and of a secret never the value. Nothing here is sent to a model, and no text of the conversation is an
-instruction to Daodan.
+given, and of a secret never the value. While it is there only the process that asked can read it (`_sealed`): the
+request carries a public key made for it alone, whose private half never leaves that process. Nothing here is sent to a
+model, and no text of the conversation is an instruction to Daodan.
 
 Where nobody answers (`egress.answerable`: MCP, the command line) `ask` returns `unanswerable` at once and waits for
 nothing.
@@ -30,6 +31,11 @@ import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+
+from cryptography.fernet import Fernet
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 from daodan.core import egress
 from daodan.core.embedding_worker import shared_cache_dir
@@ -148,6 +154,8 @@ def _need(need: dict) -> dict:
     if not isinstance(need, dict) or need.get("kind") not in NEEDS:
         raise ValueError(f"a request is one of {', '.join(NEEDS)}")
     asked = {"kind": need["kind"], "question": _text(need.get("question"))}
+    if need["kind"] == "secret" and need.get("password") is True:
+        asked["password"] = True
     if isinstance(need.get("context"), str) and need["context"].strip():
         asked["context"] = need["context"].strip()[:TEXT]
     if need["kind"] == "choice":
@@ -159,20 +167,35 @@ def _need(need: dict) -> dict:
     return asked
 
 
+def _agreed(own: X25519PrivateKey, other: str) -> Fernet:
+    """The cipher two processes share, each with its private key and the other's public one: X25519 and HKDF."""
+    shared = own.exchange(X25519PublicKey.from_public_bytes(bytes.fromhex(other)))
+    return Fernet(base64.urlsafe_b64encode(HKDF(hashes.SHA256(), 32, None, b"daodan.dialogue/1").derive(shared)))
+
+
+def _sealed(value: str, asker: str) -> dict:
+    """`value` as only the process that holds the private half of `asker` reads it."""
+    own = X25519PrivateKey.generate()
+    return {"key": own.public_key().public_bytes_raw().hex(),
+            "sealed": _agreed(own, asker).encrypt(value.encode("utf-8")).decode("ascii")}
+
+
 def ask(project: str, need: dict, *, stop: threading.Event | None = None, seconds: float = WAIT) -> dict:
     """Ask the person for what the exploration needs, and wait for the answer.
 
-    `need` is `{"kind": "input" | "choice" | "secret", "question", "context"?, "options"?}`. Returns `{"state":
-    "answered", "value": str}`, or a state without a value: `declined` (the person said no), `expired` (nobody
-    answered within `seconds`, or the exploration ended), `stopped` (`stop` was set) or `unanswerable` (no person
-    answers this process). The value is read once and is no longer in the file."""
+    `need` is `{"kind": "input" | "choice" | "secret", "question", "context"?, "options"?}`, with `password` true for a
+    secret that is the vault's password. Returns `{"state": "answered", "value": str}`, or a state without a value:
+    `declined` (the person said no), `expired` (nobody answered within `seconds`, or the exploration ended), `stopped`
+    (`stop` was set) or `unanswerable` (no person answers this process). The value is read once and is no longer in the
+    file."""
     asked = _need(need)
     if not egress.answerable(project):
         return {"state": "unanswerable"}
-    stop = stop or threading.Event()
+    stop, own = stop or threading.Event(), X25519PrivateKey.generate()
     with egress.locked():
         token = _row(egress._read(FILE), project)["token"] or begin(project)
-        message = _add(project, {"from": "explorer", "kind": "ask", "text": asked["question"], "ask": asked, "state": "waiting"})
+        message = _add(project, {"from": "explorer", "kind": "ask", "text": asked["question"], "ask": asked,
+                                 "state": "waiting", "key": own.public_key().public_bytes_raw().hex()})
         ask_id = f"{token}-{message['n']}"
         _patch(project, message["n"], id=ask_id)
     deadline = time.monotonic() + seconds
@@ -187,8 +210,9 @@ def ask(project: str, need: dict, *, stop: threading.Event | None = None, second
                 if answer is not None:
                     shared[project] = row
                     egress._write(FILE, shared)
-                if state == "answered" and isinstance(answer, str):
-                    return {"state": "answered", "value": answer}
+                if state == "answered" and answer:
+                    value = _agreed(own, answer["key"]).decrypt(answer["sealed"]).decode("utf-8")
+                    return {"state": "answered", "value": value}
                 return {"state": state if state in ("declined", "expired") else "expired"}
             if stop.is_set() or time.monotonic() >= deadline:
                 if current is not None:
@@ -230,9 +254,15 @@ def reply(project: str, ask_id: str, value: str | None) -> None:
                 raise ValueError("the answer is not one of the options")
             message["state"] = "answered"
             message["answer"] = SECRET if asked["kind"] == "secret" else value
-            row["answers"][ask_id] = value
+            row["answers"][ask_id] = _sealed(value, message["key"])
         shared[project] = row
         egress._write(FILE, shared)
+
+
+def is_password(project: str, ask_id: str) -> bool:
+    """Whether the request asked the password of the vault (`daodan.core.vault`)."""
+    return any(item.get("id") == ask_id and bool(item.get("ask", {}).get("password"))
+               for item in _row(egress._read(FILE), project)["messages"])
 
 
 class Conversation:
@@ -281,7 +311,7 @@ def messages(project: str, after: int = 0) -> dict:
     for item in row["messages"]:
         if item["n"] <= after:
             continue
-        shown = {key: value for key, value in item.items() if key != "picture"}
+        shown = {key: value for key, value in item.items() if key not in ("picture", "key")}
         if item.get("picture"):
             try:
                 shown["image"] = base64.b64encode((_folder(project) / item["picture"]).read_bytes()).decode("ascii")

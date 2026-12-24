@@ -1964,3 +1964,24 @@ def test_the_call_panel_needs_the_recorded_column_and_a_resolved_implementation(
     assert summary({**label, "admissible_or_examples": "other.py:4"}, [seen], [])["result"] == "review-target"
     assert summary(label, [], [])["result"] == "no-suite"
     assert summary(label, [], [{"sites": 2}])["result"] == "site-not-observed"
+
+
+def test_a_start_the_model_revised_is_offered_again_from_the_files_of_the_snapshot(tmp_path):
+    """After a revision the alternatives of every observer are read again, with the files as the snapshot has them."""
+    from daodan.core.delegated_tasks import module_commands
+    from daodan.core.dynamic import app
+    _project, manifest = write_project(tmp_path, {**FILES, **APP_FILES})
+    static_store(manifest)
+    seen = {"state": "ran", "apps": [{"root": ".", "state": "not_started"}], "kept": 0, "gaps": []}
+    read, own = {}, dynamic.offered
+
+    def offered(module, record, files=(), reader=None, **more):
+        if reader is not None and not more:  # the second time: the first plans the runs
+            read.update({file: reader(file) for file in files})
+        return own(module, record, files, reader, **more)
+
+    with mock.patch.object(app, "explore", return_value=seen), mock.patch.object(dynamic, "offered", offered), \
+            mock.patch.object(module_commands, "revise", return_value={"modules": {}}) as revise:
+        step(manifest, Container(lambda *_: None))
+    assert revise.call_args.args[1] is seen
+    assert read["tests/test_lib.py"] == TEST

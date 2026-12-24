@@ -41,6 +41,7 @@ each slot's preselection); only the person turns that off, before it starts (`_o
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import math
 import os
@@ -70,6 +71,7 @@ from daodan.core import project_recording  # noqa: E402
 from daodan.core import repository  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
+from daodan.core import vault  # noqa: E402
 from daodan.core import view_cache  # noqa: E402
 from daodan.core import visual  # noqa: E402
 from daodan.core.llm_orchestrator import LINKS, MAP, ROUNDS, SYSTEM  # noqa: E402
@@ -147,6 +149,8 @@ def _env_stamp(environment) -> tuple[tuple[str, str], ...]:
         if key in ("PATH", "DAODAN_VAGO", "DAODAN_MUKADE", "DAODAN_TOOLS_DIR", "MUKADE_DATA_DIR")
         or key.endswith("_API_KEY")
     ))
+
+NO_VAULT = "Apri prima la cassaforte: i valori e i file che dai a Daodan stanno solo lì."
 
 
 class App:
@@ -570,6 +574,7 @@ class App:
                 "offer": offered,
                 "egress": egress.groups([project]) if project is not None else [],
                 "dialogue": ui_dialogue.summary(project) if project is not None else None,
+                "vault": self._vault_state(),
                 "commands": kept}
 
     def _project(self, context: dict | None = None) -> str:
@@ -597,8 +602,46 @@ class App:
         action answers: MCP and the command line only read."""
         if "ask" in body:
             ui_dialogue.reply(self._project(), body.get("ask"), body.get("value"))
+            self._opened_with(body["ask"], body.get("value"))
         else:
             ui_dialogue.tell(self._project(), body.get("say"))
+        return self.state({})
+
+    def _opened_with(self, ask: str, value) -> None:
+        """The password an analysis asked opens the vault of the app too, so that it is asked once."""
+        if value is None or not ui_dialogue.is_password(self._project(), ask) or vault.state() != "locked":
+            return
+        with contextlib.suppress(ValueError):  # a wrong one: the analysis says so and asks again
+            vault.unlock(value)
+            commands.into_vault()
+
+    @staticmethod
+    def _vault_state() -> dict:
+        """Whether the vault is open, and where its file is, for a person who takes it to another computer. `plain`:
+        whether values kept before the vault still wait for its password."""
+        try:
+            now = {"state": vault.state(), "cause": None}
+        except (OSError, ValueError) as error:
+            now = {"state": "unreadable", "cause": _cause(error)}
+        return {**now, "path": str(vault.path()), "plain": commands.outside_vault()}
+
+    def open_vault(self, body: dict) -> dict:
+        """`{"password": text}` opens the vault for this run of the app, or makes it with that password where there is
+        none. `{"restart": true}` sets aside one whose password is lost. The password is not kept."""
+        if body.get("restart") is True:
+            vault.restart()
+            return self.state({})
+        try:
+            vault.unlock(body.get("password"))
+        except vault.WrongPassword:
+            raise ValueError("La password non apre la cassaforte.") from None
+        commands.into_vault()
+        with self._lock:
+            replan = self.service is not None and self.context is not None and "opened_file" not in self.context
+            self._commands_rev += 1
+        self._notify()
+        if replan:  # the list says which variables have a value
+            threading.Thread(target=self._replan, daemon=True).start()
         return self.state({})
 
     def command(self, body: dict) -> dict:
@@ -674,6 +717,8 @@ class App:
             if "choices" in body or "env_values" in body:
                 raise ValueError("a disabled run takes no commands or variables")
             choices = None
+        if body.get("env_values") and vault.state() not in ("open", "memory"):  # before anything of the body is kept
+            raise ValueError(NO_VAULT)
         if "memory_gb" in body:
             commands.set_memory_gb(project, body["memory_gb"])
         if body.get("env_values") is not None:
@@ -703,7 +748,10 @@ class App:
         if data is not None and not any(one["root"] == root and file["path"] == path for action in plan.get("actions") or ()
                                         for one in action.get("alternatives") or () for file in one.get("files") or ()):
             raise ValueError(f"no start of {root} has the file {path}")
-        commands.set_start_file(project, root, path, data)
+        try:
+            commands.set_start_file(project, root, path, data)
+        except vault.Locked:
+            raise ValueError(NO_VAULT) from None
         return self.state({})
 
     def state(self, query: dict) -> dict:
@@ -1282,6 +1330,7 @@ class App:
         for name in ("DAODAN_TOOLS_DIR", "MUKADE_DATA_DIR", "MUKADE_INTENT_DIR", "DAODAN_VAGO", "DAODAN_MUKADE"):
             if self.environment.get(name):
                 env[name] = str(self.environment[name])
+        env |= vault.handed()
         has_key = bool(chosen.get("api_key")) and not chosen.get("endpoint")
         payload = engines.task_setting(chosen, api_key_env=APP_API_KEY_ENV if has_key else None)
         if payload is None:
@@ -1957,7 +2006,7 @@ class App:
                   "/api/app/dialogue": self.dialogue}
         actions = {**visual.live_actions(active), "/api/app/check": self.check, "/api/app/select": self.select,
                    "/api/app/retry": self.retry, "/api/app/egress": self.hosts, "/api/app/command": self.command,
-                   "/api/app/dialogue": self.dialogue_reply,
+                   "/api/app/dialogue": self.dialogue_reply, "/api/app/vault": self.open_vault,
                    "/api/app/run": self.run, "/api/app/foresee": self.foresee,
                    "/api/app/start-file/remove": lambda body: self.start_file(None, body),
                    "/api/app/engine": self.configure, "/api/app/engine/models": self.engine_models,

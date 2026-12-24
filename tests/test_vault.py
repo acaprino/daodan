@@ -1,0 +1,136 @@
+"""The vault (`vault`): one file that a password opens, here and on another computer, and never a value in the clear."""
+import json
+import os
+
+import pytest
+
+from daodan.core import commands, container, egress, vault
+
+PASSWORD, VALUE = "correct horse", "s3cret-value-of-the-shop"
+
+
+@pytest.fixture(autouse=True)
+def shared(tmp_path, monkeypatch):
+    folder = tmp_path / "shared"
+    monkeypatch.setattr(egress, "shared_cache_dir", lambda: folder)
+    monkeypatch.setattr(commands, "shared_cache_dir", lambda: folder)
+    monkeypatch.setattr(vault, "COST", {"n": 2**4, "r": 8, "p": 1})  # the cost of a real one is not what is tried here
+    monkeypatch.delenv(vault.KEY_ENV, raising=False)
+    vault.close()
+    return folder
+
+
+def _give(project, value=VALUE):
+    commands.set_env_values(str(project), [{"kind": "starts", "root": ".", "values": {"TOKEN": value}}])
+
+
+def test_the_password_opens_the_file_on_another_computer_and_no_value_is_in_the_clear(shared, tmp_path, monkeypatch):
+    assert vault.state() == "none"
+    vault.unlock(PASSWORD)
+    _give(tmp_path)
+    assert VALUE not in vault.path().read_text() and PASSWORD not in vault.path().read_text()
+    assert "TOKEN" not in vault.path().read_text()
+    assert os.name == "nt" or vault.path().stat().st_mode & 0o777 == 0o600
+    copied = tmp_path / "other"
+    copied.mkdir()
+    (copied / vault.FILE).write_bytes(vault.path().read_bytes())
+    vault.close()
+    monkeypatch.setattr(egress, "shared_cache_dir", lambda: copied)
+    assert vault.state() == "locked" and vault.read() == {} and commands.env_values(str(tmp_path)) == {}
+    with pytest.raises(vault.WrongPassword):
+        vault.unlock("another password")
+    assert vault.state() == "locked"
+    vault.unlock(PASSWORD)
+    assert commands.env_values(str(tmp_path))[commands.env_slot_key("starts", ".")] == {"TOKEN": VALUE}
+
+
+def test_a_closed_vault_keeps_nothing_and_a_short_password_makes_none(shared, tmp_path):
+    with pytest.raises(vault.Locked):
+        _give(tmp_path)
+    for password in ("", None, "short"):
+        with pytest.raises(ValueError):
+            vault.unlock(password)
+    assert not vault.path().exists()
+
+
+@pytest.mark.parametrize("text", ["", "{}", "[]", '{"schema": "daodan.vault/2"}'])
+def test_a_file_that_is_not_a_vault_is_an_error_and_stays(shared, tmp_path, text):
+    shared.mkdir()
+    vault.path().write_text(text)
+    for attempt in (vault.state, lambda: vault.unlock(PASSWORD), lambda: _give(tmp_path)):
+        with pytest.raises(ValueError):
+            attempt()
+    assert vault.path().read_text() == text and vault.read() == {}
+
+
+def test_a_file_cannot_ask_for_more_work_than_the_limit(shared):
+    vault.unlock(PASSWORD)
+    held = json.loads(vault.path().read_text())
+    held["scrypt"]["n"] = 2**30
+    vault.path().write_text(json.dumps(held))
+    vault.close()
+    with pytest.raises(ValueError, match="not a vault"):
+        vault.unlock(PASSWORD)
+
+
+def test_the_analysis_gets_the_key_and_its_children_do_not(shared, tmp_path, monkeypatch):
+    vault.unlock(PASSWORD)
+    _give(tmp_path)
+    given = vault.handed()
+    assert PASSWORD not in json.dumps(given) and VALUE not in json.dumps(given)
+    vault.close()
+    assert vault.handed() == {}
+    monkeypatch.setenv(vault.KEY_ENV, given[vault.KEY_ENV])
+    vault.take()
+    assert vault.KEY_ENV not in os.environ
+    assert vault.state() == "open" and commands.env_values(str(tmp_path))
+
+
+def test_what_the_plain_files_held_moves_into_the_vault_and_they_go(shared, tmp_path):
+    slot = commands.env_slot_key("starts", ".")
+    key = str(tmp_path.resolve())
+    shared.mkdir()
+    (shared / commands.PLAIN["values"]).write_text(json.dumps({key: {slot: {"TOKEN": VALUE, "OLD": "kept"}}}))
+    assert commands.outside_vault() and commands.env_values(key)[slot]["TOKEN"] == VALUE  # read until the vault opens
+    vault.unlock(PASSWORD)
+    commands.into_vault()
+    assert not commands.outside_vault()
+    assert commands.env_values(key) == {slot: {"TOKEN": VALUE, "OLD": "kept"}}
+    assert VALUE not in "".join(path.read_text() for path in shared.iterdir() if path.is_file())
+
+
+def test_a_lost_password_sets_the_old_file_aside(shared, tmp_path):
+    vault.unlock(PASSWORD)
+    _give(tmp_path)
+    vault.close()
+    aside = vault.restart()
+    assert aside.is_file() and vault.state() == "none"
+    vault.unlock("a new password")
+    assert commands.env_values(str(tmp_path)) == {}
+
+
+def test_only_here_writes_no_file(shared, tmp_path):
+    vault.only_here()
+    _give(tmp_path)
+    assert commands.env_values(str(tmp_path)) and not vault.path().exists() and vault.handed() == {}
+
+
+def test_a_private_value_goes_to_the_container_through_its_input_and_not_its_words():
+    held = container.RUN_OUTPUT.set(None)
+    try:
+        env = {"MODE": "production", "TOKEN": VALUE, "PEM": "a\nb"}
+        assert container.environment_args(env) == (["-e", "MODE=production", "-e", f"TOKEN={VALUE}", "-e", "PEM=a\nb"], {})
+        container.RUN_OUTPUT.set(_output({"user": {"TOKEN": VALUE, "PEM": "a\nb"}}))
+        words, given = container.environment_args(env)
+        assert words == ["-e", "MODE=production", "-e", "PEM=a\nb", "--env-file", "/dev/stdin"]
+        assert given == {"given": f"TOKEN={VALUE}\n".encode()}
+        long = "x" * container.ENV_LINE  # more than Docker's reader takes
+        container.RUN_OUTPUT.set(_output({"user": {"LONG": long}}))
+        assert container.environment_args({"LONG": long}) == (["-e", f"LONG={long}"], {})
+    finally:
+        container.RUN_OUTPUT.reset(held)
+
+
+def _output(values):
+    from types import SimpleNamespace
+    return SimpleNamespace(values=values)

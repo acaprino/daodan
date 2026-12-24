@@ -2103,8 +2103,7 @@ def test_a_file_of_a_start_is_kept_on_this_computer_only_where_the_start_has_it(
         port = server.server_address[1]
         assert _upload(port, "/api/app/start-file?root=web&path=%2Fkeys%2Fpublic.pem", b"\x00key") == (200, {"run": None})
         assert commands.start_files(app._project()) == {commands.env_slot_key("starts", "web"): {"/keys/public.pem": b"\x00key"}}
-        store = tmp_path / "shared" / commands.START_FILES_FILE
-        assert os.name == "nt" or store.stat().st_mode & 0o777 == 0o600
+        assert not (tmp_path / "shared").exists()  # in the vault alone
         for query, data in (("root=web&path=%2Fetc%2Fpasswd", b"x"), ("root=api&path=%2Fkeys%2Fpublic.pem", b"x"), ("root=web", b"x"),
                             ("root=web&path=%2Fkeys%2Fpublic.pem", b"x" * (commands.MAX_START_FILE + 1))):
             assert _upload(port, f"/api/app/start-file?{query}", data)[0] == 400

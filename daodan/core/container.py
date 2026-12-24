@@ -343,10 +343,30 @@ class Engine(NamedTuple):
 
 
 def cli(engine: Engine, *args: str, stdin=None, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        timeout: float | None = 300) -> subprocess.CompletedProcess:
+        timeout: float | None = 300, given: bytes | None = None) -> subprocess.CompletedProcess:
+    """Run the engine's command line; `given` is what it reads on its standard input, in place of the file `stdin`."""
     engine.check()
-    return subprocess.run([*engine.argv, *args], stdin=stdin or subprocess.DEVNULL, stdout=stdout,
-                          stderr=stderr, timeout=timeout)
+    return subprocess.run([*engine.argv, *args], stdout=stdout, stderr=stderr, timeout=timeout,
+                          **({"stdin": stdin or subprocess.DEVNULL} if given is None else {"input": given}))
+
+
+ENV_LINE = 64 * 1024 - 2  # bytes: `bufio.MaxScanTokenSize` of Go, with which Docker's command line reads the file
+
+
+def environment_args(env: dict[str, str]) -> tuple[list[str], dict[str, bytes]]:
+    """The words that give a new container `env`, and the `given` of `cli` that goes with them. The private values of
+    the run (`RUN_OUTPUT`) go through the standard input, as an environment file: the words of a process are read by
+    every program of the computer. A value of several lines has no form in that file, nor has a line past the length
+    Docker's reader takes (`ENV_LINE`): they stay words."""
+    active = RUN_OUTPUT.get()
+    private = {value for found in (active.values if active else {}).values() for value in found.values()}
+    hidden = {key: value for key, value in env.items() if value in private and "\n" not in value and "\r" not in value
+              and len(f"{key}={value}".encode("utf-8")) < ENV_LINE}
+    words = [word for key, value in env.items() if key not in hidden for word in ("-e", f"{key}={value}")]
+    if not hidden:
+        return words, {}
+    lines = "".join(f"{key}={value}\n" for key, value in hidden.items())
+    return [*words, "--env-file", "/dev/stdin"], {"given": lines.encode("utf-8")}
 
 
 def checked(completed: subprocess.CompletedProcess, what: str) -> subprocess.CompletedProcess:
@@ -1236,6 +1256,9 @@ class RunOutput(NamedTuple):
 
 
 RUN_OUTPUT = contextvars.ContextVar("run_output", default=None)
+# What the person gives the exploration to pass a login (`explore.cjs`): private values of the run that the program
+# started never receives.
+LOGIN_USER, LOGIN_PASSWORD = "DAODAN_LOGIN_USER", "DAODAN_LOGIN_PASSWORD"
 
 
 def _redact(item, hide: Callable[[str], str]):
@@ -1634,8 +1657,8 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
         args.append("-i")
     if limits.get("cpus"):
         args += ["--cpus", str(limits["cpus"])]
-    for key, value in env.items():
-        args += ["-e", f"{key}={value}"]
+    variables, private_input = environment_args(env)
+    args += variables
     for mount in volumes:
         args += ["-v", mount]
     if entrypoint is not None:
@@ -1652,7 +1675,7 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
         report(name, None)
     try:
         hold("containers", box)
-        checked(cli(engine, *args, image, *command), "create")
+        checked(cli(engine, *args, image, *command, **private_input), "create")
         if copy is not None:
             with copy.open("rb") as handle:
                 checked(cli(engine, "cp", "-", f"{box}:/", stdin=handle), "cp of the copy")
@@ -2449,7 +2472,7 @@ def start_services(run: Callable, services: list[dict], network: str, limits: di
         if "outcome" in row:
             continue
         item["clock"] = time.monotonic()
-        env = [word for key, value in (service.get("env") or {}).items() for word in ("-e", f"{key}={value}")]
+        env, private_input = environment_args(service.get("env") or {})
         args = list(service.get("args", ()))
         try:
             if not created:
@@ -2458,7 +2481,7 @@ def start_services(run: Callable, services: list[dict], network: str, limits: di
                             str(limits["memory"]), "--memory-swap", str(limits["memory"]),
                             *(("--cpus", str(limits["cpus"])) if limits.get("cpus") else ()),
                             "--pids-limit", str(limits["pids"]), "--security-opt", "no-new-privileges",
-                            *env, *args, service["pinned"], *service.get("command", ())), "create")
+                            *env, *args, service["pinned"], *service.get("command", ()), **private_input), "create")
             if service.get("files") and not created:
                 if copy is None:
                     raise RuntimeError("its bind mounts name files of the project, and the run has no copy of it")
@@ -2751,6 +2774,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     dotenv_env = [*beside_dotenv, *dotenv_env]
     file_env = {**beside_files, **(file_env or {})}
     merged_secrets = {**beside_secret, **(secret_env or {})}
+    login = {key: merged_secrets[key] for key in (LOGIN_USER, LOGIN_PASSWORD) if key in merged_secrets}
     given_values = {"user": merged_secrets, "file": file_pieces(secret_files or {}, config_files)}
     hide = masker(given_values, shown_ports)
     env = {**variables, **(env or {})}
@@ -2839,7 +2863,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                             if not any(inside(path, src) for src, _ in service.get("files", ())):
                                 raise Gap(no_mount(app_service, path), "select a mounted .env file")
                         service_files[app_service] = selected
-                        service = {**service, "env": {**exported_values, **service.get("env", {}), **merged_secrets},
+                        service = {**service, "env": {**exported_values, **service.get("env", {}),
+                                               **{key: value for key, value in merged_secrets.items() if key not in login}},
                                    **({"supplied": secret_files} if secret_files else {})}
                     if service.get("local_image"):
                         tag = service["image"]
@@ -2868,7 +2893,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             pinned = [{**item, "env": {**(item.get("env") or {}), **pod_proxy}}
                       if item.get("proxied") else item for item in pinned]
             proxied = {**prepare_values, **env, **pod_proxy}
-            execution_env = {**env, **pod_proxy} if app_service else {
+            execution_env = {**env, **login, **pod_proxy} if app_service else {
                 **exported_values, **env, **merged_secrets, **pod_proxy}
 
             def firewall() -> None:

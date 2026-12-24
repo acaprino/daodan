@@ -133,6 +133,8 @@ def _stage(args: argparse.Namespace, manifest: Path) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     require_minimum_interpreter("resolve_edges.py")
+    from daodan.core import vault
+    vault.take()  # before any other process starts
     args = _arguments(argv)
     manifest = args.manifest.resolve()
     if not manifest.is_file():

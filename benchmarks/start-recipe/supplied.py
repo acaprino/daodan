@@ -22,7 +22,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parents[1]), str(HERE.parents[1] / "tests")]
 
-from daodan.core import commands, dynamic  # noqa: E402
+from daodan.core import commands, dynamic, vault  # noqa: E402
 from daodan.core.dynamic import app, deployment, module_runtime, recipe  # noqa: E402
 
 
@@ -88,6 +88,7 @@ def main() -> None:
         parser.add_argument(name)
     parser.add_argument("--set", action="append", default=[], metavar="NAME=VALUE")
     args = parser.parse_args()
+    vault.only_here()  # what the benchmark gives needs no password
     import yaml
 
     from daodan.core import container_runner, egress, node_preparation, premap, snapshot

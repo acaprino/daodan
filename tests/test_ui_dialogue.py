@@ -79,6 +79,19 @@ def test_a_secret_is_never_in_the_conversation(shared):
     assert ui_dialogue.messages(P)["asks"][0]["answer"] == ui_dialogue.SECRET
 
 
+def test_an_answer_that_waits_is_read_only_by_the_process_that_asked(shared, monkeypatch):
+    ui_dialogue.begin(P)
+    monkeypatch.setattr(ui_dialogue, "POLL", 0.5)
+    thread, found, ask_id = _asking({"kind": "secret", "question": "Password?", "password": True})
+    assert ui_dialogue.is_password(P, ask_id) and not ui_dialogue.is_password(P, "another")
+    ui_dialogue.reply(P, ask_id, "hunter2-value")
+    waiting = json.loads((shared / ui_dialogue.FILE).read_text())[P]["answers"]
+    assert list(waiting) == [ask_id] and "hunter2" not in json.dumps(waiting)
+    thread.join(5)
+    assert found == {"state": "answered", "value": "hunter2-value"}
+    assert "key" not in ui_dialogue.messages(P)["messages"][0]
+
+
 def test_declined_expired_stopped_and_unanswerable(monkeypatch):
     ui_dialogue.begin(P)
     thread, found, ask_id = _asking({"kind": "input", "question": "Codice?"})

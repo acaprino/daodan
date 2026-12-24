@@ -2094,7 +2094,8 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                         choices=choices, checks=picked(suites, choices), work=work, graphs=graphs)
         if explored.pop("revised", False):
             updated_record = script_discovery.proposed(manifest, commands.merged(premap.current(manifest), project))
-            read_file = lambda rel: snapshot.source(snapshot.rel[rel]) if rel in snapshot.rel else ""  # noqa: E731
+            read_file = lambda rel: (snapshot.paths[snapshot.rel[rel]].read_text(  # noqa: E731
+                encoding="utf-8", errors="replace") if rel in snapshot.rel else "")
             refreshed = {name: (offered(by_entry[node["adapter"]], updated_record, files, read_file)
                                 if (node := next((n for n in waiting if by_entry[n["adapter"]].NAME == name), None))
                                 else group)
@@ -2182,7 +2183,7 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
     from daodan.core import egress
     from daodan.core import entry_points
     from daodan.core.snapshot_store import logical_digest
-    from . import app, module_runtime
+    from . import app, module_runtime, start_dialogue
     project = str(Path(snapshot.store["root"]).resolve())  # the name `egress` asks under (`egress.project_of`)
     digest = logical_digest(snapshot.store)
     if record.get("starts") and not picks:  # nothing of it was asked: nothing starts, no gap
@@ -2205,8 +2206,13 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
 
     try:
         with egress.asking(APP), egress.within(project):  # its hosts are asked about together, as an observer's
-            seen = app.explore(manifest, snapshot.root, record, digest, manifest.parent / RUNS / APP, pages=pages,
-                               picked=picks, choices=choices, checks=checks, report=report, graphs=graphs)
+            def run(picks, choices):
+                return app.explore(manifest, snapshot.root, record, digest, manifest.parent / RUNS / APP, pages=pages,
+                                   picked=picks, choices=choices, checks=checks, report=report, graphs=graphs)
+
+            # what the person alone has is asked in the chat, between two runs
+            seen, last = start_dialogue.explore(run, record, picks, choices, project, lambda: (
+                path.read_text(encoding="utf-8", errors="replace") for path in snapshot.paths.values()))
             check_apps(seen)
     except Exception as error:  # noqa: BLE001 - the exploration is one part of the step: the others stay
         cause = f"{type(error).__name__}: {error}"
@@ -2216,7 +2222,7 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
     if seen.get("state") == "ran" and not seen.get("reused"):
         from daodan.core.delegated_tasks import module_commands
         try:
-            revised = module_commands.revise(manifest, seen, manifest.parent / RUNS / APP) is not None
+            revised = module_commands.revise(manifest, last, manifest.parent / RUNS / APP) is not None
         except Exception as error:  # noqa: BLE001 - a revision proposal is optional and never fails observation
             bus.emit("log", "command revision unavailable", step=STEP, analyzer=APP, level="warning",
                      cause=type(error).__name__, remedy="check the configured profile and retry command revision")
