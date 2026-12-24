@@ -153,6 +153,10 @@ inputs, so it stops the affected module with a cause. BuildKit test stages rejec
 `order [.env:PIN] saved`. Daodan replaces the value wherever it appears, so here it also hides an order number that
 has nothing to do with the PIN.
 
+**Example.** The shop's page starts on port 8080, which the person read in the plan, and the tracked `.env` of another
+service holds `PORT=8080`. The result says `http://localhost:8080/`, and `listening on 0.0.0.0:8080` in a log becomes
+`listening on 0.0.0.0:[.env:PORT]`.
+
 1. **Keep unfinished output private.** During a run with private values, Kiri's phase logs and extracted files
    stay in a temporary directory. Progress listeners receive the phase name immediately and the checked text
    when the phase finishes. Stopping a phase cannot publish its unfinished log. A run with no private value
@@ -161,6 +165,8 @@ has nothing to do with the PIN.
 2. **Replace known values.** `container.masker` substitutes each non-empty literal, longest first, including
    PINs, booleans and matches inside words. A file value becomes `[.env:DATABASE_URL]`, a typed one
    `[user:PIN]`, a line of a supplied file `[file:/keys/public.pem:2]`. If several keys share a value the label lists all of them. The labels are inert text.
+   A start's own address (`localhost`, `127.0.0.1` or `[::1]` with the port, and its scheme if any) keeps the port that
+   the plan showed before the approval (`shown_ports`). A private value that goes past the end of that address is replaced as always.
    The command schema rejects model-supplied environment selections.
 3. **Check the remainder.** `secret_mask.tool_result` runs on the substituted text. This includes log and
    command streams, diagnostic fields, commands, image references, names supplied by the program and decoded
@@ -191,7 +197,13 @@ has nothing to do with the PIN.
 
 The runner reads its own test and build markers before masking can hide an index. It can ask for a
 specific file such as `app-0.json` even if a private flag equals `0`. The archive must contain that
-exact file. A hidden port or duration can be missing from a successful start's report.
+exact file. A hidden duration can be missing from a successful start's report, and a hidden port too when the
+plan did not show it.
+
+An image start runs in a container of its own. When it does not answer, `not_ready` ends with the last eight lines its
+program printed, checked with the 192 before them (`container.log_end`). When its port never opens, the cause of
+`app_not_started` ends with the last five. What a program that answered printed is not read, as it can hold what
+its visitors sent.
 
 An App error derived from a private run's outputs therefore reaches the model, graph, MCP and exported project
 with the same references. One derived from another run's outputs is checked where it leaves for a model or an

@@ -1190,15 +1190,28 @@ def _prefix_tree(words: Collection[str], depth: int = 0) -> str:
     return "|".join(found)
 
 
-def masker(values: dict[str, dict[str, str]]) -> Callable[[str], str] | None:
-    """Replace every non-empty private value, even a PIN inside a longer word. Never expand a reference."""
+def _own_address(port: int, words: Collection[str]) -> str:
+    """The expression of a start's own address in the forms its driver writes or reads (`PRINTED`, `app.cjs`), where no
+    private word but the address itself (or with its last slash) goes past its end."""
+    origins = {f"{scheme}{host}:{port}" for scheme in ("http://", "https://", "") for host in ("localhost", "127.0.0.1", "[::1]")}
+    ends = tuple({origin[at:] for origin in origins for at in range(len(origin))})
+    past = {word[len(end):] for word in words if word.startswith(ends) and word.removesuffix("/") not in origins
+            for end in ends if len(word) > len(end) and word.startswith(end)}
+    return f"(?:{'|'.join(map(re.escape, sorted(origins)))})" + rf"(?!\d{'|' + _prefix_tree(past) if past else ''})"
+
+
+def masker(values: dict[str, dict[str, str]], ports: Collection[int] = ()) -> Callable[[str], str] | None:
+    """Replace every non-empty private value, even a PIN inside a longer word. Never expand a reference. `ports` are
+    those the person read in the plan before approving it: a start's own address (`http://localhost:<port>`) keeps
+    its port when a private setting has the same number, and that number is replaced everywhere else."""
     labels = _labels(values)
     if not labels:
         return None
+    own = "|".join(_own_address(port, labels) for port in sorted(set(ports)))
     # Literal alternatives in unstructured output, longest first, so replacements are never matched again.
-    pattern = re.compile(_prefix_tree(labels))
+    pattern = re.compile(f"({own or '(?!)'})|{_prefix_tree(labels)}")
     references = {value: f"[{','.join(sorted(names))}]" for value, names in labels.items()}
-    return lambda text: pattern.sub(lambda match: references[match.group()], text)
+    return lambda text: pattern.sub(lambda match: match[1] or references[match[0]], text)
 
 
 class RunOutput(NamedTuple):
@@ -2286,6 +2299,26 @@ def bound(copy: Path, files: list[list[str]], readable: bool = False, *, binary:
     return out
 
 
+LOG_READ = 200  # the last lines of a container's log that are checked, whatever part is kept: a key spans many
+
+
+def log_end(run: Callable, box: str, lines: int) -> str:
+    """The last `lines` lines `box` printed, on one line, checked as every output is (`_checked_output`). Both streams
+    come as one, in the order printed: one after the other, the end of the first would be lost and a key that began
+    before the lines read would stand among the last. Nothing when the engine does not give them: they explain an
+    outcome that stands without them."""
+    try:
+        logs = run("logs", "--tail", str(LOG_READ), box, timeout=60, stderr=subprocess.STDOUT)
+    except (OSError, RuntimeError, subprocess.TimeoutExpired):
+        return ""
+    if logs.returncode:  # the engine's own answer, not the program's
+        return ""
+    text = logs.stdout.decode("utf-8", "replace")
+    if active := RUN_OUTPUT.get():
+        text, = _checked_output([text], active.hide, active.gaps) or [""]
+    return " | ".join([line.strip() for line in text.splitlines() if line.strip()][-lines:])
+
+
 def _settle(run: Callable, item: dict, network: str) -> None:
     """`item`'s service awaited until its row has an outcome (`start_services`)."""
     row, box = item["row"], item["box"]
@@ -2297,12 +2330,8 @@ def _settle(run: Callable, item: dict, network: str) -> None:
             oom = state.returncode == 0 and state.stdout.strip() == b"true"
         except (OSError, RuntimeError, subprocess.TimeoutExpired):
             oom = False
-        logs = run("logs", "--tail", "5", box, timeout=60)
-        text = (logs.stdout + logs.stderr).decode("utf-8", "replace")
         active = RUN_OUTPUT.get()
-        if active:
-            text, = _checked_output([text], active.hide, active.gaps) or [""]
-        tail = " | ".join(line.strip() for line in text.splitlines() if line.strip())
+        tail = log_end(run, box, 5)
         if oom:
             limit_gb = item.get("memory", 0) / 2**30
             oom_cause = (f"service {row['name']}: the kernel killed a process at the container's memory limit"
@@ -2326,7 +2355,7 @@ def _settle(run: Callable, item: dict, network: str) -> None:
                 failed(f"it exited with code {code}")
         elif item["once"] and status == "running":
             if late:
-                row.update(outcome="failed", cause=f"still running after {limit} s: it never completed")
+                failed(f"still running after {limit} s: it never completed")
             else:
                 time.sleep(1)
         elif status == "running" and health in ("", "healthy"):
@@ -2337,15 +2366,13 @@ def _settle(run: Callable, item: dict, network: str) -> None:
                 if item["ports"]:  # what Kiri checked, and the passive route admits (`passive_route.admitted`)
                     row["ports"] = item["ports"]
             elif late:
-                row.update(outcome="failed", cause=f"its ports {' '.join(item['ports'])} accepted no connection in "
-                                                   f"{limit} s")
+                failed(f"its ports {' '.join(item['ports'])} accepted no connection in {limit} s")
             else:
                 time.sleep(1)
         elif status != "running" or health == "unhealthy":
             failed("its health check failed" if status == "running" else f"it {status or 'is gone'}")
         elif late:
-            row.update(outcome="failed", cause=f"still {health} after {limit} s: its health check never "
-                                               "passed")
+            failed(f"still {health} after {limit} s: its health check never passed")
         else:
             time.sleep(1)
     row.setdefault("duration_seconds", round(time.monotonic() - item["clock"], 3))
@@ -2636,7 +2663,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
              secret_files: dict[str, bytes] | None = None, config_files: Collection[str] = (),
              prepare_steps: Callable[[list[dict]], list[dict]] | None = None,
              replay_execution: bool = True, after_execute: Callable[[dict], dict] | None = None,
-             in_pod: bool = False, exchange: Interaction | None = None) -> dict:
+             in_pod: bool = False, exchange: Interaction | None = None, shown_ports: Collection[int] = (),
+             unanswered: Callable[[], Collection[str]] | None = None) -> dict:
     """Run `command` in a container over a copy of `project`; `prepare` first. Both, and every phase between them that
     runs the project's code, reach out only through the run's proxy, which opens the hosts `egress` allows. Where a
     person answers (`egress.answerable`), a connection to a host that asks waits for the answer (`Asked`), and that
@@ -2691,6 +2719,9 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     visit of a process app needs its app served once more (`DAODAN_SERVE`); `paused` says while a person's answer
     holds the run. `in_pod`: the execution runs in a pod even with no service, so that hook has one to join. When
     the pod did not start, the hook gets only `{out_dir, cause}`.
+    `shown_ports` are the ports of the plan the person approved (`masker`). `unanswered`, called once the execution
+    and `after_execute` ended, names the services that started and did not answer: the result's `service_logs` holds the end of what each
+    printed (`log_end`). What the others printed is not read, as it can hold what their visitors sent.
     """
     project, out_dir = Path(project).resolve(), Path(out_dir).resolve()
     # A reply can be lost after the driver has acted. No retry may repeat the interaction.
@@ -2715,7 +2746,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     file_env = {**beside_files, **(file_env or {})}
     merged_secrets = {**beside_secret, **(secret_env or {})}
     given_values = {"user": merged_secrets, "file": file_pieces(secret_files or {}, config_files)}
-    hide = masker(given_values)
+    hide = masker(given_values, shown_ports)
     env = {**variables, **(env or {})}
     try:
         for key, value in merged_secrets.items():
@@ -2754,8 +2785,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     try:
         sweep(found)
 
-        def engine_cli(*args: str, timeout: float = 300, stdin=None) -> subprocess.CompletedProcess:
-            return cli(found, *args, timeout=timeout, stdin=stdin)
+        def engine_cli(*args: str, timeout: float = 300, stdin=None, **streams) -> subprocess.CompletedProcess:
+            return cli(found, *args, timeout=timeout, stdin=stdin, **streams)
 
         pinned, served = [], []
         with tempfile.TemporaryDirectory(prefix="daodan-copy-") as scratch:
@@ -2785,7 +2816,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             hidden_values = secret(values, () if private else public, digest.get("protected", ()))
             # what the person wrote or supplied may be a secret: masked in logs/outputs, never recorded
             hidden_values = {**hidden_values, **{kind: dict(found) for kind, found in given_values.items() if found}}
-            hide = masker(hidden_values)
+            hide = masker(hidden_values, shown_ports)
             output_mark = RUN_OUTPUT.set(RunOutput(Path(scratch), hidden_values, hide, withheld, bool(private or hide)))
             exported_values = exported(dotenv_env, values)
             prepare_values = exported(prepare_dotenv, values)
@@ -3065,6 +3096,12 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     "paused": paused(), "passive_turns": passive_turns}))
             elif after_execute and unpodded and row.get("outcome") == "exited":  # no pod to join: the hook says why
                 result.update(after_execute({"out_dir": out_dir, "cause": f"the run's pod did not start: {unpodded}"}))
+            if unanswered and joined:  # after the hook, whose visit is what asks a passive start for an answer
+                silent = set(unanswered())
+                for number, service in enumerate(started):  # one that did not start has its lines in its cause (`_settle`)
+                    if service["name"] in silent and service["outcome"] == "ready":
+                        result.setdefault("service_logs", {})[service["name"]] = log_end(
+                            engine_cli, f"daodan-svc-{token}-{number}", 8)
             return result
     except Gap as gap:
         gaps = [*(result.get("gaps") or ()), *gap.gaps]  # what the copy left out, and the gaps that say the gap

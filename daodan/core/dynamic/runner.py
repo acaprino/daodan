@@ -21,6 +21,7 @@ import posixpath
 import shlex
 import shutil
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from daodan.core.analysis_services import StageResult
 
@@ -500,6 +501,15 @@ def tail(text: str) -> str:
     return " | ".join(line.strip() for line in text.strip().splitlines()[-8:])[-600:]
 
 
+def address_port(address: str | None, planned: int | None) -> int | None:
+    """The port `address` still shows: a number equal to a private setting is hidden in the record's `port`, and an
+    address keeps the one the plan showed (`container.masker`)."""
+    try:
+        return urlsplit(address or "").port
+    except ValueError:  # a hidden port, or a hidden `/` right after the port
+        return planned if planned and f":{planned}[" in address else None
+
+
 def outcome(
     one: dict,
     number: int,
@@ -509,8 +519,10 @@ def outcome(
     *,
     driver_exit: str | None = None,
     extra_outcome: Callable[[dict, int, dict, Path], tuple[dict, list[dict]]] | None = None,
+    printed: str = "",
 ) -> tuple[dict, list[dict]]:
-    """Build one process's outcome entry and gaps from its build mark and `app-<n>.json`."""
+    """Build one process's outcome entry and gaps from its build mark and `app-<n>.json`. `printed` is the end of what
+    the container of an image start printed, which its driver does not see."""
     entry = {key: one[key] for key in ("root", "mode", "declared_in")}
     command = f"{command_text(one)} in {one['root']}"
 
@@ -533,7 +545,7 @@ def outcome(
             "app_not_started",
             f"{command}: the driver wrote nothing ({ended}): {tail(read_text(back / f'driver-{number}.log'))}",
         )
-    state, log_tail = found.get("state"), found.get("tail") or ""
+    state, log_tail = found.get("state"), found.get("tail") or printed
     if found.get("probe") and not found.get("unverified_listener"):
         entry["probe"] = found["probe"]
     if len(log_tail) > 1000:
@@ -588,7 +600,8 @@ def outcome(
     if state != "ready":
         return {**entry, "state": "not_started"}, gap("app_not_started", f"{command}: unknown driver state {state!r}")
     entry.update(
-        state="ready", address=found.get("address"), port=found.get("port"),
+        state="ready", address=found.get("address"),
+        port=found.get("port") or address_port(found.get("address"), one.get("port")),
         seconds=found.get("seconds"), stopped=found.get("stopped"),
     )
     if found.get("port_source"):
@@ -1034,6 +1047,12 @@ def run_processes(
                                               module_runtime.VERSION_MARK + " ")))
 
         said = None
+        shown_ports = tuple(int(one["port"]) for one in planned["apps"] if one.get("port"))
+
+        def unanswered() -> list[str]:
+            records = {one["_service"]: checked_json(out_dir / Path(OUT).name / f"app-{one['_index']}.json", RECORD)
+                       for one in runnable_apps if one.get("_service")}
+            return [name for name, found in records.items() if found and found["state"] == "not_ready"]
 
         def start() -> dict:
             nonlocal said
@@ -1047,6 +1066,8 @@ def run_processes(
                     replay_execution=opts.get("replay_execution", True),
                     **({"after_execute": opts["after_execute"]} if opts.get("after_execute") else {}),
                     **({"in_pod": True} if opts.get("in_pod") else {}),
+                    **({"unanswered": unanswered} if has_images else {}),
+                    **({"shown_ports": shown_ports} if shown_ports else {}),
                     **preparation.resources(*experts, shape=(cpus, limit),
                                             env={**preparation.ENV, "TERM": "dumb", "CI": "true", **extra_env}),
                     timeout=(len(runnable_apps) * (BUILD + READY + extra_timeout + 300)
@@ -1153,6 +1174,7 @@ def run_processes(
                     one, number, exec_marks.get((number, "build")), result["state"],
                     checks_back if exec_marks.get((number, "build")) not in (None, "0") else back,
                     driver_exit=exec_marks.get((number, "exit")), extra_outcome=bound_extra,
+                    printed=(result.get("service_logs") or {}).get(one.get("_service"), ""),
                 )
                 step = "build" if exec_marks.get((number, "build")) not in (None, "0") else "start"
                 if entry["state"] == "not_started" and (number, step, None) in killed:

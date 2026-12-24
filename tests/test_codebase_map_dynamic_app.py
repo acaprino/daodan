@@ -3389,6 +3389,40 @@ def test_image_app_builds_starts_in_pod_with_siblings_and_cleans_up(tmp_path):
     assert removed == [("daodan-app-0123456789ab", str(tmp_path / "reg.json"))]
 
 
+def test_an_image_start_that_does_not_answer_says_what_its_program_printed(tmp_path):
+    project = write(tmp_path / "proj", {"Dockerfile": "FROM python:3.12-slim\n"})
+    planned = app.plan({"starts": [image_start(".", service="web", port=8080)]}, explore=True)
+    given = {}
+
+    def fake_run(proj, cmd, **kwargs):
+        beside_ctx = container.BESIDE.get()
+        beside_ctx[3].services.extend([{"name": s["name"], "image": s["image"], "outcome": "ready"} for s in beside_ctx[0]])
+        out_dir = Path(kwargs["out_dir"])
+        (out_dir / "out").mkdir(parents=True, exist_ok=True)
+        if given["state"]:
+            (out_dir / "out" / "app-0.json").write_text(result(state=given["state"], port=8080, tail=""), encoding="utf-8")
+        (out_dir / "execute.log").write_text("DAODAN-APP 0 exit 0 3\n", encoding="utf-8")
+        given.update(ports=kwargs["shown_ports"], silent=kwargs["unanswered"]())
+        return {"state": "done", "exit_code": 0, "outputs": [], "gaps": [],
+                "service_logs": {name: "no credentials | Worker failed to boot." for name in given["silent"]}}
+
+    def played(state):
+        given["state"] = state
+        with mock.patch.object(container, "build_image", return_value={
+                "state": "built", "image": "daodan-app-0123456789ab", "exposed_ports": [], "registry_entry": "x", "gaps": []}), \
+                mock.patch.object(container, "remove_image"), \
+                mock.patch.object(container, "run_in_container", side_effect=fake_run), \
+                mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
+            return app.observe(project, planned, tmp_path / "runs", engine=container.Engine("fake", ("fake",)))
+
+    [gap] = [gap for gap in played("not_ready")["gaps"] if gap["kind"] == "not_ready"]
+    assert given["silent"] == ["daodan-app-0"] and given["ports"] == (8080,)
+    assert gap["detail"].endswith("readiness check failed on port 8080 after 90 s: no credentials | Worker failed to boot.")
+    assert played("ready")["apps"][0]["state"] == "ready" and given["silent"] == []
+    played(None)  # its driver wrote nothing: whether it answered is not known
+    assert given["silent"] == []
+
+
 def test_image_app_emits_image_build_failed_image_port_missing_and_approval_required(tmp_path):
     """`T3.B.25` gaps: failing Dockerfile emits `image_build_failed` with file and line; missing port emits
     `image_port_missing` and removes the built image; pending registry host emits `approval_required` without

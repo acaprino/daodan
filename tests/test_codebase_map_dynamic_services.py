@@ -1397,6 +1397,27 @@ def test_a_page_keeps_its_address_when_a_supplied_file_names_it(tmp_path, line, 
     assert observed_entries._path(page) == "/Shop/cart"
 
 
+def test_a_start_s_own_address_keeps_the_port_its_plan_showed():
+    values = {"ledger/.env": {"PORT": "8080", "APP_URL": "http://localhost:8080", "HOME": "http://localhost:8080/"}}
+    page, port, url = "http://localhost:8080/login", "[ledger/.env:PORT]", "[ledger/.env:APP_URL]"
+    hidden = "[ledger/.env:HOME]login"
+    assert container.masker(values)(page) == hidden
+    hide = container.masker(values, [8080])
+    for own in (page, "at localhost:8080", "https://127.0.0.1:8080/", "http://[::1]:8080/a"):
+        assert hide(own) == own
+    assert hide("PIN 8080, http://0.0.0.0:8080/") == f"PIN {port}, http://0.0.0.0:{port}/"  # any other place
+    assert hide("http://localhost:80801/") == f"{url}1/"
+    assert container.masker(values, [3000])(page) == hidden  # a port no plan showed
+
+
+@pytest.mark.parametrize("secret", ["http://localhost:8080/long-word", "localhost:8080/long-word", "8080/long-word",
+                                    "http://user:long-word@localhost:8080", "/long-word"])
+def test_a_private_value_that_goes_past_a_start_s_own_address_is_hidden(secret):
+    hide = container.masker({".env": {"PORT": "8080", "CALLBACK": secret}}, [8080])
+    text = secret if "user" in secret else "http://localhost:8080/long-word"
+    assert "long-word" not in hide(f"see {text} and more")
+
+
 @pytest.mark.parametrize("encoding", ["utf-16-le", "utf-32"])
 def test_private_output_decodes_json_before_masking(tmp_path, encoding, secretlint_token):
     path = tmp_path / "notice.json"
@@ -1903,6 +1924,39 @@ class PodTest(unittest.TestCase):
         assert all(s["outcome"] == "ready" for s in result["services"])
         assert [c[-1] for c in self.created("daodan-svc-")] == [api, web]
 
+    def test_the_end_of_what_a_silent_app_printed_is_kept_and_no_other_s(self):
+        web, api = "daodan-app-000000000001", "daodan-app-000000000002"
+        services = [{"name": name, "local_image": True, "image": image} for name, image in (("web", web), ("api", api))]
+        printed = "\n".join([*(f"line {n}" for n in range(12)), "no credentials for my-own-word", "Worker failed to boot."])
+        (self.state / "logs.json").write_text(json.dumps({web: printed, api: "a visitor sent this"}), encoding="utf-8")
+        result = self.run_operation(services, unanswered=lambda: ["web"], secret_env={"KEY": "my-own-word"})
+        assert list(result["service_logs"]) == ["web"] and result["state"] == "done"
+        tail = result["service_logs"]["web"].split(" | ")
+        assert len(tail) == 8 and tail[-1] == "Worker failed to boot." and "line 5" not in tail
+        assert tail[-2].startswith("no credentials for [") and "my-own-word" not in json.dumps(result)
+        assert "a visitor sent this" not in json.dumps(result)
+        assert "Worker failed" not in (self.out / container.RECORD_NAME).read_text(encoding="utf-8")
+
+    def test_the_end_of_a_log_is_what_was_printed_last_whichever_stream_it_went_to(self):
+        """The two streams one after the other would end with an old warning, or with the rest of a cut key."""
+        script = ("import sys\nfor n in range(9): print('warning', n, file=sys.stderr, flush=True)\n"
+                  "print('APPLICATION FAILED TO START', flush=True)")
+
+        def run(*args, timeout, **streams):
+            return subprocess.run([sys.executable, "-c", script], capture_output=not streams, timeout=timeout,
+                                  **({"stdout": subprocess.PIPE, **streams} if streams else {}))
+        assert container.log_end(run, "box", 2) == "warning 8 | APPLICATION FAILED TO START"
+        refused = subprocess.CompletedProcess([], 1, b"Error: No such container: box")
+        assert container.log_end(lambda *args, **options: refused, "box", 2) == ""
+        assert container.log_end(mock.Mock(side_effect=subprocess.TimeoutExpired("logs", 60)), "box", 2) == ""
+
+    def test_a_passive_app_is_judged_after_its_visit(self):
+        order = []
+        self.run_operation([{"name": "web", "local_image": True, "image": "daodan-app-000000000001"}],
+                           after_execute=lambda run: order.append("visit") or {},
+                           unanswered=lambda: order.append("asked") or [])
+        assert order == ["visit", "asked"]
+
     def test_failed_build_blocks_dependants_and_preserves_independent_services(self):
         tag = "daodan-app-0123456789ab"
         self.states(tag, "running ")
@@ -2007,12 +2061,13 @@ class PodTest(unittest.TestCase):
         with mock.patch.object(container, "SERVICE_WAIT", 0):
             shutil.rmtree(self.out)
             (self.state / "reach.json").write_text(json.dumps({"5432": [1]}), encoding="utf-8")
+            (self.state / "logs.json").write_text(json.dumps({PINNED: "no space left on device"}), encoding="utf-8")
             for turns in self.state.glob("reach-*"):
                 turns.unlink()
             result = self.run_operation([waiting])
         [service] = result["services"]
         self.assertEqual(service["outcome"], "failed")
-        self.assertIn("its ports 5432 accepted no connection", service["cause"])
+        self.assertIn("its ports 5432 accepted no connection in 0 s: no space left on device", service["cause"])
         shutil.rmtree(self.out)
         (self.state / "calls.jsonl").unlink()
         (self.state / "ports.json").write_text(json.dumps({PINNED: None}), encoding="utf-8")
