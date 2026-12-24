@@ -146,27 +146,70 @@ Without them it would list «save as paid» and «save as held» one after the o
   command that builds, tests or starts it, or a gap of its own. A support unit needs no command.
 - An environment variable has one entry per name, with `secret`, `required`, `read_in`, `default_in`, `what`, and
   its units among the modules; `used_for` and `set_in` take their values from `USED_FOR`, `SET_IN_WHERE` and
-  `SET_IN_HOW`. A variable a command needs is listed.
+  `SET_IN_HOW`. A variable a command needs is listed. [Who reads it and who sets it](#who-reads-a-variable-and-who-sets-it)
+  says what each place means.
 - A login has a method of `LOGIN_METHODS`, an account source of `ACCOUNTS` whose variables are listed, `at`, `has`,
   `what`, and a unit and interface that exist.
 - A gap has `what`, `why` and a class of `GAP_CLASSES` (`daodan/core/delegated_tasks/commands.py`).
 - In a checkout (`commands_cited`): every place exists, and the line a command or a login cites holds its `has`.
+
+#### Who reads a variable, and who sets it
+
+| Field | The place |
+| --- | --- |
+| `read_in` | A line of the project that takes the value: code, a script, a workflow or a compose file that uses it or hands it on, or the call of a library that reads it inside the program. It is null when no line does |
+| `set_in` | A line that gives the value, with `where` and `how`. A file that gives it on several lines may be cited once for each `how` |
+| `default_in` | The line of the value in force when nobody gives another: in the program, its configuration file or its image |
+| `documented_in` | A page or a comment that only names it |
+
+A line that only sets the variable is never its `read_in`. `A=${A:-1}` does both: it is a `read_in`, and it may stand in
+`set_in` and `default_in` too. A compose `env_file` line hands on the variables of its file that the program of that
+container reads. With `read_in` null, `set_in` or `documented_in` has a place, and `what` names the outside program that
+reads the variable (Git, Node, the JVM, the program of a container image) or says that nothing does. A library that reads
+it inside the program, where the source does not tell which call makes it read, also leaves `read_in` null, and `what`
+names the library. A line that removes a variable gives no value. A test that replaces the settings object, and not the
+environment, sets no variable.
+
+A variable is listed also when no line reads it, if the project sets it for an outside program or asks a person to set it.
+Two kinds stay out: a name that only carries a value from one step of a workflow to the next, and a variable that a library
+could read and that no file of the project names.
+
+`how` is `literal`, `empty`, `secret` (a store of secrets), `reference` (the value of another variable, input or field) or
+`variable` (a value computed there). Entries do not always keep the last two apart.
+
+`where` says what kind of file sets it. Most values name the file (`ci`, `compose`, `dockerfile`, `env file`, `docs`). The others:
+
+| `where` | The file |
+| --- | --- |
+| `deployment` | A manifest that runs the program somewhere: Kubernetes, Terraform, a platform's file |
+| `template` | An example to copy, such as `.env.example` |
+| `script` | A script or a task runner: a shell file, a Makefile, a `package.json` script, a build script in any language |
+| `config` | The configuration of a tool or of a build: `devcontainer.json`, GoReleaser, `docker-bake.hcl`, a Flatpak manifest |
+| `code` | The program's own code, which sets it for itself or for a process it starts |
+| `test` | The code or the configuration of a test, such as `phpunit.xml` or `pytest_env`. A shell script or a page in a folder of tests is still `script` or `docs` |
+
+**Example.** The shop runs `git clone` with `GIT_TERMINAL_PROMPT=0`, so that Git never asks for a password. No line of
+the shop reads the variable: Git does. Its entry has `read_in` null, a `set_in` with `where: "code"` on the line that sets it,
+and a `what` that names Git. A person who looks for where the shop reads it learns that it does not.
 
 ### The secrets (`real_references.secrets_shape`)
 
 - The schema, the case name and the exact set of fields.
 - A secret has `at` (a `path`, or a `path:line`), the `key` written to the left of the value on that line, a `label`
   of `SECRET_LABELS` (`provider_token`, `chosen_secret`, `placeholder`, `not_secret`: the labels of
-  `benchmarks/secret-detection`), a `carrier` of `SECRET_CARRIERS` (the places of `SET_IN_WHERE`, and `config`,
-  `code`, `test`), a `variable` that is null or a variable of `commands.json`, and a `what`. It may say its
+  `benchmarks/secret-detection`), a `carrier` of `SECRET_CARRIERS` (the values of `where` above), a `variable` that is null or a variable of `commands.json`, and a `what`. It may say its
   `encoding`. No place and key is written twice.
 - The value is never written. A reference to a secret kept elsewhere holds none and has no entry: it is a `set_in`
   of its variable in `commands.json`.
 - `in_pact` says whether Daodan is expected to mask the entry: a `provider_token` anywhere, and a `chosen_secret`
   whose carrier is not `code`, `test` or `docs`. It is computed, not written, so the rule is in one place.
 - A gap has `what` and `why`.
-- In a checkout (`secrets_cited`): the place exists, its line holds the `key`, and no text of the register holds
-  what is to the right of the key when that is 12 characters or more.
+- In a checkout (`secrets_cited`): the place exists, its line holds the `key`, and no `what` or `why` of the register
+  holds what is to the right of the key when that is 12 characters or more. A stand-in that repeats a key, a variable of
+  the register or the name of the case is a name, and is accepted.
+
+**Example.** A test of the shop has `api_token: "api_token"`. The entry names the key `api_token`, which is also the text on
+the right, and is accepted. If its `what` copied a real token of 12 characters or more, the check would refuse it.
 
 ### The layers (`verify_corpus.py`)
 
