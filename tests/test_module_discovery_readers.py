@@ -143,13 +143,18 @@ def test_setup_py_distinguishes_packaging_calls_and_resolves_if_main_constants(t
 
 
 def test_terraform_interpolated_and_null_sources_are_not_treated_as_literals():
-    hcl = ('module "env" {\n  source = "./modules/${var.env}"\n}\n'
-           'module "empty" {\n  source = null\n}\n'
-           'module "net" {\n  source = "./modules/net"\n}\n')
-    [unit] = build_units._terraform(None, "infra/main.tf", hcl)
+    interpolated = 'module "env" {\n  source = "./modules/${var.env}"\n}\n'
+    null_source = 'module "empty" {\n  source = null\n}\n'
+    literal = 'module "net" {\n  source = "./modules/net"\n}\n'
+    [unit] = build_units._terraform(None, "infra/main.tf", interpolated + null_source + literal)
     assert unit["members"] == ["./modules/net"]
     assert unit["path_dependencies"] == [{"name": "net", "path": "infra/modules/net"}]
-    assert len([g for g in unit["gaps"] if g["kind"] == "manifest_partial"]) == 2
+    assert len([g for g in unit["gaps"] if g["kind"] == "manifest_partial"]) == 1
+    for bad in (interpolated, null_source):
+        [bad_unit] = build_units._terraform(None, "infra/main.tf", bad)
+        assert bad_unit["members"] == []
+        assert bad_unit["path_dependencies"] == []
+        assert len([g for g in bad_unit["gaps"] if g["kind"] == "manifest_partial"]) == 1
 
 
 def test_markdown_heading_evidence_ignores_fenced_code_comments():
