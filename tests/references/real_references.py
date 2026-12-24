@@ -178,12 +178,6 @@ def _command_problems(one: dict, units: set, interfaces: set) -> list[str]:
     return problems
 
 
-def _unit_index(modules: list[dict]) -> tuple[dict[str, dict], set[str], set[str]]:
-    """Return `(by_unit_key, unique_aliases, ambiguous_names)` for a case's modules."""
-    by_key, _, accepted, ambiguous = _unit_lookup(modules)
-    return by_key, accepted, ambiguous
-
-
 def _unit_lookup(modules: list[dict]) -> tuple[dict[str, dict], dict[str, str], set[str], set[str]]:
     """Precompute O(1) unit resolution maps `(by_key, ref_to_key, accepted, ambiguous)` once per case.
 

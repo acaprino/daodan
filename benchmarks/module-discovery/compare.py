@@ -365,12 +365,12 @@ def totals(cases: dict) -> dict:
                       "recall": _ratio(edges["correct"], edges["expected"])}}
 
 
-def report(results: Path) -> dict:
+def report(results: Path, *, rows: dict[str, dict[str, list[dict]]] | None = None) -> dict:
     listed = {one["case"]: one["groups"] for one in
               json.loads((HERE / "cases.json").read_text(encoding="utf-8"))["cases"]}
     scope = daodan_families()
     out: dict = {"scope_families": sorted(scope), "modes": {}}
-    for mode, cases in _rows(results).items():
+    for mode, cases in (_rows(results) if rows is None else rows).items():
         done = {}
         for case, rows in sorted(cases.items()):
             graph = json.loads((REPO / "examples" / case / "graph.json").read_text(encoding="utf-8"))

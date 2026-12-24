@@ -4,7 +4,6 @@ Read data only. Do not execute actions or repository commands. The offline contr
 argument vectors separately from the runner's verdict. Non-literal conditions remain unresolved.
 """
 import argparse
-import csv
 import json
 from pathlib import Path
 import sys
@@ -12,6 +11,9 @@ import yaml
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+from _meter import load_pins  # noqa: E402
 
 
 class Workflow(yaml.SafeLoader):
@@ -32,16 +34,15 @@ class Files:
         return {}
 
 
-def cases():
-    with (HERE / "cases.tsv").open(encoding="utf-8") as file:
-        for row in csv.DictReader(file, delimiter="\t"):
-            path = REPO / "examples" / row["case"] / "commands.json"
-            if not path.is_file():
-                continue
-            doc = json.loads(path.read_bytes())
-            if row["commit"] != doc["commit"]:
-                raise ValueError(f"{path}: wrong revision")
-            yield row["case"], row["commit"], [c for c in doc["commands"] if c.get("source") == "ci"]
+def cases(*, include_excluded=False):
+    for case, commit in load_pins(include_excluded=include_excluded).items():
+        path = REPO / "examples" / case / "commands.json"
+        if not path.is_file():
+            continue
+        doc = json.loads(path.read_bytes())
+        if commit != doc["commit"]:
+            raise ValueError(f"{path}: wrong revision")
+        yield case, commit, [c for c in doc["commands"] if c.get("source") == "ci"]
 
 
 def read(document, rel, reader):

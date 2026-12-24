@@ -73,7 +73,7 @@ def partial_copy(manifest, language):
 
 
 def measure(source):
-    item, = (r for r in native.sample().values() if r["commit"] == source["commit"] and r["calls"])
+    item = native.select_case(source, require_calls=True)
     case, commit = item["case"], item["commit"]
     work = Path("/work")
     project, out = work / "project", work / case

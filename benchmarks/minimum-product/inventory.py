@@ -2,83 +2,90 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import json
-from pathlib import Path
-import subprocess
+from pathlib import Path, PurePosixPath
 import sys
 import tempfile
 from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-sys.path[:0] = [str(REPO), str(HERE.parent / "module-discovery")]
+sys.path[:0] = [str(HERE), str(REPO), str(HERE.parent / "module-discovery")]
 
-import discovery  # noqa: E402
-from daodan.core import file_inventory, tree_scope  # noqa: E402
+from _meter import git, load_pins, load_tsv, open_verified_snapshot, pinned_checkout, put  # noqa: E402,F401
+from daodan.core import file_inventory  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
-
-def git(root, *args):
-    return subprocess.check_output(["git", *tree_scope.GIT_OPTIONS, "-C", str(root), *args], timeout=60)
+SECOND_WALK_CHANGES = frozenset({"rename", "removed", "attributed"})
+SYNTHETIC_UNTRACKED = {
+    "ignored": b"APP_PASSWORD=fictional-example-only\n",
+    "private": b"APP_PASSWORD=fictional-example-only\n",
+    "sibling": b"def helper(): pass\n",
+    "untracked": b"def helper(): pass\n",
+    "translation": b'<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE TS>\n<TS version="2.1"/>\n',
+}
 
 
 def table(name):
-    with (HERE / name).open(encoding="utf-8") as file:
-        return list(csv.DictReader(file, delimiter="\t"))
+    return load_tsv(name)
 
 
-def put(root, path, data):
-    target = root / path
+def append_bytes(root, rel, data):
+    target = root / rel
     target.parent.mkdir(exist_ok=True, parents=True)
-    target.write_bytes(data)
-
-
-def pinned_checkout(directory, case, commit):
-    checkout = directory / f"{case}-{commit[:8]}"
-    if not checkout.exists():
-        source = json.loads((REPO / "examples" / case / "source.json").read_bytes())
-        discovery.checkout(checkout, {"repo": source["repo"], "commit": commit})
-    if git(checkout, "rev-parse", "HEAD").decode().strip() != commit:
-        raise ValueError(f"{case}: wrong checkout at {checkout}")
-    return checkout
+    existing = target.read_bytes() if target.exists() else b""
+    target.write_bytes(existing + data)
 
 
 def prepare(root, checkout, commit, cases):
+    """Build one disposable Git tree solely from declarative `inventory.tsv` rows."""
     git(root, "init", "-q")
+    gitignore_lines = None
     for row in cases:
-        if row["change"] in {"original", "unreadable"}:
-            path = row["path"]
+        change, path = row["change"], row["path"]
+        if change in {"original", "unreadable"}:
             put(root, path, git(checkout, "show", f"{commit}:{path}"))
-    if cases[0]["case"] == "normcap":
-        # Extract just the .env rule. The original also ignores build/, an independent control here.
-        rules = git(checkout, "show", f"{commit}:.gitignore").splitlines()
-        if b".env" not in rules:
-            raise ValueError("the reference no longer ignores .env")
-        put(root, ".gitignore", b".env\n")
-        put(root, ".gitattributes", b"src/build -linguist-vendored\nsrc/build/** -linguist-vendored\n")
-        put(root, "src/build/release.py", b"release = 1\n")
+        elif change == "ignored":
+            if gitignore_lines is None:
+                gitignore_lines = set(git(checkout, "show", f"{commit}:.gitignore").splitlines())
+            if path.encode() not in gitignore_lines:
+                raise ValueError(f"{row['case']}: reference .gitignore no longer ignores {path}")
+            append_bytes(root, ".gitignore", f"{path}\n".encode())
+        elif change == "tracked":
+            parent = PurePosixPath(path).parent.as_posix()
+            if parent and parent != ".":
+                append_bytes(root, ".gitattributes", f"{parent} -linguist-vendored\n{parent}/** -linguist-vendored\n".encode())
+            put(root, path, b"release = 1\n")
     git(root, "add", "-f", ".")
-    if cases[0]["case"] == "normcap":
-        for path in (".env", "private.env"):
-            put(root, path, b"APP_PASSWORD=fictional-example-only\n")
-        for path in ("src/build/helper.py", "untracked/build/helper.py"):
-            put(root, path, b"def helper(): pass\n")
-    if cases[0]["case"] == "geolibre":
-        put(root, "i18n/it.ts", b'<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE TS>\n<TS version="2.1"/>\n')
+    for row in cases:
+        if (content := SYNTHETIC_UNTRACKED.get(row["change"])) is not None:
+            put(root, row["path"], content)
+
+
+def exclusion_why(excluded, path):
+    """Prefer an exact path match; otherwise return the deepest enclosing directory prefix."""
+    for entry in excluded:
+        if entry["path"] == path:
+            return entry["why"]
+    prefixes = [entry for entry in excluded if entry["path"].endswith("/") and path.startswith(entry["path"])]
+    return max(prefixes, key=lambda entry: len(entry["path"]))["why"] if prefixes else "-"
 
 
 def measure(root, cases, commit, second):
     if second:
         for row in cases:
             if row["change"] == "rename":
-                (root / "normcap/__init__.py").rename(root / row["path"])
+                source = row.get("source")
+                if not source or source == "-":
+                    raise ValueError(f"{row['case']}: rename row {row['path']} requires a source path")
+                (root / source).rename(root / row["path"])
             if row["change"] == "attributed":
-                put(root, ".gitattributes", (row["path"] + " linguist-generated\n").encode())
+                append_bytes(root, ".gitattributes", (row["path"] + " linguist-generated\n").encode())
+    unreadable = {root / row["path"] for row in cases if row["change"] == "unreadable"}
     read = file_inventory.confinement.read_source
 
     def selective_read(base, path, *args, **kwargs):
-        if path == root / "normcap/app.py":
+        if path in unreadable:
             raise PermissionError("fixture")
         return read(base, path, *args, **kwargs)
 
@@ -90,11 +97,8 @@ def measure(root, cases, commit, second):
 
 def compare(store, cases, commit, second=None):
     """With a saved project snapshot only unmodified rows are comparable."""
-    with open_snapshot(store) as data:
-        if second is None:
-            revision = data.get("git") or {}
-            if revision.get("commit") != commit[:12] or revision.get("dirty") is not False:
-                raise ValueError(f"{store}: need the clean reference at {commit}")
+    ctx = open_verified_snapshot(store, commit, dirty=False) if second is None else open_snapshot(store)
+    with ctx as data:
         files = dict(data.iter_listed())
         excluded = data["excluded"]
         gaps = {gap["path"]: gap["kind"] for gap in data.get("gaps", [])}
@@ -102,11 +106,10 @@ def compare(store, cases, commit, second=None):
         if second is None:
             if row["change"] != "original":
                 continue
-        elif (row["change"] in {"rename", "removed", "attributed"}) != second:
+        elif (row["change"] in SECOND_WALK_CHANGES) != second:
             continue
         path = row["path"]
-        why = next((e["why"] for e in excluded if e["path"] == path or
-                    (e["path"].endswith("/") and path.startswith(e["path"]))), "-")
+        why = exclusion_why(excluded, path)
         observed = ["yes" if path in files else "no", files.get(path, {}).get("language") or "-", why,
                     gaps.get(path, "-")]
         expected = [row[k] for k in ("row", "language", "excluded", "gap")]
@@ -123,7 +126,7 @@ def main():
     if args.checkouts:
         args.checkouts.mkdir(exist_ok=True, parents=True)
     cases = table("inventory.tsv")
-    pins = {row["case"]: row["commit"] for row in table("cases.tsv") if row["languages"] != "-"}
+    pins = load_pins()
     for case in sorted({row["case"] for row in cases}):
         rows = [row for row in cases if row["case"] == case]
         commit = pins[case]
@@ -140,7 +143,8 @@ def main():
             root = Path(work).resolve() / case
             root.mkdir()
             prepare(root, checkout, commit, rows)
-            for second in (False, True):
+            walks = (False, True) if any(row["change"] in SECOND_WALK_CHANGES for row in rows) else (False,)
+            for second in walks:
                 for record in measure(root, rows, commit, second):
                     print(json.dumps(record))
 

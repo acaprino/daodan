@@ -8,6 +8,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 CASES = HERE / "build-tool-cases.json"
+BUNDLE_TECHNOLOGIES = frozenset(json.loads((HERE / "review.json").read_bytes()).get("bundle_technologies", ()))
 sys.path.insert(0, str(HERE.parents[1]))
 
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
@@ -26,7 +27,7 @@ def inputs(folder, name, project):
     return paths, packages, {item["id"] for item in stack["found"]}
 
 
-def observe(project, row, value=None):
+def observe(project, row, value=None, *, require_line=None):
     path, line = row["sites"][0].rsplit(":", 1)
     if not project["inventory"].get(path):
         return "outside inventory"
@@ -41,8 +42,8 @@ def observe(project, row, value=None):
     # One manifest may already identify this technology through a different package.
     if value is not None:
         return "found" if any(s["value"] == value for s in row["signs"]) else "missing value"
-    # Xcode's evidence is the project bundle path itself.
-    if row["technology"] != "xcode" and not any(s["line"] == int(line) for s in row["signs"]):
+    need_line = (row["technology"] not in BUNDLE_TECHNOLOGIES) if require_line is None else require_line
+    if need_line and not any(s["line"] == int(line) for s in row["signs"]):
         return "wrong line"
     return "found"
 

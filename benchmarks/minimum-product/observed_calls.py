@@ -123,7 +123,7 @@ def measure(source):
     import discovery
     from daodan.core import container_runner, egress, modules, node_preparation, pipeline, snapshot, stack_recognition
 
-    item, = (one for one in native.sample().values() if one["commit"] == source["commit"])
+    item = native.select_case(source, require_calls=True)
     project, out = Path("/work/project"), Path("/work/evidence")
     out.mkdir(parents=True)
     discovery.checkout(project, source)

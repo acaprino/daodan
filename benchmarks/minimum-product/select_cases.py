@@ -18,7 +18,10 @@ def selection():
         prefix = f"{BASE}:examples/{slug}/"
         modules = json.loads(git("show", prefix + "graph.json"))["modules"]
         source = json.loads(git("show", prefix + "source.json"))
-        languages = {ALIASES.get(lang, lang) for module in modules for lang in module["languages"]}
+        languages = {
+            ALIASES.get(lang.strip().casefold(), lang.strip().casefold())
+            for module in modules for lang in module["languages"]
+        }
         yield slug, source["commit"], ",".join(sorted(languages & LANGUAGES)) or "-"
 
 

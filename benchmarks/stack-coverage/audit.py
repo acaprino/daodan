@@ -134,6 +134,9 @@ def history(files: dict, pins: dict) -> dict:
 
 def references(files: dict, entries: dict, pins: dict, policy: dict) -> tuple[dict, dict, dict, dict]:
     aliases = policy["aliases"]
+    contextual = policy.get("contextual_aliases", {})
+    format_aliases = policy.get("format_aliases", {})
+    non_formats = set(policy.get("non_format_candidates", ()))
     ids = {key.casefold(): key for key in entries}
     names = defaultdict(set)
     for key, entry in entries.items():
@@ -150,16 +153,13 @@ def references(files: dict, entries: dict, pins: dict, policy: dict) -> tuple[di
         key = raw if field in {"system", "external_id"} else aliases.get(label, ids.get(label))
         if not key and len(names[label]) == 1:
             key = next(iter(names[label]))
-        if label in {"sqlx", "wiremock"}:
-            suffix = {"cargo": "rust" if label == "sqlx" else "rs", "go": "go",
-                      "gradle": "java", "maven": "java"}.get(tool)
-            if f"{label}-{suffix}" in entries:
-                key = f"{label}-{suffix}"
+        if (mapped := contextual.get(label, {}).get(tool)) and mapped in entries:
+            key = mapped
         key = key or "candidate:" + label
         if field in {"format", "language"}:
-            if label == "vue":
-                key = "vuejs"
-            elif key.startswith("candidate:") and label != "nix":
+            if label in format_aliases:
+                key = format_aliases[label]
+            elif key.startswith("candidate:") and label not in non_formats:
                 key = "format:" + label
         spellings[key].add(raw)
         if tool:

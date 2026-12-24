@@ -6,11 +6,12 @@ import pytest
 
 from inventory import REPO, table
 
-CASES = sorted({row["case"] for row in table("flows.tsv")})
+FLOWS = table("flows.tsv")
+CASES = sorted({row["case"] for row in FLOWS})
 
 
 def steps(case):
-    return [row for row in table("flows.tsv") if row["case"] == case]
+    return [row for row in FLOWS if row["case"] == case]
 
 
 @pytest.mark.parametrize("case", CASES)

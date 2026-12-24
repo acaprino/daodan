@@ -167,17 +167,8 @@ def test_a_failed_ci_package_does_not_cancel_the_tests(monkeypatch):
     from daodan.core import container, preparation
     monkeypatch.setattr(system_packages, "UPDATE", "true")
     monkeypatch.setattr(system_packages, "install", lambda names: "false")
-    with fake_engine() as (kit, case):
-        patched = kit.FAKE_CLI.replace(
-            '    elif command[:1] == ["exit"]:',
-            '    elif command[:1] == ["sh"] and any("@@daodan-apt-" in word for word in command):\n'
-            '        import subprocess\n'
-            '        script = next(word for word in command if "@@daodan-apt-" in word)\n'
-            '        sys.exit(subprocess.run(["sh", "-c", script, "sh", "true"], timeout=10).returncode)\n'
-            '    elif command[:1] == ["exit"]:')
-        if patched == kit.FAKE_CLI:
-            pytest.fail("setup: the fake engine's script changed; the APT failure cannot be simulated")
-        case.fake.write_text(patched, encoding="utf-8")
+    with fake_engine() as (_kit, case):
+        (case.state / "run-apt-wrapper").write_text("", encoding="utf-8")
         step = {"declared_in": "w.yml#jobs.t.steps.1", "cwd": ".", "packages": ["libgl1-mesa-glx"]}
         with container.beside([], {}, [step]) as said:
             result = case.run_operation(["sleep", "0"], image=preparation.IMAGE, prepare=["exit", "0"])

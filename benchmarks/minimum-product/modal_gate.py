@@ -16,7 +16,7 @@ import native  # noqa: E402
 REMOTE = "/repo/benchmarks/minimum-product"
 image = modal_discovery.image.add_local_file(HERE.parent / "module-runtime" / "observer_suites.py",
                                              "/repo/benchmarks/module-runtime/observer_suites.py", copy=True)
-for name in ("native.py", "edited_calls.py", "observed_calls.py", "calls.py", "entry_measure.py",
+for name in ("_meter.py", "native.py", "edited_calls.py", "observed_calls.py", "calls.py", "entry_measure.py",
              "cases.tsv", "entries.tsv", "calls.tsv"):
     image = image.add_local_file(HERE / name, f"{REMOTE}/{name}", copy=True)
 app = modal.App("daodan-w1", image=image)
@@ -39,10 +39,12 @@ def main(out: str, only: str = "", edited: bool = False, observed: bool = False,
     folder = Path(out) / revision
     if mode:
         folder /= f"{mode}-{test_seconds}s" if test_seconds else mode
-        # Start the longest W1 jobs first. Keep each project's one hour inclusive of VM shutdown.
+        # Start the longest W1 jobs first (max across retries; unknown cases last).
         baseline = (HERE / "results/native.jsonl").read_bytes().splitlines()
-        seconds = {row["case"]: row["vm_seconds"] for row in map(json.loads, baseline)}
-        cases.sort(key=lambda item: -seconds[item["case"]])
+        seconds = {}
+        for row in map(json.loads, baseline):
+            seconds[row["case"]] = max(seconds.get(row["case"], 0), row.get("vm_seconds", 0))
+        cases.sort(key=lambda item: -seconds.get(item["case"], 0))
     folder.mkdir(parents=True, exist_ok=True)
     boxes = modal.App.lookup("daodan-w1-vms", create_if_missing=True)
     mounted = image.env({"KIRI_OBSERVED_TEST_SECONDS": str(test_seconds)}) if test_seconds else image

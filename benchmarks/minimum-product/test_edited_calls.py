@@ -27,10 +27,10 @@ def test_the_ten_pinned_pairs_shift_without_relabelling_their_targets():
 
 def test_native_and_partial_views_are_bound_to_the_same_edit(tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "tests"))
-    from test_codebase_map_edge_view import ImplementationTests, end, write_answers
+    from edge_view_helpers import IMPLEMENTATION_SOURCES, end, write_answers
 
     project = tmp_path / "source"
-    for rel, text in ImplementationTests.SOURCES.items():
+    for rel, text in IMPLEMENTATION_SOURCES.items():
         path = project / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
@@ -155,11 +155,12 @@ def test_the_graph_keeps_each_saved_answer_and_chooses_no_candidate():
 
 
 def test_the_graph_replay_reads_a_pinned_commit_and_reports_what_each_site_keeps(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "tests"))
     import graph_calls
-    from test_codebase_map_edge_view import ImplementationTests
+    from edge_view_helpers import IMPLEMENTATION_SOURCES
 
     source = tmp_path / "source"
-    for rel, text in ImplementationTests.SOURCES.items():
+    for rel, text in IMPLEMENTATION_SOURCES.items():
         graph_calls.put(source, rel, text.encode())
 
     def git(*args):
@@ -179,7 +180,7 @@ def test_the_graph_replay_reads_a_pinned_commit_and_reports_what_each_site_keeps
     assert still_open["status"] == "uncertain" and len(still_open["candidates"]) == 1
     assert row["simulated"]["open_unchanged"] and [edge["status"] for edge in row["simulated"]["added"]] == ["observed"]
 
-    original = ImplementationTests.SOURCES["app/use.ts"].encode()
+    original = IMPLEMENTATION_SOURCES["app/use.ts"].encode()
     record = {"case": "sample", "commit": commit, "edits": {"app/use.ts": hashlib.sha256(b"\n" + original).hexdigest()},
               "calls": [{**call, "admissible_or_examples": "app/web.ts:3"}]}
     trace = {"line": 4, "column": 11, "events": 1, "observer": "recorder", "targets": ["app/web.ts:3"]}

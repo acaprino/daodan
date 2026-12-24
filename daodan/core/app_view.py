@@ -691,40 +691,19 @@ def flows_list(envelope: dict, profile: str | None = None) -> dict:
             **({"profiles": profs} if profs else {})}
 
 
-def flow(
+def _flow_context(
     envelope: dict,
-    ref: str,
     groups: tuple = (),
     symbols_of=None,
     profile: str | None = None,
     natures: list | None = None,
     mode: str = "highlight",
 ) -> dict:
-    """The envelope's flow `ref` step by step with `groups` open in place (`_open`, as `view` opens them).
-
-    Each step, in the order the flow was followed (`n`), goes from `source` to `target` as the graph shows its ends
-    now (a symbol's file, a file's closed group; the same node at both ends is a step inside it), names the step that
-    reached its source (`parent`, none from the entry), and keeps the arc it was (`relation`: ends, type, origin,
-    site) and its site (`proof`, plus any profile configuration site). A step carries `profile` only where a
-    profile source establishes it, and `condition` where that source or a reference gives one; common steps omit both
-    keys. In a flow whose succession was read in the
-    source, `next` lists what follows a step (`to`, `site`, and `when`, `else` or the `gap` of an unknown condition),
-    is empty where the flow ends and absent where nobody verified it, and `parent` is the first step that leads to it.
-    With `profile`, selects the matching profile variant (or filters steps to common + `profile`); without `profile`, returns all profiles' steps together with any
-    `variants` and `divergences`. With `natures` and `mode="hide"`, `step["edge"]` resolves onto the projected `via`
-    arrow of the hidden-node view. Each closed node the flow crosses (`groups`) lists where it enters (`entries`) and
-    leaves (`exits`): the step and its end inside. A closed group summarises its arrows, and reads as a path from what
-    enters it to what it reaches: `to_prove` lists each such path (a step of the flow into the group, then an arc of
-    the envelope's flows out of it) where no arc inside the group joins the end entered to the end that leaves, the
-    rule of `system_levels._contract`; with one such arc the flow follows it and the path is its steps."""
-    from daodan.core.visual import _site
+    """Precompute shared graph opening, edge indexes and flow step pool once across flows of one envelope."""
     profile = _check_profile(profile)
     if mode not in MODES:
         raise ValueError(f"mode is one of {', '.join(MODES)}")
     asked = None if natures is None else natures_asked(natures)
-    found = next((item for item in envelope.get("flows", []) if item["ref"] == ref), None)
-    if found is None:
-        raise ValueError(f"the run has no flow {json.dumps(ref, ensure_ascii=False)}")
     include_ui = _has_persone(envelope)
     _, entities, _, nodes, owner, holder, opened, read = _open(
         envelope, groups, symbols_of, include_ui=include_ui
@@ -748,6 +727,81 @@ def flow(
         for h_edge in hide_edges:
             for part in h_edge.get("steps") or ():
                 projected_map[part["id"]].append(h_edge)
+    pool = list({
+        (item["source"], item["target"], item["type"], item["site"], item.get("profile")): item
+        for other in envelope.get("flows", []) for item in other["steps"]
+        if (profile is None or item.get("profile") in (None, profile)) and not edge_view.uncertainty(item)
+    }.values())
+    flows_by_ref = {item["ref"]: item for item in envelope.get("flows", [])}
+    return {
+        "profile": profile, "nodes": nodes, "owner": owner, "ends": ends, "by_ends": by_ends,
+        "projected_map": projected_map, "visible_edge_ids": visible_edge_ids,
+        "pool": pool, "flows_by_ref": flows_by_ref,
+    }
+
+
+def flows_all(
+    envelope: dict,
+    groups: tuple = (),
+    symbols_of=None,
+    profile: str | None = None,
+    natures: list | None = None,
+    mode: str = "highlight",
+) -> list[dict]:
+    """Project every flow in `envelope`, computing `_open`, edge indexes and the shared step pool once."""
+    ctx = _flow_context(envelope, groups, symbols_of, profile, natures, mode)
+    return [flow(envelope, item["ref"], groups, symbols_of, profile, natures, mode, _context=ctx)
+            for item in envelope.get("flows", [])]
+
+
+def flow(
+    envelope: dict,
+    ref: str,
+    groups: tuple = (),
+    symbols_of=None,
+    profile: str | None = None,
+    natures: list | None = None,
+    mode: str = "highlight",
+    *,
+    _context: dict | None = None,
+) -> dict:
+    """The envelope's flow `ref` step by step with `groups` open in place (`_open`, as `view` opens them).
+
+    Each step, in the order the flow was followed (`n`), goes from `source` to `target` as the graph shows its ends
+    now (a symbol's file, a file's closed group; the same node at both ends is a step inside it), names the step that
+    reached its source (`parent`, none from the entry), and keeps the arc it was (`relation`: ends, type, origin,
+    site) and its site (`proof`, plus any profile configuration site). A step carries `profile` only where a
+    profile source establishes it, and `condition` where that source or a reference gives one; common steps omit both
+    keys. In a flow whose succession was read in the
+    source, `next` lists what follows a step (`to`, `site`, and `when`, `else` or the `gap` of an unknown condition),
+    is empty where the flow ends and absent where nobody verified it, and `parent` is the first step that leads to it.
+    With `profile`, selects the matching profile variant (or filters steps to common + `profile`); without `profile`, returns all profiles' steps together with any
+    `variants` and `divergences`. With `natures` and `mode="hide"`, `step["edge"]` resolves onto the projected `via`
+    arrow of the hidden-node view. Each closed node the flow crosses (`groups`) lists where it enters (`entries`) and
+    leaves (`exits`): the step and its end inside. A closed group summarises its arrows, and reads as a path from what
+    enters it to what it reaches: `to_prove` lists each such path (a step of the flow into the group, then an arc of
+    the envelope's flows out of it) where no arc inside the group joins the end entered to the end that leaves, the
+    rule of `system_levels._contract`; with one such arc the flow follows it and the path is its steps."""
+    from daodan.core.visual import _site
+    if _context is None:
+        profile = _check_profile(profile)
+        if mode not in MODES:
+            raise ValueError(f"mode is one of {', '.join(MODES)}")
+        if not any(item["ref"] == ref for item in envelope.get("flows", [])):
+            raise ValueError(f"the run has no flow {json.dumps(ref, ensure_ascii=False)}")
+        ctx = _flow_context(envelope, groups, symbols_of, profile, natures, mode)
+    else:
+        ctx = _context
+        profile = ctx["profile"]
+    found = ctx["flows_by_ref"].get(ref)
+    if found is None:
+        raise ValueError(f"the run has no flow {json.dumps(ref, ensure_ascii=False)}")
+    nodes = ctx["nodes"]
+    owner = ctx["owner"]
+    ends = ctx["ends"]
+    by_ends = ctx["by_ends"]
+    projected_map = ctx["projected_map"]
+    visible_edge_ids = ctx["visible_edge_ids"]
 
     def seen(end: str) -> str:
         if end in owner or not end.startswith("symbol:"):
@@ -802,9 +856,7 @@ def flow(
                 first.setdefault(follower["to"], item["step"])
         for step in steps:
             step["parent"] = first.get(step["n"])
-    pool = list({(item["source"], item["target"], item["type"], item["site"], item.get("profile")): item
-                 for other in envelope.get("flows", []) for item in other["steps"]
-                 if (profile is None or item.get("profile") in (None, profile)) and not edge_view.uncertainty(item)}.values())
+    pool = ctx["pool"]
     to_prove = []
     for group in sorted(crossed):
         inner = {end for item in pool for end in (item["source"], item["target"]) if seen(end) == group}

@@ -147,12 +147,15 @@ def test_pinned_matrix_labels_retain_the_previous_ci_declarations(evaluate, monk
     }
     assert found == set(recorded)
     conditional = {(case, index) for (case, _), index in recorded.items()}
-    old = {(r["case"], i) for r in records("ci-before.jsonl") for i in r.get("matched", [])}
-    strict = {(r["case"], i) for r in records("ci-after.jsonl") for i in r.get("matched", []) + r.get("sites", [])}
-    assert len(old) == 197 and len(strict) == 1303
+    in_scope = {case for case, _ in labels}
+    before_rows, after_rows = records("ci-before.jsonl"), records("ci-after.jsonl")
+    assert all(r["case"] in in_scope for r in before_rows + after_rows + samples)
+    old = {(r["case"], i) for r in before_rows for i in r.get("matched", [])}
+    strict = {(r["case"], i) for r in after_rows for i in r.get("matched", []) + r.get("sites", [])}
+    assert len(old) == 197 and len(strict) == 1299
     assert old - strict == {("indicatif", 1)}
     combined = strict | conditional
-    assert old <= combined and len(combined) == 1317
+    assert old <= combined and len(combined) == 1313
 
 
 # ------------------------------------------------------------------------------------------------ runners

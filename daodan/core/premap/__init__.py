@@ -424,8 +424,11 @@ def _run_facts(record: dict, context: Context, reported: list[dict]) -> list[dic
     """Each unit's `run`: whether its model or index runs project code, and why; and the gap of what Daodan
     reads without running it."""
     gaps = []
-    # Keep the specific declaration that computes its dependencies. One source and remedy per finding.
-    requirements = {gap["path"]: gap for gap in reported if gap.get("cause") == "computed requirements"}
+    # Keep any specific `not_executed` finding already reported on a file. One source and remedy per finding.
+    not_executed: dict[str, list[dict]] = {}
+    for gap in reported:
+        if gap.get("kind") == "not_executed" and gap.get("path"):
+            not_executed.setdefault(gap["path"], []).append(gap)
     for unit in record["units"]:
         why = EXECUTES.get(unit["kind"])
         unit["run"] = {"executes_project_code": bool(why),
@@ -438,8 +441,9 @@ def _run_facts(record: dict, context: Context, reported: list[dict]) -> list[dic
                                    "generates and the cfg flags it sets are unknown"})
         setup = modules._join(unit["root"], "setup.py")
         if unit["kind"] == "python-project" and setup in context.inventory.headers:
-            if setup in requirements:
-                requirements[setup].setdefault("unit", name)
+            if setup in not_executed:
+                for gap in not_executed[setup]:
+                    gap.setdefault("unit", name)
                 continue
             gaps.append({"kind": "not_executed", "unit": name, "path": setup, "source": RULE,
                          "cause": "setup.py requires execution for dynamic metadata",

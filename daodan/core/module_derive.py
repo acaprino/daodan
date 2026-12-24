@@ -761,18 +761,29 @@ def _workspace_family(workspace: dict) -> str:
 
 
 def package_scopes(modules, packages) -> dict[tuple[str, str, str], dict[str, dict]]:
-    """A shared declaration can serve several modules. Match its explicit roots, never guess between colocated units."""
-    roots, scopes = {}, {}
+    """A shared declaration can serve several modules. Match its most specific owning root, never guess between colocated units."""
+    roots: dict[str, list[tuple[str, tuple[str, ...]]]] = {}
+    scopes = {}
     for module in modules:
         if module["provenance"] in PHYSICAL:
+            excluded = tuple(module.get("excluded") or ())
             for root in module["paths"]:
-                roots.setdefault(root, set()).add(module["id"])
+                roots.setdefault(PurePosixPath(root).as_posix(), []).append((module["id"], excluded))
     for package in packages:
         if "root" not in package:
             continue
         site = package["declared_in"]
         owners = scopes.setdefault((package["ecosystem"], package["name"], site.partition("#")[0]), {})
-        ids = roots.get(package["root"], ())
+        folder = PurePosixPath(package["root"]).as_posix()
+        ids: set[str] = set()
+        for candidate in (folder, *(parent.as_posix() for parent in PurePosixPath(folder).parents)):
+            entries = roots.get(candidate)
+            if not entries:
+                continue
+            matched = {ident for ident, excluded in entries if not any(inside(folder, ex) for ex in excluded)}
+            if matched:
+                ids = matched
+                break
         if len(ids) == 1:
             ident = next(iter(ids))
             if ident not in owners or owners[ident].get("optional"):

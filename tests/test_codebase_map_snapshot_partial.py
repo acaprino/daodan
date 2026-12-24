@@ -12,44 +12,12 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from daodan.core import code_graph  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
-
-XMLTEST = """#include <cstdio>
-int helper(int v) { return v; }
-int main() {
-    int a = helper(1);
-    printf( "Error opening test file.\\n"
-            "Is your working directory right?\\n"
-    #if defined( _MSC_VER )
-            "In Visual Studio set the working directory\\n"
-    #endif
-          );
-    int b = helper(2);
-    return a + b;
-}
-"""
-# Per language: a file, the line of a call before its syntax error, the error's line, a call after it.
-BROKEN = {
-    "cpp": ("main.cpp", XMLTEST, 4, 5, 11),  # tree-sitter reads the `#if` and fails on the call around it
-    "c": ("main.c", XMLTEST.replace("<cstdio>", "<stdio.h>"), 4, 5, 11),
-    "javascript": ("a.js", "function ok() { return 1; }\nconst a = ok();\nconst broken = (1 + );\nconst b = ok();\n",
-                   2, 3, 4),
-    "typescript": ("a.ts", "function ok(): number { return 1; }\nconst a = ok();\nconst broken: number = (1 + );\n"
-                           "const b = ok();\n", 2, 3, 4),
-    "go": ("main.go", "package main\n\nfunc ok() int { return 1 }\n\nfunc main() {\n\ta := ok()\n\tb := (1 + )\n"
-                      "\tc := ok()\n\t_ = a + b + c\n}\n", 6, 7, 8),
-    "rust": ("main.rs", "fn ok() -> i32 { 1 }\nfn main() {\n    let a = ok();\n    let b = (1 + );\n"
-                        "    let c = ok();\n}\n",
-             3, 4, 5),
-    "java": ("A.java", "class A {\n    int ok() { return 1; }\n    void run() {\n        int a = ok();\n"
-                       "        int b = (1 + );\n        int c = ok();\n    }\n}\n", 4, 5, 6),
-    "csharp": ("A.cs", "class A {\n    int Ok() { return 1; }\n    void Run() {\n        int a = Ok();\n"
-                       "        int b = (1 + );\n        int c = Ok();\n    }\n}\n", 4, 5, 6),
-    "kotlin": ("A.kt", "fun ok(): Int = 1\nfun run() {\n    val a = ok()\n    val b = (1 + )\n    val c = ok()\n}\n",
-               3, 4, 5),
-}
+from partial_fixtures import BROKEN, XMLTEST  # noqa: E402
 
 
 def _called(payload: dict, line: int) -> bool:

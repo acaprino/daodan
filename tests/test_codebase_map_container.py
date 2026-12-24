@@ -138,6 +138,11 @@ elif verb == "start":
     elif command[:1] == ["flood"]:  # a project that prints in a loop
         for _ in range(int(command[1])):
             sys.stdout.write("x" * 1023 + "\n")
+    elif (command[:1] == ["sh"] and (state / "run-apt-wrapper").is_file()
+          and any("@@daodan-apt-" in word for word in command)):
+        import subprocess
+        script = next(word for word in command if "@@daodan-apt-" in word)
+        sys.exit(subprocess.run(["sh", "-c", script, "sh", "true"], timeout=10).returncode)
     elif command[:1] == ["exit"]:
         sys.exit(int(command[1]))
     elif command[:1] == ["python3"]:  # a script of Daodan's (the reader of the .env files), run for real in /work

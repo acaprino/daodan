@@ -11,14 +11,14 @@ import tempfile
 from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parents[1] / "tests")]
+sys.path[:0] = [str(HERE), str(HERE.parents[1]), str(HERE.parents[1] / "tests")]
 
 from calls import labelled_site  # noqa: E402
-from inventory import git, pinned_checkout, put  # noqa: E402
+from _meter import git, pinned_checkout, put  # noqa: E402
 from edited_calls import shifted  # noqa: E402
 from daodan.core import code_graph, edge_store, edge_view, engine_pass, flows, node_model, semantic_store, snapshot  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
-from test_codebase_map_edge_view import end, write_answers  # noqa: E402
+from edge_view_helpers import end, write_answers  # noqa: E402
 
 RECORDED = HERE / "results" / "native-edited.jsonl"
 OBSERVATIONS = RECORDED.with_name("observed-calls.jsonl")
@@ -30,10 +30,14 @@ def place(location):
 
 
 def declared(store, call):
-    """The declarations a labelled call can name, by location. Go keeps the receiver in the name."""
-    return {f"{path}:{line}": (identity, name) for identity, path, name, line in
-            store.connection.execute("SELECT id,file,name,l0 FROM sem_declarations WHERE kind IN ('function','method')")
-            if name.rpartition(".")[2] == call["call"]}
+    """The declarations a labelled call can name, by location. Handles Go (`T.M`) and C++ (`T::M`) qualifiers."""
+    callee = call["call"]
+    return {
+        f"{path}:{line}": (identity, name)
+        for identity, path, name, line in
+        store.connection.execute("SELECT id,file,name,l0 FROM sem_declarations WHERE kind IN ('function','method')")
+        if name == callee or name.endswith("." + callee) or name.endswith("::" + callee)
+    }
 
 
 def replay(manifest, call):

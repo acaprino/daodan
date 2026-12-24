@@ -564,13 +564,6 @@
 {"case": "wallabag", "expected": [8], "matched": [], "path": ".github/workflows/coding-standards.yml", "sites": [8], "state": "read"}
 {"case": "wger", "expected": [0, 1, 2, 3], "matched": [], "path": ".github/workflows/ci.yml", "sites": [0, 3], "state": "read"}
 {"case": "whisper-webui", "expected": [0, 1, 2, 3, 4, 5], "matched": [0, 2], "path": ".github/workflows/ci.yml", "sites": [0, 1, 2, 3, 4], "state": "read"}
-{"case": "wikipedia-ios", "expected": [0, 1], "path": ".github/actions/prepare-simulator/action.yml", "state": "other-source"}
-{"case": "wikipedia-ios", "expected": [2, 3, 4, 5, 6, 7, 8], "path": ".github/actions/unit-test-scheme/action.yml", "state": "other-source"}
-{"case": "wikipedia-ios", "expected": [9], "matched": [], "path": ".github/workflows/run_ui_tests.yml", "sites": [], "state": "read"}
-{"case": "wikipedia-ios", "expected": [10], "matched": [], "path": ".github/workflows/run_saved_ui_tests.yml", "sites": [], "state": "read"}
-{"case": "wikipedia-ios", "expected": [11], "matched": [], "path": ".github/workflows/run_e2e_ui_tests.yml", "sites": [], "state": "read"}
-{"case": "wikipedia-ios", "expected": [12, 13], "matched": [], "path": ".github/workflows/run_full_ui_test_plan.yml", "sites": [], "state": "read"}
-{"case": "wikipedia-ios", "expected": [14], "matched": [], "path": ".github/workflows/strict_concurrency_check.yml", "sites": [], "state": "read"}
 {"case": "winui-gallery", "expected": [0, 1, 2, 3], "path": ".pipelines/azure-pipelines.yml", "state": "other-source"}
 {"case": "workbench-gtk", "expected": [0, 1, 2], "matched": [], "path": ".github/workflows/CI.yaml", "sites": [0, 1, 2], "state": "read"}
 {"case": "yaak", "expected": [0, 1, 2, 3, 4, 5, 6], "matched": [4], "path": ".github/workflows/ci.yml", "sites": [0, 1, 2, 3, 4, 5, 6], "state": "read"}
@@ -583,7 +576,4 @@
 {"case": "youtube-downloader", "expected": [0, 1], "matched": [], "path": ".github/workflows/main.yml", "sites": [0], "state": "read"}
 {"case": "zlib", "expected": [0, 1, 2, 3], "matched": [], "path": ".github/workflows/cmake.yml", "sites": [], "state": "read"}
 {"case": "zlib", "expected": [4, 5, 6, 7, 8], "matched": [], "path": ".github/workflows/configure.yml", "sites": [], "state": "read"}
-{"case": "zls", "expected": [0, 1], "matched": [], "path": ".github/workflows/main.yml", "sites": [0, 1], "state": "read"}
-{"case": "zls", "expected": [2], "matched": [], "path": ".github/workflows/coverage.yml", "sites": [2], "state": "read"}
-{"case": "zls", "expected": [3], "matched": [], "path": ".github/workflows/artifacts.yml", "sites": [3], "state": "read"}
 {"case": "zustand", "expected": [0, 1, 2], "matched": [0], "path": ".github/workflows/test.yml", "sites": [0, 1, 2], "state": "read"}

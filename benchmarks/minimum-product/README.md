@@ -25,9 +25,16 @@ unavailable runs visible outside the success count.
 The static scope includes Android code. For execution limit UI observations to Chromium web, Electron, Tauri Linux,
 Tk/ttk, Qt 6 and GTK 3/4 on Linux. Only npm, PyPI and crates.io enter advisory comparisons.
 
-[The case list](cases.tsv) gives one row per reference, its source commit and its eligible languages. A dash
-means excluded. Resolve the repository URL from `examples/<case>/source.json` at the pinned Daodan revision.
-[The selector](select_cases.py) reads Git objects, without opening a project or running its code.
+[The case list](cases.tsv) freezes the W1 eligibility slice and commit pins at `1f43562d3`: one row per
+reference, its source commit and its eligible languages. A dash means excluded from MVP scoring (kept visible
+for corpus-wide checks). Resolve the repository URL from `examples/<case>/source.json` at the pinned Daodan
+revision. [The selector](select_cases.py) reads Git objects, without opening a project or running its code.
+
+Permanent W1/W2 measurement drivers share `_meter.py` (`select_cases.py`, `inventory.py`, `reading.py`,
+`calls.py`, `entry_measure.py`, `static_controls.py`, `native.py`, `edited_calls.py`, `observed_calls.py`,
+`graph_calls.py`, `reference_graphs.py`, `modal_gate.py`, `ci_replay.py`, `ci_matrix.py`). One-off diagnostic
+scripts kept for archived W2–W4 evidence (`bundled.py`, `ci_managers.py`, `apt_declarations.py`,
+`python_library_sources.py`, `web_starts.py`, `flow_probe.py`) stay separate from the core meter.
 
 ```sh
 python -I -B benchmarks/minimum-product/select_cases.py > benchmarks/minimum-product/cases.tsv
@@ -75,7 +82,7 @@ W2 also requires F3, F7 and dedicated F12 and F13 tests passing without expected
 [The review inventory](findings.md) assigns the remaining findings to their waves.
 
 The [CI comparison](w2.md#matrix-comparison) keeps the 197 previous command declarations.
-On the same 1,874 eligible labels, 1,303 have a typed match or a literal site with its
+On the same 1,864 in-scope eligible labels, 1,299 have a typed match or a literal site with its
 directory. A final matrix argument explains a further 14 labels across the pinned workflows.
 Keep this evidence separate from the runnable command count.
 

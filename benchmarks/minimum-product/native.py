@@ -1,21 +1,23 @@
 """Plan the W1 native sample. Only the dedicated VM worker calls the real pipeline."""
-import csv
 import json
 from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+from _meter import load_pins, load_tsv  # noqa: E402
 
 
 def rows(name):
-    with (HERE / name).open(encoding="utf-8") as file:
-        return list(csv.DictReader(file, delimiter="\t"))
+    return load_tsv(name)
 
 
 def sample():
     """Only direct and dispatch calls, routes and pages require native evidence."""
-    pins = {row["case"]: row["commit"] for row in rows("cases.tsv") if row["languages"] != "-"}
+    pins = load_pins()
     selected = {}
     for key, file in (("calls", "calls.tsv"), ("entries", "entries.tsv")):
         for row in rows(file):
@@ -24,6 +26,20 @@ def sample():
             case = row["case"]
             selected.setdefault(case, {"case": case, "commit": pins[case], "calls": [], "entries": []})[key].append(row)
     return selected
+
+
+def select_case(source, *, require_calls=False):
+    """Resolve one VM job payload by `(case, commit)` when `case` is present, else unique `commit`."""
+    cases = sample()
+    if "case" in source:
+        item = cases[source["case"]]
+        if item["commit"] != source["commit"] or (require_calls and not item["calls"]):
+            raise ValueError(f"{source['case']}: payload does not match pinned sample")
+        return item
+    matches = [r for r in cases.values() if r["commit"] == source["commit"] and (not require_calls or r["calls"])]
+    if len(matches) != 1:
+        raise ValueError(f"{source['commit']}: expected one matching case, found {len(matches)}")
+    return matches[0]
 
 
 def plan(only=""):
@@ -45,7 +61,7 @@ def measure(source):
     import entry_measure
     from daodan.core import pipeline, snapshot
 
-    item, = (r for r in sample().values() if r["commit"] == source["commit"])
+    item = select_case(source)
     case = item["case"]
     work = Path("/work")
     project, out = work / "project", work / case

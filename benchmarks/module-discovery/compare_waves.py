@@ -45,8 +45,9 @@ def selection(observation):
 
 def summarize(directory, mode="full"):
     before = json.loads((HERE / "results/report.json").read_bytes())["modes"][mode]["cases"]
-    after = compare.report(directory)["modes"][mode]["cases"]
-    raw = compare._rows(directory)[mode]
+    all_rows = compare._rows(directory)
+    after = compare.report(directory, rows=all_rows)["modes"][mode]["cases"]
+    raw = all_rows[mode]
     if set(before) != set(after):
         raise ValueError("the two waves must cover the same projects")
     for name, old in sorted(before.items()):

@@ -524,5 +524,25 @@
     "compose.yml": "docker-compose",
     "docker-compose.yml": "docker-compose",
     "docker-compose.yaml": "docker-compose"
-  }
+  },
+  "contextual_aliases": {
+    "sqlx": {
+      "cargo": "sqlx-rust",
+      "go": "sqlx-go"
+    },
+    "wiremock": {
+      "cargo": "wiremock-rs",
+      "gradle": "wiremock-java",
+      "maven": "wiremock-java"
+    }
+  },
+  "format_aliases": {
+    "vue": "vuejs"
+  },
+  "non_format_candidates": [
+    "nix"
+  ],
+  "bundle_technologies": [
+    "xcode"
+  ]
 }

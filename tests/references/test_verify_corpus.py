@@ -447,3 +447,16 @@ def test_l5_names_a_flow_that_is_not_there_and_one_without_a_start(monkeypatch):
     assert verify_corpus.check_l5_answer("apache-answer") == ['apache-answer [L5]: the run has no flow "flow:Renamed"']
     loop = {"steps": [{"n": 1, "relation": {"site": "a.py:1"}, "next": [{"to": 1, "site": "a.py:2"}]}]}
     assert flow_facts.problems(loop, {"facts": []}) == ["every step follows another: the flow has no start"]
+
+
+def test_case_bundle_and_flows_all_match_single_flow_projection():
+    from daodan.core import app_view
+
+    bundle = verify_corpus.load_case_bundle("apache-answer")
+    assert verify_corpus.check_l1_sqlite("apache-answer", bundle=bundle) == []
+    assert verify_corpus.check_l2_coherence("apache-answer", bundle=bundle) == []
+    assert verify_corpus.check_l5_answer("apache-answer", bundle=bundle) == []
+    assert bundle.env is not None
+    batched = app_view.flows_all(bundle.env)
+    individual = [app_view.flow(bundle.env, item["ref"]) for item in bundle.env.get("flows", [])]
+    assert batched == individual
