@@ -432,9 +432,19 @@ def outside_vault() -> bool:
     return any((shared_cache_dir() / name).is_file() for name in PLAIN.values())
 
 
+def _written(path: Path) -> float:
+    """When the file or folder at `path` was last written; 0 where it is not there."""
+    try:
+        return path.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
 def into_vault() -> None:
-    """Move what the plain files hold into the vault just opened, and remove them. The vault's own values win. A file that
-    cannot be read now stays, for the next opening."""
+    """Move what the plain files hold into the vault just opened, and remove them. They kept the values by checkout and
+    without a date: of the checkouts of one repository the one made last wins, and the vault's own values win unless the
+    plain file was written after the vault, as an older Daodan used again does. A file that cannot be read now stays,
+    for the next opening."""
     with egress.locked():
         for section, name in PLAIN.items():
             path = shared_cache_dir() / name
@@ -444,11 +454,16 @@ def into_vault() -> None:
                 continue
             if not isinstance(projects, dict):
                 continue
+            moved: dict = {}
+            for project in sorted(projects, key=lambda project: _written(Path(project))):
+                for slot, given in _slots(projects[project]).items():
+                    moved.setdefault(_vault_key(project), {}).setdefault(slot, {}).update(given)
+            later = _written(path) > _written(vault.path())
             with vault.changed() as content:
-                for project, slots in projects.items():
-                    held = content.setdefault(section, {}).setdefault(_vault_key(project), {})
-                    for slot, given in slots.items() if isinstance(slots, dict) else ():
-                        held[slot] = {**given, **held.get(slot, {})}
+                for key, slots in moved.items():
+                    held = content.setdefault(section, {}).setdefault(key, {})
+                    for slot, given in slots.items():
+                        held[slot] = {**held.get(slot, {}), **given} if later else {**given, **held.get(slot, {})}
             path.unlink()
 
 

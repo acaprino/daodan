@@ -20,8 +20,8 @@ def shared(tmp_path, monkeypatch):
     return folder
 
 
-def _give(project, value=VALUE):
-    commands.set_env_values(str(project), [{"kind": "starts", "root": ".", "values": {"TOKEN": value}}])
+def _give(project, value=VALUE, name="TOKEN"):
+    commands.set_env_values(str(project), [{"kind": "starts", "root": ".", "values": {name: value}}])
 
 
 def test_the_password_opens_the_file_on_another_computer_and_no_value_is_in_the_clear(shared, tmp_path, monkeypatch):
@@ -224,6 +224,30 @@ def _in_the_clear(shared, projects):
     """The file of an older Daodan, which kept the values by the folder of each checkout."""
     shared.mkdir(exist_ok=True)
     (shared / commands.PLAIN["values"]).write_text(json.dumps(projects, sort_keys=True))
+
+
+def test_of_two_commits_the_value_of_the_last_checkout_moves_into_the_vault(shared, tmp_path):
+    slot = commands.env_slot_key("starts", ".")
+    first, last = _checkout(tmp_path, "acme", "shop", "a"), _checkout(tmp_path, "acme", "shop", "b")
+    for old, new in ((first, last), (last, first)):  # whatever the order of their names
+        os.utime(old, (1, 1))
+        os.utime(new, (2, 2))
+        _in_the_clear(shared, {old: {slot: {"REGION": "typed first", "ONLY": "old"}}, new: {slot: {"REGION": "typed last"}}})
+        vault.unlock(PASSWORD)
+        commands.into_vault()
+        assert commands.env_values(new)[slot] == {"REGION": "typed last", "ONLY": "old"} and not commands.outside_vault()
+        vault.restart()
+
+
+@pytest.mark.parametrize("older, moved", [("plain", "in the vault"), ("vault", "typed later")])
+def test_the_vault_s_own_value_stays_unless_an_older_daodan_wrote_the_plain_file_after_it(shared, tmp_path, older, moved):
+    slot = commands.env_slot_key("starts", ".")
+    vault.unlock(PASSWORD)
+    _give(tmp_path, "in the vault", "REGION")
+    _in_the_clear(shared, {str(tmp_path.resolve()): {slot: {"REGION": "typed later", "OTHER": "kept"}}})
+    os.utime(shared / commands.PLAIN["values"] if older == "plain" else vault.path(), (1, 1))
+    commands.into_vault()
+    assert commands.env_values(str(tmp_path)) == {slot: {"REGION": moved, "OTHER": "kept"}}
 
 
 def test_what_is_still_in_the_clear_stays_beside_what_is_kept_for_this_analysis(shared, tmp_path):
