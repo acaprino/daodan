@@ -11,7 +11,8 @@ Which variables are asked is decided on names alone, for every project the same 
 - before a start, the ones the person said they would write and did not, and the ones its manifests mark as a secret
   and give no value for (`missing`);
 - after a stop, the ones the program's own output names (`named`), where the project's code names them too.
-  The person picks among them, so a word that only looks like a variable costs a look and no value.
+  With more than one the person picks among them; one alone is asked at once, and the person can refuse it. A word
+  that only looks like a variable (the name of a setting, an error code) is asked like the others.
 
 shortcut: a variable the program does not name, or names in lower case only, is not asked; «Aggiungi variabile» in the
 App gives it. Read the project's declared variables instead when more than one project stops without naming one.
