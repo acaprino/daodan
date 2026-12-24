@@ -8,6 +8,9 @@ elenca anche i gestori senza supporto, con lo stato per fase e le prove che manc
 **Che cosa manca al prodotto minimo, e in che ordine?** Il [piano attivo](plans/prodotto-minimo/README.md)
 segue le 60 attività del prodotto minimo e le 50 successive. Il [registro](plans/prodotto-minimo/ciclo/registro.json)
 riporta le prove raccolte, le dipendenze e le decisioni aperte.
+Il [collaudo della 0.0.7](../benchmarks/minimum-product/w0.md) chiude W0.
+Prima della semplificazione e del rilascio del prodotto minimo resta da superare la
+[verifica di esecuzione sui cinque progetti di W3](../benchmarks/minimum-product/w3.md#exit-check-on-23-december-2026).
 
 Per gli altri filoni lo stato di ogni voce si aggiorna nel [piano attivo di refactoring](plans/refactoring.md)
 o nel [backlog differito](backlog.md). La [documentazione tecnica](architecture/README.md) descrive i passi in uso.
