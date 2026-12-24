@@ -2535,6 +2535,21 @@ def test_on_modal_the_carried_browser_is_the_one_playwright_s_own_registry_names
     assert f"Install location: {folder}" in lines and f"Download url: {app.BROWSER[0]}" in lines, said.stdout
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_the_driver_lists_the_names_of_the_whole_output_the_last_fifty():
+    """`names` (`app.cjs`): the words with the form of a variable's name, once each, colours aside."""
+    printed = ("\x1b[31mError: SHOP_JWT_SECRET is not set\x1b[0m (read NODE_ENV, SHOP_JWT_SECRET)\n    at Module._compile "
+               "(node:internal/modules/cjs/loader:1554:14)\n" + " ".join(f"NAME_{n}" for n in range(60)))
+    done = subprocess.run(["node", "-e", "console.log(JSON.stringify(require(process.argv[1]).names(process.argv[2])))",
+                           str(app.DRIVER), printed], capture_output=True, text=True, timeout=30, check=True)
+    found = json.loads(done.stdout)
+    assert found == [f"NAME_{n}" for n in range(10, 60)]
+    done = subprocess.run(["node", "-e", "console.log(JSON.stringify(require(process.argv[1]).names(process.argv[2])))",
+                           str(app.DRIVER), printed.splitlines()[0] + "\n at x (y.js:1:2) lower_case Plain A1"],
+                          capture_output=True, text=True, timeout=30, check=True)
+    assert json.loads(done.stdout) == ["SHOP_JWT_SECRET", "NODE_ENV"]
+
+
 LISTEN = ("const http = require('http');\n"
           "const server = http.createServer((q, r) => r.end('ok')).listen({port}, '127.0.0.1', () => {announce});\n")
 
@@ -2677,6 +2692,13 @@ def test_verified_web_module_with_two_listeners_needs_an_explicit_address(tmp_pa
 def test_on_modal_an_app_that_exits_at_once_is_exited_with_its_code_and_its_last_lines(tmp_path):
     found = drive(tmp_path, {"server.js": "console.error('Error: no config'); process.exit(3);\n"}, port=free_port())
     assert found["state"] == "exited" and found["exit"] == 3 and "Error: no config" in found["tail"]
+
+
+@MODAL
+def test_on_modal_an_app_that_throws_names_its_variable_above_the_stack_frames(tmp_path):
+    thrown = "const name = 'SHOP_JWT_SECRET';\nfunction read() { throw new Error(`${name} is not set`); }\nread();\n"
+    found = drive(tmp_path, {"server.js": thrown}, port=free_port())
+    assert found["state"] == "exited" and "SHOP_JWT_SECRET" in found["names"]
 
 
 @MODAL

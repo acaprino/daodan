@@ -10,7 +10,7 @@ value: what follows the run sees the names alone.
 Which variables are asked is decided on names alone, for every project the same way:
 - before a start, the ones the person said they would write and did not, and the ones its manifests mark as a secret
   and give no value for (`missing`);
-- after a stop, the ones the end of the program's own output names (`named`), where the project's code names them too.
+- after a stop, the ones the program's own output names (`named`), where the project's code names them too.
   The person picks among them, so a word that only looks like a variable costs a look and no value.
 
 shortcut: a variable the program does not name, or names in lower case only, is not asked; «Aggiungi variabile» in the
@@ -29,7 +29,7 @@ import unicodedata
 from collections.abc import Callable, Iterable
 
 from daodan.core import commands, dynamic, egress, vault
-from daodan.core.container import LOGIN_PASSWORD, LOGIN_USER
+from daodan.core.container import LOGIN_PASSWORD, LOGIN_USER, NAMED
 from daodan.core.dynamic import deployment, module_runtime, ui_dialogue
 from daodan.core.dynamic.recipe import LOGIN, Needs
 from daodan.core.premap import profiles
@@ -39,8 +39,6 @@ logger = logging.getLogger(__name__)
 ROUNDS = 5  # the most runs after the first: each one follows an answer of the person
 PASSWORDS = 3  # tries for the vault's password
 STOPPED = ("app_not_started", "not_ready", "port_not_declared")  # the gaps that end with what the program printed
-# A log line has no grammar. The usual form of a variable's name in it: capitals, with a low line at least.
-VARIABLE = re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b")
 BUSY = 2  # seconds a vault's file that another program holds is read again
 ENOUGH = "Basta così"
 SHUT = "La cassaforte resta chiusa: i valori che dai valgono solo per questa analisi."
@@ -125,11 +123,11 @@ def beside(needs: Needs, start: dict) -> list[str]:
 
 
 def named(text: str, known: Iterable[str], sources: Callable[[], Iterable[str]]) -> list[str]:
-    """The variables `text`, the end of a program's output, names: a `known` one, or a word with the form of a name
-    that the project's `sources` hold too. In the order of the text."""
+    """The variables `text`, a program's output or the names found in it, names: a `known` one, or a word with the
+    form of a name (`container.NAMED`) that the project's `sources` hold too. In the order of the text."""
     known = set(known)
     words = list(dict.fromkeys(re.findall(r"\w+", text)))  # a log line has no grammar
-    asked = {word for word in words if VARIABLE.fullmatch(word)} - known
+    asked = {word for word in words if NAMED.fullmatch(word)} - known
     found = set()
     for source in sources() if asked else ():
         found |= {word for word in asked - found if word in source}
@@ -273,11 +271,13 @@ def _said(seen: dict, start: dict, kinds: Iterable[str]) -> list[dict]:
 
 
 def _stop(needs: Needs, start: dict, seen: dict, settled: set[str], sources) -> tuple[str, list[str]] | None:
-    """What a start that stopped printed and, of the names its output has, those not settled; None where there is none."""
-    folder = dynamic.slot(start)[0]
-    printed = "\n".join(str(gap.get("detail") or "") for gap in _said(seen, start, STOPPED))
-    left = [name for name in named(printed, (item["name"] for item in needs.variables(folder)["items"]), sources)
-            if name not in settled]
+    """What a start that stopped printed and, of the names its output has, those not settled; None where there is none.
+    The names are those of the lines kept and those the run found above them (`names`: a stack trace ends an output)."""
+    folder, gaps = dynamic.slot(start)[0], _said(seen, start, STOPPED)
+    printed = "\n".join(str(gap.get("detail") or "") for gap in gaps)
+    above = " ".join(name for gap in gaps for name in gap.get("names") or ())
+    known = (item["name"] for item in needs.variables(folder)["items"])
+    left = [name for name in named("\n".join(filter(None, (printed, above))), known, sources) if name not in settled]
     return (printed, left) if left else None
 
 

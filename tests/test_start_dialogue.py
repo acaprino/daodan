@@ -97,6 +97,17 @@ def test_a_variable_the_stopped_program_names_is_asked_and_the_start_runs_again_
     assert "jwt-value" not in (person.shared / ui_dialogue.FILE).read_text()
 
 
+def test_a_variable_named_above_the_lines_kept_of_the_output_is_asked(person):
+    """A program that throws ends with stack frames: the name is in the whole output, which the gap gives as `names`."""
+    frames = "at Module._compile (node:internal/modules/cjs/loader:1554:14) | at node:internal/main/run_main_module:36:49"
+    first = stopped(frames)
+    first["gaps"][0]["names"] = ["NODE_ENV", "SHOP_JWT_SECRET"]  # only what the project's code names too is asked
+    person.answers = ["jwt-value"]
+    _, _, given = play(person, [first, READY])
+    assert [text for _, text, *_ in person.asked] == ["Valore di SHOP_JWT_SECRET per api"]
+    assert given[1] == ({"SHOP_JWT_SECRET"}, {"SHOP_JWT_SECRET": "jwt-value"})
+
+
 def test_among_several_names_the_person_picks_and_can_stop(person):
     person.answers = ["SHOP_JWT_SECRET", "jwt-value", start_dialogue.ENOUGH]
     SOURCES.append("LC_ALL")

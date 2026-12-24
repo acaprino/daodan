@@ -1942,6 +1942,19 @@ class PodTest(unittest.TestCase):
         assert "a visitor sent this" not in json.dumps(result)
         assert "Worker failed" not in (self.out / container.RECORD_NAME).read_text(encoding="utf-8")
 
+    def test_what_an_app_that_did_not_start_named_above_its_last_lines_is_kept_as_names(self):
+        """Node ends a throw with its stack frames: the variable is above the five lines of the cause."""
+        web = "daodan-app-000000000001"
+        frames = [f"    at Module.frame{n} (node:internal/modules/cjs/loader:{n}:1)" for n in range(9)]
+        printed = "\n".join(["Error: SHOP_JWT_SECRET is not set (my-own-word, NODE_ENV)", *frames])
+        (self.state / "logs.json").write_text(json.dumps({web: printed}), encoding="utf-8")
+        (self.state / "states.json").write_text(json.dumps({web: ["exited "]}), encoding="utf-8")
+        result = self.run_operation([{"name": "web", "local_image": True, "image": web}], secret_env={"KEY": "my-own-word"})
+        [row] = result["services"]
+        assert row["outcome"] == "failed" and "SHOP_JWT_SECRET" not in row["cause"]
+        assert row["names"] == ["SHOP_JWT_SECRET", "NODE_ENV"] and "my-own-word" not in json.dumps(result)
+        assert container.names_in(["A_B c_d", "A_B E2_F " + " ".join(f"N_{n}" for n in range(60))])[:2] == ["N_10", "N_11"]
+
     def test_the_end_of_a_log_is_what_was_printed_last_whichever_stream_it_went_to(self):
         """The two streams one after the other would end with an old warning, or with the rest of a cut key."""
         script = ("import sys\nfor n in range(9): print('warning', n, file=sys.stderr, flush=True)\n"
@@ -1950,10 +1963,10 @@ class PodTest(unittest.TestCase):
         def run(*args, timeout, **streams):
             return subprocess.run([sys.executable, "-c", script], capture_output=not streams, timeout=timeout,
                                   **({"stdout": subprocess.PIPE, **streams} if streams else {}))
-        assert container.log_end(run, "box", 2) == "warning 8 | APPLICATION FAILED TO START"
+        assert container.log_end(run, "box", 2) == ("warning 8 | APPLICATION FAILED TO START", [])
         refused = subprocess.CompletedProcess([], 1, b"Error: No such container: box")
-        assert container.log_end(lambda *args, **options: refused, "box", 2) == ""
-        assert container.log_end(mock.Mock(side_effect=subprocess.TimeoutExpired("logs", 60)), "box", 2) == ""
+        assert container.log_end(lambda *args, **options: refused, "box", 2) == ("", [])
+        assert container.log_end(mock.Mock(side_effect=subprocess.TimeoutExpired("logs", 60)), "box", 2) == ("", [])
 
     def test_a_passive_app_is_judged_after_its_visit(self):
         order = []
