@@ -27,7 +27,7 @@ and to prepare dependencies when the project only supplies pip requirements.
 | 4 `find_modules` | Host | Reads from `uv.lock` where each package comes from, extras and groups included | `package_origins` |
 | 4 `find_modules` | Container | Exports the lock and prints its tree, offline and without locking again | `units` (`python-project`) with `depends_on` and `registries`, `workspace` (`tool: "uv"`) |
 | 5 `link_calls` | Container | Exports the lock to requirement lines for the wheel-only environment; otherwise as the [family](families/python.md#the-index-step-5) | The environment `scip-python` reads |
-| 7 `run_and_observe` | Container | `uv sync --locked` restores the environment; uv picks the [interpreter](families/python.md#which-interpreter) for the statement it reads | `/daodan/state/venvs/<key>`, the folder's [own](families/python.md#restore-restores) |
+| 7 `run_and_observe` | Container | `uv sync --locked` restores the environment; uv picks the [interpreter](families/python.md#which-interpreter) from the project's version file and the lock's range | `/daodan/state/venvs/<key>`, the folder's [own](families/python.md#restore-restores) |
 
 The host uses `tool.uv.workspace` patterns in a locked project to identify which manifests to defer.
 Only uv establishes the units, workspace membership and local edges for these projects. During a fast

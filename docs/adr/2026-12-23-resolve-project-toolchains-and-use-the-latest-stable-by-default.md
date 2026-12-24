@@ -83,12 +83,14 @@ The preparation reports `toolchain_unavailable` for `bun@latest`. The user can r
   different requests run separately. A Python lockfile selects uv or Poetry for the restore. Its file
   format does not set the version of that manager. Daodan's own uv still prepares plain pip requirements.
   PyPI tools such as Meson and tox use the uv backend in Kiri.
-- In a folder uv restores, uv still picks the interpreter for the one statement it reads, a version file or
-  `requires-python`. The preparation installs a release of that statement, never the latest beside it: uv takes the
-  first Python on the path its range admits, and the latest can be in the range and have no ready build of a locked
-  package (added on 24 December 2026, `daodan/core/dynamic/python.py`, `stated_python`).
+- In a folder uv restores, uv still picks the interpreter from what it reads: the version file of the project's folder
+  and the range in `uv.lock`, which uv writes for the whole workspace. The preparation installs a release of those
+  (`daodan/core/dynamic/python.py`, `_uv_reads`). uv takes the first Python on the path the range admits, and the
+  latest can be in the range and have no ready build of a locked package.
 - The declaration takes precedence over a default even if it is unreadable or unsatisfiable. A failure to
-  satisfy a declaration is never a reason to request the latest release.
+  satisfy a declaration is never a reason to request the latest release. The one exception is a range of `uv.lock`
+  that Daodan's pinned uv lists no release for: the latest goes on the path, since uv checks it against the range
+  before it takes it.
 
 ## Alternatives considered
 

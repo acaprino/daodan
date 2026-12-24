@@ -113,18 +113,18 @@ the manager. In a project where no folder does, each folder another requirements
 ## Which interpreter
 
 The image is `buildpack-deps:noble` at a pinned digest (`IMAGE` in `daodan/core/preparation/__init__.py`). A project
-command runs on the Python the project states, installed by [mise](../mise.md) before the restore, or on the latest
-stable release where it states none.
+command runs on the Python that a file of its folder, or of one above, states, installed by [mise](../mise.md) before
+the restore. Where none does it runs on the latest stable release.
 
-**Example.** The shop's catalog has a `uv.lock` and `requires-python = ">=3.11"`. Daodan installs the newest release of
-that range in the pinned uv's list, 3.14.6, and uv builds the environment of the tests on it. A catalog that states
-nothing gets the latest stable, 3.15.3. The result of the suite records
-the version it ran on.
+**Example.** The shop's catalog has a `uv.lock` that holds `requires-python = ">=3.11"`. Daodan installs the newest
+release of that range in the pinned uv's list, 3.14.6, and uv builds the environment of the tests on it. A catalog with
+a `requirements.txt` that states no Python gets the latest stable, 3.15.3. The result of the suite records the version
+it ran on.
 
 | Case | Interpreter |
 | --- | --- |
 | uv folder | uv chooses as `uv sync` does: the nearest `.python-version` or `.python-versions`, else `requires-python`; it downloads one when none installed matches (`UV_PYTHON_DOWNLOADS=automatic`) |
-| uv folder, tests under the recorder | The same choice. mise installs a release of the one statement uv reads (`stated_python`), and uv finds it first on the path; without that statement, what any other file states |
+| uv folder, tests under the recorder | The same choice. mise installs a release of what uv reads there (`_uv_reads`): the version file of the project's folder, in the range uv wrote in `uv.lock` for the whole workspace. uv finds it first on the path |
 | pip folder, tests under the recorder | mise installs the newest release that is the version a file names and lies in every stated range |
 | pip folder of a module the step 7 runner prepares (start, build or test, verified or not) | `UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed` (`project_line`): uv chooses and may download |
 | Poetry folder of a module the step 7 runner prepares | Poetry's own choice where the path holds a Python for the project (`uv python find --no-managed-python`); otherwise the one uv picks for it, downloaded when none is installed, given with `poetry env use` (`project_line`, `POETRY_PYTHON`) |
@@ -136,8 +136,12 @@ Gaps: `python_too_old` (the project states a Python below 3.12, which the record
 `python_unavailable` (two statements no release satisfies together, or in step 5 a stated Python the container could
 not provide or did not run on). Suites under the recorder that ask different Pythons run in containers of their own.
 A suite whose Python was not installed (`toolchain_unavailable`) is not started on the image's (`tests_not_started`).
-A uv folder's suite still starts, since uv downloads a release the pinned list does not hold yet, such as one of
-`>=3.15`. Statements that contradict each other stop no suite there: uv reads one.
+
+In a uv folder only what uv reads counts, with one exception: a Python below 3.12 in any file above the suite is still
+`python_too_old`. A version file outside the lock's range is `python_unavailable`, and uv refuses it too. For a range
+the pinned list does not reach, such as `>=3.15`, the latest release goes on the path. uv takes it only if the range
+admits it, else it looks for another Python or downloads one. A tox suite there gets the same Python, and tox does not
+check the range.
 
 ## The index (step 5)
 
