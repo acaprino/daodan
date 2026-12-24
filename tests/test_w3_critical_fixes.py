@@ -255,7 +255,7 @@ def test_c6_lerna_does_not_overwrite_package_manager_owner_in_plan_runtime():
     )
     scope = runtime["scopes"]["."]
     assert scope["manager"] == "pnpm"
-    assert scope["pnpm"] == {"version": "8.15.0", "declared_in": "package.json#engines.pnpm"}
+    assert scope["pnpm"] == {"version": "8.15.0", "declared_in": "./package.json#engines.pnpm"}
     assert scope["failure"] == preparation.base.failure_marker("pnpm", ".")
 
     lerna_only = node_prep.plan_runtime(["."], {"lerna": ["."]}, {".": {}}, lambda _rel: "", [])
