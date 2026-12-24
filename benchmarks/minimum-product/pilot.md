@@ -1066,7 +1066,12 @@ has its [row in the register](../../docs/upstream-gaps.md#register-of-forks-and-
   installs a Python in every run, and where uv picks the interpreter it drops the range the project states (`_python` in
   `daodan/core/dynamic/python.py`). It took the latest stable, 3.15.3. The setup of the locked `hiredis` 3.3.0 calls
   `SourceFileLoader.load_module`, which that version does not have. The browser tests of the same project got 3.14.6,
-  and the same lock installs there. The recorder is still to be corrected.
+  and the same lock installs there.
+
+  Corrected after this run, not measured again: the recorder now installs a release of the range in the project's
+  `uv.lock`, for `>=3.11` the 3.14.6 of the pinned uv's list. The range admits 3.15 too, so it will pick that again
+  when the pinned uv lists it. The suite had 142 failures on 3.12, so starting it again does not by itself add a passed
+  objective.
 
 **Decision.** The rule of the first ADR, written before the run, asks for three things. The server got past its usage,
 and no ready start was lost. The third fails by its letter, since a suite that had passed is gone. The reader adds no

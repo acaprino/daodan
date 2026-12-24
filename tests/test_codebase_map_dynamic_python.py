@@ -183,8 +183,8 @@ def test_a_suite_whose_python_was_not_installed_does_not_run_on_the_images(tmp_p
 def test_a_folder_uv_restores_runs_on_the_python_uv_chooses_for_it(tmp_path):
     """full-stack-fastapi: a uv workspace whose backend states >=3.14,<4.0 and whose .python-version
     states 3.14, neither the image's 3.12.3. uv picks the interpreter of a folder it restores as `uv sync` does (a
-    version file, else requires-python; downloaded when none installed has it), so its restore may download it from
-    uv's host; the run says the version uv chose and the specifier it read (a version file uv sync, run in the
+    version file, else the range of its lock; downloaded when none installed has it), so its restore may download it
+    from uv's host; the run says the version uv chose and the specifier it read (a version file uv sync, run in the
     workspace's folder, does not see is not it). In a folder another manager restores the preparation installs a
     release of the range."""
     chains = [{"tool": "python", "version": "3.14", "declared_in": "backend/Dockerfile"},
@@ -194,12 +194,14 @@ def test_a_folder_uv_restores_runs_on_the_python_uv_chooses_for_it(tmp_path):
     tests = [{"root": "backend", "runner": "pytest", "args": [],
               "declared_in": "backend/pyproject.toml#dependency-groups.dev"}]
     files = ["pyproject.toml", "uv.lock", "backend/pyproject.toml", "backend/tests/conftest.py"]
-    planned = plan(tests, files, chains)
-    assert planned["gaps"] == [] and "toolchains" not in planned["runs"][0]  # no mise: uv picks
+    locked = {"uv.lock": 'version = 1\nrequires-python = ">=3.14, <4.0"\n'}
+    ranged = {"tool": "python", "version": ">=3.14, <4.0", "declared_in": "uv.lock"}
+    planned = plan(tests, files, chains, texts=locked)
+    assert planned["gaps"] == [] and planned["runs"][0]["toolchains"] == [chains[2], ranged]  # what uv reads
     request = {"version": "3.14", "declared_in": ".python-version"}  # a version file before requires-python
     assert planned["runs"][0]["python_request"] == request
-    assert plan(tests, files, [*chains[:2], chains[3]])["runs"][0]["python_request"] == {
-        "version": ">=3.14,<4.0", "declared_in": "backend/pyproject.toml"}
+    assert plan(tests, files, [*chains[:2], chains[3]], texts=locked)["runs"][0]["python_request"] == {
+        "version": ">=3.14, <4.0", "declared_in": "uv.lock"}
     prepare, _execute, needs = observer.scripts(planned)
     restore = preparation.restore("uv", ["."])
     assert restore in prepare and "UV_PYTHON_DOWNLOADS=automatic" in restore
@@ -214,6 +216,82 @@ def test_a_folder_uv_restores_runs_on_the_python_uv_chooses_for_it(tmp_path):
     unlocked = [rel for rel in files if rel != "uv.lock"]
     found = plan(tests, unlocked, chains, texts={"uv.lock": "version = 1\n"})
     assert found["gaps"] == [] and found["runs"][0]["manager"] == "uv"
+
+
+def uv_folder(stated: dict, locked: str | None, tests=None):
+    """The plan and the scripts of a uv folder whose files state `stated` and whose lock holds the range `locked`."""
+    chains = [{"tool": "python", "version": version, "declared_in": file} for file, version in stated.items()]
+    lock = "version = 1\n" + (f'requires-python = "{locked}"\n' if locked else "")
+    return scripts_of(tests or [PYTEST], ["pyproject.toml", "uv.lock"], toolchains=chains, texts={"uv.lock": lock})
+
+
+@pytest.mark.parametrize("stated, locked, asked", [
+    ({"pyproject.toml": ">=3.11"}, ">=3.11", [">=3.11"]),
+    ({"pyproject.toml": ">=3.11"}, ">=3.11, <3.14", [">=3.11, <3.14"]),  # a member of the workspace narrows it
+    ({}, ">=3.12", [">=3.12"]),  # the members alone state one, in a workspace whose root is no package
+    ({"pyproject.toml": ">=3.11", "Dockerfile": "3.14-slim"}, ">=3.11", [">=3.11"]),
+    ({"pyproject.toml": ">=3.11", ".python-version": "3.13"}, ">=3.11", ["3.13", ">=3.11"]),
+    ({"pyproject.toml": ">=3.11", ".python-version": "my-env"}, ">=3.11", [">=3.11"]),  # uv passes over it too
+    ({"pyproject.toml": ">=3.14", ".tool-versions": "3.13"}, ">=3.14", [">=3.14"]),
+    ({"mise.toml": ">=3.14", "Dockerfile": "3.13"}, None, []), ({}, None, [])])
+def test_a_folder_uv_restores_gets_a_python_uv_admits_and_the_latest_only_without_a_statement(stated, locked, asked):
+    """uv takes the first Python on the path its request admits. The latest release there, 3.15, was in `>=3.11` and
+    out of the lock's ready packages: the installer gets what uv itself reads, the version file of the project and the
+    range of its lock, which is the workspace's."""
+    planned, prepare, _execute = uv_folder(stated, locked)
+    assert planned["gaps"] == []
+    [run] = planned["runs"]
+    assert [item["version"] for item in run.get("toolchains", ())] == asked
+    assert ("DAODAN-MISSING python@latest" in prepare) is (not asked)
+
+
+def test_python_request_is_said_only_where_the_images_python_is_not_admitted():
+    assert "python_request" not in uv_folder({}, ">=3.11")[0]["runs"][0]
+    assert uv_folder({}, ">=3.14")[0]["runs"][0]["python_request"] == {"version": ">=3.14", "declared_in": "uv.lock"}
+
+
+@pytest.mark.parametrize("lock", ["poetry.lock", "requirements.txt"])
+def test_the_other_managers_keep_what_every_file_states(lock):
+    chains = [{"tool": "python", "version": ">=3.11", "declared_in": "pyproject.toml"},
+              {"tool": "python", "version": "3.13", "declared_in": ".tool-versions"}]
+    [run] = plan([PYTEST], ["pyproject.toml", lock], chains)["runs"]
+    assert [item["version"] for item in run["toolchains"]] == ["3.13", ">=3.11"]
+
+
+def test_the_suites_of_one_uv_environment_ask_one_python():
+    """Their members state ranges of their own, and uv makes one environment: one container serves them all."""
+    tests = [{"root": folder, "runner": "unittest", "declared_in": "Makefile", "args": []} for folder in ("api", "jobs")]
+    chains = [{"tool": "python", "version": version, "declared_in": f"{folder}/pyproject.toml"}
+              for folder, version in (("api", ">=3.12"), ("jobs", ">=3.11,<3.14"))]
+    runs = plan(tests, ["pyproject.toml", "uv.lock"], chains,
+                texts={"uv.lock": 'requires-python = ">=3.12, <3.14"\n'})["runs"]
+    assert [[item["version"] for item in run["toolchains"]] for run in runs] == [[">=3.12, <3.14"]] * 2
+
+
+def test_a_version_file_above_the_uv_project_is_not_its_own():
+    chains = [{"tool": "python", "version": "3.13", "declared_in": ".python-version"}]
+    tests = [{**PYTEST, "root": "backend"}]
+    [run] = plan(tests, ["backend/pyproject.toml", "backend/uv.lock"], chains,
+                 texts={"backend/uv.lock": 'requires-python = ">=3.14"\n'})["runs"]
+    assert [item["version"] for item in run["toolchains"]] == [">=3.14"]
+
+
+def test_what_uv_refuses_and_a_python_too_old_for_the_recorder_stop_a_uv_suite_with_their_cause():
+    planned, *_ = uv_folder({".python-version": "3.13"}, ">=3.14")  # uv: the request is incompatible with the range
+    assert planned["runs"] == [] and kinds(planned) == ["python_unavailable"]
+    planned, *_ = uv_folder({"Dockerfile": "3.9-slim"}, ">=3.12")
+    assert planned["runs"] == [] and kinds(planned) == ["python_too_old"]
+
+
+@pytest.mark.parametrize("tests", [[PYTEST], [{"root": ".", "runner": "tox", "declared_in": "tox.ini", "args": []}]])
+def test_a_range_the_pinned_list_does_not_reach_puts_the_latest_on_uvs_path(tests):
+    """`>=3.15` with a list that ends at 3.14.6: uv takes the latest release only where the range admits it, so the
+    suite starts. No other manager checks it, and there the range stays without a Python."""
+    _planned, prepare, _execute = uv_folder({}, ">=3.15", tests)
+    assert "|| MISE_DATA_DIR" in prepare and " latest python)" in prepare
+    _planned, prepare, _execute = scripts_of([PYTEST], ["pyproject.toml"], toolchains=[
+        {"tool": "python", "version": ">=3.15", "declared_in": "pyproject.toml"}])
+    assert " latest python" not in prepare
 
 
 # ------------------------------------------------------------------ the two scripts

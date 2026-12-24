@@ -112,7 +112,7 @@ passano tre obiettivi di test su 15, uno in meno, e resta un avvio verificato su
 Il server di LLDAP parte con il sottocomando del suo servizio systemd e si ferma perché manca il segreto JWT.
 La build della sua immagine supera i download con `wget` e si ferma dopo, dal codice di uscita alle chiavi di `gpg`.
 Per due modifiche precedenti la suite del terminale di Alacritty esce dal piano e quella del backend di Paperless non parte.
-Il registratore dei test ignora la versione di Python che Paperless dichiara e prende la 3.15.3: è da correggere.
+Il registratore dei test ignorava la versione di Python che Paperless dichiara e prendeva la 3.15.3. Ora la rispetta, ma manca una nuova misura.
 
 D10.2 è completata con le [prove su Windows](../../../benchmarks/minimum-product/isolation.md#d102-results-on-windows).
 D07.4 si chiude con un [avvio recuperato ma non verificato](../../../benchmarks/minimum-product/pilot.md#the-recovered-start), l’interfaccia di Paperless, per decisione del proprietario. Il [confronto delle quattro prove](../../../benchmarks/minimum-product/pilot.md#d074--independent-comparison-of-the-saved-starts)

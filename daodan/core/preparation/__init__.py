@@ -463,8 +463,10 @@ def _install(tool: str, version: str | None, said: str, mise_cmd: str, bin_dir: 
 
 
 def toolchains(stated: list[dict], *, required=(), bundled: dict[str, str] | None = None,
-               bin_dir: str = f"{T}/bin") -> dict:
-    """Install each declared request and the newest stable release of any other required project tool."""
+               bin_dir: str = f"{T}/bin", checked=()) -> dict:
+    """Install each declared request and the newest stable release of any other required project tool. A tool in
+    `checked` is one whose manager checks the range again (uv): where the resolver knows no release of it, the latest
+    is installed for the manager to take or leave."""
     wanted, ranges, gaps, hosts_of = _requests(stated, bundled, required)
     supplied = {"bundled": [tool for tool in bundled if tool not in {*wanted, *ranges}]} if bundled else {}
     if not wanted and not ranges:
@@ -482,6 +484,8 @@ def toolchains(stated: list[dict], *, required=(), bundled: dict[str, str] | Non
             said += "," + name
         needed, newest = RESOLVERS[tool](tool, asked, said, mise_cmd, named=name)
         files += [file for file in needed if file not in files]
+        if tool in checked and not name:
+            newest = f"{{ {newest}; }} 2>/dev/null || {mise_cmd} latest {tool}"
         # Never fall back to the image's runtime when the selected channel violates the range.
         lines.append(_install(tool, None, said, mise_cmd, bin_dir, f"v=$({newest}) && ", required=bool(name)))
     if {"meson", "tox", "conan"} & wanted.keys():

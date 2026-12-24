@@ -10,14 +10,14 @@ environment of the Python folder that holds it (`preparation.restores`: the fold
 by uv, Poetry or pip as its lockfile says), else the project's only one (a manifest inside the test folders is
 a fixture's, not the tests'), else an empty one. The recorder needs
 sys.monitoring, Python 3.12 or later: a project that states an older Python (a version, or a range that ends
-below 3.12) is a `python_too_old` gap and its tests do not run. In a folder uv restores, uv picks the interpreter
-as `uv sync` does (a version file, else requires-python; downloaded when none installed has it), and a run whose
-request excludes the image's Python says it (`python_request`: a version file's, else the pyproject's) beside the
-version it ran on; elsewhere the preparation installs the stated Python the image does not hold (mise,
+below 3.12) is a `python_too_old` gap and its tests do not run. The preparation installs the stated Python (mise,
 `preparation.toolchains`): the newest release that is the version a file names and lies in every stated range. The
 run says what it asks (`toolchains`), and runs that ask different Pythons go in containers of their own (`dynamic.run`).
 Statements no release satisfies together are a `python_unavailable` gap. A suite whose Python was not installed
-(`toolchain_unavailable`) does not start on the image's.
+(`toolchain_unavailable`) does not start on the image's. In a folder uv restores, `uv sync` picks the interpreter, the
+first on the path that what it reads admits (`_uv_reads`): the preparation installs a release of that alone, or the
+latest where the pinned list has none, and uv passes over a Python it does not admit and downloads its own. A run whose
+request excludes the image's Python says it (`python_request`) beside the version it ran on.
 
 `observe` is one container run (`container.run_in_container`, `IMAGE`). The preparation, with the registries and
 the hosts the project declares (the plan's `declared`, which `dynamic.run` adds): the toolchain, uv, where the
@@ -43,6 +43,7 @@ import json
 import posixpath
 import re
 import shlex
+import tomllib
 from pathlib import Path
 
 from daodan.core.analysis_services import Observation, ObservationFailure, ObservationPlan
@@ -122,10 +123,10 @@ def _given(test: dict) -> list[str]:
     return [posixpath.normpath(f"{test['root']}/{arg}") for arg in test.get("args", ())] or [test["root"]]
 
 
-def _python(stated: list[dict], picked: bool = False) -> tuple[dict | None, list[dict]]:
+def _python(stated: list[dict]) -> tuple[dict | None, list[dict]]:
     """`(gap, statements)` of the Pythons a run's folders state: the gap that keeps the run from starting, else what
     the run's Python must satisfy, the version a file names in every range (one the image does not hold before one it
-    does), then the ranges. `picked`: uv picks the interpreter, and only a Python older than the recorder's is a gap."""
+    does), then the ranges."""
     named, ranges = [], []
     for item in stated:
         version, where = str(item["version"]), item.get("declared_in")
@@ -145,8 +146,6 @@ def _python(stated: list[dict], picked: bool = False) -> tuple[dict | None, list
                               "Python 3.12 or later, and the tests are not run on a Python the project does not "
                               "state"}, []
         ranges.append(item)
-    if picked:
-        return None, []
     fits = [one for one in named if _clash([one], ranges) is None]
     clash = _clash(ranges, ranges) or (None if fits else _clash(ranges, named))
     if clash:
@@ -175,10 +174,17 @@ def stated_python(stated: list[dict], env: str) -> dict | None:
     return {"version": item["version"], "declared_in": item["declared_in"]} if item else None
 
 
-def _request(stated: list[dict], env: str) -> dict | None:
-    """`stated_python` when the image's Python is not one it admits."""
-    item = stated_python(stated, env)
-    return item if item and admits(str(item["version"]), PYTHON) is False else None
+def _uv_reads(stated: list[dict], env: str, read) -> list[dict]:
+    """What `uv sync` reads to pick the Python of `env`, its project: the version file there, and the range uv wrote in
+    the lock, the one every member of the workspace admits."""
+    lock = posixpath.normpath(f"{env}/uv.lock")
+    try:
+        locked = tomllib.loads(read(lock) or "").get("requires-python")
+    except tomllib.TOMLDecodeError:  # uv says so itself, in the restore
+        locked = None
+    return [*(item for item in stated if posixpath.basename(item["declared_in"]) in VERSION_FILES
+              and (posixpath.dirname(item["declared_in"]) or ".") == env),
+            *([{"tool": "python", "version": locked, "declared_in": lock}] if isinstance(locked, str) else [])]
 
 
 def _runner_args(argv: list[str], runner: str) -> list[str] | None:
@@ -207,8 +213,8 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
     nothing) the recorder's refusals of a Python (`_python`) do not drop a run. A run is `{root, runner, declared_in, argv, env, manager, install}`:
     `argv` follows the environment's Python, `env` is the folder whose environment it uses (None: an empty
     one), `manager` what restores it, `install` whether the folder's project is installed in it; `deps` are the
-    entry's, `toolchains` the Python the preparation installs for it, where the image's is not one it states, and
-    `python_request` is said where uv picks the Python (`_request`)."""
+    entry's, `toolchains` the Python the preparation installs for it, and `python_request` the statement uv reads
+    where the image's Python is not one it admits."""
     from daodan.core import premap
     tests = sorted([*(test for test in record.get("tests", []) if test.get("runner") in RUNNERS),
                     *dynamic.scripted(record, [root or "." for root in premap.roots(record, ("python-project",))])],
@@ -237,6 +243,9 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
     files = [*files, *preparation.python_locks(files, read)]
     held = preparation.python_environments(files)
     files, runs, gaps = set(files), [], []
+    record_pythons = [item for item in record.get("toolchains", []) if item.get("tool") == "python"
+                      and item.get("version") and item.get("declared_in")]
+    uv_reads: dict[str, list[dict]] = {}  # one lock is read once for the suites of its environment
     for test in tests:
         root = test["root"]
         # A parent can collect a nested suite, but its testpaths and ignore rules may also exclude it.
@@ -253,11 +262,15 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
         env = preparation.python_environment(held, root)
         if env is None:
             env = apart[0] if len(apart) == 1 else None
-        stated = [item for item in record.get("toolchains", []) if item.get("tool") == "python"
-                  and item.get("version") and item.get("declared_in")
-                  and (_above(root, item["declared_in"]) or (env is not None and _above(env, item["declared_in"])))]
-        picked = held.get(env) == "uv"
-        gap, asked = _python(stated, picked)
+        stated = [item for item in record_pythons if _above(root, item["declared_in"])
+                  or (env is not None and _above(env, item["declared_in"]))]
+        gap, asked = _python(stated)
+        request = None
+        if held.get(env) == "uv" and (gap is None or gap["kind"] != "python_too_old"):  # uv reads no other statement
+            if env not in uv_reads:
+                uv_reads[env] = _uv_reads(record_pythons, env, read)
+            gap, asked = _python(uv_reads[env])
+            request = {key: asked[0][key] for key in ("version", "declared_in")} if asked else None
         if gap and recorder:
             gaps.append(gap)
             continue
@@ -265,7 +278,7 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
         if manager in preparation.python.PROJECT_MANAGERS or manager == "tox":
             asked.extend(preparation.base.nearest_toolchains(record.get("toolchains", ()), root, {manager}))
         wanted = {"toolchains": asked} if asked else {}
-        request = _request(stated, env) if picked else None
+        said = request and admits(str(request["version"]), PYTHON) is False
         deps = test.get("deps")
         if test["runner"] == "tox":
             argv = list(test.get("argv") or ["tox", "run"])
@@ -285,7 +298,7 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
         runs.append({"root": root, "runner": test["runner"], "declared_in": test.get("declared_in"),
                      **invocation(test),
                      "env": env, "manager": held.get(env), "install": bool(packaged),
-                     **({"deps": deps} if deps else {}), **({"python_request": request} if request else {}), **wanted})
+                     **({"deps": deps} if deps else {}), **({"python_request": request} if said else {}), **wanted})
     # an environment whose restore would install a local dependency outside the copy is not made: its runs do not run
     local = preparation.local_dependencies(sorted(files), read, "python")
     blocked = preparation.refused({run["env"] for run in runs if run["env"] is not None}, local)
@@ -319,7 +332,9 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
     required = {"python", *(restores.keys() & preparation.python.PROJECT_MANAGERS)}
     if has_tox:
         required.add("tox")
-    chains = preparation.toolchains(stated, required=required)
+    # a range of a uv.lock is uv's to check: a latest release out of it stays unused on the path
+    locked = any(posixpath.basename(str(item.get("declared_in"))) == "uv.lock" for item in stated)
+    chains = preparation.toolchains(stated, required=required, checked={"python"} if locked else ())
     apart = not vcs["names"] and not vcs["hosts"]  # no git (`preparation.IMAGE_NEEDS`)
     needs = preparation.setup(({"uv"} if apart else {"uv", "git"}) - required)
     prepare = ["set -u", f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']} {VENVS}", *chains["lines"],
@@ -359,7 +374,8 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
                  if has_tox else ())]
 
     def started(number: int, run: dict, line: str) -> str:
-        return line if not run.get("toolchains") else (
+        # uv finds or downloads a Python by itself: its environment is there, or the run says it is not
+        return line if run["manager"] == "uv" or not run.get("toolchains") else (
             f"if [ -x {preparation.T}/bin/python3 ]; then {line}; else echo 'DAODAN-DYNAMIC {number} no-python'; fi")
 
     for number, run in enumerate(runs):
