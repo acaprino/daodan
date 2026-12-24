@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "nota": "Questo registro tiene traccia dell’avanzamento del piano. Il 20 dicembre 2026 le 117 attività e le 23 decisioni sono state confrontate con develop (86f28abe0) e con le schede di Ethel prima della loro rimozione. Il ruolo aggiornatore registra ogni giro secondo README.md.",
+ "nota": "Questo registro tiene traccia dell’avanzamento del piano. Il 20 dicembre 2026 le 117 attività e le 23 decisioni sono state confrontate con develop (86f28abe0) e con le schede di Ethel prima della loro rimozione. Il ruolo aggiornatore registra ogni giro secondo README.md. Il 24 dicembre la revisione dopo W0–W4 (giro 113) ha aggiunto quattro attività proposte e sette decisioni aperte: le attività sono 121 e le decisioni 30.",
  "base": {
   "ramo": "develop",
   "commit": "4bb14d02",
@@ -3341,6 +3341,54 @@
    ]
   },
   {
+   "codice": "D07.9",
+   "n": "41a",
+   "wave": "W3",
+   "area": "daodan-esecuzione-kiri",
+   "funzione": "verifica",
+   "titolo": "Classificare gli obiettivi aperti del pilota e chiudere le cause comuni",
+   "mvp": true,
+   "dopo": [
+    "D07.4"
+   ],
+   "decisioni": [
+    "DR-D24"
+   ],
+   "corsa": "su-richiesta",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": "24 dicembre 2026. Nasce dal rilievo R-0002 nella revisione dopo W0–W4. Proposta: resta ferma finché il proprietario non risponde a DR-D24. Nessuna corsa completa: un obiettivo si rifà da solo con `--only`, al massimo due volte per correzione.",
+   "criteri": [
+    {
+     "testo": "La tabella dei 21 obiettivi ha esito, causa, classe e record per ogni riga",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "I fallimenti del backend di Paperless-ngx hanno la causa letta dai log, oppure «non leggibile dai due capi del log» con il comando `--only paperless-ngx` pronto",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "L’avvio perso di Healthchecks e la suite 4 di Alacritty hanno una decisione scritta",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Ogni causa vista in due progetti ha una correzione e un test; ogni causa di un solo progetto è una lacuna con `casi: 1`",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il profilo della corsa di candidatura è scritto prima della corsa, con le versioni degli strumenti nel record",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
    "codice": "D08.1",
    "n": "42",
    "wave": "W4",
@@ -3853,6 +3901,39 @@
    ]
   },
   {
+   "codice": "D16.4",
+   "n": "50a",
+   "wave": "W5",
+   "area": "daodan-segreti",
+   "funzione": "verifica",
+   "titolo": "I valori dati nella conversazione nei canali protetti",
+   "mvp": true,
+   "dopo": [
+    "D16.2"
+   ],
+   "decisioni": [
+    "DR-D27"
+   ],
+   "corsa": "no",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": "24 dicembre 2026. Nasce dal rilievo R-0005 nella revisione dopo W0–W4. Proposta: resta ferma finché il proprietario non risponde a DR-D27.",
+   "criteri": [
+    {
+     "testo": "Il test dei canali di D16.2 segue con gli stessi canarini un valore dato nella conversazione fino a prompt, log, record, `attempts.jsonl`, rapporti, file `.daodan` e copia protetta",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "I quattro test già in Verify restano verdi e sono citati nella scheda del prodotto minimo",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
    "codice": "D16.3",
    "n": "51",
    "wave": "W5",
@@ -4239,12 +4320,13 @@
    ],
    "decisioni": [
     "DR-D17",
-    "DR-D22"
+    "DR-D22",
+    "DR-D29"
    ],
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: l'inventario del 13 dicembre va rifatto prima della prima rimozione. DR-D29 chiede se l'attività parte dopo D07.9, senza aspettare il cancello di W3.",
    "criteri": [
     {
      "testo": "Le righe certe sono rimosse o spostate con il conteggio nel messaggio finale",
@@ -4343,6 +4425,56 @@
    ]
   },
   {
+   "codice": "D28.6",
+   "n": "59a",
+   "wave": "W5",
+   "area": "daodan-mvp",
+   "funzione": "misura",
+   "titolo": "Misurare la candidata al rilascio",
+   "mvp": true,
+   "dopo": [
+    "D07.9",
+    "D28.3"
+   ],
+   "decisioni": [
+    "DR-D25",
+    "DR-D28"
+   ],
+   "corsa": "si",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": "24 dicembre 2026. Nasce dal rilievo R-0003 nella revisione dopo W0–W4. Proposta: resta ferma finché il proprietario non risponde a DR-D25 e DR-D28. Una corsa completa; un caso perso si rifà da solo con `--only`, al massimo due volte.",
+   "criteri": [
+    {
+     "testo": "Ogni riga della scheda ha numeratore, denominatore, commit e corsa",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "I cancelli di W2, W3 e W4 sono giudicati sul commit della candidata",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il tempo dei test dei rilievi senza Kiri è scritto, per decidere se entrano in Verify",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il costo è scritto in secondi di VM e minuti di Kiri",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Ogni rilievo della deep review del 24 dicembre ha elenco, test e stato, senza riaprire D28.2",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": null
+  },
+  {
    "codice": "D28.5",
    "n": "60",
    "wave": "W5",
@@ -4409,13 +4541,20 @@
     "D13.1",
     "D13.2",
     "D28.3",
-    "D28.4"
+    "D28.4",
+    "D07.9",
+    "D16.4",
+    "D28.6"
    ],
-   "decisioni": [],
+   "decisioni": [
+    "DR-D26",
+    "DR-D27",
+    "DR-D30"
+   ],
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: la release viene dopo le tre attività proposte D07.9, D16.4 e D28.6. Se il proprietario ne rifiuta una, il direttore la parcheggia e la toglie da `dopo`.",
    "criteri": [
     {
      "testo": "La scheda è tutta verde con una prova per riga",
@@ -4455,7 +4594,7 @@
    "stato": "attende",
    "attende": {
     "che": "risposta",
-    "testo": "D17.1 in revisione. Attende l’esito della revisione dei due casi e delle prove indipendenti della PR #138.",
+    "testo": "Aspetta la scelta del proprietario sulla prova indipendente: eseguire i test privati di regressione sui due casi, che solo lui può lanciare, oppure accettare l’ispezione del sorgente e scriverla come limite della misura.",
     "comando": ""
    },
    "nota": "20 dicembre 2026. PR #138 integrata in develop. ethel-app-core-d17 e rental-desk-py-d17 hanno ciascuno tre difetti confermati per ispezione e tre controlli corretti. I test privati di regressione non sono stati eseguiti. I rapporti dei nuovi casi spettano a D17.2.",
@@ -4488,10 +4627,10 @@
     "D17.1"
    ],
    "decisioni": [],
-   "corsa": "no",
+   "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": "Dopo la chiusura di D17.1, produrre e verificare i rapporti di ethel-app-core-d17 e rental-desk-py-d17. Tenere le chiavi del giudice separate dai revisori. Restano da chiudere due difetti di flow-groups della PR #136, l’elenco light su un solo incarico e l’interpretazione di --no-map-tools come mappa negata. D17.3 e D17.4 si sbloccano insieme. Il ciclo le esegue in giri separati perché hanno la stessa area.",
+   "nota": "Dopo la chiusura di D17.1, produrre e verificare i rapporti di ethel-app-core-d17 e rental-desk-py-d17. Tenere le chiavi del giudice separate dai revisori. Restano da chiudere due difetti di flow-groups della PR #136, l’elenco light su un solo incarico e l’interpretazione di --no-map-tools come mappa negata. D17.3 e D17.4 si sbloccano insieme. Il ciclo le esegue in giri separati perché hanno la stessa area. 24 dicembre 2026. Revisione dopo W0–W4: l'attività può chiedere una corsa a pagamento, su richiesta del proprietario. Vedi la scheda.",
    "criteri": [
     {
      "testo": "I rapporti distinguono lavori incompleti, limiti di costo, prove mancanti e rilievi effettivamente verificati",
@@ -4524,10 +4663,10 @@
     "D17.2"
    ],
    "decisioni": [],
-   "corsa": "no",
+   "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": "20 dicembre 2026. Tornata da fare. Prima servono i rapporti verificati di D17.2 per ethel-app-core-d17 e rental-desk-py-d17. Le misure della PR #136 riguardano la precedente edizione di ethel-app-core (benchmarks/review-recall/README.md). Una corsa Sonnet per configurazione, richiamo 0 su 3 per entrambe, precisione 0,55 per map-docs e 0,79 per map-queries. Quattro mancati su sei per interpretation. Nessuna corsa valida per source-only e flow-groups. La regola richiede tre corse valide per configurazione.",
+   "nota": "20 dicembre 2026. Tornata da fare. Prima servono i rapporti verificati di D17.2 per ethel-app-core-d17 e rental-desk-py-d17. Le misure della PR #136 riguardano la precedente edizione di ethel-app-core (benchmarks/review-recall/README.md). Una corsa Sonnet per configurazione, richiamo 0 su 3 per entrambe, precisione 0,55 per map-docs e 0,79 per map-queries. Quattro mancati su sei per interpretation. Nessuna corsa valida per source-only e flow-groups. La regola richiede tre corse valide per configurazione. 24 dicembre 2026. Revisione dopo W0–W4: l'attività può chiedere una corsa a pagamento, su richiesta del proprietario. Vedi la scheda.",
    "criteri": [
     {
      "testo": "Per ciascun progetto sono riportati difetti noti trovati e mancati, falsi positivi, precisione, richiamo e costo per difetto verificato quando calcolabile",
@@ -4546,14 +4685,12 @@
    "funzione": "misura",
    "titolo": "Misurare ruoli e lenti di sicurezza della review",
    "mvp": false,
-   "dopo": [
-    "D17.2"
-   ],
+   "dopo": [],
    "decisioni": [],
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: non dipende da D17.2, perché misura ruoli e lenti su difetti di sicurezza e non sui due casi di D17.1.",
    "criteri": [
     {
      "testo": "Per ogni ruolo e ogni lente sono riportati difetti trovati, mancati, doppioni e costo",
@@ -4581,10 +4718,10 @@
     "D15.2"
    ],
    "decisioni": [],
-   "corsa": "no",
+   "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: l'attività può chiedere una corsa a pagamento, su richiesta del proprietario. Vedi la scheda.",
    "criteri": [
     {
      "testo": "Per ciascun compito sono disponibili successo, token totali, tempo e costo compreso l’indice",
@@ -4776,7 +4913,7 @@
    "corsa": "no",
    "stato": "fatta",
    "attende": null,
-   "nota": "Tre coppie sui cinque progetti senza perdita né recupero. Mediane Kiri di 47,44, 44,62 e 49,08 minuti. Quattro tempi parziali nella terza coppia. Dieci ritorni alla base su 15 visite assistite. Janura resta su richiesta a 16.384 token, campione esteso rinviato.",
+   "nota": "Tre coppie sui cinque progetti senza perdita né recupero. Mediane Kiri di 47,44, 44,62 e 49,08 minuti. Quattro tempi parziali nella terza coppia. Dieci ritorni alla base su 15 visite assistite. Janura resta su richiesta a 16.384 token, campione esteso rinviato. 24 dicembre 2026. Revisione dopo W0–W4: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "La decisione cita le mediane delle ripetizioni e le regressioni per progetto",
@@ -4841,7 +4978,7 @@
    "corsa": "si",
    "stato": "fatta",
    "attende": null,
-   "nota": "22 dicembre 2026. Una corsa per progetto, preparata su Modal e disegnata con openrouter-mistral-5-nano. Bank of Anthos: 11 nodi su 47 e 0 flussi su 26. Linkding: 0 su 55 e 0 su 26, perché Daodan non chiedeva le parti quando nessun flusso era provato. Ora le chiede sempre. Corrette anche le regole che non trovano chiamate, «in» scritto come testo, gli ingressi letti due volte e il nome delle funzioni annidate nel punteggio, che porta Bank of Anthos a 12 su 47. Le due mappe non sono state rifatte. Resta da decidere la domanda sui flussi tra le parti.",
+   "nota": "22 dicembre 2026. Una corsa per progetto, preparata su Modal e disegnata con openrouter-mistral-5-nano. Bank of Anthos: 11 nodi su 47 e 0 flussi su 26. Linkding: 0 su 55 e 0 su 26, perché Daodan non chiedeva le parti quando nessun flusso era provato. Ora le chiede sempre. Corrette anche le regole che non trovano chiamate, «in» scritto come testo, gli ingressi letti due volte e il nome delle funzioni annidate nel punteggio, che porta Bank of Anthos a 12 su 47. Le due mappe non sono state rifatte. Resta da decidere la domanda sui flussi tra le parti. 24 dicembre 2026. Revisione dopo W0–W4: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "Per ogni prova registrare nodi e flussi trovati, precisione, effetti raggiunti, arresti e costo",
@@ -4889,6 +5026,47 @@
      "riga": "Passano i tre controlli sulle osservazioni. SQLGlot recupera le tabelle con identificatori delimitati. Il registratore Python conserva i dati di progetto sotto /tmp ed esclude la cartella temporanea interna. Il caso del backup ora usa una cartella inventariata e controlla anche il rifiuto di una cartella assente. Restano da misurare i flussi con un modello reale."
     }
    ]
+  },
+  {
+   "codice": "D20.4",
+   "n": "69a",
+   "wave": "W7",
+   "area": "daodan-mappa-ia",
+   "funzione": "misura",
+   "titolo": "Rifare le due mappe con una regola di decisione",
+   "mvp": false,
+   "dopo": [
+    "D20.3"
+   ],
+   "decisioni": [],
+   "corsa": "su-richiesta",
+   "stato": "da-fare",
+   "attende": null,
+   "nota": "24 dicembre 2026. Nasce dal rilievo R-0009 nella revisione dopo W0–W4. Proposta da confermare. Serve a DR-D11. Come contare i flussi che non raggiungono un archivio è una decisione nuova del proprietario, che l'attività aspetta solo per quel criterio.",
+   "criteri": [
+    {
+     "testo": "La regola di decisione è scritta nel README del benchmark prima della prima corsa",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il riferimento confrontato con sé stesso dà il punteggio pieno sui flussi, con un test",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Le due mappe sono rifatte con il modello Janura e con Sonnet sui riferimenti di oggi, con la data della corsa",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Gli archi creati da regole del modello sono contati come corretti o sbagliati su tutti e due i progetti",
+     "stato": "aperto",
+     "prova": null
+    }
+   ],
+   "prove": [],
+   "madre": "D20.3"
   },
   {
    "codice": "D21.1",
@@ -4943,10 +5121,10 @@
     "D21.1"
    ],
    "decisioni": [],
-   "corsa": "no",
+   "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: l'attività può chiedere una corsa a pagamento, su richiesta del proprietario. Vedi la scheda.",
    "criteri": [
     {
      "testo": "La decisione per variante riporta errori corretti, nuove contestazioni infondate e mediana per progetto",
@@ -5018,10 +5196,10 @@
     "D12.2"
    ],
    "decisioni": [],
-   "corsa": "no",
+   "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: l'attività può chiedere una corsa a pagamento, su richiesta del proprietario. Vedi la scheda.",
    "criteri": [
     {
      "testo": "Il confronto ripetibile indica gesti riusciti, passaggi falsamente considerati conclusi, tempi e costo",
@@ -5053,7 +5231,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "Per ogni piattaforma esiste una decisione motivata con casi, limiti e modalità di disattivazione",
@@ -5081,10 +5259,10 @@
     "D09.2"
    ],
    "decisioni": [],
-   "corsa": "no",
+   "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: l'attività può chiedere una corsa a pagamento, su richiesta del proprietario. Vedi la scheda.",
    "criteri": [
     {
      "testo": "Un feed senza schema di versione non si abilita",
@@ -5118,10 +5296,10 @@
     "D09.4"
    ],
    "decisioni": [],
-   "corsa": "no",
+   "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: l'attività può chiedere una corsa a pagamento, su richiesta del proprietario. Vedi la scheda.",
    "criteri": [
     {
      "testo": "Tre schede indicano dati mancanti, prerequisiti e decisione di attivazione",
@@ -5149,10 +5327,10 @@
     "D09.3"
    ],
    "decisioni": [],
-   "corsa": "no",
+   "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: l'attività può chiedere una corsa a pagamento, su richiesta del proprietario. Vedi la scheda.",
    "criteri": [
     {
      "testo": "Ogni ecosistema ha una scheda con la decisione di attivazione e un caso reale",
@@ -5178,10 +5356,10 @@
    "mvp": false,
    "dopo": [],
    "decisioni": [],
-   "corsa": "no",
+   "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: l'attività può chiedere una corsa a pagamento, su richiesta del proprietario. Vedi la scheda.",
    "criteri": [
     {
      "testo": "Ogni arresto ha una fase e una prova",
@@ -5213,7 +5391,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "Una funzione dopo l’accesso è osservabile in almeno un caso compatibile",
@@ -5244,10 +5422,10 @@
    "mvp": false,
    "dopo": [],
    "decisioni": [],
-   "corsa": "no",
+   "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: l'attività può chiedere una corsa a pagamento, su richiesta del proprietario. Vedi la scheda.",
    "criteri": [
     {
      "testo": "Il rapporto distingue host menzionato, destinazione dedotta e connessione osservata",
@@ -5280,7 +5458,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "Due casi con configurazione diversa distinguono la destinazione effettiva",
@@ -5314,7 +5492,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "La matrice indica cosa può essere acquisito, cosa va escluso e quali esiti restano sconosciuti se il proxy non parte",
@@ -5339,10 +5517,10 @@
     "D16.2"
    ],
    "decisioni": [],
-   "corsa": "no",
+   "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: l'attività può chiedere una corsa a pagamento, su richiesta del proprietario. Vedi la scheda.",
    "criteri": [
     {
      "testo": "Restano invariati i permessi di rete e le chiamate osservate",
@@ -5378,7 +5556,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "La specifica distingue disattivata, non avviata, incompleta e conclusa",
@@ -5410,7 +5588,7 @@
    "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "Per ogni app sono riportati scambi acquisiti, avvisi per rischio, lacune e costo",
@@ -5447,7 +5625,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "Una specifica dice bersagli ammessi, consenso, isolamento, arresti e forma della prova",
@@ -5479,7 +5657,7 @@
    "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "Sono riportate vulnerabilità trovate, mancate, falsi positivi e costo",
@@ -5511,7 +5689,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "Ogni rilievo nel rapporto ha passi, risposta osservata e punto del codice",
@@ -5542,7 +5720,7 @@
    "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "Ogni toolkit ha un esito su un caso reale: controlli letti, oppure lacuna con la causa",
@@ -5568,7 +5746,7 @@
    "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "Per ogni misura da M1 a M4 il README di `benchmarks/gui-atspi/` riporta regola, progetti, numeri ed esito",
@@ -5604,7 +5782,7 @@
    "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "La misura M5 riporta gestori raggiunti, app chiuse e avvio sull'immagine di Kiri per i due bracci",
@@ -5640,7 +5818,7 @@
    "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: l'attività può chiedere una corsa a pagamento, su richiesta del proprietario. Vedi la scheda.",
    "criteri": [
     {
      "testo": "Con la guida spenta l'analisi ordinaria dà lo stesso esito di prima",
@@ -5671,7 +5849,7 @@
    "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "Ogni progetto ha un esito scritto nell'intake: adottato, tenuto in riserva o scartato, con la misura e la licenza",
@@ -5702,10 +5880,10 @@
    "mvp": false,
    "dopo": [],
    "decisioni": [],
-   "corsa": "no",
+   "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: l'attività può chiedere una corsa a pagamento, su richiesta del proprietario. Vedi la scheda.",
    "criteri": [
     {
      "testo": "Una decisione motivata individua la piattaforma da provare o il motivo del rinvio",
@@ -6120,7 +6298,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "Da un file portabile si apre la prova di un passaggio e si torna alla stessa posizione della guida",
@@ -6152,7 +6330,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "Dopo interruzione e ripresa le sezioni valide rimangono identiche",
@@ -6183,7 +6361,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
    "criteri": [
     {
      "testo": "Il lettore distingue fatto, valutazione e dubbio",
@@ -6239,13 +6417,15 @@
    "titolo": "Esportare la guida come documentazione finale del progetto",
    "mvp": false,
    "dopo": [
-    "D26.2"
+    "D26.2",
+    "D26.3",
+    "D16.2"
    ],
    "decisioni": [],
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": null,
+   "nota": "24 dicembre 2026. Revisione dopo W0–W4: l'esportazione contiene le spiegazioni di D26.3 e passa il controllo dei segreti di D16.2.",
    "criteri": [
     {
      "testo": "Il documento si apre senza Daodan",
@@ -6507,6 +6687,84 @@
    "blocca": [],
    "stato": "aperta",
    "risposta": null
+  },
+  {
+   "sigla": "DR-D24",
+   "domanda": "Come si giudica il cancello di W3: sugli obiettivi di D07.1 raggiunti, o su esiti, cause classificate e conservazione? D07.9 entra nel prodotto minimo?",
+   "rilievi": "R-0002",
+   "wave": "W3",
+   "blocca": [
+    "D07.9"
+   ],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D25",
+   "domanda": "Una sola corsa di candidatura su un commit fermo giudica W3 e riconferma W2 e W4? I moduli si misurano sui riferimenti di oggi? D28.6 entra nel prodotto minimo?",
+   "rilievi": "R-0003",
+   "wave": "W5",
+   "blocca": [
+    "D28.6"
+   ],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D26",
+   "domanda": "Come dichiara la release la promessa 4, e con quale denominatore la riga «lacune spiegate»?",
+   "rilievi": "R-0004",
+   "wave": "W5",
+   "blocca": [
+    "D28.5"
+   ],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D27",
+   "domanda": "Le funzioni entrate in `develop` il 23 e 24 dicembre restano nella release senza misura, entrano nel perimetro con una prova, o si spengono? D16.4 entra nel prodotto minimo?",
+   "rilievi": "R-0005",
+   "wave": "W5",
+   "blocca": [
+    "D16.4",
+    "D28.5"
+   ],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D28",
+   "domanda": "Dal commit della candidata alla release che cosa entra in `develop`? La PR 221 entra prima o dopo?",
+   "rilievi": "R-0006",
+   "wave": "W5",
+   "blocca": [
+    "D28.6"
+   ],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D29",
+   "domanda": "D28.3 parte prima della corsa di candidatura, senza aspettare il cancello di W3?",
+   "rilievi": "R-0007",
+   "wave": "W5",
+   "blocca": [
+    "D28.3"
+   ],
+   "stato": "aperta",
+   "risposta": null
+  },
+  {
+   "sigla": "DR-D30",
+   "domanda": "Il driver della finestra torna nel flusso di release, o la prova resta manuale e del proprietario?",
+   "rilievi": "R-0008",
+   "wave": "W5",
+   "blocca": [
+    "D28.5"
+   ],
+   "stato": "aperta",
+   "risposta": null
   }
  ],
  "rilievi": [
@@ -6523,6 +6781,118 @@
    "proposta": "Esaminare gli otto file separatamente, conservando i limiti esistenti e le verifiche di comportamento.",
    "classe": "lacuna",
    "destinazione": "parcheggio"
+  },
+  {
+   "id": "R-0002",
+   "giro": 113,
+   "da": "D07.4",
+   "tipo": "decisione",
+   "testo": "Il cancello di W3 chiede gli obiettivi di D07.1 raggiunti. Il profilo automatico `base-1` ne raggiunge 4 su 21 alla revisione 6b2966fe0, e dei 17 aperti nessuno ha una causa comune a due progetti. Nessuna attività aperta possiede il lavoro che manca.",
+   "prova": "docs/plans/prodotto-minimo/piano.md#15-revisione-del-24-dicembre-2026",
+   "dove": "benchmarks/minimum-product/pilot.md#pilot-on-24-december-2026",
+   "casi": 1,
+   "blocca_cancello": true,
+   "proposta": "Giudicare il cancello su esiti, cause classificate e conservazione, con D07.9 che possiede il lavoro.",
+   "classe": "decisione",
+   "destinazione": "DR-D24, D07.9"
+  },
+  {
+   "id": "R-0003",
+   "giro": 113,
+   "da": "D28.1",
+   "tipo": "decisione",
+   "testo": "Le prove verdi della scheda stanno su commit diversi, e la scheda chiede le cinque promesse sulla stessa candidata. Dopo i giudizi di W2 e W4 `daodan/` e i riferimenti dei moduli sono cambiati.",
+   "prova": "docs/plans/prodotto-minimo/piano.md#15-revisione-del-24-dicembre-2026",
+   "dove": "benchmarks/minimum-product/README.md",
+   "casi": 1,
+   "blocca_cancello": false,
+   "proposta": "Una sola corsa di candidatura su un commit fermo (D28.6), che giudica W3 e riconferma W2 e W4.",
+   "classe": "decisione",
+   "destinazione": "DR-D25, D28.6"
+  },
+  {
+   "id": "R-0004",
+   "giro": 113,
+   "da": "D28.1",
+   "tipo": "decisione",
+   "testo": "La promessa 4 è provata con una prova guidata e l'analisi ordinaria delle stesse due app non raggiunge i gesti. La riga «lacune spiegate» non ha numeratore né denominatore.",
+   "prova": "docs/plans/prodotto-minimo/piano.md#15-revisione-del-24-dicembre-2026",
+   "dove": "benchmarks/minimum-product/web-starts.md",
+   "casi": 1,
+   "blocca_cancello": false,
+   "proposta": "Dichiarare ogni promessa con numero assoluto e limite; la promessa 4 come prova guidata.",
+   "classe": "decisione",
+   "destinazione": "DR-D26"
+  },
+  {
+   "id": "R-0005",
+   "giro": 113,
+   "da": "D16.2",
+   "tipo": "decisione",
+   "testo": "Il 23 e 24 dicembre sono entrate in `develop` funzioni fuori dal perimetro del prodotto minimo e senza misura: profili IA nei passi non meccanici, conversazione che chiede variabili e accessi, cassaforte, copia protetta.",
+   "prova": "docs/plans/prodotto-minimo/piano.md#15-revisione-del-24-dicembre-2026",
+   "dove": "docs/adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md",
+   "casi": 1,
+   "blocca_cancello": false,
+   "proposta": "Dichiararle nella release senza misura, più una prova sui canali nuovi dei valori privati (D16.4).",
+   "classe": "decisione",
+   "destinazione": "DR-D27, D16.4"
+  },
+  {
+   "id": "R-0006",
+   "giro": 113,
+   "da": "D28.5",
+   "tipo": "decisione",
+   "testo": "Nessuna regola dice che cosa entra in `develop` fra il commit della candidata e la release. La PR 221 cambia la rete di ogni corsa e le prove di isolamento non sono ripetute sul gateway.",
+   "prova": "docs/plans/prodotto-minimo/piano.md#15-revisione-del-24-dicembre-2026",
+   "dove": "https://github.com/acaprino/daodan/pull/221",
+   "casi": 1,
+   "blocca_cancello": false,
+   "proposta": "Solo le correzioni che la corsa di candidatura chiede; la PR 221 dopo la release.",
+   "classe": "decisione",
+   "destinazione": "DR-D28"
+  },
+  {
+   "id": "R-0007",
+   "giro": 113,
+   "da": "D28.3",
+   "tipo": "decisione",
+   "testo": "D28.3 aspetta il cancello di W3, e W5 aspetta W3 nel registro: una semplificazione dopo la corsa di candidatura obbliga a misurare la candidata due volte.",
+   "prova": "docs/plans/prodotto-minimo/piano.md#15-revisione-del-24-dicembre-2026",
+   "dove": "docs/plans/prodotto-minimo/ciclo/registro.json",
+   "casi": 1,
+   "blocca_cancello": false,
+   "proposta": "D28.3 dopo D07.9 e prima della corsa di candidatura, togliendo W3 dalle attese di W5.",
+   "classe": "decisione",
+   "destinazione": "DR-D29"
+  },
+  {
+   "id": "R-0008",
+   "giro": 113,
+   "da": "D28.5",
+   "tipo": "decisione",
+   "testo": "La riapertura della mappa nella finestra è provata sullo zip della pre-release con un driver che non è più nel repository: è l'unica prova di W0 che oggi non si ripete.",
+   "prova": "docs/plans/prodotto-minimo/piano.md#15-revisione-del-24-dicembre-2026",
+   "dove": "benchmarks/minimum-product/w0.md",
+   "casi": 1,
+   "blocca_cancello": false,
+   "proposta": "Prova manuale del proprietario sullo zip della candidata, scritta nella scheda di D28.5.",
+   "classe": "decisione",
+   "destinazione": "DR-D30"
+  },
+  {
+   "id": "R-0009",
+   "giro": 113,
+   "da": "D20.3",
+   "tipo": "entra",
+   "testo": "D20.3 ha misurato senza una regola di decisione. Il punteggio dei flussi dà 18 e 13 su 26 al riferimento contro sé stesso. I due riferimenti sono stati rivisti il 23 dicembre e le mappe non sono state rifatte.",
+   "prova": "docs/plans/prodotto-minimo/piano.md#15-revisione-del-24-dicembre-2026",
+   "dove": "benchmarks/blind-discovery/README.md#two-references-on-one-day",
+   "casi": 1,
+   "blocca_cancello": false,
+   "proposta": "Rifare le due mappe con una regola scritta prima e il punteggio corretto (D20.4).",
+   "classe": "entra",
+   "destinazione": "D20.4"
   }
  ],
  "giri": [
@@ -7818,6 +8188,15 @@
    "chiuse": [],
    "riparazione": false,
    "nota": ""
+  },
+  {
+   "n": 113,
+   "data": "2026-12-24",
+   "testa": "9f2a6f36d3a5423bfb505b3c8a815f7d2ffbc5ee",
+   "eseguite": [],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": "Revisione della roadmap dopo W0–W4, senza attività eseguite: sette decisioni nuove (DR-D24–DR-D30), quattro attività proposte (D07.9, D16.4, D28.6, D20.4), campi «corsa» e dipendenze corretti. Nulla è stato compilato, provato o lanciato."
   }
  ]
 }
