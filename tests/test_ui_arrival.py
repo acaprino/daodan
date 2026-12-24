@@ -350,6 +350,11 @@ def test_the_pair_is_not_typed_on_another_site(tmp_path):
     assert not other.is_file() or "S3cret" not in other.read_text()
 
 
+def test_the_scripts_behind_an_http_login_are_read_with_the_pair(tmp_path):
+    result, seen = enter(tmp_path, "maps")
+    assert "Refresh" in seen and "calls_unmapped" not in {gap["kind"] for gap in result["gaps"]}
+
+
 def test_a_login_whose_service_does_not_answer_says_so(tmp_path):
     """The login's script asks another port, where nothing listens."""
     result, _ = enter(tmp_path, "gone")

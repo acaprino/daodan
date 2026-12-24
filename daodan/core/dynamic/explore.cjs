@@ -594,7 +594,8 @@ async function explore(ready, out, name, seeds, pilot, running) {
   try {
     if (recorder) await recorder.mark(); // clear startup sites and verify the recorder responds
     pilot = pilot || await browserPilot();
-    api = await apiRequest.newContext();
+    // the scripts and source maps of an app behind an HTTP login are read with the pair the browser answers it with, on its origin alone
+    api = await apiRequest.newContext(LOGIN && web(origin) ? { httpCredentials: { username: LOGIN.user, password: LOGIN.password, origin } } : {});
     await explorePages({ out, name, seeds, pilot, recorder, api, origin, started });
   } finally {
     try { await api?.dispose(); } finally {
