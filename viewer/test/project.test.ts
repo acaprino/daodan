@@ -279,6 +279,7 @@ test('the project is read with the graph, and a change made by hand is sent with
     },
     stream: () => { const source = new Source(); sources.push(source); return source as never; },
     storage: () => ({ getItem: key => (key === STORAGE ? JSON.stringify({ screen: 'graph' }) : null), setItem() {} }),
+    session: () => ({ getItem: () => null, setItem() {} }),
   });
   model.start(text => { notices.push(text); });
   const context = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', commit: '1'.repeat(40), run_id: 'r1' };
@@ -386,6 +387,7 @@ test('uploading a .daodan file activates its context, switches to the graph and 
     },
     stream: () => { const source = new Source(); sources.push(source); return source as never; },
     storage: () => ({ getItem: () => null, setItem() {} }),
+    session: () => ({ getItem: () => null, setItem() {} }),
   });
   model.start(text => { notices.push(text); });
   sources[0].send('app', { context: null, job: { state: 'idle' }, run: null, engine: { engine: null, engines: [] } });
@@ -430,6 +432,7 @@ test('a protected file waits for its password without touching what is shown, an
     },
     stream: () => { const source = new Source(); sources.push(source); return source as never; },
     storage: () => ({ getItem: () => null, setItem() {} }),
+    session: () => ({ getItem: () => null, setItem() {} }),
   });
   model.start(text => { notices.push(text); });
   sources[0].send('app', before);

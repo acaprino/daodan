@@ -161,7 +161,7 @@ test('what the person looks at is kept, and a storage that refuses it is said on
   model.navigate('engine');
   assert.equal(keptNow().screen, 'engine');
   const blocked = createModel({
-    token: '', fetch: async () => fails(404) as never, stream: () => new FakeSource('') as never, storage: () => { throw new Error('blocked'); },
+    token: '', fetch: async () => fails(404) as never, stream: () => new FakeSource('') as never, storage: () => { throw new Error('blocked'); }, session: () => { throw new Error('blocked'); },
   });
   const { notices, notify } = stack();
   blocked.start(notify);
