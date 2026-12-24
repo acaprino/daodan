@@ -210,9 +210,13 @@ def lines(folders: Sequence[str], install: str, at: str, interpreters: Sequence[
         wheels.append(f"timeout -k 5 30 /usr/bin/python3 -I {shlex.join([helper, at, *interpreters])} >> {PACKAGES}"
                       " || echo 'DAODAN-MISSING libraries@ubuntu Python library lookup failed (prepare.log)' >&2")
     return [
-        # ldd writes "<tab>NAME => not found" for a library the loader does not find (text with no grammar: its fields)
+        # ldd writes "<tab>NAME => not found" for a library the loader does not find (text with no grammar: its fields).
+        # Drop root privileges when running in a root preparation phase so project ELF interpreters never execute as root.
         f"find {where} -type f \\( -name '*.so' -o -name '*.so.*' -o -perm -u=x \\)"
-        " -exec sh -c 'for f do ldd \"$f\"; done' sh {} + 2>/dev/null"
+        " -exec sh -c 'if [ \"$(id -u)\" = 0 ] && command -v setpriv >/dev/null 2>&1;"
+        " then exec setpriv --reuid=65532 --regid=65532 --clear-groups --no-new-privs"
+        " sh -c \"for f do ldd \\\"\\$f\\\"; done\" sh \"$@\"; fi;"
+        " for f do ldd \"$f\"; done' sh {} + 2>/dev/null"
         f" | awk '$2 == \"=>\" && $3 == \"not\" {{ print $1 }}' | sort -u > {NEEDED}",
         "awk -F '\\t' 'FILENAME == ARGV[1] { need[$1]; next } ($1 in need) { delete need[$1];"
         " if (split($2, p, \" \") == 1) print $2;"

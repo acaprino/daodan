@@ -451,7 +451,8 @@ def sourced(plan: dict, out_dir: Path, *, engine=None) -> dict:
     printed = []
     with tempfile.TemporaryDirectory() as empty, container.phase_reporting(None, read_status=printed.append):
         result = container.run_in_container(Path(empty), ["sh", "-c", SOURCES], image=image, out_dir=Path(out_dir),
-                                            timeout=300, engine=engine, entrypoint="")
+                                            timeout=300, engine=engine, entrypoint="",
+                                            **({"keep_engine": True} if engine is not None else {}))
     if result.get("state") != "done" or not printed:
         return plan
     hosts, plain, file = set(plan["hosts"]), {}, None

@@ -54,7 +54,7 @@
   function eventFor(el) {
     if (!(el instanceof Element) || el.getRootNode() !== document || !el.matches(selector) ||
         el.matches(":disabled") || el.closest("[hidden],[inert],[aria-disabled=true i]")) return;
-    if (el.checkVisibility && !el.checkVisibility({ visibilityProperty: true })) return;
+    if (el.checkVisibility && !el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return;
     if (el.localName === "select" || el.localName === "textarea") return "change";
     if (el.localName === "input" && !["button", "submit", "reset", "image"].includes(el.type)) return "change";
     return "click";

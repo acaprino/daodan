@@ -156,7 +156,10 @@ async function fillForm(page, locator) {
   const fields = await locator.evaluate(button => {
     if (!button.form) return [];
     const skipped = ['hidden', 'submit', 'button', 'reset', 'image', 'file', 'color'];
-    return [...button.form.elements].filter(f => ['INPUT', 'TEXTAREA', 'SELECT'].includes(f.tagName) && !f.disabled && f !== button && !skipped.includes(f.type))
+    const visible = f => (f.checkVisibility
+      ? f.checkVisibility({ visibilityProperty: true, opacityProperty: true })
+      : (f.offsetWidth > 0 || f.offsetHeight > 0));
+    return [...button.form.elements].filter(f => ['INPUT', 'TEXTAREA', 'SELECT'].includes(f.tagName) && !f.disabled && f !== button && !skipped.includes(f.type) && visible(f))
       .map((f, i) => { f.setAttribute('data-daodan-field', String(i));
         const label = f.getAttribute('aria-label') || (f.labels && f.labels[0] && f.labels[0].textContent.trim()) || f.name || f.id || '';
         return { i, type: f.type, name: label, min: f.min, options: f.tagName === 'SELECT' ? [...f.options].map(o => o.value) : [] }; });
@@ -285,7 +288,7 @@ async function browserPilot() {
 // Electron's: the project's own binary (its `electron` package's path) on the app's folder, with a profile of its own, so that an app
 // that allows one instance is not refused the next. A window that does not close in 5 s (a native dialog holds it) is killed.
 async function electronPilot(dir, seconds) {
-  const executablePath = require(require.resolve('electron', { paths: [dir] })), launched = [];
+  const executablePath = require(require.resolve('electron', { paths: [dir] })), launched = [], activeVisits = new Set();
   // A new profile fetches the spelling dictionary of its language (with the spell checker off too) from a Google CDN, at a host of
   // another name each time, which nobody could answer for once. Electron's own switches keep it off the run's proxy, the only way out:
   // it goes nowhere, and asks nothing. Everything else goes through the proxy, as the environment says.
@@ -298,11 +301,21 @@ async function electronPilot(dir, seconds) {
     let said = '';
     for (const stream of [child.stdout, child.stderr]) if (stream) stream.on('data', chunk => { said = (said + chunk).slice(-4000); });
     launched.push(child);
+    let closed = false;
     const close = async () => {
+      if (closed) return;
+      closed = true;
+      activeVisits.delete(close);
       await Promise.race([electron.close().catch(() => {}), sleep(5000)]);
-      try { child.kill('SIGKILL'); } catch (error) { /* it is gone */ }
+      if (child.exitCode === null && child.signalCode === null) {
+        try { process.kill(-child.pid, 'SIGKILL'); } catch (error) {
+          try { child.kill('SIGKILL'); } catch (inner) { /* it is gone */ }
+        }
+        await Promise.race([new Promise(resolve => child.once('exit', resolve)), sleep(1000)]);
+      }
       fs.rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
     };
+    activeVisits.add(close);
     try {
       const page = await electron.firstWindow({ timeout: seconds * 1000 });
       await page.waitForLoadState('load', { timeout: 15000 });
@@ -312,7 +325,8 @@ async function electronPilot(dir, seconds) {
   const one = await visit(); // what it opens by itself, and whether it opens at all
   const first = one.page.url();
   await one.close();
-  return { first, visit, close: async () => {},
+  return { first, visit,
+    close: async () => { await Promise.all([...activeVisits].map(fn => fn().catch(() => {}))); },
     left: () => launched.filter(child => child.exitCode === null && child.signalCode === null).map(child => `electron ${child.pid}`) };
 }
 
@@ -323,12 +337,29 @@ async function electronPilot(dir, seconds) {
 // own variables).
 async function tauriPilot(dir, seconds, command) {
   const { windowOf, listed } = require('./webkit.cjs');
-  const launched = [], until = Date.now() + seconds * 1000;
-  const free = () => new Promise(resolve => { const server = net.createServer(); server.listen(0, '127.0.0.1', () => { const { port } = server.address(); server.close(() => resolve(port)); }); });
+  const launched = [], activeVisits = new Set(), reserved = new Set(), until = Date.now() + seconds * 1000;
+  let portLock = Promise.resolve();
+  const free = () => {
+    const task = portLock.then(async () => {
+      for (let attempt = 0; attempt < 32; attempt += 1) {
+        const chosen = await new Promise(resolve => {
+          const server = net.createServer();
+          server.listen(0, '127.0.0.1', () => { const { port } = server.address(); server.close(() => resolve(port)); });
+        });
+        if (!reserved.has(chosen)) { reserved.add(chosen); return chosen; }
+      }
+      throw new Error('could not reserve an unused WebKit inspector port');
+    });
+    portLock = task.catch(() => {});
+    return task;
+  };
   const inspector = port => ({ WEBKIT_INSPECTOR_HTTP_SERVER: `127.0.0.1:${port}` });
   const port = await free(), served = app.startApp(dir, command, { ...inspector(port), CARGO_PROFILE_DEV_DEBUG: '0', CARGO_INCREMENTAL: '0',
     CARGO_TERM_PROGRESS_WHEN: 'never' });
-  const stop = async () => { if (!served.stopped) served.stopped = await app.stopApp(served, null); };
+  const stop = async () => {
+    await Promise.all([...activeVisits].map(fn => fn().catch(() => {})));
+    if (!served.stopped) served.stopped = await app.stopApp(served, null);
+  };
   try {
     while (!await listed(port)) {
       if (served.ended) throw new Error('it ended before a window opened');
@@ -350,10 +381,19 @@ async function tauriPilot(dir, seconds, command) {
       for (const stream of [child.stdout, child.stderr]) stream.on('data', chunk => { said = (said + chunk).slice(-4000); });
       child.on('error', error => { said += error.message; });
       launched.push(child);
+      let ended = false;
       const end = async () => {
-        try { process.kill(-child.pid, 'SIGKILL'); } catch (error) { /* it is gone */ }
+        if (ended) return;
+        ended = true;
+        activeVisits.delete(end);
+        if (child.exitCode === null && child.signalCode === null) {
+          try { process.kill(-child.pid, 'SIGKILL'); } catch (error) { /* it is gone */ }
+          await Promise.race([new Promise(resolve => child.once('exit', resolve)), sleep(1000)]);
+        }
+        reserved.delete(own);
         fs.rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
       };
+      activeVisits.add(end);
       try {
         const { page, context, close } = await windowOf(own, 30);
         return { page, context, close: async () => { close(); await end(); } };
@@ -802,6 +842,16 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
           if (!now) { Object.assign(entry, { state: 'failed', reason: 'not_found_again' }); return; }
           const locator = page.getByRef(now.ref);
           if (!await locator.isVisible() || !await locator.isEnabled()) { Object.assign(entry, { state: 'skipped', reason: 'not_operable' }); return; }
+          const formAction = await locator.evaluate(el => (
+            el.form && ['submit', 'image'].includes(el.type)
+              ? (el.getAttribute('formaction') || el.form.getAttribute('action') || '')
+              : ''
+          )).catch(() => '');
+          if (formAction && !where(formAction, origin) && !formAction.startsWith('#') && !formAction.startsWith('javascript:')) {
+            const there = loginWall.provider(formAction, origin);
+            Object.assign(entry, { state: 'skipped', reason: 'leaves_the_app', ...(there && there.protocol ? { login: { kind: 'external', ...there } } : {}) });
+            return;
+          }
           const form = await fillForm(page, locator); // before the state is reset: what filling runs is not the press's
           if (form.filled.length) Object.assign(entry, { filled: form.filled, invalid: form.invalid });
           // One tab and one observer for both the scripted press and each native gesture that follows.
@@ -992,17 +1042,27 @@ async function launched([out, name, cwd, , limit, command], seeds, kind) {
   fs.mkdirSync(out, { recursive: true });
   const started = Date.now(), record = { state: 'not_launched', address: null, port: null };
   let pilot = null, text = '';
+  const onSignal = sig => {
+    Promise.resolve(pilot ? pilot.close().catch(() => {}) : null).finally(() => process.exit(sig === 'SIGINT' ? 130 : 143));
+  };
+  process.once('SIGTERM', onSignal);
+  process.once('SIGINT', onSignal);
   try {
-    pilot = await PILOTS[kind](cwd, Number(limit), command);
-    Object.assign(record, { state: 'ready', address: pilot.first });
-    try { await explore({ address: pilot.first }, out, name, seeds, pilot); }
-    catch (error) { record.between_error = hide(String(error && error.stack || error)).slice(0, 800); }
-  } catch (error) { text = hide(String(error && error.message || error)); }
-  if (pilot) await pilot.close().catch(() => {}); // an exploration that threw did not
-  Object.assign(record, { seconds: Math.round((Date.now() - started) / 1000), stopped: 'exited', left: pilot ? pilot.left() : [],
-    tail: app.tail(text) });
-  fs.writeFileSync(`${out}/app-${name}.log`, text);
-  fs.writeFileSync(`${out}/app-${name}.json`, JSON.stringify(record));
+    try {
+      pilot = await PILOTS[kind](cwd, Number(limit), command);
+      Object.assign(record, { state: 'ready', address: pilot.first });
+      try { await explore({ address: pilot.first }, out, name, seeds, pilot); }
+      catch (error) { record.between_error = hide(String(error && error.stack || error)).slice(0, 800); }
+    } catch (error) { text = hide(String(error && error.message || error)); }
+    if (pilot) await pilot.close().catch(() => {}); // an exploration that threw did not
+    Object.assign(record, { seconds: Math.round((Date.now() - started) / 1000), stopped: 'exited', left: pilot ? pilot.left() : [],
+      tail: app.tail(text) });
+    fs.writeFileSync(`${out}/app-${name}.log`, text);
+    fs.writeFileSync(`${out}/app-${name}.json`, JSON.stringify(record));
+  } finally {
+    process.removeListener('SIGTERM', onSignal);
+    process.removeListener('SIGINT', onSignal);
+  }
 }
 
 if (require.main === module) {

@@ -239,6 +239,9 @@ def press(desktop: Any, control: dict[str, Any],
         said = described(node)
         if said is None or said[:2] != (control["role"], control["name"]) or not said[2]:
             return {"pressed": False, "reason": "not_found_again", "delivery": "not_delivered"}
+        st = states(node)
+        if st.get("enabled") == "no" or st.get("showing") == "no":
+            return {"pressed": False, "reason": "not_operable", "delivery": "not_delivered"}
         action = (node.get_action_name(0) or "")[:LETTERS]
     except GLib.Error as error:
         return {"pressed": False, "reason": str(error)[:LETTERS], "delivery": "not_delivered"}

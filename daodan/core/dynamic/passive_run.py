@@ -325,6 +325,10 @@ class Visits:
                 container.cli(run["engine"], "kill", box, timeout=10)
             thread.join(10 if interrupted else self.grace)
         if thread.is_alive():
+            container.append_record(Path(run["out_dir"]) / container.RECORD_NAME, {
+                "phase": f"served-{number}-teardown", "outcome": "timeout",
+                "cause": f"served container {box} did not stop after kill",
+            })
             return
         self.collected(run, number, folder, names)
 

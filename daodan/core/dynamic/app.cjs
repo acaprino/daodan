@@ -141,6 +141,10 @@ async function pressWindow(reading, recorder, app, title, ask = askReader, guide
     seen.set(key, occurrence + 1);
     const entry = { role: control.role, name: control.name, occurrence, state: 'failed' };
     controls.push(entry);
+    if (!dispatch && control.states && (control.states.enabled === 'no' || control.states.showing === 'no')) {
+      Object.assign(entry, { state: 'skipped', reason: 'not_operable', delivery: 'not_delivered' });
+      return false;
+    }
     if (app.ended) { Object.assign(entry, { state: 'skipped', reason: 'app_closed' }); return false; }
     const spent = presses >= WINDOW_LIMITS.presses;
     if (spent || (Date.now() - started) / 1000 > WINDOW_LIMITS.seconds) {
@@ -240,7 +244,11 @@ function startApp(cwd, command, more = {}) {
   const line = env.DYN_INTERVAL_DIR ? `trap '' USR2\n${command}` : command;
   const child = spawn('sh', ['-c', line], { cwd, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
   const app = { child, text: '', ended: null };
-  for (const stream of [child.stdout, child.stderr]) stream.on('data', chunk => { app.text += chunk; });
+  const LOG_CAP = 512 * 1024;
+  for (const stream of [child.stdout, child.stderr]) stream.on('data', chunk => {
+    app.text += chunk;
+    if (app.text.length > LOG_CAP) app.text = `${app.text.slice(0, 65536)}\n...\n${app.text.slice(-262144)}`;
+  });
   child.on('exit', (code, signal) => { app.ended = { code, signal }; });
   child.on('error', error => { app.text += `${error.message}\n`; app.ended = { code: null, signal: null }; });
   return app;
@@ -275,16 +283,23 @@ function httpProbe(address) {
   }))).then(results => results.find(serving) || results.find(Boolean));
 }
 
+function printedAddresses(text) {
+  const clean = text.replace(COLOR, '');
+  const found = [];
+  for (const match of clean.matchAll(new RegExp(PRINTED.source, 'gi'))) {
+    try { found.push({ url: new URL(match[0]), text: match[0] }); } catch (error) { /* ignore malformed */ }
+  }
+  return found;
+}
+
 function printedAddress(text) {
-  const found = PRINTED.exec(text.replace(COLOR, ''));
-  if (!found) return null;
-  try { return { url: new URL(found[0]), text: found[0] }; } catch (error) { return null; }
+  return printedAddresses(text)[0] || null;
 }
 
 // procfs identifies LISTEN sockets by inode. A port in a log or a declaration
 // selects among the group's listeners. It never grants access to a neighbour.
-function listenerPort(pid, selected = null) {
-  if (!pid) return null;
+function listenerPorts(pid, selected = null) {
+  if (!pid) return [];
   const owned = new Set();
   for (const member of members(pid, entry => entry)) {
     const dir = `/proc/${member}/fd`;
@@ -303,30 +318,48 @@ function listenerPort(pid, selected = null) {
       if (fields[3] !== '0A') continue;
       const [address, port] = fields[1].split(':');
       if (!['00000000', '0100007F', '00000000000000000000000000000000',
-            '00000000000000000000000001000000'].includes(address)) continue;
+            '00000000000000000000000001000000', '0000000000000000FFFF00000100007F'].includes(address)) continue;
       const number = parseInt(port, 16);
       if (selected && number !== selected) continue;
       (owned.has(`socket:[${fields[9]}]`) ? ports : other).add(number);
     }
   }
-  const [port] = ports;
-  return ports.size === 1 && !other.has(port) ? port : null;
+  return [...ports].filter(port => !other.has(port)).sort((a, b) => a - b);
+}
+
+function listenerPort(pid, selected = null) {
+  const ports = listenerPorts(pid, selected);
+  return ports.length === 1 ? ports[0] : null;
 }
 
 // Keep the address of the last probe so an unhealthy service remains distinguishable from an unknown port.
 async function waitReady(app, declared, limit, requireHttp = false) {
   const deadline = Date.now() + limit * 1000;
-  let printed = null;
   let lastProbe = null;
   let answered = null;
   while (Date.now() < deadline) {
     if (app.ended) return { state: 'exited', ...lastProbe };
-    if (!declared || requireHttp) printed = printed || printedAddress(app.text);
-    const reportedPort = printed && Number(printed.url.port || (printed.url.protocol === 'https:' ? 443 : 80));
-    const selected = declared || reportedPort;
     // Image starts (--pod) have no process here. Kiri owns their lifecycle.
     const verifyOwner = app.child !== null;
-    const owned = verifyOwner && listenerPort(app.child?.pid, selected);
+    const allOwned = verifyOwner ? listenerPorts(app.child?.pid, declared) : [];
+    let printed = null;
+    if (!declared || requireHttp) {
+      const candidates = printedAddresses(app.text);
+      const portOf = item => Number(item.url.port || (item.url.protocol === 'https:' ? 443 : 80));
+      printed = (verifyOwner && candidates.find(item => allOwned.includes(portOf(item)))) || candidates[candidates.length - 1] || null;
+    }
+    const reportedPort = printed && Number(printed.url.port || (printed.url.protocol === 'https:' ? 443 : 80));
+    const selected = declared || reportedPort;
+    let owned = null;
+    if (verifyOwner) {
+      if (selected) owned = allOwned.includes(selected) ? selected : null;
+      else if (allOwned.length === 1) owned = allOwned[0];
+      else if (allOwned.length > 1) {
+        for (const candidate of allOwned) {
+          if (serving(await httpProbe(`http://localhost:${candidate}/`))) { owned = candidate; break; }
+        }
+      }
+    }
     const port = selected || owned;
     if (port) {
       const address = reportedPort === port ? printed.text : `http://localhost:${port}/`;
@@ -337,7 +370,7 @@ async function waitReady(app, declared, limit, requireHttp = false) {
         if (probe) lastProbe.probe = probe;
         if (requireHttp ? serving(probe) : await canConnect(port)) {
           if (app.ended) return { state: 'exited', ...lastProbe };
-          if (verifyOwner && listenerPort(app.child.pid, port) !== port) lastProbe.unverified_listener = true;
+          if (verifyOwner && !listenerPorts(app.child.pid, port).includes(port)) lastProbe.unverified_listener = true;
           else {
             if (!requireHttp || answered === address) return { state: 'ready', ...lastProbe };
             answered = address;
@@ -397,7 +430,8 @@ async function stopApp(app, port) {
     if (members(pid).length) {
       stopped = 'kill';
       signal(pid, 'SIGKILL');
-      await sleep(1000);
+      const killUntil = Date.now() + 1000;
+      while (members(pid).length && Date.now() < killUntil) await sleep(50);
     }
   }
   const left = members(pid);
@@ -582,41 +616,52 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
     return;
   }
   const app = external ? { child: null, text: '', ended: null } : startApp(cwd, command);
-  // Behind ZAP's router the app's port is not on this loopback: the launcher checked it through Kiri and gives its address.
-  const given = external && port !== '-' && process.env.DAODAN_READY_ADDRESS;
-  const ready = given ? { state: 'ready', address: given, port: Number(port) }
-    : process.env.DAODAN_READY_WINDOW === '1' ? await waitWindow(app, Number(limit))
-    : await waitReady(app, port === '-' ? null : Number(port), Number(limit), requireHttp);
-  const record = { ...ready, address: ready.address || null, port: ready.port || null };
-  if (ready.state === 'exited') Object.assign(record, { exit: app.ended.code, signal: app.ended.signal });
-  if (ready.state === 'ready' && between) {
-    try { await between(ready, out, name, external ? null : app); } catch (error) { record.between_error = hide(String(error && error.stack || error)); }
-  } else if (ready.state === 'ready' && process.env.DAODAN_READY_WINDOW === '1') {
-    // A window that runs under a recorder: the calls of its start, until it showed (`app._window_recorded`). The
-    // recorder writes them all at once, which takes long for a large start: it has the time the window had.
-    const recorder = makeRecorder(app, appEnv().DYN_INTERVAL_DIR || null);
-    if (recorder) {
-      const asked = Date.now();
-      const marked = await recorder.mark(Number(limit) * 1000);
-      fs.writeFileSync(`${out}/startup-${name}.json`, JSON.stringify(
-        { sites: marked.ok ? marked.sites : [], answered: marked.ok, waited: Math.round((Date.now() - asked) / 1000),
-          unanswered: marked.unanswered || 0 }));
+  const onSignal = sig => {
+    if (app.child && app.child.pid && !app.ended) signal(app.child.pid, 'SIGKILL');
+    process.exit(sig === 'SIGINT' ? 130 : 143);
+  };
+  process.once('SIGTERM', onSignal);
+  process.once('SIGINT', onSignal);
+  try {
+    // Behind ZAP's router the app's port is not on this loopback: the launcher checked it through Kiri and gives its address.
+    const given = external && port !== '-' && process.env.DAODAN_READY_ADDRESS;
+    const ready = given ? { state: 'ready', address: given, port: Number(port) }
+      : process.env.DAODAN_READY_WINDOW === '1' ? await waitWindow(app, Number(limit))
+      : await waitReady(app, port === '-' ? null : Number(port), Number(limit), requireHttp);
+    const record = { ...ready, address: ready.address || null, port: ready.port || null };
+    if (ready.state === 'exited') Object.assign(record, { exit: app.ended.code, signal: app.ended.signal });
+    if (ready.state === 'ready' && between) {
+      try { await between(ready, out, name, external ? null : app); } catch (error) { record.between_error = hide(String(error && error.stack || error)); }
+    } else if (ready.state === 'ready' && process.env.DAODAN_READY_WINDOW === '1') {
+      // A window that runs under a recorder: the calls of its start, until it showed (`app._window_recorded`). The
+      // recorder writes them all at once, which takes long for a large start: it has the time the window had.
+      const recorder = makeRecorder(app, appEnv().DYN_INTERVAL_DIR || null);
+      if (recorder) {
+        const asked = Date.now();
+        const marked = await recorder.mark(Number(limit) * 1000);
+        fs.writeFileSync(`${out}/startup-${name}.json`, JSON.stringify(
+          { sites: marked.ok ? marked.sites : [], answered: marked.ok, waited: Math.round((Date.now() - asked) / 1000),
+            unanswered: marked.unanswered || 0 }));
+      }
+      // After the start's calls, so that the reader's questions are none of them: the controls the window shows.
+      const reading = await readWindow(WINDOW_READ);
+      fs.writeFileSync(`${out}/window-${name}.json`, JSON.stringify(reading));
+      if (recorder && process.env.DAODAN_PRESS_WINDOW === '1' && Array.isArray(reading.controls)
+          && (reading.controls.length || onWindow?.empty)) {
+        fs.writeFileSync(`${out}/explore-${name}.json`, JSON.stringify(
+          await pressWindow(reading, recorder, app, ready.window?.title, askReader, onWindow, ready.window?.id),
+          (key, value) => typeof value === 'string' ? hide(value) : value));
+      }
     }
-    // After the start's calls, so that the reader's questions are none of them: the controls the window shows.
-    const reading = await readWindow(WINDOW_READ);
-    fs.writeFileSync(`${out}/window-${name}.json`, JSON.stringify(reading));
-    if (recorder && process.env.DAODAN_PRESS_WINDOW === '1' && Array.isArray(reading.controls)
-        && (reading.controls.length || onWindow?.empty)) {
-      fs.writeFileSync(`${out}/explore-${name}.json`, JSON.stringify(
-        await pressWindow(reading, recorder, app, ready.window?.title, askReader, onWindow, ready.window?.id),
-        (key, value) => typeof value === 'string' ? hide(value) : value));
-    }
+    record.seconds = Math.round((Date.now() - started) / 1000);
+    Object.assign(record, external ? { stopped: 'external', left: [] } : await stopApp(app, ready.unverified_listener ? null : record.port),
+      ready.state === 'ready' ? {} : { tail: failureDetail(app.text) });
+    fs.writeFileSync(`${out}/app-${name}.log`, hide(app.text));
+    fs.writeFileSync(`${out}/app-${name}.json`, JSON.stringify(record));
+  } finally {
+    process.removeListener('SIGTERM', onSignal);
+    process.removeListener('SIGINT', onSignal);
   }
-  record.seconds = Math.round((Date.now() - started) / 1000);
-  Object.assign(record, external ? { stopped: 'external', left: [] } : await stopApp(app, ready.unverified_listener ? null : record.port),
-    ready.state === 'ready' ? {} : { tail: failureDetail(app.text) });
-  fs.writeFileSync(`${out}/app-${name}.log`, hide(app.text));
-  fs.writeFileSync(`${out}/app-${name}.json`, JSON.stringify(record));
 }
 
 // The app's pipes may outlive its group: the driver ends by itself once it has written its record.

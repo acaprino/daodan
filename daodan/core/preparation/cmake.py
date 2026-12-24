@@ -56,15 +56,31 @@ def managed_restores(
     scoped_roots: set[str] | frozenset[str] = frozenset(),
 ) -> dict[str, dict]:
     """Per configure root declaring vcpkg or Conan, return `{manager, line, init}` installing its dependencies."""
+    from daodan.core import confinement, source_files
     from daodan.core.premap import cmake as premap_cmake
 
-    project_dir = Path(project_dir)
+    project_root = Path(project_dir).resolve()
     names = [*(mark for _name, marks, _line in premap_cmake.MANAGERS for mark in marks), premap_cmake.PRESETS]
-    held = {posixpath.join(root, name).removeprefix("./") for root in roots for name in names
-            if (project_dir / root / name).is_file()}
-    read = SimpleNamespace(inventory=SimpleNamespace(
-        headers=held, text=lambda rel: (project_dir / rel).read_text(encoding="utf-8", errors="replace"),
-    ))
+    held: set[str] = set()
+    for root in roots:
+        for name in names:
+            rel = posixpath.join(root, name).removeprefix("./")
+            try:
+                path = confinement.safe_subpath(project_root, rel)
+            except confinement.ConfinementError:
+                continue
+            if path.is_file():
+                held.add(rel)
+
+    def _read(rel: str) -> str:
+        try:
+            path = confinement.safe_subpath(project_root, rel)
+            loaded = confinement.read_source(project_root, path, source_files.MAX_PARSE_BYTES)
+        except (OSError, confinement.ConfinementError):
+            return ""
+        return loaded[1].decode("utf-8", errors="replace") if loaded is not None else ""
+
+    read = SimpleNamespace(inventory=SimpleNamespace(headers=held, text=_read))
     out: dict[str, dict] = {}
     for root in roots:
         manager = premap_cmake._manager(read, root)[0]

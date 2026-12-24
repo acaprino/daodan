@@ -110,6 +110,9 @@ ENV = None
 # npm's own semver, which the npm of Daodan's Node carries: the judge of the ranges `engines` states.
 SEMVER = f"{T}/node/lib/node_modules/npm/node_modules/semver"
 SATISFIES = shlex.quote(f"process.exit(require('{SEMVER}').satisfies(process.argv[1], process.argv[2]) ? 0 : 1)")
+SATISFIES_RULE = shlex.quote(
+    f"process.exit(require('{SEMVER}').satisfies(process.argv[1], process.argv[2], {{includePrerelease: true}}) ? 0 : 1)"
+)
 UNPACK = (f"[ -x {T}/node/bin/node ] || {{ tar --no-same-owner -xzf {IN}/node.tar.gz -C {T}"
           f" && mv {T}/node-v{VERSION}-linux-x64 {T}/node; }}")  # `NEED`'s recipe, where no line ran it yet
 # The newest of the releases on stdin (`mise ls-remote <tool>`) that satisfies every range; none is said as
@@ -362,7 +365,7 @@ def module_lines(one: dict) -> list[str]:
     for package, versions, variable, value in VERSION_RULES:
         found = shlex.quote(f"require(require.resolve('{package}/package.json', {{paths: [process.cwd()]}})).version")
         lines += [f"v=$(cd {cwd} && {node} -p {found} 2>/dev/null) || v=",
-                  f'if [ -n "$v" ] && {node} -e {SATISFIES} "$v" {shlex.quote(versions)}; then export {variable}={value}; fi']
+                  f'if [ -n "$v" ] && {node} -e {SATISFIES_RULE} -- "$v" {shlex.quote(versions)}; then export {variable}={value}; fi']
     return lines
 
 
@@ -697,7 +700,7 @@ def plan_runtime(roots, restores: dict, manifests: dict, read, stated) -> dict:
         valid = [item for item in declarations if item["tool"] in _prep.mised_tools([item])]
         # Never turn a rejected declaration into permission to select another version.
         defaults = required.difference(item["tool"] for item in declarations)
-        versions = tuple(sorted({(item["tool"], str(item.get("version") or "")) for item in valid}
+        versions = tuple(sorted({(item["tool"], str(item.get("version") or "").lstrip("v")) for item in valid}
                                 | {(tool, "") for tool in defaults}))
         if versions and versions not in chains:
             bin_dir = f"{T}/node-env/{len(chains)}/bin"
@@ -1090,21 +1093,37 @@ def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -
 
 def prepared_roots(project_dir: Path, roots, refused_gaps=(), *, runtime_roots=None, toolchains=()) -> dict:
     """Plan Node restores for package folders `roots` in `project_dir`, keeping the project's native linker."""
+    from daodan.core import confinement, source_files
+
+    project_root = Path(project_dir).resolve()
     names = (
         "package.json",
         "pnpm-workspace.yaml",
         "lerna.json",
         *(lock for spec in RESTORES.values() if spec.get("family") == "node" for lock in spec.get("locks", ())),
     )
-    files = [
-        posixpath.join(root, name)
-        for root in sorted(roots)
-        for name in names
-        if (project_dir / root / name).is_file()
-    ]
+    files: list[str] = []
+    for root in sorted(roots):
+        for name in names:
+            rel = posixpath.join(root, name)
+            try:
+                path = confinement.safe_subpath(project_root, rel)
+            except confinement.ConfinementError:
+                continue
+            if path.is_file():
+                files.append(rel)
+
+    def _read(rel: str) -> str:
+        try:
+            path = confinement.safe_subpath(project_root, rel)
+            loaded = confinement.read_source(project_root, path, source_files.MAX_PARSE_BYTES)
+        except (OSError, confinement.ConfinementError):
+            return ""
+        return loaded[1].decode("utf-8", errors="replace") if loaded is not None else ""
+
     return node_prepare(
         files,
-        lambda rel: (project_dir / rel).read_text(encoding="utf-8", errors="replace"),
+        _read,
         refused_gaps,
         runtime_roots=runtime_roots,
         toolchains=toolchains,

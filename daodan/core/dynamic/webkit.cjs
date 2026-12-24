@@ -100,7 +100,7 @@ const CHOOSE = (element, wanted) => {
   if (typeof wanted === 'string') element.value = wanted; else element.selectedIndex = wanted.index;
   for (const name of ['input', 'change']) element.dispatchEvent(new Event(name, { bubbles: true }));
 };
-const VISIBLE = element => { const box = element.getBoundingClientRect(); return element.checkVisibility({ visibilityProperty: true }) && box.width > 0 && box.height > 0; };
+const VISIBLE = element => { const box = element.getBoundingClientRect(); return element.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && box.width > 0 && box.height > 0; };
 const ENABLED = element => !element.matches(':disabled') && element.getAttribute('aria-disabled') !== 'true';
 const PRESS = element => {
   element.scrollIntoView({ block: 'center', inline: 'center' });

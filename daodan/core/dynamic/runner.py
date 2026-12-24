@@ -1080,7 +1080,7 @@ def run_processes(
                     **({"file_env": file_env} if file_env else {}),
                     **({"before_start": before_start} if before_start else {}),
                     **({"app_service": runnable_apps[0]["_service"]} if private and has_images else {}),
-                    **({"keep_engine": True} if has_images else {}),
+                    **({"keep_engine": True} if has_images or engine is not None else {}),
                     **({"secret_env": secret_env} if secret_env else {}),
                     **({"secret_files": secret_files, "config_files": tuple(config_files)} if secret_files else {}),
                     **shared,

@@ -429,11 +429,22 @@ def install_steps(steps, interpreters: dict[str, str]) -> list[dict]:
 
 def packaged(project: Path, rel_folder: str) -> bool:
     """Whether `rel_folder` declares a PEP 518 `[build-system]` or `setup.py`."""
-    if (project / rel_folder / "setup.py").is_file():
-        return True
+    from daodan.core import confinement, source_files
+
+    project_root = Path(project).resolve()
     try:
-        return "build-system" in tomllib.loads((project / rel_folder / "pyproject.toml").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        setup_py = confinement.safe_subpath(project_root, posixpath.join(rel_folder, "setup.py"))
+        if setup_py.is_file():
+            return True
+    except confinement.ConfinementError:
+        pass
+    try:
+        pyproject = confinement.safe_subpath(project_root, posixpath.join(rel_folder, "pyproject.toml"))
+        loaded = confinement.read_source(project_root, pyproject, source_files.MAX_PARSE_BYTES)
+        if loaded is None:
+            return False
+        return "build-system" in tomllib.loads(loaded[1].decode("utf-8"))
+    except (OSError, ValueError, confinement.ConfinementError):
         return False
 
 

@@ -229,7 +229,8 @@ export PATH
 
 
 def _is_word_version(text: str) -> bool:
-    return bool(text) and all(ch.isascii() and (ch.isalnum() or ch in "_.-") for ch in text)
+    return (bool(text) and ".." not in text and not text.startswith(".")
+            and all(ch.isascii() and (ch.isalnum() or ch in "_.-") for ch in text))
 
 
 def valid_distribution_url(tool: str, url: str) -> bool:
@@ -392,15 +393,18 @@ def properties(path: Path) -> tuple[dict[str, str], dict[str, int], str | None]:
 
 def wanted(project_dir: Path) -> list[tuple[str, str, str | None, str]]:
     """`(tool, url, sha256, where)` of each Gradle or Maven build tool `project_dir` asks for."""
-    project_dir, out = Path(project_dir), []
+    from daodan.core import confinement, source_files
+
+    project_root, out = Path(project_dir).resolve(), []
     wrappers = {"gradle": "gradle/wrapper/gradle-wrapper.properties", "maven": ".mvn/wrapper/maven-wrapper.properties"}
     for tool in BUILD_TOOLS:
-        if not any((project_dir / name).is_file() for name in RESTORES[tool]["marks"]):
+        if not any((project_root / name).is_file() for name in RESTORES[tool]["marks"]):
             continue
-        wrapper = project_dir / wrappers[tool]
         try:
-            values, _, unread = properties(wrapper) if wrapper.is_file() else ({}, {}, None)
-        except ValueError as error:
+            wrapper = confinement.safe_subpath(project_root, wrappers[tool])
+            loaded = confinement.read_source(project_root, wrapper, source_files.MAX_PARSE_BYTES) if wrapper.is_file() else None
+            values, _, unread = parse_properties(loaded[1].decode("utf-8", errors="replace")) if loaded is not None else ({}, {}, None)
+        except (OSError, ValueError, confinement.ConfinementError) as error:
             values, unread = {}, str(error)
         if values.get("distributionUrl"):
             out.append((tool, values["distributionUrl"], values.get("distributionSha256Sum") or None, wrappers[tool]))
@@ -444,15 +448,42 @@ def fetched(
     from daodan.core import container
     from daodan.core.resolve_edges import download, open_url
 
+    sidecar = target.with_name(target.name + ".sha256")
     try:
         if target.is_file():
-            if digest is None or sha256(target) == digest:
+            if digest is not None:
+                if sha256(target) == digest:
+                    return target
+                raise ValueError(f"checksum mismatch for {url}")
+            if sidecar.is_file():
+                recorded = sidecar.read_text(encoding="ascii", errors="replace").strip().lower()
+                if recorded and sha256(target) == recorded:
+                    return target
+                raise ValueError(f"cached checksum mismatch for {url}")
+            if published:
+                with open_url(published, timeout=60) as response:
+                    digest = response.read().decode("ascii", "replace").split()[0].lower()
+                if sha256(target) != digest:
+                    raise ValueError(f"checksum mismatch for {url}")
+                sidecar.write_text(digest + "\n", encoding="ascii")
                 return target
-            raise ValueError(f"checksum mismatch for {url}")
+            if sha1_url:
+                with open_url(sha1_url, timeout=60) as response:
+                    expected_sha1 = response.read().decode("ascii", "replace").split()[0].lower()
+                with target.open("rb") as handle:
+                    actual_sha1 = hashlib.file_digest(handle, "sha1").hexdigest()
+                if actual_sha1 != expected_sha1:
+                    raise ValueError(f"checksum mismatch for {url}")
+                sidecar.write_text(sha256(target) + "\n", encoding="ascii")
+                return target
+            return target
         if digest is None and published:
             with open_url(published, timeout=60) as response:
                 digest = response.read().decode("ascii", "replace").split()[0].lower()
-        return download(url, target, sha256=digest, sha1_url=None if digest else sha1_url)
+        result = download(url, target, sha256=digest, sha1_url=None if digest else sha1_url)
+        if digest or sha1_url:
+            sidecar.write_text((digest or sha256(result)) + "\n", encoding="ascii")
+        return result
     except (OSError, ValueError, IndexError) as error:
         raise container.Gap(
             f"{url} could not be downloaded and verified: {error}",

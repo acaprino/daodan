@@ -628,13 +628,20 @@ def own_engine() -> Engine:
 
     engine = Engine(f"daodan-kiri@{KIRI_VERSION}+pasta@{pasta}", (*distro_argv(), "/usr/bin/docker", "-H", SOCKET),
                     stop)
-    for _ in range(60):
-        if daemon.poll() is not None:
-            break
-        answer = cli(engine, "version", "--format", "{{.Server.Os}}", timeout=30)
-        if answer.returncode == 0 and answer.stdout.strip() == b"linux":
-            return engine
-        time.sleep(0.5)
+    try:
+        for _ in range(60):
+            if daemon.poll() is not None:
+                break
+            try:
+                answer = cli(engine, "version", "--format", "{{.Server.Os}}", timeout=30)
+            except (OSError, subprocess.TimeoutExpired):
+                answer = None
+            if answer is not None and answer.returncode == 0 and answer.stdout.strip() == b"linux":
+                return engine
+            time.sleep(0.5)
+    except BaseException:
+        stop()
+        raise
     stop()
     tail = (home / "daemon.log").read_text(encoding="utf-8", errors="replace").strip().splitlines()[-1:] or ["no output"]
     if "cgroup v2" in tail[0]:
@@ -1928,8 +1935,8 @@ def internal_network(engine: Engine, network: str) -> None:
     later, Daodan's engine, keeps the host off the bridge (`KIRI_ISOLATED`)."""
     version = cli(engine, "version", "--format", "{{.Server.APIVersion}}", timeout=30)
     said = version.stdout.decode("utf-8", "replace").strip() if version.returncode == 0 else ""
-    # Kiri 0.3.0 reports API 1.47 and puts its Cargo semver in the `Kiri` server component
-    # (`container.py` is stdlib-only; pre-releases with `-` stay below the release).
+    # Kiri 0.3.0 reports API 1.47 and puts its Cargo semver in the `Kiri` server component.
+    from daodan.core import versions
     isolated = False
     components = cli(engine, "version", "--format",
                      "{{range .Server.Components}}{{.Name}}={{.Version}}\n{{end}}", timeout=30)
@@ -1938,9 +1945,7 @@ def internal_network(engine: Engine, network: str) -> None:
             name, sep, version = line.partition("=")
             if not sep or name.strip() != "Kiri":
                 continue
-            core = version.strip().split("+", 1)[0]
-            nums = core.split(".")
-            if len(nums) == 3 and all(p.isascii() and p.isdigit() for p in nums) and tuple(map(int, nums)) >= KIRI_ISOLATED:
+            if versions.semver_at_least(version, KIRI_ISOLATED):
                 isolated = True
                 break
     if not isolated:
@@ -2481,7 +2486,8 @@ def start_pod(engine: Engine, services: list[dict], network: str, token: str, se
     try:
         hold("containers", pod)
         checked(cli(engine, "create", "--name", pod, *UNPRIVILEGED, "--network", network, *hosts, "--memory",
-                    str(64 * 2**20), "--pids-limit", "16", PROXY_IMAGE, "sleep", str(int(seconds) + 600)),
+                    str(64 * 2**20), "--pids-limit", "16", PROXY_IMAGE,
+                    "python3", "-I", "-c", "import signal; signal.pause()"),
                 "create of the pod")
         checked(cli(engine, "start", pod), "start of the pod")
         return pod, None

@@ -13,7 +13,7 @@ import re
 import shlex
 
 from daodan.core import versions
-from daodan.core.versions import narrow_prefix as _fuzzy, numeric_release as _release
+from daodan.core.versions import narrow_prefix as _fuzzy, release_order as _release
 from daodan.formats import detection
 
 from . import (
@@ -388,8 +388,15 @@ def _requests(stated, bundled: dict[str, str] | None = None, required=()) -> tup
         elif minimum:
             least[tool] = max(least.get(tool, version), version, key=_release)
         elif (held := wanted.setdefault(tool, version.lstrip("v"))) != version.lstrip("v"):
-            if (same := _fuzzy(held, version.lstrip("v"))) is not None:
-                wanted[tool] = same  # `.nvmrc` 24 beside `engines` 24.21.0: one request, its precise version
+            cand = version.lstrip("v")
+            h_pref, h_sep, h_bare = held.rpartition("-") if tool == "java" else ("", "", held)
+            c_pref, c_sep, c_bare = cand.rpartition("-") if tool == "java" else ("", "", cand)
+            same_vendor = (not h_sep or not c_sep or h_pref == c_pref)
+            pref = h_pref or c_pref
+            if same_vendor and (same := _fuzzy(h_bare, c_bare)) is not None:
+                wanted[tool] = f"{pref}-{same}" if pref else same
+                if row:
+                    hosts_of += row["hosts"]
             else:
                 second.append((item, version))
         elif row:

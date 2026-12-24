@@ -488,27 +488,49 @@ def install(root: str, out: str) -> None:
             return ("instance", kind.__module__, kind.__qualname__, None)
         inner = None
         if depth < 8:
+            was_busy = getattr(hook_local, "busy", False)
+            hook_local.busy = True
             try:
                 wrapped = getattr(fn, "__wrapped__", None)
             except Exception:
                 wrapped = None
+            finally:
+                hook_local.busy = was_busy
             if callable(wrapped) and wrapped is not fn and not isinstance(wrapped, type):
                 inner = key_of(wrapped, depth + 1)
             elif inside(getattr(sys.modules.get(mod_name), "__file__", None)) is None:
                 inner = single_project_target(instance_values(fn, kind), fn, depth)
         return ("instance", kind.__module__, kind.__qualname__, inner)
 
+    interval_lock = None
+    if interval_dir:
+        import threading as _threading
+        interval_lock = _threading.Lock()
+
     def add(table, site, key, fn, mirror=None):
         index = keys.get(key)
         if index is None:
             index = keys[key] = len(callees)
             callees.append((key, getattr(fn, "__module__", None) if type(fn) in (Function, Method) else None))
-        for dest in (table, mirror) if mirror is not None else (table,):
-            seen = dest.get(site)
-            if seen is None:
-                dest[site] = {index}
+        seen = table.get(site)
+        if seen is None:
+            table[site] = {index}
+        else:
+            seen.add(index)
+        if mirror is not None:
+            if interval_lock is not None:
+                with interval_lock:
+                    mseen = mirror.get(site)
+                    if mseen is None:
+                        mirror[site] = {index}
+                    else:
+                        mseen.add(index)
             else:
-                seen.add(index)
+                mseen = mirror.get(site)
+                if mseen is None:
+                    mirror[site] = {index}
+                else:
+                    mseen.add(index)
 
     def project_caller(frame):
         depth = 0
@@ -523,8 +545,13 @@ def install(root: str, out: str) -> None:
     def add_protocol(event: tuple) -> None:
         if len(protocol) < MAX_PROTOCOL:
             protocol.add(event)
-        if interval_dir and len(interval_protocol) < MAX_PROTOCOL:
-            interval_protocol.add(event)
+        if interval_dir:
+            if interval_lock is not None:
+                with interval_lock:
+                    if len(interval_protocol) < MAX_PROTOCOL:
+                        interval_protocol.add(event)
+            elif len(interval_protocol) < MAX_PROTOCOL:
+                interval_protocol.add(event)
 
     def record_sql(place, raw_sql) -> None:
         if place is None or not isinstance(raw_sql, (str, bytes)):
@@ -558,10 +585,11 @@ def install(root: str, out: str) -> None:
                 break
         if load_attr_idx < 0 or load_attr_idx + 1 >= at:
             return None
-        first_ins = seq[load_attr_idx + 1]
-        if first_ins.opname == "PUSH_NULL" and load_attr_idx + 2 < at:
-            first_ins = seq[load_attr_idx + 2]
-        next_idx = seq.index(first_ins) + 1
+        first_idx = load_attr_idx + 1
+        if seq[first_idx].opname == "PUSH_NULL" and load_attr_idx + 2 < at:
+            first_idx = load_attr_idx + 2
+        first_ins = seq[first_idx]
+        next_idx = first_idx + 1
         if next_idx < at and seq[next_idx].opname in (
             "BINARY_OP", "FORMAT_VALUE", "BUILD_STRING", "CALL", "CALL_KW", "LOAD_ATTR", "BINARY_SUBSCR",
         ):
@@ -625,6 +653,8 @@ def install(root: str, out: str) -> None:
             hook_local.busy = False
 
     def on_call(code, offset, fn, arg0):
+        if getattr(hook_local, "busy", False):
+            return None
         try:
             rel_code = relative(code)
             if type(fn) not in (Function, Method):
@@ -690,6 +720,26 @@ def install(root: str, out: str) -> None:
             counts["errors"] += 1
         return None
 
+    pipe_fds = [None, None]
+
+    def close_wakeup():
+        if pipe_fds[1] is not None:
+            try:
+                import signal as _sig
+                prev = _sig.set_wakeup_fd(-1)
+                if prev != pipe_fds[1] and prev >= 0:
+                    _sig.set_wakeup_fd(prev, warn_on_full_buffer=False)
+            except (OSError, ValueError):
+                pass
+        for idx in (0, 1):
+            fd = pipe_fds[idx]
+            pipe_fds[idx] = None
+            if fd is not None:
+                try:
+                    os.close(fd)
+                except OSError:
+                    pass
+
     def flush():
         monitoring.set_events(tool, 0)
         writing[0] = True
@@ -698,6 +748,7 @@ def install(root: str, out: str) -> None:
                 write(out.replace("%p", str(os.getpid())), root, inside, relative, callees, calls, implicit, counts,
                       places=places, protocol=protocol)
         finally:
+            close_wakeup()
             writing[0] = False
             monitoring.free_tool_id(tool)
 
@@ -740,13 +791,13 @@ def install(root: str, out: str) -> None:
                     if not seq:
                         seq = str(local_seq[0])
                         local_seq[0] += 1
-                    # dict() and set() copy in one step each, while the other thread may still add to the tables
-                    snap_calls = {key: set(value) for key, value in dict(interval_calls).items()}
-                    snap_implicit = {key: set(value) for key, value in dict(interval_implicit).items()}
-                    snap_protocol = set(interval_protocol)
-                    interval_calls.clear()
-                    interval_implicit.clear()
-                    interval_protocol.clear()
+                    with interval_lock:
+                        snap_calls = {key: set(value) for key, value in interval_calls.items()}
+                        snap_implicit = {key: set(value) for key, value in interval_implicit.items()}
+                        snap_protocol = set(interval_protocol)
+                        interval_calls.clear()
+                        interval_implicit.clear()
+                        interval_protocol.clear()
                     dest = os.path.join(interval_dir, f"interval-{seq}-{os.getpid()}.json")
                     tmp = f"{dest}.tmp"
                     write(tmp, root, inside, relative, callees, snap_calls, snap_implicit, counts,
@@ -759,34 +810,51 @@ def install(root: str, out: str) -> None:
                     writing[0] = False
                     monitoring.set_events(tool, events.CALL | events.PY_START)
 
-            signal.signal(signal.SIGUSR2, on_signal)
-            try:
-                os.makedirs(interval_dir, exist_ok=True)
-                with open(os.path.join(interval_dir, f"ready-{os.getpid()}"), "w", encoding="utf-8") as stream:
-                    stream.write(str(os.getpid()))
-            except OSError:
-                pass
+            def start_interval_channel():
+                signal.signal(signal.SIGUSR2, on_signal)
+                try:
+                    os.makedirs(interval_dir, exist_ok=True)
+                    with open(os.path.join(interval_dir, f"ready-{os.getpid()}"), "w", encoding="utf-8") as stream:
+                        stream.write(str(os.getpid()))
+                except OSError:
+                    pass
+                try:
+                    wake, wakes = os.pipe()
+                    os.set_blocking(wakes, False)
+                    signal.set_wakeup_fd(wakes, warn_on_full_buffer=False)
+                    pipe_fds[0], pipe_fds[1] = wake, wakes
+                except (OSError, ValueError):
+                    wake = None
 
-            try:
-                wake, wakes = os.pipe()
-                os.set_blocking(wakes, False)
-                signal.set_wakeup_fd(wakes, warn_on_full_buffer=False)
-            except (OSError, ValueError):
-                wake = None
+                def woken(read_fd):
+                    while True:
+                        try:
+                            said = os.read(read_fd, 512)
+                        except OSError:
+                            return
+                        if not said:
+                            return
+                        if signal.SIGUSR2 in said:  # the pipe holds the numbers of the signals received
+                            answer_all(True)
 
-            def woken():
-                while True:
-                    try:
-                        said = os.read(wake, 512)
-                    except OSError:
-                        return
-                    if not said:
-                        return
-                    if signal.SIGUSR2 in said:  # the pipe holds the numbers of the signals received
-                        answer_all(True)
+                if wake is not None:
+                    threading.Thread(target=woken, args=(wake,), name="daodan-record-interval", daemon=True).start()
 
-            if wake is not None:
-                threading.Thread(target=woken, name="daodan-record-interval", daemon=True).start()
+            def after_fork():
+                nonlocal answering, interval_lock
+                close_wakeup()
+                answering = threading.Lock()
+                interval_lock = threading.Lock()
+                written[0] = None
+                pending[0] = False
+                interval_calls.clear()
+                interval_implicit.clear()
+                interval_protocol.clear()
+                start_interval_channel()
+
+            start_interval_channel()
+            if hasattr(os, "register_at_fork"):
+                os.register_at_fork(after_in_child=after_fork)
 
     sys.addaudithook(on_audit)
     monitoring.register_callback(tool, events.CALL, on_call)

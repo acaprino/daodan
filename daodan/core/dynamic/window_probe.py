@@ -20,12 +20,24 @@ def _visible(root, *, connection=None):
     for window in root.query_tree().children:
         try:
             attrs = window.get_attributes()
-            if attrs.map_state != X.IsViewable or attrs.win_class != X.InputOutput:
+            if attrs.map_state != X.IsViewable or attrs.win_class != X.InputOutput or getattr(attrs, "override_redirect", False):
+                continue
+            geom = window.get_geometry()
+            if geom.width < 16 or geom.height < 16:
                 continue
             row = {"id": hex(window.id)}
             if connection is not None:
                 title = window.get_wm_name()
-                if isinstance(title, str):
+                if isinstance(title, bytes):
+                    title = title.decode("utf-8", "replace")
+                if not title:
+                    net_name = window.get_property(
+                        connection.intern_atom("_NET_WM_NAME"), connection.intern_atom("UTF8_STRING"), 0, 128,
+                    )
+                    if net_name and net_name.value:
+                        raw = net_name.value
+                        title = raw.decode("utf-8", "replace") if isinstance(raw, bytes) else str(raw)
+                if isinstance(title, str) and title:
                     row["title"] = title[:256]
                 types = window.get_property(connection.intern_atom("_NET_WM_WINDOW_TYPE"), Xatom.ATOM, 0, 8)
                 if window.get_wm_transient_for() or (types and connection.intern_atom("_NET_WM_WINDOW_TYPE_DIALOG")

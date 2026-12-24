@@ -95,6 +95,30 @@ def numeric_release(text: str) -> tuple[int, ...]:
         return ()
 
 
+def release_order(text: str) -> PythonVersion:
+    """Comparable release order where trailing zeros match (`1.24 == 1.24.0`) and pre-releases sort below finals."""
+    try:
+        return PythonVersion(_text(text).removeprefix("go").removeprefix("v"))
+    except (ValueError, TypeError):
+        return PythonVersion("0")
+
+
+def semver_at_least(text: str, minimum: tuple[int, int, int]) -> bool:
+    """Whether strict SemVer `text` (ignoring build metadata) is at least `minimum` (pre-releases sort below)."""
+    try:
+        parsed = SemVer.parse(_text(text).removeprefix("v"))
+    except ValueError:
+        return False
+    return parsed >= SemVer(*minimum)
+
+
+def go_release_at_least(current: str, tag: str) -> bool:
+    """Whether Go toolchain `current` satisfies a `//go:build` `go1.N` release tag."""
+    if not tag.startswith("go1.") or not tag[4:].isdigit():
+        return False
+    return release_order(current) >= release_order(tag[2:])
+
+
 def narrow_prefix(held: str, other: str) -> str | None:
     """mise accepts a numeric prefix. Return the more specific of two compatible prefixes."""
     short, long = sorted((v.split(".") for v in (held, other)), key=len)

@@ -48,13 +48,6 @@ from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
-from daodan.core import flows  # noqa: E402
-from daodan.core import preparation, service_registry  # noqa: E402
-from daodan.core import stack_analyser  # noqa: E402
-from daodan.core.container import Gap  # noqa: E402
-from daodan.core.languages._treesitter import get_parser, load_failure, node_text, query_captures  # noqa: E402
-from daodan.core.mark_svg import SVG, clean_svg, safe_member  # noqa: E402
-
 SCHEMA = "daodan/service-registry/v1"
 ADDITIONS_SCHEMA = "daodan/registry-additions/v1"
 DATA = SCRIPT_DIR.parent / "data"
@@ -75,6 +68,13 @@ READERS = {"angular": "entry_points/angular.py", "astro": "entry_points/astro.py
            "nuxtjs": "entry_points/nuxt.py", "reactrouterdom": "entry_points/react_router.py", "remixrun": "entry_points/react_router.py",
            "sveltejs": "indexers/css_svelte.py", "sveltekit": "entry_points/sveltekit.py",
            "tailwind": "indexers/css_tailwind.py", "vue": "indexers/css_vue.py"}
+
+# Defined above so modules importing `SURFACES` or `READERS` never cycle through `container` -> `entry_points`.
+from daodan.core import preparation, service_registry  # noqa: E402
+from daodan.core import stack_analyser  # noqa: E402
+from daodan.core.container import Gap  # noqa: E402
+from daodan.core.languages._treesitter import get_parser, load_failure, node_text, query_captures  # noqa: E402
+from daodan.core.mark_svg import SVG, clean_svg, safe_member  # noqa: E402
 MIN_ENTRIES = 1000
 MARKS = "marks"  # the folder of the marks, beside the registry: one SVG per entry, named by the entry's id
 MARK_PATH = re.compile(rf"{MARKS}/[a-z0-9][a-z0-9._-]*\.svg")
@@ -133,6 +133,8 @@ def check(value: object, data: Path | None = None, additions: list[dict] | None 
 
     With `data`, the folder that holds the registry, the marks it names must be there, clean, and no other. With
     `additions`, their records: none may hold signs, which are the release's."""
+    from daodan.core import flows
+
     if not isinstance(value, dict) or value.get("schema") != SCHEMA or not isinstance(value.get("entries"), list):
         return [f"the registry is {SCHEMA} with a list of entries"]
     problems, seen, planned = [], set(), cards()

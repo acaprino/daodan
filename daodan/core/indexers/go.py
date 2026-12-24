@@ -335,14 +335,16 @@ def _holds(tree, holds) -> bool:
     return left and right if tree[0] == "&&" else left or right
 
 
-def _tag(tag: str, goos: str, goarch: str, cgo: bool, tags, minor: int) -> bool:
+def _tag(tag: str, goos: str, goarch: str, cgo: bool, tags, go_version: str | int) -> bool:
     """Whether a build of that configuration satisfies `tag`, as go/build matches one."""
+    from daodan.core import versions
+
     if tag in tags or tag in (goos, goarch) or IMPLIES.get(goos) == tag:
         return True
     if tag in ("unix", "cgo", "gc"):
         return goos in UNIX if tag == "unix" else cgo if tag == "cgo" else True
-    found = re.fullmatch(r"go1\.(\d+)", tag)
-    return bool(found) and int(found.group(1)) <= minor
+    current = f"1.{go_version}" if isinstance(go_version, int) else str(go_version)
+    return versions.go_release_at_least(current, tag)
 
 
 def configuration(rel: str, text: str, target: tuple[str, str], cgo: bool) -> dict | None:
@@ -352,7 +354,7 @@ def configuration(rel: str, text: str, target: tuple[str, str], cgo: bool) -> di
     tag builds, a program `go run` names; None when none builds it. Nearest: the fewest of GOOS, GOARCH, cgo and
     the tags changed, then GOOS and GOARCH in the order of `GOOS_ORDER` and `GOARCH_ORDER`."""
     from daodan.core import resolve_edges as rx
-    minor, line, named = int(rx.GO_VERSION.split(".")[1]), _constraint(text), _named(rel)
+    minor, line, named = rx.GO_VERSION, _constraint(text), _named(rel)
     expression = line[len("//go:build"):] if line else ""
     tree = _parse(expression) if line else None
     if line and tree is None:

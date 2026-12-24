@@ -136,8 +136,12 @@ def execute_lines(apps: Sequence[dict]) -> list[str]:
     if not any(one.get("pilot") in SCREEN["packages"] for one in apps):
         return []
     display = SCREEN["display"]
+    sock = f"/tmp/.X11-unix/X{display[1:]}"
     return [
         f"Xvfb {display} {GEOMETRY} > {OUT}/xvfb.log 2>&1 &",
+        "DAODAN_XVFB_PID=$!",
+        'trap \'kill "$DAODAN_XVFB_PID" 2>/dev/null || true\' EXIT INT TERM',
         f"export DISPLAY={display}",
-        f"for i in $(seq 50); do [ -e /tmp/.X11-unix/X{display[1:]} ] && break; sleep 0.1; done",
+        f"for i in $(seq 50); do [ -e {sock} ] && break; sleep 0.1; done",
+        f"[ -e {sock} ] || echo 'DAODAN-MISSING xvfb@display Xvfb socket {sock} did not appear' >&2",
     ]
