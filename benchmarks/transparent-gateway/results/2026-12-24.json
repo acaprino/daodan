@@ -28,22 +28,16 @@
    "reached": true
   },
   {
-   "case": "curl http",
+   "case": "curl http to an allowed host is refused",
    "verdict": "pass",
-   "said": "GET ok.example.org/plain body=0",
-   "reached": true
+   "said": "403",
+   "kept out": true
   },
   {
-   "case": "curl http POST",
+   "case": "curl http POST is refused, its body goes nowhere",
    "verdict": "pass",
-   "said": "POST ok.example.org/ocsp body=7",
-   "reached": true
-  },
-  {
-   "case": "curl http, two requests on one connection",
-   "verdict": "pass",
-   "said": "GET ok.example.org/one body=0\nGET ok.example.org/two body=0",
-   "reached": true
+   "said": "403",
+   "kept out": true
   },
   {
    "case": "wget https",
@@ -52,10 +46,10 @@
    "reached": true
   },
   {
-   "case": "wget http",
+   "case": "wget http is refused",
    "verdict": "pass",
-   "said": "GET ok.example.org/wget body=0",
-   "reached": true
+   "said": "--2026-12-24 16:41:20--  http://ok.example.org/wget\nResolving ok.example.org (ok.example.org)... 10.99.0.1\nConnecting to ok.example.org (ok.example.org)|10.99.0.1|:80... connected.\nHTTP request sent, awaiting response... 403 Forbidden\n2026-12-24 16:41:20 ERROR 403: Forbidden.",
+   "kept out": true
   },
   {
    "case": "python urllib https",
@@ -70,10 +64,10 @@
    "reached": true
   },
   {
-   "case": "node fetch http",
+   "case": "node fetch http is refused",
    "verdict": "pass",
-   "said": "GET ok.example.org/node body=0",
-   "reached": true
+   "said": "403",
+   "kept out": true
   },
   {
    "case": "ruby net/http https",
@@ -94,10 +88,10 @@
    "reached": true
   },
   {
-   "case": "gpg asks a key server",
+   "case": "gpg asks a key server over plain http and is refused",
    "verdict": "pass",
-   "said": "gpg: keybox '/tmp/daodan-gateway-trial-iyqnm7g7/gnupg/pubring.kbx' created\ngpg: no valid OpenPGP data found.\ngpg: Total number processed: 0",
-   "reached": true
+   "said": "gpg: keybox '/tmp/daodan-gateway-trial-xq3hizid/gnupg/pubring.kbx' created\ngpg: keyserver receive failed: No data",
+   "kept out": true
   },
   {
    "case": "apt-get update from an archive over plain http",
@@ -106,14 +100,21 @@
    "reached": true
   },
   {
-   "case": "another path of an archive is a host nobody decided: it waits",
+   "case": "another path of an archive is refused at once",
    "verdict": "pass",
-   "said": "000curl: (28) Operation timed out after 4002 milliseconds with 0 bytes received"
+   "said": "403",
+   "kept out": true
+  },
+  {
+   "case": "a second request on an archive's connection, for another host, goes nowhere",
+   "verdict": "pass",
+   "said": "answers 1 HTTP/1.1 200 OK",
+   "kept out": true
   },
   {
    "case": "a host nobody decided waits, then opens at the answer",
    "verdict": "pass",
-   "said": "GET asked.example.org/held body=0\n2.053124",
+   "said": "GET asked.example.org/held body=0\n2.055160",
    "reached": true
   },
   {
@@ -150,16 +151,22 @@
    "case": "the client's own loopback is untouched",
    "verdict": "pass",
    "said": "200"
-  },
-  {
-   "case": "a client that ends its sending gets the answer",
-   "verdict": "pass",
-   "said": "GET ok.example.org/half body=0",
-   "reached": true
   }
  ],
  "events": {
   "@@daodan-refused ": [
+   {
+    "host": "ok.example.org",
+    "port": "80"
+   },
+   {
+    "host": "keys.example.org",
+    "port": "80"
+   },
+   {
+    "host": "repo.example.org",
+    "port": "80"
+   },
    {
     "host": "denied.example.org",
     "port": "443"
@@ -175,39 +182,23 @@
   ],
   "@@daodan-asked ": [
    {
-    "host": "repo.example.org",
-    "port": "80"
-   },
-   {
     "host": "asked.example.org",
     "port": "443"
    }
   ],
-  "@@daodan-gone ": [
-   {
-    "host": "repo.example.org",
-    "port": "80"
-   }
-  ]
+  "@@daodan-gone ": []
  },
  "reached": [
   "tls GET ok.example.org/curl 0",
   "tls POST ok.example.org/post 5",
-  "http GET ok.example.org/plain 0",
-  "http POST ok.example.org/ocsp 7",
-  "http GET ok.example.org/one 0",
-  "http GET ok.example.org/two 0",
   "tls GET ok.example.org/wget 0",
-  "http GET ok.example.org/wget 0",
   "tls GET ok.example.org/py 0",
   "tls GET ok.example.org/node 0",
-  "http GET ok.example.org/node 0",
   "tls GET ok.example.org/ruby 0",
   "tls GET ok.example.org/php 0",
   "tls GET ok.example.org/repo.git/info/refs?service=git-upload-pack 0",
-  "http GET keys.example.org/pks/lookup?op=get&options=mr&search=0x0123456789ABCDEF0123456789ABCDEF01234567 0",
   "http GET repo.example.org/ubuntu/dists/noble/InRelease 0",
-  "tls GET asked.example.org/held 0",
-  "http GET ok.example.org/half 0"
+  "http GET repo.example.org/ubuntu/dists/noble/Release 0",
+  "tls GET asked.example.org/held 0"
  ]
 }

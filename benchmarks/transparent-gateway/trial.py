@@ -103,13 +103,17 @@ def network(name: str, *, up: bool) -> None:
 
 
 def cases(folder: Path) -> list[tuple[str, list[str], dict, str, str | None]]:
-    """`(name, command, variables, what its output must match, the request that must reach the site or None)`."""
+    """`(name, command, variables, what its output must match, the request that must reach the site or None)`; a
+    request after `not ` must not reach it."""
     ca = str(folder / "ca.pem")
     py, node = ["python3", "-c"], ["node", "-e"]
     fetch = "fetch(process.argv[1]).then(r=>r.text()).then(t=>console.log(t),e=>console.log('ERR',e.cause||e))"
-    half = ("import socket\ns=socket.create_connection(('ok.example.org',80),5)\n"
-            "s.sendall(b'GET /half HTTP/1.0\\r\\nHost: ok.example.org\\r\\n\\r\\n'); s.shutdown(socket.SHUT_WR)\nd=b''\n"
-            "while (c:=s.recv(4096)): d+=c\nprint(d.split(b'\\r\\n\\r\\n',1)[-1].decode())")
+    status = "fetch(process.argv[1]).then(r=>console.log(r.status),e=>console.log('ERR',e.cause||e))"
+    code = ["curl", "-sS", "-m", "8", "-o", "/dev/null", "-w", "%{http_code}"]
+    second = ("import socket\ns=socket.create_connection(('repo.example.org',80),5)\n"
+              "s.sendall(b'GET /ubuntu/dists/noble/Release HTTP/1.1\\r\\nHost: repo.example.org\\r\\n\\r\\n'\n"
+              "          b'POST /second HTTP/1.1\\r\\nHost: ok.example.org\\r\\nContent-Length: 6\\r\\n\\r\\nsecret')\nd=b''\n"
+              "while (c:=s.recv(4096)): d+=c\nprint('answers', d.count(b'HTTP/1.'), d.split(b'\\r\\n',1)[0].decode())")
     own = ("python3 -m http.server 8099 --bind 127.0.0.1 >/dev/null 2>&1 & sleep 1; "
            "curl -sS -o /dev/null -w '%{http_code}' http://localhost:8099/; kill $!")
     sources = folder / "sources.list"
@@ -124,29 +128,28 @@ def cases(folder: Path) -> list[tuple[str, list[str], dict, str, str | None]]:
         ("a name under localhost stays the client's own", ["getent", "ahostsv4", "app.localhost"], {}, r"^127\.0\.0\.1\s", None),
         ("curl https", ["curl", "-sS", "--cacert", ca, "https://ok.example.org/curl"], {}, r"^GET ", "tls GET ok.example.org/curl 0"),
         ("curl https POST", ["curl", "-sS", "--cacert", ca, "-d", "12345", "https://ok.example.org/post"], {}, r"body=5", "tls POST ok.example.org/post 5"),
-        ("curl http", ["curl", "-sS", "http://ok.example.org/plain"], {}, r"^GET ", "http GET ok.example.org/plain 0"),
-        ("curl http POST", ["curl", "-sS", "-d", "1234567", "http://ok.example.org/ocsp"], {}, r"body=7", "http POST ok.example.org/ocsp 7"),
-        ("curl http, two requests on one connection", ["curl", "-sS", "http://ok.example.org/one", "http://ok.example.org/two"], {}, r"/one.*\n.*/two", "http GET ok.example.org/two 0"),
+        ("curl http to an allowed host is refused", [*code, "http://ok.example.org/plain"], {}, r"^403$", "not http GET ok.example.org/plain 0"),
+        ("curl http POST is refused, its body goes nowhere", [*code, "-d", "1234567", "http://ok.example.org/ocsp"], {}, r"^403$", "not http POST ok.example.org/ocsp 7"),
         ("wget https", ["wget", "-q", "-O", "-", f"--ca-certificate={ca}", "https://ok.example.org/wget"], {}, r"^GET ", "tls GET ok.example.org/wget 0"),
-        ("wget http", ["wget", "-q", "-O", "-", "http://ok.example.org/wget"], {}, r"^GET ", "http GET ok.example.org/wget 0"),
+        ("wget http is refused", ["wget", "-O", "-", "http://ok.example.org/wget"], {}, r"403", "not http GET ok.example.org/wget 0"),
         ("python urllib https", [*py, "import urllib.request as u;print(u.urlopen('https://ok.example.org/py').read().decode())"], {"SSL_CERT_FILE": ca}, r"^GET ", "tls GET ok.example.org/py 0"),
         ("node fetch https", [*node, fetch, "https://ok.example.org/node"], {"NODE_EXTRA_CA_CERTS": ca}, r"^GET ", "tls GET ok.example.org/node 0"),
-        ("node fetch http", [*node, fetch, "http://ok.example.org/node"], {}, r"^GET ", "http GET ok.example.org/node 0"),
+        ("node fetch http is refused", [*node, status, "http://ok.example.org/node"], {}, r"^403$", "not http GET ok.example.org/node 0"),
         ("ruby net/http https", ["ruby", "-rnet/http", "-e", "puts Net::HTTP.get(URI('https://ok.example.org/ruby'))"], {"SSL_CERT_FILE": ca}, r"^GET ", "tls GET ok.example.org/ruby 0"),
         ("php https", ["php", "-d", f"openssl.cafile={ca}", "-r", "echo file_get_contents('https://ok.example.org/php');"], {}, r"^GET ", "tls GET ok.example.org/php 0"),
         ("git over https", ["git", "ls-remote", "https://ok.example.org/repo.git"], {"GIT_SSL_CAINFO": ca, "GIT_TERMINAL_PROMPT": "0"}, r"", "tls GET ok.example.org/repo.git/info/refs?service=git-upload-pack 0"),
-        ("gpg asks a key server", ["gpg", "--batch", "--keyserver", "hkp://keys.example.org:80", "--recv-keys", "0123456789ABCDEF0123456789ABCDEF01234567"], {"GNUPGHOME": str(folder / "gnupg")}, r"", "http GET keys.example.org/pks/lookup?op=get&options=mr&search=0x0123456789ABCDEF0123456789ABCDEF01234567 0"),
+        ("gpg asks a key server over plain http and is refused", ["gpg", "--batch", "--keyserver", "hkp://keys.example.org:80", "--recv-keys", "0123456789ABCDEF0123456789ABCDEF01234567"], {"GNUPGHOME": str(folder / "gnupg")}, r"failed", "not http GET keys.example.org/pks/lookup?op=get&options=mr&search=0x0123456789ABCDEF0123456789ABCDEF01234567 0"),
         ("apt-get update from an archive over plain http", apt, {}, r"", "http GET repo.example.org/ubuntu/dists/noble/InRelease 0"),
-        ("another path of an archive is a host nobody decided: it waits", ["curl", "-sS", "-m", "4", "-o", "/dev/null", "-w", "%{http_code}", "http://repo.example.org/other"], {}, r"^000", None),
+        ("another path of an archive is refused at once", [*code, "http://repo.example.org/other"], {}, r"^403$", "not http GET repo.example.org/other 0"),
+        ("a second request on an archive's connection, for another host, goes nowhere", [*py, second], {}, r"^answers 1 HTTP/1\.[01] 200", "not http POST ok.example.org/second 6"),
         ("a host nobody decided waits, then opens at the answer", ["curl", "-sS", "--cacert", ca, "-w", "%{time_total}", "https://asked.example.org/held"], {}, r"body=0\n[2-9]\.", "tls GET asked.example.org/held 0"),
         ("a denied host over https is refused in TLS", ["curl", "-sS", "--cacert", ca, "-m", "8", "https://denied.example.org/"], {}, r"access denied", None),
-        ("a denied host over http is refused", ["curl", "-sS", "-m", "8", "-o", "/dev/null", "-w", "%{http_code}", "http://denied.example.org/"], {}, r"^403$", None),
+        ("a denied host over http is refused", [*code, "http://denied.example.org/"], {}, r"^403$", None),
         ("an allowed name with no public address is refused", ["curl", "-sS", "--cacert", ca, "-m", "8", "https://x.private.example.org/"], {}, r"access denied", None),
         ("TLS by address names no server", ["curl", "-sS", "-k", "-m", "8", f"https://{GATE}/"], {}, r"access denied", None),
         ("another port has no door", [*py, "import socket\ntry:\n socket.create_connection(('ok.example.org',22),5); print('open')\nexcept OSError as e: print('closed', e)"], {}, r"^closed", None),
         ("an address outside has no route", ["curl", "-sS", "-m", "4", "-o", "/dev/null", "-w", "%{http_code}", "http://192.168.1.10/"], {}, r"000", None),
         ("the client's own loopback is untouched", ["sh", "-c", own], {}, r"200$", None),
-        ("a client that ends its sending gets the answer", [*py, half], {}, r"^GET ok\.example\.org/half", "http GET ok.example.org/half 0"),
     ]
 
 
@@ -192,9 +195,9 @@ def main() -> int:
             except subprocess.TimeoutExpired:
                 said = "no end in 60 s"
             fits = bool(re.search(expected, said, re.MULTILINE))
-            arrived = request is None or request in reached
+            arrived = request is None or (request[4:] not in reached if request.startswith("not ") else request in reached)
             rows.append({"case": title, "verdict": "pass" if fits and arrived else "fail", "said": said[-300:],
-                         **({} if request is None else {"reached": arrived})})
+                         **({} if request is None else {"kept out" if request.startswith("not ") else "reached": arrived})})
         proxy.stop()
     finally:
         network(name, up=False)

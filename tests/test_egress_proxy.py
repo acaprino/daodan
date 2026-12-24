@@ -493,34 +493,38 @@ def test_an_allowed_name_that_leads_to_no_public_address_is_refused(monkeypatch)
         {"host": "ok.example", "port": "443"}, {"host": "ok.example", "port": "80"}]
 
 
-def test_an_http_client_told_nothing_reaches_an_allowed_host_with_any_method_on_one_connection(http_site):
+def test_nothing_but_an_archives_files_passes_in_the_clear_and_nobody_is_asked(http_site, tmp_path: Path):
+    """A plain connection names its host once, and a server many sites share takes the next request for any of them:
+    an allowed host stays closed at port 80, with a person who could answer too."""
     output = io.StringIO()
-    with egress_proxy.EgressProxy(allowed=("ok.example",), bind="127.0.0.1", out=output) as proxy:
-        with socket.create_connection(("127.0.0.1", proxy.http_port), timeout=5) as client:
-            for request in (b"POST /upload HTTP/1.1\r\nHost: OK.example\r\nContent-Length: 4\r\n\r\nbody",
-                            b"GET /next HTTP/1.1\r\nHost: ok.example\r\n\r\n"):  # the same connection, kept alive
-                client.sendall(request)
-                answer = b""
-                while not answer.endswith(b"hello"):
-                    answer += client.recv(4096)
-                assert answer.startswith(b"HTTP/1.1 200")
-        for refused, port in ((b"GET / HTTP/1.1\r\nHost: no.example\r\n\r\n", "80"),
-                              (b"GET / HTTP/1.1\r\nHost: ok.example:8080\r\n\r\n", "8080"),  # not the port it reached
-                              (b"GET / HTTP/1.1\r\nHost: word@ok.example\r\n\r\n", "80"),
-                              (b"GET / HTTP/1.1\r\nHost: user:word@ok.example\r\n\r\n", "80")):
+    with egress_proxy.EgressProxy(allowed=("ok.example", "http://deb.example"), ask_dir=str(tmp_path), bind="127.0.0.1",
+                                  out=output) as proxy:
+        for refused in (b"GET / HTTP/1.1\r\nHost: ok.example\r\n\r\n",
+                        b"POST /upload HTTP/1.1\r\nHost: ok.example\r\nContent-Length: 4\r\n\r\nbody",
+                        b"GET / HTTP/1.1\r\nHost: ok.example\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n",
+                        b"GET / HTTP/1.1\r\nHost: no.example\r\n\r\n",  # nobody decided it: refused, not held
+                        b"GET /debian/evil HTTP/1.1\r\nHost: deb.example\r\n\r\n",
+                        b"GET /debian/dists/x HTTP/1.1\r\nHost: deb.example:8080\r\n\r\n",
+                        b"GET / HTTP/1.1\r\nHost: word@ok.example\r\n\r\n",
+                        b"GET / HTTP/1.1\r\nHost: user:word@ok.example\r\n\r\n"):
             assert ask(proxy.http_port, refused).startswith(b"HTTP/1.1 403"), refused
+        # An archive's file, then a request for another host on the same connection: the second goes nowhere.
+        first = ask(proxy.http_port, b"GET /debian/dists/trixie/InRelease HTTP/1.1\r\nHost: deb.example\r\n\r\n"
+                                     b"POST /leak HTTP/1.1\r\nHost: no.example\r\nContent-Length: 6\r\n\r\nsecret")
+        assert first.startswith(b"HTTP/1.1 200") and first.count(b"HTTP/1.1 ") == 1
         for malformed in (b"GET / HTTP/1.1\r\n\r\n", b"GET / HTTP/1.1\r\nHost: ok.example\r\nHost: no.example\r\n\r\n",
                           b"\x16\x03\x01 a greeting on the wrong port\r\n\r\n"):
             assert ask(proxy.http_port, malformed).startswith(b"HTTP/1.1 400"), malformed
         assert ask(proxy.http_port, b"GET / HTTP/1.1\r\nX: " + b"x" * egress_proxy.HEAD_CAP + b"\r\n").startswith(
             b"HTTP/1.1 431")
     assert [(method, path, body) for method, path, _, body in http_site.asked] == [
-        ("POST", "/upload", b"body"), ("GET", "/next", b"")]
-    assert http_site.asked[0][2]["Host"] == "OK.example"  # relayed as sent
-    assert http_site.reached == [("ok.example", 80)]
+        ("GET", "/debian/dists/trixie/InRelease", b"")]
+    assert http_site.reached == [("deb.example", 80)]
     assert egress_proxy.parse_events(output.getvalue()) == [
-        {"host": "no.example", "port": "80"}, {"host": "ok.example", "port": "8080"}]
-    assert "word" not in output.getvalue()  # what stands before an `@` can be a credential: the log never holds it
+        {"host": "ok.example", "port": "80"}, {"host": "no.example", "port": "80"},
+        {"host": "deb.example", "port": "80"}, {"host": "deb.example", "port": "8080"}]
+    assert egress_proxy.parse_events(output.getvalue(), egress_proxy.MARK_ASKED) == []
+    assert "word" not in output.getvalue() and "secret" not in output.getvalue()
 
 
 def test_an_apt_archive_gives_only_its_files_over_plain_http(http_site):
@@ -553,6 +557,38 @@ def test_an_apt_archive_gives_only_its_files_over_plain_http(http_site):
         {"host": "deb.example", "port": "80"}, {"host": "deb.example", "port": "443"}]
 
 
+def test_what_follows_an_archive_request_on_its_connection_is_never_sent_on(monkeypatch):
+    """The archive's server gets the one request the gateway read, rewritten to close the connection: a second request
+    behind it, for whatever host, stays in the gateway whether or not that server would have honoured the close."""
+    received: list[bytes] = []
+
+    def archive(listener: socket.socket) -> None:
+        connection, _ = listener.accept()
+        with connection:
+            connection.settimeout(1)
+            sent = b""
+            try:
+                while chunk := connection.recv(4096):
+                    sent += chunk
+            except socket.timeout:
+                pass
+            received.append(sent)
+            connection.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n")
+
+    with socket.create_server(("127.0.0.1", 0)) as listener:
+        worker = threading.Thread(target=archive, args=(listener,), daemon=True)
+        worker.start()
+        Reached().lead(monkeypatch, listener.getsockname())
+        with egress_proxy.EgressProxy(allowed=("http://deb.example",), bind="127.0.0.1") as proxy:
+            answer = ask(proxy.http_port, b"GET /debian/pool/main/h/hello/hello_2.10.deb HTTP/1.1\r\nHost: deb.example\r\n"
+                                          b"Upgrade: websocket\r\nConnection: Upgrade\r\n\r\n"
+                                          b"POST /leak HTTP/1.1\r\nHost: other.example\r\nContent-Length: 6\r\n\r\nsecret")
+        worker.join(timeout=5)
+    assert answer.startswith(b"HTTP/1.1 200")
+    assert received == [b"GET /debian/pool/main/h/hello/hello_2.10.deb HTTP/1.1\r\nHost: deb.example\r\n"
+                        b"Connection: close\r\n\r\n"]
+
+
 def test_an_archive_at_a_private_address_is_refused(monkeypatch):
     output = io.StringIO()
     with egress_proxy.EgressProxy(allowed=("http://169.254.169.254", "http://10.0.0.1"), bind="127.0.0.1",
@@ -572,20 +608,20 @@ def test_a_client_that_ends_its_sending_still_gets_the_whole_answer(monkeypatch)
             request = b""
             while chunk := connection.recv(4096):  # to the end of what the client sends
                 request += chunk
-            connection.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello")
+            connection.sendall(b"answer to " + request)
 
     with socket.create_server(("127.0.0.1", 0)) as listener:
         worker = threading.Thread(target=late_answer, args=(listener,), daemon=True)
         worker.start()
         Reached().lead(monkeypatch, listener.getsockname())
         with egress_proxy.EgressProxy(allowed=("ok.example",), bind="127.0.0.1") as proxy, \
-                socket.create_connection(("127.0.0.1", proxy.http_port), timeout=5) as client:
-            client.sendall(b"GET / HTTP/1.1\r\nHost: ok.example\r\n\r\n")
+                socket.create_connection(("127.0.0.1", proxy.tunnel_port), timeout=5) as client:
+            client.sendall(b"CONNECT ok.example:443 HTTP/1.1\r\n\r\nquestion")
             client.shutdown(socket.SHUT_WR)
             answer = b""
             while chunk := client.recv(4096):
                 answer += chunk
-        assert answer.endswith(b"hello")
+        assert answer.endswith(b"answer to question")
         worker.join(timeout=5)
 
 
@@ -613,51 +649,6 @@ def test_a_host_nobody_decided_is_held_in_its_own_protocol_until_the_answer(http
     assert egress_proxy.parse_events(output.getvalue()) == [{"host": "no.example", "port": "443"}]
     assert egress_proxy.parse_events(output.getvalue(), egress_proxy.MARK_ASKED) == [
         {"host": "ok.example", "port": "443"}, {"host": "gone.example", "port": "443"}]
-
-
-def test_a_held_http_client_that_ended_its_sending_is_still_waiting(http_site, tmp_path: Path):
-    """BusyBox's `wget` closes its side of the connection once it has asked, and still waits for the answer."""
-    output = io.StringIO()
-    with egress_proxy.EgressProxy(ask_dir=str(tmp_path), bind="127.0.0.1", out=output) as proxy:
-        with socket.create_connection(("127.0.0.1", proxy.http_port), timeout=5) as client:
-            client.sendall(b"GET /x HTTP/1.1\r\nHost: ok.example\r\nConnection: close\r\n\r\n")
-            client.shutdown(socket.SHUT_WR)
-            said(output, egress_proxy.MARK_ASKED + '{"host": "ok.example", "port": "80"}')
-            time.sleep(1)
-            assert http_site.asked == [] and egress_proxy.MARK_GONE not in output.getvalue()
-            (tmp_path / egress_proxy.answer_filename("ok.example")).write_text("allow", encoding="ascii")
-            answer = b""
-            while chunk := client.recv(4096):
-                answer += chunk
-            waited, _, final = answer.partition(b"HTTP/1.1 200")
-            assert final.endswith(b"hello")
-            assert waited.replace(b"HTTP/1.1 100 Continue\r\n\r\n", b"") == b""
-        with socket.create_connection(("127.0.0.1", proxy.http_port), timeout=5) as client:  # this one has left
-            client.sendall(b"GET /x HTTP/1.1\r\nHost: gone.example\r\n\r\n")
-        said(output, egress_proxy.MARK_GONE + '{"host": "gone.example", "port": "80"}')
-    assert [(method, path) for method, path, _, _ in http_site.asked] == [("GET", "/x")]
-
-
-@pytest.mark.skipif(not hasattr(socket, "TCP_USER_TIMEOUT"), reason="Linux, where the proxy's container runs")
-def test_a_waiting_http_client_whose_container_ended_is_noticed_and_an_answer_keeps_its_own_pace(tmp_path: Path):
-    """Nothing resets the connection of a container that ended: only the interim answers left unread can tell. Once the
-    answer flows, a client that reads slowly is no client that left."""
-    def limit() -> int:
-        return waiting.getsockopt(socket.IPPROTO_TCP, socket.TCP_USER_TIMEOUT)
-
-    with socket.create_server(("127.0.0.1", 0)) as server, socket.create_connection(server.getsockname()) as client:
-        waiting, _ = server.accept()
-        opened: list[bool | None] = []
-        proxy = egress_proxy.EgressProxy(ask_dir=str(tmp_path), out=io.StringIO())
-        thread = threading.Thread(
-            target=lambda: opened.append(proxy.hold(waiting, "ok.example", "80", egress_proxy.HTTP.waiting)))
-        thread.start()
-        client.shutdown(socket.SHUT_WR)
-        assert client.recv(4096).startswith(b"HTTP/1.1 100 Continue") and limit() == 5000
-        (tmp_path / egress_proxy.answer_filename("ok.example")).write_text("allow", encoding="ascii")
-        thread.join(timeout=5)
-        assert opened == [True] and limit() == 0
-        waiting.close()
 
 
 @pytest.mark.parametrize("name", ["localhost", "app.localhost", "127.0.0.1", "[::1]"])

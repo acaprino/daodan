@@ -1471,7 +1471,7 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual(done.get("asked"), [])
         [gap] = done["gaps"]
         self.assertEqual((gap["kind"], gap["host"], gap["port"]), ("host_denied", "git.example.com", "8443"))
-        self.assertIn("ports 443 and 80 only", gap["detail"])
+        self.assertIn("port 443 only", gap["detail"])
 
     def test_failed_preparation_stops_before_execution(self):
         result = self.run_operation(["exit", "0"], prepare=["exit", "3"])
@@ -2674,9 +2674,9 @@ class RealEngineSmokeTest(unittest.TestCase):
 
     def test_a_program_told_of_no_proxy_reaches_an_allowed_host_by_its_name_and_no_other(self):
         """The run's gateway on a real engine: a container of the run has no proxy variable and one resolver, the
-        proxy; a TLS client checks the registry's own certificate through it, plain HTTP reaches the same host by its
-        `Host` header, and a host nobody allowed is refused in the client's protocol and named in the result. An
-        address, another port and UDP have no route at all."""
+        proxy; a TLS client checks the registry's own certificate through it, plain HTTP to the same host is refused
+        at once with an answer the client reads, and a host nobody allowed is refused in the client's protocol and
+        named in the result. An address and another port have no route at all."""
         engine = container.find_engine()
         self.addCleanup(engine.stop)
         scratch = Path(tempfile.mkdtemp(prefix="daodan-gateway-smoke-"))
@@ -2690,7 +2690,7 @@ print("name", socket.gethostbyname("pypi.org") == open("/etc/resolv.conf").read(
 print("https", urllib.request.urlopen("https://pypi.org/simple/", timeout=30).status)
 plain = http.client.HTTPConnection("pypi.org", 80, timeout=30)
 plain.request("HEAD", "/")
-print("http", plain.getresponse().status < 400)
+print("http", plain.getresponse().status)
 try:
     urllib.request.urlopen("https://example.com/", timeout=30)
     print("denied", "reached")
@@ -2712,7 +2712,7 @@ except OSError:
                       container.PROXY_IMAGE, 600)
         result = container.run_commands(scratch / "project", [
             {"tool": "python", "argv": ["python", "-c", probe], "phase": "prepare"},
-            {"tool": "sh", "argv": ["sh", "-c", "wget -q -O /dev/null http://pypi.org/ 2>&1; echo code=$?"],
+            {"tool": "sh", "argv": ["sh", "-c", "wget -O /dev/null http://pypi.org/ 2>&1; echo code=$?"],
              "phase": "prepare"}],
             image=container.PROXY_IMAGE, out_dir=scratch / "out", engine=engine, keep_engine=True,
             memory=256 * 2**20, pids=64, timeout=120, prepare_timeout=300)
@@ -2723,14 +2723,13 @@ except OSError:
         self.assertEqual(told["returncode"], 0, told)
         self.assertEqual(said["variables"], "[]")
         self.assertRegex(said["resolver"], r"^\['nameserver', '\d+\.\d+\.\d+\.\d+'\]$")
-        self.assertEqual((said["name"], said["https"], said["http"]), ("True", "200", "True"))
+        self.assertEqual((said["name"], said["https"], said["http"]), ("True", "200", "403"))
         self.assertEqual((said["denied"], said["writes"]), ("True", "refused"))
         self.assertEqual([line for line in told["stdout"].splitlines() if line.startswith("route")], ["route none"] * 2)
-        # BusyBox's `wget`, which closes its side once it has asked: it found the name and got an answer, whatever
-        # it then makes of the redirect to https
-        self.assertIn("code=", busybox["stdout"], busybox)
+        # BusyBox's `wget`, which closes its side once it has asked: it found the name and read the refusal
+        self.assertIn("code=1", busybox["stdout"], busybox)
         self.assertNotIn("bad address", busybox["stdout"])
-        self.assertNotIn("403", busybox["stdout"])
+        self.assertIn("403", busybox["stdout"])
         named = {row.get("host") for key in ("refused", "asked", "gaps") for row in result.get(key) or ()
                  if isinstance(row, dict)}
         self.assertIn("example.com", named)

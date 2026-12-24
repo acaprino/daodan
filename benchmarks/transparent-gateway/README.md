@@ -24,10 +24,13 @@ read for any other?
   the product's.
 - **Clients.** Each runs with `PATH`, `HOME` and, where it reads a certificate over TLS, the trial's own authority.
   No proxy variable is set.
-- **Cases.** 28, in `cases()`: what the client must print and, where a request must arrive, the exact request the
-  stand-in must log.
+- **Cases.** 27, in `cases()`: what the client must print and the exact request the stand-in must log, or must
+  never log where the gateway refuses.
 - **Rerun.** `sudo python benchmarks/transparent-gateway/trial.py --out results.json`, on Linux as root, with
   `cryptography` installed. A client that is not on the machine is listed as not tried.
+
+**Example.** `curl -d 1234567 http://ok.example.org/ocsp` reaches the gateway at port 80. The host is allowed, but
+only at port 443: `curl` reads `403` at once, and the stand-in logs no `POST`. The case passes on both.
 
 **Example.** `curl https://ok.example.org/curl` asks the namespace's resolver for the name and gets the gateway's
 address. It opens a TLS connection there. The gateway reads the server name, finds the host allowed and relays the
@@ -37,19 +40,19 @@ stand-in logged `tls GET ok.example.org/curl`.
 ## Decision rule
 
 The gateway replaces the proxy given by variables only if every case passes: one client that needs to be told about
-the proxy is one adaptation, which is what the change removes.
+the proxy is one adaptation, which is what the change removes. A refusal counts only if the request also never
+reached the stand-in.
 
 ## Result
 
-24 December 2026, in a cloud session, on the commit that adds this folder:
-[`results/2026-12-24.json`](results/2026-12-24.json). 28 of 28 cases pass.
+24 December 2026, in a cloud session: [`results/2026-12-24.json`](results/2026-12-24.json). 27 of 27 cases pass.
 
 | Group | Cases | What they show |
 | --- | --- | --- |
 | Names | 3 | A name of two labels resolves to the gateway. A name of one label is no name. A name under `localhost` stays the client's own. |
 | Allowed host, TLS | 8 | curl (`GET`, `POST`), wget, Python `urllib`, Node `fetch`, Ruby `net/http`, PHP and git reach it and check the site's own certificate. |
-| Allowed host, plain HTTP | 7 | curl (`GET`, `POST`, two requests on one connection), wget, Node `fetch`, `gpg --recv-keys` and a client that ends its sending before the answer. |
-| apt archive | 2 | `apt-get update` gets `InRelease`. Another path of the same host waits for the person. |
+| Allowed host, plain HTTP | 5 | curl (`GET`, `POST`), wget, Node `fetch` and `gpg --recv-keys` over `hkp` get `403` at once, and nothing of theirs reaches the site. |
+| apt archive | 3 | `apt-get update` gets `InRelease`. Another path of the same host gets `403`. A second request sent on the archive's connection, for another host, reaches nothing. |
 | The person's answer | 3 | A host nobody decided waits and opens two seconds later, at the answer. A denied host gets a TLS `access_denied` alert or `403`. |
 | No way out | 5 | An allowed name with no public address, TLS by address, another port and an address outside the link all fail. The client's own loopback is untouched. |
 
@@ -64,3 +67,5 @@ apt 2.8.4.
 - A namespace is not Kiri. The mounted `resolv.conf`, the ports bound by uid 65532 and BuildKit are measured only on
   a real engine (`RealEngineSmokeTest.test_a_program_told_of_no_proxy_reaches_an_allowed_host_by_its_name_and_no_other`).
 - Java, Go, BusyBox `wget` and .NET were not tried here.
+- Plain HTTP stays closed but for an apt archive's files, as before the gateway. A program that needs it (a
+  certificate revocation list, `gpg` over `hkp`) fails at once with `403`; the trial records that, it does not solve it.

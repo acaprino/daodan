@@ -3,7 +3,8 @@
 
 No program on that network is told about it: no proxy variable, no setting. It answers every DNS question with its
 own address (:53), then relays what arrives there by the name the client itself states: the server name of the TLS
-greeting (:443), the `Host` header of an HTTP request (:80). It never decrypts and never answers as the server.
+greeting (:443). It never decrypts and never answers as the server. In the clear (:80) it passes one thing: a file of
+an apt archive, a request a connection, which it fetches itself from the host the `Host` header names (`fetch`).
 A client that has no network of its own and is told the gateway's address can still ask it for a tunnel (`CONNECT
 <host>:443`, :3128): the same hosts, the same answers.
 
@@ -55,7 +56,6 @@ TUNNEL_PORT = 3128  # where a client that is told so asks for a tunnel (`CONNECT
 MAX_CONNECTIONS = 256
 HEAD_CAP = 64 * 1024  # what a TLS greeting or an HTTP request head may hold before it has named its host
 DNS_TTL = 60  # seconds: the answer is the same for the whole life of the gateway
-USER_TIMEOUT = getattr(socket, "TCP_USER_TIMEOUT", None)  # Linux, where the gateway's container runs
 ANSWER_DIR = "/tmp/daodan-answers"
 ASK_ENV = "DAODAN_ASK"
 
@@ -92,18 +92,16 @@ TRANSIENT_ACCEPT_ERRNOS = frozenset(
 
 
 class Answers(NamedTuple):
-    """What a client is told in its own protocol: that its host stays closed, that the host is not there, that the way
-    is open (a tunnel's client waits for it), and, while a person decides, that it is still heard (`hold`)."""
+    """What a client is told in its own protocol: that its host stays closed, that the host is not there and that the
+    way is open (a tunnel's client waits for it)."""
 
     refused: bytes
     failed: bytes = b""
     opened: bytes = b""
-    waiting: bytes = b""
 
 
-HTTP = Answers(b"HTTP/1.1 403 Forbidden\r\n\r\n", b"HTTP/1.1 502 Bad Gateway\r\n\r\n",
-               waiting=b"HTTP/1.1 100 Continue\r\n\r\n")
-TUNNEL = HTTP._replace(opened=b"HTTP/1.1 200 Connection established\r\n\r\n", waiting=b"")
+HTTP = Answers(b"HTTP/1.1 403 Forbidden\r\n\r\n", b"HTTP/1.1 502 Bad Gateway\r\n\r\n")
+TUNNEL = HTTP._replace(opened=b"HTTP/1.1 200 Connection established\r\n\r\n")
 
 
 def parse_ip(text: str) -> IPAddress | None:
@@ -553,8 +551,8 @@ def relay(client: socket.socket, upstream: socket.socket, initial: bytes = b"") 
 
 
 class EgressProxy:
-    """Transparent proxy to allowed hosts: DNS (:53), TLS by server name (:443), HTTP by `Host` (:80), and a tunnel
-    for the client that asks for one (`CONNECT`, :3128). No default whitelist. With port 0 (the default) a listener
+    """Transparent proxy to allowed hosts: DNS (:53), TLS by server name (:443), an apt archive's files by `Host`
+    (:80), and a tunnel for the client that asks for one (`CONNECT`, :3128). No default whitelist. With port 0 (the default) a listener
     takes a free port, for a test; `main` takes the standard ones."""
 
     def __init__(
@@ -668,28 +666,18 @@ class EgressProxy:
         except (OSError, ValueError):
             return ""
 
-    def hold(self, client: socket.socket, host: str, port: str, waiting: bytes = b"") -> bool | None:
+    def hold(self, client: socket.socket, host: str, port: str) -> bool | None:
         """Hold a connection to an unapproved host until answered (`True` allow, `False` deny, `None` client left).
-        Nothing has been sent on for it: its client waits for the first answer of its own protocol. With `waiting`,
-        its protocol lets a client end its sending and still wait (an HTTP request): the end alone does not say it
-        left."""
+        Nothing has been sent on for it: its client waits for the first answer of its own protocol."""
         said = self.answer_for(host)
         if said not in ("allow", "deny"):
             self._emit_event(MARK_ASKED, host, port)
-        if waiting and USER_TIMEOUT:
-            client.setsockopt(socket.IPPROTO_TCP, USER_TIMEOUT, 5000)
         with selectors.DefaultSelector() as selector:
             selector.register(client, selectors.EVENT_READ)
             while said not in ("allow", "deny") and not self._stopping.is_set():
                 if selector.select(timeout=0.25):
                     try:
                         left = not client.recv(1, socket.MSG_PEEK)
-                        if left and waiting:
-                            # BusyBox's `wget` closes its side once it has asked, and skips interim answers: a client
-                            # that left resets the connection at the first one, or never acknowledges it where its
-                            # container ended, and a later `sendall` fails.
-                            client.sendall(waiting)
-                            left = False
                     except OSError:
                         left = True
                     if left:
@@ -701,11 +689,9 @@ class EgressProxy:
         if self._stopping.is_set() and said not in ("allow", "deny"):
             client.close()
             return None
-        if waiting and USER_TIMEOUT:  # a client can take its time to read the answer
-            client.setsockopt(socket.IPPROTO_TCP, USER_TIMEOUT, 0)
         return said == "allow"
 
-    def admit(self, client: socket.socket, host: str, port: str, waiting: bytes = b"") -> bool | None:
+    def admit(self, client: socket.socket, host: str, port: str) -> bool | None:
         """Whether `host` is open to `client` (`None`: the client left while a person decided). A host nobody allowed
         waits for the answer where one can come (`ask_dir`); the asking container's own name never does, since no
         answer could open it."""
@@ -713,7 +699,7 @@ class EgressProxy:
             return True
         if not self.ask_dir or is_loopback(host):
             return False
-        return self.hold(client, host, port, waiting)
+        return self.hold(client, host, port)
 
     def refuse(self, client: socket.socket, host: str, port: str, answer: bytes = HTTP.refused) -> None:
         """Log a refused connection without resolving its host name, tell the client in its protocol, and close. The
@@ -791,7 +777,7 @@ class EgressProxy:
         """Relay `client` to `host`, with what it has `sent`, once the host is open to it (`admit`), and tell it the
         rest in its own protocol (`answers`)."""
         _, canonical, valid = _parse_host_entry(host) if len(host) <= 255 else (False, "", False)
-        opened = self.admit(client, canonical, str(port), answers.waiting) if valid else False
+        opened = self.admit(client, canonical, str(port)) if valid else False
         if opened is None:
             return
         try:
@@ -864,15 +850,15 @@ class EgressProxy:
             client.sendall(b"HTTP/1.1 400 Bad Request\r\n\r\n")
             return
         words, host, port = asked
-        if port not in ("", str(HTTP_PORT)):  # the port it names is not the one it reached
-            self.refuse(client, host, port)
-            return
         _, archive, valid = _parse_host_entry(host)
-        if (valid and archive in self.archives and words[0] in (b"GET", b"HEAD")
+        if (valid and port in ("", str(HTTP_PORT)) and archive in self.archives and words[0] in (b"GET", b"HEAD")
                 and is_apt_archive_path(words[1].decode("latin-1"))):
             self.fetch(client, words, archive, head)
             return
-        self._open(client, host, HTTP_PORT, head, HTTP)
+        # Nothing else passes in the clear, and nobody is asked: to hold a plain connection to its host the gateway
+        # would have to read every request on it (the next one, or an `Upgrade`, names any other), and what it carried
+        # would cross the network unencrypted.
+        self.refuse(client, host, port or str(HTTP_PORT))
 
     def _answer_dns(self, dns: socket.socket) -> None:
         try:
@@ -952,8 +938,8 @@ def main(argv: list[str] | None = None) -> int:
     """CLI entrypoint: `egress_proxy.py [--ports DNS,HTTP,TLS,TUNNEL] [allowed_host ...]`, with zero default
     whitelist. Its first line of output is `ready` and the four ports it took."""
     parser = argparse.ArgumentParser(
-        description="Unprivileged transparent egress proxy: DNS (:53), TLS (:443), HTTP (:80), CONNECT tunnels (:3128).")
-    parser.add_argument("allowed", nargs="*", help="Allowed hosts (bare host for :443 and :80, http://<host> for an apt archive)")
+        description="Unprivileged transparent egress proxy: DNS (:53), TLS (:443), apt archives (:80), CONNECT tunnels (:3128).")
+    parser.add_argument("allowed", nargs="*", help="Allowed hosts (bare host for :443, http://<host> for an apt archive at :80)")
     parser.add_argument("--ports", default=f"{DNS_PORT},{HTTP_PORT},{TLS_PORT},{TUNNEL_PORT}",
                         help="DNS, HTTP, TLS and tunnel ports, the standard ones by default; 0 takes a free one")
     args = parser.parse_args(argv)

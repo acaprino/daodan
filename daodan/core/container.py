@@ -17,8 +17,8 @@ project and the dynamic reviews share. Its guarantees:
    declared outputs come back through `cp <container>:<path> -` into a folder outside it.
 3. Every phase that runs the project's code (the preparation, the lifecycle scripts, the
    execution) is on the run's internal network, whose only way out is a proxy that reaches
-   ports 443 and 80 of the hosts `egress` allows (`PROXY_SCRIPT`, `start_proxy`): it answers
-   every name with its own address (`name_resolver`), so no program is told about it; an
+   port 443 of the hosts `egress` allows, and an apt archive's files at port 80 (`PROXY_SCRIPT`,
+   `start_proxy`): it answers every name with its own address (`name_resolver`), so no program is told about it; an
    optional preparation runs before the execution. The preparation hands execution only two named volumes, the copy at `/work`
    and the state at `/daodan/state` (`HOME` is there unless the caller gives one), made for
    the run and removed by name; execution starts from the same image, so anything else the
@@ -204,6 +204,8 @@ HELD = contextvars.ContextVar("held", default=None)  # the run in course: its re
 # too (0.3.2, its `internal_only_containers_refuse_external_udp_and_tcp_queries_even_with_custom_dns`), and refuses
 # `--dns` to a container that joins another's network: the run's resolver is a file of its own volume, mounted
 # read-only as each container's `/etc/resolv.conf` (`resolver`). The network, or `container:<pod>` on it -> the volume.
+# Each key is one run's own network or pod, set and removed by that run alone, and nothing reads the table whole: runs
+# in parallel never meet on a key.
 RESOLVERS: dict[str, str] = {}
 RESOLV_CONF = "resolv.conf"
 PHASE_REPORT = contextvars.ContextVar("phase_report", default=None)
@@ -2026,7 +2028,10 @@ def start_proxy(engine: Engine, box: str, network: str, registries: tuple[str, .
     asks it for every name (`name_resolver`) and reaches it at the address it answers. The hosts the user approved for the project, always or for this analysis,
     are open too: the run that asked for one, run again after the answer, reaches it. Every host the proxy gets is one
     `egress.decide` allows: a blocked host is never open, whatever list holds it. With `ask` (a person answers,
-    `egress.answerable`), a host it does not open is held for the answer `Asked` copies in, not refused."""
+    `egress.answerable`), a host it does not open is held for the answer `Asked` copies in, not refused. It takes
+    ports 53, 80 and 443 as user 65532 with no capability: Kiri lets a process of a container listen at any port, as
+    Docker does (`net.ipv4.ip_unprivileged_port_start=0` in the container's own network namespace, its `hostopts.rs`).
+    A proxy that could not take them never says `ready`, and the run fails with that cause."""
     state, answers = egress.load(project), egress.session(project)
     allowed = tuple(host for host in dict.fromkeys([*registries, *state["always"], *answers["allow"]])
                     if egress.decide(host, project, state, answers) == "allow")

@@ -671,8 +671,8 @@ def requests(refused: list[dict], project: str, state: dict, session: dict, wher
     for row, decision in decided:
         if decision == "deny":
             reason = "the user blocked it or said no to it"
-        elif decision == "allow" and row["port"] not in ("443", "80"):
-            reason = "the proxy opens an allowed host at ports 443 and 80 only"
+        elif decision == "allow" and row["port"] != "443":
+            reason = "the proxy opens an allowed host at port 443 only (an apt archive at 80, for its files)"
         elif decision == "allow" and proxy_refused:
             reason = "the host is allowed but this run's proxy refused the connection"
         else:
