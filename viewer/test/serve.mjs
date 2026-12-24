@@ -3,7 +3,7 @@
 import { readFile } from 'node:fs/promises';
 
 const assets = new URL('../../daodan/assets/', import.meta.url);
-export const envelope = JSON.parse(await readFile(new URL('./fixture.json', import.meta.url)));
+const envelope = JSON.parse(await readFile(new URL('./fixture.json', import.meta.url)));
 // The plan of the run, as the server gives it (`plan.json`, under way), and the same plan once every step is done.
 export const plan = JSON.parse(await readFile(new URL('./plan.json', import.meta.url)));
 export const planDone = { ...plan, steps: plan.steps.map(step => ({ ...step, state: 'done',
@@ -617,56 +617,6 @@ export const respond = async route => {
           {
             n: 3, parent: 2, source: 'Server', target: 'Server',
             edge: null, edge_reason: 'interno al gruppo chiuso',
-            relation: { source: 'symbol:pay/a.py::charge', target: 'symbol:pay/b.py::record', type: 'chiama', origin: 'diretto', site: 'Server/file1.ts:22' },
-            proof: [{ path: 'Server/file1.ts', line: 22 }],
-          },
-        ],
-        groups: [{
-          id: 'Server', name: 'Pagamenti',
-          entries: [{ step: 1, end: 'symbol:pay/a.py::charge' }],
-          exits: [{ step: 3, end: 'symbol:pay/b.py::record' }],
-        }],
-        to_prove: [{
-          group: 'Server', from: 'Client', to: 'Server',
-          enters: ['symbol:pay/a.py::charge'], leaves: ['symbol:pay/b.py::record'],
-          reason: 'nessun arco interno collega entrata e uscita',
-        }],
-        gaps: [],
-      },
-    });
-  }
-  if (path === '/api/app/flow') {
-    if (!mode.appFlows) return route.fulfill({ json: { flows: [] } });
-    const id = url.searchParams.get('id');
-    if (!id) {
-      return route.fulfill({
-        json: {
-          flows: [{
-            ref: 'flow:checkout', name: 'Pagamento', entry: 'Client', entry_kind: 'azione',
-            site: 'Client/file0.ts:3', complete: true, steps: 3,
-          }],
-        },
-      });
-    }
-    if (id !== 'flow:checkout') return route.fulfill({ status: 400, json: { error: `unknown flow ${id}` } });
-    return route.fulfill({
-      json: {
-        flow: 'flow:checkout',
-        entry: 'Client',
-        complete: true,
-        steps: [
-          {
-            n: 1, parent: null, source: 'Client', target: 'Server', edge: '0',
-            relation: { source: 'symbol:Client/file0.ts::submit', target: 'symbol:pay/a.py::charge', type: 'chiama', origin: 'diretto', site: 'Client/file0.ts:10' },
-            proof: [{ path: 'Client/file0.ts', line: 10 }],
-          },
-          {
-            n: 2, parent: 1, source: 'Client', target: 'Server', edge: '1', condition: 'CARD_ENABLED',
-            relation: { source: 'symbol:Client/file0.ts::pay', target: 'symbol:pay/a.py::charge', type: 'chiama', origin: 'osservato', site: 'Client/file0.ts:3' },
-            proof: [{ path: 'Client/file0.ts', line: 3 }],
-          },
-          {
-            n: 3, parent: 2, source: 'Server', target: 'Server', edge: null, edge_reason: 'interno al gruppo chiuso',
             relation: { source: 'symbol:pay/a.py::charge', target: 'symbol:pay/b.py::record', type: 'chiama', origin: 'diretto', site: 'Server/file1.ts:22' },
             proof: [{ path: 'Server/file1.ts', line: 22 }],
           },

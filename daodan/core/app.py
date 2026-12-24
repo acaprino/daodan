@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["mcp>=2.0.0,<3", "networkx>=3.4,<4", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "keyring>=25", "PyYAML>=6", "protobuf==7.36.2", "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "packaging>=26.4", "semver==3.0.4", "node-semver==0.9.2", "poetry-core==2.5.0", "google-re2==1.1.20261208", "pyahocorasick==2.3.1"]
+# dependencies = ["mcp>=2.0.0,<3", "networkx>=3.4,<4", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "keyring>=25", "PyYAML>=6", "protobuf==7.36.2", "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "jsonschema>=4.20", "packaging>=26.4", "semver==3.0.4", "node-semver==0.9.2", "poetry-core==2.5.0", "cryptography>=43", "google-re2==1.1.20261208", "pyahocorasick==2.3.1"]
 # ///
 """The standalone app: one local server, from the address of a public repository to its graph.
 
@@ -52,7 +52,7 @@ import sys
 import tempfile
 import threading
 import time
-from contextlib import closing
+from contextlib import closing, contextmanager
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -128,6 +128,27 @@ def _off(body: dict) -> dict:
     return {"run_commands": asked} if asked else {}
 
 
+def _stat_stamp(path: Path | None) -> tuple[int, int] | None:
+    if path is None:
+        return None
+    try:
+        status = path.stat()
+        return (status.st_mtime_ns, status.st_size)
+    except OSError:
+        return None
+
+
+def _env_stamp(environment) -> tuple[tuple[str, str], ...]:
+    if not environment:
+        return ()
+    return tuple(sorted(
+        (key, str(value))
+        for key, value in environment.items()
+        if key in ("PATH", "DAODAN_VAGO", "DAODAN_MUKADE", "DAODAN_TOOLS_DIR", "MUKADE_DATA_DIR")
+        or key.endswith("_API_KEY")
+    ))
+
+
 class App:
     """The active repository, the work that prepares it and the question asked of the engine."""
 
@@ -148,14 +169,47 @@ class App:
         self.mapped = {"state": "idle", "cause": None}  # the system map: see `map`
         self.recorded = {"state": "idle", "rev": None, "cause": None}  # the project file: see `_record`
         self._following = self._followed = None  # the selection whose pass's end is followed, and followed: `_follow`
+        self._finalizing = False  # True while `_follow` runs card consolidation or records `project.daodan`
         self.offered = {"state": "idle", "cause": None}  # the commands planned again: see `_replan`
         self.marks = service_registry.Marks()  # the logos the two pages ask for
         self._lock, self._stop = threading.Lock(), threading.Event()
+        self._wake, self._version = threading.Condition(), 0  # wakes SSE listeners on state changes or shutdown
+        self._catalog_rev = self._commands_rev = 0
+        self._engine_cache: tuple | None = None
+        self._commands_cache: tuple | None = None
         self._views = view_cache.ViewCache(LEVELS)  # shared graph/flow/symbols cache for the active run or file
 
         self._session = desktop_session
         if desktop_session:
             self._restore_selection()
+
+    def _notify(self) -> None:
+        with self._wake:
+            self._version += 1
+            self._wake.notify_all()
+
+    def _prune_opened(self, keep: Path | None = None) -> None:
+        """Remove stale `.daodan` copies in `work/opened/`, keeping `keep` and any file referenced by the desktop marker."""
+        opened_dir = self.work / "opened"
+        if not opened_dir.is_dir():
+            return
+        preserved: set[Path] = set()
+        if keep is not None:
+            preserved.add(keep.resolve())
+        marker = self.work / ".desktop-selection.json"
+        try:
+            saved = json.loads(marker.read_text(encoding="utf-8"))
+            if isinstance(saved, dict) and isinstance(saved.get("file"), str) \
+                    and re.fullmatch(r"file-[0-9a-f]{32}", saved["file"]):
+                preserved.add((opened_dir / (saved["file"][5:] + ".daodan")).resolve())
+        except (OSError, ValueError):
+            pass
+        for candidate in opened_dir.glob("*.daodan"):
+            try:
+                if candidate.is_file() and not candidate.is_symlink() and candidate.resolve() not in preserved:
+                    candidate.unlink(missing_ok=True)
+            except OSError:
+                pass
 
     def _remember_selection(self) -> None:
         """Only the current window may recover this selection. Never save a token or a command."""
@@ -214,9 +268,29 @@ class App:
                                 "run_id": run, "initiated_by": egress.person(),
                                 "project": str(repository.project_path(checkout))}
                 self.service = service
+                project_path = Path(self.context["project"])
+                if project_path.exists():
+                    try:
+                        with self._opened(project_path) as db:
+                            if db.execute("SELECT 1 FROM project").fetchone() is not None:
+                                self.recorded = {"state": "done", "rev": project_file.head(db), "cause": None}
+                    except (ValueError, OSError, sqlite3.Error):
+                        pass
+                self.job = {"state": "ready", "step": None, "detail": ""}
+                try:
+                    status = service.status(run, delivery=False)
+                except (confinement.ProjectBusy, OSError, ValueError):
+                    status = None
+                if isinstance(status, dict):
+                    threading.Thread(target=self._warm, daemon=True).start()
+                    if (status.get("engine") or {}).get("state") == "running":
+                        threading.Thread(target=self._follow, daemon=True).start()
+                return
             self.job = {"state": "ready", "step": None, "detail": ""}
-        except (ValueError, KeyError, TypeError, OSError, sqlite3.Error):
+        except (ValueError, KeyError, TypeError, OSError, sqlite3.Error) as error:
             # Missing or superseded data leaves the normal selection screen available.
+            if not isinstance(error, FileNotFoundError):
+                print(f"daodan: restore_selection skipped: {type(error).__name__}: {error}", file=sys.stderr)
             return
 
     # -- the repository -------------------------------------------------------------------------------------------
@@ -236,13 +310,13 @@ class App:
                 raise ValueError("profile must be a non-empty profile id")
         with self._lock:
             if "running" in (self.asked["state"], self.linked["state"], self.mapped["state"]) \
-                    or self.job["state"] == "preparing":
+                    or self.job["state"] == "preparing" or self._finalizing:
                 raise ValueError("work is in progress: wait for it, or stop the app")
         if asked_profile:
             self.configure({"select_profile": asked_profile.strip()})
         with self._lock:
             if "running" in (self.asked["state"], self.linked["state"], self.mapped["state"]) \
-                    or self.job["state"] == "preparing":
+                    or self.job["state"] == "preparing" or self._finalizing:
                 raise ValueError("work is in progress: wait for it, or stop the app")
             self.job = {"state": "preparing", "step": "checkout", "detail": f"{found['url']} at {branch}"}
             self.service = self.context = None
@@ -251,6 +325,8 @@ class App:
             self.mapped = {"state": "idle", "cause": None}
             self.recorded = {"state": "idle", "rev": None, "cause": None}
             self.mcp_ready = "not prepared"
+        self._prune_opened()
+        self._notify()
         threading.Thread(target=self._prepare, args=(found["url"], branch, off), daemon=True).start()
         return self.state({})
 
@@ -346,13 +422,22 @@ class App:
                     except ValueError:
                         built_engine = None
                     if built_engine is not None:
-                        try:
-                            manifest_path = resolve_run_snapshot(
-                                run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8"))
-                            )
-                            graph_consolidation.consolidate_cards(manifest_path, engine=built_engine)
-                        except Exception:  # noqa: BLE001 - cards never block recording the project file
-                            pass
+                        with self._lock:
+                            still_selected = self.context is context and not self._stop.is_set()
+                            if still_selected:
+                                self._finalizing = True
+                        if still_selected:
+                            try:
+                                manifest_path = resolve_run_snapshot(
+                                    run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8"))
+                                )
+                                graph_consolidation.consolidate_cards(manifest_path, engine=built_engine)
+                            except Exception as error:  # noqa: BLE001 - cards never block recording the project file
+                                print(f"daodan: consolidate_cards skipped: {type(error).__name__}: {error}",
+                                      file=sys.stderr)
+                            finally:
+                                with self._lock:
+                                    self._finalizing = False
             else:
                 ended = {"state": linked["state"], "cause": f"the links are not found: {linked['cause']}"}
         except Exception as error:  # noqa: BLE001 - the page reads why the chain stopped
@@ -360,11 +445,18 @@ class App:
         with self._lock:
             if ended and self.context is context and self.mapped["state"] != "running" and not self._stop.is_set():
                 self.mapped = ended
-        if self.context is context and not self._stop.is_set():
-            self._record(context)  # the graph the pass left, mapped or not: the person sees and edits it
-        with self._lock:
-            if self._following is context:
-                self._following, self._followed = None, context
+            should_record = self.context is context and not self._stop.is_set()
+            if should_record:
+                self._finalizing = True
+        try:
+            if should_record:
+                self._record(context)  # the graph the pass left, mapped or not: the person sees and edits it
+        finally:
+            with self._lock:
+                self._finalizing = False
+                if self._following is context:
+                    self._following, self._followed = None, context
+            self._notify()
 
     def _pass_end(self, service: MapService, context: dict) -> str | None:
         """How the selected run's pass ends, read every RECHECK seconds while it runs; None when another selection or
@@ -398,6 +490,7 @@ class App:
             ready = f"not ready: {type(error).__name__}: {error}"
         with self._lock:
             self.mcp_ready = ready
+        self._notify()
 
     def mcp(self) -> dict | None:
         """How a command-line engine, or a session of the person's, starts Daodan's MCP server on the checkout."""
@@ -418,20 +511,60 @@ class App:
             offered = dict(self.offered)
             engine = self.engine
             harnesses = self._harnesses
+            catalog_rev = self._catalog_rev
+            commands_rev = self._commands_rev
+            engine_cache = self._engine_cache
+            commands_cache = self._commands_cache
         has_checkout = context is not None and bool(context.get("path"))
         mcp = _mcp_launch(context)
         project = str(Path(context["path"]).resolve()) if has_checkout else None
+        approvals_stamp = _stat_stamp(egress.shared_cache_dir() / egress.APPROVALS_FILE)
+        person = egress.person()
         if context and "opened_file" in context:
-            with self._opened(Path(context["project"])) as db:
-                kept = commands.listed(db)
+            db_path = Path(context["project"])
+            cmd_key = (commands.listed, "file", str(db_path), commands_rev, _stat_stamp(db_path),
+                       _stat_stamp(Path(f"{db_path}-wal")), approvals_stamp, person)
+            if commands_cache is not None and commands_cache[0] == cmd_key:
+                kept = commands_cache[1]
+            else:
+                with self._opened(db_path) as db:
+                    kept = commands.listed(db)
+                with self._lock:
+                    self._commands_cache = (cmd_key, kept)
+        elif project is not None:
+            project_db = Path(context["project"]) if context and context.get("project") else None
+            db_stamp = _stat_stamp(project_db)
+            if db_stamp is None:
+                kept = commands.listed(project)
+            else:
+                cmd_key = (commands.listed, "project", project, commands_rev, db_stamp,
+                           _stat_stamp(Path(f"{project_db}-wal")), approvals_stamp, person)
+                if commands_cache is not None and commands_cache[0] == cmd_key:
+                    kept = commands_cache[1]
+                else:
+                    kept = commands.listed(project)
+                    with self._lock:
+                        self._commands_cache = (cmd_key, kept)
         else:
-            kept = commands.listed(project) if project is not None else []
-        profiles, active_profile = engines.catalog_profiles(
-            self.work, engine, self.environment, harnesses=harnesses,
-        )
-        described_engine = engines.described(
-            engine, self.environment, profiles=profiles, active_profile=active_profile,
-        )
+            kept = []
+        data_dir = (self.environment or {}).get("MUKADE_DATA_DIR") or ""
+        endpoints_path = Path(data_dir) / "endpoints.json" if data_dir and Path(data_dir).is_absolute() else None
+        store_path = self.work / engines.STORE
+        engine_key = (engines.catalog_profiles, engines.described, catalog_rev,
+                      json.dumps(engine, sort_keys=True, default=str), id(harnesses),
+                      _stat_stamp(store_path), _stat_stamp(Path(f"{store_path}-wal")),
+                      _stat_stamp(endpoints_path), _env_stamp(self.environment))
+        if engine_cache is not None and engine_cache[0] == engine_key:
+            described_engine = engine_cache[1]
+        else:
+            profiles, active_profile = engines.catalog_profiles(
+                self.work, engine, self.environment, harnesses=harnesses,
+            )
+            described_engine = engines.described(
+                engine, self.environment, profiles=profiles, active_profile=active_profile,
+            )
+            with self._lock:
+                self._engine_cache = (engine_key, described_engine)
         return {"job": job, "context": context, "engine": described_engine, "mcp": mcp,
                 "mcp_ready": mcp_ready, "asked": asked, "links": linked, "mapped": mapped, "project": recorded,
                 "offer": offered,
@@ -487,6 +620,9 @@ class App:
                 raise ValueError("Nel file aperto puoi solo confermare i comandi.")
             with self._opened(Path(context["project"]), write=True) as db:
                 commands.confirm(db, body.get("kind"), body.get("root"), body.get("runner"))
+            with self._lock:
+                self._commands_rev += 1
+            self._notify()
             return self.state({})
         project = self._project(context)
         if action == "set":
@@ -495,6 +631,9 @@ class App:
             getattr(commands, action)(project, body.get("kind"), body.get("root"), body.get("runner"))
         else:
             raise ValueError(f"action must be set, confirm or remove: {action!r}")
+        with self._lock:
+            self._commands_rev += 1
+        self._notify()
         if self.service is not None:
             threading.Thread(target=self._replan, daemon=True).start()
         return self.state({})
@@ -613,7 +752,9 @@ class App:
             cursors = {key: int(query.get(key, 0)) for key in ("after", "pipeline_after", "pulse_after")}
             held = shown = seen = None
             checked, news = 0.0, False
-            while not should_stop():
+            while not should_stop() and not self._stop.is_set():
+                with self._wake:
+                    version = self._version
                 try:
                     with self._lock:
                         service, context = self.service, self.context
@@ -646,9 +787,12 @@ class App:
                 except (ValueError, KeyError, TypeError, OSError) as error:
                     yield "failure", {"error": str(error)}
                     return
-                if time.monotonic() >= deadline:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0 or should_stop() or self._stop.is_set():
                     return
-                time.sleep(TURN)
+                with self._wake:
+                    if self._version == version and not self._stop.is_set():
+                        self._wake.wait(min(TURN, remaining))
 
         return frames
 
@@ -811,11 +955,15 @@ class App:
         """The project file at `path` (`project_file.open_project`), closed when the block ends."""
         return closing(project_file.open_project(path, write=write))
 
+    @contextmanager
     def _reading(self, write: bool = False):
         path = self._project_path()
-        if not project_file.started(path):  # absent, or the network's answers alone (`egress.keep`)
+        if not path.exists():
             raise ValueError("the project has no file yet: it is written when the analysis ends")
-        return self._opened(path, write)
+        with self._opened(path, write) as db:
+            if db.execute("SELECT 1 FROM project").fetchone() is None:
+                raise ValueError("the project has no file yet: it is written when the analysis ends")
+            yield db
 
     def project_history(self, query: dict) -> dict:
         """The project file's revisions with author, kind, summary and the fields changed (`project_file.history`)."""
@@ -1021,6 +1169,7 @@ class App:
             "running" in (self.asked["state"], self.linked["state"], self.mapped["state"])
             or self.job["state"] == "preparing"
             or self._following is not None
+            or self._finalizing
         )
 
     def _file_context(self, path: Path, run: str, display: str) -> tuple[dict, int, dict]:
@@ -1070,6 +1219,8 @@ class App:
                 self.mcp_ready = "not prepared"
                 self._following = self._followed = None
         self._views.clear()
+        self._prune_opened(keep=target)
+        self._notify()
         return {"project": str(target), "repository": found, "state": self.state({})}
 
     def project_open(self, body: dict) -> dict:
@@ -1232,7 +1383,9 @@ class App:
                     resolved["unkept"] = cause
                 with self._lock:
                     self.engine = resolved
+                    self._catalog_rev += 1
                     harnesses = self._harnesses
+                self._notify()
                 profiles, active_profile = engines.catalog_profiles(
                     self.work, resolved, self.environment, harnesses=harnesses,
                 )
@@ -1266,7 +1419,9 @@ class App:
                     chosen["unkept"] = cause
                 with self._lock:
                     self.engine = chosen
+                    self._catalog_rev += 1
                     harnesses = self._harnesses
+                self._notify()
                 profiles, active_profile = engines.catalog_profiles(
                     self.work, chosen, self.environment, harnesses=harnesses,
                 )
@@ -1344,7 +1499,9 @@ class App:
                 chosen["unkept"] = cause
             with self._lock:
                 self.engine = chosen
+                self._catalog_rev += 1
                 harnesses = self._harnesses
+            self._notify()
             profiles, active_profile = engines.catalog_profiles(
                 self.work, chosen, self.environment, harnesses=harnesses,
             )
@@ -1367,7 +1524,9 @@ class App:
         if found.get("error") is None:
             with self._lock:
                 self._harnesses = found
+                self._catalog_rev += 1
                 first_unconfigured = self.engine.get("engine") is None and not (self.work / engines.STORE).is_file()
+            self._notify()
             if first_unconfigured:
                 profiles, _ = engines.catalog_profiles(self.work, self.engine, self.environment, harnesses=found)
                 if len(profiles) == 1:
@@ -1817,6 +1976,7 @@ class App:
 
     def close(self) -> None:
         self._stop.set()
+        self._notify()
         self.marks.close()
 
 
@@ -1856,14 +2016,15 @@ def main(argv=None) -> int:
     app, token = App(args.work, desktop_session=session), secrets.token_urlsafe(24)
     try:
         server = app.serve(args.port, token)
-    except OSError:
+    except OSError as error:
         if not args.desktop or not args.port:
             raise
+        print(f"daodan: port {args.port} unavailable ({error}); using ephemeral port", file=sys.stderr)
         server = app.serve(0, token)
     print(f"http://127.0.0.1:{server.server_address[1]}/app/?token={token}", flush=True)
     if held is not None:
         os.dup2(2, 1)  # what this process or one it starts prints from now on goes where the errors go
-        threading.Thread(target=_when_ended, args=(held, server.shutdown), daemon=True).start()
+        threading.Thread(target=_when_ended, args=(held, lambda: (app.close(), server.shutdown())), daemon=True).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:

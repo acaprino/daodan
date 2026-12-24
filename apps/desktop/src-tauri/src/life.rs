@@ -5,9 +5,10 @@ use crate::server::{Fault, Output, Server, ANSWER, GRACE};
 use std::{
     collections::VecDeque,
     fs::{self, OpenOptions},
+    io::Write,
     path::{Path, PathBuf},
     process::Command,
-    sync::{Mutex, MutexGuard, PoisonError},
+    sync::{Condvar, Mutex, MutexGuard, PoisonError},
     thread,
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
@@ -73,6 +74,7 @@ pub struct Daodan {
     session: String,
     origins: Origins,
     life: Mutex<Life>,
+    closing: Condvar,
 }
 
 impl Daodan {
@@ -93,6 +95,7 @@ impl Daodan {
             session: format!("{}-{started}", std::process::id()),
             origins,
             life: Mutex::new(life),
+            closing: Condvar::new(),
         }
     }
 
@@ -171,7 +174,7 @@ impl Daodan {
             page
         };
         self.origins.allow(page.as_str());
-        show(app, page);
+        show(app, page, &self.data);
     }
 
     /// There is no server: the window goes to the page inside the program. False when Daodan is
@@ -186,10 +189,8 @@ impl Daodan {
                 return false;
             }
             let was_up = matches!(life.phase, Phase::Up(_));
-            if let (Phase::Up(page), Some(at)) = (&life.phase, &at) {
-                if at.origin() == page.origin() {
-                    life.place = Some(at.clone());
-                }
+            if let Some(place) = remember_place(&life.phase, at.as_ref()) {
+                life.place = Some(place);
             }
             // Leave `Up` before stopping so neither `start_state` nor `start_again` acts on the
             // dying server until `server.stop` finishes.
@@ -209,7 +210,7 @@ impl Daodan {
         }
         if let Ok(start) = Url::parse(START) {
             if should_show_start(was_up, at.as_ref(), &start) {
-                show(app, start);
+                show(app, start, &self.data);
             }
         }
         let _ = app.emit_to("main", CHANGED, ());
@@ -221,17 +222,47 @@ impl Daodan {
         let server = {
             let mut life = self.life();
             life.closing = true;
+            self.closing.notify_all();
             life.server.take()
         };
         if let Some(server) = server {
             server.stop(GRACE);
         }
     }
+
+    /// Waits up to `limit`, returning early as soon as Daodan begins closing.
+    fn wait_while_open(&self, limit: Duration) -> bool {
+        let life = self.life();
+        if life.closing {
+            return false;
+        }
+        let waited = self.closing.wait_timeout(life, limit);
+        let (life, _) = waited.unwrap_or_else(PoisonError::into_inner);
+        !life.closing
+    }
 }
 
-fn show(app: &AppHandle, page: Url) {
-    if let Some(window) = app.get_webview_window("main") {
-        let _ = window.navigate(page);
+fn show(app: &AppHandle, page: Url, data: &Path) {
+    let Some(window) = app.get_webview_window("main") else {
+        return;
+    };
+    let Err(error) = window.navigate(page) else {
+        return;
+    };
+    let mut options = OpenOptions::new();
+    options.create(true).append(true);
+    if let Ok(mut log) = options.open(data.join(LOG_FILE)) {
+        let _ = writeln!(log, "daodan: navigate failed: {error}");
+    }
+}
+
+fn remember_place(phase: &Phase, at: Option<&Url>) -> Option<Url> {
+    match phase {
+        Phase::Up(page) => Some(match at {
+            Some(at) if at.origin() == page.origin() => at.clone(),
+            _ => page.clone(),
+        }),
+        _ => None,
     }
 }
 
@@ -241,20 +272,23 @@ fn should_show_start(was_up: bool, at: Option<&Url>, start: &Url) -> bool {
 
 /// Waits until the window is on screen: a quick server would take it away from the page inside the
 /// program before that has drawn, and its first frame would wait for the server's.
-fn on_screen(app: &AppHandle) {
+fn on_screen(app: &AppHandle, daodan: &Daodan) {
     let until = Instant::now() + SCREEN;
     let shown = || {
         app.get_webview_window("main")
             .is_some_and(|window| window.is_visible().unwrap_or(false))
     };
-    while !shown() && Instant::now() < until {
-        thread::sleep(Duration::from_millis(20));
+    while !shown() {
+        let left = until.saturating_duration_since(Instant::now());
+        if left.is_zero() || !daodan.wait_while_open(left.min(Duration::from_millis(20))) {
+            break;
+        }
     }
 }
 
 /// Empties the log, for a start of the program.
 pub fn new_log(data: &Path) {
-    let _ = fs::write(data.join(LOG_FILE), "");
+    let _ = fs::create_dir_all(data).and_then(|()| fs::write(data.join(LOG_FILE), ""));
 }
 
 /// Starts the server, shows it, and starts it again when it dies, until it does not start, dies too
@@ -265,7 +299,7 @@ pub fn keep(app: &AppHandle) {
     loop {
         let output = match daodan.start() {
             Ok((output, page)) => {
-                on_screen(app);
+                on_screen(app, &daodan);
                 daodan.up(app, &page);
                 output
             }
@@ -301,7 +335,7 @@ pub fn start_state(app: AppHandle) -> (&'static str, String) {
         (life.phase.told(), page)
     };
     if let Some(page) = page {
-        show(&app, page);
+        show(&app, page, &daodan.data);
     }
     told
 }
@@ -408,5 +442,28 @@ mod tests {
         assert!(should_show_start(false, Some(&server), &start));
         assert!(!should_show_start(false, Some(&start), &start));
         assert!(!should_show_start(false, None, &start));
+    }
+
+    #[test]
+    fn remember_place_keeps_target_when_server_dies_before_navigation_leaves_start() {
+        let start = Url::parse(START).unwrap();
+        let target = Url::parse("http://127.0.0.1:50124/?token=new&run=demo#n").unwrap();
+        let current = Url::parse("http://127.0.0.1:50124/app/?token=new").unwrap();
+        let up = Phase::Up(target.clone());
+        assert_eq!(remember_place(&up, Some(&current)), Some(current));
+        assert_eq!(remember_place(&up, Some(&start)), Some(target.clone()));
+        assert_eq!(remember_place(&up, None), Some(target));
+        assert_eq!(remember_place(&Phase::Starting, Some(&start)), None);
+    }
+
+    #[test]
+    fn new_log_creates_missing_data_folder_and_truncates_log() {
+        let base = tempfile::tempdir().unwrap();
+        let data = base.path().join("nested");
+        new_log(&data);
+        assert_eq!(fs::read_to_string(data.join(LOG_FILE)).unwrap(), "");
+        fs::write(data.join(LOG_FILE), "old").unwrap();
+        new_log(&data);
+        assert_eq!(fs::read_to_string(data.join(LOG_FILE)).unwrap(), "");
     }
 }

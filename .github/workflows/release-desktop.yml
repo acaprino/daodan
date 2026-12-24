@@ -99,21 +99,25 @@ jobs:
           workspaces: ${{ steps.cargo.outputs.workspaces }}
           shared-key: release
 
-      # The folders of release.json cache: a new copy is saved after every build and the newest one is restored, so
-      # what the build downloads or computes again only when it changed. Caches of main are read by every branch, those
-      # of develop only by develop.
+      # The folders of release.json cache: keyed by release.mjs cache-key (release.json cacheKey, else the app's
+      # lockfiles and version files), so an exact match reuses the cache without saving a duplicate copy on every run;
+      # restore-keys still warms a new key from the newest prior copy.
       - name: App cache folders
         id: app-cache
         run: |
           $paths = @(node .github/scripts/release.mjs config cache | Where-Object { $_ }) -join "`n"
+          if ($LASTEXITCODE) { exit 1 }
+          $key = if ($paths) { node .github/scripts/release.mjs cache-key } else { '' }
+          if ($LASTEXITCODE) { exit 1 }
           "paths<<EOF`n$paths`nEOF" >> $env:GITHUB_OUTPUT
+          "key=$key" >> $env:GITHUB_OUTPUT
 
       - name: App cache
         if: steps.app-cache.outputs.paths != ''
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.app-cache.outputs.paths }}
-          key: release-app-${{ runner.os }}-${{ github.run_id }}
+          key: release-app-${{ runner.os }}-${{ steps.app-cache.outputs.key }}
           restore-keys: release-app-${{ runner.os }}-
 
       # The secrets release.json names (secrets) reach the build as variables of the same name: a client id, a signing

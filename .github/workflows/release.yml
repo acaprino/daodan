@@ -103,6 +103,29 @@ jobs:
           cargo build --locked --release --features custom-protocol
           if ($LASTEXITCODE) { exit 1 }
 
+      - name: Test window
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not $env:RC_x86_64_pc_windows_msvc) {
+            $rc = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\rc.exe" -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1
+            if ($rc) { $env:RC_x86_64_pc_windows_msvc = $rc.FullName }
+          }
+          $version = node .github/scripts/release.mjs current
+          if ($LASTEXITCODE) { exit 1 }
+          $env:TAURI_CONFIG = @{ version = $version } | ConvertTo-Json -Compress
+          Set-Location apps/desktop/src-tauri
+          cargo build --locked --release --example fake_server
+          if ($LASTEXITCODE) { exit 1 }
+          $lines = cargo test --locked --release --features custom-protocol --no-run --bin daodan-desktop --message-format=json
+          if ($LASTEXITCODE) { exit 1 }
+          $exe = @($lines | Where-Object { $_ -like '{*' } | ForEach-Object { $_ | ConvertFrom-Json } |
+            Where-Object { $_.reason -eq 'compiler-artifact' -and $_.profile.test -and $_.executable } |
+            Select-Object -ExpandProperty executable)
+          if ($exe.Count -ne 1) { throw "expected 1 test executable, got $($exe.Count)" }
+          # Run the test executable directly so Cargo's own JobObject does not block CREATE_BREAKAWAY_FROM_JOB.
+          & $exe[0]
+          if ($LASTEXITCODE) { exit 1 }
+
       - name: Stage runtime and package
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
