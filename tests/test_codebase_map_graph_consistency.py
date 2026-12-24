@@ -7,7 +7,7 @@ from unittest.mock import Mock, call, patch
 import pytest
 
 from daodan.core import code_graph, container, dynamic, edge_view, engine_pass, flows, modules, pipeline
-from daodan.core import premap, resolve_edges, sandbox_factory, scip_pb2, snapshot, system_map
+from daodan.core import premap, resolve_edges, scip_pb2, snapshot, system_map
 from daodan.core.dynamic import python as observer
 from daodan.core.indexers import components, css, python, python_prep, python_unbound, typescript
 from test_codebase_map_code_graph import Snapshot, document, occurrence
@@ -93,7 +93,7 @@ def test_bad_scip_is_never_reused(tmp_path, exit_code, corrupt, vue):
         (out_dir / container.RECORD_NAME).write_text(json.dumps(row) + "\n", encoding="utf-8")
         return {"state": "done", "exit_code": exit_code, "outputs": ["out/index.scip"]}
 
-    with (patch.object(sandbox_factory.ContainerRuntimeFactory, "acquire", return_value=nullcontext(None)),
+    with (patch.object(container, "lease", return_value=nullcontext(None)),
           patch.object(typescript, "_project_files", side_effect=AssertionError("rescanned the checkout")),
           patch.object(typescript, "_extending", wraps=typescript._extending) as extending,
           patch.object(container, "run_in_container", side_effect=fake) as runner):

@@ -32,7 +32,7 @@ its utilities. `run` wires them; `graph` resolves and assembles; `rows` gives th
 
 An analyzer of the engine pass (`indexers.analyzers`) with a graph of its own, no SCIP index: `index` runs it over
 the snapshot's files the stage hands it (`READS`) exclusively inside Daodan's container (`NEEDS_CONTAINER = True`,
-`SandboxSession`, `egress.preflight`), never on the host. Pinned stylesheet/component parsers (`node_runner`,
+`container.lease`, `egress.preflight`), never on the host. Pinned stylesheet/component parsers (`node_runner`,
 batched into one container run) and the project's own Tailwind, TypeScript and restored package sheets
 (`tailwind_runner`) share the session's container lease; without a container engine the stage is `unavailable`.
 Its entry is in the pass when the snapshot holds a file of `SNAPSHOT_LANGUAGES`.
@@ -51,6 +51,7 @@ Past its heap Node aborts (reported in the run's failure); past the container's 
 from __future__ import annotations
 
 import collections
+import contextlib
 import hashlib
 import html.parser
 import json
@@ -225,8 +226,9 @@ def index(project_dir: Path, work_dir: Path, *, files: list[str], tsconfig: str 
           paths: dict | None = None, refused=(), declared: dict | None = None, engine=None,
           bundled: dict | None = None) -> IndexResult:
     """The graph over the full input set, all Node parsers and project tools exclusively inside Daodan's container
-    (`SandboxSession`, `egress.preflight`), never on the host."""
-    from daodan.core import sandbox_factory
+    (`container.lease`, `egress.preflight`), never on the host."""
+    from daodan.core import container
+    from daodan.core import egress
     from . import runtime
     project_dir = Path(project_dir).resolve()
     declared_hosts = tuple(dict.fromkeys((declared or {}).get("hosts") or ()))
@@ -234,15 +236,23 @@ def index(project_dir: Path, work_dir: Path, *, files: list[str], tsconfig: str 
         runtime.memory(NAME, MIN_FREE)
     except runtime.Unavailable as error:
         return runtime.refused(NAME, None, error)
-    with sandbox_factory.SandboxSession(project_dir, tool=NAME, engine=engine) as session:
-        asked, said = session.preflight(declared_hosts)
-        if asked:
-            return {"state": "unavailable", "indexer": {"name": NAME, "version": None},
-                    "reason": said[0]["detail"], "gaps": said}
+    with egress.asking(NAME), contextlib.ExitStack() as stack:
+        if declared_hosts:
+            asked, said = egress.preflight(egress.name(project_dir), declared_hosts)
+            if asked:
+                return {"state": "unavailable", "indexer": {"name": NAME, "version": None},
+                        "reason": said[0]["detail"], "gaps": said}
+        leased: list = []
+
+        def acquire():
+            if not leased:
+                leased.append(stack.enter_context(container.lease(engine)))
+            return leased[0]
+
         try:
             tailwind = tailwind_runner(project_dir, Path(work_dir), refused, declared=declared,
-                                       engine=engine, session=session)
-            runner = node_runner(project_dir, Path(work_dir), engine=engine, session=session, declared=declared)
+                                       engine=engine, acquire=acquire)
+            runner = node_runner(project_dir, Path(work_dir), engine=engine, acquire=acquire, declared=declared)
             built = run(project_dir, runner, files, tailwind=tailwind, bundled=bundled,
                         program={"tsconfig": tsconfig, "paths": paths})
         except runtime.Unavailable as error:
@@ -254,14 +264,13 @@ def index(project_dir: Path, work_dir: Path, *, files: list[str], tsconfig: str 
             **({"gaps": gaps} if gaps else {})}
 
 
-def node_runner(project_dir: Path, work_dir: Path, *, engine=None, session=None, declared=None) -> BatchParserRunner:
+def node_runner(project_dir: Path, work_dir: Path, *, engine=None, acquire=None, declared=None) -> BatchParserRunner:
     """The pinned parsers' runner (`css_csstree`, `css_sass`, `css_less`, `css_stylus`, `css_vue`, `css_svelte`,
-    `css_astro`): runs exclusively inside Daodan's container behind the egress proxy (`SandboxSession` /
-    `container.run_in_container`), installing `css_engines/` with `npm ci --ignore-scripts`. Exposes `.ask(calls)`
-    so `run()` batches independent parsers into one container run."""
+    `css_astro`): runs exclusively inside Daodan's container behind the egress proxy (`container.run_in_container`),
+    installing `css_engines/` with `npm ci --ignore-scripts`. Exposes `.ask(calls)` so `run()` batches independent
+    parsers into one container run."""
     from daodan.core import container
     from daodan.core import preparation
-    from daodan.core import sandbox_factory
     from .typescript import IMAGE
     project_dir, work_dir = Path(project_dir), Path(work_dir)
     counter = [0]
@@ -272,7 +281,7 @@ def node_runner(project_dir: Path, work_dir: Path, *, engine=None, session=None,
             return []
         work_dir.mkdir(parents=True, exist_ok=True)
         declared_hosts = tuple(dict.fromkeys((declared or {}).get("hosts") or ()))
-        if session is None and declared_hosts:
+        if acquire is None and declared_hosts:
             from daodan.core import egress
             asked, said = egress.preflight(egress.name(project_dir), declared_hosts)
             if asked:
@@ -323,16 +332,12 @@ def node_runner(project_dir: Path, work_dir: Path, *, engine=None, session=None,
 
         started = time.monotonic()
         budget = _resources(project_dir)
-        if session is not None:
-            config = sandbox_factory.SandboxConfig(
-                image=IMAGE, memory=budget.pop("memory"), timeout=TIMEOUT, prepare_timeout=1800, registries=registries,
-            )
-            result = session.run(
-                ["sh", "-c", execute], config=config, out_dir=box, prepare=["sh", "-c", prepare],
-                outputs=[OUT], **budget, inputs=_inputs,
-            )
+        try:
+            active_engine = acquire() if acquire is not None else engine
+        except container.Gap as gap:
+            result = {"state": "gap", "cause": gap.cause, "remedy": gap.remedy, "outputs": []}
         else:
-            extra = {"engine": engine, "keep_engine": True} if engine is not None else {}
+            extra = {"engine": active_engine, "keep_engine": True} if (acquire is not None or active_engine is not None) else {}
             result = container.run_in_container(
                 project_dir, ["sh", "-c", execute], image=IMAGE, out_dir=box, prepare=["sh", "-c", prepare],
                 outputs=[OUT], **budget, timeout=TIMEOUT, prepare_timeout=1800,
@@ -380,12 +385,11 @@ PACKAGES = Path(__file__).with_name("css_packages.js")  # the restore's package 
 
 
 def tailwind_runner(project_dir: Path, work_dir: Path, refused=(), *, declared: dict | None = None,
-                    engine=None, session=None) -> BatchParserRunner:
+                    engine=None, acquire=None) -> BatchParserRunner:
     """The runner of the project's Tailwind (`css_tailwind`): its package, its config and its plugins are the
-    project's code, so the script runs only in Daodan's container (`SandboxSession` / `container.run_in_container`)."""
+    project's code, so the script runs only in Daodan's container (`container.run_in_container`)."""
     from daodan.core import container
     from daodan.core import preparation
-    from daodan.core import sandbox_factory
     from .typescript import IMAGE, INDEXER, INSTALL, node_modules
     project_dir, work_dir = Path(project_dir), Path(work_dir)
 
@@ -412,10 +416,8 @@ def tailwind_runner(project_dir: Path, work_dir: Path, refused=(), *, declared: 
         _record_gaps(restored["gaps"])
         preflight_hosts = tuple(dict.fromkeys([*restored["hosts"], *((declared or {}).get("hosts") or ())]))
         if preflight_hosts:
-            if session is not None:
-                asked, said = session.preflight(preflight_hosts)
-            else:
-                from daodan.core import egress
+            from daodan.core import egress
+            with egress.asking(NAME) if acquire is not None else contextlib.nullcontext():
                 asked, said = egress.preflight(egress.name(project_dir), preflight_hosts)
             if asked:
                 _record_gaps(said)
@@ -442,16 +444,12 @@ def tailwind_runner(project_dir: Path, work_dir: Path, refused=(), *, declared: 
                for url, digest, name in node["files"]},
         }
         started = time.monotonic()
-        if session is not None:
-            config = sandbox_factory.SandboxConfig(
-                image=IMAGE, memory=budget.pop("memory"), timeout=TIMEOUT, prepare_timeout=3600, registries=registries,
-            )
-            result = session.run(
-                ["sh", "-c", execute], config=config, out_dir=box, prepare=["sh", "-c", prepare],
-                outputs=[OUT], **budget, generate="\n".join(restored["generate"]) or None, inputs=inputs_fn,
-            )
+        try:
+            active_engine = acquire() if acquire is not None else engine
+        except container.Gap as gap:
+            result = {"state": "gap", "cause": gap.cause, "remedy": gap.remedy, "outputs": []}
         else:
-            extra = {"engine": engine, "keep_engine": True} if engine is not None else {}
+            extra = {"engine": active_engine, "keep_engine": True} if (acquire is not None or active_engine is not None) else {}
             result = container.run_in_container(
                 project_dir, ["sh", "-c", execute], image=IMAGE, out_dir=box, prepare=["sh", "-c", prepare],
                 outputs=[OUT], **budget, timeout=TIMEOUT, prepare_timeout=3600,

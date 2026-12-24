@@ -749,7 +749,6 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
     from daodan.core import egress
     egress.declare(egress.name(project_root), declared["where"])  # the requests of its runs name the files
     import contextlib
-    from daodan.core import sandbox_factory
     cache = Path(manifest).parent / INDEX_CACHE / spec.name
     with contextlib.ExitStack() as stack:
         snap = stack.enter_context(code_graph.Snapshot(manifest))
@@ -768,7 +767,7 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
                 if asked:  # a host the project declares that nobody decided: the stage does not start
                     return {"available": False, "engine": spec.name, "reason": said[0]["detail"], "gaps": said}
             try:
-                options["engine"] = stack.enter_context(sandbox_factory.ContainerRuntimeFactory.acquire())
+                options["engine"] = stack.enter_context(container.lease())
             except container.Gap as gap:
                 if options.get("roots") or options.get("units") or options.get("files"):  # with nothing to build, the indexer says that
                     return {"available": False, "engine": spec.name,
