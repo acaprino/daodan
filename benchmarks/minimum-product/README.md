@@ -134,10 +134,9 @@ monitorcontrol, wikipedia-ios and zls. Repositories can count in several languag
 
 ### W1 measurements on 21 December
 
-The [reader workflow](../../.github/workflows/minimum-product.yml) runs on pull requests changing
-the measurement code, reference data, workflow or selected inventory and stack files. W1 recorded
-differences. W2 requires all inventory expectations to match. The `w1-readers` artifact contains
-`inventory.jsonl`, `reading.jsonl` and `controls.jsonl`.
+The W1/W2 reader scripts (`inventory.py`, `reading.py`, `static_controls.py`) and offline test suites are
+run on demand rather than as a PR GitHub Actions workflow (`minimum-product.yml` was removed to keep
+`develop` checks minimal). W1 recorded differences; W2 requires all inventory expectations to match.
 
 | Sample | Result | Remaining work |
 | --- | --- | --- |
@@ -304,8 +303,8 @@ under `vendor/`. An unchanged Python file with an import and a call in `internal
 cache hit. Edit the bundled file, rename it and delete it. Compare each published snapshot with a clean
 read of the same tree. Require identical entries, inventory, exclusions, gaps and available call bindings
 at all 72 checkpoints. Separately interrupt reading, parsing and validation. In all three cases the last
-published database must remain byte-identical and readable. The [workflow](../../.github/workflows/minimum-product.yml)
-reports one test per sequence and one per interruption.
+published database must remain byte-identical and readable. The suite reports one test per sequence
+and one per interruption.
 
 ## D05.1 · Call sites
 
