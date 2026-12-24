@@ -346,10 +346,13 @@ def test_a_login_that_opens_over_a_public_page_is_a_login_met(tmp_path):
 
 
 def test_the_pair_is_not_typed_on_another_site(tmp_path):
-    """The shop serves its login once, then sends to another site with the same form."""
-    enter(tmp_path, "flip")
+    """The shop serves its login once, then sends to another site with the same form. The gap says that the pair given
+    was typed nowhere (`typed` false): the chat then blames no pair and asks no other (`start_dialogue.NOT_TYPED`)."""
+    result, _ = enter(tmp_path, "flip")
     other = tmp_path / "proj/other"
     assert not other.is_file() or "S3cret" not in other.read_text()
+    assert wall(result)["typed"] is False
+    assert "typed" not in wall(enter(tmp_path / "visitor", "flip", password=None)[0])  # with no pair nothing is said of it
 
 
 def test_the_scripts_behind_an_http_login_are_read_with_the_pair(tmp_path):

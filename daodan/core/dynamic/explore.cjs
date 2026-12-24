@@ -1251,7 +1251,8 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
     gaps.push({ kind: 'login_not_passed', pages: logins.length, of: pages.length, unmarked, redirected: sent, controls: providers.length,
       kinds, examples: [...shown].slice(0, 5), ...(how ? { signed_in: true } : session ? { unverified: true } : {}),
       ...(logins.some(item => item.login.kind === 'http' && loginWall.answerable(item.login.challenge || '')) ? { answerable: true } : {}),
-      ...(alone ? { user: false } : {}), ...tried,
+      // with the pair given and never typed: no form of these logins could be filled, and the chat does not blame the pair
+      ...(alone ? { user: false } : {}), ...(tried || (LOGIN && kinds.includes('form') ? { typed: false } : {})),
       detail: `${logins.length} of the ${pages.length} pages reached show a login (${unmarked} by one password field that no token ` +
         `marks as a sign-in: it may be another secret's), ${sent} routes are sent to one and ${providers.length} controls lead to an ` +
         `identity provider (${kinds.join(', ')}): ` +

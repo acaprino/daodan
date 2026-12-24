@@ -332,7 +332,8 @@ def walls(seen: dict, start: dict) -> list[dict]:
 def _of_login(talk: Talk, start: dict, wall: dict, tried: bool) -> dict[str, str]:
     """The user and the password of the login `wall` says, or the password alone where its forms have no field for a
     user (`user`). After a run with the person's pair (`tried`) the chat blames the pair only where it was typed, and
-    asks no more where it could not reach the login."""
+    asks no more where it could not reach the login: no answer to its press (`unanswered`), or no form it could fill
+    (`typed` false, which the driver writes only when it had a pair)."""
     pages = ", ".join(wall.get("examples") or ())
     place, head = _place(start), f"{_place(start)} chiede un accesso" + (f": {pages}." if pages else ".")
     if tried and (wall.get("unanswered") or wall.get("typed") is False):
