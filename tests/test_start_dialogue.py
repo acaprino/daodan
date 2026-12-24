@@ -175,10 +175,46 @@ def test_a_login_refused_is_not_asked_again_when_another_start_runs_again(person
     assert ran == [["api", "web"], ["api"]] and [gap["kind"] for gap in seen["gaps"]] == ["login_not_passed"]
 
 
-@pytest.mark.parametrize("met", [wall(signed_in=True), wall(kinds=["external"])])
-def test_a_login_already_passed_or_of_another_site_is_not_asked(person, met):
+# Not asked: a login already passed, one of another site, a 401 no browser answers (a token), and one password field
+# that no token marks as a sign-in and to which no route is sent (the field of another secret).
+@pytest.mark.parametrize("met", [wall(signed_in=True), wall(kinds=["external"]), wall(kinds=["http"]),
+                                 wall(kinds=["http"], answerable=False), wall(pages=1, unmarked=1, redirected=0)])
+def test_a_login_already_passed_or_that_a_pair_does_not_open_is_not_asked(person, met):
     play(person, [met])
     assert person.asked == []
+
+
+@pytest.mark.parametrize("met", [wall(kinds=["http"], answerable=True), wall(pages=1, unmarked=1, redirected=1),
+                                 wall(pages=2, unmarked=1, redirected=0), wall(kinds=["form", "http"], pages=1, unmarked=0)])
+def test_a_login_a_pair_opens_is_asked(person, met):
+    play(person, [met])
+    assert [text for _, text, *_ in person.asked] == ["Utente per entrare in api"]
+
+
+def test_a_pair_typed_that_does_not_pass_is_said_so_and_asked_once_more(person):
+    person.answers = [*PAIR.values(), *PAIR.values()]
+    _, _, given = play(person, [wall(), wall(typed=True), wall(typed=True)])
+    assert len(person.asked) == 4 and len(given) == 3
+    assert [start_dialogue.TYPED in text for text in said(person) if "chiede un accesso" in text] == [False, True]
+    assert not any("non sono entrato" in text for text in said(person))
+
+
+@pytest.mark.parametrize("mark, sentence", [({"unanswered": True}, start_dialogue.UNANSWERED),
+                                            ({"unanswered": True, "typed": True}, start_dialogue.UNANSWERED),
+                                            ({"typed": False}, start_dialogue.NOT_TYPED)])
+def test_a_login_the_pair_did_not_reach_is_not_asked_again_and_the_pair_is_not_blamed(person, mark, sentence):
+    person.answers = list(PAIR.values())
+    _, _, given = play(person, [wall(), wall(**mark)])
+    assert len(person.asked) == 2 and len(given) == 2
+    assert said(person)[-1].endswith(sentence) and not any("non sono entrato" in text or start_dialogue.TYPED in text
+                                                           for text in said(person))
+
+
+def test_a_login_of_one_password_is_asked_the_password_alone(person):
+    person.answers = [WORD]
+    _, _, given = play(person, [wall(user=False), READY])
+    assert [text for _, text, *_ in person.asked] == ["Password per entrare in api"]
+    assert given[1] == ({LOGIN_PASSWORD}, {LOGIN_PASSWORD: WORD})
 
 
 def test_nothing_is_asked_where_nobody_reads_the_chat(person, monkeypatch):

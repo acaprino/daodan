@@ -45,6 +45,11 @@ BUSY = 2  # seconds a vault's file that another program holds is read again
 ENOUGH = "Basta così"
 SHUT = "La cassaforte resta chiusa: i valori che dai valgono solo per questa analisi."
 KEPT = "Il valore va solo al programma avviato: Daodan non lo dà mai all’IA e non lo scrive nella conversazione."
+# What the run with the person's pair says of a login it is not past (the driver's marks on the gap).
+TYPED = ("Ho inserito i dati che hai dato, ma le pagine dietro l’accesso mi rimandano ancora al login: i dati non sono "
+         "giusti, oppure l’app tiene la sessione dove non riesco a conservarla.")
+UNANSWERED = "Il servizio che controlla l’accesso non risponde accanto a questo avvio."
+NOT_TYPED = "Non sono riuscito a compilare questo accesso: resta fuori dall’esplorazione."
 # Why a value is asked before the first run.
 OWN = "Hai scelto di scriverlo tu e non ha ancora un valore."
 OF_MANIFESTS = "Nei manifest di Kubernetes è un segreto: Daodan non lo riporta."
@@ -288,20 +293,37 @@ def _of_stop(talk: Talk, start: dict, printed: str, left: list[str], settled: se
     return values
 
 
+def _opens(gap: dict) -> bool:
+    """Whether a user and a password can open the login `gap` says: a form, or a 401 whose challenge a browser answers
+    (`answerable`: a token is not asked as a pair). One password field alone that no token marks as a sign-in, and to
+    which no route is sent, may be another secret's (an API key in a settings page): it is not asked."""
+    kinds = set(gap.get("kinds") or ())
+    if "form" not in kinds:
+        return "http" in kinds and bool(gap.get("answerable"))
+    return not (gap.get("pages") and gap.get("unmarked") == gap["pages"] and not gap.get("redirected"))
+
+
 def walls(seen: dict, start: dict) -> list[dict]:
     """The logins of `start` that a user and a password open and that the exploration is not past."""
-    return [gap for gap in _said(seen, start, ("login_not_passed",))
-            if not gap.get("signed_in") and {"form", "http"} & set(gap.get("kinds") or ())]
+    return [gap for gap in _said(seen, start, ("login_not_passed",)) if not gap.get("signed_in") and _opens(gap)]
 
 
 def _of_login(talk: Talk, start: dict, wall: dict, tried: bool) -> dict[str, str]:
-    """The user and the password of the login `wall` says."""
+    """The user and the password of the login `wall` says, or the password alone where its forms have no field for a
+    user (`user`). After a run with the person's pair (`tried`) the chat blames the pair only where it was typed, and
+    asks no more where it could not reach the login."""
     pages = ", ".join(wall.get("examples") or ())
-    talk.say(f"{_place(start)} chiede un accesso" + (f": {pages}" if pages else "") + (
-        ". Con i dati che hai dato non sono entrato." if tried else "."))
-    user = talk.secret(f"Utente per entrare in {_place(start)}",
-                       "Usa un account di prova: l’esplorazione preme i comandi che trova.")
-    password = talk.secret(f"Password per entrare in {_place(start)}") if user is not None else None
+    place, head = _place(start), f"{_place(start)} chiede un accesso" + (f": {pages}." if pages else ".")
+    if tried and (wall.get("unanswered") or wall.get("typed") is False):
+        talk.say(f"{head} {UNANSWERED if wall.get('unanswered') else NOT_TYPED}")
+        return {}
+    talk.say(f"{head} {TYPED if wall.get('typed') else 'Con i dati che hai dato non sono entrato.'}" if tried else head)
+    trial = "Usa un account di prova: l’esplorazione preme i comandi che trova."
+    if wall.get("user") is False:
+        password = talk.secret(f"Password per entrare in {place}", trial)
+        return {LOGIN_PASSWORD: password} if password is not None else {}
+    user = talk.secret(f"Utente per entrare in {place}", trial)
+    password = talk.secret(f"Password per entrare in {place}") if user is not None else None
     return {LOGIN_USER: user, LOGIN_PASSWORD: password} if password is not None else {}
 
 
