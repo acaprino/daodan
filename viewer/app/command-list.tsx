@@ -6,7 +6,7 @@ import {
 } from '@acaprino/sigrid/primitives';
 import { Empty, FormField, Note, SettingRow } from '@acaprino/sigrid/components';
 import {
-  commandList, ENV_NONE, ENV_USER, envNameError, FEW_PICKS, memoryField, NONE, offerNote, pickedCount, runAsk, runOff,
+  commandList, ENV_NONE, ENV_USER, envNameError, FEW_PICKS, memoryField, NONE, offerNote, pickedCount, PROFILES, runAsk, runOff,
 } from './commands.ts';
 import type { EnvDraft, Slot } from './commands.ts';
 import { planSteps } from './plan.ts';
@@ -18,7 +18,7 @@ const STEP = 'run_and_observe';
 // Why the buttons are off, in the note's text.
 const WHY = 'commands-why';
 
-// Environment variables and CI pre-steps of one active command slot (`T3.B.35`): profile switch («CI», «Esempio»),
+// Environment variables and CI pre-steps of one active command slot (`T3.B.35`): profile switch (`PROFILES`),
 // per-variable dropdown with every found source/value (tracked `.env` values stay hidden), custom value kept only on
 // this PC (never in `.daodan`), and optional other-folder CI pre-steps (never preselected).
 function SlotVariables({ slot, draft, adding, sending, onCloseAdd }: {
@@ -46,11 +46,10 @@ function SlotVariables({ slot, draft, adding, sending, onCloseAdd }: {
         <Text variant="strong">Variabili d’ambiente</Text>
         {variables.profiles.length > 1
           ? <ToggleGroup aria-label={`Profilo variabili: ${slot.title}`} value={variables.profile ?? ''}
-            onValueChange={next => { if (next === 'ci' || next === 'example') model.pickEnvProfile(slot.key, next as EnvProfile); }}>
-            <ToggleGroupItem value="ci" disabled={sending}>CI</ToggleGroupItem>
-            <ToggleGroupItem value="example" disabled={sending}>Esempio</ToggleGroupItem>
+            onValueChange={next => { if (next in PROFILES) model.pickEnvProfile(slot.key, next as EnvProfile); }}>
+            {variables.profiles.map(profile => <ToggleGroupItem key={profile} value={profile} disabled={sending}>{PROFILES[profile]}</ToggleGroupItem>)}
           </ToggleGroup>
-          : variables.profile && <Badge variant="secondary">{variables.profile === 'ci' ? 'Profilo CI' : 'Profilo Esempio'}</Badge>}
+          : variables.profile && <Badge variant="secondary">{`Profilo ${PROFILES[variables.profile]}`}</Badge>}
       </Split>
       {variables.items.map(item => <Column key={item.name} gap="xs">
         <FormField label={<Text mono>{item.name}</Text>} help={slot.start?.fields[item.name] ?? (item.note || undefined)}>

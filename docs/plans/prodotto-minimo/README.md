@@ -7,8 +7,11 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**23 dicembre 2026 · giro 110.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
-Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
+**24 dicembre 2026 · giro 111.** Sono chiuse 58 attività principali su 60. Le sette sotto-attività di D03.2 si contano a parte.
+[W0 è chiusa](../../../benchmarks/minimum-product/w0.md) con quattro verifiche sulla 0.0.7.
+Nella finestra Windows un solo nuovo server recupera la mappa. Le sei viste si aprono prima e dopo il riavvio.
+Restano D28.3 (semplificazione) e D28.5 (rilascio del prodotto minimo) in W5.
+Prima di D28.3 occorre superare la [verifica di esecuzione di W3](../../../benchmarks/minimum-product/w3.md#exit-check-on-23-december-2026).
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
 [D03.2b](../../../benchmarks/stack-coverage/ownership.md) confronta quattro modelli Kiri e corregge due difetti nella [PR #145](https://github.com/acaprino/daodan/pull/145).
@@ -29,7 +32,7 @@ D06.2 conserva nel passo 6 anche gli avvii dichiarati. Le cinque rotte del campi
 In W6 restano da rivedere le prove indipendenti di D17.1 ([#138](https://github.com/acaprino/daodan/pull/138)).
 Dopo D17.1 tocca a D17.2 produrre i rapporti necessari a D17.3 e D17.4.
 
-**W0 e W1 · 21 dicembre 2026.** La pre-release resta in attesa su indicazione del proprietario.
+**W0 e W1 · 21 dicembre 2026.** Alla sospensione iniziale di W0 è seguita la [pre-release dev-791769c](https://github.com/acaprino/daodan/actions/runs/50874371929).
 [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12. La scheda fissa le
 [soglie](../../../benchmarks/minimum-product/README.md#decision-rule) e assegna i [rilievi](../../../benchmarks/minimum-product/findings.md) alle fasi.
 [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942) chiude D09.1 con 9 verdetti corretti su 12.

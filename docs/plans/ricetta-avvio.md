@@ -106,10 +106,17 @@ La specifica è in [Prima dell'approvazione](../specs/module-preparation-and-sta
   cambiano. Porta con sé l'ADR sui segreti.
 - **Fase 4 · Kubernetes.** Il lettore conserva anche i valori letterali non segreti, oggi persi. Un servizio diventa un
   avvio solo se il legame fra immagine, servizio e configurazione è unico e dimostrato da uno strumento ufficiale.
-  Nessuna eccezione per Bank of Anthos. Porta con sé il proprio ADR.
+  Nessuna eccezione per Bank of Anthos. La regola è nel
+  [suo ADR](../adr/2026-12-24-give-a-start-what-its-kubernetes-manifests-declare-only-over-an-exact-image-link.md), con ciò che ogni
+  esito della [misura](../../benchmarks/kubernetes-starts/README.md) decide.
+  **Esito del 24 dicembre 2026.** Il legame c'è in 4 progetti su 16: 11 avvii, 8 dei quali ricevono la porta che
+  mancava. Nessuna porta e nessun valore smentito, nessuna credenziale in chiaro. In Bank of Anthos il frontend ha la
+  porta 8080 e undici variabili già scelte. Restano alla persona le password, quattro valori che i manifesti danno in più
+  versioni e il file della chiave, che l'App non può ancora fornire. Nessun avvio è stato eseguito in questa misura.
 
 La classificazione dei segreti è quella di Daodan. Il campo `secret` dei riferimenti in `examples/` serve solo a
-verificarla.
+verificarla. Il motore riconosce la forma di una credenziale e lascia fuori quelle deboli, come
+`POSTGRES_PASSWORD: shop`: per gli avvii conta anche l'ultima parola del nome della variabile (`secret_mask.credential`).
 
 ## Misure di partenza
 

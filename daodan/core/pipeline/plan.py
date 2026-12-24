@@ -380,7 +380,8 @@ def _listed(shown: list[dict], choices: list[dict] | None, env_ctx: dict | None 
     `none_chosen`, the slots explicitly declined or with a default outside the saved selection on replay, each
     `{kind, root, runner}` (`runner` None for a start). A fresh Yes still asks for all eligible slots.
     `variables` lists every slot's environment variables and CI pre-steps with
-    values, sources, profiles and active choice (`dynamic.variables_of`)."""
+    values, sources, profiles and active choice (`dynamic.variables_of`). What the Kubernetes manifests give depends on
+    which start runs, so another start of the folder has `variables` of its own where they differ, None where it has none."""
     from daodan.core import commands, dynamic
 
     def key(one: dict) -> tuple:  # a slot as `dynamic.preselected` keys it: a start's is its folder alone
@@ -391,6 +392,9 @@ def _listed(shown: list[dict], choices: list[dict] | None, env_ctx: dict | None 
     if choices is not None:
         none.update({key(one) for one in shown if one.get("preselected")}
                     - {key(one) for one in shown if one.get("chosen")})
+
+    def held_any(bundle: dict) -> bool:
+        return bool(bundle["items"] or bundle["ci_steps"] or bundle.get("file_env"))
     variables = []
     if env_ctx is not None and held:
         by_slot: dict[tuple, list[dict]] = {}
@@ -407,8 +411,18 @@ def _listed(shown: list[dict], choices: list[dict] | None, env_ctx: dict | None 
             for gap in bundle.get("gaps", ()):
                 if gap not in env_ctx["gaps"]:
                     env_ctx["gaps"].append(gap)
-            if bundle["items"] or bundle["ci_steps"] or bundle.get("file_env"):
+            if held_any(bundle):
                 variables.append({**bundle, **({"suite": suite} if suite else {})})
+            if kind != "starts" or len(slot_alts) == 1 or not env_ctx["record"].get("workload_containers"):
+                continue
+            for one in slot_alts:
+                if one is active_alt:
+                    continue
+                own = dynamic.variables_of(env_ctx["record"], env_ctx["project"], kind, root, runner, choice=one,
+                                           user_values=uvals, tracked=env_ctx["tracked"], cached_examples=env_ctx["examples"],
+                                           declared_in=one.get("declared_in"))
+                if own["items"] != bundle["items"]:
+                    one["variables"] = own if held_any(own) else None
     return {"alternatives": shown,
             "none_chosen": [{"kind": kind, "root": root, "runner": runner} for kind, root, runner
                             in sorted(none, key=lambda slot: (slot[0], slot[1], slot[2] or ""))],

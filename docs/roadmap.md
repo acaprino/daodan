@@ -8,6 +8,9 @@ elenca anche i gestori senza supporto, con lo stato per fase e le prove che manc
 **Che cosa manca al prodotto minimo, e in che ordine?** Il [piano attivo](plans/prodotto-minimo/README.md)
 segue le 60 attività del prodotto minimo e le 50 successive. Il [registro](plans/prodotto-minimo/ciclo/registro.json)
 riporta le prove raccolte, le dipendenze e le decisioni aperte.
+Il [collaudo della 0.0.7](../benchmarks/minimum-product/w0.md) chiude W0.
+Prima della semplificazione e del rilascio del prodotto minimo resta da superare la
+[verifica di esecuzione sui cinque progetti di W3](../benchmarks/minimum-product/w3.md#exit-check-on-23-december-2026).
 
 Per gli altri filoni lo stato di ogni voce si aggiorna nel [piano attivo di refactoring](plans/refactoring.md)
 o nel [backlog differito](backlog.md). La [documentazione tecnica](architecture/README.md) descrive i passi in uso.
@@ -26,7 +29,7 @@ analizzato girano esclusivamente nel [container di Daodan](overview/safety-model
 | Flussi, mappa del sistema e grafo dei moduli dai flussi | In uso. Il passo 8 fornisce al modello i dati della scansione e li aggiorna dopo la verifica delle regole. Resta da misurare l’effetto sui flussi verificati | [Piano T2–T3](plans/refactoring.md) · [W7, contesto e prove](plans/prodotto-minimo/piano.md#69--d203--confrontare-la-mappa-generata-con-due-riferimenti-indipendenti) |
 | Revisione dei 238 progetti di riferimento dai sorgenti originali | Revisione statica conclusa sui 238 casi, con controllo incrociato, terzo passaggio e verifiche L1–L4. Le schede documentano le lacune residue | [Esiti per progetto](plans/revisione-corpus.md) |
 | Guida del progetto e decisioni di review | Proposta. Guida navigabile da grafo, flussi e schede, spiegazione Mxplain per singolo finding e cronologia delle scelte | [Specifica](specs/proposed/guida-e-review.md) · [Piano](plans/guida-e-review.md) |
-| Ricetta di avvio: stato di ogni avvio prima dell'esecuzione, confrontato con l'esito | PR 1A, prima misura, PR 1B e stato nell’App fatte. Il prossimo passo si decide con il proprietario | [Piano](plans/ricetta-avvio.md) · [Specifica](specs/module-preparation-and-start.md#the-start-recipe) |
+| Ricetta di avvio: stato di ogni avvio prima dell'esecuzione, confrontato con l'esito | PR 1A, prima misura, PR 1B, stato nell’App e fase 4 (Kubernetes) fatte. Da decidere il passo seguente: fornire i file mancanti dall’App o la fase 3, Dockerfile e Compose | [Piano](plans/ricetta-avvio.md) · [Specifica](specs/module-preparation-and-start.md#the-start-recipe) |
 | Registro dell'esecuzione: albero delle chiamate, frontiere, conto di sistema e corsa HTTP | Proposto | [piano T3](plans/refactoring.md) |
 | Esplorazione guidata delle UI nel passo 7 | Sperimentale. Su web e Tk, con un modello simulato, il registratore in Kiri ha collegato tre pressioni alle tre funzioni Python attese. Nell’analisi ordinaria il passo 7 segue uno script. | [Prova in Kiri](../benchmarks/ui-vision/step7.md#results) · [Prove con modelli reali](research/prompt-ui-tools.md#controllo-del-ciclo-mcp) · [Integrazione](plans/esplorazione-ui-guidata-dall-ai.md#dal-benchmark-al-passo-7) |
 | Riconoscimento di interfacce e comandi di build, test e avvio | Il registro associa le tecnologie ai tipi di interfaccia. Il passo 4 raccoglie i comandi dichiarati. L’IA facoltativa può completarli. W3 verifica la base e W7 misura quali altri obiettivi si raggiungono con l’IA. | [Catalogo UI](reference/stack-catalog.md#interfaces) · [Passo 4](architecture/steps/04-find-modules.md) · [Criterio per W3 e W7](plans/prodotto-minimo/piano.md#scoperta-dei-comandi-e-verifica-degli-esiti) |

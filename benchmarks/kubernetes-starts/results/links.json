@@ -1,0 +1,1639 @@
+{
+ "anything-llm": {
+  "commit": "b01447009150507ae0cfd1304e3492fcaf2a92d8",
+  "containers": 3,
+  "gaps": [
+   "code_outside_units: .",
+   "image_build_unstated: cloud-deployments/openshift/Dockerfile",
+   "manifest_unreadable: docker/.env.example",
+   "manifest_unreadable: server/.env.example",
+   "model_failed: docker/docker-compose.yml",
+   "model_partial: .github/workflows/build-and-push-image-semver.yaml#jobs.push_multi_platform_to_registries.steps.1",
+   "model_partial: .github/workflows/build-and-push-image.yaml#jobs.push_multi_platform_to_registries.steps.1",
+   "model_partial: .github/workflows/run-tests.yaml#jobs.run-script.steps.5",
+   "model_partial: cloud-deployments/openshift/Dockerfile",
+   "model_partial: docker/Dockerfile",
+   "model_partial: docker/docker-compose.yml",
+   "no_analyzer: None"
+  ],
+  "image_builds": [],
+  "seconds": 78,
+  "starts": [
+   {
+    "chosen": [],
+    "declared_in": "docker/docker-compose.yml#services.anything-llm",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": null,
+    "ports": [],
+    "root": ".",
+    "unread": []
+   },
+   {
+    "chosen": [],
+    "declared_in": "cloud-deployments/huggingface-spaces/Dockerfile",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": null,
+    "ports": [],
+    "root": "cloud-deployments/huggingface-spaces",
+    "unread": []
+   }
+  ],
+  "unlinked": [
+   "curlimages/curl:8.1.2",
+   "mintplexlabs/anythingllm:1.20.0",
+   "mintplexlabs/anythingllm:render"
+  ]
+ },
+ "apache-answer": {
+  "commit": "9e6ca4a01d2462491323dbe04cd14ec34303e503",
+  "containers": 1,
+  "gaps": [
+   "code_outside_units: cmd",
+   "code_outside_units: configs",
+   "code_outside_units: i18n",
+   "code_outside_units: internal/base/conf",
+   "code_outside_units: internal/base/constant",
+   "code_outside_units: internal/base/cron",
+   "code_outside_units: internal/base/data",
+   "code_outside_units: internal/base/handler",
+   "code_outside_units: internal/base/middleware",
+   "code_outside_units: internal/base/pager",
+   "code_outside_units: internal/base/path",
+   "code_outside_units: internal/base/queue",
+   "code_outside_units: internal/base/reason",
+   "code_outside_units: internal/base/server",
+   "code_outside_units: internal/base/translator",
+   "code_outside_units: internal/base/validator",
+   "code_outside_units: internal/cli",
+   "code_outside_units: internal/controller",
+   "code_outside_units: internal/controller_admin",
+   "code_outside_units: internal/entity",
+   "code_outside_units: internal/install",
+   "code_outside_units: internal/migrations",
+   "code_outside_units: internal/repo",
+   "code_outside_units: internal/router",
+   "code_outside_units: internal/schema",
+   "code_outside_units: internal/service",
+   "code_outside_units: pkg/checker",
+   "code_outside_units: pkg/converter",
+   "code_outside_units: pkg/day",
+   "code_outside_units: pkg/dir",
+   "code_outside_units: pkg/display",
+   "code_outside_units: pkg/encryption",
+   "code_outside_units: pkg/gravatar",
+   "code_outside_units: pkg/htmltext",
+   "code_outside_units: pkg/obj",
+   "code_outside_units: pkg/random",
+   "code_outside_units: pkg/token",
+   "code_outside_units: pkg/uid",
+   "code_outside_units: pkg/writer",
+   "code_outside_units: plugin",
+   "code_outside_units: ui",
+   "compose_not_read: Makefile",
+   "include_not_read: .gitlab-ci.yml",
+   "model_partial: .github/workflows/build-image-for-latest-release.yml#jobs.build.steps.1",
+   "model_partial: .github/workflows/build-image-for-latest-release.yml#jobs.build.steps.3",
+   "model_partial: .github/workflows/build-image-for-manual.yml#jobs.build.steps.1",
+   "model_partial: .github/workflows/build-image-for-manual.yml#jobs.build.steps.3",
+   "model_partial: .github/workflows/build-image-for-manual.yml#jobs.build.steps.4",
+   "model_partial: .github/workflows/build-image-for-release.yml#jobs.build.steps.1",
+   "model_partial: .github/workflows/build-image-for-release.yml#jobs.build.steps.3",
+   "model_partial: .github/workflows/build-image-for-test.yml#jobs.build.steps.1",
+   "no_analyzer: None"
+  ],
+  "image_builds": [],
+  "seconds": 50,
+  "starts": [
+   {
+    "chosen": [],
+    "declared_in": ".github/workflows/build-image-for-latest-release.yml#jobs.build.steps.4",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": 80,
+    "ports": [],
+    "root": ".",
+    "unread": []
+   }
+  ],
+  "unlinked": [
+   "apache/answer:latest"
+  ]
+ },
+ "atuin": {
+  "commit": "fd95859eb5caf78850914493641c56f1f7481312",
+  "containers": 2,
+  "gaps": [
+   "ci_not_read: .buildkite/cache.yml",
+   "ci_not_read: .buildkite/pipeline.yml",
+   "ci_not_read: .github/actions/docs-deploy-main/action.yml",
+   "ci_not_read: .github/actions/docs-deploy-prerelease/action.yml",
+   "ci_not_read: .github/actions/docs-deploy-stable/action.yml",
+   "ci_not_read: .github/actions/docs-root-files/action.yml",
+   "ci_not_read: .github/actions/docs-setup/action.yml",
+   "ci_not_read: vendor/axoasset/.github/workflows/publish-crates.yml",
+   "ci_not_read: vendor/axoasset/.github/workflows/rust.yml",
+   "ci_not_read: vendor/bash-preexec/.github/workflows/bats.yaml",
+   "code_outside_units: .buildkite/scripts",
+   "code_outside_units: crates/atuin",
+   "code_outside_units: crates/atuin-ai",
+   "code_outside_units: crates/atuin-client",
+   "code_outside_units: crates/atuin-common/res/harnesstools/amp",
+   "code_outside_units: crates/atuin-common/res/harnesstools/hermes",
+   "code_outside_units: crates/atuin-common/res/harnesstools/opencode",
+   "code_outside_units: crates/atuin-common/res/harnesstools/pi",
+   "code_outside_units: crates/atuin-common/src",
+   "code_outside_units: crates/atuin-common/tests",
+   "code_outside_units: crates/atuin-daemon",
+   "code_outside_units: crates/atuin-domain/src",
+   "code_outside_units: crates/atuin-dotfiles/src",
+   "code_outside_units: crates/atuin-history/src",
+   "code_outside_units: crates/atuin-kv/src",
+   "code_outside_units: crates/atuin-octavo",
+   "code_outside_units: crates/atuin-pty-proxy/src",
+   "code_outside_units: crates/atuin-scripts/src",
+   "code_outside_units: crates/atuin-server",
+   "model_partial: .github/workflows/beta-release.yml#jobs.gate.steps.1",
+   "model_partial: .github/workflows/beta-release.yml#jobs.release.steps.5",
+   "model_partial: .github/workflows/beta-release.yml#jobs.tag.steps.1",
+   "model_partial: .github/workflows/devcontainer.yaml#jobs.build.steps.1",
+   "model_partial: .github/workflows/docker.yaml#jobs.publish.steps.1",
+   "model_partial: .github/workflows/release.yml#jobs.build-global-artifacts.steps.4",
+   "model_partial: .github/workflows/release.yml#jobs.build-local-artifacts.steps.6",
+   "model_partial: .github/workflows/release.yml#jobs.build-local-artifacts.steps.8",
+   "model_partial: .github/workflows/release.yml#jobs.build-local-artifacts.steps.9",
+   "model_partial: .github/workflows/release.yml#jobs.host.steps.4",
+   "model_partial: .github/workflows/release.yml#jobs.host.steps.8",
+   "model_partial: .github/workflows/release.yml#jobs.plan.steps.3",
+   "no_analyzer: None"
+  ],
+  "image_builds": [],
+  "seconds": 56,
+  "starts": [
+   {
+    "chosen": [],
+    "declared_in": "Dockerfile",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": null,
+    "ports": [],
+    "root": ".",
+    "unread": []
+   }
+  ],
+  "unlinked": [
+   "ghcr.io/atuinsh/atuin:<LATEST TAGGED RELEASE>",
+   "postgres:14"
+  ]
+ },
+ "bank-of-anthos": {
+  "commit": "db35fea9fd090150e2398106aadb475576f80d94",
+  "containers": 131,
+  "gaps": [
+   "approval_required: None",
+   "ci_not_read: src/accounts/cloudbuild.yaml",
+   "ci_not_read: src/frontend/cloudbuild.yaml",
+   "ci_not_read: src/ledger/cloudbuild.yaml",
+   "code_outside_units: .github/workflows/ui-tests",
+   "code_outside_units: extras/postgres-hpa/helm-postgres-ha/pgpool-operator",
+   "code_outside_units: src/accounts/contacts",
+   "code_outside_units: src/accounts/userservice",
+   "code_outside_units: src/frontend",
+   "code_outside_units: src/frontend/static/scripts",
+   "code_outside_units: src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader",
+   "code_outside_units: src/ledger/balancereader/src/test/java/anthos/samples/bankofanthos/balancereader",
+   "code_outside_units: src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter",
+   "code_outside_units: src/ledger/ledgerwriter/src/test/java/anthos/samples/bankofanthos/ledgerwriter",
+   "code_outside_units: src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory",
+   "code_outside_units: src/ledger/transactionhistory/src/test/java/anthos/samples/bankofanthos/transactionhistory",
+   "code_outside_units: src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith",
+   "code_outside_units: src/loadgenerator",
+   "model_failed: .",
+   "model_partial: .",
+   "model_partial: .github/workflows/make-release.yaml#jobs.build-and-release.steps.1",
+   "model_partial: .github/workflows/make-release.yaml#jobs.build-and-release.steps.6",
+   "model_partial: .github/workflows/terraform-validate-ci.yaml#jobs.job.steps.1",
+   "no_analyzer: None",
+   "profile_mechanism_not_supported: iac/tf-anthos-gke/terraform.tfvars"
+  ],
+  "image_builds": [
+   {
+    "context": ".",
+    "declared_in": "skaffold.yaml",
+    "image": "balancereader",
+    "module": "src/ledger/balancereader",
+    "sources": [
+     "profiles@daodan/premap/v2"
+    ]
+   },
+   {
+    "context": "src/accounts/contacts",
+    "declared_in": "skaffold.yaml",
+    "dockerfile": "src/accounts/contacts/Dockerfile",
+    "image": "contacts",
+    "sources": [
+     "profiles@daodan/premap/v2"
+    ]
+   },
+   {
+    "context": ".github/workflows/ui-tests",
+    "declared_in": "skaffold.yaml",
+    "dockerfile": ".github/workflows/ui-tests/Dockerfile",
+    "image": "e2e-tests",
+    "sources": [
+     "profiles@daodan/premap/v2"
+    ]
+   },
+   {
+    "context": "src/frontend",
+    "declared_in": "skaffold.yaml",
+    "dockerfile": "src/frontend/Dockerfile",
+    "image": "frontend",
+    "sources": [
+     "profiles@daodan/premap/v2"
+    ]
+   },
+   {
+    "context": ".",
+    "declared_in": "skaffold.yaml",
+    "image": "ledgerwriter",
+    "module": "src/ledger/ledgerwriter",
+    "sources": [
+     "profiles@daodan/premap/v2"
+    ]
+   },
+   {
+    "context": ".",
+    "declared_in": "skaffold.yaml",
+    "image": "transactionhistory",
+    "module": "src/ledger/transactionhistory",
+    "sources": [
+     "profiles@daodan/premap/v2"
+    ]
+   },
+   {
+    "context": "src/accounts/userservice",
+    "declared_in": "skaffold.yaml",
+    "dockerfile": "src/accounts/userservice/Dockerfile",
+    "image": "userservice",
+    "sources": [
+     "profiles@daodan/premap/v2"
+    ]
+   },
+   {
+    "context": "src/accounts/accounts-db",
+    "declared_in": "skaffold.yaml",
+    "dockerfile": "src/accounts/accounts-db/Dockerfile",
+    "image": "accounts-db",
+    "sources": [
+     "profiles@daodan/premap/v2"
+    ]
+   },
+   {
+    "context": "src/ledger/ledger-db",
+    "declared_in": "skaffold.yaml",
+    "dockerfile": "src/ledger/ledger-db/Dockerfile",
+    "image": "ledger-db",
+    "sources": [
+     "profiles@daodan/premap/v2"
+    ]
+   },
+   {
+    "context": "src/loadgenerator",
+    "declared_in": "skaffold.yaml",
+    "dockerfile": "src/loadgenerator/Dockerfile",
+    "image": "loadgenerator",
+    "sources": [
+     "profiles@daodan/premap/v2"
+    ]
+   }
+  ],
+  "seconds": 39,
+  "starts": [
+   {
+    "chosen": [],
+    "declared_in": ".github/workflows/ui-tests/Dockerfile",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": null,
+    "ports": [],
+    "root": ".github/workflows/ui-tests",
+    "unread": []
+   },
+   {
+    "chosen": [
+     "DEMO_LOGIN_USERNAME",
+     "LOCAL_ROUTING_NUM",
+     "POSTGRES_DB",
+     "POSTGRES_USER",
+     "USE_DEMO_DATA"
+    ],
+    "declared_in": "src/accounts/accounts-db/Dockerfile",
+    "deployed": {
+     "declared_in": "skaffold.yaml",
+     "port": 5432
+    },
+    "files": [],
+    "linked": [
+     "skaffold.yaml (development) accounts-db/accounts-db",
+     "src/accounts/accounts-db/k8s/overlays/development/kustomization.yaml (development) accounts-db/accounts-db"
+    ],
+    "manual": {
+     "ACCOUNTS_DB_URI": "secret",
+     "DEMO_LOGIN_PASSWORD": "secret",
+     "POSTGRES_PASSWORD": "secret",
+     "PUB_KEY_PATH": "cluster"
+    },
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [
+     "PUB_KEY_PATH"
+    ],
+    "port": null,
+    "ports": [
+     5432
+    ],
+    "root": "src/accounts/accounts-db",
+    "unread": []
+   },
+   {
+    "chosen": [
+     "ENABLE_TRACING",
+     "LOCAL_ROUTING_NUM",
+     "LOG_LEVEL",
+     "PORT",
+     "POSTGRES_DB",
+     "VERSION"
+    ],
+    "declared_in": "src/accounts/contacts/Dockerfile",
+    "deployed": {
+     "declared_in": "skaffold.yaml",
+     "port": 8080
+    },
+    "files": [
+     "/tmp/.ssh",
+     "/var/run/secrets/tokens/gcp-ksa"
+    ],
+    "linked": [
+     "skaffold.yaml (development) contacts/contacts",
+     "skaffold.yaml (production) contacts/contacts",
+     "skaffold.yaml (production-fwi) contacts/contacts",
+     "skaffold.yaml (staging) contacts/contacts",
+     "src/accounts/contacts/k8s/overlays/development/kustomization.yaml (development) contacts/contacts",
+     "src/accounts/contacts/k8s/overlays/production-fwi/kustomization.yaml (production-fwi) contacts/contacts",
+     "src/accounts/contacts/k8s/overlays/production/kustomization.yaml (production) contacts/contacts",
+     "src/accounts/contacts/k8s/overlays/staging/kustomization.yaml (staging) contacts/contacts"
+    ],
+    "manual": {
+     "ACCOUNTS_DB_URI": "secret",
+     "GOOGLE_APPLICATION_CREDENTIALS": "secret",
+     "POSTGRES_PASSWORD": "secret",
+     "POSTGRES_USER": "cluster",
+     "PUB_KEY_PATH": "cluster"
+    },
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [
+     "POSTGRES_USER",
+     "PUB_KEY_PATH"
+    ],
+    "port": null,
+    "ports": [
+     8080
+    ],
+    "root": "src/accounts/contacts",
+    "unread": []
+   },
+   {
+    "chosen": [
+     "ENABLE_TRACING",
+     "LOCAL_ROUTING_NUM",
+     "LOG_LEVEL",
+     "PORT",
+     "POSTGRES_DB",
+     "PRIV_KEY_PATH",
+     "TOKEN_EXPIRY_SECONDS",
+     "VERSION"
+    ],
+    "declared_in": "src/accounts/userservice/Dockerfile",
+    "deployed": {
+     "declared_in": "skaffold.yaml",
+     "port": 8080
+    },
+    "files": [
+     "/tmp/.ssh",
+     "/var/run/secrets/tokens/gcp-ksa"
+    ],
+    "linked": [
+     "skaffold.yaml (development) userservice/userservice",
+     "skaffold.yaml (production) userservice/userservice",
+     "skaffold.yaml (production-fwi) userservice/userservice",
+     "skaffold.yaml (staging) userservice/userservice",
+     "src/accounts/userservice/k8s/overlays/development/kustomization.yaml (development) userservice/userservice",
+     "src/accounts/userservice/k8s/overlays/production-fwi/kustomization.yaml (production-fwi) userservice/userservice",
+     "src/accounts/userservice/k8s/overlays/production/kustomization.yaml (production) userservice/userservice",
+     "src/accounts/userservice/k8s/overlays/staging/kustomization.yaml (staging) userservice/userservice"
+    ],
+    "manual": {
+     "ACCOUNTS_DB_URI": "secret",
+     "GOOGLE_APPLICATION_CREDENTIALS": "secret",
+     "POSTGRES_PASSWORD": "secret",
+     "POSTGRES_USER": "cluster",
+     "PUB_KEY_PATH": "cluster"
+    },
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [
+     "POSTGRES_USER",
+     "PUB_KEY_PATH"
+    ],
+    "port": null,
+    "ports": [
+     8080
+    ],
+    "root": "src/accounts/userservice",
+    "unread": []
+   },
+   {
+    "chosen": [
+     "ALLOWED_OAUTH_REDIRECT_URI",
+     "CONTACTS_API_ADDR",
+     "DEFAULT_USERNAME",
+     "ENABLE_TRACING",
+     "LOCAL_ROUTING_NUM",
+     "LOG_LEVEL",
+     "PORT",
+     "REGISTERED_OAUTH_CLIENT_ID",
+     "SCHEME",
+     "USERSERVICE_API_ADDR",
+     "VERSION"
+    ],
+    "declared_in": "src/frontend/Dockerfile",
+    "deployed": {
+     "declared_in": "skaffold.yaml",
+     "port": 8080
+    },
+    "files": [
+     "/tmp/.ssh",
+     "/var/run/secrets/tokens/gcp-ksa"
+    ],
+    "linked": [
+     "skaffold.yaml (development) frontend/front",
+     "skaffold.yaml (production) frontend/front",
+     "skaffold.yaml (production-fwi) frontend/front",
+     "skaffold.yaml (production-fwi-ingress) frontend/front",
+     "skaffold.yaml (staging) frontend/front",
+     "src/frontend/k8s/overlays/development/kustomization.yaml (development) frontend/front",
+     "src/frontend/k8s/overlays/production-fwi-ingress/kustomization.yaml (production-fwi-ingress) frontend/front",
+     "src/frontend/k8s/overlays/production-fwi/kustomization.yaml (production-fwi) frontend/front",
+     "src/frontend/k8s/overlays/production/kustomization.yaml (production) frontend/front",
+     "src/frontend/k8s/overlays/staging/kustomization.yaml (staging) frontend/front"
+    ],
+    "manual": {
+     "BALANCES_API_ADDR": "cluster",
+     "DEFAULT_PASSWORD": "secret",
+     "GOOGLE_APPLICATION_CREDENTIALS": "secret",
+     "HISTORY_API_ADDR": "cluster",
+     "PUB_KEY_PATH": "cluster",
+     "TRANSACTIONS_API_ADDR": "cluster"
+    },
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [
+     "BALANCES_API_ADDR",
+     "HISTORY_API_ADDR",
+     "PUB_KEY_PATH",
+     "TRANSACTIONS_API_ADDR"
+    ],
+    "port": null,
+    "ports": [
+     8080
+    ],
+    "root": "src/frontend",
+    "unread": []
+   },
+   {
+    "chosen": [
+     "DEMO_LOGIN_USERNAME",
+     "LOCAL_ROUTING_NUM",
+     "POSTGRES_DB",
+     "POSTGRES_USER",
+     "SPRING_DATASOURCE_URL",
+     "SPRING_DATASOURCE_USERNAME",
+     "USE_DEMO_DATA"
+    ],
+    "declared_in": "src/ledger/ledger-db/Dockerfile",
+    "deployed": {
+     "declared_in": "skaffold.yaml",
+     "port": 5432
+    },
+    "files": [],
+    "linked": [
+     "skaffold.yaml (development) ledger-db/postgres",
+     "src/ledger/ledger-db/k8s/overlays/development/kustomization.yaml (development) ledger-db/postgres"
+    ],
+    "manual": {
+     "DEMO_LOGIN_PASSWORD": "secret",
+     "POSTGRES_PASSWORD": "secret",
+     "PUB_KEY_PATH": "cluster",
+     "SPRING_DATASOURCE_PASSWORD": "secret"
+    },
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [
+     "PUB_KEY_PATH"
+    ],
+    "port": null,
+    "ports": [
+     5432
+    ],
+    "root": "src/ledger/ledger-db",
+    "unread": []
+   },
+   {
+    "chosen": [
+     "FRONTEND_ADDR",
+     "LOG_LEVEL",
+     "USERS"
+    ],
+    "declared_in": "src/loadgenerator/Dockerfile",
+    "deployed": null,
+    "files": [],
+    "linked": [
+     "skaffold.yaml (development) loadgenerator/loadgenerator"
+    ],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": null,
+    "ports": [],
+    "root": "src/loadgenerator",
+    "unread": []
+   }
+  ],
+  "unlinked": [
+   "balancereader",
+   "bash@sha256:38697a8e277c4b61f75193f003db16590eda7b096577dd1c2be53afa207954e7",
+   "gcr.io/bank-of-anthos-ci/balancereader:v0.5.11@sha256:4d48c9ab8abe3da595f5f11005045068dcb9068deb42e04c06c9f7b15c96e89b",
+   "gcr.io/bank-of-anthos-ci/contacts:v0.5.11@sha256:0648c1d1222813f19e641b0070b697597abdbbfbd24a5da1708ebb2796553df0",
+   "gcr.io/bank-of-anthos-ci/frontend:v0.5.11@sha256:db94f51b613214d8999bbd2318a4ccad54f44fea319da55f17d80186424df646",
+   "gcr.io/bank-of-anthos-ci/ledgerwriter:v0.5.11@sha256:35a610bba642516bc5deee963f76ac013c791a1be08c3a50d5cc839a69f13a19",
+   "gcr.io/bank-of-anthos-ci/loadgenerator:v0.5.11@sha256:7fa44f9bfefd29eacfd62fed4308b8b057cf454ec1f423106303294e6b2d90e4",
+   "gcr.io/bank-of-anthos-ci/transactionhistory:v0.5.11@sha256:943b40c612648f9dde24466c70158373122b380f70bce1cbdaefe087288d7876",
+   "gcr.io/bank-of-anthos-ci/userservice:v0.5.11@sha256:1559cbd3a9c937c84d067c5599e38c68fb4357215fd9d8de9c80ae81bbba863a",
+   "gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.8.0-alpine@sha256:bd14f09aa889b490a361522293cc4aa539937b6d64bc740794843ac814e58f6f",
+   "gcr.io/cloudsql-docker/gce-proxy:1.37.10@sha256:3f67e7baa0eb9274137e5a9658c48791d4016188287c3c4ac8cc44a692438c38",
+   "ledgerwriter",
+   "postgres:16.15-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685",
+   "python:3.13-bullseye@sha256:f58f33e0563f2ba81c7afe6259cd912f0c33413da93c75cc3a70a941c17afa8c",
+   "quay.io/prometheus/blackbox-exporter:v0.27.0@sha256:a50c4c0eda297baa1678cd4dc4712a67fdea713b832d43ce7fcc5f9bea05094d",
+   "transactionhistory",
+   "us-central1-docker.pkg.dev/bank-of-anthos-ci/bank-of-anthos/accounts-db:v0.6.11@sha256:e86d6533bcd05bf9e4d7d495bf03b0a5ca571f526f3a419572b6df2c7913d588",
+   "us-central1-docker.pkg.dev/bank-of-anthos-ci/bank-of-anthos/accounts-db:v0.6.7@sha256:d1f7b4b42fbbad5b3f8c85c67a15f4e27cc9a054ae8bc2379e3f0319e313ce9d",
+   "us-central1-docker.pkg.dev/bank-of-anthos-ci/bank-of-anthos/balancereader:v0.6.11@sha256:42a51d724d0537a5214b653d63c00fd60eb9d8ee0df3f396716c9e47262ae1ee",
+   "us-central1-docker.pkg.dev/bank-of-anthos-ci/bank-of-anthos/contacts:v0.6.11@sha256:67be31ff16e6e8de0ca0f8ee8fa9c23a900d89b2127d9877e69c488384ef8c2a",
+   "us-central1-docker.pkg.dev/bank-of-anthos-ci/bank-of-anthos/frontend:v0.6.11@sha256:5746f018f3d85475e25b8283bf8fb476e2501196bbe71e3ce144527e7280e7ae",
+   "us-central1-docker.pkg.dev/bank-of-anthos-ci/bank-of-anthos/ledger-db:v0.6.11@sha256:b434822c3122bc3f4681741fc863c02f7bb2f476b0d6b307e2282b49d896c3dd",
+   "us-central1-docker.pkg.dev/bank-of-anthos-ci/bank-of-anthos/ledger-db:v0.6.7@sha256:9b4009cfd17929ee165d55326bcf8ccf0f65039b1a467b847197c8404f462b7d",
+   "us-central1-docker.pkg.dev/bank-of-anthos-ci/bank-of-anthos/ledgerwriter:v0.6.11@sha256:b66efed587c295788369459898e7ae5a5e15150c3fcd782170c19a8c4b31059d",
+   "us-central1-docker.pkg.dev/bank-of-anthos-ci/bank-of-anthos/loadgenerator:v0.6.11@sha256:59928b82854e79bcf4c30561a6268fcb20a7a53275111b2fcb9174d28dc97a4c",
+   "us-central1-docker.pkg.dev/bank-of-anthos-ci/bank-of-anthos/transactionhistory:v0.6.11@sha256:609acd4d93aed03139a59e3c4f58bedb695cf4649dbe6fae636d2f45bad3d811",
+   "us-central1-docker.pkg.dev/bank-of-anthos-ci/bank-of-anthos/userservice:v0.6.11@sha256:4fcd6638b5ba9ac29096e83ea04f4ff280d1c66874908c7e1156337cad459dc0"
+  ]
+ },
+ "beszel": {
+  "commit": "4c8b62b42ead4f6440a16eaca4c0d97d13ebf0a2",
+  "containers": 2,
+  "gaps": [
+   "code_outside_units: .",
+   "code_outside_units: agent/lhm",
+   "code_outside_units: internal/site",
+   "model_failed: supplemental/helm/beszel-agent/Chart.yaml",
+   "model_partial: .github/workflows/docker-images.yml#jobs.build.steps.9",
+   "model_partial: .github/workflows/helm-charts.yml#jobs.validate-and-publish.steps.2",
+   "model_partial: .github/workflows/helm-charts.yml#jobs.validate-and-publish.steps.3",
+   "model_partial: .github/workflows/helm-charts.yml#jobs.validate-and-publish.steps.7",
+   "no_analyzer: None"
+  ],
+  "image_builds": [],
+  "seconds": 47,
+  "starts": [],
+  "unlinked": [
+   "curlimages/curl",
+   "henrygd/beszel:0.21.2"
+  ]
+ },
+ "bootzooka": {
+  "commit": "b6028a0864f1b87bd30f68b8b6450803f35a340d",
+  "containers": 0,
+  "gaps": [
+   "code_outside_units: ui",
+   "model_failed: helm/bootzooka/Chart.yaml",
+   "model_partial: .github/workflows/bootzooka-helm-ci.yaml#jobs.install-test-chart.steps.5",
+   "model_partial: .github/workflows/bootzooka-helm-ci.yaml#jobs.install-test-chart.steps.6",
+   "model_partial: .github/workflows/bootzooka-helm-ci.yaml#jobs.lint-chart.steps.4",
+   "model_partial: .github/workflows/bootzooka-helm-ci.yaml#jobs.lint-chart.steps.5",
+   "no_analyzer: None"
+  ],
+  "image_builds": [],
+  "seconds": 36,
+  "starts": [],
+  "unlinked": []
+ },
+ "gin-vue-admin": {
+  "commit": "0592a692884bc0ed78f5172ab2f597abb5aa7cb6",
+  "containers": 2,
+  "gaps": [
+   "code_outside_units: server",
+   "code_outside_units: web",
+   "code_outside_units: web/src",
+   "model_not_run: None",
+   "no_analyzer: None"
+  ],
+  "image_builds": [],
+  "seconds": 11,
+  "starts": [],
+  "unlinked": [
+   "registry.cn-hangzhou.aliyuncs.com/gva/server:latest",
+   "registry.cn-hangzhou.aliyuncs.com/gva/web:latest"
+  ]
+ },
+ "kuvasz": {
+  "commit": "16c87cb4467bbdb0259ee8f14db3ae0445ca24c0",
+  "containers": 2,
+  "gaps": [
+   "code_outside_units: .",
+   "code_outside_units: benchmark/kbench",
+   "code_outside_units: benchmark/tests",
+   "code_outside_units: model/src/jooq/java/com/kuvaszuptime/kuvasz/jooq",
+   "code_outside_units: model/src/main/java/com/kuvaszuptime/kuvasz/jooq",
+   "code_outside_units: ui/src/jsTest",
+   "code_outside_units: ui/src/main/resources/js",
+   "compose_not_read: docker-examples/install.sh",
+   "model_partial: .github/workflows/docker.yml#jobs.build.steps.4",
+   "model_partial: .github/workflows/docker.yml#jobs.build.steps.6",
+   "model_partial: .github/workflows/docs-build.yml#jobs.build",
+   "model_partial: .github/workflows/docs-deploy.yml#jobs.deploy",
+   "model_partial: .github/workflows/helm-manual.yml#jobs.release.steps.2",
+   "model_partial: .github/workflows/helm-manual.yml#jobs.release.steps.3",
+   "model_partial: .github/workflows/helm-manual.yml#jobs.release.steps.5",
+   "model_partial: .github/workflows/helm.yml#jobs.release.steps.2",
+   "model_partial: .github/workflows/helm.yml#jobs.release.steps.4",
+   "model_partial: .github/workflows/helm.yml#jobs.release.steps.6",
+   "model_partial: .github/workflows/install-script.yml#jobs.linux",
+   "no_analyzer: None",
+   "profile_mechanism_not_supported: app/src/test/resources/application-blank-integration-name.yml"
+  ],
+  "image_builds": [],
+  "seconds": 78,
+  "starts": [
+   {
+    "chosen": [],
+    "declared_in": ".github/workflows/main.yml#jobs.docker-image.steps.6",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": 8080,
+    "ports": [],
+    "root": "app",
+    "unread": []
+   }
+  ],
+  "unlinked": [
+   "kuvaszmonitoring/kuvasz:latest",
+   "pgautoupgrade/pgautoupgrade:18-alpine"
+  ]
+ },
+ "opengist": {
+  "commit": "2acf3dae87f9c3d536e0a870787941bbd06d0b46",
+  "containers": 0,
+  "gaps": [
+   "code_outside_units: .",
+   "code_outside_units: public/ts",
+   "model_failed: helm/opengist/Chart.yaml",
+   "model_partial: .github/workflows/docs.yml#jobs.build-and-deploy.steps.4",
+   "model_partial: .github/workflows/go.yml#jobs.build.steps.1",
+   "model_partial: .github/workflows/go.yml#jobs.test-db.steps.1",
+   "model_partial: .github/workflows/go.yml#jobs.test-db.steps.2",
+   "model_partial: .github/workflows/go.yml#jobs.test.steps.1",
+   "model_partial: .github/workflows/go.yml#jobs.test.steps.2",
+   "model_partial: .github/workflows/helm.yml#jobs.build-and-deploy.steps.4",
+   "no_analyzer: None"
+  ],
+  "image_builds": [],
+  "seconds": 37,
+  "starts": [
+   {
+    "chosen": [],
+    "declared_in": ".github/workflows/release.yml#jobs.docker-build-release.steps.6",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": 2222,
+    "ports": [],
+    "root": ".",
+    "unread": []
+   }
+  ],
+  "unlinked": []
+ },
+ "opengym": {
+  "commit": "e4a68a94c42a3c17cbd560d66ce2e46a7048ab99",
+  "containers": 5,
+  "gaps": [
+   "code_outside_units: api",
+   "code_outside_units: cloudflare",
+   "code_outside_units: frontend",
+   "code_outside_units: frontend/android/app/src/ciq/java/ch/duartesantos/opengym",
+   "code_outside_units: frontend/android/app/src/fdroid/java/ch/duartesantos/opengym",
+   "code_outside_units: frontend/android/app/src/gms/java/ch/duartesantos/opengym",
+   "code_outside_units: frontend/android/app/src/main/java/ch/duartesantos/opengym",
+   "code_outside_units: frontend/android/app/src/play/java/ch/duartesantos/opengym",
+   "code_outside_units: frontend/android/app/src/sideload/java/ch/duartesantos/opengym",
+   "code_outside_units: frontend/android/app/src/sideloadDebug/java/ch/duartesantos/opengym",
+   "code_outside_units: frontend/android/app/src/test/java/ch/duartesantos/opengym",
+   "code_outside_units: frontend/android/app/src/testSideload/java/ch/duartesantos/opengym",
+   "code_outside_units: frontend/android/wear/src/debug/java/ch/duartesantos/opengym/wear",
+   "code_outside_units: frontend/android/wear/src/main/java/ch/duartesantos/opengym/wear",
+   "code_outside_units: frontend/android/wear/src/test/java/ch/duartesantos/opengym/wear",
+   "code_outside_units: frontend/garmin/sim",
+   "code_outside_units: frontend/scripts/pdf",
+   "code_outside_units: mcp",
+   "code_outside_units: scripts",
+   "code_outside_units: scripts/brand",
+   "code_outside_units: scripts/catalogue",
+   "code_outside_units: scripts/ci",
+   "code_outside_units: scripts/media",
+   "code_outside_units: watch-zepp",
+   "code_outside_units: website",
+   "compose_not_read: .gitlab-ci.yml#verify:stack",
+   "image_build_unstated: scripts/routines/service/Dockerfile",
+   "model_partial: .github/workflows/audit.yml#jobs.dependencies.steps.1",
+   "model_partial: .github/workflows/audit.yml#jobs.robustness.steps.1",
+   "model_partial: .github/workflows/audit.yml#jobs.robustness.steps.2",
+   "model_partial: .github/workflows/audit.yml#jobs.robustness.steps.5",
+   "model_partial: .github/workflows/audit.yml#jobs.robustness.steps.7",
+   "model_partial: .github/workflows/docker-publish.yml#jobs.build.steps.2",
+   "model_partial: .github/workflows/docker-publish.yml#jobs.build.steps.8",
+   "model_partial: .github/workflows/ios.yml#jobs.device-archive.steps.2",
+   "model_partial: .github/workflows/ios.yml#jobs.simulator.steps.2",
+   "model_partial: .github/workflows/ios.yml#jobs.ui-tests.steps.2",
+   "model_partial: .github/workflows/test.yml#jobs.android.steps.1",
+   "model_partial: .github/workflows/test.yml#jobs.api.steps.1",
+   "model_partial: .github/workflows/test.yml#jobs.api.steps.2",
+   "model_partial: .github/workflows/test.yml#jobs.api.steps.5",
+   "model_partial: .github/workflows/test.yml#jobs.catalogue.steps.1",
+   "model_partial: .github/workflows/test.yml#jobs.frontend.steps.1",
+   "model_partial: .github/workflows/test.yml#jobs.mcp.steps.1",
+   "model_partial: .github/workflows/test.yml#jobs.routines.steps.1",
+   "model_partial: .gitlab-ci.yml#build:api-check",
+   "model_partial: .gitlab-ci.yml#build:apk",
+   "model_partial: .gitlab-ci.yml#build:apk.script.0",
+   "model_partial: .gitlab-ci.yml#build:images",
+   "model_partial: .gitlab-ci.yml#build:images.script.0",
+   "model_partial: .gitlab-ci.yml#build:ios",
+   "model_partial: .gitlab-ci.yml#build:ios.script.0",
+   "model_partial: .gitlab-ci.yml#build:web-check",
+   "model_partial: .gitlab-ci.yml#mr:fork-pipelines",
+   "model_partial: .gitlab-ci.yml#pages",
+   "model_partial: .gitlab-ci.yml#pages.script.1",
+   "model_partial: .gitlab-ci.yml#release",
+   "model_partial: .gitlab-ci.yml#release:preflight",
+   "model_partial: .gitlab-ci.yml#renovate",
+   "model_partial: .gitlab-ci.yml#test:api",
+   "model_partial: .gitlab-ci.yml#test:api.script.1",
+   "model_partial: .gitlab-ci.yml#test:api.script.5",
+   "model_partial: .gitlab-ci.yml#test:frontend",
+   "model_partial: .gitlab-ci.yml#test:mcp",
+   "model_partial: .gitlab-ci.yml#verify:scan",
+   "model_partial: .gitlab-ci.yml#verify:stack",
+   "model_partial: docker-compose.yml",
+   "no_analyzer: None"
+  ],
+  "image_builds": [
+   {
+    "context": "api",
+    "declared_in": "docker-compose.yml#services.api",
+    "dockerfile": "api/Dockerfile",
+    "image": "ghcr.io/duartesantos8/opengym-api:latest",
+    "sources": [
+     "compose@5.6.1"
+    ],
+    "target": "default"
+   },
+   {
+    "context": ".",
+    "declared_in": "docker-compose.yml#services.web",
+    "dockerfile": "web/Dockerfile",
+    "image": "ghcr.io/duartesantos8/opengym-web:latest",
+    "sources": [
+     "compose@5.6.1"
+    ]
+   }
+  ],
+  "seconds": 128,
+  "starts": [
+   {
+    "chosen": [],
+    "declared_in": "docker-compose.yml#services.api",
+    "deployed": {
+     "declared_in": "kubernetes/kustomization.yaml",
+     "port": 3000
+    },
+    "files": [],
+    "linked": [
+     "helm/Chart.yaml (helm:default) daodan-opengym/api",
+     "kubernetes/kustomization.yaml (kubernetes) opengym/api"
+    ],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": null,
+    "ports": [
+     3000
+    ],
+    "root": "api",
+    "unread": []
+   },
+   {
+    "chosen": [],
+    "declared_in": "docker-compose.yml#services.web",
+    "deployed": null,
+    "files": [],
+    "linked": [
+     "helm/Chart.yaml (helm:default) daodan-opengym/web",
+     "kubernetes/kustomization.yaml (kubernetes) opengym/web"
+    ],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": 80,
+    "ports": [
+     8080
+    ],
+    "root": ".",
+    "unread": []
+   },
+   {
+    "chosen": [],
+    "declared_in": ".github/workflows/test.yml#jobs.images.steps.4",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": 3000,
+    "ports": [],
+    "root": "api",
+    "unread": []
+   },
+   {
+    "chosen": [
+     "BACKEND",
+     "NGINX_PORT",
+     "PORT"
+    ],
+    "declared_in": ".github/workflows/test.yml#jobs.images.steps.5",
+    "deployed": {
+     "declared_in": "kubernetes/kustomization.yaml",
+     "port": 8080
+    },
+    "files": [],
+    "linked": [
+     "helm/Chart.yaml (helm:default) daodan-opengym/web",
+     "kubernetes/kustomization.yaml (kubernetes) opengym/web"
+    ],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": null,
+    "ports": [
+     8080
+    ],
+    "root": ".",
+    "unread": []
+   },
+   {
+    "chosen": [],
+    "declared_in": ".github/workflows/test.yml#jobs.images.steps.6",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": 3100,
+    "ports": [],
+    "root": ".",
+    "unread": []
+   }
+  ],
+  "unlinked": [
+   "busybox"
+  ]
+ },
+ "pocket-id": {
+  "commit": "6f00a50bc603812d68d9e44ceed7ccd17fae9028",
+  "containers": 4,
+  "gaps": [
+   "code_outside_units: .",
+   "code_outside_units: backend/cmd",
+   "code_outside_units: backend/frontend",
+   "code_outside_units: backend/internal/analytics",
+   "code_outside_units: backend/internal/api",
+   "code_outside_units: backend/internal/apikey",
+   "code_outside_units: backend/internal/appassets",
+   "code_outside_units: backend/internal/appconfig",
+   "code_outside_units: backend/internal/apperror",
+   "code_outside_units: backend/internal/auditlogs",
+   "code_outside_units: backend/internal/authz",
+   "code_outside_units: backend/internal/backchannellogout",
+   "code_outside_units: backend/internal/background",
+   "code_outside_units: backend/internal/backup",
+   "code_outside_units: backend/internal/bootstrap",
+   "code_outside_units: backend/internal/claimmappingpolicy",
+   "code_outside_units: backend/internal/cmds",
+   "code_outside_units: backend/internal/common",
+   "code_outside_units: backend/internal/customclaims",
+   "code_outside_units: backend/internal/devicelogin",
+   "code_outside_units: backend/internal/dto",
+   "code_outside_units: backend/internal/e2etest",
+   "code_outside_units: backend/internal/email",
+   "code_outside_units: backend/internal/emailverification",
+   "code_outside_units: backend/internal/environment",
+   "code_outside_units: backend/internal/feature",
+   "code_outside_units: backend/internal/geolite",
+   "code_outside_units: backend/internal/httpserver",
+   "code_outside_units: backend/internal/i18n",
+   "code_outside_units: backend/internal/instanceid",
+   "code_outside_units: backend/internal/iplocation",
+   "code_outside_units: backend/internal/ldapsync",
+   "code_outside_units: backend/internal/logopreset",
+   "code_outside_units: backend/internal/mcp",
+   "code_outside_units: backend/internal/middleware",
+   "code_outside_units: backend/internal/model",
+   "code_outside_units: backend/internal/oidc",
+   "code_outside_units: backend/internal/onetimeaccess",
+   "code_outside_units: backend/internal/openapi",
+   "code_outside_units: backend/internal/outbound",
+   "code_outside_units: backend/internal/scimsync",
+   "code_outside_units: backend/internal/session",
+   "code_outside_units: backend/internal/signingkey",
+   "code_outside_units: backend/internal/storage",
+   "code_outside_units: backend/internal/tracing",
+   "code_outside_units: backend/internal/usergroups",
+   "code_outside_units: backend/internal/users",
+   "code_outside_units: backend/internal/usersignup",
+   "code_outside_units: backend/internal/utils",
+   "code_outside_units: backend/internal/version",
+   "code_outside_units: backend/internal/webauthn",
+   "code_outside_units: backend/resources",
+   "code_outside_units: frontend/src/lib/components",
+   "code_outside_units: frontend/src/lib/icons",
+   "code_outside_units: frontend/src/routes",
+   "code_outside_units: packages/tests/setup",
+   "code_outside_units: packages/ui",
+   "code_outside_units: packages/ui/src/lib/components/alert",
+   "code_outside_units: packages/ui/src/lib/components/alert-dialog",
+   "code_outside_units: packages/ui/src/lib/components/avatar",
+   "code_outside_units: packages/ui/src/lib/components/badge",
+   "code_outside_units: packages/ui/src/lib/components/button",
+   "code_outside_units: packages/ui/src/lib/components/button-group",
+   "code_outside_units: packages/ui/src/lib/components/calendar",
+   "code_outside_units: packages/ui/src/lib/components/checkbox",
+   "code_outside_units: packages/ui/src/lib/components/command",
+   "code_outside_units: packages/ui/src/lib/components/dialog",
+   "code_outside_units: packages/ui/src/lib/components/dropdown-menu",
+   "code_outside_units: packages/ui/src/lib/components/empty",
+   "code_outside_units: packages/ui/src/lib/components/field",
+   "code_outside_units: packages/ui/src/lib/components/input",
+   "code_outside_units: packages/ui/src/lib/components/input-group",
+   "code_outside_units: packages/ui/src/lib/components/input-otp",
+   "code_outside_units: packages/ui/src/lib/components/label",
+   "code_outside_units: packages/ui/src/lib/components/popover",
+   "code_outside_units: packages/ui/src/lib/components/radio-group",
+   "code_outside_units: packages/ui/src/lib/components/scroll-area",
+   "code_outside_units: packages/ui/src/lib/components/select",
+   "code_outside_units: packages/ui/src/lib/components/separator",
+   "code_outside_units: packages/ui/src/lib/components/sheet",
+   "code_outside_units: packages/ui/src/lib/components/skeleton",
+   "code_outside_units: packages/ui/src/lib/components/sonner",
+   "code_outside_units: packages/ui/src/lib/components/spinner",
+   "code_outside_units: packages/ui/src/lib/components/switch",
+   "code_outside_units: packages/ui/src/lib/components/table",
+   "code_outside_units: packages/ui/src/lib/components/tabs",
+   "code_outside_units: packages/ui/src/lib/components/textarea",
+   "code_outside_units: packages/ui/src/lib/components/tooltip",
+   "compose_not_read: .github/workflows/ci.yml#jobs.e2e.steps.20",
+   "model_failed: charts/pocket-id/Chart.yaml",
+   "model_failed: packages/tests/setup/docker-compose-francis.yml",
+   "model_partial: .github/workflows/ci.yml#jobs.e2e.steps.16",
+   "model_partial: .github/workflows/ci.yml#jobs.e2e.steps.20",
+   "model_partial: .github/workflows/ci.yml#jobs.e2e.steps.3",
+   "model_partial: docker-compose.yml",
+   "no_analyzer: None"
+  ],
+  "image_builds": [
+   {
+    "context": "packages/tests/setup",
+    "declared_in": "packages/tests/setup/docker-compose.yml#services.lldap",
+    "dockerfile": "packages/tests/setup/Dockerfile",
+    "image": "pocket-id-test-lldap",
+    "sources": [
+     "compose@5.6.1"
+    ]
+   },
+   {
+    "context": ".",
+    "declared_in": "packages/tests/setup/docker-compose.yml#services.pocket-id",
+    "dockerfile": "docker/Dockerfile",
+    "image": "pocket-id:test",
+    "sources": [
+     "compose@5.6.1"
+    ]
+   }
+  ],
+  "seconds": 53,
+  "starts": [
+   {
+    "chosen": [],
+    "declared_in": "packages/tests/setup/docker-compose.yml#services.lldap",
+    "deployed": {
+     "declared_in": "packages/tests/setup/kubernetes/services.yaml",
+     "port": 3890
+    },
+    "files": [],
+    "linked": [
+     "packages/tests/setup/kubernetes/services.yaml (kubernetes) lldap/lldap"
+    ],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": null,
+    "ports": [
+     3890
+    ],
+    "root": "packages/tests/setup",
+    "unread": []
+   },
+   {
+    "chosen": [],
+    "declared_in": "packages/tests/setup/docker-compose.yml#services.pocket-id",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": 1511,
+    "ports": [],
+    "root": ".",
+    "unread": []
+   }
+  ],
+  "unlinked": [
+   "caddy:2.10",
+   "ghcr.io/pocket-id/scim-test-server:latest",
+   "postgres:17"
+  ]
+ },
+ "quarkus-super-heroes": {
+  "commit": "f2404b0510d03d26238f476fe755e297040ba1c2",
+  "containers": 451,
+  "gaps": [
+   "ci_not_read: .github/actions/load-container-image/action.yml",
+   "ci_not_read: .github/actions/save-container-image/action.yml",
+   "code_outside_units: .github",
+   "code_outside_units: deploy/db-init",
+   "code_outside_units: event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/domain",
+   "code_outside_units: event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/endpoint",
+   "code_outside_units: event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/listener",
+   "code_outside_units: event-statistics/src/test/java/io/quarkus/sample/superheroes/statistics/endpoint",
+   "code_outside_units: event-statistics/src/test/java/io/quarkus/sample/superheroes/statistics/listener",
+   "code_outside_units: grpc-locations/src/main/kotlin/io/quarkus/sample/superheroes/location",
+   "code_outside_units: grpc-locations/src/test/kotlin/io/quarkus/sample/superheroes/location",
+   "code_outside_units: rest-fights/deploy/db-init",
+   "code_outside_units: rest-fights/src/main/java/io/quarkus/sample/superheroes/fight",
+   "code_outside_units: rest-fights/src/test/java/io/quarkus/sample/superheroes/fight",
+   "code_outside_units: rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero",
+   "code_outside_units: rest-heroes/src/test/java/io/quarkus/sample/superheroes/hero",
+   "code_outside_units: rest-narration/src/main/java/io/quarkus/sample/superheroes/narration",
+   "code_outside_units: rest-narration/src/test/java/io/quarkus/sample/superheroes/narration",
+   "code_outside_units: rest-villains/src/main/java/io/quarkus/sample/superheroes/villain",
+   "code_outside_units: rest-villains/src/test/java/io/quarkus/sample/superheroes/villain",
+   "code_outside_units: ui-super-heroes/src/main/java/io/quarkus/sample/superheroes/ui",
+   "code_outside_units: ui-super-heroes/src/main/webui/src",
+   "code_outside_units: ui-super-heroes/src/test/java/io/quarkus/sample/superheroes/ui",
+   "model_failed: deploy/helm/knative/Chart.yaml",
+   "model_failed: deploy/helm/kubernetes/Chart.yaml",
+   "model_failed: deploy/helm/minikube/Chart.yaml",
+   "model_failed: deploy/helm/openshift/Chart.yaml",
+   "model_failed: event-statistics/deploy/helm/knative/Chart.yaml",
+   "model_failed: event-statistics/deploy/helm/kubernetes/Chart.yaml",
+   "model_failed: event-statistics/deploy/helm/minikube/Chart.yaml",
+   "model_failed: event-statistics/deploy/helm/openshift/Chart.yaml",
+   "model_failed: grpc-locations/deploy/helm/knative/Chart.yaml",
+   "model_partial: .",
+   "model_partial: .github/workflows/build-push-container-images.yml#jobs.build-jvm-images.steps.1",
+   "model_partial: .github/workflows/build-push-container-images.yml#jobs.build-jvm-images.steps.2",
+   "model_partial: .github/workflows/build-push-container-images.yml#jobs.build-jvm-images.steps.3",
+   "model_partial: .github/workflows/build-push-container-images.yml#jobs.build-jvm-images.steps.6",
+   "model_partial: .github/workflows/build-push-container-images.yml#jobs.build-native-images.steps.1",
+   "model_partial: .github/workflows/build-push-container-images.yml#jobs.build-native-images.steps.2",
+   "model_partial: .github/workflows/build-push-container-images.yml#jobs.build-native-images.steps.5",
+   "model_partial: .github/workflows/build-push-container-images.yml#jobs.calculate-modules.steps.2",
+   "model_partial: .github/workflows/build-push-container-images.yml#jobs.calculate-refs.steps.0",
+   "model_partial: .github/workflows/build-push-container-images.yml#jobs.check-commit-count.steps.0",
+   "model_partial: .github/workflows/build-push-container-images.yml#jobs.check-commit-count.steps.2",
+   "model_partial: .github/workflows/build-push-container-images.yml#jobs.check-commit-count.steps.3",
+   "model_partial: .github/workflows/build-push-container-images.yml#jobs.create-app-multiarch-manifests.steps.1",
+   "model_partial: .github/workflows/build-push-container-images.yml#jobs.create-app-multiarch-manifests.steps.3",
+   "model_partial: .github/workflows/build-push-container-images.yml#jobs.push-app-images.steps.1",
+   "model_partial: .github/workflows/build-push-container-images.yml#jobs.push-app-images.steps.4",
+   "model_partial: .github/workflows/create-deploy-resources.yml#jobs.create-deploy-resources.steps.0",
+   "model_partial: .github/workflows/create-deploy-resources.yml#jobs.create-deploy-resources.steps.1",
+   "model_partial: .github/workflows/create-deploy-resources.yml#jobs.create-deploy-resources.steps.6",
+   "model_partial: .github/workflows/create-deploy-resources.yml#jobs.create-deploy-resources.steps.7",
+   "model_partial: .github/workflows/delete-artifacts.yml#jobs.delete-calling-jobs-artifacts.steps.0",
+   "model_partial: .github/workflows/dependabot-automerge.yml#jobs.dependabot.steps.1",
+   "model_partial: .github/workflows/simple-build-test.yml#jobs.jvm-build-test.steps.1",
+   "model_partial: .github/workflows/simple-build-test.yml#jobs.jvm-build-test.steps.2",
+   "model_partial: .github/workflows/simple-build-test.yml#jobs.jvm-container-build-test.steps.1",
+   "model_partial: .github/workflows/simple-build-test.yml#jobs.jvm-container-build-test.steps.2",
+   "model_partial: .github/workflows/simple-build-test.yml#jobs.jvm-container-build.steps.1",
+   "model_partial: .github/workflows/simple-build-test.yml#jobs.jvm-container-build.steps.2",
+   "model_partial: .github/workflows/simple-build-test.yml#jobs.native-build-test.steps.2",
+   "model_partial: .github/workflows/simple-build-test.yml#jobs.native-container-build-test.steps.2",
+   "model_partial: .github/workflows/simple-build-test.yml#jobs.native-container-build.steps.2",
+   "model_partial: .github/workflows/sonar-scan.yml#jobs.sonar-scan.steps.1",
+   "model_partial: .github/workflows/sonar-scan.yml#jobs.sonar-scan.steps.2",
+   "model_partial: .github/workflows/sonar-scan.yml#jobs.sonar-scan.steps.3",
+   "no_analyzer: None"
+  ],
+  "image_builds": [],
+  "seconds": 44,
+  "starts": [],
+  "unlinked": [
+   "apache/kafka-native:4.2.0",
+   "docker.io/grafana/otel-lgtm:0.24.0",
+   "docker.io/mongo:8",
+   "mariadb:12-ubi10",
+   "postgres:18",
+   "quay.io/apicurio/apicurio-registry:3.1.7",
+   "quay.io/quarkus-super-heroes/event-statistics:java25-latest",
+   "quay.io/quarkus-super-heroes/event-statistics:native-latest",
+   "quay.io/quarkus-super-heroes/grpc-locations:java25-latest",
+   "quay.io/quarkus-super-heroes/grpc-locations:native-latest",
+   "quay.io/quarkus-super-heroes/rest-fights:java25-latest",
+   "quay.io/quarkus-super-heroes/rest-fights:native-latest",
+   "quay.io/quarkus-super-heroes/rest-heroes:java25-latest",
+   "quay.io/quarkus-super-heroes/rest-heroes:native-latest",
+   "quay.io/quarkus-super-heroes/rest-narration:java25-latest",
+   "quay.io/quarkus-super-heroes/rest-narration:native-latest",
+   "quay.io/quarkus-super-heroes/rest-villains:java25-latest",
+   "quay.io/quarkus-super-heroes/rest-villains:native-latest",
+   "quay.io/quarkus-super-heroes/ui-super-heroes:java25-latest",
+   "quay.io/quarkus-super-heroes/ui-super-heroes:native-latest"
+  ]
+ },
+ "robot-shop": {
+  "commit": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
+  "containers": 15,
+  "gaps": [
+   "code_outside_units: cart",
+   "code_outside_units: catalogue",
+   "code_outside_units: dispatch",
+   "code_outside_units: load-gen",
+   "code_outside_units: mongo",
+   "code_outside_units: payment",
+   "code_outside_units: shipping/src/main/java/com/instana/robotshop/shipping",
+   "code_outside_units: user",
+   "code_outside_units: web/static/js",
+   "no_analyzer: None"
+  ],
+  "image_builds": [
+   {
+    "context": "dispatch",
+    "declared_in": "dispatch/docker-compose.yaml#services.dispatch",
+    "dockerfile": "dispatch/Dockerfile",
+    "image": "steveww/rs-dispatch",
+    "sources": [
+     "compose@5.6.1"
+    ]
+   },
+   {
+    "context": "payment",
+    "declared_in": "dispatch/docker-compose.yaml#services.payment",
+    "dockerfile": "payment/Dockerfile",
+    "image": "steveww/rs-payment",
+    "sources": [
+     "compose@5.6.1"
+    ]
+   },
+   {
+    "context": "payment",
+    "declared_in": "payment/docker-compose.yaml#services.payment",
+    "dockerfile": "payment/Dockerfile",
+    "image": "robotshop/rs-payment",
+    "sources": [
+     "compose@5.6.1"
+    ]
+   }
+  ],
+  "seconds": 35,
+  "starts": [
+   {
+    "chosen": [],
+    "declared_in": "dispatch/docker-compose.yaml#services.dispatch",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": null,
+    "ports": [],
+    "root": "dispatch",
+    "unread": []
+   },
+   {
+    "chosen": [],
+    "declared_in": "dispatch/docker-compose.yaml#services.payment",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": 8080,
+    "ports": [],
+    "root": "payment",
+    "unread": []
+   },
+   {
+    "chosen": [],
+    "declared_in": "docker-compose.yaml#services.cart",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": null,
+    "ports": [],
+    "root": "cart",
+    "unread": []
+   },
+   {
+    "chosen": [],
+    "declared_in": "docker-compose.yaml#services.catalogue",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": null,
+    "ports": [],
+    "root": "catalogue",
+    "unread": []
+   },
+   {
+    "chosen": [],
+    "declared_in": "docker-compose.yaml#services.dispatch",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": null,
+    "ports": [],
+    "root": "dispatch",
+    "unread": []
+   },
+   {
+    "chosen": [],
+    "declared_in": "docker-compose.yaml#services.mongodb",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": null,
+    "ports": [],
+    "root": "mongo",
+    "unread": []
+   },
+   {
+    "chosen": [],
+    "declared_in": "docker-compose.yaml#services.mysql",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": null,
+    "ports": [],
+    "root": "mysql",
+    "unread": []
+   },
+   {
+    "chosen": [],
+    "declared_in": "docker-compose.yaml#services.payment",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": null,
+    "ports": [],
+    "root": "payment",
+    "unread": []
+   },
+   {
+    "chosen": [],
+    "declared_in": "docker-compose.yaml#services.ratings",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": null,
+    "ports": [],
+    "root": "ratings",
+    "unread": []
+   },
+   {
+    "chosen": [],
+    "declared_in": "docker-compose.yaml#services.shipping",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": null,
+    "ports": [],
+    "root": "shipping",
+    "unread": []
+   },
+   {
+    "chosen": [],
+    "declared_in": "docker-compose.yaml#services.user",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": null,
+    "ports": [],
+    "root": "user",
+    "unread": []
+   },
+   {
+    "chosen": [],
+    "declared_in": "docker-compose.yaml#services.web",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": 8080,
+    "ports": [],
+    "root": "web",
+    "unread": []
+   },
+   {
+    "chosen": [],
+    "declared_in": "payment/docker-compose.yaml#services.payment",
+    "deployed": null,
+    "files": [],
+    "linked": [
+     "K8s/helm/Chart.yaml (helm:default) payment/payment"
+    ],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": 8080,
+    "ports": [
+     8080
+    ],
+    "root": "payment",
+    "unread": []
+   },
+   {
+    "chosen": [],
+    "declared_in": "fluentd/Dockerfile",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": null,
+    "ports": [],
+    "root": "fluentd",
+    "unread": []
+   }
+  ],
+  "unlinked": [
+   "rabbitmq:3.7-management-alpine",
+   "redis:4.0.6",
+   "robotshop/fluentd:elastic",
+   "robotshop/rs-cart:latest",
+   "robotshop/rs-catalogue:latest",
+   "robotshop/rs-dispatch:latest",
+   "robotshop/rs-load:latest",
+   "robotshop/rs-mongodb:latest",
+   "robotshop/rs-mysql-db:latest",
+   "robotshop/rs-payment-fix:latest",
+   "robotshop/rs-ratings:latest",
+   "robotshop/rs-shipping:latest",
+   "robotshop/rs-user:latest",
+   "robotshop/rs-web:latest"
+  ]
+ },
+ "spring-petclinic": {
+  "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
+  "containers": 2,
+  "gaps": [
+   "code_outside_units: src/main/java/org/springframework/samples/petclinic",
+   "code_outside_units: src/test/java/org/springframework/samples/petclinic",
+   "model_partial: .github/workflows/gradle-build.yml#jobs.build.steps.1",
+   "model_partial: .github/workflows/maven-build.yml#jobs.build.steps.1",
+   "no_analyzer: None",
+   "profile_mechanism_not_supported: src/main/resources/application-mysql.properties"
+  ],
+  "image_builds": [],
+  "seconds": 31,
+  "starts": [],
+  "unlinked": [
+   "dsyer/petclinic",
+   "postgres:18.4"
+  ]
+ },
+ "tilt-example-microservices": {
+  "commit": "2223f74df7c7c2a62fe0f0dcdfd24e1d93d47894",
+  "containers": 2,
+  "gaps": [
+   "code_outside_units: api",
+   "code_outside_units: web",
+   "image_build_unstated: deploy/api.dockerfile",
+   "image_build_unstated: deploy/web.dockerfile",
+   "no_analyzer: None"
+  ],
+  "image_builds": [],
+  "seconds": 29,
+  "starts": [],
+  "unlinked": [
+   "tilt-avatar-api",
+   "tilt-avatar-web"
+  ]
+ },
+ "voting-app": {
+  "commit": "63e9150ca17af4ed05880d4245e486481f73fcb4",
+  "containers": 5,
+  "gaps": [
+   "code_outside_units: result",
+   "code_outside_units: seed-data",
+   "code_outside_units: vote",
+   "code_outside_units: worker",
+   "no_analyzer: None"
+  ],
+  "image_builds": [],
+  "seconds": 32,
+  "starts": [
+   {
+    "chosen": [],
+    "declared_in": "docker-compose.yml#services.result",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": 80,
+    "ports": [],
+    "root": "result",
+    "unread": []
+   },
+   {
+    "chosen": [],
+    "declared_in": "docker-compose.yml#services.vote",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": 80,
+    "ports": [],
+    "root": "vote",
+    "unread": []
+   },
+   {
+    "chosen": [],
+    "declared_in": "docker-compose.yml#services.worker",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": null,
+    "ports": [],
+    "root": "worker",
+    "unread": []
+   },
+   {
+    "chosen": [],
+    "declared_in": "result/tests/Dockerfile",
+    "deployed": null,
+    "files": [],
+    "linked": [],
+    "manual": {},
+    "marked_secret": [],
+    "mode": "image",
+    "offered": [],
+    "port": null,
+    "ports": [],
+    "root": "result/tests",
+    "unread": []
+   }
+  ],
+  "unlinked": [
+   "dockersamples/examplevotingapp_result",
+   "dockersamples/examplevotingapp_vote",
+   "dockersamples/examplevotingapp_worker",
+   "postgres:15-alpine",
+   "redis:alpine"
+  ]
+ }
+}
