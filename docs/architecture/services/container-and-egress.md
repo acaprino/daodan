@@ -235,12 +235,13 @@ a bare container (`script_source`, `container_exec_command`). Connections are bo
    rejects private, loopback, link-local, multicast, reserved and unspecified addresses, after unwrapping IPv4-mapped
    IPv6 and NAT64 `64:ff9b::/96`. The tunnel is relayed without interception
    ([ADR](../../adr/2026-12-09-relay-tls-tunnels-without-interception.md)).
-2. **`GET` or `HEAD https://<host>/<path>`.** BusyBox's `wget` asks this, since it opens no tunnel. The proxy makes the
-   request itself (`EgressProxy.fetch`), to the same hosts, port and addresses as a tunnel and on the same answers.
-   First it verifies the server's certificate with the authorities of its own image. Where that fails, the server gets
-   no request and the client reads `502`. `Host` is always the host that was decided. The other headers and the single
-   request follow rule 3. A client that waits for an answer receives `100 Continue`: `wget` closes its side after
-   asking, so only a reset says that it left
+2. **`GET` or `HEAD https://<host>/<path>`, with no body.** BusyBox's `wget` asks this, since it opens no tunnel. The
+   proxy makes the request itself (`EgressProxy.fetch`), to the same hosts, port and addresses as a tunnel and on the
+   same answers. First it verifies the server's certificate with the authorities of its own image. Where that fails,
+   the server gets no request, and the client a `502` with the reason in its first line. `Host` is always the host that
+   was decided. The other headers and the single request follow rule 3. `wget` closes its side after asking: a client
+   that did so receives `100 Continue` while it waits, and has left once it resets the connection or acknowledges
+   nothing for five seconds
    ([ADR](../../adr/2026-12-24-use-daodans-own-egress-proxy-and-fetch-for-clients-that-open-no-tunnel.md)).
 3. **`GET` or `HEAD http://<host>/<path>`.** Only for an `http://<host>` entry, on port 80, and for a path with a
    `dists` or `pool` folder in it (`is_apt_archive_path` rejects non-ASCII and control characters, spaces, `?`, `#`,
@@ -250,10 +251,10 @@ a bare container (`script_source`, `container_exec_command`). Connections are bo
 4. **Anything else** gets `403 Forbidden`, and the refused name is never resolved. A request head over 8192 bytes
    gets `431`; an upstream that cannot be reached gets `502`.
 
-**Example.** The shop's `Dockerfile` starts from Alpine and has two steps. The first runs `wget
-https://downloads.example.org/tool.tar.gz`. The App asks you about that host, and with a yes the proxy downloads the
-file for `wget`. The second runs `gpg --recv-keys`, whose helper `dirmngr` does not look at the proxy variables. It has
-no way out, so the build stops there, and no request reaches the App.
+**Example.** The shop's `Dockerfile` starts from Alpine, and one step runs `wget
+https://downloads.example.org/tool.tar.gz`. The App asks you about that host: with a yes the proxy downloads the file
+for `wget`, with a no the build stops at that line. A later step runs `gpg --recv-keys`, whose helper `dirmngr` does
+not look at the proxy variables. It has no way out, so the build stops there, and no request reaches the App.
 
 #### Wire protocol
 
@@ -345,7 +346,7 @@ Each case ends every container run in `container.Gap` with its cause and remedy,
 | The proxy's log is uncapped | low | `attached`, `start_proxy` | Cap the log | Yes ([ADR][perimeter]) |
 | A killed Daodan leaves its containers and proxy until the next run's `sweep`; a started service has no time limit | low | `sweep`, `start_services` | Run `sweep` at App start | No |
 | An unresolved host, or one whose certificate does not verify in a fetch, gives `502` without an event. Literal loopback archives are allowed | low | `egress.requests`; `egress_proxy` | Record these failures separately from denials | No |
-| Client headers other than hop-by-hop ones and `Host` are forwarded in a fetch | low | `EgressProxy.fetch` | Forward a fixed set of headers | Yes ([ADR][perimeter]) |
+| Client headers other than hop-by-hop ones and `Host` are forwarded to an `apt` archive and in a fetch | low | `EgressProxy.fetch` | Forward a fixed set of headers | Yes ([`apt`][perimeter], [fetch][fetch]) |
 | An approved host is opened on 443 only: `decide` answers `allow` for `http://<host>`, the proxy serves port 80 only for `http://` entries, and the request ends `host_denied` | low | `egress_proxy._decide_compiled`, `EgressProxy.__init__` | Pass approved port-80 hosts as `http://` entries, or ask for them | No |
 | A run that fails with `OSError` or `RuntimeError` appends no row for the failure; `declared` writes its cause unmasked | low | `run_once`, `declared` | Append a row and mask the cause | No |
 | Anonymous volumes of an image's `VOLUME` survive removal (`rm -f` without `-v`) | low | `_removed` | Pass `-v` | Yes ([ADR][perimeter]) |
@@ -366,4 +367,5 @@ Each case ends every container run in `container.Gap` with its cause and remedy,
 
 [perimeter]: ../../adr/2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md
 [tls]: ../../adr/2026-12-09-relay-tls-tunnels-without-interception.md
+[fetch]: ../../adr/2026-12-24-use-daodans-own-egress-proxy-and-fetch-for-clients-that-open-no-tunnel.md
 [buildkit]: ../../adr/2026-11-30-run-the-rootless-buildkit-daemon-unconfined-as-a-documented-exception.md

@@ -20,10 +20,8 @@ pattern, a Cargo binary that needs a subcommand (24 December 2026), and the word
 
 ## Decision
 
-**Example.** `shopd` is a Cargo binary, and `packaging/shopd.service` holds `ExecStart=/usr/bin/shopd serve --config
-/etc/shopd.toml`. Daodan runs `cargo run --bin shopd -- serve`, and the App also offers `cargo run --bin shopd`.
-The option stays out: that file exists only where the shop is installed. With a second service that runs
-`shopd worker`, only the start without a word is left.
+A server that asks for a subcommand gets the one its systemd service runs it with
+([example](../reference/build-tools/cargo.md#commands-daodan-runs)).
 
 - `premap.cargo._service_words` reads `ExecStart` in each `.service` file of the project. The first word after the
   program is the subcommand of the binary with that file name. An option, a path, a number, a variable, a specifier
@@ -60,7 +58,8 @@ its usage gets past it, and if no project loses a start that was ready or a suit
 - The CI steps that leave a program running (`target/debug/shopd serve &`): one project of the corpus. Its steps also
   run commands of the same program that start nothing.
 - The `ENTRYPOINT` and `CMD` of a Dockerfile: in the two projects they do not name the word beside the binary. The
-  image is already a start of its own, with its own command.
+  image is already a start of its own, with its own command. Where that command lacks the word, as in one of the two,
+  the image ends with its usage.
 - The arguments of a Kubernetes container: where the corpus has them, they follow the image's entry point, whose
   program the manifest does not name.
 - The documentation: it goes only to the model.

@@ -33,21 +33,22 @@ initialization (`egress.POLICY`).
 
 - **A tunnel.** `CONNECT` only to port 443 of an allowed or approved host, resolved by the proxy and connected by a
   public IP only (`is_public_ip`, `connect_public`).
-- **A fetch.** For a `GET` or `HEAD` of an `https://` address the proxy makes the request itself (`EgressProxy.fetch`).
-  The hosts, the port, the person's answers and the public addresses are those of a tunnel. It sends the request only
-  once the server's certificate is verified for that host, with the authorities of its own image.
+- **A fetch.** For a `GET` or `HEAD` of an `https://` address, with no body, the proxy makes the request itself
+  (`EgressProxy.fetch`). The hosts, the port, the person's answers and the public addresses are those of a tunnel. It
+  sends the request only once the server's certificate is verified for that host, with the authorities of its own
+  image.
 - **An apt archive.** Plain `GET` or `HEAD` only to an allowed `http://` archive under a safe `dists/` or `pool/` path
   (`is_apt_archive_path`), one request per connection.
 - Anything else gets `403 Forbidden` without resolving the name; concurrent connections are bounded
   (`MAX_CONNECTIONS`).
 
-**Example.** The shop's `Dockerfile` starts from Alpine and runs `wget https://downloads.example.org/tool.tar.gz`. The
-App asks about `downloads.example.org`, as for any other host. With `once` the proxy downloads the file, hands it to
-`wget`, and the build goes on. With `no`, `wget` gets 403 and the build stops at that line.
+The [example](../architecture/services/container-and-egress.md#forwarding-rules) of the forwarding rules shows a
+download that works and one that does not.
 
-While a person decides, the proxy sends such a client interim answers (`100 Continue`). BusyBox's `wget` closes its
-side of the connection as soon as it has asked, which from a tunnel's client means that it left. A client that is
-really gone resets the connection at the next interim answer.
+BusyBox's `wget` closes its side of the connection as soon as it has asked, which from a tunnel's client means that it
+left. While a person decides, the proxy sends a client that closed its side interim answers (`100 Continue`), which
+`wget` skips. One that is really gone resets the connection at the next answer. Where its container ended, nothing
+acknowledges the answers, and the proxy gives it up after five seconds.
 
 ## Alternatives considered
 
@@ -66,13 +67,17 @@ really gone resets the connection at the next interim answer.
 
 ## Consequences
 
-- Downloads with BusyBox's `wget` work in a build, a preparation, a start or a test, on the same approvals.
+- BusyBox's `wget` downloads an `https` address in a build, a preparation, a start or a test, on the same approvals. A
+  plain `http` one stays refused, as for every client.
 - A tunnel stays blind. Of a fetch the proxy sees the address, the headers and the file, and keeps none of them: its
   log has the host and the port. A fetch allows less than the tunnel its host already has: it only reads (`GET`,
-  `HEAD`), and it cannot name another `Host`.
-- A server whose certificate the image's authorities do not verify gets `502`, and the client cannot ask to go on
-  without the check. No event reports it: the reason stays in the client's own output.
-- `POST` and the other methods outside a tunnel stay refused.
+  `HEAD`), and it cannot name another `Host`. The other headers of the client go to that host, a token among them, as
+  they would in the tunnel.
+- Where the authorities of the image do not verify a server's certificate, the server gets no request. The client
+  gets `502` with the reason in its first line, which `wget` prints, and cannot ask to go on without the check. No
+  event reports it.
+- `POST` and the other methods outside a tunnel stay refused. So does a `GET` with a body, which is how BusyBox's `wget`
+  sends a post through a proxy.
 - A program that ignores the proxy variables still has no network, and the proxy receives nothing to report. `dirmngr`,
   which fetches keys for `gpg --recv-keys`, is one ([register](../upstream-gaps.md#register-of-forks-and-gaps)).
 - Daodan maintains the proxy. Its isolation (no imports, no regex, empty default allowlist), its guards on addresses
