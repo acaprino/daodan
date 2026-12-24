@@ -142,6 +142,12 @@ def is_non_public_ip(text: str) -> bool:
     return parse_ip(text) is not None and not is_public_ip(text)
 
 
+def is_loopback(host: str) -> bool:
+    """True iff `host` is the asking container itself: `localhost`, a name under it or a loopback address."""
+    parsed = parse_ip(host)
+    return f".{host}".endswith(".localhost") if parsed is None else effective_ip(parsed).is_loopback
+
+
 def _parse_host_entry(raw: str) -> tuple[bool, str, bool]:
     """Return `(is_http_archive, canonical_bare_host, is_valid_host)` for a host or `http://<host>` entry."""
     if not isinstance(raw, str):
@@ -742,7 +748,7 @@ class EgressProxy:
             self.refuse(client, words)
             return
         if canonical_host not in self.allowed:
-            if not self.ask_dir:
+            if not self.ask_dir or is_loopback(canonical_host):  # no answer could open the container's own address
                 self.refuse(client, words)
                 return
             opened = self.hold(client, canonical_host, fetch=bool(path))

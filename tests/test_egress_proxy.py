@@ -400,6 +400,19 @@ def test_an_https_fetch_waits_for_the_same_answer_as_a_tunnel(https_site, tmp_pa
     assert egress_proxy.parse_events(output.getvalue()) == [{"host": "no.example", "port": "443"}]
 
 
+@pytest.mark.parametrize("request_line", [
+    b"GET https://localhost/health", b"GET https://app.localhost/health", b"HEAD https://127.0.0.1/health",
+    b"GET https://[::1]/health", b"CONNECT localhost:443",
+])
+def test_nobody_is_asked_about_the_containers_own_address(tmp_path: Path, request_line: bytes):
+    """No answer opens it, and BusyBox's `wget` reads no `NO_PROXY`: a check of the container's own server would wait."""
+    output = io.StringIO()
+    with egress_proxy.EgressProxy(ask_dir=str(tmp_path), bind="127.0.0.1", out=output) as proxy:
+        assert ask(proxy, request_line + b" HTTP/1.1\r\n\r\n").startswith(b"HTTP/1.1 403")
+    assert egress_proxy.parse_events(output.getvalue(), egress_proxy.MARK_ASKED) == []
+    assert len(egress_proxy.parse_events(output.getvalue())) == 1
+
+
 @pytest.mark.skipif(not hasattr(socket, "TCP_USER_TIMEOUT"), reason="Linux, where the proxy's container runs")
 def test_a_waiting_fetch_notices_a_container_that_ended_and_a_download_keeps_its_own_pace(tmp_path: Path):
     """Nothing resets the connection of a container that ended: only the interim answers left unread can tell. Once the

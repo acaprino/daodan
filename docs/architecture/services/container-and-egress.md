@@ -229,11 +229,12 @@ a bare container (`script_source`, `container_exec_command`). Connections are bo
 
 #### Forwarding rules
 
-1. **`CONNECT <host>:443`.** Only to an allowed host, or one answered `allow`: with `DAODAN_ASK` set to a folder,
-   the connection to any other host stays open until its answer file appears or the client leaves; without it the
-   proxy refuses at once. `connect_public` resolves the host and connects only to public addresses: `is_public_ip`
-   rejects private, loopback, link-local, multicast, reserved and unspecified addresses, after unwrapping IPv4-mapped
-   IPv6 and NAT64 `64:ff9b::/96`. The tunnel is relayed without interception
+1. **`CONNECT <host>:443`.** Only to an allowed host, or one answered `allow`: with `DAODAN_ASK` set to a folder, the
+   connection to any other host stays open until its answer file appears or the client leaves; without it the proxy
+   refuses at once. So it does for the container's own address (`is_loopback`: `localhost`, a name under it, a
+   loopback address), which no answer could open. `connect_public` resolves the host and connects only to public
+   addresses: `is_public_ip` rejects private, loopback, link-local, multicast, reserved and unspecified addresses,
+   after unwrapping IPv4-mapped IPv6 and NAT64 `64:ff9b::/96`. The tunnel is relayed without interception
    ([ADR](../../adr/2026-12-09-relay-tls-tunnels-without-interception.md)).
 2. **`GET` or `HEAD https://<host>/<path>`, with no body.** BusyBox's `wget` asks this, since it opens no tunnel. The
    proxy makes the request itself (`EgressProxy.fetch`), to the same hosts, port and addresses as a tunnel and on the
@@ -241,7 +242,8 @@ a bare container (`script_source`, `container_exec_command`). Connections are bo
    the server gets no request, and the client a `502` with the reason in its first line. `Host` is always the host that
    was decided. The other headers and the single request follow rule 3. `wget` closes its side after asking: a client
    that did so receives `100 Continue` while it waits, and has left once it resets the connection or acknowledges
-   nothing for five seconds
+   nothing for five seconds. It reads no `NO_PROXY`: `wget https://localhost/health` reaches the proxy too, and is
+   refused at once
    ([ADR](../../adr/2026-12-24-use-daodans-own-egress-proxy-and-fetch-for-clients-that-open-no-tunnel.md)).
 3. **`GET` or `HEAD http://<host>/<path>`.** Only for an `http://<host>` entry, on port 80, and for a path with a
    `dists` or `pool` folder in it (`is_apt_archive_path` rejects non-ASCII and control characters, spaces, `?`, `#`,

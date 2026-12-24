@@ -78,6 +78,10 @@ acknowledges the answers, and the proxy gives it up after five seconds.
   event reports it.
 - `POST` and the other methods outside a tunnel stay refused. So does a `GET` with a body, which is how BusyBox's `wget`
   sends a post through a proxy.
+- BusyBox's `wget` reads no `NO_PROXY`, so it asks the proxy for the container's own `localhost` too. The proxy refuses
+  at once and nobody is asked, since no answer could open it. The health check of an image that asks its own server
+  with this `wget` fails for that reason, as it did before the fetch
+  ([register](../upstream-gaps.md#register-of-forks-and-gaps)).
 - A program that ignores the proxy variables still has no network, and the proxy receives nothing to report. `dirmngr`,
   which fetches keys for `gpg --recv-keys`, is one ([register](../upstream-gaps.md#register-of-forks-and-gaps)).
 - Daodan maintains the proxy. Its isolation (no imports, no regex, empty default allowlist), its guards on addresses
@@ -93,8 +97,10 @@ acknowledges the answers, and the proxy gives it up after five seconds.
 - The two projects: [`pilot.md`](../../benchmarks/minimum-product/pilot.md#repetition-on-wsl-2-at-d65cf24f-on-22-december-2026),
   with the check of the real `wget` against the proxy, and
   [a build of the blind discovery](../../benchmarks/blind-discovery/results/linkding-mistral-5-nano.json)
+- [The pilot of 24 December 2026](../../benchmarks/minimum-product/pilot.md#pilot-on-24-december-2026): the build of the
+  first one with the fetch, where the proxy refuses nothing and the step ends at `gpg --recv-keys`
 - [BusyBox 1.37.0](https://busybox.net/downloads/busybox-1.37.0.tar.bz2), `networking/wget.c`: the request to a proxy,
-  the closed side, the interim answers it skips
+  the closed side, the interim answers it skips, the one variable it reads (`http_proxy`)
 - [Standalone egress proxy](../architecture/services/container-and-egress.md#standalone-egress-proxy-egress_proxypy)
 - [`tests/test_egress_proxy.py`](../../tests/test_egress_proxy.py)
 
