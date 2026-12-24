@@ -359,7 +359,7 @@ def test_a_value_given_in_the_conversation_never_leaves_any_channel_or_sealed_fi
     log_dir.mkdir()
     call_count = 0
 
-    def fake_run(picks, choices):
+    def fake_run(picks, choices, _again=False):
         nonlocal call_count
         call_count += 1
         planned = dyn_app.plan(premap_record, project=root, picked=picks, choices=choices, verify=False, explore=False)
