@@ -4434,7 +4434,7 @@ Dopo il prodotto minimo ci sono 50 attività in sei wave. 27 vengono dal foglio 
 | --- | --- | --- | --- |
 | Scanner di sicurezza e vulnerabilità CVE | D09.1 (W1), D09.2 (W5), D09.3 | D09.4, D09.5; D17.4 per i ruoli di sicurezza della review | W8, W6 |
 | Analisi di sicurezza con ZAP | D25.1, D25.2, D25.3 | D25.4 | W8 |
-| Analisi white-hat, con Decepticon da valutare | Nessuna | D30.1, D30.2, D30.3 | W8 |
+| Analisi white-hat, con Decepticon da valutare (dal 24 dicembre anche ARTEX) | Nessuna | D30.1, D30.2, D30.3 | W8 |
 | Finire gli esploratori UI | D11.1–D11.3, D12.1–D12.2 (prodotto minimo), D22.1–D22.3, D27.1–D27.2 | D12.3, D22.4, D27.3 | W3, W4, W7, W9 |
 | Mappa del flusso applicativo in un editor o visualizzatore | Nessuna | D29.1, D29.2, D29.3, D29.4 | W10 |
 | Metagrafo unico, a più prospettive e più livelli di dettaglio, dove tecnico e funzionale si incrociano | Nessuna attività. Nel prodotto ci sono già cinque nature, apertura sul posto e filtro per natura | D31.1, D31.2, D31.3, D31.4 | W10 |
@@ -4449,7 +4449,7 @@ Le 23 attività nuove hanno un lavoro e un criterio di completamento scritti da 
 **Quattro scelte tue che queste wave aprono.**
 
 1. Mappa del flusso (D29.1): una tela dentro l'App di Daodan, fatta con i componenti di Sigrid, oppure un file per un editor esterno. E se la tela è solo da guardare o anche da modificare.
-2. Analisi white-hat (D30.1): Decepticon lavora da un suo container Kali e usa il socket di Docker. In Daodan il codice del progetto gira solo in Kiri. D30.1 deve dire se le due cose stanno insieme.
+2. Analisi white-hat (D30.1): Decepticon lavora da un suo container Kali e usa il socket di Docker. Anche ARTEX, di norma, crea i suoi container da quel socket. In Daodan il codice del progetto gira solo in Kiri. D30.1 deve dire, per ciascuno dei due, se può starci.
 3. Prima piattaforma nativa (D27.1): Android o Windows.
 4. Metagrafo (D31.1): quali livelli di dettaglio e quali incroci fra tecnico e funzionale servono per primi.
 
@@ -4965,7 +4965,7 @@ W8 porta la sicurezza oltre ciò che il prodotto minimo fa già: avvisi sulle vu
 
 **Cancello di uscita.** Ogni ecosistema nuovo ha la decisione di attivazione con un caso reale. L'acquisizione ZAP gira su due app reali e solo con consenso. L'analisi white-hat ha vulnerabilità note trovate e mancate misurate, e nessun tentativo esce dal container.
 
-Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabilitata: Daodan legge solo le evidenze salvate. Per l'analisi white-hat nel repository non c'è ancora nulla. Decepticon, che hai indicato, è un agente di red team con licenza Apache-2.0: va valutato in D30.1 prima di scrivere codice proprio, come chiede la regola d'oro.
+Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabilitata: Daodan legge solo le evidenze salvate. Per l'analisi white-hat nel repository non c'è ancora codice. Hai indicato due strumenti con agenti LLM: Decepticon, con licenza Apache-2.0, e dal 24 dicembre ARTEX, con licenza AGPL-3.0. Vanno valutati in D30.1 prima di scrivere codice proprio, che deve tendere a zero.
 
 | N. | Attività | Etichetta | Funzione | Viene dopo | Sblocca |
 | --- | --- | --- | --- | --- | --- |
@@ -5320,16 +5320,24 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 | Stato al 20 dicembre | Da fare. |
 | Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
 
-**Lavoro proposto.** Scrivere che cosa può essere attaccato (solo l'app del progetto avviata in Kiri), con quale consenso, con quale rete e con quali arresti. Valutare Decepticon prima di scrivere codice proprio: è un agente di red team con licenza Apache-2.0 che lavora da un suo container Kali tramite il socket di Docker, mentre in Daodan il bersaglio vive in Kiri.
+**Lavoro proposto.** Scrivere che cosa può essere attaccato (solo l'app del progetto avviata in Kiri), con quale consenso, con quale rete e con quali arresti. Valutare Decepticon e ARTEX prima di scrivere codice proprio. Decepticon è un agente di red team con licenza Apache-2.0 che lavora da un suo container Kali tramite il socket di Docker, mentre in Daodan il bersaglio vive in Kiri.
 
-**Da dove viene.** Tua richiesta del 20 dicembre e la pagina di [Decepticon](https://github.com/BitterSecurity/Decepticon). Nel repository non c'è ancora nulla.
+**ARTEX.** Piattaforma di penetration test con agenti LLM, da installare in proprio. L'integrazione possibile: quando la persona lo chiede, Daodan avvia ARTEX in Kiri contro l'app del progetto e ne legge i rilievi. Ad ARTEX non arrivano i segreti del progetto. Propongo [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) dalla 0.7.2 in poi: il repository che hai indicato, [christian-posta/artex](https://github.com/christian-posta/artex), ne è un fork senza modifiche dal 17 novembre 2026. D30.1 deve rispondere a tre domande:
+
+- Può girare in Kiri? Di norma crea i suoi container dal socket di Docker (dalla 0.7.2 può usare anche Kubernetes), e un'app ostile può attaccarlo.
+- Chi chiama il modello, e con quali dati? ARTEX lo chiama da sé, mentre in Daodan [ogni chiamata passa da Mukade](../../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md). Va deciso, inoltre, se dare ad ARTEX il sorgente del progetto: arriverebbe anche al modello che usa.
+- Chi lo installa? È da decidere. ARTEX è AGPL-3.0 e Daodan è MIT: propongo che resti un programma separato, senza il suo codice in Daodan.
+
+Fonti, rischi e punti non verificati sono nella [nota di ricerca](../../research/review-whitehat-tools.md).
+
+**Da dove viene.** Tua richiesta del 20 dicembre e la pagina di [Decepticon](https://github.com/BitterSecurity/Decepticon). ARTEX è una tua richiesta del 24 dicembre. In Daodan non c'è ancora codice per l'analisi white-hat.
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
 - [ ] Una specifica dice bersagli ammessi, consenso, isolamento, arresti e forma della prova
-- [ ] Dice se Decepticon si può usare dentro l'isolamento di Kiri, con che cosa è stato provato, oppure perché non si presta
+- [ ] Per Decepticon e per ARTEX dice se si può usare dentro l'isolamento di Kiri, chi chiama il modello e con quali dati, chi lo installa e con che cosa è stato provato, oppure perché non si presta
 
 #### 87 · D30.2 · Provare l'analisi white-hat su app con vulnerabilità note
 
@@ -6176,7 +6184,7 @@ Non verificato:
 - D04.7 e D04.8 sono mie proposte, scritte dalle cause della misura: i loro prompt non sono stati provati.
 - Della misura di Senior Review (pull request 136) ho letto il README del benchmark: il caso sta fuori dal repository e non l'ho visto.
 - Niente è stato compilato, provato o lanciato su Modal per scrivere questo piano.
-- Le 23 attività aggiunte il 20 dicembre sono mie proposte, scritte dai documenti del repository. Di Decepticon ho letto solo la pagina del progetto: non l'ho provato.
+- Le 23 attività aggiunte il 20 dicembre sono mie proposte, scritte dai documenti del repository. Di Decepticon ho letto solo la pagina del progetto: non l'ho provato. Di ARTEX, aggiunto il 24 dicembre, ho letto documentazione, avvisi di sicurezza e articoli: non l'ho provato.
 - Dell'intake degli strumenti UI ho letto i documenti su `develop` e la pull request 133: non ho rifatto nessuna misura e non ho provato nessuno dei progetti. Di Archify ho letto README, riferimento degli schemi e un esempio di workflow al commit `93151de4`.
 - Del metagrafo ho letto il modello su `develop` (`docs/concepts/map-model.md`) e il limite dei livelli in `daodan/core/app_view.py`: non ho aperto l'App.
 
