@@ -167,6 +167,7 @@ reasons live here.
 | 2026-12-23 | [Use pnpm declarations and keep lockfile formats separate](2026-12-23-use-pnpm-declarations-and-keep-lockfile-formats-separate.md) | Accepted |
 | 2026-12-23 | [Use the project's CMake requirement or the latest stable release](2026-12-23-use-the-projects-cmake-requirement-or-the-latest-stable-release.md) | Accepted |
 | 2026-12-23 | [Verify Gradle and Maven wrapper distributions and resolve unwrapped builds](2026-12-23-verify-gradle-and-maven-wrappers-and-resolve-unwrapped-builds.md) | Accepted |
+| 2026-12-24 | [Start a Cargo binary with the subcommand the project's own systemd service gives it](2026-12-24-start-a-cargo-binary-with-the-subcommand-its-systemd-service-gives.md) | Accepted |
 
 ### Models
 

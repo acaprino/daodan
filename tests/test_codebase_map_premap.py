@@ -16,6 +16,7 @@ from daodan.core.pipeline import FindModules  # noqa: E402
 from daodan.core import premap  # noqa: E402
 from daodan.core.premap import cargo, go, module_graph, npm, renovate, tsc, uv  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
+from daodan.core.module_inventory import StaleSource  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 from tests.fixtures.premap.outputs import record as outputs_record  # noqa: E402
 from tests.fixtures.premap.recording import answers  # noqa: E402
@@ -866,6 +867,77 @@ def test_each_binary_cargo_metadata_gives_is_a_start_with_the_crate_s_build_firs
     assert all(entry["sources"] == [premap.label(cargo)] for entry in [*record["starts"], *record["builds"]])
 
 
+def service(command: str, more: str = "", install: str = "[Install]\nWantedBy=multi-user.target\n") -> str:
+    return f"[Service]\n{more}ExecStart={command}\n{install}"
+
+
+SERVE = service("/a/hello serve")
+
+
+@pytest.mark.parametrize("units, given", [
+    # Cargo names the program, the service the word it starts with
+    ({"packaging/hello.service": "[Unit]\nAfter=network.target\n" + service("/opt/demo/hello run")},
+     {"packaging/hello.service": "run"}),
+    ({"a.service": service("-/usr/bin/hello serve \\\n--config-file /etc/hello.toml")}, {"a.service": "serve"}),
+    ({"a.service": service("-hello serve-all hunter2 %i")}, {"a.service": "serve-all"}),  # no word that can be a secret
+    ({"a.service": service("/a/hello old", more="ExecStart=\n") + service("/a/hello run")}, {"a.service": "run"}),
+    ({"b.service": service("/b/hello serve -v"), "a.service": SERVE}, {"a.service": "serve"}),
+    ({"a.service": service("/a/hello serve", install="[Install]\nAlso=hello.socket\n")}, {"a.service": "serve"}),
+    # systemd ignores a comment inside a command, an indentation and a line that sets nothing
+    ({"a.service": "\t[Service]\nnothing\n ExecStart=/a/hello \\\n; --debug\n  # -v\n  serve \\\n -v\n"
+                   "[Install]\nWantedBy=a.target"}, {"a.service": "serve"}),
+    ({"a.service": service("/a/hello serve --url http://a/?b=1&c=(2) # -v; ")}, {"a.service": "serve"}),
+    # a job is no start of the app: one that ends, or that only another unit starts, such as a timer
+    ({"a.service": SERVE, "b.service": service("/a/hello purge", more="Type=oneshot\n RemainAfterExit=yes\n")},
+     {"a.service": "serve"}),
+    ({"a.service": SERVE, "b.service": service("/a/hello purge", install="")}, {"a.service": "serve"}),
+    ({"a.service": service("/a/hello purge", more="Type=oneshot\n RemainAfterExit=yes\n")}, {}),
+    ({"a.service": service("/a/hello purge", install="")}, {}),
+    # no start is added for another program, a missing word, an installed system's paths and values, a credential
+    ({"a.service": service("/usr/bin/other run")}, {}),
+    ({"a.service": service("/usr/bin/sh -c 'hello run'")}, {}),
+    ({"a.service": service("/usr/bin/hello --config /etc/hello.toml run")}, {}),
+    ({"a.service": service("/usr/bin/hello /etc/hello.toml")}, {}),
+    ({"a.service": service("/usr/bin/hello $ARGS 8080")}, {}),
+    ({"a.service": service("/usr/bin/hello ghp_" + "a1B2" * 9)}, {}),
+    # nor where two services differ, or one gives no word Daodan can read
+    ({"a.service": SERVE, "b.service": service("/a/hello worker")}, {}),
+    ({"a.service": SERVE, "b.service": service("/a/hello")}, {}),
+    ({"a.service": SERVE, "b.service": service("-@/a/hello hello worker")}, {}),
+    ({"a.service": SERVE, "b.service": service("'/a/hello worker")}, {}),
+    # no service of systemd, or one it would refuse
+    ({"a.service": SERVE, "b.service": "<service-group/>\n"}, {"a.service": "serve"}),
+    ({"a.service": "[D-BUS Service]\nName=org.demo\nExec=/usr/bin/hello run\n"}, {}),
+    ({"a.service": "[Service]\nExecStop=/usr/bin/hello stop\n[Install]\nWantedBy=a.target\n"}, {}),
+    ({"a.service": service("/usr/bin/hello 'run")}, {}),
+    ({"a.service": "ExecStart=/usr/bin/hello run\n"}, {}),
+    ({"a.txt": SERVE}, {}),
+])
+def test_a_binary_also_starts_with_the_subcommand_the_projects_own_systemd_service_gives_it(tmp_path, units, given):
+    """Cargo names a binary and not its arguments: one that asks for a subcommand prints its usage and ends. The start
+    with the word is the one Daodan runs, and Cargo's own stays for the person to choose, whether chosen before or not."""
+    from daodan.core.dynamic import app
+
+    _, _, record = build(tmp_path, "rust_bin", extra=units, runner=replay("rust_bin"))
+    starts = {one["declared_in"]: one for one in record["starts"]}
+    assert {place: one["argv"] for place, one in starts.items()} == {
+        "src/bin/tool.rs": ["cargo", "run", "--bin", "tool"], "src/main.rs": ["cargo", "run", "--bin", "hello"],
+        **{place: ["cargo", "run", "--bin", "hello", "--", word] for place, word in given.items()}}
+    assert all(one["needs_build"] and one["root"] == "." for one in starts.values())
+    assert app.chosen(record) == {".": starts[next(iter(given), "src/bin/tool.rs")]}
+    kept = {"kind": "starts", "root": ".", "source": "project", "declared_in": "src/main.rs"}
+    assert app._picked(record, [kept]) == {".": starts["src/main.rs"]}
+
+
+def test_a_service_that_changed_after_the_snapshot_gives_no_subcommand():
+    def text(rel):
+        raise StaleSource(rel)
+
+    assert cargo._service_words(SimpleNamespace(headers={"a.service": SERVE}, text=lambda rel: SERVE)) == {
+        "hello": ("serve", "a.service")}
+    assert cargo._service_words(SimpleNamespace(headers={"a.service": SERVE}, text=text)) == {}
+
+
 def test_cargo_desktop_requires_a_runtime_dependency_and_the_binarys_own_event_loop_import():
     from daodan.core.dynamic import app
 
@@ -893,6 +965,9 @@ def test_cargo_desktop_requires_a_runtime_dependency_and_the_binarys_own_event_l
     assert window["declared_in"] == "main.rs" and window["reaches"] == {
         "chain": ["main.rs"], "tech": "winit", "import": "screen::event_loop::EventLoop", "line": 1}
     assert app.stated(window, {}) is None
+    sources["a.service"] = service("/usr/bin/main daemon")  # the window opens without the service's word
+    assert launches(dep) == facts
+    del sources["a.service"]
     from daodan.core.preparation import display
     desktop = {"root": ".", "family": "cargo", "surface": "desktop"}
     prepare = " ".join(display.after_prepare([desktop]))

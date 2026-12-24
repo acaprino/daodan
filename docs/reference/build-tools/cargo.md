@@ -11,7 +11,7 @@ this card is complete by itself ([index of the cards](README.md)).
 | Capabilities | Read on host: yes. Model: yes. Command nodes: partial (no `command_files`; the model states `starts`, `builds` and `tests`). Restore: yes. Index: yes. Run and test: yes |
 | Official site | [doc.rust-lang.org/cargo](https://doc.rust-lang.org/cargo/) |
 | Bundled tools | Rust and Cargo `1.99.1` (`VERSION` in `daodan/core/preparation/rust.py`; the same in `daodan/core/premap/cargo.py`), rust-analyzer `2026-11-09` (`RUST_ANALYZER_RELEASE` in `daodan/core/engine_tools.py`), Valgrind `3.22.0` (`VALGRIND_VERSION` in `daodan/core/dynamic/callgrind.py`) |
-| Trigger files | `Cargo.toml` (model, restore), `Cargo.lock` (locked restore), `rust-toolchain`, `rust-toolchain.toml` (toolchain) |
+| Trigger files | `Cargo.toml` (model, restore), `Cargo.lock` (locked restore), `rust-toolchain`, `rust-toolchain.toml` (toolchain), `*.service` (the subcommand of a start) |
 | Gate | `"cargo": ["cargo"]` in `daodan/data/build-tools.json`: the model source runs when [step 3](../../architecture/steps/03-recognize-stack.md) names `cargo` |
 
 ## In the pipeline
@@ -76,8 +76,15 @@ CARGO_PROFILE_TEST_DEBUG=line-tables-only` and
 ```sh
 cargo test --workspace --no-fail-fast    # or the command a `tests` entry of the pre-map declares
 cargo build                              # the build of a start
-cargo run --bin <name>                   # the start
+cargo run --bin <name> [-- <word>]       # the start
 ```
+
+**Example.** `shopd` is a binary of the workspace, and the project's `shopd.service` holds `ExecStart=/usr/bin/shopd
+serve --config /etc/shopd.toml`. The start is `cargo run --bin shopd -- serve`. Without that file it is `cargo run
+--bin shopd`, and a program that asks for a subcommand ends with its usage.
+
+Cargo knows no program's arguments. The `<word>` is the subcommand that the project's systemd services agree on
+([decision](../../adr/2026-12-24-start-a-cargo-binary-with-the-subcommand-its-systemd-service-gives.md)).
 
 ## CPU and memory in the container
 
@@ -129,6 +136,8 @@ cargo run --bin <name>                   # the start
 - Step 7 does not observe a doctest's calls, a closure the standard library calls, or a closure made a function
   pointer. A root whose crates hold no test is `no_tests`; the other outcomes are `tests_not_started`, `tests_failed`,
   `tests_timeout` and `tests_killed`.
+- A binary that needs a subcommand which no systemd service of the project gives ends with its usage: the gap of the
+  start is `app_not_started`, with what the program printed.
 - A toolchain that is a range, or that no installer has, is `toolchain_unavailable`; a failed `cargo fetch` is
   `restore_failed`.
 - A registry or git host outside the package registries opens only after the person approves it
