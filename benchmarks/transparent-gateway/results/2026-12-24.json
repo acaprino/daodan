@@ -1,0 +1,213 @@
+{
+ "cases": [
+  {
+   "case": "a name of two labels resolves to the gateway",
+   "verdict": "pass",
+   "said": "10.99.0.1       ok.example.org"
+  },
+  {
+   "case": "a name of one label is no name",
+   "verdict": "pass",
+   "said": "code=2"
+  },
+  {
+   "case": "a name under localhost stays the client's own",
+   "verdict": "pass",
+   "said": "127.0.0.1       STREAM app.localhost\n127.0.0.1       DGRAM  \n127.0.0.1       RAW"
+  },
+  {
+   "case": "curl https",
+   "verdict": "pass",
+   "said": "GET ok.example.org/curl body=0",
+   "reached": true
+  },
+  {
+   "case": "curl https POST",
+   "verdict": "pass",
+   "said": "POST ok.example.org/post body=5",
+   "reached": true
+  },
+  {
+   "case": "curl http",
+   "verdict": "pass",
+   "said": "GET ok.example.org/plain body=0",
+   "reached": true
+  },
+  {
+   "case": "curl http POST",
+   "verdict": "pass",
+   "said": "POST ok.example.org/ocsp body=7",
+   "reached": true
+  },
+  {
+   "case": "curl http, two requests on one connection",
+   "verdict": "pass",
+   "said": "GET ok.example.org/one body=0\nGET ok.example.org/two body=0",
+   "reached": true
+  },
+  {
+   "case": "wget https",
+   "verdict": "pass",
+   "said": "GET ok.example.org/wget body=0",
+   "reached": true
+  },
+  {
+   "case": "wget http",
+   "verdict": "pass",
+   "said": "GET ok.example.org/wget body=0",
+   "reached": true
+  },
+  {
+   "case": "python urllib https",
+   "verdict": "pass",
+   "said": "GET ok.example.org/py body=0",
+   "reached": true
+  },
+  {
+   "case": "node fetch https",
+   "verdict": "pass",
+   "said": "GET ok.example.org/node body=0",
+   "reached": true
+  },
+  {
+   "case": "node fetch http",
+   "verdict": "pass",
+   "said": "GET ok.example.org/node body=0",
+   "reached": true
+  },
+  {
+   "case": "ruby net/http https",
+   "verdict": "pass",
+   "said": "GET ok.example.org/ruby body=0",
+   "reached": true
+  },
+  {
+   "case": "php https",
+   "verdict": "pass",
+   "said": "GET ok.example.org/php body=0",
+   "reached": true
+  },
+  {
+   "case": "git over https",
+   "verdict": "pass",
+   "said": "fatal: https://ok.example.org/repo.git/info/refs not valid: is this a git repository?",
+   "reached": true
+  },
+  {
+   "case": "gpg asks a key server",
+   "verdict": "pass",
+   "said": "gpg: keybox '/tmp/daodan-gateway-trial-iyqnm7g7/gnupg/pubring.kbx' created\ngpg: no valid OpenPGP data found.\ngpg: Total number processed: 0",
+   "reached": true
+  },
+  {
+   "case": "apt-get update from an archive over plain http",
+   "verdict": "pass",
+   "said": " network require authentication?)\nReading package lists...\nE: Failed to fetch http://repo.example.org/ubuntu/dists/noble/InRelease  Clearsigned file isn't valid, got 'NOSPLIT' (does the network require authentication?)\nE: The repository 'http://repo.example.org/ubuntu noble InRelease' is not signed.",
+   "reached": true
+  },
+  {
+   "case": "another path of an archive is a host nobody decided: it waits",
+   "verdict": "pass",
+   "said": "000curl: (28) Operation timed out after 4002 milliseconds with 0 bytes received"
+  },
+  {
+   "case": "a host nobody decided waits, then opens at the answer",
+   "verdict": "pass",
+   "said": "GET asked.example.org/held body=0\n2.053124",
+   "reached": true
+  },
+  {
+   "case": "a denied host over https is refused in TLS",
+   "verdict": "pass",
+   "said": "curl: (35) OpenSSL/3.5.10: error:0A000419:SSL routines::tlsv1 alert access denied"
+  },
+  {
+   "case": "a denied host over http is refused",
+   "verdict": "pass",
+   "said": "403"
+  },
+  {
+   "case": "an allowed name with no public address is refused",
+   "verdict": "pass",
+   "said": "curl: (35) OpenSSL/3.5.10: error:0A000419:SSL routines::tlsv1 alert access denied"
+  },
+  {
+   "case": "TLS by address names no server",
+   "verdict": "pass",
+   "said": "curl: (35) OpenSSL/3.5.10: error:0A000419:SSL routines::tlsv1 alert access denied"
+  },
+  {
+   "case": "another port has no door",
+   "verdict": "pass",
+   "said": "closed [Errno 111] Connection refused"
+  },
+  {
+   "case": "an address outside has no route",
+   "verdict": "pass",
+   "said": "000curl: (7) Failed to connect to 192.168.1.10 port 80 after 0 ms: Couldn't connect to server"
+  },
+  {
+   "case": "the client's own loopback is untouched",
+   "verdict": "pass",
+   "said": "200"
+  },
+  {
+   "case": "a client that ends its sending gets the answer",
+   "verdict": "pass",
+   "said": "GET ok.example.org/half body=0",
+   "reached": true
+  }
+ ],
+ "events": {
+  "@@daodan-refused ": [
+   {
+    "host": "denied.example.org",
+    "port": "443"
+   },
+   {
+    "host": "denied.example.org",
+    "port": "80"
+   },
+   {
+    "host": "x.private.example.org",
+    "port": "443"
+   }
+  ],
+  "@@daodan-asked ": [
+   {
+    "host": "repo.example.org",
+    "port": "80"
+   },
+   {
+    "host": "asked.example.org",
+    "port": "443"
+   }
+  ],
+  "@@daodan-gone ": [
+   {
+    "host": "repo.example.org",
+    "port": "80"
+   }
+  ]
+ },
+ "reached": [
+  "tls GET ok.example.org/curl 0",
+  "tls POST ok.example.org/post 5",
+  "http GET ok.example.org/plain 0",
+  "http POST ok.example.org/ocsp 7",
+  "http GET ok.example.org/one 0",
+  "http GET ok.example.org/two 0",
+  "tls GET ok.example.org/wget 0",
+  "http GET ok.example.org/wget 0",
+  "tls GET ok.example.org/py 0",
+  "tls GET ok.example.org/node 0",
+  "http GET ok.example.org/node 0",
+  "tls GET ok.example.org/ruby 0",
+  "tls GET ok.example.org/php 0",
+  "tls GET ok.example.org/repo.git/info/refs?service=git-upload-pack 0",
+  "http GET keys.example.org/pks/lookup?op=get&options=mr&search=0x0123456789ABCDEF0123456789ABCDEF01234567 0",
+  "http GET repo.example.org/ubuntu/dists/noble/InRelease 0",
+  "tls GET asked.example.org/held 0",
+  "http GET ok.example.org/half 0"
+ ]
+}

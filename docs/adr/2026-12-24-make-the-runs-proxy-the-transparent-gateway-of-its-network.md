@@ -146,10 +146,12 @@ program that was told nothing, a host that is asked and a host that is refused.
 Measured:
 
 - [`tests/test_egress_proxy.py`](../../tests/test_egress_proxy.py): the gateway's rules, in process.
-- A trial on 24 December 2026 in an isolated network namespace, whose only resolver was the gateway and whose clients
-  were told nothing: `getent`, `curl`, `wget`, Python's `urllib` and Node's `fetch` reached an allowed host at ports
-  443 and 80 (a `POST` and two requests on one connection among them), an apt path was served, a refused host got the
-  alert or `403`, and a connection by address or to another port failed. Its scripts are not in the repository.
+- [`benchmarks/transparent-gateway`](../../benchmarks/transparent-gateway/README.md), 24 December 2026: in an
+  isolated network namespace whose only resolver was the gateway, 28 of 28 cases passed with clients told nothing.
+  `getent`, `curl`, `wget`, Python's `urllib`, Node's `fetch`, Ruby, PHP, `git`, `gpg --recv-keys` and `apt-get update`
+  reached an allowed host at ports 443 and 80 (a `POST` and two requests on one connection among them), a refused
+  host got the alert or `403`, and a connection by address or to another port failed. The sites were stand-ins on
+  the same machine.
 - The comparison with Smokescreen: `benchmarks/egress/` README, «Proxy: criteri», and `results/proxy-script.json`,
   `results/proxy-smokescreen.json` (removed from the tree on 30 November 2026; in git history,
   `git log -- benchmarks/egress`). It measured the explicit proxy, which then passed every probe row at the isolation
