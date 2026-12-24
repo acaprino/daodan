@@ -624,6 +624,12 @@ def bound_files(spec: dict) -> list[list[str]]:
     ]
 
 
+def of_start(one: dict, gaps: list[dict]) -> list[dict]:
+    """`gaps` as those of the start `one`: its folder tells them from those of another start of the same file, and
+    from a page's, whose path is its address (`start_dialogue._its`)."""
+    return [{**gap, "root": one["root"]} for gap in gaps]
+
+
 def stopped_whole(root: str, cause: str = "") -> str:
     """How the run of several starts says that the separate run of one of them stopped whole."""
     return f"{root}: {cause}"
@@ -874,7 +880,7 @@ def run_processes(
                 entries.extend(result["apps"])
             else:
                 entries.append({key: one[key] for key in ("root", "mode", "declared_in")} | {"state": "not_started"})
-                unrun.append({"kind": "app_not_started", "path": one["declared_in"],
+                unrun.append({"kind": "app_not_started", "path": one["declared_in"], "root": one["root"],
                               "detail": stopped_whole(one["root"], result["cause"]), "remedy": result["remedy"]})
         return {"state": "ran", "apps": entries, "gaps": unrun}
     if beside_cfg.get("unavailable"):
@@ -921,7 +927,7 @@ def run_processes(
             for number in range(len(planned["apps"])):
                 entry, own_gaps = pre_outcomes[number]
                 ordered_apps.append(entry)
-                ordered_gaps += own_gaps
+                ordered_gaps += of_start(planned["apps"][number], own_gaps)
             return {"state": "ran", "apps": ordered_apps, "gaps": ordered_gaps}
 
         run_plan = {**planned, "apps": runnable_apps} if has_images else planned
@@ -1232,5 +1238,5 @@ def run_processes(
         for number in range(len(planned["apps"])):
             entry, own_gaps = pre_outcomes[number] if number in pre_outcomes else run_outcomes[number]
             apps_out.append(entry)
-            gaps += own_gaps
+            gaps += of_start(planned["apps"][number], own_gaps)
         return {"state": "ran", "apps": apps_out, "gaps": gaps}

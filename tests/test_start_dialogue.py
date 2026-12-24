@@ -201,3 +201,41 @@ def test_without_a_password_the_value_serves_this_analysis_alone(person):
     _, _, given = play(person, [stopped("SHOP_JWT_SECRET"), READY])
     assert given[1][1] == {"SHOP_JWT_SECRET": "jwt-value"} and not vault.path().exists()
     assert "jwt-value" not in "".join(path.read_text(errors="replace") for path in person.shared.rglob("*") if path.is_file())
+
+
+def test_two_starts_the_person_typed_are_each_asked_their_own(person):
+    api = {**START, "declared_in": commands.FILE}
+    gateway = {**api, "root": "api-gateway"}
+    record = {"starts": [api, gateway], "units": [{"path": "api"}, {"path": "api-gateway"}]}
+
+    def ended(start, text):
+        return {"kind": "app_not_started", "path": commands.FILE, "root": start["root"],
+                "detail": f"npm run start in {start['root']} ended: {text}"}
+    outcomes, ran = [
+        {"state": "ran", "kept": 0, "apps": [{**api, "state": "not_started"}, {**gateway, "state": "not_started"}],
+         "gaps": [ended(api, "boom"), ended(gateway, "set SHOP_JWT_SECRET first")]},
+        {"state": "ran", "kept": 1, "apps": [{**gateway, "state": "ready", "explored": {}}], "gaps": []}], []
+
+    def run(picks, choices):
+        ran.append([one["root"] for one in picks])
+        return outcomes.pop(0)
+    person.answers = ["jwt-value"]
+    seen, _ = start_dialogue.explore(run, record, [api, gateway], None, person.project, lambda: SOURCES)
+    assert [text for _, text, *_ in person.asked] == ["Valore di SHOP_JWT_SECRET per api-gateway"]
+    assert list(commands.env_values(person.project)) == [commands.env_slot_key("starts", "api-gateway")]
+    assert ran == [["api", "api-gateway"], ["api-gateway"]] and seen["gaps"] == [ended(api, "boom")]
+
+    ready = [{**one, "state": "ready", "explored": {}} for one in (api, gateway)]
+    met = {"state": "ran", "kept": 2, "apps": ready, "gaps": [{**wall()["gaps"][0], "path": commands.FILE, "root": "api-gateway"}]}
+    person.answers, person.asked = [None], []
+    start_dialogue.explore(lambda picks, choices: met, record, [api, gateway], None, person.project, lambda: SOURCES)
+    assert [text for _, text, *_ in person.asked] == ["Utente per entrare in api-gateway"]
+
+
+def test_the_gaps_of_the_pages_seen_as_a_visitor_leave_with_the_run_that_passed_the_login(person):
+    first = wall(root="api")
+    first = {**first, "gaps": [*first["gaps"], {"kind": "explore_page_failed", "path": "http://localhost:3000/", "root": "api",
+                                                "detail": "http://localhost:3000/ returned HTTP 401"}]}
+    person.answers = ["ada", "right"]
+    seen, _, given = play(person, [first, READY])
+    assert len(given) == 2 and seen["gaps"] == []

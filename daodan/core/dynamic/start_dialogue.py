@@ -171,16 +171,22 @@ def _place(start: dict) -> str:
     return "progetto" if folder == "." else folder
 
 
+def _its(gap: dict, start: dict) -> bool:
+    """Whether the run said `gap` of `start`: by the folder the run gives each gap of a start (`root`), which two starts
+    of one file do not share and a page's gap, whose path is its address, has too."""
+    return (dynamic.slot(gap)[0] == dynamic.slot(start)[0] if "root" in gap
+            else gap.get("path") == start.get("declared_in"))
+
+
 def _said(seen: dict, start: dict, kinds: Iterable[str]) -> list[dict]:
-    """The gaps of `kinds` of one start. Two starts can share a file, and their gaps name the folder."""
-    return [gap for gap in seen["gaps"] if gap["kind"] in kinds and gap.get("path") == start.get("declared_in")]
+    """The gaps of `kinds` of one start."""
+    return [gap for gap in seen["gaps"] if gap["kind"] in kinds and _its(gap, start)]
 
 
 def _of_stop(talk: Talk, needs: Needs, start: dict, seen: dict, settled: set[str], sources) -> dict[str, str]:
     """What the person gives a start that stopped, among the names its output has."""
     folder = dynamic.slot(start)[0]
-    printed = "\n".join(str(gap.get("detail") or "") for gap in _said(seen, start, STOPPED)
-                        if f" in {start['root']}" in str(gap.get("detail")))
+    printed = "\n".join(str(gap.get("detail") or "") for gap in _said(seen, start, STOPPED))
     left = [name for name in named(printed, (item["name"] for item in needs.variables(folder)["items"]), sources)
             if name not in settled]
     if not left:
@@ -227,9 +233,9 @@ def merged(seen: dict, again: dict, starts: list[dict]) -> dict:
     if again["state"] != "ran":
         return {**seen, "gaps": [*seen["gaps"], *again["gaps"], {
             "kind": "explore_failed", "detail": f"the start with the person's values did not run: {again.get('cause')}"}]}
-    roots, places = {dynamic.slot(one)[0] for one in starts}, {one.get("declared_in") for one in starts}
+    roots = {dynamic.slot(one)[0] for one in starts}
     old = [one for one in seen["apps"] if dynamic.slot(one)[0] in roots]
-    left = [gap for gap in seen["gaps"] if gap.get("path") not in places]
+    left = [gap for gap in seen["gaps"] if not any(_its(gap, one) for one in starts)]
     return {**{key: value for key, value in seen.items() if key != "reused"},
             "apps": [*(one for one in seen["apps"] if one not in old), *again["apps"]],
             "gaps": [*left, *(gap for gap in again["gaps"] if gap not in left)],
@@ -283,10 +289,8 @@ def explore(run: Callable[[list[dict], list[dict] | None], dict], record: dict, 
                     answered.append(start)
             if not answered:
                 break
-            # Starts of one file share their gaps, and a run replaces what an earlier security scan said of the others.
-            places = {start.get("declared_in") for start in answered}
-            scanned = any(one.get("passive_scan") for one in choices or ())
-            again = [start for start in picks if scanned or start.get("declared_in") in places]
+            # A run replaces what an earlier security scan said of the other starts.
+            again = picks if any(one.get("passive_scan") for one in choices or ()) else answered
             talk.say("Riprovo l’avvio con i valori che hai dato.")
             last = run(again, choices)
             seen = merged(seen, last, again)
