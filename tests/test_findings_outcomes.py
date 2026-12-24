@@ -67,6 +67,19 @@ def outcome_of(tmp_path: Path, state: str) -> tuple[dict, list[dict]]:
     return runner.outcome(START, 0, None, "ended", tmp_path)
 
 
+@pytest.mark.parametrize("state", ["exited", "not_ready", "no_address"])
+def test_a_start_that_stopped_says_the_names_its_whole_output_has(tmp_path, state):
+    """The lines kept of the output can be stack frames: the chat asks by the names (`start_dialogue.named`)."""
+    record = {"state": state, "exit": 1, "port": 8080, "tail": "at node:internal/main/run_main_module:36:49"}
+    (tmp_path / "app-0.json").write_text(json.dumps({**record, "names": ["SHOP_JWT_SECRET"]}), encoding="utf-8")
+    assert [gap.get("names") for gap in runner.outcome(START, 0, None, "ended", tmp_path)[1]] == [["SHOP_JWT_SECRET"]]
+    (tmp_path / "app-0.json").write_text(json.dumps(record), encoding="utf-8")
+    assert ["names" in gap for gap in runner.outcome(START, 0, None, "ended", tmp_path)[1]] == [False]
+    assert runner.outcome(START, 0, None, "ended", tmp_path, named=["SHOP_API_KEY"])[1][0]["names"] == ["SHOP_API_KEY"]
+    (tmp_path / "app-0.json").write_text(json.dumps({**record, "names": "SHOP_JWT_SECRET"}), encoding="utf-8")
+    assert runner.outcome(START, 0, None, "ended", tmp_path)[0]["state"] == "not_started"  # no record: checked as the rest is
+
+
 def test_a_start_the_driver_did_not_launch_is_not_started(tmp_path):
     """A start the driver could not launch (`not_launched`): `not_started`, with `app_not_started`."""
     entry, gaps = outcome_of(tmp_path, "not_launched")

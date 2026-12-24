@@ -1179,19 +1179,19 @@ def _passive_verdict(back: Path, number: int) -> dict:
         return {"passive_gap": passive_run.NOT_STARTED}
 
 
-def record(manifest: Path, planned: dict, out_dir: Path, digest: str, read: bool = True) -> int:
+def record(manifest: Path, planned: dict, out_dir: Path, digest: str, read: bool = True, again: bool = False) -> int:
     """Keep explored pages beside `manifest` (`observed_entries.write`), one app per folder with snapshot `digest`.
-    `read` is False for a run that failed (a refused copy): what it left in `out_dir` is not kept."""
+    `read` is False for a run that failed (a refused copy): what it left in `out_dir` is not kept. `again` is True for
+    a run that follows an answer of the person in the same analysis (`start_dialogue`): the pages of a start it planned
+    and did not explore stay as the run before left them."""
     from daodan.core import observed_entries
     file = Path(manifest).with_name(observed_entries.FILE)
     held = observed_entries.stored(manifest)
     started = {posixpath.normpath(one["root"] or ".") for one in planned["apps"]}
     roots = started | {posixpath.normpath(r or ".") for r in planned.get("no_ui") or ()}
     # Keep ordinary observations for unselected apps, never an old scan verdict (nor the empty row it came with).
-    apps = [
-        observed_entries.ordinary(one) for one in held
-        if one.get("digest") == digest and one.get("root") not in roots and one.get("pages")
-    ]
+    before = [observed_entries.ordinary(one) for one in held if one.get("digest") == digest and one.get("pages")]
+    apps = [one for one in before if one.get("root") not in roots]
     unavailable = {gap["root"]: gap for gap in planned.get("gaps", ())
                    if gap.get("kind") in ("passive_scan_not_started", "passive_scan_not_piloted")}
     # A requested start the plan could not start (a deferred surface, a missing build) keeps its decision too.
@@ -1225,6 +1225,9 @@ def record(manifest: Path, planned: dict, out_dir: Path, digest: str, read: bool
             **({"passive_gap": unavailable[root]["kind"]} if root in unavailable else {}),
             **(_passive_verdict(folder / Path(OUT).name, number) if read and one.get("passive") else {}),
         })
+    if again:
+        rows = {one["root"] for one in apps}
+        apps += [one for one in before if one.get("root") not in rows]
     apps.sort(key=lambda one: one["root"])
     if apps == held:
         return kept
@@ -1248,8 +1251,10 @@ def explore(
     report=None,
     graphs: dict | None = None,
     checks: list[dict] | None = None,
+    again: bool = False,
 ) -> AppResult:
-    """Plan UI exploration from `record_`, `technologies`, and cached `ui.json`, run in container, cache on `digest`."""
+    """Plan UI exploration from `record_`, `technologies`, and cached `ui.json`, run in container, cache on `digest`.
+    `again` is True for a run that follows an answer of the person in the same analysis (`record`)."""
     from daodan.core import (commands, edge_store, egress, egress_proxy, node_preparation,
                              observed_entries, technologies, ui_context)
     from daodan.core.dynamic import execution_cache
@@ -1325,7 +1330,7 @@ def explore(
         project, planned, folder, engine, **({"report": report} if report else {})))
     if isinstance(seen.get("sites"), dict):  # each start's calls replace only those it gave before
         seen["sites"] = startup(folder, digest, seen["sites"])
-    seen["kept"] = record(manifest, planned, folder, digest, read=seen["state"] != "failed")
+    seen["kept"] = record(manifest, planned, folder, digest, read=seen["state"] != "failed", again=again)
     if (choices is None and graph_key is not None and seen["state"] == "ran" and planned["apps"]
             and execution_cache.reusable(seen["gaps"], planned["gaps"])):
         Path(folder).mkdir(parents=True, exist_ok=True)

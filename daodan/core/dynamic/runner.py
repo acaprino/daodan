@@ -404,6 +404,7 @@ RECORD = {
     "type": "object", "required": ["state"],
     "properties": {
         "state": {"type": "string"}, "tail": {"type": "string"}, "detail": {"type": "string"},
+        "names": {"type": "array", "items": {"type": "string"}, "maxItems": 50},
         "address": {"type": ["string", "null"]}, "port": {"type": ["integer", "null"]},
         "port_source": {"type": "string"}, "exit": {"type": ["integer", "null"]}, "signal": {"type": ["string", "null"]},
         "seconds": {"type": "number"}, "stopped": {"type": "string"}, "window": {"type": "object"},
@@ -520,14 +521,16 @@ def outcome(
     driver_exit: str | None = None,
     extra_outcome: Callable[[dict, int, dict, Path], tuple[dict, list[dict]]] | None = None,
     printed: str = "",
+    named: list[str] = (),
 ) -> tuple[dict, list[dict]]:
     """Build one process's outcome entry and gaps from its build mark and `app-<n>.json`. `printed` is the end of what
-    the container of an image start printed, which its driver does not see."""
+    the container of an image start printed, which its driver does not see, and `named` the names in all of it. The gap
+    of a start that stopped carries the names its whole output has (`names`): the lines kept can be stack frames."""
     entry = {key: one[key] for key in ("root", "mode", "declared_in")}
     command = f"{command_text(one)} in {one['root']}"
 
-    def gap(kind: str, detail: str) -> list[dict]:
-        return [{"kind": kind, "path": one["declared_in"], "detail": detail}]
+    def gap(kind: str, detail: str, **more) -> list[dict]:
+        return [{"kind": kind, "path": one["declared_in"], "detail": detail, **more}]
 
     if built not in (None, "0"):
         return {**entry, "state": "not_started"}, gap(
@@ -546,13 +549,14 @@ def outcome(
             f"{command}: the driver wrote nothing ({ended}): {tail(read_text(back / f'driver-{number}.log'))}",
         )
     state, log_tail = found.get("state"), found.get("tail") or printed
+    said = {"names": names} if (names := found.get("names") or list(named)) else {}
     if found.get("probe") and not found.get("unverified_listener"):
         entry["probe"] = found["probe"]
     if len(log_tail) > 1000:
         log_tail = log_tail[:400] + " | " + log_tail[-600:]
     if state == "not_launched":
         detail = " | ".join(filter(None, (found.get("detail"), log_tail)))
-        return {**entry, "state": "not_started"}, gap("app_not_started", f"{command} opened no window: {detail}")
+        return {**entry, "state": "not_started"}, gap("app_not_started", f"{command} opened no window: {detail}", **said)
     if state == "display_failed":
         return {**entry, "state": "not_started"}, gap("display_failed", f"{command}: {found.get('detail')}")
     if state == "port_in_use":
@@ -580,7 +584,7 @@ def outcome(
         # The exit code goes to the start's voice too (`module_voices`), as a build's and a test's do.
         ended = {"exit": found["exit"]} if found.get("exit") is not None else {}
         return {**entry, "state": "not_started", **ended}, gap(
-            "app_not_started", f"{command} {why} before readiness was confirmed: {log_tail}"
+            "app_not_started", f"{command} {why} before readiness was confirmed: {log_tail}", **said
         )
     if state == "not_ready":
         port = found.get("port") or one.get("port")
@@ -590,12 +594,12 @@ def outcome(
                 "not_ready", f"{command}: could not verify that port {port} belongs to a process of the start"
             )
         return {**entry, "state": "not_started", "port": port, **probe}, gap(
-            "not_ready", f"{command}: readiness check failed on port {port} after {READY} s: {log_tail}"
+            "not_ready", f"{command}: readiness check failed on port {port} after {READY} s: {log_tail}", **said
         )
     if state == "no_address":
         return {**entry, "state": "not_started"}, gap(
             "port_not_declared",
-            f"{command}: no local address could be established in {READY} s: {log_tail}",
+            f"{command}: no local address could be established in {READY} s: {log_tail}", **said
         )
     if state != "ready":
         return {**entry, "state": "not_started"}, gap("app_not_started", f"{command}: unknown driver state {state!r}")
@@ -622,6 +626,12 @@ def bound_files(spec: dict) -> list[list[str]]:
         [posixpath.normpath(src), dst] for _, src, dst in binds
         if src and not posixpath.isabs(src) and src.split("/")[0] != ".."
     ]
+
+
+def of_start(one: dict, gaps: list[dict]) -> list[dict]:
+    """`gaps` as those of the start `one`: its folder tells them from those of another start of the same file, and
+    from a page's, whose path is its address (`start_dialogue._its`)."""
+    return [{**gap, "root": one["root"]} for gap in gaps]
 
 
 def stopped_whole(root: str, cause: str = "") -> str:
@@ -874,7 +884,7 @@ def run_processes(
                 entries.extend(result["apps"])
             else:
                 entries.append({key: one[key] for key in ("root", "mode", "declared_in")} | {"state": "not_started"})
-                unrun.append({"kind": "app_not_started", "path": one["declared_in"],
+                unrun.append({"kind": "app_not_started", "path": one["declared_in"], "root": one["root"],
                               "detail": stopped_whole(one["root"], result["cause"]), "remedy": result["remedy"]})
         return {"state": "ran", "apps": entries, "gaps": unrun}
     if beside_cfg.get("unavailable"):
@@ -921,7 +931,7 @@ def run_processes(
             for number in range(len(planned["apps"])):
                 entry, own_gaps = pre_outcomes[number]
                 ordered_apps.append(entry)
-                ordered_gaps += own_gaps
+                ordered_gaps += of_start(planned["apps"][number], own_gaps)
             return {"state": "ran", "apps": ordered_apps, "gaps": ordered_gaps}
 
         run_plan = {**planned, "apps": runnable_apps} if has_images else planned
@@ -1168,6 +1178,7 @@ def run_processes(
                     "kind": "app_not_started",
                     "path": one["declared_in"],
                     "detail": image_stopped(one, svc_row.get("cause") or "failed"),
+                    **({"names": svc_row["names"]} if svc_row.get("names") else {}),
                 }]
             else:
                 entry, own_gaps = outcome(
@@ -1175,6 +1186,7 @@ def run_processes(
                     checks_back if exec_marks.get((number, "build")) not in (None, "0") else back,
                     driver_exit=exec_marks.get((number, "exit")), extra_outcome=bound_extra,
                     printed=(result.get("service_logs") or {}).get(one.get("_service"), ""),
+                    named=(result.get("service_names") or {}).get(one.get("_service"), ()),
                 )
                 step = "build" if exec_marks.get((number, "build")) not in (None, "0") else "start"
                 if entry["state"] == "not_started" and (number, step, None) in killed:
@@ -1232,5 +1244,5 @@ def run_processes(
         for number in range(len(planned["apps"])):
             entry, own_gaps = pre_outcomes[number] if number in pre_outcomes else run_outcomes[number]
             apps_out.append(entry)
-            gaps += own_gaps
+            gaps += of_start(planned["apps"][number], own_gaps)
         return {"state": "ran", "apps": apps_out, "gaps": gaps}

@@ -120,8 +120,8 @@ def test_a_failed_module_check_stops_no_start_and_the_module_is_not_verified(tmp
     [one] = seen["apps"]
     assert one["state"] == "not_verified" and one["address"] == "http://localhost:5173/"  # it started all the same
     assert [test["state"] for test in one["tests"]] == ["failed", "passed"]
-    assert seen["gaps"] == [{"kind": "module_test_failed", "path": "package.json#scripts.test",
-                             "detail": ".: the test exited with code 1; see verify-0-0.log"}]
+    assert seen["gaps"] == [{"kind": "module_test_failed", "path": "package.json#scripts.test", "root": ".",
+                             "detail": ".: the test exited with code 1; see verify-0-0.log"}]  # `root`: the start's folder
     execute = played.given["command"][2]  # a test's exit code is printed, and is no condition of the start
     assert 'echo "DAODAN-MODULE 0 test 0 $t"' in execute and "c=$t" not in execute
     # a start that fails after a failed test has its own gap after the test's
@@ -1275,7 +1275,7 @@ def test_a_python_window_starts_under_the_recorder_and_gives_the_calls_made_unti
              "window-0.json": json.dumps({"apps": 1, "nodes": 7, "controls": [save]})}
     for explored, fields, gaps in [
         ({"pages": [{"url": "window:/", "title": "Shop", "controls": [pressed]}], "totals": totals, "gaps": [closed]},
-         {"explored": totals}, [{"path": "main.py#L2", **closed}]),
+         {"explored": totals}, [{"path": "main.py#L2", "root": ".", **closed}]),
         ({"pages": [{"url": "window:/", "controls": []}], "totals": {**totals, "controls": 0, "pressed": 0}, "gaps": []},
          {"explored": {**totals, "controls": 0, "pressed": 0}}, "No control qualified for a press."),
         (None, {}, "The driver returned no result for the presses."),
@@ -2255,6 +2255,18 @@ def test_an_app_that_answered_and_stopped_is_ready_with_its_address(tmp_path):
     assert "blind" not in played.given and "block_network" not in played.given  # the default: no network
 
 
+def test_each_gap_of_a_start_carries_its_folder_which_two_starts_of_one_file_do_not_share(tmp_path):
+    typed = [{**start(root, "start"), "declared_in": "project.daodan"} for root in ("api", "api-gateway")]
+    played = Played({f"app-{number}.json": result(state="exited", address=None, port=None, exit=1, tail="boom")
+                     for number in (0, 1)}, {"execute.log": "DAODAN-APP 0 exit 0 2\nDAODAN-APP 1 exit 0 2\n"})
+    seen = observe(tmp_path, played, typed)
+    assert [(gap["kind"], gap["path"], gap["root"]) for gap in seen["gaps"]] == [
+        ("app_not_started", "project.daodan", "api"), ("app_not_started", "project.daodan", "api-gateway")]
+    apart = observe(tmp_path, played, typed, beside={"per_app": [{"unavailable": "no settings"}] * 2})  # each run stops whole
+    assert [(gap["kind"], gap["root"], gap["detail"]) for gap in apart["gaps"]] == [
+        ("app_not_started", "api", "api: no settings"), ("app_not_started", "api-gateway", "api-gateway: no settings")]
+
+
 def test_an_app_that_exits_before_its_port_answers_is_a_gap_with_the_log(tmp_path):
     played = Played({"app-0.json": result(state="exited", address=None, port=None, exit=1,
                                           tail="Error: Cannot find module 'vite'")},
@@ -2300,7 +2312,7 @@ def test_a_test_killed_at_the_memory_limit_is_said_as_such_with_the_remedy_and_a
                {"path": "package.json#scripts.check", "argv": ["npm", "run", "check"]}]
     seen = observe(tmp_path, played, apps=[{**start(".", "start"), "verify": checked}])
     memory, failed, _start = seen["gaps"]  # each test's gap, then the start's own
-    assert memory == {"kind": "memory_limit_reached", "path": "package.json#scripts.test",
+    assert memory == {"kind": "memory_limit_reached", "path": "package.json#scripts.test", "root": ".",
                       "detail": ".: the kernel killed a process of the test at the container's memory limit (16 GB); "
                                 "see verify-0-0.log",
                       "remedy": "give the project's containers more memory, or free some on this machine, then run the "
@@ -2559,6 +2571,21 @@ def test_on_modal_the_carried_browser_is_the_one_playwright_s_own_registry_names
     assert f"Install location: {folder}" in lines and f"Download url: {app.BROWSER[0]}" in lines, said.stdout
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_the_driver_lists_the_names_of_the_whole_output_the_last_fifty():
+    """`names` (`app.cjs`): the words with the form of a variable's name, once each, colours aside."""
+    printed = ("\x1b[31mError: SHOP_JWT_SECRET is not set\x1b[0m (read NODE_ENV, SHOP_JWT_SECRET)\n    at Module._compile "
+               "(node:internal/modules/cjs/loader:1554:14)\n" + " ".join(f"NAME_{n}" for n in range(60)))
+    done = subprocess.run(["node", "-e", "console.log(JSON.stringify(require(process.argv[1]).names(process.argv[2])))",
+                           str(app.DRIVER), printed], capture_output=True, text=True, timeout=30, check=True)
+    found = json.loads(done.stdout)
+    assert found == [f"NAME_{n}" for n in range(10, 60)]
+    done = subprocess.run(["node", "-e", "console.log(JSON.stringify(require(process.argv[1]).names(process.argv[2])))",
+                           str(app.DRIVER), printed.splitlines()[0] + "\n at x (y.js:1:2) lower_case Plain A1"],
+                          capture_output=True, text=True, timeout=30, check=True)
+    assert json.loads(done.stdout) == ["SHOP_JWT_SECRET", "NODE_ENV"]
+
+
 LISTEN = ("const http = require('http');\n"
           "const server = http.createServer((q, r) => r.end('ok')).listen({port}, '127.0.0.1', () => {announce});\n")
 
@@ -2704,6 +2731,13 @@ def test_on_modal_an_app_that_exits_at_once_is_exited_with_its_code_and_its_last
 
 
 @MODAL
+def test_on_modal_an_app_that_throws_names_its_variable_above_the_stack_frames(tmp_path):
+    thrown = "const name = 'SHOP_JWT_SECRET';\nfunction read() { throw new Error(`${name} is not set`); }\nread();\n"
+    found = drive(tmp_path, {"server.js": thrown}, port=free_port())
+    assert found["state"] == "exited" and "SHOP_JWT_SECRET" in found["names"]
+
+
+@MODAL
 def test_on_modal_a_port_nobody_opens_is_not_ready_after_the_limit(tmp_path):
     started = time.monotonic()
     found = drive(tmp_path, {"server.js": "console.log('compiling'); setInterval(() => {}, 1000);\n"},
@@ -2777,6 +2811,22 @@ def test_the_pages_the_exploration_saw_are_kept_beside_the_manifest_for_the_entr
     assert json.loads((tmp_path / observed_entries.FILE).read_text(encoding="utf-8"))["apps"] == [
         {"root": ".", "digest": "d", "declared_in": "package.json#scripts.dev", "pages": pages}]
     assert app.record(tmp_path / "none" / "manifest.sqlite", planned, tmp_path / "nowhere", "d") == 0
+
+
+def test_a_run_after_an_answer_keeps_the_pages_of_a_start_it_did_not_explore(tmp_path):
+    from daodan.core import observed_entries
+    manifest, planned = tmp_path / "manifest.sqlite", {"apps": [start(".", "dev")]}
+    seen = [{"root": ".", "digest": "d", "declared_in": "package.json#scripts.dev", "pages": [{"url": "/", "controls": []}]}]
+    observed_entries.write(manifest, seen)  # what the run as a visitor explored
+    nowhere = tmp_path / "nowhere"  # the run with the person's values left no exploration: it did not start
+    assert app.record(manifest, planned, nowhere, "d", again=True) == 0
+    assert app.record(manifest, planned, nowhere, "d", read=False, again=True) == 0
+    assert observed_entries.stored(manifest) == seen
+    assert app.record(manifest, planned, nowhere, "other", again=True) == 0  # another snapshot's pages are not this one's
+    assert observed_entries.stored(manifest) == []
+    observed_entries.write(manifest, seen)
+    assert app.record(manifest, planned, nowhere, "d") == 0  # a first run that explores nothing keeps none
+    assert observed_entries.stored(manifest) == []
 
 
 @pytest.mark.parametrize("surface,reason", [("web", "passive_scan_not_started"),
@@ -3474,7 +3524,7 @@ def test_image_app_emits_image_build_failed_image_port_missing_and_approval_requ
         out = app.observe(project, planned, tmp_path / "runs1", engine=fake_eng)
     assert out["state"] == "ran" and out["apps"][0]["state"] == "not_started"
     assert run_mock.call_count == 0
-    assert out["gaps"] == [{"kind": "image_build_failed", "path": "Dockerfile", "line": 4,
+    assert out["gaps"] == [{"kind": "image_build_failed", "path": "Dockerfile", "line": 4, "root": ".",
                             "detail": 'Dockerfile:4: image build failed: "/package-lock.json": not found'}]
 
     # 2. Built image with no Compose port and no EXPOSE -> `image_port_missing`, built image cleaned up

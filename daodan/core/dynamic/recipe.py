@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
+from daodan.core.container import LOGIN_PASSWORD, LOGIN_USER
 from daodan.core.paths import inside
 
 logger = logging.getLogger(__name__)
@@ -42,6 +43,7 @@ SETTLED_BY = {
     "deployment_config_missing": "start_without_it",
     "companion_unresolved": "start_without_it",
 }
+LOGIN = (LOGIN_USER, LOGIN_PASSWORD)  # what the person gives the exploration to pass a login: no variable of the program
 # The gaps of what runs beside a start, without its services', which `_service_gaps` gives.
 COMPANIONS = ("ci_step_not_run", "chosen_step_gone", "manifest_unreadable")
 # The gaps of a module's tests: a test stops no start (`module_runtime.voices`).
@@ -192,7 +194,9 @@ class Needs:
                       if step.get("optional") and dynamic.offers_step(step, folder, roots)
                       and step["declared_in"] in selected]
         steps = [step for number, step in enumerate(steps) if step not in steps[:number]]
-        written = [(folder, name) for name in sorted(resolved["secret_env"])]
+        # A login the vault does not give stops no start: the app is explored as a visitor (`start_dialogue`).
+        written = [(folder, name) for name in sorted(resolved["secret_env"])
+                   if name not in LOGIN or name in self.values(folder)]
         return {
             **found, "env": {**resolved["env"], **({} if one.get("image") else resolved.get("deployed_env") or {})}, "steps": steps if explicit else steps or stepped["steps"],
             "gaps": [*found["gaps"], *(gap for gap in bundle.get("gaps", ()) if gap not in stepped["gaps"])],

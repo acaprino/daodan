@@ -59,15 +59,30 @@ def wall(**more):
                                "examples": ["http://localhost:3000/login"], **more}]}
 
 
-def play(person, outcomes, choices=None):
+WORD = "-".join(("invented", "pair", "7"))  # an invented value, built so that no scanner reads it as a real one
+PAIR = {LOGIN_USER: "ada", LOGIN_PASSWORD: WORD}
+SHUT = "La cassaforte resta chiusa: i valori che dai valgono solo per questa analisi."
+
+
+def said(person):
+    """What the chat told the person, without its questions."""
+    return [item["text"] for item in ui_dialogue.messages(person.project)["messages"] if item["kind"] == "update"]
+
+
+def passwords(person):
+    """Which password of the vault each question asked, None for another question."""
+    return [item["ask"].get("password") for item in ui_dialogue.messages(person.project)["messages"] if item["kind"] == "ask"]
+
+
+def play(person, outcomes, choices=None, start=START, record=RECORD):
     """`explore` over `outcomes`, and what each run was given."""
     given = []
 
-    def run(picks, choices):
+    def run(picks, choices, again=False):
         values = commands.env_values(person.project).get(commands.env_slot_key("starts", "api")) or {}
         given.append(({name for one in choices or () for name, source in (one.get("env") or {}).items() if source == dynamic.USER_ENV}, values))
         return outcomes[min(len(given), len(outcomes)) - 1]
-    seen, last = start_dialogue.explore(run, RECORD, [START], choices, person.project, lambda: SOURCES)
+    seen, last = start_dialogue.explore(run, {**record, "starts": [start]}, [start], choices, person.project, lambda: SOURCES)
     return seen, last, given
 
 
@@ -75,11 +90,35 @@ def test_a_variable_the_stopped_program_names_is_asked_and_the_start_runs_again_
     person.answers = ["jwt-value"]
     seen, last, given = play(person, [stopped("set SHOP_JWT_SECRET first"), READY])
     assert [(kind, text) for kind, text, *_ in person.asked] == [("secret", "Valore di SHOP_JWT_SECRET per api")]
-    assert "set SHOP_JWT_SECRET first" in person.asked[0][3]
+    assert person.asked[0][3] == start_dialogue.KEPT  # under the field the short sentence alone
     assert given == [(set(), {}), ({"SHOP_JWT_SECRET"}, {"SHOP_JWT_SECRET": "jwt-value"})]
     assert last is READY and seen["apps"][0]["state"] == "ready" and seen["gaps"] == [] and seen["kept"] == 1
     assert "jwt-value" not in json.dumps([seen, last])
     assert "jwt-value" not in (person.shared / ui_dialogue.FILE).read_text()
+
+
+def test_what_the_stopped_program_printed_is_a_message_of_the_chat_with_its_lines(person):
+    person.answers = ["SHOP_JWT_SECRET", "jwt-value", start_dialogue.ENOUGH]
+    SOURCES.append("LC_ALL")
+    try:
+        play(person, [stopped("Error: boom | at start (server.js:3:9) | set LC_ALL=C or SHOP_JWT_SECRET"), READY])
+    finally:
+        SOURCES.pop()
+    assert said(person)[0] == ("L’avvio di api si è fermato. Il programma ha scritto:\nnpm run start in api ended: Error: boom\n"
+                               "at start (server.js:3:9)\nset LC_ALL=C or SHOP_JWT_SECRET")
+    assert [(kind, context) for kind, _, _, context in person.asked] == [
+        ("choice", ""), ("secret", start_dialogue.KEPT), ("choice", "")]
+
+
+def test_a_variable_named_above_the_lines_kept_of_the_output_is_asked(person):
+    """A program that throws ends with stack frames: the name is in the whole output, which the gap gives as `names`."""
+    frames = "at Module._compile (node:internal/modules/cjs/loader:1554:14) | at node:internal/main/run_main_module:36:49"
+    first = stopped(frames)
+    first["gaps"][0]["names"] = ["NODE_ENV", "SHOP_JWT_SECRET"]  # only what the project's code names too is asked
+    person.answers = ["jwt-value"]
+    _, _, given = play(person, [first, READY])
+    assert [text for _, text, *_ in person.asked] == ["Valore di SHOP_JWT_SECRET per api"]
+    assert given[1] == ({"SHOP_JWT_SECRET"}, {"SHOP_JWT_SECRET": "jwt-value"})
 
 
 def test_among_several_names_the_person_picks_and_can_stop(person):
@@ -113,16 +152,31 @@ def test_the_rounds_end_when_each_run_names_another_variable(person, monkeypatch
     assert len(given) == start_dialogue.ROUNDS + 1
 
 
-def test_a_variable_the_person_said_they_would_write_is_asked_before_the_start(person):
+IMAGE = {**START, "runner": "docker", "argv": None, "declared_in": "docker-compose.yml#services.api", "image": {
+    "dockerfile": "api/Dockerfile", "context": "api", "args": {}, "compose_service": "api",
+    "compose_file": "docker-compose.yml", "env": {"SHOP_TOKEN": ""}}}  # Compose names the variable and gives it no value
+
+
+@pytest.mark.parametrize("start", [START, IMAGE])
+def test_a_variable_the_person_said_they_would_write_is_asked_before_the_start(person, start):
     person.answers = ["early"]
-    _, _, given = play(person, [READY], [{**START, "env": {"SHOP_TOKEN": dynamic.USER_ENV}}])
-    assert [text for _, text, *_ in person.asked] == ["Valore di SHOP_TOKEN per api"]
+    _, _, given = play(person, [READY], [{**start, "env": {"SHOP_TOKEN": dynamic.USER_ENV}}], start)
+    assert [(text, context) for _, text, _, context in person.asked] == [
+        ("Valore di SHOP_TOKEN per api", f"{start_dialogue.OWN}\n{start_dialogue.KEPT}")]
     assert given == [({"SHOP_TOKEN"}, {"SHOP_TOKEN": "early"})]
 
 
-def test_a_login_is_asked_as_two_secrets_and_a_slip_is_asked_once_more(person):
+def test_a_login_the_vault_does_not_give_is_never_a_missing_variable(person):
+    login = {LOGIN_USER: dynamic.USER_ENV, LOGIN_PASSWORD: dynamic.USER_ENV}
+    _, _, given = play(person, [READY], [{**START, "env": login}])
+    assert person.asked == [] and given == [(set(login), {})]  # the app is explored as a visitor
+
+
+@pytest.mark.parametrize("state", ["ready", "not_verified"])  # a test of its module that failed stops no start
+def test_a_login_is_asked_as_two_secrets_and_a_slip_is_asked_once_more(person, state):
     person.answers = ["ada", "wrong", "ada", "right"]
-    _, _, given = play(person, [wall(), wall(), wall()])
+    met = {**wall(), "apps": [{**READY["apps"][0], "state": state}]}
+    _, _, given = play(person, [met, met, met])
     assert [kind for kind, *_ in person.asked] == ["secret"] * 4 and len(given) == 3
     assert given[1][1] == {LOGIN_USER: "ada", LOGIN_PASSWORD: "wrong"}
     assert given[2][1] == {LOGIN_USER: "ada", LOGIN_PASSWORD: "right"}
@@ -135,7 +189,7 @@ def test_a_login_refused_is_not_asked_again_when_another_start_runs_again(person
              "gaps": [*first["gaps"], {**wall()["gaps"][0], "path": web["declared_in"]}]}
     outcomes, ran = [first, READY], []
 
-    def run(picks, choices):
+    def run(picks, choices, again=False):
         ran.append([one["root"] for one in picks])
         return outcomes.pop(0)
     person.answers = ["jwt-value", None]
@@ -145,10 +199,76 @@ def test_a_login_refused_is_not_asked_again_when_another_start_runs_again(person
     assert ran == [["api", "web"], ["api"]] and [gap["kind"] for gap in seen["gaps"]] == ["login_not_passed"]
 
 
-@pytest.mark.parametrize("met", [wall(signed_in=True), wall(kinds=["external"])])
-def test_a_login_already_passed_or_of_another_site_is_not_asked(person, met):
+# Not asked: a login already passed, one of another site, a 401 no browser answers (a token), and one password field
+# that no token marks as a sign-in and to which no route is sent (the field of another secret).
+@pytest.mark.parametrize("met", [wall(signed_in=True), wall(kinds=["external"]), wall(kinds=["http"]),
+                                 wall(kinds=["http"], answerable=False), wall(pages=1, unmarked=1, redirected=0)])
+def test_a_login_already_passed_or_that_a_pair_does_not_open_is_not_asked(person, met):
     play(person, [met])
     assert person.asked == []
+
+
+@pytest.mark.parametrize("met", [wall(kinds=["http"], answerable=True), wall(pages=1, unmarked=1, redirected=1),
+                                 wall(pages=2, unmarked=1, redirected=0), wall(kinds=["form", "http"], pages=1, unmarked=0)])
+def test_a_login_a_pair_opens_is_asked(person, met):
+    play(person, [met])
+    assert [text for _, text, *_ in person.asked] == ["Utente per entrare in api"]
+
+
+def test_a_pair_typed_that_does_not_pass_is_said_so_and_asked_once_more(person):
+    person.answers = [*PAIR.values(), *PAIR.values()]
+    _, _, given = play(person, [wall(), wall(typed=True), wall(typed=True)])
+    assert len(person.asked) == 4 and len(given) == 3
+    assert [start_dialogue.TYPED in text for text in said(person) if "chiede un accesso" in text] == [False, True]
+    assert not any("non sono entrato" in text for text in said(person))
+
+
+@pytest.mark.parametrize("mark, sentence", [({"unanswered": True}, start_dialogue.UNANSWERED),
+                                            ({"unanswered": True, "typed": True}, start_dialogue.UNANSWERED),
+                                            ({"typed": False}, start_dialogue.NOT_TYPED)])
+def test_a_login_the_pair_did_not_reach_is_not_asked_again_and_the_pair_is_not_blamed(person, mark, sentence):
+    person.answers = list(PAIR.values())
+    _, _, given = play(person, [wall(), wall(**mark)])
+    assert len(person.asked) == 2 and len(given) == 2
+    assert said(person)[-1].endswith(sentence) and not any("non sono entrato" in text or start_dialogue.TYPED in text
+                                                           for text in said(person))
+
+
+def test_a_login_of_one_password_is_asked_the_password_alone(person):
+    person.answers = [WORD]
+    _, _, given = play(person, [wall(user=False), READY])
+    assert [text for _, text, *_ in person.asked] == ["Password per entrare in api"]
+    assert given[1] == ({LOGIN_PASSWORD}, {LOGIN_PASSWORD: WORD})
+
+
+# An image beside a CI step of its folder: the run refuses its private values (`container.not_isolated`).
+BESIDE_CI = {**RECORD, "tests": [{"kind": "tests", "root": "api", "runner": "npm", "declared_in": "api/package.json#scripts.test",
+                                  "argv": ["npm", "test"]}],
+             "ci_steps": [{"tests": "api/package.json#scripts.test", "declared_in": ".github/workflows/ci.yml#jobs.test.steps[2]",
+                           "cwd": "api", "run": "npx prisma generate", "name": "Generate client"}]}
+
+
+@pytest.mark.parametrize("first, choices", [
+    (wall(), None), (stopped("SHOP_JWT_SECRET"), None),
+    (READY, [{**START, "runner": "docker", "argv": None, "declared_in": "docker-compose.yml#services.api",
+              "env": {"SHOP_TOKEN": dynamic.USER_ENV}}])])
+def test_an_image_beside_a_ci_step_is_not_asked_what_it_cannot_receive_and_the_chat_names_the_step(person, first, choices):
+    of_image = {**first, "apps": [{**IMAGE, "state": one["state"]} for one in first["apps"]],
+                "gaps": [{**gap, "path": IMAGE["declared_in"], "root": "api"} for gap in first["gaps"]]}
+    _, _, given = play(person, [of_image, READY], choices, IMAGE, BESIDE_CI)
+    assert person.asked == [] and len(given) == 1
+    assert [("Generate client" in text, "elenco dei comandi" in text) for text in said(person)] == [(True, True)]
+    person.asked = []
+    person.answers = [None]
+    play(person, [of_image, READY], choices, IMAGE, {**BESIDE_CI, "ci_steps": []})  # without the step it is asked
+    assert len(person.asked) == 1
+
+
+@pytest.mark.parametrize("record, got", [(RECORD, {"SHOP_REGION"}), (BESIDE_CI, set())])
+def test_what_the_vault_holds_is_not_given_to_an_image_that_would_be_refused_with_it(person, record, got):
+    commands.set_env_values(person.project, [{"kind": "starts", "root": "api", "values": {"SHOP_REGION": "eu"}}])
+    _, _, given = play(person, [READY], None, IMAGE, record)
+    assert [names for names, _ in given] == [got] and said(person) == []
 
 
 def test_nothing_is_asked_where_nobody_reads_the_chat(person, monkeypatch):
@@ -201,3 +321,192 @@ def test_without_a_password_the_value_serves_this_analysis_alone(person):
     _, _, given = play(person, [stopped("SHOP_JWT_SECRET"), READY])
     assert given[1][1] == {"SHOP_JWT_SECRET": "jwt-value"} and not vault.path().exists()
     assert "jwt-value" not in "".join(path.read_text(errors="replace") for path in person.shared.rglob("*") if path.is_file())
+
+
+def test_a_run_after_an_answer_that_does_not_start_keeps_what_the_visitor_explored(person):
+    person.answers = list(PAIR.values())
+    gone = {"kind": "app_not_started", "path": START["declared_in"], "root": "api", "detail": "npm run start in api ended: boom"}
+    after, runs = {"state": "ran", "kept": 0, "apps": [{**START, "state": "not_started"}], "gaps": [gone]}, []
+
+    def run(picks, choices, again=False):
+        runs.append(again)
+        return after if again else wall()
+    seen, last = start_dialogue.explore(run, RECORD, [START], None, person.project, lambda: SOURCES)
+    assert runs == [False, True] and last is after  # the run is told that it follows an answer (`app.record`)
+    assert seen["apps"] == wall()["apps"] and seen["kept"] == 1
+    assert seen["gaps"] == [*wall()["gaps"], gone]
+    assert len(person.asked) == 2 and not any("non sono entrato" in text for text in said(person))
+
+
+def test_two_starts_the_person_typed_are_each_asked_their_own(person):
+    api = {**START, "declared_in": commands.FILE}
+    gateway = {**api, "root": "api-gateway"}
+    record = {"starts": [api, gateway], "units": [{"path": "api"}, {"path": "api-gateway"}]}
+
+    def ended(start, text):
+        return {"kind": "app_not_started", "path": commands.FILE, "root": start["root"],
+                "detail": f"npm run start in {start['root']} ended: {text}"}
+    outcomes, ran = [
+        {"state": "ran", "kept": 0, "apps": [{**api, "state": "not_started"}, {**gateway, "state": "not_started"}],
+         "gaps": [ended(api, "boom"), ended(gateway, "set SHOP_JWT_SECRET first")]},
+        {"state": "ran", "kept": 1, "apps": [{**gateway, "state": "ready", "explored": {}}], "gaps": []}], []
+
+    def run(picks, choices, again=False):
+        ran.append([one["root"] for one in picks])
+        return outcomes.pop(0)
+    person.answers = ["jwt-value"]
+    seen, _ = start_dialogue.explore(run, record, [api, gateway], None, person.project, lambda: SOURCES)
+    assert [text for _, text, *_ in person.asked] == ["Valore di SHOP_JWT_SECRET per api-gateway"]
+    assert list(commands.env_values(person.project)) == [commands.env_slot_key("starts", "api-gateway")]
+    assert ran == [["api", "api-gateway"], ["api-gateway"]] and seen["gaps"] == [ended(api, "boom")]
+
+    ready = [{**one, "state": "ready", "explored": {}} for one in (api, gateway)]
+    met = {"state": "ran", "kept": 2, "apps": ready, "gaps": [{**wall()["gaps"][0], "path": commands.FILE, "root": "api-gateway"}]}
+    person.answers, person.asked = [None], []
+    start_dialogue.explore(lambda picks, choices, again=False: met, record, [api, gateway], None, person.project, lambda: SOURCES)
+    assert [text for _, text, *_ in person.asked] == ["Utente per entrare in api-gateway"]
+
+
+def test_the_gaps_of_the_pages_seen_as_a_visitor_leave_with_the_run_that_passed_the_login(person):
+    first = wall(root="api")
+    first = {**first, "gaps": [*first["gaps"], {"kind": "explore_page_failed", "path": "http://localhost:3000/", "root": "api",
+                                                "detail": "http://localhost:3000/ returned HTTP 401"}]}
+    person.answers = ["ada", "right"]
+    seen, _, given = play(person, [first, READY])
+    assert len(given) == 2 and seen["gaps"] == []
+
+
+# --- what the vault holds, and a vault that stays closed ----------------------------------------------------------------
+
+@pytest.mark.parametrize("first, answers, names", [(stopped("SHOP_JWT_SECRET"), ["jwt-value"], {"SHOP_JWT_SECRET"}),
+                                                   (wall(), list(PAIR.values()), set(PAIR))])
+def test_what_the_vault_holds_reaches_the_next_analyses_without_a_saved_choice(person, first, answers, names):
+    vault.close()
+    person.answers = [*answers, "long enough", "long enough"]
+    play(person, [first, READY])
+    assert commands.chosen(person.project) is None  # the person never pressed the button of the list
+    person.asked = []
+    _, _, given = play(person, [READY])
+    assert person.asked == [] and [got for got, _ in given] == [names]
+    vault.close()  # the next day: what the first run lacks can be in the closed vault, so its password comes first
+    person.answers = ["long enough"]
+    _, _, given = play(person, [first, READY])
+    assert [text for _, text, *_ in person.asked] == ["Password della cassaforte di Daodan"]
+    assert [got for got, _ in given] == [set(), names] and set(given[1][1]) == names
+
+
+def test_the_first_question_of_an_analysis_starts_its_conversation(person):
+    ui_dialogue.begin(person.project)
+    ui_dialogue.say(person.project, "the analysis before")
+    ui_dialogue.end(person.project)
+    shown = []
+
+    def early():
+        shown.extend(item["text"] for item in ui_dialogue.messages(person.project)["messages"])
+        return "early"
+    person.answers = [early, None, "jwt-value"]
+    play(person, [stopped("SHOP_JWT_SECRET"), READY], [{**START, "env": {"SHOP_TOKEN": dynamic.USER_ENV}}])
+    assert shown == ["Valore di SHOP_TOKEN per api"]
+    texts = [item["text"] for item in ui_dialogue.messages(person.project)["messages"]]
+    assert {"Valore di SHOP_TOKEN per api", "Valore di SHOP_JWT_SECRET per api"} <= set(texts)
+
+
+ASKED_FIRST = [{**START, "env": {"SHOP_TOKEN": dynamic.USER_ENV}}]  # a name with no value: with a closed vault, its password is asked first
+
+
+@pytest.mark.parametrize("answers", [["not this", "nor this", "nor that"], [None]])
+def test_a_vault_that_stays_closed_is_said_once_with_what_becomes_of_the_value(person, answers):
+    vault.close()
+    vault.unlock("long enough")
+    vault.close()
+    person.answers = [*answers, "early", "jwt-value"]
+    _, _, given = play(person, [stopped("SHOP_JWT_SECRET"), READY], ASKED_FIRST)
+    assert said(person).count(SHUT) == 1 and vault.state() == "memory"
+    assert given[1] == ({"SHOP_TOKEN", "SHOP_JWT_SECRET"}, {"SHOP_TOKEN": "early", "SHOP_JWT_SECRET": "jwt-value"})
+
+
+def test_two_new_passwords_that_never_agree_leave_the_vault_closed_and_the_chat_says_so(person):
+    vault.close()
+    person.answers = ["early", *["long enough", "another one"] * start_dialogue.PASSWORDS]
+    _, _, given = play(person, [READY], ASKED_FIRST)
+    assert said(person).count(SHUT) == 1 and not vault.path().exists() and given[0][1] == {"SHOP_TOKEN": "early"}
+
+
+def test_who_does_not_repeat_the_new_password_is_not_asked_it_again(person):
+    vault.close()
+    person.answers = ["early", "long enough", None]
+    play(person, [READY], ASKED_FIRST)
+    assert passwords(person) == [None, "new", "again"] and said(person) == [SHUT]
+
+
+def test_a_new_password_is_counted_as_the_vault_counts_it(person):
+    vault.close()
+    apart = "e\u0301" * (vault.LEAST_PASSWORD // 2)  # four letters with their accents apart: eight code points, four characters (NFC)
+    person.answers = ["early", apart, apart, "long enough", "long enough"]
+    _, _, given = play(person, [READY], ASKED_FIRST)
+    assert passwords(person) == [None, "new", "new", "new", "again"] and vault.state() == "open"
+    assert person.asked[2][3] == f"Servono almeno {vault.LEAST_PASSWORD} caratteri." and given[0][1] == {"SHOP_TOKEN": "early"}
+
+
+@pytest.mark.parametrize("new", ["short", "long enough"])
+def test_a_vault_set_aside_while_the_chat_asks_for_its_password_has_a_new_one_written_twice(person, new):
+    vault.close()
+    vault.unlock("the one forgotten")
+    vault.close()
+
+    def set_aside():  # «Password dimenticata» in the App, then an answer to the question still waiting in the chat
+        vault.restart()
+        return new
+    person.answers = [set_aside, "long enough", "long enough", "early"]
+    _, _, given = play(person, [READY], ASKED_FIRST)
+    assert passwords(person) == ["open", "new", "again", None] and vault.state() == "open"
+    assert given == [({"SHOP_TOKEN"}, {"SHOP_TOKEN": "early"})]
+
+
+@pytest.mark.parametrize("error", [MemoryError("Not enough memory to derive key"), PermissionError(13, "refused")])
+def test_a_vault_that_cannot_be_opened_stops_no_start(person, monkeypatch, error):
+    def refuse(password):
+        raise error
+    vault.close()
+    monkeypatch.setattr(vault, "unlock", refuse)
+    person.answers = ["jwt-value", "long enough", "long enough"]
+    seen, _, given = play(person, [stopped("SHOP_JWT_SECRET"), READY])
+    assert seen["apps"][0]["state"] == "ready" and given[1][1] == {"SHOP_JWT_SECRET": "jwt-value"}
+    assert said(person).count(SHUT) == 1
+
+
+def test_a_vault_that_cannot_be_written_stops_no_start_and_keeps_here_what_it_held(person, monkeypatch):
+    vault.close()
+    vault.unlock("long enough")
+    commands.set_env_values(person.project, [{"kind": "starts", "root": "api", "values": {"SHOP_REGION": "eu"}}])
+
+    def full(*parts):
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(vault, "_write", full)
+    person.answers = ["jwt-value"]
+    seen, _, given = play(person, [stopped("SHOP_JWT_SECRET"), READY])
+    assert seen["apps"][0]["state"] == "ready" and said(person).count(SHUT) == 1
+    assert given[1][1] == {"SHOP_REGION": "eu", "SHOP_JWT_SECRET": "jwt-value"}
+
+
+def test_a_vault_another_program_holds_for_an_instant_keeps_its_key_and_gets_the_value(person, monkeypatch):
+    vault.close()
+    vault.unlock("long enough")
+    commands.set_env_values(person.project, [{"kind": "starts", "root": "api", "values": {"SHOP_REGION": "eu"}}])
+    state, busy = vault.state, []
+
+    def read():
+        if busy:
+            busy.clear()
+            raise PermissionError(13, "the file is in use")  # a backup, a copy, an antivirus
+        return state()
+    monkeypatch.setattr(vault, "state", read)
+
+    def given_while_busy():
+        busy.append(True)
+        return "jwt-value"
+    person.answers = [given_while_busy]
+    _, _, given = play(person, [stopped("SHOP_JWT_SECRET"), READY])
+    both = {"SHOP_REGION": "eu", "SHOP_JWT_SECRET": "jwt-value"}
+    assert given[1][1] == both and vault.state() == "open"
+    assert commands.env_values(person.project)[commands.env_slot_key("starts", "api")] == both

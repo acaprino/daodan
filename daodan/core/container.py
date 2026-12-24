@@ -2415,23 +2415,33 @@ def bound(copy: Path, files: list[list[str]], readable: bool = False, *, binary:
 
 
 LOG_READ = 200  # the last lines of a container's log that are checked, whatever part is kept: a key spans many
+# A log line has no grammar. The usual form of a variable's name in it: capitals, with a low line at least.
+NAMED = re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b")
+NAMES = 50  # the most names kept of one output
 
 
-def log_end(run: Callable, box: str, lines: int) -> str:
-    """The last `lines` lines `box` printed, on one line, checked as every output is (`_checked_output`). Both streams
-    come as one, in the order printed: one after the other, the end of the first would be lost and a key that began
-    before the lines read would stand among the last. Nothing when the engine does not give them: they explain an
-    outcome that stands without them."""
+def names_in(lines: list[str]) -> list[str]:
+    """The words of `lines` with the form of a variable's name, once each, the last `NAMES`. A program that stops can
+    name what it lacks above the lines kept of it (a stack trace): the chat asks by these (`start_dialogue.named`)."""
+    return list(dict.fromkeys(NAMED.findall("\n".join(lines))))[-NAMES:]
+
+
+def log_end(run: Callable, box: str, lines: int) -> tuple[str, list[str]]:
+    """The last `lines` lines `box` printed, on one line, checked as every output is (`_checked_output`), and the names
+    all the lines read have (`names_in`), after the same check. Both streams come as one, in the order printed: one
+    after the other, the end of the first would be lost and a key that began before the lines read would stand among
+    the last. Nothing when the engine does not give them: they explain an outcome that stands without them."""
     try:
         logs = run("logs", "--tail", str(LOG_READ), box, timeout=60, stderr=subprocess.STDOUT)
     except (OSError, RuntimeError, subprocess.TimeoutExpired):
-        return ""
+        return "", []
     if logs.returncode:  # the engine's own answer, not the program's
-        return ""
+        return "", []
     text = logs.stdout.decode("utf-8", "replace")
     if active := RUN_OUTPUT.get():
         text, = _checked_output([text], active.hide, active.gaps) or [""]
-    return " | ".join([line.strip() for line in text.splitlines() if line.strip()][-lines:])
+    printed = [line.strip() for line in text.splitlines() if line.strip()]
+    return " | ".join(printed[-lines:]), names_in(printed)
 
 
 def _settle(run: Callable, item: dict, network: str) -> None:
@@ -2446,7 +2456,7 @@ def _settle(run: Callable, item: dict, network: str) -> None:
         except (OSError, RuntimeError, subprocess.TimeoutExpired):
             oom = False
         active = RUN_OUTPUT.get()
-        tail = log_end(run, box, 5)
+        tail, names = log_end(run, box, 5)
         if oom:
             limit_gb = item.get("memory", 0) / 2**30
             oom_cause = (f"service {row['name']}: the kernel killed a process at the container's memory limit"
@@ -2455,7 +2465,7 @@ def _settle(run: Callable, item: dict, network: str) -> None:
             if active:
                 active.gaps.append({"kind": "memory_limit_reached", "path": row["name"], "detail": oom_cause,
                                     "remedy": "raise the project's container memory limit or reduce the tool's workers"})
-        row.update(outcome="failed", cause=f"{cause}: {tail[-400:]}" if tail else cause)
+        row.update(outcome="failed", cause=f"{cause}: {tail[-400:]}" if tail else cause, **({"names": names} if names else {}))
 
     while "outcome" not in row:
         said = run("inspect", "--format", SERVICE_STATE, box, timeout=60).stdout.decode("utf-8", "replace")
@@ -2837,7 +2847,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     the pod did not start, the hook gets only `{out_dir, cause}`.
     `shown_ports` are the ports of the plan the person approved (`masker`). `unanswered`, called once the execution
     and `after_execute` ended, names the services that started and did not answer: the result's `service_logs` holds the end of what each
-    printed (`log_end`). What the others printed is not read, as it can hold what their visitors sent.
+    printed and `service_names` the names in it (`log_end`). What the others printed is not read, as it can hold what their visitors sent.
     """
     project, out_dir = Path(project).resolve(), Path(out_dir).resolve()
     # A reply can be lost after the driver has acted. No retry may repeat the interaction.
@@ -3023,7 +3033,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 for item in served:
                     append_record(record, {**mask_row(item, hide), "engine": found.name})
                 if services:
-                    result["services"] = [{key: item[key] for key in ("name", "image", "pinned", "outcome", "cause", "ports")
+                    result["services"] = [{key: item[key] for key in ("name", "image", "pinned", "outcome", "cause", "names", "ports")
                                            if key in item} for item in served]
                     said.services.extend(result["services"])
 
@@ -3219,8 +3229,10 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 silent = set(unanswered())
                 for number, service in enumerate(started):  # one that did not start has its lines in its cause (`_settle`)
                     if service["name"] in silent and service["outcome"] == "ready":
-                        result.setdefault("service_logs", {})[service["name"]] = log_end(
-                            engine_cli, f"daodan-svc-{token}-{number}", 8)
+                        end, names = log_end(engine_cli, f"daodan-svc-{token}-{number}", 8)
+                        result.setdefault("service_logs", {})[service["name"]] = end
+                        if names:
+                            result.setdefault("service_names", {})[service["name"]] = names
             return result
     except Gap as gap:
         gaps = [*(result.get("gaps") or ()), *gap.gaps]  # what the copy left out, and the gaps that say the gap
