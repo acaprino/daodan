@@ -734,9 +734,6 @@ def test_node_sha256_pins_and_host_runner_isolation(tmp_path, monkeypatch):
     assert css_acquired == []
 
     # engine_tools.python_environment must strip dangerous UV/PIP/PYTHON env overrides while keeping UV_FIND_LINKS/UV_NO_INDEX.
-    py_proj = tmp_path / "py"
-    py_proj.mkdir()
-    (py_proj / "requirements.txt").write_text("demo==1.0.0\n", encoding="utf-8")
     seen_envs = []
 
     def fake_uv(cmd, **kwargs):
@@ -754,7 +751,7 @@ def test_node_sha256_pins_and_host_runner_isolation(tmp_path, monkeypatch):
     monkeypatch.setattr(engine_tools, "shared_cache_dir", lambda: tmp_path / "cache")
     monkeypatch.setattr(engine_tools, "uv_binary", lambda fetch=True: Path("uv"))
     monkeypatch.setattr(subprocess, "run", fake_uv)
-    engine_tools.python_environment(py_proj, ["requirements.txt"])
+    engine_tools.python_environment("3.13")
     assert seen_envs and all(
         "UV_CONFIG_FILE" not in e and "UV_NO_BINARY" not in e and "PIP_CONFIG_FILE" not in e and "PYTHONPATH" not in e
         and e.get("UV_FIND_LINKS") == str(tmp_path / "wheels") and e.get("UV_NO_INDEX") == "1"

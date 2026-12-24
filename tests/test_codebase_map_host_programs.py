@@ -225,7 +225,7 @@ sys.exit(1)
     monkeypatch.setattr(engine_tools, "shared_cache_dir", lambda: tmp_path / "cache")
     monkeypatch.setattr(engine_tools, "ENVIRONMENT_MIN_FREE", 0)
     with pytest.raises(subprocess.SubprocessError, match="uv could not provide"):
-        engine_tools.python_environment(project, [], python="3.13")
+        engine_tools.python_environment("3.13")
     command = own.read_text()
     assert command.startswith(f"{tmp_path / 'cache' / 'python'} venv ") and "--no-config" in command
     assert not ran.exists()

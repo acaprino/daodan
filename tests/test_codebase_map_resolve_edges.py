@@ -603,16 +603,23 @@ class PreparedEnvironmentTests(unittest.TestCase):
             Path(command[2]).mkdir(parents=True)
         return subprocess.CompletedProcess(command, 0, "", "")
 
-    def prepare(self, python=None, names=None):
+    def prepare(self, python: str = "3.14"):
         with mock.patch.object(engine_tools, "shared_cache_dir", return_value=self.cache), \
                 mock.patch.object(engine_tools, "uv_binary", return_value=Path("uv")), \
                 mock.patch.object(subprocess, "run", side_effect=self.run_uv):
-            return resolve_edges.python_environment(self.root, names or self.names, python)
+            return resolve_edges.python_environment(python)
+
+    def _declared(self, names: list[str], uv_options=()) -> list[str]:
+        from daodan.core.indexers import python_prep
+        return python_prep._declared_requirements(
+            self.root, uv="uv", env=python_prep._uv_env(), uv_options=uv_options,
+            **engine_tools.python_inputs(self.root, names),
+        )
 
     def test_only_package_lines_are_declared_requirements(self):
         manifests = resolve_edges.python_manifests(self.root, self.names)
         self.assertEqual(manifests, ["api/requirements.txt", "pyproject.toml"])
-        self.assertEqual(resolve_edges._declared_requirements(self.root, manifests, "uv"),
+        self.assertEqual(self._declared(manifests),
                          ["fastapi==0.115.0", "httpx>=0.27", "pytest", "ruff==0.6.0"])
 
     def test_setup_cfg_and_setup_py_give_the_requirements_setuptools_reads_there_and_nothing_computed(self):
@@ -632,7 +639,7 @@ class PreparedEnvironmentTests(unittest.TestCase):
         names = ["cfg/setup.cfg", "cfg/setup.py", "lit/setup.py"]
         manifests = resolve_edges.python_manifests(self.root, names)
         self.assertEqual(manifests, names)
-        self.assertEqual(resolve_edges._declared_requirements(self.root, manifests, "uv"),
+        self.assertEqual(self._declared(manifests),
                          ["PySide6", "dearpygui >= 2.3", "pytest-qt", "pyvo", "requests>=2"])
 
     def test_requirements_use_pips_continuations_and_ignore_file_options_and_invalid_lines(self):
@@ -640,7 +647,7 @@ class PreparedEnvironmentTests(unittest.TestCase):
             "httpx[http2]==0.27 ; python_version >= '3.10' \\\n    --hash=sha256:abc\n"
             "attrs==24.2.0 --hash=sha256:def\n-r other.txt\nthing==not a version\n"
             "url@file:vendor/pkg.whl\n-e ./src\n", encoding="utf-8")
-        self.assertEqual(resolve_edges._declared_requirements(self.root, ["requirements.txt"], "uv"),
+        self.assertEqual(self._declared(["requirements.txt"]),
                          ["attrs==24.2.0", 'httpx[http2]==0.27; python_version >= "3.10"'])
 
     def test_uv_is_daodan_s_pin_checked_against_its_release_and_never_the_path_s(self):
@@ -722,7 +729,7 @@ class PreparedEnvironmentTests(unittest.TestCase):
 
         with mock.patch.object(engine_tools, "shared_cache_dir", return_value=self.cache), \
                 mock.patch.object(subprocess, "run", side_effect=export):
-            requirements = resolve_edges._declared_requirements(self.root, ["pyproject.toml", "uv.lock"], "uv")
+            requirements = self._declared(["pyproject.toml", "uv.lock"], uv_options=engine_tools.uv_options())
         self.assertEqual(requirements, ["httpx==0.27.2"])
         [command] = exported
         self.assertEqual(command[:2], ["export", "--frozen"])
@@ -730,99 +737,86 @@ class PreparedEnvironmentTests(unittest.TestCase):
         self.assertEqual(command[-3:], self.own)
 
     def test_a_package_without_a_wheel_is_a_failure_naming_it_and_nothing_is_built(self):
-        """`--only-binary :all:` on every install: uv builds no source distribution and runs none of its code. A
-        package that has no wheel is not installed; the environment records it with uv's words."""
+        """`--only-binary :all:` on every container install (`python_prep.prepare`): uv builds no source distribution
+        and runs none of its code. A package that has no wheel is recorded with uv's words."""
+        from daodan.core.indexers import python_prep
+
         def refused(command, **kwargs):
-            done = self.run_uv(command, **kwargs)
+            if command[1] == "venv":
+                Path(command[3]).mkdir(parents=True, exist_ok=True)
+                return subprocess.CompletedProcess(command, 0, "", "")
             if command[1:3] == ["pip", "install"]:
                 self.assertIn(":all:", command[command.index("--only-binary") + 1:][:1])
                 if "-r" in command or "fastapi==0.115.0" in command:
                     return subprocess.CompletedProcess(command, 1, "", "  x No solution found\n  hint: Wheels are "
                                                        "required for `fastapi` because building from source is "
                                                        "disabled for all packages")
-            return done
+            return subprocess.CompletedProcess(command, 0, "[]", "")
 
-        with mock.patch.object(engine_tools, "shared_cache_dir", return_value=self.cache), \
-                mock.patch.object(engine_tools, "uv_binary", return_value=Path("uv")), \
-                mock.patch.object(subprocess, "run", side_effect=refused):
-            environment = resolve_edges.python_environment(self.root, self.names)
-        built = json.loads((environment / "daodan-environment.json").read_text(encoding="utf-8"))
-        self.assertEqual(built["installed"], 3)
+        inputs = engine_tools.python_inputs(self.root, resolve_edges.python_manifests(self.root, self.names))
+        with mock.patch.object(subprocess, "run", side_effect=refused):
+            built = python_prep.prepare(
+                self.root, inputs["manifests"], "uv", self.cache / "venv",
+                self.cache / "env.json", self.cache / "meta.json", requirements=inputs["requirements"],
+            )
         self.assertEqual(built["failed"], [{"requirement": "fastapi==0.115.0", "cause": "x No solution found hint: "
                                             "Wheels are required for `fastapi` because building from source is "
                                             "disabled for all packages"}])
 
-    def test_the_environment_is_built_once_outside_the_project_from_wheels(self):
-        before = sorted(path.relative_to(self.root).as_posix() for path in self.root.rglob("*"))
-        first = self.prepare()
-        self.assertTrue(first.is_relative_to(self.cache / "python"))
-        install = next(command for command in self.commands if command[:2] == ["pip", "install"])
-        self.assertIn("--only-binary", install)
-        self.assertEqual(sorted(path.relative_to(self.root).as_posix() for path in self.root.rglob("*")), before)
-        count = len(self.commands)
-        self.assertEqual(self.prepare(), first)
-        self.assertEqual(len(self.commands), count)
-
-    def test_changed_manifests_build_another_environment_and_none_declared_builds_none(self):
-        first = self.prepare()
-        (self.root / "api/requirements.txt").write_text("fastapi==0.116.0\n", encoding="utf-8")
-        self.assertNotEqual(self.prepare(), first)
-        self.assertIsNone(resolve_edges.python_environment(self.root, ["api/app.py"]))
-
     def test_a_python_the_project_states_is_the_one_uv_resolves_for_its_environment(self):
-        """The Python the run's folder states where Daodan's interpreter is not one it admits: uv resolves the
-        statement as `uv sync` does (an installed Python that matches, else its download) into another
-        environment, which a project that declares no package gets too. What uv cannot provide fails with its
-        words."""
-        own = self.prepare()
+        """The Python a newer-syntax file states (`languages.python_newer`): uv resolves the statement as `uv sync`
+        does (an installed Python that matches, else its download) into a cached interpreter-only environment in the
+        shared directory, without touching the project. What uv cannot provide fails with its words."""
+        before = sorted(path.relative_to(self.root).as_posix() for path in self.root.rglob("*"))
+        self.assertIsNone(resolve_edges.python_environment(""))
         stated = self.prepare(">=3.14,<4.0")
-        self.assertNotEqual(stated, own)
+        self.assertTrue(stated.is_relative_to(self.cache / "python"))
+        self.assertEqual(sorted(path.relative_to(self.root).as_posix() for path in self.root.rglob("*")), before)
         self.assertEqual([command for command in self.commands if command[0] == "venv"][-1],
                          ["venv", str(stated), "--python", ">=3.14,<4.0", *self.own])
+        count = len(self.commands)
         self.assertEqual(self.prepare(">=3.14,<4.0"), stated)
-        bare = self.prepare("3.14", ["api/app.py"])
-        self.assertTrue(bare.is_relative_to(self.cache / "python"))
-        self.assertEqual(self.commands[-1], ["venv", str(bare), "--python", "3.14", *self.own])  # nothing to install
+        self.assertEqual(len(self.commands), count)
+        bare = self.prepare("3.14")
+        self.assertNotEqual(bare, stated)
+        self.assertEqual(self.commands[-1], ["venv", str(bare), "--python", "3.14", *self.own])
+        self.assertEqual({cwd and Path(cwd) for cwd in self.cwds}, {self.cache / "python"})
         self.refused = "error: No interpreter found for Python 3.99 in managed installations or search path"
         with self.assertRaisesRegex(subprocess.SubprocessError, "uv could not provide Python 3.99: error: No interp"):
             self.prepare("3.99")
 
     def test_what_an_interpreter_would_run_from_the_environment_is_removed_before_uv_starts_it(self):
-        """AGENTS.md: the project's code never runs on the host. uv starts the environment's interpreter at each
-        install (`-I`: with `site`), the analyzers to ask it its paths: a `.pth` file's import lines and
-        `sitecustomize`, which a wheel may install, would run. They are removed before each install and after the
-        last, and from an environment built before, when it is used again; the folders a `.pth` file names stay.
-        uv runs outside the project: a configuration of the project's (a mirror for the interpreter it downloads)
-        is not read."""
-        seen, run = [], self.run_uv
+        """In the container venv (`python_prep.prepare`), `.pth` import lines and `sitecustomize` are stripped before
+        each install and after the last while keeping folder paths."""
+        from daodan.core.indexers import python_prep
+        seen = []
 
         def installed(command, **kwargs):
-            done = run(command, **kwargs)
+            if command[1] == "venv":
+                Path(command[3]).mkdir(parents=True, exist_ok=True)
+                return subprocess.CompletedProcess(command, 0, "", "")
             if command[1:3] != ["pip", "install"]:
-                return done
+                return subprocess.CompletedProcess(command, 0, "[]", "")
             site = Path(command[command.index("--python") + 1]) / "lib/python3.13/site-packages"
             seen.append({path.name: path.read_text(encoding="utf-8") for path in site.glob("*")})
-            if "-r" in command:  # the whole list fails: one at a time
+            if "-r" in command:
                 return subprocess.CompletedProcess(command, 1, "", "no wheel for one")
             site.mkdir(parents=True, exist_ok=True)
             (site / "mark.pth").write_text("import mark_hook\n# a note\nextra\n\timport kept\n", encoding="utf-8")
             (site / "sitecustomize.py").write_text("import mark_hook\n", encoding="utf-8")
-            return done
+            return subprocess.CompletedProcess(command, 0, "", "")
 
-        self.run_uv = installed
-        environment = self.prepare()
+        inputs = engine_tools.python_inputs(self.root, resolve_edges.python_manifests(self.root, self.names))
+        venv = self.cache / "venv"
+        with mock.patch.object(subprocess, "run", side_effect=installed):
+            python_prep.prepare(
+                self.root, inputs["manifests"], "uv", venv,
+                self.cache / "env.json", self.cache / "meta.json", requirements=inputs["requirements"],
+            )
         inert = {"mark.pth": "# a note\nextra\n\timport kept\n"}
-        self.assertEqual(seen, [{}, {}, inert, inert, inert])  # the list, then its four requirements one at a time
-        site = environment / "lib/python3.13/site-packages"
+        self.assertEqual(seen, [{}, {}, inert, inert, inert])
+        site = venv / "lib/python3.13/site-packages"
         self.assertEqual({path.name: path.read_text(encoding="utf-8") for path in site.iterdir()}, inert)
-        (site / "mark.pth").write_text("﻿import old\nkept\n", encoding="utf-8")  # an environment built before
-        (site / "sitecustomize").mkdir()
-        self.run_uv = run
-        self.assertEqual(self.prepare(), environment)
-        self.assertEqual({path.name: path.read_text(encoding="utf-8") for path in site.iterdir()},
-                         {"mark.pth": "kept\n"})
-        self.assertEqual({cwd and Path(cwd) for cwd in self.cwds}, {self.cache / "python"})
-        self.assertEqual({tuple(command[-3:]) for command in self.commands}, {tuple(self.own)})
 
 
 class MultiLanguageTests(unittest.TestCase):
