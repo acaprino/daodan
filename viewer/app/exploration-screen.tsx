@@ -60,7 +60,7 @@ export function ExplorationScreen() {
   const none = dialogue.messages.length === 0;
   const chat = <Column pad="lg" gap="md" fill data-selectable="">
     <Chat label="Conversazione con l’esplorazione" assistantName="Esplorazione" messages={messages}
-      placeholder="Scrivi all’esplorazione: un’indicazione, un dato che le serve"
+      placeholder="Scrivi all’esplorazione: un’indicazione"
       onSend={text => { void model.tellExplorer({ say: text }); }}
       onAnswerInquiry={(_, inquiry, answer) => { void model.tellExplorer({ ask: inquiry.id, value: answer.kind === 'text' ? answer.text : answer.values[0] ?? null }); }}
       onSkipInquiry={(_, inquiry) => { void model.tellExplorer({ ask: inquiry.id, value: null }); }}

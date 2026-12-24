@@ -12,7 +12,7 @@ import {
 } from './commands.ts';
 import type { Changes } from './changes.ts';
 import type { CommandDraft, EnvDraft } from './commands.ts';
-import { behind, joined, NO_DIALOGUE } from './dialogue.ts';
+import { behind, joined, NO_DIALOGUE, secretAsk } from './dialogue.ts';
 import { groupKey, repliedWords, replyBody } from './egress.ts';
 import type { Reply } from './egress.ts';
 import { engineDestination, isAsking, isLocalHarness, needsEndpoint, NEW_PROFILE, NO_ENGINE, selectedAnalysisProfile } from './engine.ts';
@@ -1080,8 +1080,13 @@ export function createModel(host: Host) {
     dialogueRead = undefined;
   }
   // The person's answer to a request of the exploration (`value` null: no answer), or what they write to it; one at a time.
+  // What they write is kept as written: while a secret is asked it is not sent, since the value belongs in the field that hides it.
   async function tellExplorer(body: { ask: string; value: string | null } | { say: string }): Promise<boolean> {
     if (now.dialogueBusy) return false;
+    if ('say' in body && secretAsk(now.dialogue)) {
+      say('Scrivi il valore nel campo che lo nasconde: qui resterebbe leggibile.', 'error');
+      return false;
+    }
     set({ dialogueBusy: 'ask' in body ? body.ask : 'say' });
     try {
       applyState(await post<AppState>('/api/app/dialogue', body));

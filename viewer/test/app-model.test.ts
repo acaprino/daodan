@@ -1527,3 +1527,21 @@ test('a second Enter on a secret sends nothing until the conversation has been r
   assert.equal(await first, true);
   assert.deepEqual([now().dialogueBusy, now().dialogue.messages.map(message => message.state)], ['', ['answered']]);
 });
+
+test('while a secret is asked, what is written in the field of the chat is not sent: it would stay readable', async () => {
+  let waits = true;
+  const state = () => ({ ...ready, dialogue: talk(2, waits ? ['t-1'] : []) });
+  const { model, sources, asked, said } = setup({ '/api/app/dialogue': call => (call.init?.method === 'POST' ? state()
+    : { token: 't', next: 2, messages: [secret], asks: [{ id: 't-1', state: waits ? 'waiting' : 'answered' }] }) });
+  const sent = () => asked('/api/app/dialogue').filter(call => call.init?.method === 'POST').map(call => call.body);
+  model.start();
+  sources[0].send('app', state());
+  await turn();
+  assert.equal(await model.tellExplorer({ say: 'scritto nel campo sbagliato' }), false);
+  assert.deepEqual([sent(), said().at(-1)], [[], 'Scrivi il valore nel campo che lo nasconde: qui resterebbe leggibile.']);
+  waits = false;
+  sources[0].send('app', state());
+  await turn();
+  assert.equal(await model.tellExplorer({ say: 'Prova Report' }), true);  // an indication, once nothing hidden is asked
+  assert.deepEqual(sent(), [{ say: 'Prova Report' }]);
+});

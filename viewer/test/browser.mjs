@@ -1122,6 +1122,35 @@ try {
       { path, protect: true }, { path, protect: false }, { forget: true }]);
     await phone.context().close();
   }
+  // The conversation of an exploration: what it asks waits in a card of its own, and a secret is typed in the field that hides it. What is
+  // written meanwhile in the field of the chat would stay readable: it is not sent, and the person is told where the value goes.
+  {
+    const at = '2026-12-18T07:30:00+00:00', sent = [];
+    const secret = (n, question) => ({ n, at, from: 'explorer', kind: 'ask', text: question, id: `t-${n}`, state: 'waiting', ask: { kind: 'secret', question } });
+    const talk = { token: 't', next: 3, messages: [{ n: 1, at, from: 'explorer', kind: 'update', text: 'L’avvio di api si è fermato.' }, secret(2, 'Valore di SHOP_JWT_SECRET per api')] };
+    const summary = () => ({ token: talk.token, next: talk.next, waiting: talk.messages.filter(one => one.state === 'waiting').map(one => one.id) });
+    const tab = await opened(browser, { width: 1280 });
+    await tab.addInitScript(stream, { ...fresh, dialogue: summary() });
+    await tab.route('**/api/app/dialogue*', route => {
+      if (route.request().method() !== 'POST') return route.fulfill({ json: { ...talk, asks: talk.messages.filter(one => one.id).map(({ id, state }) => ({ id, state })) } });
+      const body = route.request().postDataJSON();
+      sent.push(body);
+      for (const one of talk.messages) if (one.id === body.ask) one.state = body.value === null ? 'declined' : 'answered';
+      return route.fulfill({ json: { ...fresh, dialogue: summary() } });
+    });
+    await tab.goto('http://daodan.test/app/?token=test');
+    await tab.getByRole('navigation', { name: 'Viste', exact: true }).getByRole('button', { name: /^Esplorazione/ }).click();
+    const screen = tab.getByRole('main', { name: 'Esplorazione', exact: true });
+    const card = screen.getByRole('region', { name: 'Dato riservato chiesto dall’esplorazione', exact: true });
+    const message = screen.getByRole('textbox', { name: 'Messaggio', exact: true });
+    await card.getByLabel('Valore di SHOP_JWT_SECRET per api', { exact: true }).waitFor();
+    assert.equal(await message.getAttribute('placeholder'), 'Scrivi all’esplorazione: un’indicazione');  // it asks for no value
+    await message.fill('scritto nel campo sbagliato');
+    await message.press('Enter');
+    await tab.getByRole('status', { name: 'Notifiche', exact: true }).getByText('Scrivi il valore nel campo che lo nasconde: qui resterebbe leggibile.', { exact: true }).waitFor();
+    assert.deepEqual([sent, await screen.getByText('scritto nel campo sbagliato', { exact: true }).count()], [[], 0]);
+    await tab.context().close();
+  }
   // ticket 22: the graph
   {
     const tab = name => page.getByRole('navigation', { name: 'Viste', exact: true }).getByRole('button', { name: new RegExp(`^${name}`) });
