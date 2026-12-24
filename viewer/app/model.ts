@@ -179,7 +179,9 @@ export function createModel(host: Host) {
       kept = { ...kept, analysisStage: kept.runId && kept.analysisStage !== REPOSITORY ? first ?? REPOSITORY : kept.analysisStage,
         runId: c.run_id, ...OF_THE_RUN, graphDepth: kept.graphDepth === 'near' ? 'all' : kept.graphDepth };  // no part of a graph nobody asked it of
     }
-    if (!c && kept.runId) kept = { ...kept, runId: '', codeFile: '', codeLine: 0 };
+    if (!c && kept.runId) kept = { ...kept, runId: '', ...OF_THE_RUN };
+    // What asked in a protected file names its hosts and its commands: once the file is no longer in view `save` writes what is kept.
+    if (before && ctx({ server: before })?.protected && ctx({ server: before })?.run_id !== c?.run_id) kept = { ...kept, requestsClosed: [] };
     if (now.selecting && !choosing && found.job?.state !== 'preparing') {  // until the choice is answered, a frame is of what was before it
       patch.selecting = false;
       if (c && found.job?.state === 'ready') {
@@ -1070,9 +1072,11 @@ export function createModel(host: Host) {
   async function readDialogue(): Promise<void> {
     try {
       for (let wanted = unread(); wanted; wanted = unread()) {
+        const run = ctx(now)?.run_id;
         const page = await get<DialoguePage>(`/api/app/dialogue?after=${wanted.after}`);
         // Asked for a conversation no longer in view, or no longer from there: dropped, as the answers for another run are.
-        if (unread()?.after === wanted.after) set({ dialogue: joined(now.dialogue, page) });
+        // The run too: the conversation of the project that took its place is read from the same place, its start.
+        if (unread()?.after === wanted.after && ctx(now)?.run_id === run) set({ dialogue: joined(now.dialogue, page) });
       }
     } catch (error) {
       say(causeOf(error), 'error');

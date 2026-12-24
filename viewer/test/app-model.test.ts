@@ -1501,6 +1501,23 @@ test('the conversation goes with the run it is of: a file opened after it shows 
   assert.deepEqual(texts(), []);
 });
 
+test('a page of the conversation that arrives late is not taken for the one of the project that took its place', async () => {
+  const said = (text: string) => ({ n: 1, at: '', from: 'explorer', kind: 'update', text });
+  const pages: ((page: unknown) => void)[] = [];
+  const { model, sources, now } = setup({ '/api/app/dialogue': () => new Promise(resolve => { pages.push(resolve); }) });
+  const texts = () => now().dialogue.messages.map(message => message.text);
+  model.start();
+  sources[0].send('app', { ...ready, dialogue: talk(2) });  // the reading of this conversation starts from 0 and is still to come
+  await turn();
+  sources[0].send('app', { ...ready, context: { ...context, run_id: 'r2' }, dialogue: { token: 'u', next: 2, waiting: [] } });  // another project, read from 0 too
+  pages[0]({ token: 't', next: 2, messages: [said('Password per entrare in shop')], asks: [] });
+  await turn();
+  assert.deepEqual(texts(), []);
+  pages[1]({ token: 'u', next: 2, messages: [said('Passo di altro')], asks: [] });
+  await turn();
+  assert.deepEqual(texts(), ['Passo di altro']);
+});
+
 test('of a file that a password protects, nothing that names its things is written in the storage of the browser', () => {
   const looked = { graphRoot: 'module:billing', graphSearch: 'billing', graphOpen: ['module:billing'], graphAround: ['module:billing'], graphProfile: 'prod-eu',
     treeSelected: 'billing', treeOpen: { billing: true }, chosen: { find_entry_points: { path: 'billing' } }, codeFile: 'billing/pay.ts', codeLine: 7,
@@ -1514,6 +1531,15 @@ test('of a file that a password protects, nothing that names its things is writt
     assert.deepEqual([now().kept.graphRoot, now().kept.codeLine, keptNow().screen, keptNow().runId], ['module:billing', 7, 'graph', 'file-1']);
     // A search on the stored text, which has no grammar to read here: every name above holds one of these words.
     assert.equal(/billing|prod-eu|ada|"codeLine":7/.test(JSON.stringify(keptNow())), !locked);
+    // Once another project, or none, is in view the storage is written as of any project: nothing of the protected file is
+    // left to write. What asked in a file without a password is kept, as it is for any project.
+    for (const next of [{ ...context, run_id: 'own-1' }, null]) {
+      model.keep(looked);
+      sources[0].send('app', { ...none, context: { ...context, opened_file: 'sent.daodan', run_id: 'file-1', protected: locked } });
+      sources[0].send('app', { ...none, context: next });
+      assert.equal(/billing|prod-eu|ada|"codeLine":7/.test(JSON.stringify(keptNow())), !locked, String(next?.run_id));
+      assert.equal(/prod-eu|"codeLine":7/.test(JSON.stringify(keptNow())), false);
+    }
   }
 });
 
