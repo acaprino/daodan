@@ -24,6 +24,8 @@ import logging
 import os
 import re
 import sqlite3
+import time
+import unicodedata
 from collections.abc import Callable, Iterable
 
 from daodan.core import commands, dynamic, egress, vault
@@ -39,7 +41,9 @@ PASSWORDS = 3  # tries for the vault's password
 STOPPED = ("app_not_started", "not_ready", "port_not_declared")  # the gaps that end with what the program printed
 # A log line has no grammar. The usual form of a variable's name in it: capitals, with a low line at least.
 VARIABLE = re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b")
+BUSY = 2  # seconds a vault's file that another program holds is read again
 ENOUGH = "Basta così"
+SHUT = "La cassaforte resta chiusa: i valori che dai valgono solo per questa analisi."
 KEPT = "Il valore va solo al programma avviato: Daodan non lo dà mai all’IA e non lo scrive nella conversazione."
 # Why a value is asked before the first run.
 OWN = "Hai scelto di scriverlo tu e non ha ancora un valore."
@@ -132,16 +136,28 @@ def chosen(choices: list[dict] | None, start: dict, names: Iterable[str]) -> lis
 
 
 def _state() -> str:
-    """The vault's state, where a file that cannot be read is `unreadable`: it holds nothing back from the starts."""
-    try:
-        return vault.state()
-    except (OSError, ValueError):
-        return "unreadable"
+    """The vault's state, where a file that cannot be read is `unreadable`: it holds nothing back from the starts. A
+    file another program holds for an instant (a backup, a copy) is read again for `BUSY` seconds; a damaged one is not."""
+    until = time.monotonic() + BUSY
+    while True:
+        try:
+            return vault.state()
+        except ValueError:
+            return "unreadable"
+        except OSError:
+            if time.monotonic() >= until:
+                return "unreadable"
+            time.sleep(ui_dialogue.POLL)
+
+
+def _typed(password: str) -> str:
+    """A password as the vault counts and compares it (`sealing.key_of`): an accent has more than one form."""
+    return unicodedata.normalize("NFC", password)
 
 
 def opened(talk: Talk) -> None:
-    """Open the vault with the password the person gives, or make it. Without one, or where its file cannot be read, what
-    the person gives is kept in this process alone, until the analysis ends."""
+    """Open the vault with the password the person gives, or make it. Where it stays closed, whatever the reason, the
+    chat says so once and what the person gives is kept in this process alone, until the analysis ends."""
     said = ""
     for _ in range(PASSWORDS):
         state = _state()  # at each try: the person can make the vault in the App while the chat asks for its password
@@ -149,7 +165,7 @@ def opened(talk: Talk) -> None:
             return
         if state == "unreadable":
             talk.say("Daodan non riesce a leggere la cassaforte: i valori che dai valgono solo per questa analisi.")
-            break
+            return vault.only_here()
         if state == "locked":
             password = talk.password("open", "Password della cassaforte di Daodan",
                                      said or "Contiene i valori che hai già dato. Daodan non la conserva.")
@@ -159,24 +175,51 @@ def opened(talk: Talk) -> None:
                 "caratteri. Se la perdi, dovrai reinserirli. Se non rispondi, valgono solo per questa analisi."))
         if password is None:
             break
-        if state == "none" and len(password) < vault.LEAST_PASSWORD:
-            said = f"Servono almeno {vault.LEAST_PASSWORD} caratteri."
-        elif state == "none" and talk.password("again", "Ripeti la password della cassaforte",
-                                               "Così un errore di battitura si vede subito.") != password:
-            said = "Le due password non sono uguali. Riprova."
-        else:
-            try:
-                vault.unlock(password)
-                return commands.into_vault()
-            except vault.WrongPassword:
-                said = "La password non apre la cassaforte. Riprova."
+        if state == "locked" and _state() == "none":
+            said = ""
+            continue  # set aside in the App while the chat asked: the answer is a new password, to be written twice
+        if state == "none":
+            if len(_typed(password)) < vault.LEAST_PASSWORD:
+                said = f"Servono almeno {vault.LEAST_PASSWORD} caratteri."
+                continue
+            again = talk.password("again", "Ripeti la password della cassaforte", "Così un errore di battitura si vede subito.")
+            if again is None:
+                break
+            if _typed(again) != _typed(password):
+                said = "Le due password non sono uguali. Riprova."
+                continue
+        try:
+            vault.unlock(password)
+        except vault.WrongPassword:
+            said = "La password non apre la cassaforte. Riprova."
+            continue
+        except (ValueError, OSError, MemoryError) as error:  # a full disk, no memory for the key, a file replaced meanwhile
+            logger.warning("the vault is not opened: %s", type(error).__name__)
+            break
+        try:
+            commands.into_vault()
+        except OSError as error:  # what the plain files hold stays there, for the next opening
+            logger.warning("the plain files are not moved into the vault: %s", type(error).__name__)
+        return
+    talk.say(SHUT)
     vault.only_here()
 
 
-def keep(project: str, choices: list[dict] | None, start: dict, values: dict[str, str]) -> list[dict]:
+def keep(talk: Talk, project: str, choices: list[dict] | None, start: dict, values: dict[str, str]) -> list[dict]:
     """Keep what the person wrote for `start`, and its choice where the person already chose what to run. The choices
-    of this analysis, with it."""
-    commands.set_env_values(project, [{"kind": "starts", "root": dynamic.slot(start)[0], "values": values}])
+    of this analysis, with it. A vault that can no longer be written stops nothing: the chat says so, and what it held
+    stays in this process with the new values."""
+    entry = [{"kind": "starts", "root": dynamic.slot(start)[0], "values": values}]
+    try:
+        commands.set_env_values(project, entry)
+    except (OSError, vault.Locked) as error:
+        logger.warning("the vault is not written: %s", type(error).__name__)
+        held = vault.read()
+        talk.say(SHUT)
+        vault.only_here()
+        with vault.changed() as content:
+            content.update(held)
+        commands.set_env_values(project, entry)
     if (saved := commands.chosen(project)) is not None:
         try:
             commands.choose(project, chosen(saved, start, values))
@@ -286,7 +329,7 @@ def explore(run: Callable[[list[dict], list[dict] | None], dict], record: dict, 
                     values[name] = value
             if values:
                 opened(talk)
-                choices = keep(project, choices, start, values)
+                choices = keep(talk, project, choices, start, values)
         seen = last = run(picks, choices)
         for _ in range(ROUNDS):
             if seen["state"] != "ran" or last["state"] != "ran" or talk.silent:
@@ -304,7 +347,7 @@ def explore(run: Callable[[list[dict], list[dict] | None], dict], record: dict, 
                     values = {}
                 if values:
                     opened(talk)
-                    choices = keep(project, choices, start, values)
+                    choices = keep(talk, project, choices, start, values)
                     answered.append(start)
             if not answered:
                 break

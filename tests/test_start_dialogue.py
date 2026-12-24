@@ -289,3 +289,102 @@ def test_the_first_question_of_an_analysis_starts_its_conversation(person):
     assert {"Valore di SHOP_TOKEN per api", "Valore di SHOP_JWT_SECRET per api"} <= set(texts)
 
 
+ASKED_FIRST = [{**START, "env": {"SHOP_TOKEN": dynamic.USER_ENV}}]  # a name with no value: with a closed vault, its password is asked first
+
+
+@pytest.mark.parametrize("answers", [["not this", "nor this", "nor that"], [None]])
+def test_a_vault_that_stays_closed_is_said_once_with_what_becomes_of_the_value(person, answers):
+    vault.close()
+    vault.unlock("long enough")
+    vault.close()
+    person.answers = [*answers, "early", "jwt-value"]
+    _, _, given = play(person, [stopped("SHOP_JWT_SECRET"), READY], ASKED_FIRST)
+    assert said(person).count(SHUT) == 1 and vault.state() == "memory"
+    assert given[1] == ({"SHOP_TOKEN", "SHOP_JWT_SECRET"}, {"SHOP_TOKEN": "early", "SHOP_JWT_SECRET": "jwt-value"})
+
+
+def test_two_new_passwords_that_never_agree_leave_the_vault_closed_and_the_chat_says_so(person):
+    vault.close()
+    person.answers = ["early", *["long enough", "another one"] * start_dialogue.PASSWORDS]
+    _, _, given = play(person, [READY], ASKED_FIRST)
+    assert said(person).count(SHUT) == 1 and not vault.path().exists() and given[0][1] == {"SHOP_TOKEN": "early"}
+
+
+def test_who_does_not_repeat_the_new_password_is_not_asked_it_again(person):
+    vault.close()
+    person.answers = ["early", "long enough", None]
+    play(person, [READY], ASKED_FIRST)
+    assert passwords(person) == [None, "new", "again"] and said(person) == [SHUT]
+
+
+def test_a_new_password_is_counted_as_the_vault_counts_it(person):
+    vault.close()
+    apart = "e\u0301" * (vault.LEAST_PASSWORD // 2)  # four letters with their accents apart: eight code points, four characters (NFC)
+    person.answers = ["early", apart, apart, "long enough", "long enough"]
+    _, _, given = play(person, [READY], ASKED_FIRST)
+    assert passwords(person) == [None, "new", "new", "new", "again"] and vault.state() == "open"
+    assert person.asked[2][3] == f"Servono almeno {vault.LEAST_PASSWORD} caratteri." and given[0][1] == {"SHOP_TOKEN": "early"}
+
+
+@pytest.mark.parametrize("new", ["short", "long enough"])
+def test_a_vault_set_aside_while_the_chat_asks_for_its_password_has_a_new_one_written_twice(person, new):
+    vault.close()
+    vault.unlock("the one forgotten")
+    vault.close()
+
+    def set_aside():  # «Password dimenticata» in the App, then an answer to the question still waiting in the chat
+        vault.restart()
+        return new
+    person.answers = [set_aside, "long enough", "long enough", "early"]
+    _, _, given = play(person, [READY], ASKED_FIRST)
+    assert passwords(person) == ["open", "new", "again", None] and vault.state() == "open"
+    assert given == [({"SHOP_TOKEN"}, {"SHOP_TOKEN": "early"})]
+
+
+@pytest.mark.parametrize("error", [MemoryError("Not enough memory to derive key"), PermissionError(13, "refused")])
+def test_a_vault_that_cannot_be_opened_stops_no_start(person, monkeypatch, error):
+    def refuse(password):
+        raise error
+    vault.close()
+    monkeypatch.setattr(vault, "unlock", refuse)
+    person.answers = ["jwt-value", "long enough", "long enough"]
+    seen, _, given = play(person, [stopped("SHOP_JWT_SECRET"), READY])
+    assert seen["apps"][0]["state"] == "ready" and given[1][1] == {"SHOP_JWT_SECRET": "jwt-value"}
+    assert said(person).count(SHUT) == 1
+
+
+def test_a_vault_that_cannot_be_written_stops_no_start_and_keeps_here_what_it_held(person, monkeypatch):
+    vault.close()
+    vault.unlock("long enough")
+    commands.set_env_values(person.project, [{"kind": "starts", "root": "api", "values": {"SHOP_REGION": "eu"}}])
+
+    def full(*parts):
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(vault, "_write", full)
+    person.answers = ["jwt-value"]
+    seen, _, given = play(person, [stopped("SHOP_JWT_SECRET"), READY])
+    assert seen["apps"][0]["state"] == "ready" and said(person).count(SHUT) == 1
+    assert given[1][1] == {"SHOP_REGION": "eu", "SHOP_JWT_SECRET": "jwt-value"}
+
+
+def test_a_vault_another_program_holds_for_an_instant_keeps_its_key_and_gets_the_value(person, monkeypatch):
+    vault.close()
+    vault.unlock("long enough")
+    commands.set_env_values(person.project, [{"kind": "starts", "root": "api", "values": {"SHOP_REGION": "eu"}}])
+    state, busy = vault.state, []
+
+    def read():
+        if busy:
+            busy.clear()
+            raise PermissionError(13, "the file is in use")  # a backup, a copy, an antivirus
+        return state()
+    monkeypatch.setattr(vault, "state", read)
+
+    def given_while_busy():
+        busy.append(True)
+        return "jwt-value"
+    person.answers = [given_while_busy]
+    _, _, given = play(person, [stopped("SHOP_JWT_SECRET"), READY])
+    both = {"SHOP_REGION": "eu", "SHOP_JWT_SECRET": "jwt-value"}
+    assert given[1][1] == both and vault.state() == "open"
+    assert commands.env_values(person.project)[commands.env_slot_key("starts", "api")] == both
