@@ -111,7 +111,10 @@ the same server as a stdio command: `daodan mcp --project <folder>`.
 4. When a container step asks for a host that is not a package registry or a toolchain download host, the App holds
    the connection and asks you. `once` and `no` apply to this analysis. `always` and `block` are kept for the project
    ([ADR](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)).
-5. Explore the graph and follow a flow to its source. Open the [project history](surfaces.md#read-a-projects-history)
+5. When an app needs a variable or a login that only you have, Daodan asks for it in **Esplorazione**. Use a test account.
+   No model sees your answers. [One file, opened by a password you choose](../reference/configuration.md#the-vault),
+   keeps them for the next analysis.
+6. Explore the graph and follow a flow to its source. Open the [project history](surfaces.md#read-a-projects-history)
    to see which steps ran for that revision. Check the [observed steps and gaps](../concepts/gaps.md#reading-a-trace-in-the-app-or-mcp)
    before concluding that a request completed.
 

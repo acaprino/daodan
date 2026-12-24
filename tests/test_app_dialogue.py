@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from daodan.core import app, egress
+from daodan.core import app, commands, egress, vault
 from daodan.core.dynamic import ui_dialogue
 
 
@@ -16,6 +16,7 @@ def served(tmp_path, monkeypatch):
     monkeypatch.setenv("DAODAN_ANSWERS", "app")
     one = app.App.__new__(app.App)
     monkeypatch.setattr(one, "_project", lambda context=None: "demo", raising=False)
+    monkeypatch.setattr(one, "_new_password", None, raising=False)
     monkeypatch.setattr(one, "state", lambda query: {"dialogue": ui_dialogue.summary("demo")}, raising=False)
     return one
 
@@ -28,6 +29,11 @@ def _waiting(served):
             return page, asks[0]["id"]
         time.sleep(0.05)
     raise AssertionError("the request never reached the route")
+
+
+def test_no_attribute_of_the_app_hides_a_method_of_the_same_name(tmp_path):
+    one = app.App(tmp_path / "work", {})
+    assert [name for name in vars(one) if callable(getattr(app.App, name, None))] == []
 
 
 def test_a_request_of_the_exploration_is_answered_through_the_routes(served):
@@ -55,3 +61,63 @@ def test_a_secret_answered_through_the_routes_reaches_the_exploration_and_is_nev
         asking.join(10)
         assert got == {"state": "answered", "value": "s3greta"}
         assert "s3greta" not in str(served.dialogue({"after": "0"}))
+
+
+@pytest.fixture
+def closed(served, tmp_path, monkeypatch):
+    """The App with a vault, closed, whose password is `long enough`."""
+    monkeypatch.setattr(commands, "shared_cache_dir", lambda: tmp_path)
+    monkeypatch.setattr(vault, "COST", {"n": 2**4, "r": 8, "p": 1})
+    monkeypatch.setattr(served, "service", None, raising=False)
+    monkeypatch.setattr(served, "context", None, raising=False)
+    monkeypatch.setattr(served, "_commands_rev", 0, raising=False)
+    monkeypatch.setattr(served, "_lock", threading.RLock(), raising=False)
+    monkeypatch.setattr(served, "_notify", lambda: None, raising=False)
+    monkeypatch.setattr(served, "state", lambda query: {"vault": served._vault_state()}, raising=False)
+    vault.close()
+    assert served.open_vault({"password": "long enough"})["vault"]["state"] == "open"
+    vault.close()
+    return served
+
+
+def test_the_password_opens_the_vault_of_the_app_and_a_wrong_one_does_not(closed):
+    with pytest.raises(ValueError, match="non apre"):
+        closed.open_vault({"password": "not this one"})
+    assert closed._vault_state()["state"] == "locked"
+    state = closed.open_vault({"password": "long enough"})["vault"]
+    assert state["state"] == "open" and state["path"].endswith(vault.FILE) and state["plain"] is False
+    assert "long enough" not in str(state)
+
+
+def test_a_vault_whose_password_is_lost_is_set_aside_only_when_asked(closed):
+    assert closed.open_vault({"restart": True})["vault"]["state"] == "none"
+    with pytest.raises(ValueError):
+        closed.open_vault({"password": "short"})
+
+
+def _passwords(closed, *asked):
+    """An analysis asks each password and the App's route answers it: the state of the App's vault after each."""
+    states = []
+    with ui_dialogue.conversation("demo") as talk:
+        for part, answer in asked:
+            got = {}
+            asking = threading.Thread(target=lambda: got.update(talk.ask(
+                {"kind": "secret", "question": "Password?", "password": part}, seconds=10)))
+            asking.start()
+            _, ask = _waiting(closed)
+            states.append(closed.dialogue_reply({"ask": ask, "value": answer})["vault"]["state"])
+            asking.join(10)
+            assert got["value"] == answer
+    return states
+
+
+def test_the_password_an_analysis_asked_opens_the_app_too(closed):
+    assert _passwords(closed, ("open", "not this one"), ("open", "long enough")) == ["locked", "open"]
+
+
+def test_the_password_chosen_in_an_analysis_makes_the_vault_open_in_the_app_too(closed):
+    closed.open_vault({"restart": True})
+    assert _passwords(closed, ("new", "long enough"), ("again", "a slip of the hand"), ("again", "long enough"),
+                      ("new", "chosen now"), ("again", "chosen now")) == ["none", "none", "none", "none", "open"]
+    vault.close()
+    assert closed.open_vault({"password": "chosen now"})["vault"]["state"] == "open"

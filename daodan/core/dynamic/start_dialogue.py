@@ -1,0 +1,295 @@
+"""What a start needs from the person, asked in the app's chat (`ui_dialogue`): the variables known to be missing before
+it runs, those the program names when it stops, and the user and the password of a login the exploration meets.
+
+`explore` runs the starts through `run` and asks between two runs, never while a container waits. A value is asked in the
+field that hides it, whatever it is, and goes where the values written in the App go: `commands.set_env_values` keeps it
+in the vault, the choice names it (`dynamic.USER_ENV`), the run delivers it and masks it. Where the App has not opened the
+vault its password is asked here (`opened`). No model is called here, none reads the chat, and nothing here returns a
+value: what follows the run sees the names alone.
+
+Which variables are asked is decided on names alone, for every project the same way:
+- before a start, the ones the person said they would write and did not, and the ones its manifests leave to the person;
+- after a stop, the ones the end of the program's own output names (`named`), where the project's code names them too.
+  The person picks among them, so a word that only looks like a variable costs a look and no value.
+
+shortcut: a variable the program does not name, or names in lower case only, is not asked; «Aggiungi variabile» in the
+App gives it. Read the project's declared variables instead when more than one project stops without naming one.
+
+Memory and CPU: no process is started here.
+"""
+from __future__ import annotations
+
+import logging
+import os
+import re
+import sqlite3
+from collections.abc import Callable, Iterable
+
+from daodan.core import commands, dynamic, egress, vault
+from daodan.core.container import LOGIN_PASSWORD, LOGIN_USER
+from daodan.core.dynamic import deployment, ui_dialogue
+from daodan.core.dynamic.recipe import Needs
+
+logger = logging.getLogger(__name__)
+
+ROUNDS = 5  # the most runs after the first: each one follows an answer of the person
+PASSWORDS = 3  # tries for the vault's password
+STOPPED = ("app_not_started", "not_ready", "port_not_declared")  # the gaps that end with what the program printed
+# A log line has no grammar. The usual form of a variable's name in it: capitals, with a low line at least.
+VARIABLE = re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b")
+ENOUGH = "Basta così"
+KEPT = "Il valore va solo al programma avviato: Daodan non lo dà mai all’IA e non lo scrive nella conversazione."
+
+
+def attended() -> bool:
+    """Whether a person reads the chat: the app's analyses. The flag that allows every host answers for the network
+    alone (`egress.flagged`)."""
+    return os.environ.get(egress.ANSWERS) == "app"
+
+
+class Talk:
+    """The questions of one analysis. The conversation starts with the first of them, so an analysis that asks nothing
+    leaves the earlier one to be read. A question nobody answers in time is the last."""
+
+    def __init__(self, project: str):
+        self.project, self.open, self.silent = project, False, False
+
+    def say(self, text: str) -> None:
+        if not self.open:
+            ui_dialogue.begin(self.project)
+            self.open = True
+        ui_dialogue.say(self.project, text)
+
+    def ask(self, need: dict) -> str | None:
+        if self.silent:
+            return None
+        answer = ui_dialogue.ask(self.project, need)
+        self.silent = answer["state"] not in ("answered", "declined")
+        return answer.get("value")
+
+    def secret(self, question: str, context: str = "") -> str | None:
+        return self.ask({"kind": "secret", "question": question, "context": f"{context}\n{KEPT}".strip()})
+
+    def password(self, part: str, question: str, context: str) -> str | None:
+        return self.ask({"kind": "secret", "question": question, "context": context, "password": part})
+
+    def end(self) -> None:
+        if self.open:
+            ui_dialogue.end(self.project)
+
+
+def missing(needs: Needs, start: dict) -> list[str]:
+    """The names known before the start to lack a value only the person has."""
+    folder = dynamic.slot(start)[0]
+    given = (start.get("image") or {}).get("env") or {}
+    written = needs.values(folder)
+    return [item["name"] for item in needs.variables(folder)["items"] if item["name"] not in given and (
+        item["name"] not in written if item["chosen"] == dynamic.USER_ENV
+        else not item["chosen"] and not item.get("left_out") and bool(item.get("manual")))]
+
+
+def named(text: str, known: Iterable[str], sources: Callable[[], Iterable[str]]) -> list[str]:
+    """The variables `text`, the end of a program's output, names: a `known` one, or a word with the form of a name
+    that the project's `sources` hold too. In the order of the text."""
+    known = set(known)
+    words = list(dict.fromkeys(re.findall(r"\w+", text)))  # a log line has no grammar
+    asked = {word for word in words if VARIABLE.fullmatch(word)} - known
+    found = set()
+    for source in sources() if asked else ():
+        found |= {word for word in asked - found if word in source}
+        if found == asked:
+            break
+    return [word for word in words if word in known or word in found]
+
+
+def chosen(choices: list[dict] | None, start: dict, names: Iterable[str]) -> list[dict]:
+    """`choices` where the exact words of `start` get `names` from the person."""
+    row = {"kind": "starts", "root": dynamic.slot(start)[0], "runner": start.get("runner"), "source": dynamic.source(start),
+           "declared_in": start.get("declared_in"), "argv": list(start["argv"]) if start.get("argv") else None}
+    held = next((one for one in choices or () if one.get("kind") == "starts" and dynamic._same(one, {**start, **row})), None)
+    kept = held or row
+    return [*(one for one in choices or () if one is not held),
+            {**kept, "argv": row["argv"], "env": {**(kept.get("env") or {}), **dict.fromkeys(names, dynamic.USER_ENV)}}]
+
+
+def _state() -> str:
+    """The vault's state, where a file that cannot be read is `unreadable`: it holds nothing back from the starts."""
+    try:
+        return vault.state()
+    except (OSError, ValueError):
+        return "unreadable"
+
+
+def opened(talk: Talk) -> None:
+    """Open the vault with the password the person gives, or make it. Without one, or where its file cannot be read, what
+    the person gives is kept in this process alone, until the analysis ends."""
+    said = ""
+    for _ in range(PASSWORDS):
+        state = _state()  # at each try: the person can make the vault in the App while the chat asks for its password
+        if state in ("open", "memory"):
+            return
+        if state == "unreadable":
+            talk.say("Daodan non riesce a leggere la cassaforte: i valori che dai valgono solo per questa analisi.")
+            break
+        if state == "locked":
+            password = talk.password("open", "Password della cassaforte di Daodan",
+                                     said or "Contiene i valori che hai già dato. Daodan non la conserva.")
+        else:
+            password = talk.password("new", "Scegli la password della cassaforte di Daodan", said or (
+                f"Daodan terrà i valori che dai in un file cifrato con questa password: almeno {vault.LEAST_PASSWORD} "
+                "caratteri. Se la perdi, dovrai reinserirli. Se non rispondi, valgono solo per questa analisi."))
+        if password is None:
+            break
+        if state == "none" and len(password) < vault.LEAST_PASSWORD:
+            said = f"Servono almeno {vault.LEAST_PASSWORD} caratteri."
+        elif state == "none" and talk.password("again", "Ripeti la password della cassaforte",
+                                               "Così un errore di battitura si vede subito.") != password:
+            said = "Le due password non sono uguali. Riprova."
+        else:
+            try:
+                vault.unlock(password)
+                return commands.into_vault()
+            except vault.WrongPassword:
+                said = "La password non apre la cassaforte. Riprova."
+    vault.only_here()
+
+
+def keep(project: str, choices: list[dict] | None, start: dict, values: dict[str, str]) -> list[dict]:
+    """Keep what the person wrote for `start`, and its choice where the person already chose what to run. The choices
+    of this analysis, with it."""
+    commands.set_env_values(project, [{"kind": "starts", "root": dynamic.slot(start)[0], "values": values}])
+    if (saved := commands.chosen(project)) is not None:
+        try:
+            commands.choose(project, chosen(saved, start, values))
+        except (ValueError, OSError, sqlite3.Error) as error:  # this analysis goes on with it all the same
+            logger.warning("the choice of the variables is not kept: %s", type(error).__name__)
+    return chosen(choices, start, values)
+
+
+def _place(start: dict) -> str:
+    folder = dynamic.slot(start)[0]
+    return "progetto" if folder == "." else folder
+
+
+def _said(seen: dict, start: dict, kinds: Iterable[str]) -> list[dict]:
+    """The gaps of `kinds` of one start. Two starts can share a file, and their gaps name the folder."""
+    return [gap for gap in seen["gaps"] if gap["kind"] in kinds and gap.get("path") == start.get("declared_in")]
+
+
+def _of_stop(talk: Talk, needs: Needs, start: dict, seen: dict, settled: set[str], sources) -> dict[str, str]:
+    """What the person gives a start that stopped, among the names its output has."""
+    folder = dynamic.slot(start)[0]
+    printed = "\n".join(str(gap.get("detail") or "") for gap in _said(seen, start, STOPPED)
+                        if f" in {start['root']}" in str(gap.get("detail")))
+    left = [name for name in named(printed, (item["name"] for item in needs.variables(folder)["items"]), sources)
+            if name not in settled]
+    if not left:
+        return {}
+    talk.say(f"L’avvio di {_place(start)} si è fermato.")
+    values = {}
+    context = f"Il programma ha scritto:\n{printed[-1200:]}"
+    while left and not talk.silent:
+        name = left[0]
+        if len(left) > 1 or values:
+            shown = left[:ui_dialogue.OPTIONS - 1]
+            name = talk.ask({"kind": "choice", "question": f"Quale variabile vuoi dare a {_place(start)}?",
+                             "context": context, "options": [*shown, ENOUGH]})
+            if name in (None, ENOUGH):
+                break
+        value = talk.secret(f"Valore di {name} per {_place(start)}", "" if len(left) > 1 or values else context)
+        if value is not None:
+            values[name] = value
+        settled.add(name)
+        left.remove(name)
+    settled.update(left)
+    return values
+
+
+def walls(seen: dict, start: dict) -> list[dict]:
+    """The logins of `start` that a user and a password open and that the exploration is not past."""
+    return [gap for gap in _said(seen, start, ("login_not_passed",))
+            if not gap.get("signed_in") and {"form", "http"} & set(gap.get("kinds") or ())]
+
+
+def _of_login(talk: Talk, start: dict, wall: dict, tried: bool) -> dict[str, str]:
+    """The user and the password of the login `wall` says."""
+    pages = ", ".join(wall.get("examples") or ())
+    talk.say(f"{_place(start)} chiede un accesso" + (f": {pages}" if pages else "") + (
+        ". Con i dati che hai dato non sono entrato." if tried else "."))
+    user = talk.secret(f"Utente per entrare in {_place(start)}",
+                       "Usa un account di prova: l’esplorazione preme i comandi che trova.")
+    password = talk.secret(f"Password per entrare in {_place(start)}") if user is not None else None
+    return {LOGIN_USER: user, LOGIN_PASSWORD: password} if password is not None else {}
+
+
+def merged(seen: dict, again: dict, starts: list[dict]) -> dict:
+    """The outcome of the run before with that of `starts`, run `again`, in place of theirs."""
+    if again["state"] != "ran":
+        return {**seen, "gaps": [*seen["gaps"], *again["gaps"], {
+            "kind": "explore_failed", "detail": f"the start with the person's values did not run: {again.get('cause')}"}]}
+    roots, places = {dynamic.slot(one)[0] for one in starts}, {one.get("declared_in") for one in starts}
+    old = [one for one in seen["apps"] if dynamic.slot(one)[0] in roots]
+    left = [gap for gap in seen["gaps"] if gap.get("path") not in places]
+    return {**{key: value for key, value in seen.items() if key != "reused"},
+            "apps": [*(one for one in seen["apps"] if one not in old), *again["apps"]],
+            "gaps": [*left, *(gap for gap in again["gaps"] if gap not in left)],
+            "kept": seen["kept"] - sum("explored" in one for one in old) + again["kept"],
+            **({"sites": again["sites"]} if "sites" in again else {})}
+
+
+def explore(run: Callable[[list[dict], list[dict] | None], dict], record: dict, picks: list[dict],
+            choices: list[dict] | None, project: str, sources: Callable[[], Iterable[str]]) -> tuple[dict, dict]:
+    """`run(picks, choices)`, with what the person gives asked before it and after each stop: the whole outcome, and
+    that of the last run, the one whose logs are in the folder. Where nobody reads the chat it only runs."""
+    if not attended():
+        seen = run(picks, choices)
+        return seen, seen
+    talk = Talk(project)
+    settled = {id(start): set() for start in picks}  # the names given or refused, for each start
+    logins = {id(start): 0 for start in picks}
+    try:
+        needs = Needs(record, project, choices)
+        if _state() == "locked" and any(missing(needs, start) or deployment.manual(record, start)["files"]
+                                        for start in picks):
+            opened(talk)  # what lacks a value can have it there
+        for start in picks:
+            values = {}
+            for name in missing(Needs(record, project, choices), start):
+                value = talk.secret(f"Valore di {name} per {_place(start)}", "Il progetto lo richiede e non lo contiene.")
+                settled[id(start)].add(name)
+                if value is not None:
+                    values[name] = value
+            if values:
+                opened(talk)
+                choices = keep(project, choices, start, values)
+        seen = last = run(picks, choices)
+        for _ in range(ROUNDS):
+            if seen["state"] != "ran" or last["state"] != "ran" or talk.silent:
+                break
+            states = {dynamic.slot(one)[0]: one["state"] for one in seen["apps"]}
+            answered = []
+            for start in picks:
+                state = states.get(dynamic.slot(start)[0])
+                if state == "not_started":
+                    values = _of_stop(talk, Needs(record, project, choices), start, seen, settled[id(start)], sources)
+                elif state == "ready" and logins[id(start)] < 2 and (met := walls(seen, start)):
+                    values = _of_login(talk, start, met[0], bool(logins[id(start)]))
+                    logins[id(start)] += 1 if values else 2  # a slip of the hand has a second try, a refusal none
+                else:
+                    values = {}
+                if values:
+                    opened(talk)
+                    choices = keep(project, choices, start, values)
+                    answered.append(start)
+            if not answered:
+                break
+            # Starts of one file share their gaps, and a run replaces what an earlier security scan said of the others.
+            places = {start.get("declared_in") for start in answered}
+            scanned = any(one.get("passive_scan") for one in choices or ())
+            again = [start for start in picks if scanned or start.get("declared_in") in places]
+            talk.say("Riprovo l’avvio con i valori che hai dato.")
+            last = run(again, choices)
+            seen = merged(seen, last, again)
+        return seen, last
+    finally:
+        talk.end()

@@ -30,6 +30,8 @@ import { ctx, isOpenedFile, ORPHAN_WRITES, slug, viewingPaths } from './snapshot
 import type { Asked, EngineDraft, EngineWork, Entry, PathPage, PathResult, PremapFound, Snapshot, Source, Symbols, Unlinked } from './snapshot.ts';
 import { readKept, STORAGE } from './storage.ts';
 import type { CodeMode, Kept, Place, Stage } from './storage.ts';
+import { asksFirst, isShut } from './vault.ts';
+import type { VaultView } from './vault.ts';
 
 const RECONNECT_MS = 4000;  // a stream that said nothing is opened again after this
 const ANSWER_MS = 700;
@@ -65,7 +67,7 @@ export function createModel(host: Host) {
     changes: null, changesError: '', changesLoading: false, changeBase: '', changeFile: '', changeReviewed: [], events: [],
     engineDraft: null, engineSaid: '', engineSaidAt: 0, engineTone: '', engineBusy: [], analysisProfile: '', harnesses: null, models: null, question: '', asked: [],
     hostsReplying: null, dialogue: NO_DIALOGUE, dialogueBusy: '', project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', recordKind: 'card', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
-    commandPicks: {}, envDrafts: {}, unsentStarts: {}, memoryDraft: null,
+    commandPicks: {}, envDrafts: {}, unsentStarts: {}, memoryDraft: null, vaultView: null, vaultBusy: false, vaultError: '',
   };
   const listeners = new Set<() => void>();
   // What no screen draws: which run and groups the last answers are of, the question whose answer is awaited, the check and the
@@ -81,6 +83,7 @@ export function createModel(host: Host) {
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   let observing = false;
   let foreseeTimer: ReturnType<typeof setTimeout> | undefined, foreseeAsked = 0;
+  let vaultWaited: ((open: boolean) => void) | undefined;  // what needs the vault goes on once its window closes
 
   function save() { try { host.storage().setItem(STORAGE, JSON.stringify(now.kept)); } catch { storageAvailable = false; } }
   function set(patch: Partial<Snapshot>) {
@@ -158,6 +161,8 @@ export function createModel(host: Host) {
     const grown = before !== null && c !== null && ctx({ server: before })?.run_id === c.run_id && (found.run?.plan?.steps ?? []).some(step =>
       (step.state === 'done' || step.state === 'skipped') && was.get(step.id) !== step.state);
     const patch: { -readonly [K in keyof Snapshot]?: Snapshot[K] } = { server: found, serverError: '' };
+    // The window of the vault opens with the page, and follows a vault opened elsewhere: in the conversation, or with a copied file.
+    if (found.vault && (before === null ? asksFirst(found.vault) : now.vaultView !== null && now.vaultView !== 'restart' && !now.vaultBusy)) patch.vaultView = found.vault.state;
     let kept = now.kept, ready = false;
     if (now.engineDraft === null) patch.engineDraft = { ...found.engine, api_key: '' };
     if (Array.isArray(found.engine?.profiles)) {
@@ -183,7 +188,8 @@ export function createModel(host: Host) {
     const recorded = before !== null && found.project?.state === 'done' && found.project.rev !== before.project?.rev;  // a new analysis
     if (kept !== now.kept) patch.kept = kept;
     set(patch);
-    if (runOff(before) && !runOff(found) && Object.keys({ ...now.commandPicks, ...now.envDrafts }).length) foreseeSoon();  // the list is of another plan
+    if ((runOff(before) && !runOff(found) || isShut(before?.vault) && !isShut(found.vault))
+      && Object.keys({ ...now.commandPicks, ...now.envDrafts }).length) foreseeSoon();  // the list is of another plan, or has the values of the vault
     void loadDialogue();
     if (ready && c) say(`Contesto pronto: ${slug(c)} · ${c.branch}`);
     if (grown) {
@@ -1108,8 +1114,9 @@ export function createModel(host: Host) {
   }
   const confirmCommand = (command: Command) => commandWork(workOf('confirm', command), confirmBody(command, ctx(now)?.run_id), confirmedWords(command));
   const removeCommand = (command: Command) => commandWork(workOf('remove', command), removeBody(command), removedWords(command));
-  // A file of a start: kept on this PC as soon as it is chosen, or forgotten. What is picked and not sent is asked about again.
+  // A file of a start: kept in the vault as soon as it is chosen, or forgotten. What is picked and not sent is asked about again.
   async function setStartFile(root: string, path: string, file: File | null): Promise<boolean> {
+    if (!await vaultOpened()) return false;
     const kept = await (file
       ? commandWork(fileWork(root, path), file, fileWords(path, true), `/api/app/start-file?${new URLSearchParams({ root, path })}`)
       : commandWork(fileWork(root, path), { root, path }, fileWords(path, false), '/api/app/start-file/remove'));
@@ -1168,13 +1175,13 @@ export function createModel(host: Host) {
   const toggleCiStep = (slot: string, declaredIn: string, active: boolean) =>
     editEnvDraft(slot, current => ({ ...current, ciSteps: { ...current.ciSteps, [declaredIn]: active } }));
   const editMemory = (text: string) => set({ memoryDraft: text });
-  async function runCommands(enabled: boolean): Promise<void> {
+  async function runCommands(enabled: boolean): Promise<void | false> {
     if (runOff(now.server)) return;
     const memory = memoryField(now.server?.run?.plan, now.memoryDraft);
     if (memory.error) return;  // the field says what is wrong: nothing starts
-    const groups = listed();
-    if (enabled && groups.some(group => group.slots.some(slot => slot.port?.error))) return;  // the same
-    const body = enabled ? runBody(groups, now.envDrafts) : { enabled: false };
+    if (enabled && listed().some(group => group.slots.some(slot => slot.port?.error))) return;  // the same
+    if (enabled && runBody(listed(), now.envDrafts).env_values && !await vaultOpened()) return false;
+    const body = enabled ? runBody(listed(), now.envDrafts) : { enabled: false };  // the list as the open vault makes it
     const done = await commandWork(enabled ? 'run' : 'skip', withMemory(body, memory), runWords(enabled), '/api/app/run');
     if (done) set({ memoryDraft: null });
     if (done && !enabled) {
@@ -1190,6 +1197,39 @@ export function createModel(host: Host) {
       set({ envDrafts: kept });
     }
   }
+
+  // -- the vault of what the person gives --------------------------------------------------------------------------------
+
+  const showVault = (view: VaultView | null = now.server?.vault?.state ?? null) => set({ vaultView: view, vaultError: '' });
+  function hideVault() {
+    if (now.vaultBusy) return;
+    showVault(null);
+    vaultWaited?.(!isShut(now.server?.vault));
+    vaultWaited = undefined;
+  }
+  // Whether what the person gives can be kept: at once where the vault is open, else when they close its window.
+  function vaultOpened(): Promise<boolean> {
+    if (!isShut(now.server?.vault)) return Promise.resolve(true);
+    showVault();
+    vaultWaited?.(false);
+    return new Promise(resolve => { vaultWaited = resolve; });
+  }
+  // The window goes as it is, or shows what comes next, before the state the server answers with.
+  async function vaultWork(body: { password: string } | { restart: true }, next: VaultView | null): Promise<void> {
+    if (now.vaultBusy) return;
+    set({ vaultBusy: true, vaultError: '' });
+    try {
+      const found = await post<AppState>('/api/app/vault', body);
+      set({ vaultBusy: false, vaultView: next });
+      applyState(found);
+      if (next === null) hideVault();
+    } catch (error) {
+      set({ vaultBusy: false, vaultError: causeOf(error) });
+    }
+  }
+  // Its password opens the vault, or makes it; where it is lost, the vault is set aside for an empty one, whose password is asked next.
+  const openVault = (password: string) => vaultWork({ password }, null);
+  const restartVault = () => vaultWork({ restart: true }, 'none');
 
   // The server's answer to these is its new state.
   const act = (path: string, body: unknown = {}) => post<AppState>(path, body).then(applyState).catch(error => say(causeOf(error), 'error'));
@@ -1259,6 +1299,7 @@ export function createModel(host: Host) {
     replyHosts, tellExplorer,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
     pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, editPort, setStartFile, leaveField, toggleCiStep, editMemory, runCommands,
+    showVault, hideVault, openVault, restartVault,
     changeNode, releaseNode, confirmNode, editRecord, releaseRecord, confirmRecord, confirmFact, loadRecords, pickRecordKind, loadProjectLogs, loadFieldHistory, loadObjectHistory, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
   };
 }

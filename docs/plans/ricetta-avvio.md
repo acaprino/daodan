@@ -115,7 +115,8 @@ La specifica è in [Prima dell'approvazione](../specs/module-preparation-and-sta
   porta 8080 e undici variabili già scelte. Restano alla persona le password, quattro valori che i manifesti danno in più
   versioni e il file della chiave. Nessun avvio è stato eseguito in questa misura.
 - **File mancanti dall'App.** Accanto a ogni file che i manifesti nominano la persona sceglie quello da usare. Daodan lo
-  tiene su questo PC, lo mette solo nel container dell'avvio e ne registra solo il percorso. La regola è nel
+  tiene nella [cassaforte](../reference/configuration.md#the-vault), lo mette solo nel container dell'avvio e ne registra
+  solo il percorso. La regola è nel
   [suo ADR](../adr/2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md).
   **Esito del 24 dicembre 2026.** Nella [prova con un avvio vero](../../benchmarks/start-recipe/README.md#24-december-2026-the-frontend-of-bank-of-anthos-with-the-file-a-person-supplies)
   il frontend di Bank of Anthos risponde sulla porta 8080 con la chiave, `PUB_KEY_PATH`, i tre indirizzi del ledger e

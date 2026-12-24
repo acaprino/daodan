@@ -10,7 +10,7 @@ import tempfile
 import time
 from unittest.mock import patch
 
-from daodan.core import commands, container, container_runner, dynamic, egress
+from daodan.core import commands, container, container_runner, dynamic, egress, vault
 from daodan.core import node_preparation, pipeline, preparation, snapshot, stack_recognition
 from daodan.core.analysis_services import checked_plan
 from daodan.core.dynamic import python as python_observer, rust
@@ -266,6 +266,7 @@ def call_reader(manifest, record, case, observer, number):
 
 
 def main():
+    vault.only_here()  # what the benchmark gives needs no password
     sys.path.insert(0, str(ROOT / "tests"))
     from real_build_tools import checkout_source
 

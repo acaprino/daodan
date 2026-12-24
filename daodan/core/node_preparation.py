@@ -63,7 +63,7 @@ def windows_engine(discover):
             from daodan.core import kiri_linux
             return kiri_linux.handoff_engine(name)
         # Reconstruct Daodan's fixed daemon command. No executable or arguments come from the handoff.
-        return container.Engine(name, (*container.distro_argv(), "/usr/bin/docker", "-H", container.SOCKET))
+        return container.Engine(name, (*container.distro_argv(), container.DOCKER, "-H", container.SOCKET))
     return discover()
 
 

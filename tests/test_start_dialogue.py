@@ -1,0 +1,203 @@
+"""What a start needs is asked in the chat (`start_dialogue`): which names, between which runs, where the values go and
+that no model and no output sees them. The person answers through the same functions as the App's routes."""
+import json
+import threading
+import time
+
+import pytest
+
+from daodan.core import commands, dynamic, egress, vault
+from daodan.core.container import LOGIN_PASSWORD, LOGIN_USER
+from daodan.core.dynamic import start_dialogue, ui_dialogue
+
+START = {"kind": "starts", "root": "api", "runner": "npm", "source": "project", "declared_in": "api/package.json#scripts.start",
+         "argv": ["npm", "run", "start"]}
+RECORD = {"starts": [START], "units": [{"path": "api"}]}
+SOURCES = ['const secret = process.env.SHOP_JWT_SECRET;']
+
+
+@pytest.fixture
+def person(tmp_path, monkeypatch):
+    """Answers each request of the conversation with the next of `person.answers`, or with what it returns when it is a
+    function; what was asked is in `asked`."""
+    shared = tmp_path / "shared"
+    for module in (egress, ui_dialogue, commands):
+        monkeypatch.setattr(module, "shared_cache_dir", lambda: shared)
+    monkeypatch.setenv(egress.ANSWERS, "app")
+    monkeypatch.setattr(ui_dialogue, "POLL", 0.01)
+    monkeypatch.setattr(vault, "COST", {"n": 2**4, "r": 8, "p": 1})
+    project = tmp_path / "project"
+    project.mkdir()
+    one = type("Person", (), {})()
+    one.project, one.answers, one.asked, one.over, one.shared = str(project), [], [], False, shared
+
+    def answer():
+        while not one.over:
+            for ask in ui_dialogue.messages(one.project)["messages"]:
+                if ask["kind"] == "ask" and ask["state"] == "waiting" and ask.get("id"):
+                    one.asked.append((ask["ask"]["kind"], ask["text"], ask["ask"].get("options"), ask["ask"].get("context", "")))
+                    given = one.answers.pop(0) if one.answers else None
+                    ui_dialogue.reply(one.project, ask["id"], given() if callable(given) else given)
+            time.sleep(0.01)
+    thread = threading.Thread(target=answer, daemon=True)
+    thread.start()
+    yield one
+    one.over = True
+    thread.join(5)
+
+
+def stopped(text):
+    return {"state": "ran", "kept": 0, "apps": [{**START, "state": "not_started"}], "gaps": [
+        {"kind": "app_not_started", "path": START["declared_in"], "detail": f"npm run start in api ended: {text}"}]}
+
+
+READY = {"state": "ran", "kept": 1, "gaps": [], "apps": [{**START, "state": "ready", "explored": {}}]}
+
+
+def wall(**more):
+    return {**READY, "gaps": [{"kind": "login_not_passed", "path": START["declared_in"], "detail": "a login", "kinds": ["form"],
+                               "examples": ["http://localhost:3000/login"], **more}]}
+
+
+def play(person, outcomes, choices=None):
+    """`explore` over `outcomes`, and what each run was given."""
+    given = []
+
+    def run(picks, choices):
+        values = commands.env_values(person.project).get(commands.env_slot_key("starts", "api")) or {}
+        given.append(({name for one in choices or () for name, source in (one.get("env") or {}).items() if source == dynamic.USER_ENV}, values))
+        return outcomes[min(len(given), len(outcomes)) - 1]
+    seen, last = start_dialogue.explore(run, RECORD, [START], choices, person.project, lambda: SOURCES)
+    return seen, last, given
+
+
+def test_a_variable_the_stopped_program_names_is_asked_and_the_start_runs_again_with_it(person):
+    person.answers = ["jwt-value"]
+    seen, last, given = play(person, [stopped("set SHOP_JWT_SECRET first"), READY])
+    assert [(kind, text) for kind, text, *_ in person.asked] == [("secret", "Valore di SHOP_JWT_SECRET per api")]
+    assert "set SHOP_JWT_SECRET first" in person.asked[0][3]
+    assert given == [(set(), {}), ({"SHOP_JWT_SECRET"}, {"SHOP_JWT_SECRET": "jwt-value"})]
+    assert last is READY and seen["apps"][0]["state"] == "ready" and seen["gaps"] == [] and seen["kept"] == 1
+    assert "jwt-value" not in json.dumps([seen, last])
+    assert "jwt-value" not in (person.shared / ui_dialogue.FILE).read_text()
+
+
+def test_among_several_names_the_person_picks_and_can_stop(person):
+    person.answers = ["SHOP_JWT_SECRET", "jwt-value", start_dialogue.ENOUGH]
+    SOURCES.append("LC_ALL")
+    try:
+        _, _, given = play(person, [stopped("LC_ALL=C or SHOP_JWT_SECRET"), READY])
+    finally:
+        SOURCES.pop()
+    assert [kind for kind, *_ in person.asked] == ["choice", "secret", "choice"][:len(person.asked)]
+    assert person.asked[0][2] == ["LC_ALL", "SHOP_JWT_SECRET", start_dialogue.ENOUGH]
+    assert given[1] == ({"SHOP_JWT_SECRET"}, {"SHOP_JWT_SECRET": "jwt-value"})
+
+
+def test_a_name_refused_is_not_asked_again_and_the_start_does_not_run_again(person):
+    person.answers = [None]
+    seen, _, given = play(person, [stopped("SHOP_JWT_SECRET")])
+    assert len(person.asked) == 1 and len(given) == 1 and seen["apps"][0]["state"] == "not_started"
+
+
+def test_a_word_the_project_does_not_hold_is_not_a_variable(person):
+    play(person, [stopped("ERR_MODULE_NOT_FOUND and ECONNREFUSED")])
+    assert person.asked == [] and ui_dialogue.messages(person.project)["messages"] == []
+
+
+def test_the_rounds_end_when_each_run_names_another_variable(person, monkeypatch):
+    names = [f"SHOP_KEY_{letter}" for letter in "ABCDEFGH"]
+    monkeypatch.setattr(start_dialogue, "named", lambda text, known, sources: [text.rsplit(" ", 1)[-1]])
+    person.answers = ["v"] * 8
+    _, _, given = play(person, [stopped(name) for name in names])
+    assert len(given) == start_dialogue.ROUNDS + 1
+
+
+def test_a_variable_the_person_said_they_would_write_is_asked_before_the_start(person):
+    person.answers = ["early"]
+    _, _, given = play(person, [READY], [{**START, "env": {"SHOP_TOKEN": dynamic.USER_ENV}}])
+    assert [text for _, text, *_ in person.asked] == ["Valore di SHOP_TOKEN per api"]
+    assert given == [({"SHOP_TOKEN"}, {"SHOP_TOKEN": "early"})]
+
+
+def test_a_login_is_asked_as_two_secrets_and_a_slip_is_asked_once_more(person):
+    person.answers = ["ada", "wrong", "ada", "right"]
+    _, _, given = play(person, [wall(), wall(), wall()])
+    assert [kind for kind, *_ in person.asked] == ["secret"] * 4 and len(given) == 3
+    assert given[1][1] == {LOGIN_USER: "ada", LOGIN_PASSWORD: "wrong"}
+    assert given[2][1] == {LOGIN_USER: "ada", LOGIN_PASSWORD: "right"}
+
+
+def test_a_login_refused_is_not_asked_again_when_another_start_runs_again(person):
+    web = {**START, "root": "web", "declared_in": "web/package.json#scripts.start"}
+    first = stopped("SHOP_JWT_SECRET")
+    first = {**first, "apps": [*first["apps"], {**web, "state": "ready", "explored": {}}],
+             "gaps": [*first["gaps"], {**wall()["gaps"][0], "path": web["declared_in"]}]}
+    outcomes, ran = [first, READY], []
+
+    def run(picks, choices):
+        ran.append([one["root"] for one in picks])
+        return outcomes.pop(0)
+    person.answers = ["jwt-value", None]
+    seen, _ = start_dialogue.explore(run, {"starts": [START, web], "units": [{"path": "api"}, {"path": "web"}]}, [START, web],
+                                     None, person.project, lambda: SOURCES)
+    assert [text for _, text, *_ in person.asked] == ["Valore di SHOP_JWT_SECRET per api", "Utente per entrare in web"]
+    assert ran == [["api", "web"], ["api"]] and [gap["kind"] for gap in seen["gaps"]] == ["login_not_passed"]
+
+
+@pytest.mark.parametrize("met", [wall(signed_in=True), wall(kinds=["external"])])
+def test_a_login_already_passed_or_of_another_site_is_not_asked(person, met):
+    play(person, [met])
+    assert person.asked == []
+
+
+def test_nothing_is_asked_where_nobody_reads_the_chat(person, monkeypatch):
+    monkeypatch.delenv(egress.ANSWERS)
+    seen, _, given = play(person, [stopped("SHOP_JWT_SECRET")])
+    assert person.asked == [] and len(given) == 1 and seen["state"] == "ran"
+
+
+def test_the_first_value_makes_the_vault_and_the_next_analysis_opens_it(person):
+    vault.close()
+    person.answers = ["jwt-value", "short", "long enough", "another one", "long enough", "long enough"]
+    play(person, [stopped("SHOP_JWT_SECRET"), READY])
+    assert vault.state() == "open" and not person.answers
+    assert [item["ask"].get("password") for item in ui_dialogue.messages(person.project)["messages"] if item["kind"] == "ask"] == [
+        None, "new", "new", "again", "new", "again"]
+    assert "long enough" not in (person.shared / ui_dialogue.FILE).read_text()
+    vault.close()
+    person.answers = ["not this one", "long enough"]
+    _, _, given = play(person, [READY], [{**START, "env": {"SHOP_JWT_SECRET": dynamic.USER_ENV}}])
+    assert given == [({"SHOP_JWT_SECRET"}, {"SHOP_JWT_SECRET": "jwt-value"})]
+
+
+def test_a_vault_made_in_the_app_while_the_chat_asks_for_one_is_opened_with_its_own_password(person):
+    vault.close()
+
+    def made_in_the_app():
+        vault.unlock("made in the app")
+        vault.close()
+        return "long enough"
+    person.answers = ["jwt-value", made_in_the_app, "long enough", "made in the app"]
+    _, _, given = play(person, [stopped("SHOP_JWT_SECRET"), READY])
+    assert person.asked[-1][3] == "La password non apre la cassaforte. Riprova." and not person.answers
+    assert vault.state() == "open" and given[1][1] == {"SHOP_JWT_SECRET": "jwt-value"}
+
+
+def test_a_vault_that_cannot_be_read_stops_no_start_and_stays_as_it_is(person):
+    vault.close()
+    person.shared.mkdir(exist_ok=True)
+    vault.path().write_text("{}")
+    person.answers = ["jwt-value"]
+    _, _, given = play(person, [stopped("SHOP_JWT_SECRET"), READY])
+    assert [text for _, text, *_ in person.asked] == ["Valore di SHOP_JWT_SECRET per api"]
+    assert given[1][1] == {"SHOP_JWT_SECRET": "jwt-value"} and vault.path().read_text() == "{}"
+    assert any("non riesce a leggere la cassaforte" in item["text"] for item in ui_dialogue.messages(person.project)["messages"])
+
+
+def test_without_a_password_the_value_serves_this_analysis_alone(person):
+    vault.close()
+    person.answers = ["jwt-value", None]
+    _, _, given = play(person, [stopped("SHOP_JWT_SECRET"), READY])
+    assert given[1][1] == {"SHOP_JWT_SECRET": "jwt-value"} and not vault.path().exists()
+    assert "jwt-value" not in "".join(path.read_text(errors="replace") for path in person.shared.rglob("*") if path.is_file())

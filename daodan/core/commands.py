@@ -44,14 +44,15 @@ from pathlib import Path, PureWindowsPath
 from daodan.core import egress  # noqa: E402
 from daodan.core import project_file  # noqa: E402
 from daodan.core import repository  # noqa: E402
+from daodan.core import vault  # noqa: E402
 from daodan.core.embedding_worker import shared_cache_dir  # noqa: E402
 
 FILE = repository.PROJECT  # where a command is kept, its `declared_in` (`merged`): the project file
 KINDS = ("tests", "starts", "builds")
 GRADES = {"user": "confermato", "assistant": "proposto"}
 ENV_PROFILES = ("ci", "example", "kubernetes")  # whole-source profiles a person can pick for a slot's variables (`T3.B.35`)
-ENV_VALUES_FILE = "command-env-values.json"  # per-user machine cache: user-written values stay here, never in `.daodan`
-START_FILES_FILE = "start-files.json"  # per-user machine cache: the files a person supplied to a start, never in `.daodan`
+# The values and the files the person gave are in the vault (`vault`). They were in these plain files before it.
+PLAIN = {"values": "command-env-values.json", "files": "start-files.json"}
 MAX_START_FILE = 1024 * 1024  # bytes: the limit Kubernetes gives a Secret and a ConfigMap
 MEMORY_FILE = "run-memory.json"  # per-user machine cache: the memory a project's runs may take on this machine
 HELD: dict[str, dict] = {}  # {<project>: {"commands": [entry], "choice": {choices, author} | None}}, with no file
@@ -391,12 +392,66 @@ def set_memory_gb(project: str, value: int | None) -> int | None:
     return value
 
 
+def _vault_key(project: str) -> str:
+    """The project's place in the vault: the repository of a checkout of the app, the same for every commit and on every
+    computer, or the folder of any other project."""
+    folder = Path(project).resolve()
+    if egress.project_file_of(str(folder)) is not None:
+        owner, name = folder.parts[-4:-2]
+        return f"{owner}/{name}"
+    return str(folder)
+
+
+def _given(section: str, project: str) -> dict:
+    """What the person gave to the commands of `project`: `values` or `files`. The plain files that kept them before
+    the vault are read until it is opened (`into_vault`)."""
+    with egress.locked():
+        kept = vault.read().get(section, {}).get(_vault_key(project))
+        if kept is None:
+            kept = _read_store(PLAIN[section]).get(str(Path(project).resolve()))
+    return kept if isinstance(kept, dict) else {}
+
+
+@contextlib.contextmanager
+def _giving(section: str, project: str):
+    """The same, to be changed: written in the vault when the block ends (`vault.Locked` where it is not open)."""
+    with vault.changed() as content:
+        slots = content.setdefault(section, {}).setdefault(_vault_key(project), {})
+        yield slots
+        for slot in [slot for slot, held in slots.items() if not held]:
+            del slots[slot]
+
+
+def outside_vault() -> bool:
+    """Whether the plain files still hold something the person gave."""
+    return any((shared_cache_dir() / name).is_file() for name in PLAIN.values())
+
+
+def into_vault() -> None:
+    """Move what the plain files hold into the vault just opened, and remove them. The vault's own values win. A file that
+    cannot be read now stays, for the next opening."""
+    with egress.locked():
+        for section, name in PLAIN.items():
+            path = shared_cache_dir() / name
+            try:
+                projects = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if not isinstance(projects, dict):
+                continue
+            with vault.changed() as content:
+                for project, slots in projects.items():
+                    held = content.setdefault(section, {}).setdefault(_vault_key(project), {})
+                    for slot, given in slots.items() if isinstance(slots, dict) else ():
+                        held[slot] = {**given, **held.get(slot, {})}
+            path.unlink()
+
+
 def start_files(project: str) -> dict[str, dict[str, bytes]]:
     """The files the person supplied to the starts of `project`, keyed by `env_slot_key` and then by their path in the
-    container. They stay in this user's machine cache alone, as `env_values` does."""
-    with egress.locked():
-        held = _read_store(START_FILES_FILE).get(str(Path(project).resolve())) or {}
-    return {slot: {path: base64.b64decode(text) for path, text in files.items()} for slot, files in held.items()}
+    container. They stay in the vault, as `env_values` does."""
+    return {slot: {path: base64.b64decode(text) for path, text in files.items()}
+            for slot, files in _given("files", project).items()}
 
 
 def set_start_file(project: str, root: str, path: str, data: bytes | None) -> None:
@@ -405,28 +460,20 @@ def set_start_file(project: str, root: str, path: str, data: bytes | None) -> No
         raise ValueError(f"path must be the absolute path of a file in the container: {path!r}")
     if data is not None and not 0 < len(data) <= MAX_START_FILE:
         raise ValueError("the file is empty or larger than 1 MiB")
-    key, slot = str(Path(project).resolve()), env_slot_key("starts", _root(project, root))
-    with egress.locked():
-        store = _read_store(START_FILES_FILE)
-        files = store.setdefault(key, {}).setdefault(slot, {})
+    slot = env_slot_key("starts", _root(project, root))
+    with _giving("files", project) as slots:
+        files = slots.setdefault(slot, {})
         if data is None:
             files.pop(path, None)
         else:
             files[path] = base64.b64encode(data).decode("ascii")
-        store[key] = {name: held for name, held in store[key].items() if held}
-        _write_store(START_FILES_FILE, {name: held for name, held in store.items() if held})
 
 
 def env_values(project: str) -> dict[str, dict[str, str]]:
-    """User-written custom variable values for `project`, keyed by `env_slot_key`. Stored ONLY in this user's local
-    machine cache (`shared_cache_dir`), never in `.daodan` (which can be shared with others)."""
-    key = str(Path(project).resolve())
-    with egress.locked():
-        held = _read_store(ENV_VALUES_FILE).get(key)
-    if not isinstance(held, dict):
-        return {}
+    """User-written custom variable values for `project`, keyed by `env_slot_key`. Stored ONLY in the vault, never in
+    `.daodan` (which can be shared with others): none where the vault is closed."""
     return {slot: {k: v for k, v in vals.items() if isinstance(k, str) and isinstance(v, str)}
-            for slot, vals in held.items() if isinstance(slot, str) and isinstance(vals, dict)}
+            for slot, vals in _given("values", project).items() if isinstance(vals, dict)}
 
 
 def set_env_values(project: str, entries: list[dict]) -> dict[str, dict[str, str]]:
@@ -459,26 +506,15 @@ def set_env_values(project: str, entries: list[dict]) -> dict[str, dict[str, str
         if suite is not None and (kind != "tests" or not isinstance(suite, str) or not suite):
             raise ValueError("suite must name a test declaration")
         cleaned.append((env_slot_key(kind, root, runner, suite), slot_vals))
-    key = str(Path(project).resolve())
-    with egress.locked():
-        store = _read_store(ENV_VALUES_FILE)
-        proj = dict(store.get(key) or {}) if isinstance(store.get(key), dict) else {}
-        for slot, slot_vals in cleaned:
-            cur = dict(proj.get(slot) or {}) if isinstance(proj.get(slot), dict) else {}
-            for var_name, val in slot_vals.items():
-                if val is None:
-                    cur.pop(var_name, None)
-                else:
-                    cur[var_name] = val
-            if cur:
-                proj[slot] = cur
-            else:
-                proj.pop(slot, None)
-        if proj:
-            store[key] = proj
-        else:
-            store.pop(key, None)
-        _write_store(ENV_VALUES_FILE, store)
+    if cleaned:
+        with _giving("values", project) as slots:
+            for slot, slot_vals in cleaned:
+                held = slots.setdefault(slot, {})
+                for var_name, val in slot_vals.items():
+                    if val is None:
+                        held.pop(var_name, None)
+                    else:
+                        held[var_name] = val
     return env_values(project)
 
 

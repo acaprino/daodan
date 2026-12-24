@@ -31,9 +31,10 @@ nobody knows their names.
 
 ### Where the content is
 
-The content stays on this computer, in the user's cache, as typed values do. It never enters the `.daodan` file, the
-analysis, the plan or the record of the attempts, which hold the path alone. The name the file has on the person's disk
-is not kept. The limit is 1 MiB, the limit of a Kubernetes Secret. The person can replace the file or take it away.
+The content stays in [the vault](2026-12-24-keep-what-a-person-gives-in-one-file-their-password-opens.md), encrypted, as
+typed values do. It never enters the `.daodan` file, the analysis, the plan or the record of the attempts, which hold the
+path alone. The name the file has on the person's disk is not kept. The limit is 1 MiB, the limit of a Kubernetes Secret.
+The person can replace the file or take it away.
 
 A file is kept as soon as it is chosen. It is given to the start at the next run the person approves, and no
 earlier.
@@ -89,12 +90,12 @@ variable that holds the path of the file keeps its own doubt.
 
 ## Consequences
 
-- The person must choose the file again on another computer.
+- On another computer the file is there once the person has copied the vault and opened it.
 - A file belongs to a folder of the project and a path, as a typed value belongs to a folder and a name. Two starts of one
   folder that mount different Secrets at the same path share it: the App shows it as saved on both, and the person changes
   it before running the other.
-- A path that no manifest names any more goes to no container. Its content stays in the user's cache, `start-files.json`,
-  until the person deletes it there, and is offered again if the path returns.
+- A path that no manifest names any more goes to no container. Its content stays in the vault, where nothing in the App
+  shows or deletes it, and is offered again if the path returns.
 - Kubernetes hides what an image has in the folder of a mount. Here the chosen files are added to it.
 - Files are readable by every user of the container (`0644`, Kubernetes' default). A program that demands `0600` refuses
   them, and the log says so.
