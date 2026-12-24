@@ -437,16 +437,16 @@ class EngineSpec(NamedTuple):
     @property
     def descriptor(self) -> analyzer_strategy.AnalyzerDescriptor:
         d = self.strategy.descriptor
-        if (d.name, d.emits_languages, d.policy.required) == (self.name, self.languages, self.needs_container):
+        if (d.name, d.emits_languages, d.needs_container) == (self.name, self.languages, self.needs_container):
             return d
         reads = tuple(dict.fromkeys((*self.languages, *d.snapshot_languages)))
         return replace(d, name=self.name, emits_languages=self.languages, reads_languages=reads,
-                       policy=replace(d.policy, required=self.needs_container))
+                       needs_container=self.needs_container)
 
     @classmethod
     def of(cls, strategy: analyzer_strategy.CodeGraphStrategy) -> EngineSpec:
         d = strategy.descriptor
-        return cls(d.name, d.emits_languages, d.parser, d.install or INDEXER_INSTALL, d.indexer, d.policy.required)
+        return cls(d.name, d.emits_languages, d.parser, d.install or INDEXER_INSTALL, d.indexer, d.needs_container)
 
 
 @cache

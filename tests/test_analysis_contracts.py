@@ -365,7 +365,7 @@ def test_a_new_language_can_specialize_the_graph_strategy_without_changing_the_e
         @property
         def descriptor(self):
             from dataclasses import replace
-            return replace(super().descriptor, policy=analyzer_strategy.ContainerPolicy(required=False))
+            return replace(super().descriptor, needs_container=False)
 
     example = SimpleNamespace(STRATEGY=Example, NAME="example-index", LANGUAGES=("example",), UNIT_KINDS=(),
                               NEEDS_CONTAINER=True, MIN_FREE=1, index=lambda *args: {})

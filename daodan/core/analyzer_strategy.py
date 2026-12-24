@@ -21,13 +21,6 @@ from daodan.core.router import Router
 
 
 @dataclass(frozen=True)
-class ContainerPolicy:
-    """Isolation contract for an analyzer stage."""
-
-    required: bool = True
-
-
-@dataclass(frozen=True)
 class AnalyzerDescriptor:
     """Declarative metadata for one code-graph analyzer."""
 
@@ -36,7 +29,7 @@ class AnalyzerDescriptor:
     emits_languages: tuple[str, ...]
     reads_languages: tuple[str, ...]
     unit_kinds: frozenset[str]
-    policy: ContainerPolicy
+    needs_container: bool
     min_free: int
     snapshot_languages: tuple[str, ...] = ()
     models: tuple[str, ...] = ()
@@ -127,7 +120,7 @@ class ModuleIndexerAdapter:
             emits_languages=emits,
             reads_languages=reads,
             unit_kinds=frozenset(self._module.UNIT_KINDS),
-            policy=ContainerPolicy(required=bool(self._module.NEEDS_CONTAINER)),
+            needs_container=bool(self._module.NEEDS_CONTAINER),
             min_free=int(self._module.MIN_FREE),
             snapshot_languages=snapshot_langs,
             models=tuple(getattr(self._module, "MODELS", ())),
@@ -231,7 +224,7 @@ def adapter_for(indexer_name: str) -> CodeGraphStrategy:
     if not isinstance(strategy, CodeGraphStrategy):
         raise TypeError(f"{indexer_name}: invalid graph strategy")
     d = strategy.descriptor
-    if (d.indexer, d.name, d.emits_languages, d.policy.required, d.min_free) != (
+    if (d.indexer, d.name, d.emits_languages, d.needs_container, d.min_free) != (
             indexer_name, module.NAME, tuple(module.LANGUAGES), module.NEEDS_CONTAINER, module.MIN_FREE):
         raise ValueError(f"{indexer_name}: strategy conflicts with analyzer declaration")
     return strategy
