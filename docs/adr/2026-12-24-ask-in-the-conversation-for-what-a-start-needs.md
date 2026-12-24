@@ -84,11 +84,14 @@ value in its environment.
 that had been sent to the login is opened with what the press left: the login is passed when that page no longer ends
 at a login. The pages are counted by path, so `/login?next=/orders` and `/login?next=/cart` are one login. A visit that
 later ends at the login again has the same press made once more, three times a run at most. Where no page was ever sent
-to the login, what follows the press is explored and the gap says `unverified`: nothing proved a session.
+to the login, the login's own address is opened again; where it cannot say (it still shows its form, or it showed none
+before the press, as a dialog over a public page), what follows the press is explored and the gap says `unverified`:
+nothing proved a session.
 
 **What the conversation says after a run with the pair.** It blames the pair, and asks once more, only when the pair
 was typed and the pages behind the login still end there. Where the service that checks the login gave no answer, or
-the driver found no form it could fill, it says so and asks nothing more.
+the driver found no form it could fill, it says so and asks nothing more. For an `unverified` login it says that no
+page confirms the access, and asks nothing: the pages that followed are already in the map.
 
 **Example.** The shop sends `/orders` to `/login`. The person gives a test account. Daodan presses «Entra» once, opens
 `/orders` again and presses what it finds there. The map gains the orders page and its calls. If `/orders` still ends at
@@ -115,9 +118,13 @@ was down, Daodan says that the login's service did not answer and asks nothing.
 - On the second page of a two-page login the password is typed alone, after a user the driver invented on the first:
   it reaches the app's own server beside a user that is not the person's.
 - A login page alone, with no `autocomplete` token and no page sent to it, is not asked for.
-- Where the only unmarked form with one password field is not a login (a public «confirm with your password» form), the
-  pair is sent there, on the app's own origin.
-- A form with no submit button gives the pair to its first button that asks the server something.
+- Where no token marks a login and no page is sent to it, the first form with one password field takes the pair, on the
+  app's own origin. When that form is a sign-up or a public «confirm with your password», it can create an account or
+  store the password there. Hence the test account.
+- A form with no submit button gives the pair to its first button that asks the server something. In a form with submit
+  buttons only the first one can take it: where that one just shows the password, the pair is typed nowhere, and the
+  conversation says so.
+- A login in a dialog over a public page that refuses the pair in words alone, with no form left, leaves no gap.
 - In a run with the person's values the start's log stays in the container, so the names of a second stop are those
   of the lines kept alone.
 - The exploration presses what it finds behind the login, so the question asks for a test account.

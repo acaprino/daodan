@@ -308,10 +308,13 @@ ones in `ACTIVE` and records a gap for the others.
   [The detector](../../adr/2026-11-30-detect-login-walls-from-standard-signals-without-a-model.md)
   receives no personal credentials. The explorer fills forms with synthetic values by HTML type.
 - **With the person's login.** The driver types the user and the password that
-  [the person gave](../../adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md#the-login) only in a form that
-  asks for one password and sets none, and answers with them an HTTP login of the app's origin. When the press arrives at
-  a page without a login, the later visits start from the cookies and the `localStorage` it left, and the pages that had
-  sent to the login are opened again.
+  [the person gave](../../adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md#the-login) only in a login of
+  the app's origin, before a session, and answers with them an HTTP login of that origin, also for the scripts and the
+  source maps it reads. The press waits for its requests up to `login` (30 s). The arrival proves nothing: the session
+  begins when a page that had been sent to the login opens with the cookies and the `localStorage` the press left. Up to
+  `proofs` pages (3) are tried. The pages sent to the login are then read again, and so is the one the press arrived at.
+  A visit that ends at the login again has the same press made once more, up to `signIns` times a run (3). The record's
+  `limits` has the three bounds.
 - **After a password form.** When the explorer fills a password, the form passes browser validation and
   the submit control is pressed, it reads the same tab on the app's origin. The press stores an
   [`arrival`](../../../benchmarks/ui-flows-auth/arrival.md) with the reduced URL, a login signal and up to
@@ -356,7 +359,7 @@ says none of them.
 | `sequential_starts` | Multiple process servers answered during separate runs. Requests from one to another may have failed. |
 | `ui_execution_deferred:<surface>` | A deferred surface, or `desktop` where no start of the folder states it |
 | `window_not_explored` | A native window opened: its controls were read by its toolkit's reader (`window_tk.py`, `window_reader.py`; the app's `read` and `controls`) and none was pressed (its toolkit gave none, or no call recorder ran), or a press ended the app before the others |
-| `login_not_passed` | Pages of the exploration show a login it did not pass; the gap counts them. `signed_in` says that the person's login passed one |
+| `login_not_passed` | Pages of the exploration show a login it did not pass; the gap counts them, a login in a dialog over a public page included. Its [keys](../../reference/gap-kinds.md#the-keys-of-login_not_passed) say what became of the person's user and password |
 | `frontiers_not_observed` | An explored app runs beside non-HTTP services (a database, a cache, a queue), whose calls are not instrumented ([Reject OpenTelemetry auto-instrumentation for runtime frontiers](../../adr/2026-12-01-reject-opentelemetry-for-runtime-frontiers.md)) |
 
 **Example.** Daodan starts the shop's web app and its server, but never both at the same time. It presses Order in the

@@ -226,7 +226,8 @@ def test_a_pair_typed_that_does_not_pass_is_said_so_and_asked_once_more(person):
 
 @pytest.mark.parametrize("mark, sentence", [({"unanswered": True}, start_dialogue.UNANSWERED),
                                             ({"unanswered": True, "typed": True}, start_dialogue.UNANSWERED),
-                                            ({"typed": False}, start_dialogue.NOT_TYPED)])
+                                            ({"typed": False}, start_dialogue.NOT_TYPED),
+                                            ({"typed": True, "unverified": True}, start_dialogue.UNVERIFIED)])
 def test_a_login_the_pair_did_not_reach_is_not_asked_again_and_the_pair_is_not_blamed(person, mark, sentence):
     person.answers = list(PAIR.values())
     _, _, given = play(person, [wall(), wall(**mark)])

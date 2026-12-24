@@ -869,10 +869,11 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
   };
   // Whether `state` gets past the login at `url`: a page that had been sent to it (one of the first `proofs`: a page can ask for more
   // than this user has), else its own address, opened with the state, no longer ends at a login. One password field that no token
-  // marks, at another address, is not the login again (a first page inside that asks for an API key).
-  const opens = async (state, url) => {
+  // marks, at another address, is not the login again (a first page inside that asks for an API key). The login's own address proves
+  // nothing where it showed no login before the press (`own` false): a login in a dialog over a public page.
+  const opens = async (state, url, own) => {
     const sent = sendersOf(url).slice(0, LIMITS.proofs);
-    for (const one of sent.length ? sent : [url]) {
+    for (const one of sent.length ? sent : own ? [url] : []) {
       const tab = makeTab(state);
       try {
         await tab.load(one);
@@ -1099,7 +1100,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
               const arrival = await observeArrival(tab, origin, landed).catch(() => null);
               if (carries) {
                 const state = await tab.session.context.storageState();
-                if (await opens(state, url)) arrived = { state, landed, how: { url, path, control } };
+                if (await opens(state, url, !!record.login)) arrived = { state, landed, how: { url, path, control } };
                 // Where no page was sent to the login and the app shows it to who is inside too, no page can say: what follows a press
                 // that arrived at no login is read with what it left, and the gap says that nothing proved it.
                 else if (!sendersOf(url).length && arrival && !arrival.login) arrived = { state, landed };

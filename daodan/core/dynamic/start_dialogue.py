@@ -48,6 +48,8 @@ KEPT = "Il valore va solo al programma avviato: Daodan non lo dà mai all’IA e
 TYPED = ("Ho inserito i dati che hai dato, ma le pagine dietro l’accesso mi rimandano ancora al login: i dati non sono "
          "giusti, oppure l’app tiene la sessione dove non riesco a conservarla.")
 UNANSWERED = "Il servizio che controlla l’accesso non risponde accanto a questo avvio."
+UNVERIFIED = ("Ho inserito i dati che hai dato e ho esplorato ciò che segue, ma nessuna pagina conferma che l’accesso sia "
+              "riuscito.")
 NOT_TYPED = "Non sono riuscito a compilare questo accesso: resta fuori dall’esplorazione."
 # Why a value is asked before the first run.
 OWN = "Hai scelto di scriverlo tu e non ha ancora un valore."
@@ -332,12 +334,14 @@ def walls(seen: dict, start: dict) -> list[dict]:
 def _of_login(talk: Talk, start: dict, wall: dict, tried: bool) -> dict[str, str]:
     """The user and the password of the login `wall` says, or the password alone where its forms have no field for a
     user (`user`). After a run with the person's pair (`tried`) the chat blames the pair only where it was typed, and
-    asks no more where it could not reach the login: no answer to its press (`unanswered`), or no form it could fill
-    (`typed` false, which the driver writes only when it had a pair)."""
+    asks no more where the pair cannot be judged: no answer to its press (`unanswered`), no form it could fill (`typed`
+    false, which the driver writes only when it had a pair), or an arrival that no page confirms and that was explored
+    all the same (`unverified`)."""
     pages = ", ".join(wall.get("examples") or ())
     place, head = _place(start), f"{_place(start)} chiede un accesso" + (f": {pages}." if pages else ".")
-    if tried and (wall.get("unanswered") or wall.get("typed") is False):
-        talk.say(f"{head} {UNANSWERED if wall.get('unanswered') else NOT_TYPED}")
+    if tried and (apart := UNANSWERED if wall.get("unanswered") else NOT_TYPED if wall.get("typed") is False
+                  else UNVERIFIED if wall.get("unverified") else None):
+        talk.say(f"{head} {apart}")
         return {}
     talk.say(f"{head} {TYPED if wall.get('typed') else 'Con i dati che hai dato non sono entrato.'}" if tried else head)
     trial = "Usa un account di prova: l’esplorazione preme i comandi che trova."

@@ -115,7 +115,9 @@ def explore(tmp_path, browser: Path, files: dict, seeds=(), port: int | None = N
     assert closed(port)
     found = json.loads((out / "explore-0.json").read_text(encoding="utf-8"))
     # the host's mask keeps whole only the keys it knows as the driver's: a short private value ruins any other
-    assert _keys(found) <= container._driver_names("explore-0.json")
+    # (a failed request is counted under Chromium's name of its error)
+    unknown = {key for key in _keys(found) - container._driver_names("explore-0.json") if not key.startswith("net::")}
+    assert not unknown
     return found
 
 

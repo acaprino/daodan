@@ -345,6 +345,14 @@ def test_a_login_that_opens_over_a_public_page_is_a_login_met(tmp_path):
     assert wall(result)["kinds"] == ["form"] and wall(result)["examples"]
 
 
+def test_a_refused_pair_in_a_login_that_opens_over_a_page_does_not_count_as_in(tmp_path):
+    """The page under the dialog shows no login before the press nor after it: it says nothing of the pair, and the
+    login is asked again."""
+    result, seen = enter(tmp_path, "dialog", "wrong-password")
+    assert wall(result)["typed"] is True and "signed_in" not in wall(result) and "Refresh" not in seen
+    assert sum(sent["given"].get("u") == "ada@shop.test" for sent in posts(tmp_path)) == 1
+
+
 def test_the_pair_is_not_typed_on_another_site(tmp_path):
     """The shop serves its login once, then sends to another site with the same form. The gap says that the pair given
     was typed nowhere (`typed` false): the chat then blames no pair and asks no other (`start_dialogue.NOT_TYPED`)."""
