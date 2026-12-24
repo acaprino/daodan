@@ -484,10 +484,13 @@ def test_hold_gone_max_connections_and_malformed_connect_targets(tmp_path: Path)
     with pytest.raises(ValueError, match="answer_dir"):
         egress_proxy.write_answer_tar(io.BytesIO(), "example.com", "allow", "../escape")
 
-    # Malformed unbracketed IPv6 and portless CONNECT must be refused immediately without holding.
+    # Malformed unbracketed IPv6 and portless CONNECT must be refused immediately without holding, and so must an address
+    # with a credential before its host: the question a person reads names the host alone.
     with egress_proxy.EgressProxy(ask_dir=str(ask_dir), bind="127.0.0.1", out=output) as proxy:
-        for malformed in (b"CONNECT 2001:db8::443 HTTP/1.1\r\n\r\n", b"CONNECT pypi.org HTTP/1.1\r\n\r\n"):
-            assert ask(proxy, malformed).startswith(b"HTTP/1.1 403")
+        for malformed in (b"CONNECT 2001:db8::443", b"CONNECT pypi.org", b"CONNECT word@ok.example:443",
+                          b"GET https://word@ok.example/x"):
+            assert ask(proxy, malformed + b" HTTP/1.1\r\n\r\n").startswith(b"HTTP/1.1 403"), malformed
+    assert "word" not in output.getvalue()
 
     with egress_proxy.EgressProxy(
         allowed=(),

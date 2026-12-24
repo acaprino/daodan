@@ -159,7 +159,7 @@ def _parse_host_entry(raw: str) -> tuple[bool, str, bool]:
         inner = body[1:-1].rstrip(".")
         return is_http, inner, False
     bare = body.rstrip(".")
-    valid = bool(bare) and "[" not in bare and "]" not in bare and ":" not in bare
+    valid = bool(bare) and not any(ch in "[]:@" for ch in bare)  # what stands before an `@` can be a credential
     return is_http, bare, valid
 
 
@@ -597,7 +597,7 @@ class EgressProxy:
         """Log a refused request without resolving its hostname, send `403 Forbidden`, and close `client`."""
         target = words[1].decode("latin-1") if len(words) > 1 else ""
         if words[:1] == [b"CONNECT"]:
-            host, port = _parse_connect_authority(target)
+            host, port = _parse_connect_authority(target.rpartition("@")[2])
         else:
             try:
                 parts = urlsplit(target)
