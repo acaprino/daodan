@@ -314,9 +314,8 @@ container is a gap, recorded with its smallest fix and reopened on a concrete ca
   not a signature.
 - **MCP callers start runs without a prompt.** The MCP tools start container runs on request, and a caller can ask for
   the preselected tests and starts. Daodan does not check that a person was asked.
-- **Not measured.** UDP and ICMP from inside a run, the proxy's wiring on a real engine (the mounted resolver, its
-  ports, BuildKit's steps:
-  [ADR](../adr/2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md#evidence)), Linux without
+- **Not measured.** UDP and ICMP from inside a run, the proxy's resolver in a container that joins a run's pod
+  ([ADR](../adr/2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md#evidence)), Linux without
   root, and Linux with AppArmor enabled or SELinux enforcing.
 
 **Example.** The first limit. A hostile test packs the files of the shop and publishes them as a package on a registry

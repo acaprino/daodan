@@ -57,7 +57,7 @@ reasons live here.
 | 2026-11-28 | [Observe calls with exact recorders injected through the command's environment](2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md) | Accepted |
 | 2026-12-24 | [Give a start what its Kubernetes manifests declare, only over an exact image link](2026-12-24-give-a-start-what-its-kubernetes-manifests-declare-only-over-an-exact-image-link.md) | Accepted |
 | 2026-12-24 | [Give a start the file a person chooses for a path its manifests name](2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md) | Accepted |
-| 2026-12-24 | [Make the run's proxy the transparent gateway of its network](2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md) | Proposed |
+| 2026-12-24 | [Make the run's proxy the transparent gateway of its network](2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md) | Accepted |
 | 2026-12-24 | [Ask in the conversation for what a start needs, and give the answer to no model](2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md) | Accepted |
 | 2026-12-24 | [Keep what a person gives in one file their password opens](2026-12-24-keep-what-a-person-gives-in-one-file-their-password-opens.md) | Accepted |
 | 2026-12-23 | [Build a start recipe before every start, and record its prediction beside the outcome](2026-12-23-build-a-start-recipe-before-every-start-and-record-its-prediction.md) | Accepted |

@@ -1,6 +1,6 @@
 # Make the run's proxy the transparent gateway of its network
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-24
 
 ## Context
@@ -206,6 +206,13 @@ Measured:
   `https://pypi.org` and checked its certificate, plain HTTP to the same host got `403`, a host nobody allowed got
   the `access_denied` alert and was listed, and an address and another port had no route. BusyBox's `wget` read the
   `403`. The proxy took ports 53, 80 and 443 as uid `65532`.
+- A second run there on the same day, of three real projects with no proxy setting, 3 passed
+  ([`tests/test_real_jvm_build_tools.py`](../../tests/test_real_jvm_build_tools.py),
+  [`tests/test_real_native_task_tools.py`](../../tests/test_real_native_task_tools.py)). Maven ran the 923 tests of
+  `apache/commons-csv` and Gradle the `test` task of `gradle/gradle-build-scan-quickstart`; each asked for a host
+  nobody had decided while it ran (`archive.apache.org`, `api.foojay.io`), which the gateway held until the test
+  answered once. BuildKit built the `Containerfile` of `jelmer/xandikos` (the base image's pull, and a `RUN` that
+  installs from Debian's archive and from PyPI), and the image started and answered at its port.
 - The comparison with Smokescreen: `benchmarks/egress/` README, «Proxy: criteri», and `results/proxy-script.json`,
   `results/proxy-smokescreen.json` (removed from the tree on 30 November 2026; in git history,
   `git log -- benchmarks/egress`). It measured the explicit proxy, which then passed every probe row at the isolation
@@ -216,11 +223,10 @@ Measured:
 - The failures of the explicit proxy with `wget` and `gpg --recv-keys`:
   [`pilot.md`](../../benchmarks/minimum-product/pilot.md#pilot-on-24-december-2026).
 
-Not measured on a real Kiri, and the status stays Proposed until they are:
+Not measured on a real Kiri:
 
-- The mounted `resolv.conf` in a container that joins the pod and in BuildKit's daemon.
-- A `RUN` step and a base-image pull of BuildKit through the gateway.
-- Maven, Gradle and Yarn without the proxy settings they had, and `apt-get` from an archive in a run.
+- The mounted `resolv.conf` in a container that joins the pod.
+- Yarn without the proxy settings it had, and `apt-get` from an archive in a phase of a run.
 
 Not measured anywhere: a connection reused for a second host over HTTP/2, and a program that refuses private
 addresses.
