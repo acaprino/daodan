@@ -7,6 +7,11 @@ Standard library `sqlite3` only: the format's version is `PRAGMA user_version`, 
 and the expected schema is compared by SQLite itself with a database created in memory from the same DDL (no parser
 of the DDL).
 
+A copy can be protected with a password (`copy(sealed_with=...)`): the same database, sealed whole (`sealing`). It is
+opened in memory with the key the password makes (`unlock`) and never written in the clear. SQLCipher and SQLite3
+Multiple Ciphers, which encrypt a database in place, were not chosen: a second SQLite in the runtime, for files of a few
+MB that `sqlite3` serializes itself.
+
 A row is one object's version as the writer takes it and `state` gives it back: `id` (the stable `object_id`),
 `kind` (`node`, `edge`, `flow`, `variant`, `step`, `gap`, `record`), `provenance`, `fields` (the columns of the
 kind's table, with `attributes` and `payload` as JSON values), `evidence` (`{kind, locator, start_line, end_line,
@@ -22,25 +27,28 @@ import hashlib
 import json
 import os
 import sqlite3
+import threading
 import uuid
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
 from jsonpointer import JsonPointer, JsonPointerException, resolve_pointer, set_pointer  # RFC 6901: not in the stdlib
+from daodan.core import sealing
 from daodan.core.snapshot_store import _plain
 
-__all__ = ["ABSENT", "APPLICATION_ID", "FORMAT_VERSION", "ProjectError", "add_command", "adopt", "analyse",
+__all__ = ["ABSENT", "APPLICATION_ID", "FORMAT_VERSION", "ProjectError", "Protected", "add_command", "adopt", "analyse",
            "answer_log", "answers", "applied", "changes", "choice_kept", "command_log", "commands_kept", "commit",
            "confirm", "confirm_field", "conflicts", "copy", "create", "edit", "edit_details", "ensure",
            "fact", "field_history", "find", "fingerprint", "head", "history", "incoming", "keep_answer", "keep_choice",
-           "key_of", "object_fields", "object_history", "open_project", "pair", "path_of", "read", "release", "resolve", "source_of", "started", "state"]
+           "key_of", "object_fields", "object_history", "open_project", "pair", "path_of", "protected", "read", "release", "resolve", "source_of", "started", "state", "unlock"]
 
 SCHEMA_FILE = Path(__file__).with_name("project_schema.sql")
 APPLICATION_ID = 0x44414F44  # "DAOD"
 FORMAT_VERSION = 4  # the schema changes in place with no migration, and each change raises the version
 SQLITE_MINIMUM = (3, 38)  # JSON functions and STRICT tables
 BUSY_TIMEOUT_S = 10
+PROTECTED = "daodan.protected-project/1"  # the schema of a protected copy, a sealed file (`sealing`)
 
 TABLES = {"node": "nodes", "edge": "edges", "flow": "flows", "variant": "variants", "step": "steps", "gap": "gaps",
           "record": "technical_records"}
@@ -62,6 +70,10 @@ REVISION_KINDS = ("analysis", "manual", "resolution", "import")
 
 class ProjectError(ValueError):
     """A project file that cannot be used, or a revision that cannot be written, with the cause."""
+
+
+class Protected(ProjectError):
+    """A copy protected with a password, asked for without its key."""
 
 
 @functools.cache
@@ -109,9 +121,94 @@ def _initialize(path: Path) -> None:
         fresh.close()
 
 
-def open_project(path: Path | str, write: bool = False) -> sqlite3.Connection:
+_writing = threading.Lock()  # one writer at a time on the protected copies, as SQLite has on a file
+
+
+class _InMemory(sqlite3.Connection):
+    """A protected copy, open in memory alone. What was written is sealed again into its file when it closes."""
+    file: Path
+    key: sealing.Key
+    writes = False
+
+    def close(self) -> None:
+        writes, self.writes = self.writes, False
+        try:
+            if writes:
+                if self.in_transaction:
+                    self.rollback()  # what was not committed is not kept, as in a file
+                if self.total_changes:
+                    staging = _staging(self.file)
+                    try:
+                        staging.write_text(sealing.seal(self.serialize(), self.key, PROTECTED), encoding="utf-8")
+                        os.replace(staging, self.file)
+                    finally:
+                        staging.unlink(missing_ok=True)
+        finally:
+            super().close()
+            if writes:
+                _writing.release()
+
+
+def _staging(target: Path) -> Path:
+    """A file beside `target`, to be moved onto it only once it is whole."""
+    return target.with_name(f".{target.name}.{uuid.uuid4().hex}.new")
+
+
+def protected(path: Path | str) -> bool:
+    """Whether the file at `path` is a copy protected with a password."""
+    start = sealing.start(PROTECTED)
+    with open(path, "rb") as file:
+        return file.read(len(start)) == start
+
+
+def _damaged(path: Path) -> ProjectError:
+    return ProjectError(f"il file protetto è rovinato: {path}")
+
+
+def _sealed(path: Path) -> sealing.Sealed:
+    try:
+        return sealing.read(path.read_bytes(), PROTECTED)
+    except ValueError:
+        raise _damaged(path) from None
+
+
+def unlock(path: Path | str, password: str) -> sealing.Key:
+    """The key that opens the protected copy at `path`; `sealing.WrongPassword` where `password` is not its own."""
+    path = Path(path)
+    _plain(path)
+    return sealing.key_of(password, _sealed(path))
+
+
+def _unsealed(path: Path, write: bool, key: sealing.Key | None) -> sqlite3.Connection:
+    """The protected copy at `path`, in memory. Until it closes, one that writes keeps the other writers waiting."""
+    if write and not _writing.acquire(timeout=BUSY_TIMEOUT_S):
+        raise ProjectError(f"un'altra modifica del file è in corso: {path}")
+    try:
+        sealed = _sealed(path)
+        if key is None or key.salt != sealed.salt:
+            raise Protected(f"il file è protetto da una password: {path}")
+        try:
+            content = sealing.opened(sealed, key)
+        except sealing.WrongPassword:
+            raise _damaged(path) from None
+        db = sqlite3.connect(":memory:", isolation_level=None, factory=_InMemory)
+        db.file, db.key = path, key
+        db.deserialize(content)
+        db.execute("PRAGMA temp_store=MEMORY")  # SQLite's own temporary files would be in the clear
+        if not write:
+            db.execute("PRAGMA query_only=ON")
+        db.writes = write
+        return db
+    except BaseException:
+        if write:
+            _writing.release()
+        raise
+
+
+def open_project(path: Path | str, write: bool = False, key: sealing.Key | None = None) -> sqlite3.Connection:
     """A connection to the project file at `path`, read-only unless `write`, with foreign keys on and untrusted
     schema off (both hold per connection, not in the file), after checking SQLite, identity, version and schema.
+    A protected copy opens in memory with its `key` (`unlock`), and is `Protected` without it.
     The schema is read before `trusted_schema` is turned off: reading it runs nothing, and a file whose schema is the
     DDL's has no trigger or view; where this SQLite would refuse the DDL's own JSON CHECKs without trust
     (`untrusted_schema_allowed`), that equality is the guard. The caller closes it."""
@@ -124,8 +221,11 @@ def open_project(path: Path | str, write: bool = False) -> sqlite3.Connection:
                            f"questo Python ha {sqlite3.sqlite_version}")
     uri = path.resolve().as_uri() + ("?mode=rw" if write else "?mode=ro")
     try:
-        db = sqlite3.connect(uri, uri=True, timeout=BUSY_TIMEOUT_S, isolation_level=None)
-    except sqlite3.Error as error:
+        if protected(path):
+            db = _unsealed(path.resolve(), write, key)
+        else:
+            db = sqlite3.connect(uri, uri=True, timeout=BUSY_TIMEOUT_S, isolation_level=None)
+    except (sqlite3.Error, OSError) as error:
         raise ProjectError(f"non si apre {path}: {error}") from error
     try:
         db.execute("PRAGMA foreign_keys=ON")
@@ -175,7 +275,7 @@ def create(path: Path | str, *, name: str | None = None, source: dict | None = N
         with closing(open_project(path, write=True)) as db:
             _first(db, path, name, source, analysis, rows, author)
         return
-    staging = path.with_name(f".{path.name}.{uuid.uuid4().hex}.new")
+    staging = _staging(path)
     try:
         _initialize(staging)
         with closing(open_project(staging, write=True)) as db:
@@ -217,11 +317,11 @@ def ensure(path: Path | str) -> None:
                 raise
 
 
-def started(path: Path | str) -> bool:
+def started(path: Path | str, key: sealing.Key | None = None) -> bool:
     """Whether the file at `path` holds a project: none may be there yet, or one with what is kept beside the revisions alone."""
     if not Path(path).exists():
         return False
-    with closing(open_project(path)) as db:
+    with closing(open_project(path, key=key)) as db:
         return db.execute("SELECT 1 FROM project").fetchone() is not None
 
 
@@ -1404,19 +1504,24 @@ def source_of(db: sqlite3.Connection) -> dict:
     return dict(zip(SOURCE, found))
 
 
-def copy(source: Path | str, target: Path | str) -> None:
+def copy(source: Path | str, target: Path | str, *, key: sealing.Key | None = None,
+         sealed_with: sealing.Key | None = None) -> None:
     """A consistent copy of the project file at `source` at `target`, which it replaces: `Connection.backup` into a
     file beside `target`, recognised by `open_project` before it takes `target`'s place. The copy is whole: its
     network answers, commands and choice keep their authors, and none of them applies at the new place until the
-    person approves it there (`egress.approved` goes by the file's place)."""
+    person approves it there (`egress.approved` goes by the file's place). `key` opens a protected `source`. With
+    `sealed_with` the copy is protected, and only sealed content reaches the disk."""
     target = Path(target)
     _plain(target)
-    staging = target.with_name(f".{target.name}.{uuid.uuid4().hex}.new")
+    staging = _staging(target)
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
-        with closing(open_project(source)) as db, closing(sqlite3.connect(staging)) as out:
+        with (closing(open_project(source, key=key)) as db,
+              closing(sqlite3.connect(":memory:" if sealed_with else staging)) as out):
             db.backup(out)
-        open_project(staging).close()
+            if sealed_with:
+                staging.write_text(sealing.seal(out.serialize(), sealed_with, PROTECTED), encoding="utf-8")
+        open_project(staging, key=sealed_with).close()
         os.replace(staging, target)
     except sqlite3.Error as error:
         raise ProjectError(f"cannot copy the project file: {error}") from error
@@ -1437,6 +1542,8 @@ COMMAND_ACTIONS = ("set", "confirm", "remove")
 
 def path_of(db: sqlite3.Connection) -> Path:
     """The file the connection reads: the place the person's approvals of its rows go by."""
+    if isinstance(db, _InMemory):
+        return db.file
     (found,) = [file for _, name, file in db.execute("PRAGMA database_list") if name == "main"]
     return Path(found)
 

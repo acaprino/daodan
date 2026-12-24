@@ -33,6 +33,8 @@ answers «always» and «block» (`egress`); those of a file received from someo
 (`/api/app/project/network`). It keeps the project's commands and the choice of what runs too (`commands`): one of a
 file received from someone is `proposto` until the person confirms it (`/api/app/command`). MCP reads the analysis as
 before.
+A copy saved elsewhere can be protected with a password (`project_file.copy`). One received is shown once the person
+gives its password (`/api/app/project/unlock`), and stays sealed on the disk.
 The UI exploration talks to the person through its conversation (`ui_dialogue`): the page reads it and answers what it
 asks at `/api/app/dialogue`.
 An analysis always runs the project's tests and starts its apps in Daodan's container (what the person chose, else
@@ -47,6 +49,7 @@ import math
 import os
 import re
 import secrets
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -69,6 +72,7 @@ from daodan.core import llm_orchestrator  # noqa: E402
 from daodan.core import project_file  # noqa: E402
 from daodan.core import project_recording  # noqa: E402
 from daodan.core import repository  # noqa: E402
+from daodan.core import sealing  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import vault  # noqa: E402
@@ -173,6 +177,8 @@ class App:
         self.mapped = {"state": "idle", "cause": None}  # the system map: see `map`
         self.recorded = {"state": "idle", "rev": None, "cause": None}  # the project file: see `_record`
         self._following = self._followed = None  # the selection whose pass's end is followed, and followed: `_follow`
+        self._key: sealing.Key | None = None  # what opens the file shown, where a password protects it: kept only here
+        self._awaiting: tuple[Path, str] | None = None  # the opened copy that waits for its password, and its name
         self._finalizing = False  # True while `_follow` runs card consolidation or records `project.daodan`
         self.offered = {"state": "idle", "cause": None}  # the commands planned again: see `_replan`
         self.marks = service_registry.Marks()  # the logos the two pages ask for
@@ -193,14 +199,15 @@ class App:
             self._version += 1
             self._wake.notify_all()
 
-    def _prune_opened(self, keep: Path | None = None) -> None:
-        """Remove stale `.daodan` copies in `work/opened/`, keeping `keep` and any file referenced by the desktop marker."""
+    def _prune_opened(self) -> None:
+        """Remove stale `.daodan` copies in `work/opened/`, keeping the one shown, the one that waits for its password
+        and any file referenced by the desktop marker."""
         opened_dir = self.work / "opened"
         if not opened_dir.is_dir():
             return
-        preserved: set[Path] = set()
-        if keep is not None:
-            preserved.add(keep.resolve())
+        with self._lock:
+            in_use = (self.context or {}).get("project"), self._awaiting and self._awaiting[0]
+        preserved = {Path(path).resolve() for path in in_use if path}
         marker = self.work / ".desktop-selection.json"
         try:
             saved = json.loads(marker.read_text(encoding="utf-8"))
@@ -252,7 +259,11 @@ class App:
                 confinement.reject_link_chain(target)
                 if not target.is_file():
                     return
-                context, head_rev, _ = self._file_context(target, run, saved["display"])
+                try:
+                    context, head_rev, _ = self._file_context(target, run, saved["display"])
+                except project_file.Protected:
+                    self._awaiting = target, saved["display"]
+                    return
                 self.recorded = {"state": "done", "rev": head_rev, "cause": None}
                 self.context = context
             else:
@@ -324,7 +335,7 @@ class App:
                     or self.job["state"] == "preparing" or self._finalizing:
                 raise ValueError("work is in progress: wait for it, or stop the app")
             self.job = {"state": "preparing", "step": "checkout", "detail": f"{found['url']} at {branch}"}
-            self.service = self.context = None
+            self.service = self.context = self._key = self._awaiting = None
             self._remember_selection()
             self.linked = {"state": "idle", "cause": None}
             self.mapped = {"state": "idle", "cause": None}
@@ -509,6 +520,7 @@ class App:
             job = dict(self.job)
             context = dict(self.context) if self.context is not None else None
             mcp_ready = self.mcp_ready
+            awaiting = self._awaiting
             asked = {key: self.asked[key] for key in ("state", "question", "cause")}
             linked = dict(self.linked)
             mapped = dict(self.mapped)
@@ -570,7 +582,8 @@ class App:
             )
             with self._lock:
                 self._engine_cache = (engine_key, described_engine)
-        return {"job": job, "context": context, "engine": described_engine, "mcp": mcp,
+        return {"job": job, "context": context, "locked_file": awaiting and awaiting[1],
+                "engine": described_engine, "mcp": mcp,
                 "mcp_ready": mcp_ready, "asked": asked, "links": linked, "mapped": mapped, "project": recorded,
                 "offer": offered,
                 "egress": egress.groups([project]) if project is not None else [],
@@ -999,10 +1012,9 @@ class App:
             with self._lock:
                 self.recorded = {"state": "failed", "rev": None, "cause": _cause(error)}
 
-    @staticmethod
-    def _opened(path: Path, write: bool = False):
+    def _opened(self, path: Path, write: bool = False):
         """The project file at `path` (`project_file.open_project`), closed when the block ends."""
-        return closing(project_file.open_project(path, write=write))
+        return closing(project_file.open_project(path, write=write, key=self._key))
 
     @contextmanager
     def _reading(self, write: bool = False):
@@ -1221,8 +1233,9 @@ class App:
             or self._finalizing
         )
 
-    def _file_context(self, path: Path, run: str, display: str) -> tuple[dict, int, dict]:
-        with self._opened(path) as db:
+    @staticmethod
+    def _file_context(path: Path, run: str, display: str, key: sealing.Key | None = None) -> tuple[dict, int, dict]:
+        with closing(project_file.open_project(path, key=key)) as db:
             head_rev = project_file.head(db)
             project_name = db.execute("SELECT name FROM project").fetchone()[0]
             source = project_file.source_of(db)
@@ -1236,10 +1249,24 @@ class App:
             "branch": "", "commit": source.get("git_commit") or "",
             "committed_at": source.get("git_committed_at"),
             "run_id": run, "project": str(path), "opened_file": display, "name": project_name,
+            "protected": key is not None,
         }, head_rev, found
 
+    def _show_locked(self, context: dict, head_rev: int, key: sealing.Key | None = None) -> None:
+        """Make an opened copy the selection (caller holds `self._lock`)."""
+        self.service = self._awaiting = None
+        self.context, self._key = context, key
+        self._remember_selection()
+        self.job = {"state": "ready", "step": None, "detail": ""}
+        self.linked = {"state": "idle", "cause": None}
+        self.mapped = {"state": "idle", "cause": None}
+        self.recorded = {"state": "done", "rev": head_rev, "cause": None}
+        self.mcp_ready = "not prepared"
+        self._following = self._followed = None
+
     def _open_file(self, received: Path, display_name: str) -> dict:
-        """Validate and open an independent copy of a project document, with its approvals pending."""
+        """Validate and open an independent copy of a project document, with its approvals pending. The copy of one that
+        a password protects is as it came, and waits for the password (`project_unlock`)."""
         with self._lock:
             if self._busy_locked():
                 raise ValueError("work is in progress: wait for it, or stop the app")
@@ -1251,26 +1278,54 @@ class App:
         target = opened_dir / f"{safe_id}.daodan"
         with tempfile.TemporaryDirectory(prefix=".import-", dir=opened_dir) as temporary:
             staged = Path(temporary) / "project.daodan"
-            project_file.copy(received, staged)
+            try:
+                project_file.copy(received, staged)
+            except project_file.Protected:
+                shutil.copyfile(received, staged)
+                with self._lock:
+                    os.replace(staged, target)
+                    self._awaiting = target, display_name
+                self._prune_opened()
+                self._notify()
+                return {"project": None, "repository": None, "state": self.state({})}
             context, head_rev, found = self._file_context(staged, f"file-{safe_id}", display_name)
             context["project"] = str(target)
             with self._lock:
                 if self._busy_locked() or self.context is not previous:
                     raise ValueError("the selection changed while opening the file; open it again")
                 os.replace(staged, target)
-                self.service = None
-                self.context = context
-                self._remember_selection()
-                self.job = {"state": "ready", "step": None, "detail": ""}
-                self.linked = {"state": "idle", "cause": None}
-                self.mapped = {"state": "idle", "cause": None}
-                self.recorded = {"state": "done", "rev": head_rev, "cause": None}
-                self.mcp_ready = "not prepared"
-                self._following = self._followed = None
+                self._show_locked(context, head_rev)
         self._views.clear()
-        self._prune_opened(keep=target)
+        self._prune_opened()
         self._notify()
         return {"project": str(target), "repository": found, "state": self.state({})}
+
+    def project_unlock(self, body: dict) -> dict:
+        """`{"password": text}` shows the copy that waits for its password, which is not kept, and `{"forget": true}`
+        leaves it closed."""
+        with self._lock:
+            waiting = self._awaiting
+        if waiting is None:
+            raise ValueError("Nessun file aspetta la password.")
+        if body.get("forget") is True:
+            with self._lock:
+                self._awaiting = None
+                self._remember_selection()
+        else:
+            target, display_name = waiting
+            try:
+                key = project_file.unlock(target, body.get("password"))
+            except sealing.WrongPassword:
+                raise ValueError("La password non apre questo file.") from None
+            context, head_rev, _ = self._file_context(target, f"file-{target.stem}", display_name, key)
+            with self._lock:
+                if self._busy_locked() or self._awaiting is not waiting:
+                    raise ValueError("the selection changed while opening the file; open it again")
+                self._show_locked(context, head_rev, key)
+            self._views.clear()
+        self._prune_opened()
+        self._notify()
+        return self.state({})
 
     def project_open(self, body: dict) -> dict:
         """Open a `.daodan` project file from a local path (`{"path": ...}`): recognised, copied into `self.work`,
@@ -1298,7 +1353,9 @@ class App:
 
     def project_save(self, body: dict) -> dict:
         """A copy of the selected repository's project file where the person chooses (`{"path": ...}`), with
-        `backup`. Confined to `.daodan` files, refusing links and refusing to overwrite non-Daodan files."""
+        `backup`. Confined to `.daodan` files, refusing links and refusing to overwrite non-Daodan files. With
+        `"protect": true` only `password` opens the copy, or the password of the file shown where none is given; without
+        `protect`, a copy is protected where the file shown is."""
         raw = body.get("path")
         if not isinstance(raw, str) or not raw.strip():
             raise ValueError("the copy needs a path")
@@ -1313,14 +1370,23 @@ class App:
             if not target.is_file():
                 raise ValueError("the target path is not a regular file")
             try:
-                with closing(project_file.open_project(target)):
-                    pass
+                project_file.open_project(target).close()
+            except project_file.Protected:
+                pass  # a copy of Daodan's too
             except (OSError, ValueError) as error:
                 raise ValueError(f"refusing to overwrite an existing non-Daodan file: {error}") from error
         source = self._project_path()
-        if not project_file.started(source):
+        with self._lock:
+            key = self._key
+        protect = body.get("protect", key is not None)
+        if type(protect) is not bool:
+            raise ValueError("protect is true or false")
+        seal = sealing.key_of(body["password"]) if protect and body.get("password") else key if protect else None
+        if protect and seal is None:
+            raise ValueError("Scrivi la password che protegge la copia.")
+        if not project_file.started(source, key):
             raise ValueError("the project has no file yet: it is written when the analysis ends")
-        project_file.copy(source, target)
+        project_file.copy(source, target, key=key, sealed_with=seal)
         return {"path": str(target.resolve())}
 
     def _task_environment(self) -> dict[str, str]:
@@ -2016,6 +2082,7 @@ class App:
                    "/api/app/project/release": self.project_release,
                    "/api/app/project/resolve": self.project_resolve, "/api/app/project/confirm": self.project_confirm,
                    "/api/app/project/open": self.project_open, "/api/app/project/save": self.project_save,
+                   "/api/app/project/unlock": self.project_unlock,
                    "/api/app/project/network": self.network_confirm}
         uploads = {"/api/app/project/upload": self.project_upload, "/api/app/start-file": self.start_file}
         stream = {"/api/stream": self.stream(visual.live_stream(active)["/api/stream"])}
