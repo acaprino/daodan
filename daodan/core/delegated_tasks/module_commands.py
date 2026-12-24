@@ -120,6 +120,8 @@ EVIDENCE = {
                             "names the jobs"),
     "premap.json docker_builds": _PART + "IMAGE gives the resolved build path, not the Dockerfile stages",
     "premap.json profiles": _NOT + "the deployment profiles",
+    "premap.json image_builds": _NOT + "the names the project gives to the images it builds",
+    "premap.json workload_containers": _NOT + "the containers of the Kubernetes manifests, which a start's recipe reads",
     "premap.json packages": _PART + "UNIT's libraries, through technologies.json: the first 20, and no Docker image",
     "premap.json package_graphs": _NOT + "the resolved dependency graphs",
     "premap.json package_origins": _NOT + "the registry, repository or path each package comes from",

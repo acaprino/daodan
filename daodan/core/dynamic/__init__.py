@@ -311,7 +311,9 @@ def offered(module, record: dict, files: list[str] = (), read=None, *, planner=N
     `proposed_by` and `author` of the entry it runs (`commands.merged`); the same run planned twice is one. With
     `module` None, the app's (`APP`): each of the record's `starts`, `{kind: "starts", root, source, declared_in, argv,
     mode, surface, port}` with the same four where stated, and the `reaches` of a surface `script_discovery.launchers`
-    found (`app.stated`), its slot its folder."""
+    found (`app.stated`), its slot its folder. `deployed` is the port its Kubernetes manifests give one that declares
+    none (`deployment.port`)."""
+    from daodan.core.dynamic import deployment
     if module is None:  # a start is its own alternative: nothing to plan
         starts = {}
         for entry in record.get("starts") or ():
@@ -321,6 +323,8 @@ def offered(module, record: dict, files: list[str] = (), read=None, *, planner=N
                    "surface": entry.get("surface"), "port": entry.get("port"),  # None: its module's (`app.surface`)
                    **{key: entry[key] for key in ("by", "grade", "proposed_by", "author", "written_by", "reaches")
                       if key in entry}}
+            if deployed := deployment.port(record, entry):  # apart from `port`, which orders the starts of a folder
+                one["deployed"] = dict(zip(("port", "declared_in"), deployed, strict=True))
             starts.setdefault((one["root"], one["source"], one["declared_in"]), one)
         return list(starts.values())
     groups = collections.defaultdict(list)
@@ -1374,6 +1378,22 @@ def _dotenv_variables(at: CommandSlot):
                          "other_folder": (posixpath.dirname(path) or ".") != at.root}
 
 
+def _deployed_start(at: CommandSlot) -> dict | None:
+    """The start whose variables are asked, where the project has manifests: the person's, else the preselected one."""
+    from daodan.core.dynamic import app
+    if at.kind != "starts" or not at.record.get("workload_containers"):
+        return None
+    found = app._picked(at.record, [at.choice]) if at.choice else app.chosen(at.record)
+    return next((entry for entry in found.values() if slot(entry)[0] == at.root), None)
+
+
+def _manifest_variables(at: CommandSlot):
+    """What the project's Kubernetes manifests give the container that runs this start."""
+    from daodan.core.dynamic import deployment
+    if start := _deployed_start(at):
+        yield from deployment.options(at.record, start)
+
+
 def _user_variables(at: CommandSlot):
     """The names the person writes. Their values never enter the plan."""
     asked = {name for name, source_id in (at.choice.get("env") or {}).items() if source_id == USER_ENV}
@@ -1385,7 +1405,8 @@ def _user_variables(at: CommandSlot):
 # Where a command's variables come from: each takes the slot and gives `(name, option)`, an option `{id, kind, source,
 # value, hidden, other_folder}`, `value` None where it is hidden. A new source is one more function here. The order
 # counts: of two options of a name with one `id` the first stays, and the last of the equally good is the default.
-VARIABLE_SOURCES = (_ci_job_variables, _ci_step_variables, _example_variables, _dotenv_variables, _user_variables)
+VARIABLE_SOURCES = (_ci_job_variables, _ci_step_variables, _example_variables, _dotenv_variables, _manifest_variables,
+                    _user_variables)
 
 
 def _pre_steps(at: CommandSlot) -> list[dict]:
@@ -1423,7 +1444,7 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
                  choice: dict | None = None, user_values: dict[str, str] | None = None,
                  tracked: dict | None = None, declared_in: str | None = None, cached_examples: dict | None = None) -> dict:
     """Every environment variable and CI pre-step found for a command slot `(kind, root, runner)` with all candidate
-    values, sources, profiles (`ci`, `example`), preselection and active choice (`T3.B.35`).
+    values, sources, profiles (`ci`, `example`, `kubernetes`), preselection and active choice (`T3.B.35`).
 
     - `VARIABLE_SOURCES` lists the sources. Tracked non-example `.env` files, the literal settings of a job with no
       linked suite (`ci-job`, chosen one by one) and what the person writes carry `value: None` and `hidden: True`:
@@ -1431,7 +1452,9 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
     - CI variables and pre-steps belonging to tests of another folder appear with `other_folder: True` and `folder`,
       and are NEVER preselected.
     - Default profile is `"ci"` where exact-folder CI gives values, else `"example"` where exact-folder example `.env`
-      files give values, else None."""
+      files give values, else `"kubernetes"` where the manifests that run the start do, else None.
+    - `manual` marks a name the manifests give and Daodan leaves to the person, with the reason (`deployment.manual`)."""
+    from daodan.core.dynamic import deployment
     norm = posixpath.normpath(root or ".")
     test_roots = _test_roots(record)
     here = CommandSlot(record, project, kind, norm, declared_in, choice or {}, user_values or {}, tracked,
@@ -1446,6 +1469,10 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
     chosen_map = here.choice.get("env") or {}
     for name in (name for name, source_id in chosen_map.items() if source_id is None):
         by_var.setdefault(name, [])  # a name no source gives, as one the CI computes, that the person left out
+    deployed = _deployed_start(here)
+    manual = deployment.manual(record, deployed)["variables"] if deployed else {}
+    for name in manual:
+        by_var.setdefault(name, [])
     file_keys = {name for names in (here.choice.get("file_env") or {}).values() for name in names}
     test_variables = {f"ci:{item['declared_in']}" for item in here.steps if item.get("test")}
 
@@ -1455,8 +1482,10 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
 
     local_ci = [opt for opts in by_var.values() for opt in opts if opt["kind"] == "ci" and not opt["other_folder"]]
     has_example = any(opt["kind"] == "example" and not opt["other_folder"] for opts in by_var.values() for opt in opts)
-    profiles = [p for p, ok in (("ci", local_ci), ("example", has_example)) if ok]
-    default_profile = "ci" if any(map(eligible_for_default, local_ci)) else "example" if has_example else None
+    has_manifest = any(opt["kind"] == deployment.KIND for opts in by_var.values() for opt in opts)
+    profiles = [p for p, ok in (("ci", local_ci), ("example", has_example), (deployment.KIND, has_manifest)) if ok]
+    default_profile = ("ci" if any(map(eligible_for_default, local_ci)) else "example" if has_example
+                       else deployment.KIND if has_manifest else None)
     active_profile = choice["env_profile"] if choice and "env_profile" in choice else default_profile
 
     def _ci_default(opts: list[dict], *, explicit=False) -> str | None:
@@ -1474,14 +1503,17 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
         exact = [o for o in opts if o["kind"] == "example" and not o["other_folder"]]
         return exact[-1]["id"] if exact else None
 
+    def _manifest_default(opts: list[dict]) -> str | None:
+        return next((o["id"] for o in opts if o["kind"] == deployment.KIND and not o.get("partial")), None)
+
     items = []
     for name in sorted(by_var):
         opts = by_var[name]
-        ci_id, ex_id = _ci_default(opts), _example_default(opts)
-        pre_id = ci_id if default_profile == "ci" else ex_id if default_profile == "example" else None
+        defaults = {"ci": _ci_default(opts), "example": _example_default(opts), deployment.KIND: _manifest_default(opts)}
+        pre_id = defaults.get(default_profile)
         if choice and choice.get("env_profile") == "ci":
-            ci_id = _ci_default(opts, explicit=True)
-        prof_id = ci_id if active_profile == "ci" else ex_id if active_profile == "example" else None
+            defaults["ci"] = _ci_default(opts, explicit=True)
+        prof_id = defaults.get(active_profile)
         if name in file_keys:
             prof_id = None  # Only an explicit process selection may shadow a file assignment.
         if name in chosen_map:
@@ -1495,7 +1527,8 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
         clean_opts = [{k: v for k, v in o.items() if k != "_own"} for o in opts]
         left_out = name in chosen_map and chosen_map[name] is None  # said by the person, not only without a choice
         items.append({"name": name, "preselected": pre_id, "chosen": picked_id, "options": clean_opts,
-                      **({"left_out": True} if left_out else {})})
+                      **({"left_out": True} if left_out else {}),
+                      **({"manual": manual[name]} if name in manual else {})})
 
     return {"kind": kind, "root": norm, "runner": runner if kind == "tests" else None, "profiles": profiles,
             **({"file_env": choice["file_env"]} if choice and choice.get("file_env") else {}),
@@ -1506,8 +1539,11 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
 
 
 def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None = None) -> dict:
-    """Resolve a `variables_of` bundle into `{env, dotenv_env, secret_env, steps}` for container execution."""
+    """Resolve a `variables_of` bundle into `{env, dotenv_env, secret_env, steps}` for container execution, and
+    `deployed_env` where a start has values chosen from the Kubernetes manifests: they belong to its own container."""
+    from daodan.core.dynamic import deployment
     env: dict[str, str] = {}
+    deployed_env: dict[str, str] = {}
     dotenv_env: list[tuple[str, str]] = []
     secret_env: dict[str, str | None] = {}
     settings = _unbound_settings(record, bundle.get("root")) if bundle.get("kind") == "tests" else {}
@@ -1528,8 +1564,8 @@ def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None =
             continue
         if opt["kind"] == "ci-job" and sel in settings and name in settings[sel]:
             secret_env[name] = _given(settings[sel][name])
-        elif opt["kind"] == "ci" and opt.get("value") is not None:
-            env[name] = opt["value"]
+        elif opt["kind"] in ("ci", deployment.KIND) and opt.get("value") is not None:
+            (env if opt["kind"] == "ci" else deployed_env)[name] = opt["value"]
         elif opt["kind"] == "example":
             selected_example[opt["source"]].add(name)
         elif opt["kind"] == "dotenv":
@@ -1553,6 +1589,7 @@ def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None =
     steps = [_runnable_step(item) for item in candidates
              if item["declared_in"] in wanted_steps and not item.get("test") and not item.get("cause")]
     return {"env": env, "dotenv_env": dotenv_env, "secret_env": secret_env, "steps": steps,
+            **({"deployed_env": deployed_env} if deployed_env else {}),
             **({"file_env": bundle["file_env"]} if bundle.get("file_env") else {})}
 
 

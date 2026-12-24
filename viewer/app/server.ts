@@ -87,15 +87,17 @@ export type PlanAction = Result & {
 // Where a command comes from (`dynamic.SOURCES`): the person, the assistant's proposal, the CI, a file of the project, the tool's
 // convention.
 export type CommandSource = 'user' | 'assistant' | 'ci' | 'project' | 'convention';
-export type EnvProfile = 'ci' | 'example';
-export type EnvOptionKind = 'ci' | 'ci-job' | 'example' | 'dotenv' | 'user';
+export type EnvProfile = 'ci' | 'example' | 'kubernetes';
+export type EnvOptionKind = 'ci' | 'ci-job' | 'example' | 'dotenv' | 'kubernetes' | 'user';
 export type EnvOption = {
   id: string; kind: EnvOptionKind; source: string; value: string | null; hidden: boolean; other_folder: boolean;
   folder?: string; step_name?: string; has_value?: boolean;
+  partial?: boolean;  // of the Kubernetes manifests: not every container that runs the command gets it, so no profile picks it
 };
 export type EnvVariable = {
   name: string; preselected: string | null; chosen: string | null; options: EnvOption[];
   left_out?: boolean;  // the person chose to give none, which differs from no choice made yet
+  manual?: 'secret' | 'cluster';  // the Kubernetes manifests give it and Daodan leaves its value to the person
 };
 export type CiStepOption = {
   declared_in: string; name?: string; cwd: string; folder: string; other_folder: boolean; preselected: boolean; chosen: boolean;
@@ -113,6 +115,8 @@ export type Alternative = {
   argv: string[] | null; unit: { id: string; name: string } | null; preselected: boolean; chosen: boolean;
   by?: Command['by']; grade?: Command['grade']; proposed_by?: 'assistant'; author?: string; surface?: string; port?: number | null;
   mode?: string | null;
+  deployed?: { port: number; declared_in: string };  // of a start that declares no port: the one its Kubernetes manifests give
+  variables?: SlotVariables | null;  // of a start whose manifests give it others than its folder's list says: null where it has none
   given_port?: number;  // of a start: the port the person gave it; `port` is the one it declares
   readiness?: Readiness;  // of a start: what the server foresees; none in a file opened to read
 };

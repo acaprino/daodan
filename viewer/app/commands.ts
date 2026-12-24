@@ -115,10 +115,11 @@ export const NONE = 'none';  // no command in the slot; a command's value is a l
 
 // A command in its slot: its words (the runner or the script where the project gives none); and where it comes from, with a start's port.
 const labelOf = (one: Alternative) => one.argv?.join(' ') || one.runner || one.mode || 'comando dello strumento';
-const aboutOf = (one: Alternative) => [sourceOf(one), one.port ? `porta ${one.port}` : ''].filter(Boolean).join(' · ');
+const aboutOf = (one: Alternative) => [sourceOf(one), one.port || one.deployed ? `porta ${one.port || one.deployed!.port}` : ''].filter(Boolean).join(' · ');
 
-// Environment variable picks per command slot (`T3.B.35`): whole-source profiles (`ci`, `example`), per-variable source
+// Environment variable picks per command slot (`T3.B.35`): whole-source profiles (`PROFILES`), per-variable source
 // selection, user-written custom values (sent separately and kept only on this PC, never in `.daodan`), and CI pre-steps.
+export const PROFILES: Readonly<Record<EnvProfile, string>> = { ci: 'CI', example: 'Esempio', kubernetes: 'Kubernetes' };
 export const ENV_NONE = '__none__';
 export const ENV_USER = 'user';
 export const ENV_NAME_RE = /^[A-Za-z_][A-Za-z0-9_.-]*$/;
@@ -153,6 +154,7 @@ export function envOptionLabel(option: EnvOption): string {
     const where = option.step_name ? `${option.step_name} · ${option.source}` : option.source;
     return `${scope} (${where}): ${clipValue(option.value ?? '')}`;
   }
+  if (option.kind === 'kubernetes') return `Kubernetes (${option.source}): ${clipValue(option.value ?? '')}`;
   if (option.kind === 'example') return `Esempio (${option.source}): ${clipValue(option.value ?? '')}`;
   if (option.kind === 'dotenv') {
     const scope = option.other_folder && option.folder ? ` (${option.folder})` : '';
@@ -164,7 +166,7 @@ export function envOptionLabel(option: EnvOption): string {
 function defaultForProfile(options: readonly EnvOption[], profile: EnvProfile | null): string | null {
   if (!profile) return null;
   const exact = options.filter(opt => opt.kind === profile && !opt.other_folder);
-  if (!exact.length) return null;
+  if (!exact.length || exact.some(opt => opt.partial)) return null;
   if (profile === 'example') return exact.at(-1)!.id;
   const steps = exact.filter(opt => opt.source.includes('.steps.') || opt.source.includes('.script.') || opt.source.includes('.before_script.'));
   const pool = steps.length ? steps : exact;
@@ -176,7 +178,9 @@ export function resolveSlotEnv(bundle: SlotVariables | undefined, draft: EnvDraf
   const added = (draft?.added ?? []).filter(name => ENV_NAME_RE.test(name));
   if (!bundle && !added.length) return null;
   const profiles = bundle?.profiles ?? [];
-  const profile = draft && 'profile' in draft ? (draft.profile ?? null) : (bundle?.profile ?? null);
+  // The person may have picked the profile, or a source, on another start of the folder, which this one does not have.
+  const drafted = Boolean(draft && 'profile' in draft && (!draft.profile || profiles.includes(draft.profile)));
+  const profile = drafted ? (draft!.profile ?? null) : (bundle?.profile ?? null);
   const byName = new Map<string, Omit<EnvVariable, 'name'>>();
   for (const item of bundle?.items ?? []) byName.set(item.name, item);
   for (const name of added) {
@@ -188,9 +192,10 @@ export function resolveSlotEnv(bundle: SlotVariables | undefined, draft: EnvDraf
       const userOpt = item.options.find(opt => opt.kind === 'user');
       const hasTyped = Boolean(draft?.customValues && name in draft.customValues && draft.customValues[name] !== '');
       const hasValue = Boolean(userOpt?.has_value || hasTyped);
-      const rawPick = draft?.vars && name in draft.vars
-        ? draft.vars[name]
-        : draft && 'profile' in draft
+      const own = draft?.vars?.[name], said = own === null || own === ENV_USER || item.options.some(opt => opt.id === own);
+      const rawPick = said
+        ? own!
+        : drafted
           ? (defaultForProfile(item.options, profile) ?? (added.includes(name) ? ENV_USER : null))
           : item.chosen;
       const pick = rawPick ?? ENV_NONE;
@@ -211,7 +216,7 @@ export function resolveSlotEnv(bundle: SlotVariables | undefined, draft: EnvDraf
         hidden: pick === ENV_USER || Boolean(chosenOpt?.hidden),
         hasValue,
         otherFolder: Boolean(chosenOpt?.other_folder),
-        leftOut: pick === ENV_NONE && (draft?.vars && name in draft.vars ? true : !(draft && 'profile' in draft) && Boolean(item.left_out)),
+        leftOut: pick === ENV_NONE && (said || !drafted && Boolean(item.left_out)),
         note,
       };
     });
@@ -219,7 +224,7 @@ export function resolveSlotEnv(bundle: SlotVariables | undefined, draft: EnvDraf
     ...step,
     active: draft?.ciSteps && step.declared_in in draft.ciSteps ? draft.ciSteps[step.declared_in] : step.chosen,
   }));
-  const profileAsked = Boolean(draft && 'profile' in draft) || Boolean(bundle?.profile_asked);
+  const profileAsked = drafted || Boolean(bundle?.profile_asked);
   return { profiles, profile, profileAsked, items, ciSteps };
 }
 
@@ -264,7 +269,8 @@ export function commandList(plan: Plan | null | undefined, picked: Picks = {}, e
     if (!eligible) choices.push({ value: NONE, label: 'Non approvare la proposta', about: '', alternative: null });
     const runner = one.kind === 'tests' ? one.runner ?? null : null;
     const pick = choices.some(choice => choice.value === picked[key]) ? picked[key] : arrives?.[0] ?? NONE;
-    const variables = resolveSlotEnv(varsBySlot.get(key), envDrafts[key]);
+    const ofPick = all.get(pick)?.variables;
+    const variables = resolveSlotEnv(ofPick === undefined ? varsBySlot.get(key) : ofPick ?? undefined, envDrafts[key]);
     const start = one.kind === 'starts' ? all.get(pick) ?? null : null, typed = envDrafts[key]?.port;
     const readiness = unsent[key]?.pick === pick ? unsent[key].readiness : start?.readiness ?? null;
     const slot: Slot = {

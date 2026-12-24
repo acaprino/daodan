@@ -38,6 +38,8 @@ SETTLED_BY = {
     "variable_sources_disagree": "start_without_it",
     "variable_not_selected": "start_without_it",
     "variable_not_delivered": "start_without_it",
+    "deployment_file_missing": "start_without_it",
+    "deployment_config_missing": "start_without_it",
     "companion_unresolved": "start_without_it",
 }
 # The gaps of what runs beside a start, without its services', which `_service_gaps` gives.
@@ -130,6 +132,16 @@ class Needs:
                 cached_examples=self._held.get("examples"))
         return self._bundles[folder]
 
+    def deployed(self, one: dict) -> dict:
+        """`one` with the values chosen from its Kubernetes manifests, for an image: they are its container's alone, as
+        those of its Compose file, and never reach the container in which Daodan's tools run. A process gets them in `of`."""
+        from daodan.core import dynamic
+        if not one.get("image") or not self.record.get("workload_containers"):
+            return one
+        folder = dynamic.slot(one)[0]
+        chosen = dynamic.resolve_env(self.variables(folder), self.record, self.values(folder)).get("deployed_env")
+        return {**one, "image": {**one["image"], "env": {**(one["image"].get("env") or {}), **chosen}}} if chosen else one
+
     def of(self, one: dict) -> dict:
         """What one start gets: `{services, env, steps, paths, gaps, dotenv_env, file_env, user_vars}`, or
         `unavailable` with the reason it cannot get its private settings."""
@@ -172,7 +184,7 @@ class Needs:
         steps = [step for number, step in enumerate(steps) if step not in steps[:number]]
         written = [(folder, name) for name in sorted(resolved["secret_env"])]
         return {
-            **found, "env": resolved["env"], "steps": steps if explicit else steps or stepped["steps"],
+            **found, "env": {**resolved["env"], **({} if one.get("image") else resolved.get("deployed_env") or {})}, "steps": steps if explicit else steps or stepped["steps"],
             "gaps": [*found["gaps"], *(gap for gap in bundle.get("gaps", ()) if gap not in stepped["gaps"])],
             "dotenv_env": resolved["dotenv_env"],
             **({"file_env": resolved["file_env"]} if resolved.get("file_env") else {}),
@@ -203,7 +215,7 @@ def recipes(record: dict, planned: dict, project: Path | str | None = None, pick
     """A recipe per selected start, those the plan refused included, with its state and every reason for it. `needs` is
     what the plan gathered."""
     from daodan.core import container, dynamic
-    from daodan.core.dynamic import app, runner
+    from daodan.core.dynamic import app, deployment, runner
 
     starts = app.chosen(record) if picked is None else app._picked(record, picked)
     going = {one["root"]: one for one in planned["apps"]}
@@ -238,6 +250,10 @@ def recipes(record: dict, planned: dict, project: Path | str | None = None, pick
         choice = needs.choice(folder) or {}
         variables, doubts = _variables(start, needs.variables(folder), choice, of_tests, facts, beside)
         reasons += doubts
+        # what the project's manifests put beside the program and the run does not
+        left = deployment.manual(record, start)
+        reasons += [*(_doubt("deployment_file_missing", path) for path in left["files"]),
+                    *(_doubt("deployment_config_missing", name) for name in left["unread"])]
         reasons += [_doubt("companion_unresolved", "ci_steps" if gap["kind"] == "chosen_step_gone"  # its path is the saved text
                            else gap.get("path") or gap.get("name"), gap=gap["kind"])
                     for gap in (*_service_gaps(start, facts),
@@ -249,6 +265,7 @@ def recipes(record: dict, planned: dict, project: Path | str | None = None, pick
             "recipe": {
                 "command": _command(start),
                 "port": start.get("port"),
+                **({"port_declared_in": start["port_declared_in"]} if start.get("port_declared_in") else {}),
                 "variables": variables,
                 "files": _files(start, variables, choice),
                 "services": _services(start, beside),
@@ -349,9 +366,10 @@ def _variables(start: dict, bundle: dict, choice: dict, of_tests: set[str], fact
                beside: dict) -> tuple[list[dict], list[dict]]:
     """The names the start gets, each with its source, and a doubt for each name it may need and does not get: one a
     source of its folder gives and nothing selects, one the person chose from a source that is gone, one the CI computes,
-    one an image does not receive. A name the person left out, or that a file they chose carries, is no doubt.
+    one an image does not receive, one the manifests give and Daodan leaves to the person (`manual`). A name the person
+    left out, or that a file they chose carries, is no doubt.
     `has_value` is None where only the container reads the file."""
-    from daodan.core.dynamic import _given
+    from daodan.core.dynamic import _given, deployment
     image, asked = start.get("image") or {}, choice.get("env") or {}
     found = {name: {"name": name, "source": start["declared_in"], "has_value": bool(value)}
              for name, value in (image.get("env") or {}).items()}
@@ -377,17 +395,22 @@ def _variables(start: dict, bundle: dict, choice: dict, of_tests: set[str], fact
                            "has_value": option.get("has_value", None if value is None else bool(value))}
         elif name not in settled:
             near = [one for one in item["options"] if not one["other_folder"] and one["id"] not in of_tests]
-            if near or asked.get(name):
-                said = {one["value"] for one in near if one["kind"] == "ci"}
+            if near or asked.get(name) or item.get("manual"):
+                said = {one["value"] for one in near if one["kind"] in ("ci", deployment.KIND)}
                 doubts[name] = "variable_sources_disagree" if len(said) > 1 else "variable_not_selected"
     computed = {name for fact in facts for name, value in (fact.get("job_env") or {}).items()
                 if name in (fact.get("computed") or ()) or _given(value) is None}
     for name in {*computed, *(name for name, source in asked.items() if source)} - settled - found.keys():
         doubts.setdefault(name, "variable_not_selected")
     found.update({name: {"name": name, "source": None, "has_value": False} for name in doubts})
-    return ([found[name] for name in sorted(found)], [
-        _doubt(doubts[name], name, **({"gap": "chosen_source_gone"} if asked.get(name) and
-                                      doubts[name] == "variable_not_selected" else {})) for name in sorted(doubts)])
+    manual = {item["name"]: item["manual"] for item in bundle["items"] if item.get("manual")}
+
+    def gap(name: str) -> dict:
+        if doubts[name] != "variable_not_selected" or not (asked.get(name) or name in manual):
+            return {}
+        return {"gap": "chosen_source_gone" if asked.get(name) else f"manual_{manual[name]}"}
+
+    return ([found[name] for name in sorted(found)], [_doubt(doubts[name], name, **gap(name)) for name in sorted(doubts)])
 
 
 def _service_gaps(start: dict, facts: list[dict]) -> list[dict]:

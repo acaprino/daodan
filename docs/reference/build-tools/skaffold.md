@@ -29,13 +29,16 @@ once without `-p` and once per profile name:
 ```sh
 skaffold render --verbosity=error --offline=true --digest-source=none \
   -f <file> [-p <profile>] --output=/tmp/daodan-skaffold.yaml >/dev/null \
-  && cat /tmp/daodan-skaffold.yaml \
-  && { printf '\036skaffold-diagnose\n' \
-       && skaffold diagnose --yaml-only -f <file> [-p <profile>] 2>/dev/null || true; }
+  && cat /tmp/daodan-skaffold.yaml; code=$?
+printf '\036skaffold-diagnose\n'
+skaffold diagnose --yaml-only -f <file> [-p <profile>] 2>/dev/null
+exit $code
 ```
 
 The render goes through `--output` so that Skaffold's banner on stdout is dropped. The line `DIAGNOSED` separates
-the render from the effective configuration. A `diagnose` that fails leaves the render valid. An artifact whose
+the render from the effective configuration. A `diagnose` that fails leaves the render valid, and a render that fails
+leaves what the profile builds: its artifacts still enter `image_builds`
+([what a start takes](families/kubernetes-profiles.md#what-a-start-takes-from-the-manifests)). An artifact whose
 context lies outside the container's checkout (`/work`) is left out.
 
 ## Code
@@ -51,7 +54,7 @@ context lies outside the container's checkout (`/work`) is left out.
 - **One entry file.** Profile names are collected from every Skaffold file, but all are rendered from one: the
   root `skaffold.yaml`, else the first Skaffold file at the root, else the first found.
 - **Artifacts with no module.** An artifact with no Dockerfile whose context is the project's root (a Jib or
-  Buildpacks build) is tied to no module.
+  Buildpacks build) is tied to no module on the map. `image_builds` keeps the module `jib.project` names, as a path.
 - **Missing files and remote sources.** A profile that needs a file the copy does not hold, or a remote chart or
   base, is `model_failed`.
 - **No commands, no starts.** The source states no command node and no start.
