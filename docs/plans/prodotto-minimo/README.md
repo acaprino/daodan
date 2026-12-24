@@ -22,6 +22,9 @@ e aggiorna le attività dopo il prodotto minimo. Le scelte che cambiano un cance
 Quattro attività sono proposte, con il numero a lettera, e restano ferme finché non rispondi: D07.9 classifica gli obiettivi aperti del pilota,
 D16.4 prova i valori dati nella conversazione nei canali protetti, D28.6 misura la candidata al rilascio una volta sola, D20.4 rifà le due mappe con una regola scritta prima.
 Il registro le porta dal giro 113, che non ha eseguito attività.
+Lo stesso giorno una [review di W10](fonti/review-w10-2026-12-24.md) ha letto le otto schede del metagrafo e della mappa del flusso.
+Ha corretto le frasi inesatte nell'introduzione della wave e nelle schede di D29.1 e D29.3 e aggiunto cinque criteri a D31.1 e D29.1 (giro 116).
+Ordine, immagine della schermata e D29.4 restano proposte nel [blocco di W10](piano.md#w10--metagrafo-e-mappa-del-flusso).
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
 [D03.2b](../../../benchmarks/stack-coverage/ownership.md) confronta quattro modelli Kiri e corregge due difetti nella [PR #145](https://github.com/acaprino/daodan/pull/145).
@@ -222,6 +225,7 @@ Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo s
 | [ciclo/registro.json](ciclo/registro.json) | Stato corrente, dipendenze, criteri, prove, decisioni e storia dei giri |
 | [ethel/](ethel/) | Archivio del carico iniziale delle 140 voci. Il ciclo ordinario lascia Ethel disattivato |
 | [fonti/rapporto-deep-review-daodan.md](fonti/rapporto-deep-review-daodan.md) | Rapporto della deep review del 13 dicembre: rilievi F1–F18, interventi I0–I12 e decisioni D1–D23, che il piano cita come DR-D |
+| [fonti/review-w10-2026-12-24.md](fonti/review-w10-2026-12-24.md) | Review di W10 del 24 dicembre: 35 voci da C1 a C35 sulle otto schede del metagrafo e della mappa del flusso, con l’esito della verifica dei fatti |
 | [ciclo/README.md](ciclo/README.md) | Il ciclo di lavoro a più agenti che esegue il piano: registro delle attività, script del giro, un contratto per ruolo, come si lancia |
 
 ## Che cosa non è qui
