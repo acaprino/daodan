@@ -46,7 +46,7 @@ function setup(routes: Record<string, (call: Call) => unknown> = {}, kept?: unkn
     token: 'segreto',
     fetch: async (address, init) => {
       const url = new URL(address, 'http://daodan.test');
-      const call = { path: url.pathname, query: url.searchParams, init, body: init?.body && JSON.parse(String(init.body)) };
+      const call = { path: url.pathname, query: url.searchParams, init, body: init?.body instanceof Blob ? init.body : init?.body && JSON.parse(String(init.body)) };
       calls.push(call);
       const found = await (routes[url.pathname] ?? (() => fails(404)))(call) as any;
       return (typeof found?.json === 'function' ? found : { status: 200, ok: true, json: async () => found }) as Response;
@@ -358,6 +358,37 @@ test('the server says the state of what is not sent, once a field is left; its s
   await model.runCommands(false);
   await pause();
   assert.deepEqual([asked('/api/app/foresee').length, now().unsentStarts, web().start?.state], [4, {}, 'ready']);
+});
+
+test('a file of a start is sent as it is, once, and the state of what is not sent is asked again', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let answer: () => unknown = () => ready;
+  const { model, sources, asked, said, now } = setup({
+    '/api/app/start-file': () => answer(), '/api/app/start-file/remove': () => ready,
+    '/api/app/foresee': () => ({ starts: [{ root: 'web', state: 'ready', reasons: [] }] }),
+  });
+  const pause = async () => { t.mock.timers.tick(300); await turn(); await turn(); };
+  model.start();
+  sources[0].send('app', ready);
+  const file = new File(['-----BEGIN PUBLIC KEY-----'], 'k.pem');
+  const sent = model.setStartFile('web', '/keys/public.pem', file);
+  assert.equal(await model.setStartFile('web', '/keys/public.pem', file), false);  // one at a time
+  assert.equal(await sent, true);
+  await pause();
+  const [call, ...more] = asked('/api/app/start-file');
+  assert.deepEqual([call.query.get('root'), call.query.get('path'), call.body, more.length], ['web', '/keys/public.pem', file, 0]);
+  assert.equal(asked('/api/app/foresee').length, 0);  // nothing else is unsent: the plan that came back says its state
+  const { key, pick } = commandList(DONE)[2].slots[0];
+  model.editPort(key, pick, '8080');
+  model.leaveField(key);
+  await pause();
+  assert.equal(await model.setStartFile('web', '/keys/public.pem', null), true);
+  await pause();
+  assert.deepEqual(asked('/api/app/start-file/remove')[0].body, { root: 'web', path: '/keys/public.pem' });
+  assert.equal(asked('/api/app/foresee').length, 2);
+  answer = () => fails(400, 'Il file supera il limite.');
+  assert.equal(await model.setStartFile('web', '/keys/public.pem', file), false);
+  assert.deepEqual([said().at(-1), now().commandBusy], ['Il file supera il limite.', '']);
 });
 
 test('the memory typed for the project\'s containers goes with the button, once, and a wrong one starts nothing', async () => {

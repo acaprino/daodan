@@ -199,6 +199,42 @@ def _opened(container: dict[str, Any]) -> list[tuple[str, int]]:
             if _text(port.get("protocol")) in ("", "TCP") and (number := _ascii_int(port.get("containerPort"))) is not None]
 
 
+def _file_names(volume: dict[str, Any], configmap, secrets: dict[str, set[str]]) -> set[str] | None:
+    """The names of the files a volume takes from a Secret or a ConfigMap, '' for those nobody names; None for a volume
+    of another kind. `configmap(name)` is the data of one."""
+    projected = _mapping(volume.get("projected"))
+    if not projected:
+        secret, config = _mapping(volume.get("secret")), _mapping(volume.get("configMap"))
+        if not (secret or config):
+            return None
+        if items := _items((secret or config).get("items")):
+            return {_text(item.get("path")) for item in items}
+        # a volume says `secretName`, a source of a projected one `name`
+        return set((secrets.get(_text(secret.get("secretName")) or _text(secret.get("name"))) if secret
+                    else configmap(_text(config.get("name")))) or {""})
+    names = set()
+    for source in _items(projected.get("sources")):
+        if token := _mapping(source.get("serviceAccountToken")):
+            names.add(_text(token.get("path")))
+        elif items := _items(_mapping(source.get("downwardAPI")).get("items")):
+            names |= {_text(item.get("path")) for item in items}
+        else:
+            names |= _file_names(source, configmap, secrets) or {""}
+    return names
+
+
+def _mounted(mount: dict[str, Any], names: set[str]) -> set[str]:
+    """The paths in the container of the files `names` of a volume, over one of its mounts. A folder whose files nobody
+    names ends with `/`. With `subPath` the mount is one file of the volume, or one folder of it."""
+    at, part = _text(mount.get("mountPath")).strip("/"), _text(mount.get("subPath")).strip("/")
+    if not at or not names:
+        return set()
+    at = posixpath.normpath(f"/{at}")
+    held = {name for name in names if not part or name == part or name.startswith(part + "/")} or {part}
+    paths = {f"{at}/" if not name else at if name == part else posixpath.normpath(f"{at}/{name[len(part):]}") for name in held}
+    return {path for path in paths if inside(path, at)}
+
+
 def _containers(held: list[tuple[str, dict[str, Any]]], elsewhere, where: dict[str, str]) -> list[dict[str, Any]]:
     """Each container of the workloads in `held`, `(declared_in, document)` each, with the ports it answers on, its
     variables and the files mounted from a Secret or a ConfigMap (`workload_containers`), at `where` (`profile`,
@@ -227,8 +263,8 @@ def _containers(held: list[tuple[str, dict[str, Any]]], elsewhere, where: dict[s
                    for space, spec in services if not (space and namespace) or space == namespace
                    if all(labels.get(key) == value for key, value in spec["selector"].items())
                    for item in _items(spec.get("ports")) if _text(item.get("protocol")) in ("", "TCP")]
-        mounted = {_text(volume.get("name")) for volume in _items(pod.get("volumes"))
-                   if any(_mapping(volume.get(kind)) for kind in ("secret", "configMap", "projected"))}
+        mounted = {_text(volume.get("name")): names for volume in _items(pod.get("volumes"))
+                   if (names := _file_names(volume, lambda name: own.get(name) or elsewhere().get(name), secrets)) is not None}
         containers = _items(pod.get("containers"))
         known = {text for container in containers for name, number in _opened(container) for text in (name, str(number))}
         alone = len(containers) == 1
@@ -242,7 +278,7 @@ def _containers(held: list[tuple[str, dict[str, Any]]], elsewhere, where: dict[s
             reached = {number for target in targets if (number := opened.get(target) or _ascii_int(target)) is not None
                        and (alone or number in declared)}
             files = sorted({path for mount in _items(container.get("volumeMounts"))
-                            if _text(mount.get("name")) in mounted and (path := _text(mount.get("mountPath")))})
+                            for path in _mounted(mount, mounted.get(_text(mount.get("name")), set()))})
             found.append({**where, "declared_in": declared_in, "kind": doc["kind"], "workload": workload,
                           **({"namespace": namespace} if namespace else {}), "container": _text(container.get("name")),
                           "image": container["image"], "ports": sorted(reached or (() if lost else declared)), "files": files,

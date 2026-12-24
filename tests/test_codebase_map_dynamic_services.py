@@ -2232,6 +2232,40 @@ class PodTest(unittest.TestCase):
                 assert "changethis" not in path.read_text() and "MODE=app-only" not in args
         assert "MODE=app-only" not in self.phases()[-1]
 
+    def test_a_supplied_file_reaches_the_app_alone_and_is_masked_in_what_it_prints(self):
+        key = "-----BEGIN KEY-----\nMFkwEwYHKoZIzj0CAQYI\npassphrase: 'correct horse'\n-----END KEY-----\n"
+        project, files = self.dotenv_project(), {"/keys/a/public.pem": key.encode(), "/keys/raw": b"\xff\x00\x01"}
+        with container.beside([{**SPEC, "proxied": True, "name": name} for name in ("app", "sibling")], {}):
+            result = container.run_in_container(
+                project, ["sh", "-c", "echo MFkwEwYHKoZIzj0CAQYI; echo bad correct horse"], image="fake/runtime:1",
+                out_dir=self.out, engine=self.engine, app_service="app", secret_files=files)
+        assert result["state"] == "done", result
+        app, sibling = (self.state / "containers" / args[args.index("--name") + 1] / "fs" for args in self.created("daodan-svc-"))
+        assert (app / "keys/a/public.pem").read_text() == key and (app / "keys/raw").read_bytes() == files["/keys/raw"]
+        assert not (sibling / "keys").exists()
+        assert (self.out / "execute.log").read_text().endswith(
+            "\n[file:/keys/a/public.pem:2]\nbad [file:/keys/a/public.pem:3:value]\n")
+        kept = "\n".join(path.read_text(encoding="utf-8") for path in self.out.rglob("*") if path.is_file())
+        assert "MFkw" not in kept + json.dumps(result) and "correct horse" not in kept
+
+    def test_a_supplied_file_reaches_a_process_after_its_build_and_its_tests(self):
+        seen, original = [], container.phase
+
+        def look(engine, name, **kwargs):
+            with tarfile.open(kwargs["copy"]) if kwargs["copy"] else contextlib.nullcontext([]) as bundle:
+                seen.append((name, [member.name for member in bundle if "public.pem" in member.name]))
+            return original(engine, name, **kwargs)
+
+        options = dict(image="fake/runtime:1", out_dir=self.out, engine=self.engine, secret_files={"/keys/public.pem": b"key"})
+        with mock.patch.object(container, "phase", look):
+            result = container.run_in_container(self.dotenv_project(), ["exit", "0"], prepare=["exit", "0"],
+                                                before_start=["exit", "0"], **options)
+        assert result["state"] == "done", result
+        assert seen[-1] == ("execute", ["keys/public.pem"]) and len(seen) == 3
+        assert not any(found for _, found in seen[:-1])
+        with pytest.raises(ValueError, match="preparation"):
+            container.run_in_container(self.dotenv_project(), ["exit", "0"], **options)
+
     def test_selected_file_is_cleaned_up_even_when_the_execution_is_cancelled(self):
         project = self.dotenv_project()
         copies = []

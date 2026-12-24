@@ -623,6 +623,13 @@ try {
     await startPort.blur();  // said again once the field is left, so that it does not move while the person types
     await webCard.getByText('Pronto', { exact: true }).waitFor();
     await startPort.fill('');
+    // A file its manifests name is chosen here; the control that takes the place of the one used has the focus.
+    await webCard.locator('input[type="file"]').setInputFiles({ name: 'k.pem', mimeType: 'application/x-pem-file', buffer: Buffer.from('chiave') });
+    const takeAway = webCard.getByRole('button', { name: 'Togli il file /keys/public.pem: Avvio dell’app in web', exact: true });
+    await takeAway.waitFor();
+    assert.ok(await takeAway.evaluate(control => control === document.activeElement));
+    await takeAway.click();
+    await webCard.getByRole('button', { name: /^Scegli il file \/keys\/public\.pem/ }).waitFor();
     await webCard.getByText('start', { exact: true }).click();
     await button(found, 'Esegui di nuovo (3)').waitFor();  // this analysis ran them: nothing is left to skip
     assert.equal(await button(found, 'No, salta').count(), 0);

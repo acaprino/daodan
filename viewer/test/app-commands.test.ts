@@ -393,17 +393,27 @@ test('what the Kubernetes manifests give a start is shown with its place, and wh
     { name: 'MODE', preselected: null, chosen: null, options: [option('web')] },
     { name: 'DB_PASSWORD', preselected: null, chosen: null, options: [], manual: 'secret' as const },
   ];
-  const plan = lacking([{ ...doubt('variable_not_selected', 'DB_PASSWORD'), gap: 'manual_secret' }, doubt('deployment_file_missing', '/keys')], { port: 80 }, items);
+  const plan = lacking([{ ...doubt('variable_not_selected', 'DB_PASSWORD'), gap: 'manual_secret' }, doubt('deployment_file_missing', '/keys/')], { port: 80 }, items);
   const env = slotOf(plan, { profile: 'kubernetes', vars: {} }).variables!;
   assert.deepEqual(env.items.map(({ name, pick }) => [name, pick]), [['DB_PASSWORD', ENV_NONE], ['LOG', ENV_NONE], ['MODE', 'kubernetes:web']]);
   assert.equal(env.items[1].options[0].label, 'Kubernetes (skaffold.yaml (dev)): info');
   const { fields, others, undecided } = slotOf(plan).start!;
   assert.match(fields.DB_PASSWORD, /è un segreto/);
-  assert.match(others[0], /un file in \/keys/);
+  assert.match(others[0], /dei file in \/keys\/ e non ne dicono il nome/);
   assert.deepEqual(undecided, ['DB_PASSWORD']);
   // One that not every container gets is offered, and no profile picks it.
   const some = lacking([], { port: 80 }, [{ ...items[1], options: [{ ...option('web'), partial: true }] }]);
   assert.equal(slotOf(some, { profile: 'kubernetes', vars: {} }).variables!.items[0].pick, ENV_NONE);
+});
+
+test('a file the manifests name has its own field, where the person supplies it, and no words of its own', () => {
+  const missing = doubt('deployment_file_missing', '/keys/public.pem');
+  const asked = slotOf(lacking([missing], { port: 80, files: [{ path: '/keys/public.pem', saved: false }] }));
+  assert.deepEqual([asked.files, asked.start?.others, asked.start?.line],
+    [[{ path: '/keys/public.pem', saved: false }], [], 'Può partire. Da chiarire: /keys/public.pem.']);
+  // An analysis made before the files had a field still says it.
+  const old = slotOf(lacking([missing], { port: 80 }));
+  assert.deepEqual([old.files, old.start?.others], [[], ['In Kubernetes l’app trova il file /keys/public.pem, che qui non c’è. L’avvio prova senza.']]);
 });
 
 test('the variables shown are those of the start picked, and what was chosen for another one is not sent', () => {

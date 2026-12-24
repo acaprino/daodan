@@ -127,9 +127,10 @@ the gap `ui_model_unavailable`.
 `PATH`. The current folder and relative `PATH` entries are never searched.
 
 The shared folder holds `engines/` (tools installed on first use), `models/`, `grammars/`, `runtime/`, `python/`,
-`uv/`, `coursier/`, `container-volumes/`, `passes/`, `explorer/`, and two per-user files:
-`command-env-values.json` (values a person wrote for a command's variables) and `run-memory.json` (the memory a
-project's runs may take), both written by `daodan/core/commands.py`.
+`uv/`, `coursier/`, `container-volumes/`, `passes/`, `explorer/`, and three per-user files:
+`command-env-values.json` (values a person wrote for a command's variables), `start-files.json` (the content of the
+files a person chose for a start) and `run-memory.json` (the memory a project's runs may take), all written by
+`daodan/core/commands.py`.
 
 ### Variables of the system
 

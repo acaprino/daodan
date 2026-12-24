@@ -728,6 +728,37 @@ def no_selection(file: str) -> str:
     return f"{file}: unavailable or invalid .env selection"
 
 
+def supplied_tar(files: dict[str, bytes]):
+    """A tar of the files a person supplied to a start, each at its path in the container and readable by every user, as
+    Kubernetes mounts a Secret."""
+    out = tempfile.TemporaryFile()
+    with tarfile.open(fileobj=out, mode="w", format=tarfile.PAX_FORMAT) as target:
+        for path, data in sorted(files.items()):
+            entry = tarfile.TarInfo(path.lstrip("/"))
+            entry.size, entry.mode = len(data), 0o644
+            target.addfile(entry, io.BytesIO(data))
+    out.seek(0)
+    return out
+
+
+def file_pieces(files: dict[str, bytes]) -> dict[str, str]:
+    """What the masks hide of the files a person supplied, each with its name, `path` or `path:<line>`: the whole text,
+    each line and what follows the first `:` or `=` of it, from 8 characters up. A file that is not UTF-8 text has none."""
+    found: dict[str, str] = {}  # piece -> the first place that has it
+    for path, data in files.items():
+        try:
+            text = data.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            continue
+        found.setdefault(text.strip(), path)
+        for number, line in enumerate(text.splitlines(), 1):
+            for piece, name in ((line.strip(), f"{path}:{number}"),
+                                (re.split("[:=]", line, maxsplit=1)[-1].strip(" \t\"',;"), f"{path}:{number}:value")):
+                if len(piece) >= 8:
+                    found.setdefault(piece, name)
+    return {name: piece for piece, name in found.items()}
+
+
 def not_isolated(service: str) -> str:
     return f"{service}: cannot isolate the selected start inputs in this image"
 
@@ -1085,8 +1116,12 @@ def masker(values: dict[str, dict[str, str]]) -> Callable[[str], str] | None:
     labels = _labels(values)
     if not labels:
         return None
-    # Literal alternatives in unstructured output, longest first, so replacements are never matched again.
-    pattern = re.compile("|".join(map(re.escape, sorted(labels, key=len, reverse=True))))
+    # Literal alternatives in unstructured output, longest first, so replacements are never matched again. Under their
+    # first character: a supplied file gives one a line, and each place of the text would try them all.
+    first: dict[str, list[str]] = {}
+    for value in sorted(labels, key=len, reverse=True):
+        first.setdefault(value[0], []).append(re.escape(value[1:]))
+    pattern = re.compile("|".join(f"{re.escape(start)}(?:{'|'.join(rest)})" for start, rest in first.items()))
     references = {value: f"[{','.join(sorted(names))}]" for value, names in labels.items()}
     return lambda text: pattern.sub(lambda match: references[match.group()], text)
 
@@ -2278,6 +2313,9 @@ def start_services(run: Callable, services: list[dict], network: str, limits: di
                     raise RuntimeError("its bind mounts name files of the project, and the run has no copy of it")
                 with bound(copy, service["files"], selected=(service_files or {}).get(service["name"])) as files:
                     checked(run("cp", "-", f"{box}:/", stdin=files), "cp of its files")
+            if service.get("supplied") and not created:
+                with supplied_tar(service["supplied"]) as files:
+                    checked(run("cp", "-", f"{box}:/", stdin=files), "cp of the supplied files")
             checked(run("start", box), "start")
         except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
             row.update(outcome="failed", cause=str(error))
@@ -2470,7 +2508,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
              real_env: bool = False, helper_values: bool = False, node_restore: dict | None = None, tools: dict | None = None,
              generate: str | None = None, entrypoint: str | None = None,
              keep_engine: bool = False, secret_env: dict[str, str] | None = None,
-             prepare_steps: Callable[[list[dict]], list[dict]] | None = None,
+             secret_files: dict[str, bytes] | None = None, prepare_steps: Callable[[list[dict]], list[dict]] | None = None,
              replay_execution: bool = True, after_execute: Callable[[dict], dict] | None = None,
              in_pod: bool = False, exchange: Interaction | None = None) -> dict:
     """Run `command` in a container over a copy of `project`; `prepare` first. Both, and every phase between them that
@@ -2496,7 +2534,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     runs without a service that failed. Within `beside` with steps, they run at the end of the preparation
     (`steps_script`), with the services beside them; `ci_steps` gives each one's `{declared_in, name, outcome, exit_code,
     duration_seconds, cause}` (`stepped`). `dotenv_env` and `secret_env` are process inputs, `file_env` names
-    the assignments to preserve in their files. They reach only execution (or the selected `app_service`),
+    the assignments to preserve in their files, `secret_files` holds the files the person supplied, by their path in the
+    container (with a preparation or an `app_service`). They reach only execution (or the selected `app_service`),
     after the build and verification in `before_start`. A Dockerfile stage grants its ARG separately to the
     preparation with `prepare_dotenv`. With `keep_root`, execution starts from
     everything the preparation wrote
@@ -2534,6 +2573,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     if prepare and any(kept(path) for path in outputs):
         raise ValueError(f"with a preparation, outputs lie outside {WORKDIR} and {STATE}: the engine copies no "
                          "file out of a volume")
+    if secret_files and not (prepare or app_service):
+        raise ValueError("the supplied files need a preparation: the execution then receives them apart from the project")
     out_dir.mkdir(parents=True, exist_ok=True)
     record = out_dir / RECORD_NAME
     limits = {"memory": int(memory), "pids": int(pids), "cpus": cpus}
@@ -2546,7 +2587,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     dotenv_env = [*beside_dotenv, *dotenv_env]
     file_env = {**beside_files, **(file_env or {})}
     merged_secrets = {**beside_secret, **(secret_env or {})}
-    hide = masker({"user": merged_secrets})
+    given_values = {"user": merged_secrets, "file": file_pieces(secret_files or {})}
+    hide = masker(given_values)
     env = {**variables, **(env or {})}
     try:
         for key, value in merged_secrets.items():
@@ -2605,7 +2647,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             for path, keys in file_env.items():
                 if path not in files or secrets.is_env_example(path) or not keys or "*" in keys:
                     raise Gap(no_selection(path), "select named keys of a private .env file")
-            private = bool(file_env or merged_secrets or prepare_dotenv or any(s.get("dotenv") for s in services)
+            private = bool(file_env or merged_secrets or secret_files or prepare_dotenv or any(s.get("dotenv") for s in services)
                            or any(not secrets.is_env_example(p) for _, p in dotenv_env))
             values, public = dotenv_values(engine_cli, copy, files, token, digest["published"], placeholders=named_texts,
                                            blind=blind and not services and not dotenv_env and not prepare_dotenv,
@@ -2614,8 +2656,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             copy = dotenv_copy(copy, files, named_texts, gaps=digest["gaps"], blind=blind, real_env=real_env,
                                helper_values=values if helper_values else None)
             hidden_values = secret(values, () if private else public, digest.get("protected", ()))
-            if merged_secrets:  # user-written custom values may be secrets: masked in logs/outputs, never recorded
-                hidden_values = {**hidden_values, "user": dict(merged_secrets)}
+            # what the person wrote or supplied may be a secret: masked in logs/outputs, never recorded
+            hidden_values = {**hidden_values, **{kind: dict(found) for kind, found in given_values.items() if found}}
             hide = masker(hidden_values)
             output_mark = RUN_OUTPUT.set(RunOutput(Path(scratch), hidden_values, hide, withheld, bool(private or hide)))
             exported_values = exported(dotenv_env, values)
@@ -2633,7 +2675,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                             if not any(inside(path, src) for src, _ in service.get("files", ())):
                                 raise Gap(no_mount(app_service, path), "select a mounted .env file")
                         service_files[app_service] = selected
-                        service = {**service, "env": {**exported_values, **service.get("env", {}), **merged_secrets}}
+                        service = {**service, "env": {**exported_values, **service.get("env", {}), **merged_secrets},
+                                   **({"supplied": secret_files} if secret_files else {})}
                     if service.get("local_image"):
                         tag = service["image"]
                     elif build := service.get("build"):
@@ -2857,6 +2900,10 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     folder.mkdir(exist_ok=True)
                 elif selected and not app_service:
                     run_copy = deliver(found, copy, selected, mounts, limits, out_dir, record)
+                if secret_files and not checking and not app_service:  # beside the volumes that hold the project
+                    run_copy = Path(scratch) / "supplied.tar"
+                    with supplied_tar(secret_files) as files:
+                        run_copy.write_bytes(files.read())
                 row = phase(found, "execute", image=image, command=before_start if checking else command,
                             network=joined or network, env=proxied if checking else execution_env,
                             limits=limits, timeout=timeout, copy=run_copy, outputs=outputs, out_dir=folder,

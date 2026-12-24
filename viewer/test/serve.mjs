@@ -416,6 +416,12 @@ export const respond = async route => {
     const kept = body.action === 'set' ? [{ ...body.command, by: 'user', grade: 'confermato' }] : [];
     return route.fulfill({ json: { ...fresh, commands: kept } });
   }
+  // A file of a start is kept, or forgotten: the plan that comes back says which files the person supplied.
+  if (path.startsWith('/api/app/start-file')) {
+    const saved = !path.endsWith('/remove'), held = JSON.parse(JSON.stringify(fresh));
+    for (const { alternatives = [] } of held.run.plan.actions) for (const { files = [] } of alternatives) for (const file of files) file.saved = saved;
+    return route.fulfill({ json: held });
+  }
   if (path === '/api/app/foresee') {  // a start whose port nobody says is the one doubt
     const doubt = { kind: 'process_port', state: 'to_verify', about: 'port', settled_by: 'process_listener' };
     const starts = route.request().postDataJSON().choices.filter(({ kind }) => kind === 'starts');

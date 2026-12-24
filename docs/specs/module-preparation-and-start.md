@@ -252,7 +252,7 @@ that a CI job sets only for its tests is offered to a start and never preselecte
 | `command` | the way of starting and the technology that prepares it (`family`); the Dockerfile, context and target of an image; never the words of the command | the `starts` entry |
 | `port` | number, or none; `port_declared_in` names the manifest it comes from | the port the person gave for that start, else the `starts` entry, else its Kubernetes manifests ([rule](../reference/build-tools/families/kubernetes-profiles.md#what-a-start-takes-from-the-manifests)) |
 | `variables` | names, each with its source (none where nothing chose one) and whether it has a value | Compose, `dynamic.variables_of`; what the manifests give is of one start, so another start of the folder can have its own list (`alternatives[].variables`) |
-| `files` | paths, each with what asks for it | Compose binds, the environment files the start takes |
+| `files` | paths, each with what asks for it; a file the person supplied is its path in the container, with the source `user` | Compose binds, the environment files the start takes, the files supplied for the paths of its manifests |
 | `services` | names, each with the file that declares it | `dynamic.service_plans`, the Compose entry |
 | `success` | `http_answer`, `port_open`, `window` or `listener_exit_or_live_process` | the rules of [start and readiness](#4-start-and-readiness) |
 
@@ -291,7 +291,7 @@ the observation that settles it (`settled_by`). A reason without the two does no
 | `variable_sources_disagree` | a variable to which two CI jobs, or two Kubernetes profiles, give different values, so none is chosen | the outcome of the start without it |
 | `variable_not_selected` | a variable that a source of the folder names and nothing selects, whose chosen source is gone (`gap: chosen_source_gone`), or that the manifests give and Daodan leaves to the person: a secret (`manual_secret`), a value only the cluster knows or that is not one alone (`manual_cluster`) | the outcome of the start without it |
 | `variable_not_delivered` | a variable of an example file chosen for an image: only a run with private settings gives it to the container | the outcome of the start without it |
-| `deployment_file_missing` | a file the manifests mount from a Secret or a ConfigMap; `about` is its place | the outcome of the start without it |
+| `deployment_file_missing` | a file the manifests mount from a Secret or a ConfigMap and the person has not supplied; `about` is its path, or its folder with a final `/` where nobody names the file | the outcome of the start without it |
 | `deployment_config_missing` | a Secret or a ConfigMap that gives the start variables and is not in the project; `about` names it | the outcome of the start without it |
 | `companion_unresolved` | a service, a CI step or an example file that cannot be used as declared (`gap` says why) | the outcome of the start without it |
 
@@ -312,7 +312,7 @@ description fails, the list stays the same and shows no state.
 | Badge | State | What the person can do in the list |
 | --- | --- | --- |
 | Pronto | `ready` | run it |
-| Da verificare | `to_verify` | run it as it is, or settle the doubt: type the port, choose the source of a variable, write its value or choose «Non impostata» |
+| Da verificare | `to_verify` | run it as it is, or settle the doubt: type the port, choose the source of a variable, write its value or choose «Non impostata», choose a missing file |
 | Incompleto | `incomplete` | write the missing value or the build command, turn off the CI's steps, or take the private value away from the folder's tests. The other causes need a change to the project or a start Daodan does not support yet |
 
 The state never disables the run button. A line beside the button counts the starts in each state.
@@ -340,6 +340,16 @@ port in the built image. The person types 8080 in «Porta», the badge becomes �
 **Example.** The Compose file in the shop's `api` folder reads `DB_PASSWORD` from `api/.env`, and nothing selects it for
 the API's own start. The App shows «Da scegliere» beside the name. If the person runs it anyway, the start goes without
 the variable and the doubt stays. If the person chooses «Non impostata», the doubt goes and the choice is kept.
+
+**The files of a start.** `alternatives[].files` lists each file its manifests mount from a Secret or a ConfigMap, `{path,
+saved}`, with `saved` true once the person has supplied it. `POST /api/app/start-file?root=…&path=…` keeps the bytes on
+this computer and `POST /api/app/start-file/remove` (`{root, path}`) forgets them. The first refuses a path that no start
+of the folder has, and neither answers while an analysis runs. The [ADR](../adr/2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md)
+has the rules of delivery and masking.
+
+**Example.** The shop's API mounts `/keys/public.pem` from a Secret. The App shows «Da verificare» and the field
+`/keys/public.pem`. The person chooses the file, the field says «Salvato su questo PC» and the doubt goes. The run
+puts the file in the API's container before the API starts. Taking it away brings the doubt back.
 
 ### The record of the attempts
 

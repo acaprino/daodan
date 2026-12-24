@@ -22,7 +22,7 @@ what a reader can see.
 
 - **Reads** file names, environment files within each consumer's scope, and outgoing text on guarded channels.
 - **Writes** the private container copy, filtered logs and outputs, and masked responses. Local caches
-  hold verified example defaults and, separately, values the person entered. A
+  hold verified example defaults and, separately, the values the person entered and the files they supplied. A
   [command choice](../../reference/configuration.md#project-settings-in-kiri) records references.
 
 ### Guarantees
@@ -116,7 +116,13 @@ command, and their values stay on this computer.
    `dotenv_env` and locally typed `secret_env` reach execution as engine `-e` arguments. A Dockerfile stage grants
    its build arguments separately through `prepare_dotenv`. Each service gets its declared references through
    `filled`. When the app itself is an image, only its service gets the start inputs. A selected file must
-   have a bind mount. A service needed before the start cannot receive the app's private start inputs.
+   have a bind mount. A service needed before the start cannot receive the app's private start inputs. A file the person
+   [supplied for a path of the manifests](../../adr/2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md)
+   (`secret_files`) goes to the same two places: the app's service before it starts, or the execution after the build and
+   the tests.
+
+   **Example.** The person supplies `/keys/public.pem` for the shop's API. The build, the tests and the database beside the
+   API do not see it. The API finds it at that path.
 
 ### Reading a private file at start
 
@@ -154,7 +160,7 @@ has nothing to do with the PIN.
    listener, `module_runtime.Progress`, keeps only Daodan's marks.
 2. **Replace known values.** `container.masker` substitutes each non-empty literal, longest first, including
    PINs, booleans and matches inside words. A file value becomes `[.env:DATABASE_URL]`, a typed one
-   `[user:PIN]`. If several keys share a value the label lists all of them. The labels are inert text.
+   `[user:PIN]`, a line of a supplied file `[file:/keys/public.pem:2]`. If several keys share a value the label lists all of them. The labels are inert text.
    The command schema rejects model-supplied environment selections.
 3. **Check the remainder.** `secret_mask.tool_result` runs on the substituted text. This includes log and
    command streams, diagnostic fields, commands, image references, names supplied by the program and decoded

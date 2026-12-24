@@ -68,7 +68,8 @@ project's manifests, when those agree on the value.
   credentials. An empty value, `true` and `false` are not credentials. The recipe holds the name alone.
 - What only a cluster or an environment file knows: a pod's address, a value that comes from a tracked `.env` file, a
   ConfigMap that is not in the project or that differs between manifests.
-- A file mounted from a Secret or a ConfigMap. The start does not get it, and the recipe says so.
+- A file mounted from a Secret or a ConfigMap. The recipe says that it is missing, and the person can
+  [supply it](2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md).
 
 **Example.** The shop's ConfigMap holds `POSTGRES_PASSWORD: shop`. The value is weak, and the detector looks for strong
 ones. The name ends in `PASSWORD`, so Daodan asks the person for it and puts the name alone in the start. The map keeps

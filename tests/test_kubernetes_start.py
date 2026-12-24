@@ -378,7 +378,86 @@ def test_a_file_a_secret_mounts_is_said(tmp_path):
     record = read(tmp_path, deployment_of(
         pod="volumes: [{name: keys, secret: {secretName: jwt}}, {name: tmp, emptyDir: {}}]",
         container="volumeMounts: [{name: keys, mountPath: /keys}, {name: tmp, mountPath: /tmp}]") + SERVICE)
-    assert reasons(row(record)) == {("deployment_file_missing", "/keys", None)}
+    assert reasons(row(record)) == {("deployment_file_missing", "/keys/", None)}  # nobody names its files
+
+
+@pytest.mark.parametrize("volume, mount, paths", [
+    ("secret: {secretName: jwt, items: [{key: jwt.pub, path: public.pem}]}", "mountPath: /keys", ["/keys/public.pem"]),
+    ("secret: {secretName: jwt, items: [{key: a, path: a/b.pem}]}", "mountPath: /keys/", ["/keys/a/b.pem"]),
+    ("secret: {secretName: held}", "mountPath: /keys", ["/keys/one", "/keys/two"]),
+    ("configMap: {name: page}", "mountPath: /srv", ["/srv/index.html"]),
+    ("configMap: {name: page}", "mountPath: /srv/home.html, subPath: index.html", ["/srv/home.html"]),
+    ("secret: {secretName: jwt}", "mountPath: /srv/key, subPath: key", ["/srv/key"]),
+    ("projected: {sources: [{secret: {name: held}}, {configMap: {name: gone}}, {serviceAccountToken: {path: token}}]}",
+     "mountPath: /all", ["/all/", "/all/one", "/all/token", "/all/two"]),
+    ("secret: {secretName: jwt, items: [{key: a, path: ../../etc/passwd}]}", "mountPath: /keys", []),
+    ("persistentVolumeClaim: {claimName: data}", "mountPath: /data", []),
+])
+def test_the_volume_names_the_files_of_a_mount(tmp_path, volume, mount, paths):
+    held = "\n---\napiVersion: v1\nkind: Secret\nmetadata: {name: held}\ndata: {one: eA==}\nstringData: {two: x}\n"
+    record = read(tmp_path, deployment_of(pod=f"volumes: [{{name: v, {volume}}}]",
+                                          container=f"volumeMounts: [{{name: v, {mount}}}]")
+                  + held + config("page", **{"index.html": "x"}) + SERVICE)
+    assert deployment.manual(record, WEB)["files"] == paths
+
+
+KEYS = dict(pod="volumes: [{name: keys, secret: {secretName: jwt, items: [{key: k, path: public.pem}]}}]",
+            container="volumeMounts: [{name: keys, mountPath: /keys}]")
+KEY = b"-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYI\n-----END PUBLIC KEY-----\n"
+
+
+@pytest.fixture(autouse=True)
+def _own_cache(tmp_path_factory, monkeypatch):
+    cache = tmp_path_factory.mktemp("cache")
+    monkeypatch.setattr(commands, "shared_cache_dir", lambda: cache)
+
+
+def test_a_supplied_file_settles_the_doubt_and_only_its_name_is_kept(tmp_path):
+    record = read(tmp_path, deployment_of(**KEYS) + SERVICE)
+    commands.set_start_file(str(tmp_path), "web", "/keys/public.pem", KEY)
+    commands.set_start_file(str(tmp_path), "web", "/elsewhere", KEY)  # no manifest names it
+    planned = app.plan(record, project=tmp_path)
+    assert planned["beside"]["user_files"] == [("web", "/keys/public.pem")]
+    [attempt] = recipe.recipes(record, planned, tmp_path)
+    assert attempt.row["state"] == recipe.READY and attempt.row["reasons"] == []
+    assert attempt.row["recipe"]["files"] == [{"path": "/keys/public.pem", "source": "user"}]
+    assert [one["files"] for one in dynamic.offered(None, record)] == [["/keys/public.pem"]]
+    assert "MFkw" not in json.dumps([planned, attempt.row])
+    commands.set_start_file(str(tmp_path), "web", "/keys/public.pem", None)
+    assert "user_files" not in app.plan(record, project=tmp_path)["beside"]
+
+
+def test_a_supplied_file_needs_an_image_apart_from_the_steps_of_the_ci(tmp_path):
+    record = read(tmp_path, deployment_of(**KEYS) + SERVICE)
+    record |= {"tests": [{"root": "web", "runner": "pytest", "declared_in": "ci.yml#t"}],
+               "ci_steps": [{"declared_in": "ci.yml#s", "tests": "ci.yml#t", "cwd": ".", "run": "true"}]}
+    commands.set_start_file(str(tmp_path), "web", "/keys/public.pem", KEY)
+    [attempt] = recipe.recipes(record, app.plan(record, project=tmp_path), tmp_path)
+    assert reasons(attempt.row) == {("private_settings_unavailable", None, None)}
+
+
+@pytest.mark.parametrize("path", ["keys/public.pem", "/keys/../etc/passwd", "//keys", "", None, 3])
+def test_a_supplied_file_has_an_absolute_path(tmp_path, path):
+    with pytest.raises(ValueError):
+        commands.set_start_file(str(tmp_path), ".", path, KEY)
+
+
+@pytest.mark.parametrize("data", [b"", b"x" * (commands.MAX_START_FILE + 1)])
+def test_a_supplied_file_has_the_size_of_a_secret(tmp_path, data):
+    with pytest.raises(ValueError):
+        commands.set_start_file(str(tmp_path), ".", "/keys/public.pem", data)
+
+
+def test_the_run_gives_the_file_to_the_container_of_the_app(tmp_path):
+    """A process: a Jib module links by its folder. The file taken away after the plan stops the run with its cause."""
+    module = {**start("src/ledger", "start"), "runner": "mvn"}
+    record = read(tmp_path, deployment_of("ledger", **KEYS) + SERVICE, starts=[module])
+    commands.set_start_file(str(tmp_path), "src/ledger", "/keys/public.pem", KEY)
+    planned = app.plan(record, project=tmp_path)
+    assert planned["beside"]["user_files"] == [("src/ledger", "/keys/public.pem")]
+    commands.set_start_file(str(tmp_path), "src/ledger", "/keys/public.pem", None)
+    seen = app.observe(tmp_path, planned, tmp_path / "runs")
+    assert (seen["state"], seen["cause"]) == ("gap", runner.missing_file("src/ledger", "/keys/public.pem"))
 
 
 @pytest.mark.parametrize("name, value, withheld", [

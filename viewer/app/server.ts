@@ -117,9 +117,12 @@ export type Alternative = {
   mode?: string | null;
   deployed?: { port: number; declared_in: string };  // of a start that declares no port: the one its Kubernetes manifests give
   variables?: SlotVariables | null;  // of a start whose manifests give it others than its folder's list says: null where it has none
+  files?: StartFile[];  // of a start: the files its Kubernetes manifests mount and the person can supply
   given_port?: number;  // of a start: the port the person gave it; `port` is the one it declares
   readiness?: Readiness;  // of a start: what the server foresees; none in a file opened to read
 };
+// A file a start finds at `path` in its container; `saved` where the person supplied one, kept on this PC alone.
+export type StartFile = { path: string; saved: boolean };
 // What a start has and lacks before it is approved (`recipe.foreseen`). `kind` is a reason of the start recipe, `about` the variable, the
 // service or the file it concerns, `settled_by` the observation that ends a doubt.
 export type ReadinessState = 'ready' | 'to_verify' | 'incomplete';

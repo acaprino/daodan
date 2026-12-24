@@ -31,6 +31,7 @@ presses the button.
 """
 from __future__ import annotations
 
+import base64
 import contextlib
 import json
 import os
@@ -50,6 +51,8 @@ KINDS = ("tests", "starts", "builds")
 GRADES = {"user": "confermato", "assistant": "proposto"}
 ENV_PROFILES = ("ci", "example", "kubernetes")  # whole-source profiles a person can pick for a slot's variables (`T3.B.35`)
 ENV_VALUES_FILE = "command-env-values.json"  # per-user machine cache: user-written values stay here, never in `.daodan`
+START_FILES_FILE = "start-files.json"  # per-user machine cache: the files a person supplied to a start, never in `.daodan`
+MAX_START_FILE = 1024 * 1024  # bytes: the limit Kubernetes gives a Secret and a ConfigMap
 MEMORY_FILE = "run-memory.json"  # per-user machine cache: the memory a project's runs may take on this machine
 HELD: dict[str, dict] = {}  # {<project>: {"commands": [entry], "choice": {choices, author} | None}}, with no file
 _HELD_LOCK = threading.Lock()
@@ -386,6 +389,32 @@ def set_memory_gb(project: str, value: int | None) -> int | None:
             store[key] = value
         _write_store(MEMORY_FILE, store)
     return value
+
+
+def start_files(project: str) -> dict[str, dict[str, bytes]]:
+    """The files the person supplied to the starts of `project`, keyed by `env_slot_key` and then by their path in the
+    container. They stay in this user's machine cache alone, as `env_values` does."""
+    with egress.locked():
+        held = _read_store(START_FILES_FILE).get(str(Path(project).resolve())) or {}
+    return {slot: {path: base64.b64decode(text) for path, text in files.items()} for slot, files in held.items()}
+
+
+def set_start_file(project: str, root: str, path: str, data: bytes | None) -> None:
+    """Keep `data` as the file at `path` in the container of the start of `root` (`start_files`); None forgets it."""
+    if not isinstance(path, str) or not path.startswith("/") or path != posixpath.normpath(path) or path.startswith("//"):
+        raise ValueError(f"path must be the absolute path of a file in the container: {path!r}")
+    if data is not None and not 0 < len(data) <= MAX_START_FILE:
+        raise ValueError("the file is empty or larger than 1 MiB")
+    key, slot = str(Path(project).resolve()), env_slot_key("starts", _root(project, root))
+    with egress.locked():
+        store = _read_store(START_FILES_FILE)
+        files = store.setdefault(key, {}).setdefault(slot, {})
+        if data is None:
+            files.pop(path, None)
+        else:
+            files[path] = base64.b64encode(data).decode("ascii")
+        store[key] = {name: held for name, held in store[key].items() if held}
+        _write_store(START_FILES_FILE, {name: held for name, held in store.items() if held})
 
 
 def env_values(project: str) -> dict[str, dict[str, str]]:
