@@ -211,3 +211,16 @@ def test_the_vault_is_on_the_disk_before_it_takes_its_place_and_waits_for_who_ho
     assert done == ["flush", "move", "move", "move"] and vault.state() == "open"
     done.clear()
     assert vault.restart().is_file() and done == ["move", "move", "move"] and vault.state() == "none"
+
+
+def _checkout(tmp_path, owner, name, commit):
+    """The folder of the App's checkout of one commit of `owner/name`."""
+    place = tmp_path / "app" / "repositories" / owner / name / (commit * 40) / "source"
+    place.mkdir(parents=True)
+    return str(place.resolve())
+
+
+def test_a_repository_has_its_values_however_its_address_is_written(shared, tmp_path):
+    vault.unlock(PASSWORD)
+    _give(_checkout(tmp_path / "office", "Acme", "Shop", "a"))
+    assert commands.env_values(_checkout(tmp_path / "home", "acme", "shop", "a")) == {commands.env_slot_key("starts", "."): {"TOKEN": VALUE}}

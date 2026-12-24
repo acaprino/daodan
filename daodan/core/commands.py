@@ -393,12 +393,13 @@ def set_memory_gb(project: str, value: int | None) -> int | None:
 
 
 def _vault_key(project: str) -> str:
-    """The project's place in the vault: the repository of a checkout of the app, the same for every commit and on every
-    computer, or the folder of any other project."""
+    """The project's place in the vault: the repository of a checkout of the app, the same for every commit, on every
+    computer and however its address was written (GitHub reads `Acme/Shop` and `acme/shop` as one), or the folder of any
+    other project."""
     folder = Path(project).resolve()
     if egress.project_file_of(str(folder)) is not None:
         owner, name = folder.parts[-4:-2]
-        return f"{owner}/{name}"
+        return f"{owner}/{name}".lower()
     return str(folder)
 
 
