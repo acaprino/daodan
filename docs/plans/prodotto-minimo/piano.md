@@ -5325,19 +5325,19 @@ Oggi il passo 9 confronta npm, PyPI e crates.io, e l'acquisizione ZAP è disabil
 **ARTEX.** Piattaforma di penetration test con agenti LLM, da installare in proprio. L'integrazione possibile: quando la persona lo chiede, Daodan avvia ARTEX in Kiri contro l'app del progetto e ne legge i rilievi. Ad ARTEX non arrivano i segreti del progetto. Propongo [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) dalla 0.7.2 in poi: il repository che hai indicato, [christian-posta/artex](https://github.com/christian-posta/artex), ne è un fork senza modifiche dal 17 novembre 2026. D30.1 deve rispondere a tre domande:
 
 - Può girare in Kiri? Di norma crea i suoi container dal socket di Docker (dalla 0.7.2 può usare anche Kubernetes), e un'app ostile può attaccarlo.
-- Chi chiama il modello, e con quali dati? ARTEX lo chiama da sé, mentre in Daodan [ogni chiamata passa da Mukade](../../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md). Va deciso anche se dargli il sorgente del progetto.
-- Chi lo installa? È AGPL-3.0 e Daodan è MIT: propongo un programma separato, senza il suo codice in Daodan.
+- Chi chiama il modello, e con quali dati? ARTEX lo chiama da sé, mentre in Daodan [ogni chiamata passa da Mukade](../../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md). Va deciso, inoltre, se dare ad ARTEX il sorgente del progetto: arriverebbe anche al modello che usa.
+- Chi lo installa? È da decidere. ARTEX è AGPL-3.0 e Daodan è MIT: propongo che resti un programma separato, senza il suo codice in Daodan.
 
 Fonti, rischi e punti non verificati sono nella [nota di ricerca](../../research/review-whitehat-tools.md).
 
-**Da dove viene.** Tua richiesta del 20 dicembre e la pagina di [Decepticon](https://github.com/BitterSecurity/Decepticon). ARTEX è una tua richiesta del 24 dicembre. Nel repository non c'è ancora codice.
+**Da dove viene.** Tua richiesta del 20 dicembre e la pagina di [Decepticon](https://github.com/BitterSecurity/Decepticon). ARTEX è una tua richiesta del 24 dicembre. In Daodan non c'è ancora codice per l'analisi white-hat.
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
 - [ ] Una specifica dice bersagli ammessi, consenso, isolamento, arresti e forma della prova
-- [ ] Per Decepticon e per ARTEX dice se si può usare dentro l'isolamento di Kiri, con che cosa è stato provato, oppure perché non si presta
+- [ ] Per Decepticon e per ARTEX dice se si può usare dentro l'isolamento di Kiri, chi chiama il modello e con quali dati, chi lo installa e con che cosa è stato provato, oppure perché non si presta
 
 #### 87 · D30.2 · Provare l'analisi white-hat su app con vulnerabilità note
 

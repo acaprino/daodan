@@ -22,8 +22,8 @@ sorgente ([changelog](https://github.com/BaaRai/ARTEX/blob/main/CHANGELOG.md)).
   BaaRai/ARTEX. L'ultimo commit è del 17 novembre 2026. L'ultima versione nel suo changelog è la 0.6.0.
 - [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) si presenta come la continuazione mantenuta dell'originale, che non è
   più pubblico. L'ultima versione è la 0.7.2, del 14 dicembre 2026.
-- È circolata un'immagine Docker già pronta con una backdoor, rimossa il 5 novembre 2026. Lo riferisce
-  [Brandefense](https://brandefense.io/knowledge-hub/malware/artex/), che cita Badbyte.
+- È circolata un'immagine Docker già pronta con una backdoor. Docker ha tolto l'immagine il 5 novembre 2026. Lo
+  riferisce [Brandefense](https://brandefense.io/knowledge-hub/malware/artex/), che cita Badbyte.
 
 **Isolamento.**
 
@@ -32,8 +32,12 @@ sorgente ([changelog](https://github.com/BaaRai/ARTEX/blob/main/CHANGELOG.md)).
   ([changelog](https://github.com/BaaRai/ARTEX/blob/main/CHANGELOG.md)). Il Compose del fork avvia solo `postgres` e
   `artex`.
 - Di norma quel container lo crea un servizio che usa il socket di Docker. Il socket si può cambiare, per esempio con
-  quello di Podman. La separazione si può anche spegnere: allora i comandi girano nel container principale. Il proxy di
-  rete della scansione non apre mai gli indirizzi di loopback ([SANDBOX.md](https://github.com/BaaRai/ARTEX/blob/main/docs/SANDBOX.md)).
+  quello di Podman. Con Kubernetes il traffico dei comandi non viene registrato
+  ([SANDBOX.md](https://github.com/BaaRai/ARTEX/blob/main/docs/SANDBOX.md)).
+- La separazione si può spegnere: i manutentori lo prevedono per lo sviluppo in locale. Allora i comandi girano nel
+  container principale ([README](https://github.com/BaaRai/ARTEX/blob/main/README.md)).
+- Dalla 0.7.2 il proxy di rete della scansione non apre mai il loopback, né le proprie reti Docker, né gli indirizzi
+  dell'host sulle reti bridge ([SANDBOX.md](https://github.com/BaaRai/ARTEX/blob/main/docs/SANDBOX.md)).
 - Un bersaglio può attaccare ARTEX. Nelle prove di [NebuSec](https://nebusec.ai/research/artexpot/) sei app trappola
   hanno eseguito codice nel container della 0.3.15 in 33 corse su 36.
 - Fino alla 0.7.1 una pagina del bersaglio poteva far eseguire comandi nel container principale, fuori da quello della
@@ -63,14 +67,18 @@ modello sta nel container principale. Quello di una scansione ha 2 CPU e, se non
 
 Proposte e domande aperte per D30.1, da confermare:
 
-1. **Versione.** BaaRai/ARTEX dalla 0.7.2 in poi, costruita dal suo codice a un commit fissato. Mai un'immagine trovata
+1. **Versione.** BaaRai/ARTEX dalla 0.7.2 in poi, costruito dal suo codice a un commit fissato. Mai un'immagine trovata
    in rete. Il fork è fermo a prima della 0.7.1 e sembra non avere il container separato (dedotto dal Compose, non dal
    codice).
 2. **Isolamento.** Almeno quello che la [specifica di ZAP](../specs/proposed/zap-passive-scan.md#proposal) chiede: VM di
-   analisi, reti separate, nessun socket del motore. Il socket è il primo ostacolo, perché chi ha quello di Kiri comanda
-   tutti i container del motore. Tre vie da valutare: un motore separato solo per ARTEX; Kubernetes, che Daodan oggi non
-   avvia; ARTEX con la separazione spenta, dove i comandi degli agenti girano accanto alla chiave del modello.
-3. **Segreti.** Nessun segreto del progetto arriva ai suoi agenti.
+   analisi, reti separate, nessun socket del motore. L'app deve stare su una rete che il proxy di ARTEX accetta. Il
+   socket è il primo ostacolo, perché chi ha quello di Kiri comanda tutti i container del motore. Tre vie da valutare,
+   ciascuna con il suo limite:
+   - un motore separato solo per ARTEX, ma oggi Daodan ammette
+     [solo il suo Kiri](../adr/2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md);
+   - Kubernetes, ma Daodan non avvia cluster e lì ARTEX non registra il traffico dei comandi;
+   - la separazione spenta, ma i comandi degli agenti girano accanto alla chiave del modello.
+3. **Segreti.** Nessun segreto del progetto arriva ad ARTEX.
 4. **Modello.** In Daodan [ogni chiamata passa da Mukade](../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md),
    ARTEX invece chiama il modello da sé. D30.1 sceglie fra un'eccezione, un ponte verso Mukade e la rinuncia.
 5. **Sorgente del progetto.** Da decidere se darlo ad ARTEX. Aiuterebbe a trovare il punto del codice che D30.3 chiede,
