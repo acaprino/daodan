@@ -47,7 +47,7 @@ The owner's rule: what is in the project is in the project.
    `.env_*`, `.flaskenv`, `.flaskenv.*`). It is a published example if the deciding part of its name is `example`,
    `sample`, `template` or `dist`: the last segment of a `.env.*`, `.env-*`, `.env_*` or `.flaskenv.*` name, any
    segment before the suffix of a `*.env` name. The rule never opens a file. It is `daodan.secrets` (`ENV_PATTERNS`,
-   `classify`, `is_env_file`, `is_env_example`, `filter_env_paths`, `find_env_shell`;
+   `classify`, `is_env_file`, `is_env_example`, `filter_env_paths`;
    `daodan/secrets/data/secret-files.json`), used by the snapshot, the container copy, its placeholder shell and value
    reader, the dynamic step, the Compose pre-map and the measure (`benchmarks/box-context/measure_env_files.py`). A
    sign gets code only if, in more than one project, it finds files the other signs miss (written before the

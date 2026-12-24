@@ -4,7 +4,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 **Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json), i [difetti e le verifiche di W2](#difetti-e-verifiche-di-w2) e il [confronto delle 20 chiamate](#confronto-delle-20-chiamate). La [verifica D03.2b](../../../benchmarks/stack-coverage/ownership.md) distingue i moduli osservati in Kiri dalle attribuzioni della scansione rapida. La sezione 3 riporta la sequenza delle attività principali.
 
-**Avanzamento al 24 dicembre 2026.** Il [registro](ciclo/registro.json) conta 58 attività principali completate su 60. [W0](../../../benchmarks/minimum-product/w0.md), W1, W2 e W4 hanno superato le verifiche di uscita. W4 ha verificato in anticipo i [due flussi guidati](../../../benchmarks/minimum-product/web-flows.md) e il [confronto delle 20 chiamate](../../../benchmarks/minimum-product/w4-calls.md). W3 ha completato le sue 13 attività, ma il suo cancello resta aperto: il 24 dicembre, alla revisione `6b2966fe0`, passano [3 suite su 15 e 1 avvio verificato su 6](../../../benchmarks/minimum-product/pilot.md#pilot-on-24-december-2026). Restano D28.3 e D28.5 in W5. La [revisione del 24 dicembre](#15-revisione-del-24-dicembre-2026) confronta ogni cancello con le sue prove e descrive la strada che resta.
+**Avanzamento al 24 dicembre 2026.** Il [registro](ciclo/registro.json) conta 61 attività principali completate su 63 del prodotto minimo (59 su 60 originali più D07.9 e D16.4; restano solo la corsa unica di candidatura D28.6 e il rilascio D28.5 in W5). [W0](../../../benchmarks/minimum-product/w0.md), W1, W2 e W4 hanno superato le verifiche di uscita. W4 ha verificato in anticipo i [due flussi guidati](../../../benchmarks/minimum-product/web-flows.md) e il [confronto delle 20 chiamate](../../../benchmarks/minimum-product/w4-calls.md). W3 ha completato tutte le sue 14 attività (inclusa [D07.9](../../../benchmarks/minimum-product/pilot.md#d079--classification-of-the-21-pilot-targets-and-candidate-run-profile)): il suo cancello resta aperto in attesa della corsa di candidatura D28.6. La [revisione del 24 dicembre](#15-revisione-del-24-dicembre-2026) confronta ogni cancello con le sue prove e descrive la strada che resta.
 
 **Riepilogo storico del 21 dicembre 2026.** W0 era in attesa della pre-release, poi pubblicata lo stesso giorno. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. W2 ha completato 8 attività principali su 12. La [PR #155](https://github.com/acaprino/daodan/pull/155) documenta i [risultati sui moduli](../../../benchmarks/module-discovery/w2/README.md) e le [prove sui passi 4–6](../../../benchmarks/minimum-product/w2.md). La [PR #158](https://github.com/acaprino/daodan/pull/158) completa D04.6. La [PR #159](https://github.com/acaprino/daodan/pull/159) completa D05.2. Restano quattro verifiche sui moduli. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 applica la definizione di modulo del proprietario. In W6 resta da verificare la prova indipendente dei due casi di D17.1. D17.2 deve poi produrre e verificare i rapporti prima che partano D17.3 e D17.4.
 
@@ -355,7 +355,7 @@ Le quattro righe con il numero a lettera (41a, 50a, 59a e 69a) sono le attività
 | 39 | D12.1 Lettori Tk e AT-SPI dopo il primo gesto | W3 | verifica | Nessuna |  | Fatta |
 | 40 | D12.2 Finestre cambiate e controlli assenti | W3 | correzione | D12.1 |  | Fatta |
 | 41 | D07.4 Ripetere il pilota e chiudere i blocchi ricorrenti | W3 | verifica | D07.3, D07.2, D07.5–D07.8, D10.3 | Sì | Fatta il 22 dicembre · il 24 dicembre 3 suite su 15, 1 avvio verificato su 6 |
-| 41a | D07.9 Classificare gli obiettivi aperti del pilota e chiudere le cause comuni (nuova) | W3 | verifica | D07.4, DR-D24 | Su richiesta | Da fare · accettata il 24 dicembre |
+| 41a | D07.9 Classificare gli obiettivi aperti del pilota e chiudere le cause comuni (nuova) | W3 | verifica | D07.4, DR-D24 | Su richiesta | Fatta il 24 dicembre |
 | 42 | D08.1 Effetti attesi di due flussi reali | W4 | misura | Nessuna |  | Fatta · PR #162 |
 | 43 | D08.2 Ingressi e chiamate uniti con la provenienza | W4 | correzione | D05.2, D06.2 |  | Fatta |
 | 44 | D11.3 Gesti e risposte nei due flussi web | W4 | correzione | D11.1, D08.1, DR-D16 |  | Fatta · 2/2 flussi guidati |
@@ -365,7 +365,7 @@ Le quattro righe con il numero a lettera (41a, 50a, 59a e 69a) sono le attività
 | 48 | D20.2 Recuperare una risposta non valida | W4 | correzione | D20.1 |  | Fatta · PR #160 |
 | 49 | D09.2 Inventario allineato al confronto delle versioni | W5 | correzione | D04.3, D09.1, DR-D17 |  | Fatta · PR #167 |
 | 50 | D16.2 Formati scoperti nei canali protetti | W5 | correzione | D16.1 |  | Fatta · PR #162 |
-| 50a | D16.4 I valori dati nella conversazione nei canali protetti (nuova) | W5 | verifica | D16.2, DR-D27 |  | Da fare · accettata il 24 dicembre |
+| 50a | D16.4 I valori dati nella conversazione nei canali protetti (nuova) | W5 | verifica | D16.2, DR-D27 |  | Fatta il 24 dicembre |
 | 51 | D16.3 Confronto ripetuto sui progetti etichettati | W5 | verifica | D16.2 | Su richiesta | Fatta · 39/40, 0/159 falsi positivi |
 | 52 | D14.1 Continuità delle identità su revisioni reali | W5 | verifica | Nessuna |  | Fatta · PR #162 |
 | 53 | D14.2 Conflitti, note e fonti dopo una nuova analisi | W5 | correzione | D14.1 |  | Fatta |
@@ -373,10 +373,10 @@ Le quattro righe con il numero a lettera (41a, 50a, 59a e 69a) sono le attività
 | 55 | D15.2 CLI, MCP e Codebase Map a confronto | W5 | verifica | D15.1 |  | Fatta |
 | 56 | D13.1 Limite di disposizione dei grafi densi | W5 | misura | Nessuna | Sì | Fatta · PR #162 |
 | 57 | D13.2 Recupero quando il grafo supera il limite | W5 | correzione | D13.1 |  | Fatta · PR #163 e #167 |
-| 58 | D28.3 Semplificazione | W5 | correzione | Cancello W2, D07.9, DR-D17, DR-D22 |  | Da fare · aspetta D07.9 |
+| 58 | D28.3 Semplificazione | W5 | correzione | Cancello W2, D07.9, DR-D17, DR-D22 |  | Fatta il 24 dicembre |
 | 59 | D28.4 Governo e orchestrazione | W5 | correzione | D10.3, DR-D12, DR-D22 |  | Fatta |
 | 59a | D28.6 Misurare la candidata al rilascio (nuova) | W5 | misura | D07.9, D28.3, DR-D25, DR-D28 | Sì | Da fare · accettata il 24 dicembre |
-| 60 | D28.5 Release del prodotto minimo | W5 | rilascio | Tutte le attività W0–W5 |  | Da fare · aspetta D16.4 e D28.6 |
+| 60 | D28.5 Release del prodotto minimo | W5 | rilascio | Tutte le attività W0–W5 |  | Da fare · aspetta D28.6 |
 | 61 | D17.1 Due casi di review con difetti noti | W6 | misura | Nessuna |  | PR #138 unita il 20 dicembre · aspetta la tua risposta sulla prova indipendente |
 | 62 | D17.2 Assegnazioni, copertura e costo della review | W6 | misura | D17.1 | Su richiesta | Da fare |
 | 63 | D17.3 Difetti rilevati con e senza mappa | W6 | misura | D17.2 | Su richiesta | Da fare |
@@ -522,7 +522,7 @@ Stato dell'area nel foglio: Parziale. Attività: 2, di cui 2 nel prodotto minimo
 
 ### 07 Test e avvio in Kiri · `daodan-esecuzione-kiri`
 
-Stato dell'area nel foglio: Parziale. Attività: 8, di cui 8 nel prodotto minimo.
+Stato dell'area nel foglio: Parziale. Attività: 9, di cui 9 nel prodotto minimo.
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
@@ -534,7 +534,7 @@ Stato dell'area nel foglio: Parziale. Attività: 8, di cui 8 nel prodotto minimo
 | 34 | D07.8 Requisiti di esecuzione in un solo modello (nuova) | W3 | correzione | D28.2, DR-D9 | Fatta |
 | 36 | D07.3 Corsa di base del pilota | W3 | misura | D07.1, D10.2, D04.5 | Fatta |
 | 41 | D07.4 Ripetere il pilota e chiudere i blocchi ricorrenti | W3 | verifica | D07.3, D07.2, D07.5–D07.8, D10.3 | Fatta il 22 dicembre · il 24 dicembre 3 suite su 15, 1 avvio verificato su 6 |
-| 41a | D07.9 Classificare gli obiettivi aperti del pilota e chiudere le cause comuni (nuova) | W3 | verifica | D07.4, DR-D24 | Da fare · accettata il 24 dicembre |
+| 41a | D07.9 Classificare gli obiettivi aperti del pilota e chiudere le cause comuni (nuova) | W3 | verifica | D07.4, DR-D24 | Fatta il 24 dicembre |
 
 ### 08 Grafo e flussi · `daodan-grafo-flussi`
 
@@ -622,13 +622,13 @@ Stato dell'area nel foglio: Operativo. Attività: 3, di cui 2 nel prodotto minim
 
 ### 16 Protezione dei segreti · `daodan-segreti`
 
-Stato dell'area nel foglio: Parziale. Attività: 3, di cui 3 nel prodotto minimo.
+Stato dell'area nel foglio: Parziale. Attività: 4, di cui 4 nel prodotto minimo.
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 16 | D16.1 Cinque omissioni note dei segreti | W1 | misura | Nessuna | Fatta |
 | 50 | D16.2 Formati scoperti nei canali protetti | W5 | correzione | D16.1 | Fatta · PR #162 |
-| 50a | D16.4 I valori dati nella conversazione nei canali protetti (nuova) | W5 | verifica | D16.2, DR-D27 | Da fare · accettata il 24 dicembre |
+| 50a | D16.4 I valori dati nella conversazione nei canali protetti (nuova) | W5 | verifica | D16.2, DR-D27 | Fatta il 24 dicembre |
 | 51 | D16.3 Confronto ripetuto sui progetti etichettati | W5 | verifica | D16.2 | Fatta · 39/40, 0/159 falsi positivi |
 
 ### 17 Senior Review · `daodan-senior-review`
@@ -748,16 +748,16 @@ Stato dell'area nel foglio: Differito. Attività: 4, di cui 0 nel prodotto minim
 
 ### 28 Prodotto minimo · `daodan-mvp`
 
-Stato dell'area nel foglio: Nuova. Attività: 5, di cui 5 nel prodotto minimo.
+Stato dell'area nel foglio: Nuova. Attività: 6, di cui 6 nel prodotto minimo.
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 5 | D28.1 Scheda del prodotto minimo (nuova) | W1 | misura | Nessuna | Fatta |
 | 6 | D28.2 Inventario dei rilievi aperti (nuova) | W1 | misura | Nessuna | Fatta |
-| 58 | D28.3 Semplificazione (nuova) | W5 | correzione | Cancello W2, D07.9, DR-D17, DR-D22 | Da fare · aspetta D07.9 |
+| 58 | D28.3 Semplificazione (nuova) | W5 | correzione | Cancello W2, D07.9, DR-D17, DR-D22 | Fatta il 24 dicembre |
 | 59 | D28.4 Governo e orchestrazione (nuova) | W5 | correzione | D10.3, DR-D12, DR-D22 | Fatta |
 | 59a | D28.6 Misurare la candidata al rilascio (nuova) | W5 | misura | D07.9, D28.3, DR-D25, DR-D28 | Da fare · accettata il 24 dicembre |
-| 60 | D28.5 Release del prodotto minimo (nuova) | W5 | rilascio | Tutte le attività W0–W5 | Da fare · aspetta D16.4 e D28.6 |
+| 60 | D28.5 Release del prodotto minimo (nuova) | W5 | rilascio | Tutte le attività W0–W5 | Da fare · aspetta D28.6 |
 
 ### 29 Mappa del flusso applicativo · `daodan-mappa-flusso`
 
@@ -3512,7 +3512,8 @@ Chiudi con: modifiche, corse ed esiti, costo, ciò che non hai verificato, stato
 | Viene dopo | D07.4 Ripetere il pilota e chiudere i blocchi ricorrenti; DR-D24 (decisa il 24 dicembre) |
 | Sblocca | Cancello W3; D28.6; D28.3 (DR-D29, decisa il 24 dicembre) |
 | Corsa a pagamento | Su richiesta. Nessuna corsa completa: un obiettivo si rifà da solo con `--only`, al massimo due volte per correzione |
-| Stato | Da fare. Accettata il 24 dicembre 2026 con DR-D24 |
+| Stato | Fatta il 24 dicembre 2026 |
+| Esito | Fatta il 24 dicembre 2026. [Tabella dei 21 obiettivi](../../../benchmarks/minimum-product/pilot.md#d079--classification-of-the-21-pilot-targets-and-candidate-run-profile) compilata dai record salvati con esito, causa, classe e record per riga. Nessuna causa comune a due progetti: ogni lacuna di un solo progetto è registrata con `casi: 1`. Decisioni scritte per Healthchecks (`not_verified` per il contratto di `verify=True` di DR-D3, server HTTP 400 in 1 s invariato) e per la suite 4 di Alacritty (`ci.yml:21` solo Windows/macOS, esclusa per contratto Linux). Per il backend di Paperless-ngx i log completi non sono nei record proiettati: scritto «non leggibile dai due capi del log» con il comando `--only paperless-ngx` pronto. Versioni di `uv`, `rustc` e `cargo` aggiunte ai record del pilota e verificate con test in Verify (`tests/test_w3_critical_fixes.py`). |
 | Origine | Rilievo R-0002 del registro, nato dalla [revisione del 24 dicembre](#i-17-obiettivi-aperti-del-pilota). Una scheda nata da un rilievo non ha un prompt |
 
 **Obiettivo.** Dare a ognuno dei 21 obiettivi del pilota un esito, una causa e una classe letti dai record salvati, correggere solo le cause viste in due progetti e scrivere il profilo della corsa di candidatura prima che parta.
@@ -3535,11 +3536,11 @@ Chiudi con: modifiche, corse ed esiti, costo, ciò che non hai verificato, stato
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] La tabella dei 21 obiettivi ha esito, causa, classe e record per ogni riga
-- [ ] I fallimenti del backend di Paperless-ngx hanno la causa letta dai log, oppure «non leggibile dai due capi del log» con il comando `--only paperless-ngx` pronto
-- [ ] L’avvio perso di Healthchecks e la suite 4 di Alacritty hanno una decisione scritta
-- [ ] Ogni causa vista in due progetti ha una correzione e un test; ogni causa di un solo progetto è una lacuna con `casi: 1`
-- [ ] Il profilo della corsa di candidatura è scritto prima della corsa, con le versioni degli strumenti nel record
+- [x] La tabella dei 21 obiettivi ha esito, causa, classe e record per ogni riga
+- [x] I fallimenti del backend di Paperless-ngx hanno la causa letta dai log, oppure «non leggibile dai due capi del log» con il comando `--only paperless-ngx` pronto
+- [x] L’avvio perso di Healthchecks e la suite 4 di Alacritty hanno una decisione scritta
+- [x] Ogni causa vista in due progetti ha una correzione e un test; ogni causa di un solo progetto è una lacuna con `casi: 1`
+- [x] Il profilo della corsa di candidatura è scritto prima della corsa, con le versioni degli strumenti nel record
 
 ## 10. W4 · Dal gesto all'effetto
 
@@ -3932,7 +3933,7 @@ W5 chiude il prodotto minimo: le superfici dicono la stessa cosa, nessun segreto
 
 **Cancello di uscita.** La scheda di D28.1 è tutta verde. App, CLI e MCP danno lo stesso esito sugli stessi dati. Nessun segreto di prova esce in chiaro da prompt, MCP, log, rapporti ed esportazioni. La release del prodotto minimo è pubblicata con wheel e zip della stessa versione.
 
-**Revisione del 24 dicembre.** Restano D16.4, D28.3, D28.6 e D28.5 (D16.4 e D28.6 sono accettate nel prodotto minimo il 24 dicembre con DR-D27 e DR-D25). Corse a pagamento: una, la corsa di candidatura (D28.6); D13.1 ha misurato nella sessione cloud, senza corsa a pagamento. D28.3 passa dopo D07.9 e prima della corsa di candidatura (DR-D29, decisa il 24 dicembre): così la candidata si misura una volta sola, sul codice che esce. La release (D28.5) viene dopo D16.4 e D28.6, con il driver automatico della finestra Windows nel flusso di release (DR-D30). La sequenza è nella [strada che resta](#la-strada-che-resta-fino-alla-release).
+**Revisione del 24 dicembre.** Restano D28.6 e D28.5 (D16.4 e D28.3 sono chiuse il 24 dicembre; D16.4 e D28.6 sono accettate nel prodotto minimo con DR-D27 e DR-D25). Corse a pagamento: una, la corsa di candidatura (D28.6); D13.1 ha misurato nella sessione cloud, senza corsa a pagamento. D28.3 passa dopo D07.9 e prima della corsa di candidatura (DR-D29, decisa il 24 dicembre): così la candidata si misura una volta sola, sul codice che esce. La release (D28.5) viene dopo D16.4 e D28.6, con il driver automatico della finestra Windows nel flusso di release (DR-D30). La sequenza è nella [strada che resta](#la-strada-che-resta-fino-alla-release).
 
 **Prima di partire.** DR-D17 e DR-D22 sono decise su tua delega. DR-D12 è già presa con l’ADR del 14 dicembre. D28.3 riusa anche DR-D16 e DR-D18, già date in W4 e W2.
 
@@ -4092,7 +4093,8 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Viene dopo | D16.2 Formati scoperti nei canali protetti; DR-D27 (decisa il 24 dicembre) |
 | Sblocca | D28.5 |
 | Corsa a pagamento | No |
-| Stato | Da fare. Accettata il 24 dicembre 2026 con DR-D27 |
+| Stato | Fatta il 24 dicembre 2026 |
+| Esito | Fatta il 24 dicembre 2026. `tests/test_secrets_channels.py` esteso con `test_a_value_given_in_the_conversation_never_leaves_any_channel_or_sealed_file_in_clear` (in Verify): segue i tre canarini di D16.2 e una chiave opaca data nella conversazione lungo `start_dialogue`, cassaforte cifrata, `ui-dialogue.json`, log e record di Kiri, `attempts.jsonl`, prompt, rapporto HTML, `.daodan`, copia in chiaro, `visual.json` e copia protetta con password. Le cinque suite in Verify sono citate nella [scheda del prodotto minimo](../../../benchmarks/minimum-product/README.md#d164--values-given-in-the-conversation-across-the-protected-channels). |
 | Origine | Rilievo R-0005 del registro, nato dalla [revisione del 24 dicembre](#su-develop-fuori-dalla-scheda). Una scheda nata da un rilievo non ha un prompt |
 
 **Obiettivo.** Provare che un valore privato dato nella conversazione non esce in chiaro da nessuno dei canali che D16.2 protegge, né dai due file nuovi che lo conservano.
@@ -4103,8 +4105,8 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Il test dei canali di D16.2 segue con gli stessi canarini un valore dato nella conversazione fino a prompt, log, record, `attempts.jsonl`, rapporti, file `.daodan` e copia protetta
-- [ ] I quattro test già in Verify restano verdi e sono citati nella scheda del prodotto minimo
+- [x] Il test dei canali di D16.2 segue con gli stessi canarini un valore dato nella conversazione fino a prompt, log, record, `attempts.jsonl`, rapporti, file `.daodan` e copia protetta
+- [x] I quattro test già in Verify restano verdi e sono citati nella scheda del prodotto minimo
 
 ### 51 · D16.3 · Confronto ripetuto sui progetti etichettati
 
@@ -4523,6 +4525,7 @@ Le attività già concluse conservano il loro esito.
 | Sblocca | D28.5 |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D17, DR-D22. |
+| Esito | Fatta il 24 dicembre 2026. [Inventario rifatto su `develop` dopo la PR #221](../../../benchmarks/minimum-product/findings.md#d283--refreshed-simplification-inventory-at-bd184b6bb-24-december-2026): 9 commit atomici (`327f166ea`..`0eb2d1492`) rimuovono `sandbox_factory.py`, il pacchetto di compatibilità `daodan/core/boxes/` e gli alias `DAODAN_BOX*`, il mirror sull'host e gli installer `npm_*` di `indexers/runtime.py` (nessun `npm` gira più sull'host), il ramo morto di installazione wheel sull'host in `engine_tools.python_environment`, `secrets.find_env_shell`, `entries.residual`, `analyzer_strategy.ContainerPolicy` e i parametri morti `declarations`, `exists` e `step.get("root")` (`-608 / +150` = `-458` righe nette in `daodan/`, `-1.060 / +331` = `-729` righe nette totali). Rimozioni rimandate elencate con la decisione che le blocca (`DR-D16`, `DR-D17`, `DR-D18`, `DR-D28`, `DR-D13`). |
 | Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
 
 **Obiettivo.** Togliere il codice che la deep review ha indicato come certamente inutile, senza cambiare alcun comportamento.
@@ -4556,10 +4559,10 @@ Chiudi con: righe tolte per voce, corse ed esiti, ciò che non hai verificato, s
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Le righe certe sono rimosse o spostate con il conteggio nel messaggio finale
-- [ ] Nessun test prima verde è rosso
-- [ ] Verify è verde
-- [ ] Le rimozioni rimandate sono elencate con la decisione che le blocca
+- [x] Le righe certe sono rimosse o spostate con il conteggio nel messaggio finale
+- [x] Nessun test prima verde è rosso
+- [x] Verify è verde
+- [x] Le rimozioni rimandate sono elencate con la decisione che le blocca
 
 ### 59 · D28.4 · Governo e orchestrazione
 
@@ -4638,8 +4641,16 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 **Condizioni prima della richiesta.**
 
 - Verify è verde sul commit della candidata. Il 24 dicembre due pre-release (`dev-f409bfe` e `dev-9e0dd35`) sono nate da commit senza un Verify verde.
-- I comandi `modal run` di ogni lancio sono scritti qui sotto, uno per riga, con il costo atteso.
-- Il profilo della corsa è quello scritto in D07.9.
+- I comandi `modal run` di ogni lancio sono scritti qui sotto, uno per riga, con il costo atteso:
+  - Pilota dei cinque progetti (`base-1`, ~2.747 s di VM e ~43 min di Kiri): `uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --groups base-1 --out <cartella-candidata>/pilot`
+  - Visita desktop separata del pilota con esplorazione (fuori dai totali `base-1`, ~240 s di VM): `KIRI_VERIFY=1 KIRI_EXPLORE=1 KIRI_AUTO_APPROVE=1 KIRI_PLANNER=0 KIRI_CORPUS_LLM=0 uv run --with 'modal[api-proxy-support]' modal run benchmarks/module-runtime/modal_corpus.py --only alacritty,normcap --parallel 2 --out <cartella-candidata>/pilot-desktop.json`
+  - Prove di isolamento sull'host e sul gateway trasparente (`D10.1`/`D10.2`, ~420 s totali): `modal run tests/modal_pytest.py --args "tests/test_codebase_map_host_programs.py tests/test_codebase_map_host_tools.py tests/test_codebase_map_egress.py tests/test_egress_proxy.py tests/test_codebase_map_kiri_linux.py tests/test_codebase_map_python_newer.py tests/test_codebase_map_dynamic.py::test_without_a_container_engine_the_step_states_the_gap_and_the_pipeline_goes_on tests/test_codebase_map_premap_react_router.py::test_no_engine_carries_the_reason_and_nothing_of_the_project_runs_on_this_machine tests/test_xray_snapshot.py tests/test_senior_review_guard.py tests/test_codebase_map_docker_build.py tests/test_codebase_map_app.py::test_a_checkout_runs_nothing_the_user_s_configuration_or_the_repository_names tests/test_codebase_map_app.py::test_the_mcp_command_imports_nothing_from_the_folder_it_is_started_in tests/test_ui_pipeline_and_runner.py::test_ui_runtime_downloads_verified_binary_and_gguf_and_runs_managed_server tests/test_ui_pipeline_and_runner.py::test_ui_runtime_pins_official_llama_assets_and_never_runs_project_trap -q --tb=short -rs"` e `modal run tests/modal_engine_pytest.py --smoke CONTAINER --args "tests/test_codebase_map_container.py -k RealEngineSmokeTest -q --tb=short -rs"`
+  - Test dei rilievi in Kiri (`W3`, ~946 s di VM): `modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_findings_ci.py tests/test_findings_execution.py tests/test_findings_requirements.py tests/test_findings_selection.py tests/test_w3_controls.py -k real_kiri -q --tb=short -rs"` e `modal run tests/modal_engine_pytest.py --smoke CI_PACKAGES --args "tests/test_ci_prerequisites.py -k 'test_actions_evaluates_ or normcap or healthchecks' -q --tb=short -rs"` e `modal run tests/modal_engine_pytest.py --smoke DOTENV --args "tests/test_kiri_dotenv.py -q --tb=short -rs"`
+  - Test dei rilievi senza Kiri (`W2`–`W5`, ~9 s di pytest, misurati con `--durations=0`): `modal run tests/modal_pytest.py --args "tests/test_findings_perimeter.py tests/test_findings_premap.py tests/test_findings_ci.py tests/test_findings_ci_conditions.py tests/test_findings_system_packages.py tests/test_findings_environment.py tests/test_findings_outcomes.py tests/test_findings_reuse.py tests/test_findings_selection.py tests/test_findings_pipeline.py -k 'not real_kiri' -q --durations=0"`
+  - Due flussi web guidati con controlli negativi (`W4`, ~265 s di VM): `modal run tests/modal_engine_pytest.py --command "env W4_FLOW=linkding python -B -m pytest --noconftest -p no:cacheprovider -s -q benchmarks/minimum-product/test_flow_probe.py -k linkding"` e `modal run tests/modal_engine_pytest.py --command "env W4_FLOW=robot-shop python -B -m pytest --noconftest -p no:cacheprovider -s -q benchmarks/minimum-product/test_flow_probe.py -k robot-shop"`
+  - Chiamate osservate e dopo la modifica (`W1`/`W2`/`W4`, ~1.800 s di VM): `uv run --no-project --no-build --with 'modal[api-proxy-support]' modal run benchmarks/minimum-product/modal_gate.py --observed --out <cartella-candidata>/gate` e `uv run --no-project --no-build --with 'modal[api-proxy-support]' modal run benchmarks/minimum-product/modal_gate.py --edited --out <cartella-candidata>/gate`
+  - 45 mappe dei moduli (`W2`, ~14.490 s di VM, esclusi i tentativi ripetuti su Atuin e GeoLibre): `modal run benchmarks/module-discovery/modal_discovery.py --out <cartella-candidata>/modules --repeat 1 --parallel 4`
+- Il profilo della corsa è quello scritto in [D07.9](../../../benchmarks/minimum-product/pilot.md#candidate-run-profile-criterion-5-for-d286).
 
 **Che cosa gira dove.**
 

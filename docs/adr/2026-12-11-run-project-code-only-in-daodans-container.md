@@ -36,8 +36,9 @@ the step is a gap with its cause, never a run on the host.
 
 - Where Daodan's container does not run ([Use only Daodan's own pinned Kiri as the container engine](2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)), every step that runs project code ends in a gap; static reading still
   works, and the facts only execution gives (build models, SCIP indexes, runtime observation) are missing.
-- Daodan's own host helpers stay outside the project: `indexers/runtime.npm_install` installs only Daodan's pinned
-  packages with `--ignore-scripts`, and a test proves it neither reads nor runs a project's `.npmrc`.
+- Daodan's own host helpers stay outside the project: every indexer and npm restore runs inside Kiri (`D28.3` removed
+  the former host `indexers/runtime.npm_install` helper), and host tools run in isolated directories without reading
+  project configuration.
 - Hardening inside the container is a separate, accepted trade-off ([Accept hardening gaps inside the container perimeter, never at the host boundary](2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md)); the host boundary itself is never relaxed.
 
 ## Evidence
@@ -45,7 +46,6 @@ the step is a gap with its cause, never a run on the host.
 - [`AGENTS.md`](../../AGENTS.md), «Regola invalicabile»
 - [Container isolation and egress firewall](../architecture/services/container-and-egress.md)
 - [`tests/test_codebase_map_host_programs.py`](../../tests/test_codebase_map_host_programs.py),
-  [`tests/test_codebase_map_indexers_install.py`](../../tests/test_codebase_map_indexers_install.py),
   [`tests/test_codebase_map_file_formats.py`](../../tests/test_codebase_map_file_formats.py) (traps that leave a mark)
 
 ## Related
