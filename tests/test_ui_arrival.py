@@ -164,8 +164,8 @@ const LOGIN = {
   gone: () => form() + scripted(''),
   shown, forbidden: shown,
   socket: () => `<div>${fields}<button onclick="line.send(document.querySelector('[name=p]').value)">Sign in</button></div>` +
-    "<script>const line = new WebSocket('ws://' + location.host + '/line');</script>",
-  banner: () => form() + '<div style="position:fixed;inset:0">We use cookies</div>',
+    "<script>const line = new WebSocket('ws://' + location.host + '/line'); setInterval(() => line.send('beat'), 300);</script>",
+  banner: () => form() + '<div style="position:fixed;inset:0">We use cookies</div>' + "<script>setInterval(() => fetch('/health'), 1000);</script>",
   elsewhere: () => form('/session'),
   signup: () => form().replaceAll(/ autocomplete="[a-z-]+"/g, '') + '<a href="/signup">Create an account</a>',
   pin: () => '<form method="post" action="/login"><input aria-label="Password" type="password" name="p" required><button>Sign in</button></form>',
@@ -188,6 +188,7 @@ const INSIDE = {
   shown: () => INSIDE.logout(),
   dialogkey: () => INSIDE.keypage(),
   forbidden: () => inside + '<a href="/admin">Admin</a>',
+  both: () => INSIDE.forbidden(),
   behind: () => inside + '<a href="/account">Account</a>',
   maps: () => inside + '<script src="/app.js"></script>',
 };
@@ -212,8 +213,9 @@ http.createServer((req, res) => {
     if (path === '/api') return setTimeout(() => res.writeHead(right ? 200 : 401, right && mode !== 'storage' ? enter() : {}).end('{}'), Number(wait) || 0);
     if (['/login', '/session'].includes(path) && req.method === 'POST') {
       fs.appendFileSync('logins', '1');
+      if (mode === 'silent') return;
       const pin = mode === 'pin' && given.p === password;
-      if (!right && !pin) return send(['plain', 'elsewhere', 'both'].includes(mode) ? 'Wrong user or password.' : (LOGIN[mode] || form)());
+      if (!right && !pin) return send(['plain', 'elsewhere'].includes(mode) ? 'Wrong user or password.' : (LOGIN[mode] || form)());
       return setTimeout(() => to({ same: '/login', dialogkey: '/welcome' }[mode] || '/', enter()), Number(wait) || 0);
     }
     if (path === '/logout') { sessions.delete(sid && sid[1]); return to('/login'); }
@@ -224,6 +226,7 @@ http.createServer((req, res) => {
     if (mode === 'storage') return send(path === '/login' ? LOGIN.storage()
       : "<button>Refresh</button><script>if (!sessionStorage.getItem('entered')) location = '/login';</script>");
     if (mode === 'flip' && path === '/' && flips++) return to('http://127.0.0.1:OTHER/');
+    if (path === '/login' && mode === 'both') return send(form());
     if (!entered) {
       if (VISITOR[mode] && (path === '/' || ['spa', 'inline'].includes(mode))) return send(VISITOR[mode]());
       if (path === '/login') return send((LOGIN[mode] || form)());
@@ -376,9 +379,11 @@ def test_a_right_pair_in_a_login_a_press_shows_explores_what_is_behind_it(tmp_pa
     assert (wall(result)["signed_in"], wall(result)["kinds"], wall(result)["redirected"]) == (True, ["form"], 1)
 
 
-def test_a_log_out_behind_a_login_a_press_shows_signs_in_again(tmp_path):
+def test_a_log_out_behind_a_login_a_press_shows_leaves_a_gap(tmp_path):
+    """The login is not made again: what the session no longer opens is counted, and the pair is sent once."""
     result, seen = enter(tmp_path, "shown")
-    assert {"Log out", "Refresh", "Ship order"} <= seen and not wall(result)
+    assert "Log out" in seen and wall(result)["signed_in"] is True
+    assert sum(sent["given"].get("u") == "ada@shop.test" for sent in posts(tmp_path)) == 1
 
 
 @pytest.mark.parametrize("mode, seeds", [("inline", ["/a", "/b"]), ("socket", [])])
@@ -395,11 +400,11 @@ def test_a_right_pair_in_a_dialog_gets_in_to_a_first_page_that_asks_for_a_key(tm
     assert [sent["path"] for sent in posts(tmp_path) if GIVEN in sent["given"].values()] == ["/login"]
 
 
-def test_a_page_sent_to_the_login_after_the_press_judges_the_pair(tmp_path):
-    """The login is met before any page is sent to it and refuses in words alone; `/orders`, opened next, is sent to it."""
-    result, seen = enter(tmp_path, "both", "wrong-password")
-    assert "Ship order" not in seen and wall(result)["redirected"] == 1
-    assert wall(result)["typed"] is True and "unverified" not in wall(result)
+def test_a_page_closed_to_this_user_does_not_blame_an_unproven_pair(tmp_path):
+    """The login is met before any page is sent to it and shows its form to who is inside too; `/admin` still sends
+    there."""
+    result, seen = enter(tmp_path, "both")
+    assert "Ship order" in seen and wall(result)["redirected"] == 1 and wall(result)["unverified"] is True
 
 
 def test_a_page_that_goes_to_its_login_after_a_while_does_not_say_that_the_pair_got_in(tmp_path):
@@ -409,9 +414,14 @@ def test_a_page_that_goes_to_its_login_after_a_while_does_not_say_that_the_pair_
 
 
 def test_a_pair_that_no_press_could_send_is_not_blamed(tmp_path):
-    """A banner covers the page of the login: its button cannot be pressed."""
+    """A banner covers the page of the login: its button cannot be pressed. The page asks the shop all the while."""
     result, _ = enter(tmp_path, "banner")
     assert wall(result)["typed"] is False and not posts(tmp_path)
+
+
+def test_a_login_that_never_answers_ends_the_exploration_and_says_so(tmp_path):
+    result, _ = enter(tmp_path, "silent")
+    assert wall(result)["typed"] is True and wall(result)["unanswered"] is True
 
 
 def test_the_pair_is_not_typed_on_another_site(tmp_path):

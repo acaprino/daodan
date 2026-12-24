@@ -68,7 +68,8 @@ const zapGet = address => new Promise((resolve, reject) => {
 // Declared limits: a form with no submit button gives the pair to its first button that asks the server something; a login no page is
 // sent to, which shows its form to who is inside too, is not known to be passed (what follows it is explored, the gap stays and says
 // `unverified`, and a session that ends is not had again); a session kept only in `sessionStorage`, in IndexedDB or in memory ends
-// with its page, and from here looks like a refused pair.
+// with its page, and from here looks like a refused pair; the login that a press shows, in a page that shows none when it loads, is not
+// known again after a «Log out».
 const LOGIN = process.env.DAODAN_LOGIN_PASSWORD ? { user: process.env.DAODAN_LOGIN_USER || '', password: process.env.DAODAN_LOGIN_PASSWORD } : null;
 delete process.env.DAODAN_LOGIN_USER;
 delete process.env.DAODAN_LOGIN_PASSWORD;
@@ -813,8 +814,10 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       tab.page = page;
       if (typeof page.addInitScript === 'function') await page.addInitScript(installStorageProbe).catch(() => {});
       tab.wall = loginWall.observe(page, origin);
-      tab.frames = 0; // what the page's sockets sent: a login can go through one
-      page.on('websocket', socket => socket.on('framesent', () => { tab.frames += 1; }));
+      tab.frames = 0; // the socket frames with the password: a login can go through one, and a page's own heartbeat is none
+      if (LOGIN) page.on('websocket', socket => socket.on('framesent', ({ payload }) => {
+        if ([LOGIN.password, JSON.stringify(LOGIN.password).slice(1, -1)].some(value => String(payload).includes(value))) tab.frames += 1;
+      }));
       const cdp = tab.cdp = await context.newCDPSession(page);
       const scripts = new Map(); // a call frame's `url` is empty in recent Chromium: its script's url comes from `scriptParsed`
       cdp.on('Debugger.scriptParsed', event => scripts.set(event.scriptId, event.url)); // before `enable`, which says those already there
@@ -926,9 +929,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
   // A visit made with the session that ends at the login it passed, and shows one: the session is over.
   const lost = async tab => {
     const at = how && where(tab.page.url(), origin);
-    if (!at || pathOf(at) !== pathOf(how.url)) return false;
-    // a login that a press shows (`how.path`) is known by the control of that press
-    return !!await tab.login() || (how.path.length > 0 && (await controlsAfter(tab.page, still)).some(sameAs(how.path[0])));
+    return !!(at && pathOf(at) === pathOf(how.url) && await tab.login());
   };
   // The session again, for a tab that lost it: the press that got in is made once more from a first visit, by one tab at a time. A
   // tab that started from an older state than the session's only has to load again. False where the run has no sign-in left.
@@ -1078,7 +1079,9 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
               let delivered;
               try { delivered = await dispatch(); }
               finally {
-                for (const eventName of ['click', 'submit']) await cdp.send('DOMDebugger.removeEventListenerBreakpoint', { eventName }).catch(() => {});
+                // the browser gives no answer while a page's own document waits for a server that gives none
+                await Promise.race([sleep(LIMITS.click), Promise.all(['click', 'submit'].map(eventName =>
+                  cdp.send('DOMDebugger.removeEventListenerBreakpoint', { eventName }).catch(() => {})))]);
               }
               await page.waitForLoadState('networkidle', { timeout: 1500 }).catch(() => {});
               await sleep(LIMITS.settle);
@@ -1207,7 +1210,9 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
           const lines = String(error.message).split('\n').map(line => line.trim()).filter(Boolean);
           const why = lines.find(line => /intercepts pointer events|is not visible|outside of the viewport|is not stable|not enabled/.test(line));
           Object.assign(entry, { state: 'failed', reason: hide(lines[0] + (why ? ` — ${why}` : '')).slice(0, FAR) });
-          if (carries) tried ||= { typed: sentPair }; // a press that failed is not made again; it can have sent the pair
+          // A press with the pair is not made again. Playwright's log says whether the click was made: it then waited in vain for the
+          // page that follows; else nothing was sent, whatever the page asked by itself meanwhile.
+          if (carries) tried ||= /performing click action/.test(error.message) ? { typed: true, unanswered: true } : { typed: false };
         } finally {
           if (free) free();
           if (loaded) tab.count(entry);
@@ -1259,14 +1264,13 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
     const kinds = [...new Set([...logins, ...closed].map(item => item.login?.kind || 'form').concat(providers.map(() => 'external')))].sort();
     const shown = new Set([...logins, ...closed].map(item => item.url));
     const sent = pages.filter(item => shown.has(item.redirected)).length;
-    const unproven = session && !how && !sent; // a page sent to the login with the session has judged the pair
     const unmarked = logins.filter(item => item.login.marked === false).length;
     const arrivals = all.filter(c => c.arrival && !c.arrival.login).length;
     // the forms of the logins, as they were filled: none with a field of text is a login of a password alone
     const forms = logins.flatMap(item => flat(item.controls)).filter(c => (c.filled || []).some(field => field.type === 'password'));
     const alone = forms.length > 0 && kinds.join() === 'form' && !forms.some(c => c.filled.some(field => ['text', 'email', 'tel'].includes(field.type)));
     gaps.push({ kind: 'login_not_passed', pages: logins.length, of: pages.length, unmarked, redirected: sent, controls: providers.length,
-      kinds, examples: [...shown].slice(0, 5), ...(how ? { signed_in: true } : unproven ? { unverified: true } : {}),
+      kinds, examples: [...shown].slice(0, 5), ...(how ? { signed_in: true } : session ? { unverified: true } : {}),
       ...(logins.some(item => item.login.kind === 'http' && loginWall.answerable(item.login.challenge || '')) ? { answerable: true } : {}),
       // with the pair given and never typed: no form of these logins could be filled, and the chat does not blame the pair
       ...(alone ? { user: false } : {}), ...(tried || (LOGIN && kinds.includes('form') ? { typed: false } : {})),
@@ -1275,7 +1279,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
         `identity provider (${kinds.join(', ')}): ` +
         (arrivals ? `no login was visible after ${arrivals} password form presses in the same tab. Access was not verified` :
           logins.length + sent === pages.length ? 'nothing beyond the login is explored' : 'what only a signed-in user sees is not explored') +
-        (!tried || how ? '' : unproven ? '; the press with the given user and password arrived at a page without a login, and no page ' +
+        (!tried || how ? '' : session ? '; the press with the given user and password arrived at a page without a login, and no page ' +
           'that the login kept out could say whether it got in: what follows was read with what the press left'
           : tried.unanswered ? '; the press with the given user and password got no answer to what it asked'
           : tried.typed ? '; after the press with the given user and password the login still stands where it stood: the pair was refused, ' +

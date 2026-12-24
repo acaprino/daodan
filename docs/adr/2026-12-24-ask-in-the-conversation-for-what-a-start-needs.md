@@ -86,8 +86,8 @@ at a login. The pages are counted by path, so `/login?next=/orders` and `/login?
 later ends at the login again has the same press made once more, three times a run at most. Where no page was ever sent
 to the login, the login's own address is opened again; where it cannot say (it still shows its form, or it showed none
 before the press, as a dialog over a public page), what follows the press is explored and the gap says `unverified`:
-nothing proved a session. A page that is sent to the login after such a press has judged the pair: the gap then says
-only that the pair was `typed`, and the conversation asks once more.
+nothing proved a session. A page sent to the login after such a press proves nothing either: it can be closed to this
+user, or opened after a «Log out».
 
 **What the conversation says after a run with the pair.** It blames the pair, and asks once more, only when the pair was
 typed and the pages behind the login still end there. Where the service that checks the login gave no answer, or the
@@ -125,6 +125,8 @@ was down, Daodan says that the login's service did not answer and asks nothing.
 - A form with no submit button gives the pair to its first button that asks the server something. In a form with submit
   buttons only the first one can take it: where that one just shows the password, the pair is typed nowhere, and the
   conversation says so.
+- A login whose form appears only after a press is not made again when a «Log out» ends the session: what was still to
+  open stays in the gap, with `signed_in`.
 - A login in a dialog over a public page that refuses the pair in words alone, with no form left, leaves no gap.
 - In a run with the person's values the start's log stays in the container, so the names of a second stop are those
   of the lines kept alone.
