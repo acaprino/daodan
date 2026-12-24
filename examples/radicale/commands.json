@@ -1361,6 +1361,16 @@
           "where": "docs",
           "at": "DOCUMENTATION.md:651",
           "how": "literal"
+        },
+        {
+          "at": "radicale/tests/test_outcome_gaps.py:134",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "radicale/tests/test_server.py:275",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Path (or os.pathsep-separated list of paths) to Radicale INI configuration files overriding defaults."
@@ -1379,7 +1389,13 @@
       "required": false,
       "feature": "custom log formatter selection",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "radicale/tests/test_log.py:354",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Overrides the log output format used by Radicale's logger."
     },
     {
@@ -1420,24 +1436,29 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:151",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:181",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:212",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:240",
           "how": "literal"
+        },
+        {
+          "at": "radicale/tests/test_outcome_gaps.py:155",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Validated on startup if set; tox filesystem test envs point it at loopback VFAT/HFS+/NTFS mounts."
@@ -1476,14 +1497,19 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "integ_tests/common.py:176",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "caldav_compat_tests/common.py:78",
           "how": "reference"
+        },
+        {
+          "at": "radicale/tests/test_server.py:274",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Python module search path logged at startup and set when spawning Radicale test subprocesses."
@@ -1526,17 +1552,17 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:92",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:119",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:128",
           "how": "literal"
         }
@@ -1558,7 +1584,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "radicale/tests/test_base.py:1197",
           "how": "literal"
         }
@@ -1575,18 +1601,18 @@
         "prepares",
         "tests"
       ],
-      "read_in": "pyproject.toml:275",
+      "read_in": null,
       "required": false,
       "feature": "cached Playwright Chromium directory inside .tox",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "pyproject.toml:275",
           "how": "literal"
         }
       ],
-      "what": "Directory where tox caches downloaded Playwright Chromium binaries for integ_tests."
+      "what": "Directory where tox caches downloaded Playwright Chromium binaries for integ_tests; Playwright reads it."
     },
     {
       "name": "COVERALLS_PARALLEL",
@@ -1595,7 +1621,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test.yml:289",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1605,7 +1631,7 @@
           "how": "literal"
         }
       ],
-      "what": "Enables parallel Coveralls build reporting in the test CI workflow."
+      "what": "Enables parallel Coveralls build reporting in the test CI workflow; the Coveralls client reads it."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -1654,10 +1680,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/docker-nightly-cleanup.yml:18",
-        ".github/workflows/docker-nightly-cleanup.yml:24"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [

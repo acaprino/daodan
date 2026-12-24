@@ -5145,9 +5145,7 @@
       "units": [
         "help.mantine.dev"
       ],
-      "read_in": [
-        ".github/workflows/deploy-help-mantine-dev.yml:37"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -5168,9 +5166,7 @@
       "units": [
         "help.mantine.dev"
       ],
-      "read_in": [
-        ".github/workflows/deploy-help-mantine-dev.yml:37"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -5189,11 +5185,7 @@
       "secret": true,
       "required": true,
       "units": [],
-      "read_in": [
-        ".github/workflows/publish.yml:216",
-        ".github/workflows/publish.yml:226",
-        ".github/workflows/publish.yml:235"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -5432,8 +5424,13 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "jest.timezone-environment.ts:30",
+          "how": "variable"
+        },
+        {
+          "at": "jest.timezone-environment.ts:38",
+          "where": "test",
           "how": "variable"
         }
       ],

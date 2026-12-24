@@ -2792,7 +2792,7 @@
           "how": "literal"
         },
         {
-          "where": "deployment",
+          "where": "config",
           "at": ".goreleaser.yaml:24",
           "how": "literal"
         }
@@ -2810,10 +2810,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": [
-        "Makefile:8",
-        ".goreleaser.yaml:22"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": "Makefile:8",
       "set_in": [
@@ -2823,7 +2820,7 @@
           "how": "literal"
         },
         {
-          "where": "deployment",
+          "where": "config",
           "at": ".goreleaser.yaml:22",
           "how": "literal"
         }
@@ -2852,7 +2849,7 @@
           "how": "empty"
         },
         {
-          "where": "deployment",
+          "where": "config",
           "at": ".goreleaser.yaml:23",
           "how": "literal"
         }
@@ -3078,12 +3075,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/repo/repo_test/repo_main_test.go:46",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "plugin/plugin_test/plugin_main_test.go:46",
           "how": "literal"
         }
@@ -3107,12 +3104,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/repo/repo_test/repo_main_test.go:54",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "plugin/plugin_test/plugin_main_test.go:54",
           "how": "literal"
         }
@@ -3191,7 +3188,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:26",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3201,7 +3198,7 @@
           "how": "literal"
         }
       ],
-      "what": "Go installation directory exported in the builder stage."
+      "what": "Go installation directory, exported in the builder stage. The go command reads it; no line of the project does."
     },
     {
       "name": "GOOS",
@@ -3212,10 +3209,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "Makefile:27",
-        "Makefile:28"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3230,7 +3224,7 @@
           "how": "literal"
         }
       ],
-      "what": "Go target selected for each architecture of the universal macOS binary."
+      "what": "Go target selected for each architecture of the universal macOS binary; Go reads it."
     },
     {
       "name": "GOARCH",
@@ -3241,10 +3235,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "Makefile:27",
-        "Makefile:28"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3259,7 +3250,7 @@
           "how": "literal"
         }
       ],
-      "what": "Go target selected for each architecture of the universal macOS binary."
+      "what": "Go target selected for each architecture of the universal macOS binary; Go reads it."
     },
     {
       "name": "BUILD_DATE",
@@ -3312,12 +3303,12 @@
       "set_in": [
         {
           "at": "internal/repo/repo_test/repo_main_test.go:46",
-          "where": "script",
+          "where": "test",
           "how": "literal"
         },
         {
           "at": "plugin/plugin_test/plugin_main_test.go:46",
-          "where": "script",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3341,12 +3332,12 @@
       "set_in": [
         {
           "at": "internal/repo/repo_test/repo_main_test.go:46",
-          "where": "script",
+          "where": "test",
           "how": "literal"
         },
         {
           "at": "plugin/plugin_test/plugin_main_test.go:46",
-          "where": "script",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3370,12 +3361,12 @@
       "set_in": [
         {
           "at": "internal/repo/repo_test/repo_main_test.go:54",
-          "where": "script",
+          "where": "test",
           "how": "literal"
         },
         {
           "at": "plugin/plugin_test/plugin_main_test.go:54",
-          "where": "script",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3399,12 +3390,12 @@
       "set_in": [
         {
           "at": "internal/repo/repo_test/repo_main_test.go:54",
-          "where": "script",
+          "where": "test",
           "how": "literal"
         },
         {
           "at": "plugin/plugin_test/plugin_main_test.go:54",
-          "where": "script",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3428,12 +3419,12 @@
       "set_in": [
         {
           "at": "internal/repo/repo_test/repo_main_test.go:54",
-          "where": "script",
+          "where": "test",
           "how": "literal"
         },
         {
           "at": "plugin/plugin_test/plugin_main_test.go:54",
-          "where": "script",
+          "where": "test",
           "how": "literal"
         }
       ],

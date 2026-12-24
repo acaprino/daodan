@@ -2105,7 +2105,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "docker-compose.yml:17",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2115,7 +2115,7 @@
           "how": "literal"
         }
       ],
-      "what": "Set in docker-compose.yml and read by nothing: the schema reads LOGGING_RAILS_LOG_ENABLED (lib/postal/config_schema.rb:221). The cited line is the one that sets it."
+      "what": "Set in docker-compose.yml and read by nothing: the schema reads LOGGING_RAILS_LOG_ENABLED (lib/postal/config_schema.rb:221)."
     },
     {
       "name": "MARIADB_DATABASE",
@@ -2124,7 +2124,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "docker-compose.yml:26",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2143,7 +2143,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "docker-compose.yml:27",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2153,7 +2153,7 @@
           "how": "literal"
         }
       ],
-      "what": "Allows passwordless MariaDB startup for the CI test container."
+      "what": "Meant to allow passwordless MariaDB startup for the CI test container, but nothing reads it: the mariadb image reads MARIADB_ALLOW_EMPTY_ROOT_PASSWORD, set on the next line."
     },
     {
       "name": "MARIADB_ALLOW_EMPTY_ROOT_PASSWORD",
@@ -2162,7 +2162,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "docker-compose.yml:28",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2172,7 +2172,7 @@
           "how": "literal"
         }
       ],
-      "what": "Allows passwordless MariaDB root login for the CI test container."
+      "what": "Allows passwordless MariaDB root login for the CI test container; the mariadb image reads it."
     },
     {
       "name": "VERSION",

@@ -3093,6 +3093,11 @@
           "where": "script",
           "at": "e2e/bin/run-single-test.sh:108",
           "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/config/config.test.js:14",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Public/proxy URL of the Express backend (default http://localhost:3002)."
@@ -3125,6 +3130,21 @@
         {
           "where": "template",
           "at": "backend/.env.example:171",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/config/config.test.js:15",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oauth/protectedResource.test.js:27",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/service.test.js:25",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3213,7 +3233,18 @@
       "read_in": "backend/modules/caldav/webdav/projects.js:40",
       "required": false,
       "default_in": "backend/modules/caldav/webdav/projects.js:40",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/tests/integration/caldav-projects.test.js:70",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/caldav-shared-projects.test.js:77",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Publishes each project as its own CalDAV calendar when 'true' (default off).",
       "feature": "CalDAV server and remote sync"
     },
@@ -3369,9 +3400,14 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "backend/tests/helpers/test-db.js:11",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/helpers/setup.js:20",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "PostgreSQL connection URI. The server refuses to start without this or the alternative DB_HOST (with DB_NAME, DB_USER and DB_PASSWORD); the backend tests fall back to a local database."
@@ -3464,6 +3500,11 @@
           "where": "template",
           "at": "backend/.env.example:14",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/helpers/setup.js:22",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "PostgreSQL database name (default tududi)."
@@ -4238,6 +4279,11 @@
           "where": "template",
           "at": "backend/.env.example:22",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/config/config.test.js:54",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Public URL of the frontend used in email links and redirects (default http://localhost:8080)."
@@ -4531,6 +4577,81 @@
           "where": "template",
           "at": ".env.example:201",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/ai-assistant-config-hosted.test.js:19",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/ai-assistant-config-hosted.test.js:39",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/ai-assistant-not-configured.test.js:28",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/ai-assistant-not-configured.test.js:89",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/daily-plan-ai.test.js:24",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/aiCreditsQuota.test.js:27",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/callWithFallback.test.js:24",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/callWithFallback.test.js:35",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/dailyBriefLogging.test.js:19",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/dailyBriefLogging.test.js:38",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/languageRule.test.js:19",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/languageRule.test.js:40",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/maxTokens.test.js:24",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/resolveAIConfig.test.js:24",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/ssrfGuard.test.js:88",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Instance API key of the AI assistant, used when the user has not saved one.",
@@ -4553,6 +4674,26 @@
           "where": "template",
           "at": ".env.example:202",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/ai-assistant-config-hosted.test.js:21",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/ai-assistant-config-hosted.test.js:43",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/resolveAIConfig.test.js:25",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/ssrfGuard.test.js:89",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Address of the OpenAI-compatible API, used when the user has not set one.",
@@ -4570,7 +4711,13 @@
       "read_in": "backend/modules/ai-assistant/service.js:146",
       "required": false,
       "default_in": "backend/modules/ai-assistant/service.js:146",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/maxTokens.test.js:139",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Asks vLLM-served reasoning models to skip their hidden thinking phase when 'true' (default off).",
       "feature": "AI assistant completions"
     },
@@ -4586,7 +4733,13 @@
       "read_in": "backend/modules/ai-assistant/service.js:561",
       "required": false,
       "default_in": "backend/modules/ai-assistant/service.js:561",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/maxTokens.test.js:118",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Maximum completion tokens override for daily brief.",
       "feature": "AI assistant completions"
     },
@@ -4634,7 +4787,13 @@
       "read_in": "backend/modules/ai-assistant/service.js:965",
       "required": false,
       "default_in": "backend/modules/ai-assistant/service.js:965",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/maxTokens.test.js:82",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Maximum completion tokens override for project insights.",
       "feature": "AI assistant completions"
     },
@@ -4650,7 +4809,13 @@
       "read_in": "backend/modules/ai-assistant/service.js:798",
       "required": false,
       "default_in": "backend/modules/ai-assistant/service.js:798",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/maxTokens.test.js:58",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Maximum completion tokens override for task insights.",
       "feature": "AI assistant completions"
     },
@@ -4686,6 +4851,21 @@
         {
           "where": "template",
           "at": ".env.example:203",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/ai-assistant-config-hosted.test.js:22",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/ai-assistant-config-hosted.test.js:45",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/resolveAIConfig.test.js:26",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -4959,6 +5139,31 @@
           "where": "script",
           "at": "scripts/test-docker-build.sh:28",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/ai-assistant-not-configured.test.js:72",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/ai-assistant-not-configured.test.js:84",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/middleware/auth-edge-cases.test.js:181",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/shared/errorHandler.test.js:143",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/shared/errorHandler.test.js:154",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Runtime environment ('production', 'development', or 'test'); backend exits if unset or invalid."
@@ -4979,6 +5184,16 @@
         {
           "where": "template",
           "at": ".env.example:157",
+          "how": "empty"
+        },
+        {
+          "at": "backend/tests/helpers/oidcRealTokenCheck.js:29",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/service-tokens.test.js:85",
+          "where": "test",
           "how": "empty"
         }
       ],
@@ -5007,6 +5222,11 @@
           "where": "template",
           "at": "backend/.env.example:186",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:197",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Comma-separated email domains whose SSO users become administrators.",
@@ -5033,6 +5253,11 @@
         {
           "where": "template",
           "at": "backend/.env.example:185",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:215",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -5061,6 +5286,16 @@
           "where": "template",
           "at": "backend/.env.example:182",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/configService.test.js:40",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:48",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Client ID of the single OIDC provider.",
@@ -5087,6 +5322,16 @@
         {
           "where": "template",
           "at": "backend/.env.example:183",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/configService.test.js:41",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:49",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -5122,6 +5367,26 @@
           "where": "template",
           "at": "backend/.env.example:170",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/middleware/auth-oidc-bearer.test.js:143",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oauth/protectedResource.test.js:35",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/configService.test.js:36",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:25",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Turns on SSO sign-in and OIDC access tokens for the API and MCP when 'true'.",
@@ -5153,6 +5418,26 @@
           "where": "template",
           "at": "backend/.env.example:181",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/helpers/oidcRealTokenCheck.js:28",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/modules/oauth/protectedResource.test.js:26",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/configService.test.js:39",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:47",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Issuer address of the single OIDC provider, also used to validate access tokens.",
@@ -5183,6 +5468,21 @@
           "where": "template",
           "at": "backend/.env.example:179",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/configService.test.js:37",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:45",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:109",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Name shown for the single OIDC provider; it is configured only when this is set and no numbered provider is.",
@@ -5210,6 +5510,16 @@
           "where": "template",
           "at": "backend/.env.example:180",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/configService.test.js:38",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:46",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Slug of the single OIDC provider in the sign-in and callback addresses (default default).",
@@ -5236,6 +5546,11 @@
         {
           "where": "template",
           "at": "backend/.env.example:184",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:128",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -5276,7 +5591,18 @@
       "read_in": "backend/modules/ai-assistant/service.js:57",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/tests/integration/ai-assistant-config-hosted.test.js:41",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/ai-assistant-not-configured.test.js:33",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Fallback of LLM_API_KEY.",
       "feature": "AI assistant completions"
     },
@@ -5446,6 +5772,16 @@
         {
           "where": "template",
           "at": "backend/.env.example:176",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/auth.test.js:170",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/auth.test.js:176",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -6309,9 +6645,14 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "backend/tests/helpers/setup.js:12",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/telegram-disabled.test.js:83",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Master switch enabling Telegram bot polling, notifications, and routes.",
@@ -6823,6 +7164,31 @@
           "where": "template",
           "at": "backend/.env.example:78",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/cloud-trial.test.js:185",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/entitlements.test.js:45",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/plan-enforcement.test.js:42",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/aiCreditsQuota.test.js:28",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/services/entitlementsService.test.js:49",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "JSON object merged over the default plan catalog: limits, seats and features.",
@@ -6902,6 +7268,71 @@
           "where": "deployment",
           "at": "docs/examples/kubernetes/secret.example.yaml:13",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/admin-oidc-config.test.js:41",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/apprise.test.js:1",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/calendar-feeds.test.js:41",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/integration/calendar-feeds.test.js:48",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/mfa-oidc.test.js:3",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/mfa.test.js:1",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/profile-ai-settings.test.js:17",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/spreadsheets-formats.test.js:1",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/spreadsheets.test.js:1",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/integration/webhooks.test.js:1",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/resolveAIConfig.test.js:29",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/modules/ai-assistant/ssrfGuard.test.js:31",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/configService.test.js:22",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Secret signing Express session cookies and fallback key for encrypting stored secrets."
@@ -7605,12 +8036,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/docker-publish.yml:250",
-        ".github/workflows/docker-publish.yml:256",
-        ".github/workflows/docker-publish.yml:289",
-        ".github/workflows/release.yml:126"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7635,7 +8061,7 @@
           "how": "secret"
         }
       ],
-      "what": "GitHub CLI token used by release workflows to generate release notes, publish GitHub Releases, and dispatch tududi/ci deployments."
+      "what": "GitHub CLI token used by release workflows to generate release notes, publish GitHub Releases, and dispatch tududi/ci deployments. The gh command reads it."
     },
     {
       "name": "GITHUB_REPOSITORY",
@@ -7689,6 +8115,11 @@
           "where": "template",
           "at": "backend/.env.example:194",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:310",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Whether numbered OIDC provider N auto-creates new users.",
@@ -7715,6 +8146,11 @@
         {
           "where": "template",
           "at": "backend/.env.example:192",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:250",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -7743,6 +8179,11 @@
           "where": "template",
           "at": "backend/.env.example:193",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:251",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "OAuth2 client secret for numbered OIDC provider N.",
@@ -7769,6 +8210,11 @@
         {
           "where": "template",
           "at": "backend/.env.example:191",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:249",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -7797,6 +8243,11 @@
           "where": "template",
           "at": "backend/.env.example:189",
           "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:247",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Display name for numbered OIDC provider N (N=1,2,...).",
@@ -7814,7 +8265,13 @@
       "read_in": "backend/modules/oidc/providerConfig.js:46",
       "required": false,
       "default_in": "backend/modules/oidc/providerConfig.js:14",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:340",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "OIDC scopes for numbered provider N (default openid profile email).",
       "feature": "multi-provider OIDC SSO"
     },
@@ -7839,6 +8296,11 @@
         {
           "where": "template",
           "at": "backend/.env.example:190",
+          "how": "literal"
+        },
+        {
+          "at": "backend/tests/unit/modules/oidc/providerConfig.test.js:248",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -7890,11 +8352,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yml:14",
-        "docker-compose.dev.yml:15",
-        ".github/workflows/ci.yml:22"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": "docker-compose.yml:14",
       "set_in": [
@@ -7924,7 +8382,7 @@
           "how": "literal"
         }
       ],
-      "what": "PostgreSQL database name created by the postgres:16-alpine container."
+      "what": "PostgreSQL database name created by the postgres:16-alpine container. The entrypoint of the postgres image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -7934,11 +8392,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yml:16",
-        "docker-compose.dev.yml:17",
-        ".github/workflows/ci.yml:21"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7968,7 +8422,7 @@
           "how": "literal"
         }
       ],
-      "what": "PostgreSQL superuser password for the database container."
+      "what": "PostgreSQL superuser password for the database container. The entrypoint of the postgres image reads it."
     },
     {
       "name": "POSTGRES_USER",
@@ -7978,11 +8432,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yml:15",
-        "docker-compose.dev.yml:16",
-        ".github/workflows/ci.yml:20"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": "docker-compose.yml:15",
       "set_in": [
@@ -8012,7 +8462,7 @@
           "how": "literal"
         }
       ],
-      "what": "PostgreSQL superuser created by the postgres:16-alpine container."
+      "what": "PostgreSQL superuser created by the postgres:16-alpine container. The entrypoint of the postgres image reads it."
     },
     {
       "name": "PUID",
@@ -8185,6 +8635,59 @@
       "default_in": null,
       "set_in": [],
       "what": "The workflow shell reads the file used to write the job summary on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "CALDAV_ENABLED",
+      "secret": false,
+      "units": [
+        "tududi"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.example:171",
+          "where": "template",
+          "how": "literal"
+        },
+        {
+          "at": "backend/.env.example:198",
+          "where": "template",
+          "how": "literal"
+        }
+      ],
+      "what": "Written in the two templates as the switch of the CalDAV synchronization. Nothing reads it, so it turns nothing on or off.",
+      "feature": "CalDAV server and remote sync"
+    },
+    {
+      "name": "SEQUELIZE_LOGGING",
+      "secret": false,
+      "units": [
+        "tududi"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "e2e/bin/run-e2e.sh:49",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "e2e/bin/run-single-test.sh:65",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
+      "what": "Meant to silence the SQL log of the backend that the end-to-end scripts start. Nothing in the project reads it: the log follows the options of backend/config/db.js:37, which are off outside development."
     }
   ],
   "logins": [
@@ -8448,12 +8951,6 @@
       "unit": "tududi",
       "what": "Runtime .env files loaded by docker-compose.yml:30, backend/app.js:1, and e2e/playwright.config.ts:4",
       "why": ".env files are gitignored and absent from the checkout; only the templates .env.example, backend/.env.example, and e2e/.env.example are tracked."
-    },
-    {
-      "class": "not_established",
-      "unit": "tududi",
-      "what": "Unused template and script environment variables CALDAV_ENABLED (.env.example:171, backend/.env.example:198) and SEQUELIZE_LOGGING (e2e/bin/run-e2e.sh:49, e2e/bin/run-single-test.sh:65)",
-      "why": "Both variables are declared in templates or exported by E2E scripts but never read by application code, so they are omitted from environment[]."
     },
     {
       "class": "not_established",

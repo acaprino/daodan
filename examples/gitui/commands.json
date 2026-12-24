@@ -1500,14 +1500,19 @@
       "units": [
         "gitui"
       ],
-      "read_in": [
-        "Makefile:16"
-      ],
+      "read_in": null,
       "default_in": "Makefile:16",
       "used_for": [
         "debug"
       ],
-      "what": "Backtrace output for the Makefile debug run."
+      "what": "Asks for backtraces in the debug run of the Makefile. The Rust standard library reads it, no line of the project does; once gitui has set its own panic hook, a panic prints a backtrace also without it.",
+      "set_in": [
+        {
+          "at": "Makefile:16",
+          "where": "script",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "GITHUB_OUTPUT",
@@ -1642,7 +1647,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "build.rs:48",
+          "where": "script",
+          "how": "variable"
+        }
+      ],
       "what": "Environment input used by args.rs for compilation."
     },
     {
@@ -1676,7 +1687,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "asyncgit/src/revlog.rs:391",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Environment input used by args.rs for runtime configuration."
     },
     {
@@ -1705,15 +1722,33 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "asyncgit/src/sync/sign.rs:642",
-        "asyncgit/src/sync/sign.rs:760",
-        "asyncgit/src/sync/sign.rs:912"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
-      "set_in": [],
-      "what": "Environment input used by sign.rs for runtime configuration."
+      "set_in": [
+        {
+          "at": "asyncgit/src/sync/sign.rs:755",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "asyncgit/src/sync/sign.rs:642",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "asyncgit/src/sync/sign.rs:760",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "asyncgit/src/sync/sign.rs:912",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "Temporary keyring folder of the commit signing tests. The tests set it for themselves and for the programs they start; gpg and gpgsm read it, no line of the project does.",
+      "documented_in": "asyncgit/src/sync/sign.rs:700"
     },
     {
       "name": "SOURCE_DATE_EPOCH",
@@ -1746,7 +1781,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "asyncgit/src/sync/sign.rs:1090",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Environment input used by sign.rs for runtime configuration."
     },
     {
@@ -1773,12 +1814,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/nightly.yml:90",
-        ".github/workflows/nightly.yml:101",
-        ".github/workflows/nightly.yml:110",
-        ".github/workflows/nightly.yml:120"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1812,12 +1848,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/nightly.yml:91",
-        ".github/workflows/nightly.yml:102",
-        ".github/workflows/nightly.yml:111",
-        ".github/workflows/nightly.yml:121"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1851,12 +1882,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/nightly.yml:92",
-        ".github/workflows/nightly.yml:103",
-        ".github/workflows/nightly.yml:112",
-        ".github/workflows/nightly.yml:122"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1918,10 +1944,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/brew.yml:18",
-        ".github/workflows/cd.yml:130"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1936,7 +1959,7 @@
           "how": "secret"
         }
       ],
-      "what": "Token for submitting the Homebrew formula change."
+      "what": "Token for submitting the Homebrew formula change. The action mislav/bump-homebrew-formula-action reads it."
     }
   ],
   "logins": [],

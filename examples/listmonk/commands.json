@@ -1931,7 +1931,7 @@
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/playwright.config.js:34",
           "how": "literal"
         }
@@ -1963,7 +1963,7 @@
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/playwright.config.js:34",
           "how": "literal"
         }
@@ -2124,8 +2124,7 @@
         "starts"
       ],
       "read_in": [
-        "docker-compose.yml:5",
-        "dev/docker-compose.yml:17"
+        "dev/docker-compose.yml:21"
       ],
       "required": true,
       "default_in": null,
@@ -2141,7 +2140,7 @@
           "how": "literal"
         }
       ],
-      "what": "Superuser name for the PostgreSQL container in Docker Compose."
+      "what": "Superuser name for the PostgreSQL container in Docker Compose. The postgres image reads it, and so does the health check of the development container."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -2150,10 +2149,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "docker-compose.yml:6",
-        "dev/docker-compose.yml:16"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2168,7 +2164,7 @@
           "how": "literal"
         }
       ],
-      "what": "Superuser password for the PostgreSQL container in Docker Compose."
+      "what": "Superuser password for the PostgreSQL container in Docker Compose. The postgres image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -2178,8 +2174,7 @@
         "starts"
       ],
       "read_in": [
-        "docker-compose.yml:7",
-        "dev/docker-compose.yml:18"
+        "dev/docker-compose.yml:21"
       ],
       "required": true,
       "default_in": null,
@@ -2195,7 +2190,7 @@
           "how": "literal"
         }
       ],
-      "what": "Initial database created by the PostgreSQL container in Docker Compose."
+      "what": "Initial database created by the PostgreSQL container in Docker Compose. The postgres image reads it, and so does the health check of the development container."
     },
     {
       "name": "TZ",
@@ -2204,7 +2199,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:38",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2214,7 +2209,7 @@
           "how": "literal"
         }
       ],
-      "what": "Container timezone set in docker-compose.yml."
+      "what": "Container timezone set in docker-compose.yml, used for the time of the logs. The Go runtime reads it."
     },
     {
       "name": "LISTMONK_URL",
@@ -2556,9 +2551,12 @@
       "name": "TMPDIR",
       "secret": false,
       "required": false,
-      "read_in": "internal/subimporter/importer_test.go:257",
+      "read_in": [
+        "internal/subimporter/importer.go:437",
+        "cmd/import.go:131"
+      ],
       "default_in": null,
-      "what": "Environment setting for the test process.",
+      "what": "Folder for temporary files. The import of subscribers writes there through the Go library, and its tests set it to a folder of their own.",
       "used_for": [
         "tests"
       ],
@@ -2566,8 +2564,13 @@
       "set_in": [
         {
           "at": "internal/subimporter/importer_test.go:257",
-          "where": "script",
+          "where": "test",
           "how": "literal"
+        },
+        {
+          "at": "internal/subimporter/importer_test.go:651",
+          "where": "test",
+          "how": "variable"
         }
       ]
     },

@@ -2059,8 +2059,18 @@
       "default_in": "src/internal/trash/trash_linux.go:137",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "testsuite/core/fs_manager.py:20",
+          "how": "variable"
+        },
+        {
+          "at": "src/internal/trash/trash_linux_test.go:24",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "testsuite/core/fs_manager.py:74",
+          "where": "test",
           "how": "variable"
         }
       ],
@@ -2307,7 +2317,7 @@
         "builds",
         "release"
       ],
-      "read_in": "build.sh:7",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2386,7 +2396,7 @@
         "builds",
         "release"
       ],
-      "read_in": "release/release.sh:24",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2417,7 +2427,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "release/release.sh:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2427,7 +2437,7 @@
           "how": "literal"
         }
       ],
-      "what": "Keeps the tar of macOS from adding ._ files to the archives."
+      "what": "Keeps the tar of macOS from adding ._ files to the archives. That tar itself reads it."
     },
     {
       "name": "GOMODCACHE",
@@ -2440,7 +2450,7 @@
         "builds",
         "tests"
       ],
-      "read_in": ".github/workflows/superfile-build-test.yml:47",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2491,7 +2501,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "testsuite/core/trash_utils.py:97",
           "how": "variable"
         }
@@ -2620,7 +2630,7 @@
       "secret": true,
       "units": [],
       "used_for": [],
-      "read_in": ".github/workflows/default-pr-labels.yml:20",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2630,7 +2640,7 @@
           "how": "secret"
         }
       ],
-      "what": "The token of the run, with which gh adds the label to the pull request."
+      "what": "The token of the run, with which gh adds the label to the pull request. gh itself reads it."
     },
     {
       "name": "PR_NUMBER",

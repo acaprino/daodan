@@ -1989,7 +1989,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "README.md:92",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2008,7 +2008,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "README.md:90",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2018,7 +2018,7 @@
           "how": "literal"
         }
       ],
-      "what": "Documented for production; no file of the project reads it."
+      "what": "Documented for production; no file of the project reads it. Rails takes it only when RAILS_ENV is missing."
     },
     {
       "name": "DATABASE_URL",
@@ -2027,7 +2027,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "README.md:87",
+      "read_in": "config/environment.rb:5",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2111,7 +2111,7 @@
         "prepares",
         "release"
       ],
-      "read_in": "README.md:86",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2177,7 +2177,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/check.yml:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2187,7 +2187,7 @@
           "how": "literal"
         }
       ],
-      "what": "Options of the Ruby interpreter in CI."
+      "what": "Options of the Ruby interpreter in CI; Ruby reads it."
     },
     {
       "name": "RUBY_YJIT_ENABLE",
@@ -2196,7 +2196,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/check.yml:91",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2206,7 +2206,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns the just-in-time compiler on in the database consistency job."
+      "what": "Turns the just-in-time compiler on in the database consistency job; Ruby reads it."
     },
     {
       "name": "DATABASE_HOST",
@@ -2215,7 +2215,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile.dev:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2862,7 +2862,13 @@
       "read_in": "config/initializers/dbconsole.rb:3",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "spec/sqlite3_cli_spec.rb:22",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "The database console puts bin before it, so that the project's own sqlite3 is found."
     },
     {
@@ -2872,7 +2878,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docs/setup_with_docker.md:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2896,7 +2902,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docs/SETUP_DEVCONTAINER.md:19",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [

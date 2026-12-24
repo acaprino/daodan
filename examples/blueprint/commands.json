@@ -4345,6 +4345,11 @@
           "where": "ci",
           "at": ".circleci/config.yml:110",
           "how": "literal"
+        },
+        {
+          "at": "packages/icons/src/next/iconLoaderNext.test.ts:101",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "production switches the webpack builds to minified bundles with extracted CSS and silences the development warnings of the next icons loader; the webpack bundles get development when it is not set. The CircleCI jobs dist, lint and format-check set test."
@@ -4724,10 +4729,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/preview-comment.yml:90",
-        ".github/workflows/preview-comment.yml:128"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [

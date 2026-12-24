@@ -1970,7 +1970,13 @@
       "read_in": "src/AppHost/Program.cs:10",
       "required": true,
       "default_in": "src/AppHost/appsettings.json:10",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "config",
+          "at": "src/AppHost/appsettings.json:10",
+          "how": "literal"
+        }
+      ],
       "what": "Password of the PostgreSQL container (eshopsupport-postgres), read as the Aspire parameter PostgresPassword."
     },
     {
@@ -2005,7 +2011,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/E2ETest/Infrastructure/AppHostFixture.cs:22",
           "how": "literal"
         }
@@ -2033,17 +2039,17 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Program.cs:58",
           "how": "reference"
         },
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Program.cs:65",
           "how": "reference"
         },
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Program.cs:69",
           "how": "reference"
         }
@@ -2066,7 +2072,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Program.cs:59",
           "how": "reference"
         }
@@ -2091,7 +2097,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Program.cs:73",
           "how": "reference"
         }
@@ -2116,7 +2122,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Program.cs:74",
           "how": "reference"
         }
@@ -2138,7 +2144,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Python/PythonUvicornAppResourceBuilderExtensions.cs:9",
           "how": "reference"
         }
@@ -2162,7 +2168,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Ollama/OllamaResourceExtensions.cs:59",
           "how": "literal"
         }
@@ -2186,7 +2192,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Ollama/OllamaResourceExtensions.cs:60",
           "how": "reference"
         }
@@ -2231,7 +2237,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Program.cs:52",
           "how": "reference"
         }
@@ -2254,7 +2260,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Program.cs:55",
           "how": "reference"
         }
@@ -2276,7 +2282,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Program.cs:54",
           "how": "reference"
         }
@@ -2302,12 +2308,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Program.cs:57",
           "how": "reference"
         },
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Program.cs:64",
           "how": "reference"
         }
@@ -2333,12 +2339,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Program.cs:63",
           "how": "reference"
         },
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Program.cs:68",
           "how": "reference"
         }
@@ -2360,7 +2366,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Program.cs:56",
           "how": "reference"
         }
@@ -2383,7 +2389,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Ollama/OllamaResourceExtensions.cs:58",
           "how": "reference"
         }
@@ -2408,7 +2414,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/E2ETest/Infrastructure/AppHostFixture.cs:23",
           "how": "reference"
         }
@@ -2460,42 +2466,42 @@
       "default_in": "src/AppHost/Properties/launchSettings.json:10",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:10",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:22",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Backend/Properties/launchSettings.json:18",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Backend/Properties/launchSettings.json:27",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Backend/Properties/launchSettings.json:34",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/CustomerWebUI/Properties/launchSettings.json:10",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/StaffWebUI/Properties/launchSettings.json:10",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/IdentityServer/Properties/launchSettings.json:7",
           "how": "literal"
         }
@@ -2516,12 +2522,12 @@
       "default_in": "src/AppHost/Properties/launchSettings.json:11",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:11",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:23",
           "how": "literal"
         }
@@ -2542,12 +2548,12 @@
       "default_in": "src/AppHost/Properties/launchSettings.json:12",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:12",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:24",
           "how": "literal"
         }
@@ -2568,12 +2574,12 @@
       "default_in": "src/AppHost/Properties/launchSettings.json:13",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:13",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:25",
           "how": "literal"
         }

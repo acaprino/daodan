@@ -1494,7 +1494,7 @@
       "default_in": "src/server/utils/crossSeedCache.ts:9",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "__tests__/server/crossSeedCache.test.ts:7",
           "how": "reference"
         }
@@ -1713,7 +1713,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "net-agent/Dockerfile:7",
+      "read_in": null,
       "required": false,
       "feature": "static Go binary build without CGO",
       "default_in": null,
@@ -1724,7 +1724,7 @@
           "how": "literal"
         }
       ],
-      "what": "Disables CGO during net-agent container compilation."
+      "what": "Disables CGO during net-agent container compilation. The go command reads it."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -1807,6 +1807,247 @@
         }
       ],
       "what": "Name of the image, the repository name; the network agent adds -agent to it."
+    },
+    {
+      "name": "PUID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "docs/guide/docker.md:69",
+          "where": "docs",
+          "how": "literal"
+        },
+        {
+          "at": "docs/guide/network-agent/index.md:90",
+          "where": "docs",
+          "how": "literal"
+        }
+      ],
+      "what": "User id of the qBittorrent container in the example compose files. The program of the qBittorrent image reads it."
+    },
+    {
+      "name": "PGID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "docs/guide/docker.md:70",
+          "where": "docs",
+          "how": "literal"
+        },
+        {
+          "at": "docs/guide/network-agent/index.md:91",
+          "where": "docs",
+          "how": "literal"
+        }
+      ],
+      "what": "Group id of the qBittorrent container in the example compose files. The program of the qBittorrent image reads it."
+    },
+    {
+      "name": "TZ",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "docs/guide/docker.md:71",
+          "where": "docs",
+          "how": "literal"
+        },
+        {
+          "at": "docs/guide/network-agent/index.md:92",
+          "where": "docs",
+          "how": "literal"
+        }
+      ],
+      "what": "Time zone of the qBittorrent container in the example compose files. The program of the qBittorrent image reads it."
+    },
+    {
+      "name": "WEBUI_PORT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "docs/guide/docker.md:72",
+          "where": "docs",
+          "how": "literal"
+        }
+      ],
+      "what": "Port of the web interface of qBittorrent, 8080 in the example compose files. The program of the qBittorrent image reads it."
+    },
+    {
+      "name": "VPN_SERVICE_PROVIDER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "docs/guide/docker.md:123",
+          "where": "docs",
+          "how": "literal"
+        },
+        {
+          "at": "docs/guide/network-agent/index.md:71",
+          "where": "docs",
+          "how": "literal"
+        }
+      ],
+      "what": "VPN provider of the Gluetun container, which a person changes to their own. The program of the Gluetun image reads it.",
+      "feature": "qBittorrent behind a VPN"
+    },
+    {
+      "name": "VPN_TYPE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "docs/guide/docker.md:124",
+          "where": "docs",
+          "how": "literal"
+        },
+        {
+          "at": "docs/guide/network-agent/index.md:72",
+          "where": "docs",
+          "how": "literal"
+        }
+      ],
+      "what": "Kind of VPN of the Gluetun container, wireguard in the examples. The program of the Gluetun image reads it.",
+      "feature": "qBittorrent behind a VPN"
+    },
+    {
+      "name": "WIREGUARD_PRIVATE_KEY",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "docs/guide/docker.md:125",
+          "where": "docs",
+          "how": "literal"
+        }
+      ],
+      "what": "Private key of the WireGuard connection of Gluetun. The guide gives a text to replace. The program of the Gluetun image reads it.",
+      "feature": "qBittorrent behind a VPN"
+    },
+    {
+      "name": "WIREGUARD_ADDRESSES",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "docs/guide/docker.md:126",
+          "where": "docs",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of the WireGuard connection of Gluetun. The guide gives a text to replace. The program of the Gluetun image reads it.",
+      "feature": "qBittorrent behind a VPN"
+    },
+    {
+      "name": "SERVER_COUNTRIES",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "docs/guide/docker.md:127",
+          "where": "docs",
+          "how": "literal"
+        }
+      ],
+      "what": "Country of the VPN servers that Gluetun may choose. The program of the Gluetun image reads it.",
+      "feature": "qBittorrent behind a VPN"
+    },
+    {
+      "name": "WATCHTOWER_CLEANUP",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "docs/guide/docker.md:314",
+          "where": "docs",
+          "how": "literal"
+        }
+      ],
+      "what": "Cleanup setting of the Watchtower container, on in the example. The program of the Watchtower image reads it.",
+      "feature": "automatic updates of the containers"
+    },
+    {
+      "name": "WATCHTOWER_SCHEDULE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "docs/guide/docker.md:315",
+          "where": "docs",
+          "how": "literal"
+        }
+      ],
+      "what": "When the Watchtower container runs, 4 in the morning every day in the example. The program of the Watchtower image reads it.",
+      "feature": "automatic updates of the containers"
     }
   ],
   "logins": [
@@ -2034,12 +2275,6 @@
       "unit": null,
       "what": "the publication of the GitHub Releases that the update check of the web app reads (src/hooks/useUpdateCheck.ts:25) and of the tags v* that start the image workflow",
       "why": "The three workflows and the scripts of package.json were read: none creates a tag or a release, so they are made by hand or elsewhere."
-    },
-    {
-      "class": "outside_repository",
-      "unit": null,
-      "what": "the variables that the example compose files give to images of others: PUID, PGID, TZ and WEBUI_PORT for qBittorrent (docs/guide/docker.md:69-72), VPN_SERVICE_PROVIDER, VPN_TYPE, WIREGUARD_PRIVATE_KEY, WIREGUARD_ADDRESSES and SERVER_COUNTRIES for Gluetun (docs/guide/docker.md:123-127), WATCHTOWER_CLEANUP and WATCHTOWER_SCHEDULE for Watchtower (docs/guide/docker.md:314-315)",
-      "why": "No file of the repository reads them: they are read inside those images, so the register of variables does not list them."
     },
     {
       "unit": null,

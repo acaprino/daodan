@@ -1858,7 +1858,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "document/docker/docker-compose-env.yml:9",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1868,7 +1868,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the root account of the MySQL container."
+      "what": "Password of the root account of the MySQL container. The image reads it."
     },
     {
       "name": "MINIO_ROOT_USER",
@@ -1877,7 +1877,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "document/docker/docker-compose-env.yml:95",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1887,7 +1887,7 @@
           "how": "literal"
         }
       ],
-      "what": "Name of the root account of the MinIO container, also its access key."
+      "what": "Name of the root account of the MinIO container, also its access key. The MinIO server reads it."
     },
     {
       "name": "MINIO_ROOT_PASSWORD",
@@ -1896,7 +1896,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "document/docker/docker-compose-env.yml:96",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1906,7 +1906,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the root account of the MinIO container, also its secret key."
+      "what": "Password of the root account of the MinIO container, also its secret key. The MinIO server reads it."
     },
     {
       "name": "cluster.name",
@@ -1915,7 +1915,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "document/docker/docker-compose-env.yml:45",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1925,7 +1925,7 @@
           "how": "literal"
         }
       ],
-      "what": "Name of the Elasticsearch cluster."
+      "what": "Name of the Elasticsearch cluster. Elasticsearch reads it."
     },
     {
       "name": "discovery.type",
@@ -1934,7 +1934,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "document/docker/docker-compose-env.yml:46",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1944,7 +1944,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes Elasticsearch start as a single node."
+      "what": "Makes Elasticsearch start as a single node. Elasticsearch reads it."
     },
     {
       "name": "ES_JAVA_OPTS",
@@ -1953,7 +1953,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "document/docker/docker-compose-env.yml:47",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1963,7 +1963,7 @@
           "how": "literal"
         }
       ],
-      "what": "Memory of the Elasticsearch process."
+      "what": "Memory of the Elasticsearch process. The start script of the Elasticsearch image reads it."
     },
     {
       "name": "elasticsearch.hosts",
@@ -1972,7 +1972,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "document/docker/docker-compose-env.yml:78",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "feature": "reading the logs in Kibana",
@@ -1983,7 +1983,7 @@
           "how": "literal"
         }
       ],
-      "what": "Address of Elasticsearch for Kibana."
+      "what": "Address of Elasticsearch for Kibana. The Kibana image reads it."
     },
     {
       "name": "TZ",
@@ -1993,7 +1993,7 @@
         "starts",
         "prepares"
       ],
-      "read_in": "document/docker/docker-compose-app.yml:12",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2038,7 +2038,7 @@
           "how": "literal"
         }
       ],
-      "what": "Time zone of the containers. In docker-compose-app.yml the quotes are part of the value."
+      "what": "Time zone of the containers. In docker-compose-app.yml the quotes are part of the value. The system library and the Java runtime of each container read it."
     },
     {
       "name": "spring.profiles.active",
@@ -2053,7 +2053,11 @@
         "tests",
         "debug"
       ],
-      "read_in": "mall-admin/src/main/resources/application.yml:5",
+      "read_in": [
+        "mall-admin/src/main/java/com/macro/mall/MallAdminApplication.java:13",
+        "mall-portal/src/main/java/com/macro/mall/portal/MallPortalApplication.java:10",
+        "mall-search/src/main/java/com/macro/mall/search/MallSearchApplication.java:10"
+      ],
       "required": false,
       "default_in": "mall-admin/src/main/resources/application.yml:5",
       "set_in": [
@@ -2063,7 +2067,7 @@
           "how": "reference"
         }
       ],
-      "what": "Chooses the development or the production profile of a server; the images set it as a Java property instead (pom.xml:254)."
+      "what": "Chooses the development or the production profile of a server; the images set it as a Java property instead (pom.xml:254). Spring Boot reads it when the server starts."
     },
     {
       "name": "LOG_FILE",

@@ -442,7 +442,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/main.yml:15",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -452,7 +452,7 @@
           "how": "literal"
         }
       ],
-      "what": "Skips .NET SDK first-time welcome experience in CI."
+      "what": "Skips .NET SDK first-time welcome experience in CI. The dotnet command reads it."
     },
     {
       "name": "DOTNET_NOLOGO",
@@ -464,7 +464,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/main.yml:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -474,7 +474,7 @@
           "how": "literal"
         }
       ],
-      "what": "Suppresses the .NET CLI logo banner in CI."
+      "what": "Suppresses the .NET CLI logo banner in CI. The dotnet command reads it."
     },
     {
       "name": "DOTNET_CLI_TELEMETRY_OPTOUT",
@@ -486,7 +486,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/main.yml:17",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -496,7 +496,7 @@
           "how": "literal"
         }
       ],
-      "what": "Disables .NET CLI telemetry in CI."
+      "what": "Disables .NET CLI telemetry in CI. The dotnet command reads it."
     },
     {
       "name": "GITHUB_TOKEN",

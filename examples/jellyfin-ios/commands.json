@@ -1262,7 +1262,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-beta.yml:87",
+      "read_in": null,
       "required": false,
       "feature": "changelog of the TestFlight build",
       "default_in": null,
@@ -1284,7 +1284,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-beta.yml:88",
+      "read_in": null,
       "required": false,
       "feature": "notification of the external testers",
       "default_in": null,

@@ -138,6 +138,12 @@ format, 52 notes on 42 projects ask to correct the case: `tally` lists the proje
 
 The first row is not an error count: a line such as `A=${A:-1}` sets and reads. The second row is the estimate of it.
 
+**Since then.** On 24 December 2026 `read_in` could become null and `set_in.where` got `config`, `code` and `test`. 1,696 variables
+whose cited line seemed only to set them were read again in the source, and 272 left out for want of a place were listed.
+`wide` now gives, on 238 cases and 14,746 variables, 753 whose `read_in` cites only lines that set them. In 22 of these the
+cited line does not name the variable in a form that the estimate knows, and each does take its value or hand it on (an
+`ARG` line, a pass-through of Compose, the token of a workflow).
+
 **Cost.** 440 readings took 5.96 million tokens (13,500 each) and 18 minutes, with seven or eight readers at once. The other
 690 notes, read once, would take about 9.3 million tokens and half an hour. By the shares above they hold about 100 more
 corrections of cases, and causes that are mostly rare.

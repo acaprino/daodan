@@ -2011,7 +2011,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2021,7 +2021,7 @@
           "how": "literal"
         }
       ],
-      "what": "Forces unbuffered Python stdout/stderr in the Flower Docker container."
+      "what": "Forces unbuffered stdout and stderr in the Flower Docker container; the Python interpreter reads it."
     },
     {
       "name": "PYTHONHASHSEED",
@@ -2030,7 +2030,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2040,7 +2040,7 @@
           "how": "literal"
         }
       ],
-      "what": "Enables randomized Python hash seeds in the Flower Docker container."
+      "what": "Enables randomized Python hash seeds in the Flower Docker container. The Python interpreter reads it."
     },
     {
       "name": "PYTHONDONTWRITEBYTECODE",
@@ -2049,7 +2049,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2059,7 +2059,7 @@
           "how": "literal"
         }
       ],
-      "what": "Prevents Python from writing .pyc bytecode files in the Flower Docker container."
+      "what": "Prevents Python from writing .pyc bytecode files in the Flower Docker container. The Python interpreter reads it."
     },
     {
       "name": "PWD",
@@ -2138,11 +2138,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "Dockerfile:22",
-        "docker-compose.yml:36",
-        "tests/call-tasks.sh:5"
-      ],
+      "read_in": "tests/call-tasks.sh:5",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2159,7 +2155,7 @@
         {
           "where": "script",
           "at": "tests/call-tasks.sh:5",
-          "how": "literal"
+          "how": "variable"
         }
       ],
       "what": "Python module search path exposing examples/tasks.py to the Docker image, worker container, and task-calling script."
@@ -2171,7 +2167,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:17",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2181,7 +2177,7 @@
           "how": "literal"
         }
       ],
-      "what": "Enables anonymous dashboard access in the Docker Compose Grafana service."
+      "what": "Enables anonymous dashboard access in the Docker Compose Grafana service. Grafana reads it."
     },
     {
       "name": "GF_AUTH_ANONYMOUS_ORG_ROLE",
@@ -2190,7 +2186,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:18",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2200,7 +2196,7 @@
           "how": "literal"
         }
       ],
-      "what": "Assigns the Grafana organization role for anonymous users in Docker Compose."
+      "what": "Assigns the Grafana organization role for anonymous users in Docker Compose. Grafana reads it."
     },
     {
       "name": "GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH",
@@ -2209,7 +2205,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:19",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2219,7 +2215,7 @@
           "how": "literal"
         }
       ],
-      "what": "Sets the provisioned Celery monitoring JSON file as Grafana's default home dashboard in Docker Compose."
+      "what": "Sets the provisioned Celery monitoring JSON file as Grafana's default home dashboard in Docker Compose. Grafana reads it."
     },
     {
       "name": "DOCKERHUB_USERNAME",

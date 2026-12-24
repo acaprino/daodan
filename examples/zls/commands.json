@@ -1066,7 +1066,7 @@
         "builds",
         "tests"
       ],
-      "read_in": "flake.nix:68",
+      "read_in": null,
       "required": false,
       "feature": "isolated Zig cache inside Nix sandbox builds",
       "default_in": null,
@@ -1125,7 +1125,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/artifacts.yml:76",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1144,7 +1144,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/artifacts.yml:76",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1260,20 +1260,17 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "src/bsp.zig:107",
-        "src/bsp.zig:847"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "src/bsp.zig:107",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "src/bsp.zig:847",
           "how": "reference"
         }
@@ -1289,20 +1286,17 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "src/bsp.zig:106",
-        "src/bsp.zig:846"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "src/bsp.zig:106",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "src/bsp.zig:846",
           "how": "literal"
         }
@@ -1318,7 +1312,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "build.zig:572",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [

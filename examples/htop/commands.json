@@ -3004,7 +3004,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "test_spec.lua:36",
           "how": "literal"
         }
@@ -3130,7 +3130,7 @@
       "default_in": "CommandLine.c:416",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test_spec.lua:36",
           "how": "literal"
         }
@@ -3625,10 +3625,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:36",
-        ".travis.yml:14"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3668,7 +3665,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configure flags that make distcheck gives to its own build; a make variable set on the command line."
+      "what": "Configure flags that make distcheck gives to its own build; a make variable set on the command line. The distcheck rule of the Makefile that Automake generates reads it."
     },
     {
       "name": "ASAN_OPTIONS",
@@ -3679,12 +3676,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:236",
-        ".github/workflows/ci.yml:238",
-        ".github/workflows/ci.yml:240",
-        ".github/workflows/ci.yml:242"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3705,12 +3697,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:236",
-        ".github/workflows/ci.yml:238",
-        ".github/workflows/ci.yml:240",
-        ".github/workflows/ci.yml:242"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3744,7 +3731,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".github/workflows/ci.yml:394",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3763,7 +3750,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".github/workflows/ci.yml:394",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3782,7 +3769,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".github/workflows/ci.yml:353",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [

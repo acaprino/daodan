@@ -2286,6 +2286,69 @@
         }
       ],
       "what": "Xcode build setting, not a process variable, which README.md:161 asks to fill in: prefix of the bundle identifiers, of the app group and of the keychain group. The code keeps the prefix of the author for the shared preferences (Packages/Env/Sources/Env/UserPreferences.swift:109) and for the keychain group (Packages/Models/Sources/Models/App/App.swift:11)."
+    },
+    {
+      "name": "_XCWidgetKind",
+      "secret": false,
+      "units": [
+        "IceCubesAppWidgetsExtensionExtension"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "IceCubesApp.xcodeproj/xcshareddata/xcschemes/IceCubesAppWidgetsExtensionExtension.xcscheme:72",
+          "where": "config",
+          "how": "empty"
+        }
+      ],
+      "what": "Which kind of widget the scheme shows when Xcode launches the widget extension; it is left empty. No file of the project reads it: Xcode gives it to the launch, for Apple's widget tools."
+    },
+    {
+      "name": "_XCWidgetDefaultView",
+      "secret": false,
+      "units": [
+        "IceCubesAppWidgetsExtensionExtension"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "IceCubesApp.xcodeproj/xcshareddata/xcschemes/IceCubesAppWidgetsExtensionExtension.xcscheme:77",
+          "where": "config",
+          "how": "literal"
+        }
+      ],
+      "what": "Which view the scheme opens when Xcode launches the widget extension: the timeline. No file of the project reads it: Xcode gives it to the launch, for Apple's widget tools."
+    },
+    {
+      "name": "_XCWidgetFamily",
+      "secret": false,
+      "units": [
+        "IceCubesAppWidgetsExtensionExtension"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "IceCubesApp.xcodeproj/xcshareddata/xcschemes/IceCubesAppWidgetsExtensionExtension.xcscheme:82",
+          "where": "config",
+          "how": "literal"
+        }
+      ],
+      "what": "Which size of the widget the scheme shows when Xcode launches the widget extension: the medium one. No file of the project reads it: Xcode gives it to the launch, for Apple's widget tools."
     }
   ],
   "logins": [
@@ -2444,12 +2507,6 @@
       "unit": null,
       "what": "Building, running or testing IceCubesApp and its Swift packages inside a Linux container.",
       "why": "All five Xcode targets (objectVersion 70, SWIFT_VERSION 6.0) and thirteen Swift packages (swift-tools-version 6.2) declare iOS 18+ / visionOS 1+ / Mac Catalyst platforms and import Apple frameworks (SwiftUI, UIKit, SwiftData, WidgetKit, AppIntents), requiring macOS with Xcode and iOS Simulator."
-    },
-    {
-      "class": "outside_repository",
-      "unit": "IceCubesAppWidgetsExtensionExtension",
-      "what": "Who reads _XCWidgetKind, _XCWidgetDefaultView and _XCWidgetFamily (IceCubesAppWidgetsExtensionExtension.xcscheme:71-85).",
-      "why": "The scheme sets them for the launch of the widget and no file of the repository reads them: a search of the three names finds only the scheme. They stand in the env of that start command and not among the variables."
     },
     {
       "class": "not_established",

@@ -2155,10 +2155,7 @@
         "builds",
         "tests"
       ],
-      "read_in": [
-        "tools/Install-DotNet.ps1:27",
-        "tools/Install-DotNet.sh:24"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": "tools/Install-DotNet.ps1:27",
       "set_in": [
@@ -2186,10 +2183,7 @@
         "builds",
         "tests"
       ],
-      "read_in": [
-        "tools/Install-DotNet.ps1:28",
-        "tools/Install-DotNet.sh:23"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": "tools/Install-DotNet.ps1:28",
       "set_in": [
@@ -2217,10 +2211,7 @@
         "builds",
         "tests"
       ],
-      "read_in": [
-        "tools/Install-DotNet.ps1:29",
-        "tools/Install-DotNet.sh:25"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": "tools/Install-DotNet.ps1:29",
       "set_in": [

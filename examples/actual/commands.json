@@ -5675,6 +5675,21 @@
           "where": "script",
           "at": "packages/mobile-client/package.json:14",
           "how": "literal"
+        },
+        {
+          "at": "packages/loot-core/src/platform/server/fs/fs.web.test.ts:176",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "packages/loot-core/src/platform/server/fs/fs.web.test.ts:185",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "packages/loot-core/src/server/main.test.ts:180",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Development proxies the client and drops the rate limit; production serves the build."
@@ -5727,7 +5742,7 @@
       "default_in": "packages/sync-server/src/load-config.js:106",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/desktop-electron/index.ts:439",
           "how": "reference"
         }
@@ -5748,7 +5763,7 @@
       "default_in": "packages/sync-server/src/load-config.js:112",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/desktop-electron/index.ts:440",
           "how": "reference"
         }
@@ -5779,29 +5794,39 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/desktop-electron/e2e/fixtures.ts:56",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "packages/loot-core/vite.config.mts:116",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/desktop-electron/index.ts:78",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/desktop-electron/index.ts:443",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/sync-server/bin/actual-server.js:66",
           "how": "reference"
+        },
+        {
+          "at": "packages/loot-core/src/platform/server/asyncStorage/index.electron.test.ts:17",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "packages/sync-server/bin/actual-server.js:72",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Data folder of the server, of the desktop app, of the library and of the command line."
@@ -5828,14 +5853,19 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/desktop-electron/e2e/fixtures.ts:55",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "packages/loot-core/vite.config.mts:117",
           "how": "literal"
+        },
+        {
+          "at": "packages/desktop-electron/index.ts:74",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Folder that holds the budgets."
@@ -5854,7 +5884,7 @@
       "default_in": "packages/sync-server/src/load-config.js:121",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/desktop-electron/index.ts:441",
           "how": "reference"
         }
@@ -5875,7 +5905,7 @@
       "default_in": "packages/sync-server/src/load-config.js:130",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/desktop-electron/index.ts:442",
           "how": "reference"
         }
@@ -5896,7 +5926,7 @@
       "default_in": "packages/sync-server/src/load-config.js:136",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/desktop-electron/index.ts:444",
           "how": "reference"
         }
@@ -5917,12 +5947,12 @@
       "default_in": "packages/sync-server/src/load-config.js:333",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/sync-server/bin/actual-server.js:96",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/sync-server/bin/actual-server.js:107",
           "how": "reference"
         }
@@ -5972,7 +6002,13 @@
       "required": false,
       "feature": "SimpleFIN server on a private network",
       "default_in": "packages/sync-server/src/load-config.js:154",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/sync-server/src/simplefin-config.test.ts:21",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Private networks a SimpleFIN server may be on."
     },
     {
@@ -6195,7 +6231,7 @@
       "default_in": "packages/sync-server/src/load-config.js:265",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/sync-server/src/load-config-file-env.test.ts:24",
           "how": "literal"
         }
@@ -6218,7 +6254,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/sync-server/src/load-config-file-env.test.ts:21",
           "how": "reference"
         }
@@ -6364,7 +6400,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/desktop-electron/index.ts:321",
           "how": "reference"
         }
@@ -6385,7 +6421,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/desktop-electron/index.ts:56",
           "how": "literal"
         }
@@ -6406,7 +6442,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/desktop-electron/e2e/fixtures.ts:57",
           "how": "literal"
         }
@@ -6464,7 +6500,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "packages/desktop-electron/beforePackHook.ts:33",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6474,7 +6510,7 @@
           "how": "literal"
         }
       ],
-      "what": "Forces the native modules to be compiled."
+      "what": "Meant to force the native modules (better-sqlite3, bcrypt, argon2) to be compiled for each architecture. The hook sets it before it calls @electron/rebuild; only the build tools that this starts, such as node-gyp, can read it, no line of the project does."
     },
     {
       "name": "NODE_OPTIONS",
@@ -6487,7 +6523,7 @@
         "builds",
         "tests"
       ],
-      "read_in": "bin/package-electron:52",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6692,9 +6728,19 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "packages/desktop-client/vite.config.mts:271",
           "how": "reference"
+        },
+        {
+          "at": "packages/desktop-client/src/news/fetchNewsFeed.test.ts:27",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "packages/desktop-client/src/news/fetchNewsFeed.test.ts:35",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Identifier of a preview build."
@@ -6743,7 +6789,7 @@
       "default_in": "packages/desktop-client/src/hooks/useThemeCatalog.ts:5",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "packages/desktop-client/vite.config.mts:272",
           "how": "reference"
         }
@@ -6809,7 +6855,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "packages/desktop-client/vite.config.mts:282",
           "how": "reference"
         }
@@ -6836,9 +6882,14 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "packages/desktop-client/vite.config.mts:304",
           "how": "reference"
+        },
+        {
+          "at": "packages/desktop-client/vite.config.mts:307",
+          "where": "config",
+          "how": "literal"
         }
       ],
       "what": "Hash of the worker bundle, set by the build."
@@ -6856,7 +6907,18 @@
       "read_in": "packages/desktop-client/src/news/fetchNewsFeed.ts:29",
       "required": false,
       "default_in": "packages/desktop-client/src/news/fetchNewsFeed.ts:16",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/desktop-client/src/news/fetchNewsFeed.test.ts:26",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "packages/desktop-client/src/news/fetchNewsFeed.test.ts:40",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Another address of the news feed."
     },
     {
@@ -6886,7 +6948,18 @@
       "read_in": "packages/loot-core/vite.config.mts:115",
       "required": false,
       "default_in": "packages/loot-core/vite.config.mts:115",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/api/browser-worker.ts:41",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "packages/loot-core/src/platform/server/fs/index.test.ts:24",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Base address from which the worker reads its files."
     },
     {
@@ -7078,9 +7151,14 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/loot-core/src/server/schedules/app.test.ts:854",
           "how": "literal"
+        },
+        {
+          "at": "packages/loot-core/src/server/schedules/app.test.ts:877",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Time zone a test sets for itself."
@@ -7101,17 +7179,17 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:58",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:79",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:169",
           "how": "literal"
         },
@@ -7138,32 +7216,32 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:59",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:80",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:170",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:336",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:392",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:401",
           "how": "literal"
         },
@@ -7195,32 +7273,32 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:328",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:337",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:345",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:356",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:393",
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:402",
           "how": "reference"
         }
@@ -7257,7 +7335,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:365",
           "how": "reference"
         }
@@ -7280,7 +7358,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:381",
           "how": "literal"
         },
@@ -7308,12 +7386,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:60",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:81",
           "how": "literal"
         }
@@ -7336,7 +7414,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:366",
           "how": "reference"
         }
@@ -7358,17 +7436,17 @@
       "default_in": "packages/cli/src/config.ts:224",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:179",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:185",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:195",
           "how": "literal"
         }
@@ -7390,7 +7468,7 @@
       "default_in": "packages/cli/src/config.ts:235",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:205",
           "how": "literal"
         }
@@ -7412,17 +7490,17 @@
       "default_in": "packages/cli/src/config.ts:246",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:246",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:252",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/cli/src/config.test.ts:258",
           "how": "literal"
         }
@@ -7436,7 +7514,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/build.yml:120",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7455,7 +7533,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/build.yml:121",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7465,7 +7543,7 @@
           "how": "literal"
         }
       ],
-      "what": "Older name of the Android SDK."
+      "what": "Older name of the variable with the folder of the Android SDK; the Android tools that Gradle runs read it."
     },
     {
       "name": "XCODEBUILD_AUTH_ARGS",
@@ -7636,7 +7714,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-mac-app-store.yml:84",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7646,7 +7724,7 @@
           "how": "secret"
         }
       ],
-      "what": "Certificate of the Mac installer."
+      "what": "Certificate of the Mac installer; electron-builder reads it."
     },
     {
       "name": "CSC_INSTALLER_KEY_PASSWORD",
@@ -7655,7 +7733,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-mac-app-store.yml:85",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7665,7 +7743,7 @@
           "how": "secret"
         }
       ],
-      "what": "Password of that certificate."
+      "what": "Password of the certificate of the Mac installer; electron-builder reads it."
     },
     {
       "name": "PROFILE_BASE64",
@@ -7812,7 +7890,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/actions/app-store-connect-publish/action.yml:31",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7822,7 +7900,7 @@
           "how": "reference"
         }
       ],
-      "what": "Identifier of the upload key."
+      "what": "Identifier of the upload key of App Store Connect; the app-store-connect command of codemagic-cli-tools reads it."
     },
     {
       "name": "APP_STORE_CONNECT_ISSUER_ID",
@@ -7831,7 +7909,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/actions/app-store-connect-publish/action.yml:32",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7841,7 +7919,7 @@
           "how": "reference"
         }
       ],
-      "what": "Issuer of the upload key."
+      "what": "Issuer of the upload key of App Store Connect; the app-store-connect command of codemagic-cli-tools reads it."
     },
     {
       "name": "APP_STORE_CONNECT_PRIVATE_KEY",
@@ -7850,7 +7928,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/actions/app-store-connect-publish/action.yml:33",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7860,7 +7938,7 @@
           "how": "reference"
         }
       ],
-      "what": "Upload key."
+      "what": "Upload key of App Store Connect; the app-store-connect command of codemagic-cli-tools reads it."
     },
     {
       "name": "MICROSOFT_STORE_CLIENT_SECRET",
@@ -7969,7 +8047,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/netlify-release.yml:48",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7979,7 +8057,7 @@
           "how": "secret"
         }
       ],
-      "what": "Deploy token of Netlify."
+      "what": "Deploy token of Netlify; the netlify command reads it."
     },
     {
       "name": "DOCKERHUB_USERNAME",
@@ -8127,7 +8205,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/electron-master.yml:31",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -8650,29 +8728,34 @@
       "default_in": "packages/sync-server/src/load-config.test.js:24",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/sync-server/src/load-config.test.js:20",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/sync-server/src/load-config.test.js:64",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/sync-server/src/load-config.test.js:70",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/sync-server/src/load-config.test.js:99",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/sync-server/src/load-config.test.js:106",
           "how": "literal"
+        },
+        {
+          "at": "packages/sync-server/src/load-config.test.js:46",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Token lifetime in the test configuration schema."
@@ -8691,7 +8774,7 @@
       "default_in": "packages/sync-server/src/load-config.test.js:129",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/sync-server/src/load-config.test.js:118",
           "how": "reference"
         }
@@ -9014,7 +9097,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-ios.yml:133",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9035,7 +9118,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-ios.yml:134",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9177,7 +9260,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/electron-master.yml:32",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -9386,11 +9469,12 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "packages/docs/docs/troubleshooting/server.md:17",
+      "read_in": "packages/sync-server/src/load-config.js:13",
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Namespaces whose diagnostics the server prints, such as actual:config; the debug package reads it (packages/sync-server/src/load-config.js:13). The sensitive namespaces print secrets."
+      "what": "Namespaces whose diagnostics the server prints, such as actual:config; the debug package reads it (packages/sync-server/src/load-config.js:13). The sensitive namespaces print secrets.",
+      "documented_in": "packages/docs/docs/troubleshooting/server.md:17"
     },
     {
       "name": "NO_COLOR",
@@ -9417,7 +9501,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "packages/docs/docs/config/https.md:23",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9439,7 +9523,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "packages/docs/docs/api/cli.md:447",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9465,7 +9549,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "packages/docs/static/fly.toml:3",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9486,7 +9570,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "packages/docs/README.md:73",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9507,7 +9591,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "packages/docs/README.md:79",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [

@@ -1343,6 +1343,16 @@
           "where": "script",
           "at": "bin/deploy.sh:53",
           "how": "literal"
+        },
+        {
+          "at": "lib/analytics/test.ts:29",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "lib/utils/is-dev-config/test.ts:14",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Selects development, test, or production mode for webpack, Electron devtools, logging, and Tracks analytics."
@@ -1894,7 +1904,7 @@
         "builds",
         "release"
       ],
-      "read_in": ".buildkite/pipeline.yml:2",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1904,7 +1914,7 @@
           "how": "literal"
         }
       ],
-      "what": "Buildkite agent setting forcing fresh clones of CI plugins."
+      "what": "Buildkite agent setting forcing fresh clones of CI plugins. The Buildkite agent itself reads it."
     },
     {
       "name": "PWD",

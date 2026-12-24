@@ -3113,9 +3113,14 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "at": "snap/snapcraft.yaml:31",
           "how": "literal"
+        },
+        {
+          "at": "src/btop.cpp:954",
+          "where": "code",
+          "how": "empty"
         }
       ],
       "what": "POSIX locale checked by btop_main to verify UTF-8 terminal support."
@@ -3139,9 +3144,14 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "at": "snap/snapcraft.yaml:30",
           "how": "literal"
+        },
+        {
+          "at": "src/btop.cpp:954",
+          "where": "code",
+          "how": "empty"
         }
       ],
       "what": "POSIX override locale checked alongside LANG and LC_CTYPE for UTF-8 terminal support."
@@ -3313,7 +3323,7 @@
           "how": "variable"
         },
         {
-          "where": "deployment",
+          "where": "config",
           "at": "snap/snapcraft.yaml:50",
           "how": "literal"
         },
@@ -3390,7 +3400,7 @@
           "how": "variable"
         },
         {
-          "where": "deployment",
+          "where": "config",
           "at": "snap/snapcraft.yaml:49",
           "how": "literal"
         }
@@ -3503,7 +3513,7 @@
           "how": "literal"
         },
         {
-          "where": "deployment",
+          "where": "config",
           "at": "snap/snapcraft.yaml:52",
           "how": "literal"
         },
@@ -3716,7 +3726,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "at": "snap/snapcraft.yaml:53",
           "how": "literal"
         },
@@ -3807,7 +3817,7 @@
       "default_in": "Makefile:77",
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "at": "snap/snapcraft.yaml:51",
           "how": "literal"
         }
@@ -4039,7 +4049,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "README.md:777",
+      "read_in": null,
       "required": false,
       "feature": "CMake build with the Homebrew Clang on macOS",
       "default_in": null,

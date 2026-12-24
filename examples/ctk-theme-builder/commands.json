@@ -1364,7 +1364,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/conftest.py:8",
           "how": "reference"
         }
@@ -1477,7 +1477,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "utils/test_wheel_install.sh:113",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [

@@ -2768,10 +2768,7 @@
       "name": "RUST_BACKTRACE",
       "secret": false,
       "required": false,
-      "read_in": [
-        "package.json:7",
-        "package.json:8"
-      ],
+      "read_in": null,
       "default_in": "package.json:7",
       "units": [
         "clash-verge@src-tauri"
@@ -2808,22 +2805,18 @@
           "how": "literal"
         },
         {
-          "where": "dockerfile",
+          "where": "config",
           "how": "literal",
           "at": ".devcontainer/devcontainer.json:89"
         }
       ],
-      "what": "Development scripts set full Rust backtraces in their own environment; CI sets short ones and the development container 1."
+      "what": "Detail of the backtrace of a Rust panic, read by the Rust standard library and by no line of the project. Development scripts set full Rust backtraces in their own environment; CI sets short ones and the development container 1."
     },
     {
       "name": "NODE_OPTIONS",
       "secret": false,
       "required": false,
-      "read_in": [
-        "package.json:9",
-        "package.json:10",
-        "package.json:11"
-      ],
+      "read_in": null,
       "default_in": "package.json:9",
       "units": [
         "clash-verge@."
@@ -2889,12 +2882,12 @@
           "how": "literal"
         },
         {
-          "where": "dockerfile",
+          "where": "config",
           "how": "literal",
           "at": ".devcontainer/devcontainer.json:90"
         }
       ],
-      "what": "Desktop packaging scripts set a larger Node heap for the frontend bundle; the CI build steps and the development container set it too."
+      "what": "Options that Node reads, and no line of the project. Desktop packaging scripts set a larger Node heap for the frontend bundle; the CI build steps and the development container set it too."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -3369,15 +3362,7 @@
       "name": "TAURI_SIGNING_PRIVATE_KEY",
       "secret": true,
       "required": false,
-      "read_in": [
-        ".github/workflows/release.yml:247",
-        ".github/workflows/release.yml:398",
-        ".github/workflows/release.yml:484",
-        ".github/workflows/autobuild.yml:201",
-        ".github/workflows/autobuild.yml:333",
-        ".github/workflows/autobuild.yml:422",
-        ".github/workflows/dev.yml:134"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [],
       "used_for": [
@@ -3427,15 +3412,7 @@
       "name": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
       "secret": true,
       "required": false,
-      "read_in": [
-        ".github/workflows/release.yml:248",
-        ".github/workflows/release.yml:399",
-        ".github/workflows/release.yml:485",
-        ".github/workflows/autobuild.yml:202",
-        ".github/workflows/autobuild.yml:334",
-        ".github/workflows/autobuild.yml:423",
-        ".github/workflows/dev.yml:135"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [],
       "used_for": [
@@ -3479,7 +3456,7 @@
           "how": "secret"
         }
       ],
-      "what": "Password of the updater signing key. The workflows fill it from the repository secret TAURI_KEY_PASSWORD."
+      "what": "Password of the updater signing key. The workflows fill it from the repository secret TAURI_KEY_PASSWORD; the Tauri CLI reads it."
     },
     {
       "name": "RUST_LOG",
@@ -3525,12 +3502,12 @@
       ],
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "src-tauri/src/utils/linux/workarounds.rs:16",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "src-tauri/src/utils/linux/workarounds.rs:44",
           "how": "literal"
         }
@@ -3634,7 +3611,7 @@
       "name": "LISTEN_NAMEDPIPE_SDDL",
       "secret": false,
       "required": false,
-      "read_in": "src-tauri/src/core/manager/state.rs:243",
+      "read_in": null,
       "default_in": null,
       "units": [
         "clash-verge@src-tauri"
@@ -3644,7 +3621,7 @@
       ],
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "src-tauri/src/core/manager/state.rs:243",
           "how": "reference"
         }
@@ -3961,10 +3938,7 @@
       "name": "PKG_CONFIG_ALLOW_CROSS",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/release.yml:387",
-        ".github/workflows/autobuild.yml:322"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "clash-verge@src-tauri"
@@ -3985,7 +3959,7 @@
           "how": "literal"
         }
       ],
-      "what": "Lets pkg-config work for another architecture in the Linux ARM builds."
+      "what": "Lets pkg-config work for another architecture in the Linux ARM builds; the pkg-config crate of the build scripts reads it."
     },
     {
       "name": "PKG_CONFIG_PATH",
@@ -4033,12 +4007,7 @@
       "name": "PKG_CONFIG_SYSROOT_DIR",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/release.yml:390",
-        ".github/workflows/release.yml:393",
-        ".github/workflows/autobuild.yml:325",
-        ".github/workflows/autobuild.yml:328"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "clash-verge@src-tauri"
@@ -4075,7 +4044,7 @@
       "name": "CARGO_INCREMENTAL",
       "secret": false,
       "required": false,
-      "read_in": ".github/workflows/release.yml:13",
+      "read_in": null,
       "default_in": null,
       "units": [
         "clash-verge@src-tauri"
@@ -4112,7 +4081,7 @@
       "name": "RUSTFLAGS",
       "secret": false,
       "required": false,
-      "read_in": ".github/workflows/cross_check.yaml:19",
+      "read_in": null,
       "default_in": null,
       "units": [
         "clash-verge@src-tauri"
@@ -4125,7 +4094,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes every compiler warning an error in the cross-platform cargo check."
+      "what": "Makes every compiler warning an error in the cross-platform cargo check; Cargo reads it."
     },
     {
       "name": "HUSKY",
@@ -4211,7 +4180,7 @@
       "name": "TAURI_DEV_WATCHER_IGNORE_FILE",
       "secret": false,
       "required": false,
-      "read_in": ".devcontainer/devcontainer.json:91",
+      "read_in": null,
       "default_in": null,
       "units": [
         "clash-verge@src-tauri"
@@ -4221,7 +4190,7 @@
       ],
       "set_in": [
         {
-          "where": "dockerfile",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:91",
           "how": "literal"
         }

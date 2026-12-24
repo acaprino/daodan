@@ -977,17 +977,17 @@
         "tests",
         "prepares"
       ],
-      "read_in": "tox.ini:28",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "tox.ini:28",
           "how": "literal"
         }
       ],
-      "what": "Disables pip version-check warnings inside tox virtual environments."
+      "what": "Disables pip version-check warnings inside tox virtual environments. pip reads it."
     },
     {
       "name": "PYTHONPATH",

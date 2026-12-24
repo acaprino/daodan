@@ -6982,6 +6982,11 @@
           "where": "ci",
           "at": ".github/workflows/tests.yml:42",
           "how": "literal"
+        },
+        {
+          "at": "packages/hoppscotch-backend/src/user/user.service.spec.ts:157",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Key of 32 characters that encrypts the secret rows of the instance's configuration."
@@ -7494,7 +7499,13 @@
       ],
       "required": false,
       "default_in": "aio-subpath-access.Caddyfile:6",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "aio_run.mjs:39",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
       "what": "Port Caddy listens on in the containers instead of 80; the template names it in a comment (.env.example:56)."
     },
     {
@@ -7711,7 +7722,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "prod.Dockerfile:219",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7747,7 +7758,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "prod.Dockerfile:220",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7781,7 +7792,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:154",
+      "read_in": [
+        "docker-compose.yml:162",
+        "docker-compose.deploy.yml:16"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7805,7 +7819,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:156",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7820,7 +7834,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the database container."
+      "what": "Password of the database container; the image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -7829,7 +7843,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:157",
+      "read_in": [
+        "docker-compose.yml:162",
+        "docker-compose.deploy.yml:16"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -8068,7 +8085,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-hoppscotch-desktop.yml:50",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8122,7 +8139,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-hoppscotch-desktop.yml:169",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8143,7 +8160,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-hoppscotch-desktop.yml:170",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8192,7 +8209,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-hoppscotch-desktop.yml:134",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -8219,7 +8236,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-hoppscotch-desktop.yml:135",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -8234,7 +8251,7 @@
           "how": "secret"
         }
       ],
-      "what": "Password of the key that signs the update archives."
+      "what": "Password of the key that signs the update archives; the Tauri CLI reads it."
     },
     {
       "name": "TAURI_PRIVATE_KEY",
@@ -8306,7 +8323,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-hoppscotch-desktop.yml:336",
+      "read_in": null,
       "required": false,
       "feature": "notarisation of the Mac apps",
       "default_in": null,
@@ -8322,7 +8339,7 @@
           "how": "secret"
         }
       ],
-      "what": "Apple account that notarises the apps."
+      "what": "Apple account that notarises the apps; the Tauri CLI reads it."
     },
     {
       "name": "APPLE_PASSWORD",
@@ -8334,7 +8351,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-hoppscotch-desktop.yml:337",
+      "read_in": null,
       "required": false,
       "feature": "notarisation of the Mac apps",
       "default_in": null,
@@ -8350,7 +8367,7 @@
           "how": "secret"
         }
       ],
-      "what": "Password of the Apple account."
+      "what": "Password of the Apple account; the Tauri CLI reads it."
     },
     {
       "name": "APPLE_TEAM_ID",
@@ -8362,7 +8379,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-hoppscotch-desktop.yml:338",
+      "read_in": null,
       "required": false,
       "feature": "notarisation of the Mac apps",
       "default_in": null,
@@ -8378,7 +8395,7 @@
           "how": "secret"
         }
       ],
-      "what": "Apple team of the account."
+      "what": "Apple team of the account; the Tauri CLI reads it."
     },
     {
       "name": "APPLE_SIGNING_IDENTITY",
@@ -8390,7 +8407,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-hoppscotch-desktop.yml:339",
+      "read_in": null,
       "required": false,
       "feature": "signature of the Mac apps",
       "default_in": null,
@@ -8406,7 +8423,7 @@
           "how": "secret"
         }
       ],
-      "what": "Identity that signs the Mac apps."
+      "what": "Identity that signs the Mac apps; the Tauri CLI reads it."
     },
     {
       "name": "AZURE_TENANT_ID",
@@ -8904,7 +8921,7 @@
         "builds",
         "release"
       ],
-      "read_in": "prod.Dockerfile:25",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8926,7 +8943,7 @@
         "builds",
         "release"
       ],
-      "read_in": "prod.Dockerfile:26",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8948,7 +8965,7 @@
         "builds",
         "release"
       ],
-      "read_in": "prod.Dockerfile:69",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8975,7 +8992,7 @@
         "builds",
         "release"
       ],
-      "read_in": "prod.Dockerfile:69",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9001,7 +9018,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "netlify.toml:2",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9022,7 +9039,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "netlify.toml:3",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9045,7 +9062,7 @@
         "builds",
         "prepares"
       ],
-      "read_in": "devenv.nix:50",
+      "read_in": null,
       "required": false,
       "feature": "Prisma in the Nix shell",
       "default_in": null,
@@ -9069,7 +9086,7 @@
         "builds",
         "prepares"
       ],
-      "read_in": "devenv.nix:51",
+      "read_in": null,
       "required": false,
       "feature": "Prisma in the Nix shell",
       "default_in": null,
@@ -9093,7 +9110,7 @@
         "builds",
         "prepares"
       ],
-      "read_in": "devenv.nix:52",
+      "read_in": null,
       "required": false,
       "feature": "Prisma in the Nix shell",
       "default_in": null,
@@ -9116,7 +9133,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "devenv.nix:54",
+      "read_in": null,
       "required": false,
       "feature": "tray icon in the Nix shell",
       "default_in": null,
@@ -9139,7 +9156,7 @@
         "starts",
         "builds"
       ],
-      "read_in": "devenv.nix:44",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9161,7 +9178,7 @@
         "starts",
         "builds"
       ],
-      "read_in": "devenv.nix:45",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9239,12 +9256,80 @@
       "name": "HOPP_LINT_FOR_PROD",
       "secret": false,
       "required": false,
-      "read_in": "packages/hoppscotch-agent/eslint.config.mjs:43",
+      "read_in": [
+        "packages/hoppscotch-agent/eslint.config.mjs:43",
+        "packages/hoppscotch-common/eslint.config.mjs:46",
+        "packages/hoppscotch-desktop/eslint.config.mjs:46",
+        "packages/hoppscotch-selfhost-web/eslint.config.mjs:46"
+      ],
       "default_in": null,
       "what": "Enables production lint rules.",
       "used_for": [],
       "units": [],
-      "set_in": []
+      "set_in": [
+        {
+          "at": "packages/hoppscotch-agent/package.json:14",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "packages/hoppscotch-common/package.json:13",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "packages/hoppscotch-desktop/package.json:16",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "packages/hoppscotch-selfhost-web/package.json:15",
+          "where": "script",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "APP_PORT",
+      "secret": false,
+      "units": [
+        "hoppscotch-backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "packages/hoppscotch-backend/Dockerfile:12",
+          "where": "dockerfile",
+          "how": "reference"
+        }
+      ],
+      "what": "Second name the back end's own image gives to PORT. Nothing reads it: the back end reads PORT."
+    },
+    {
+      "name": "DB_URL",
+      "secret": true,
+      "units": [
+        "hoppscotch-backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "packages/hoppscotch-backend/Dockerfile:13",
+          "where": "dockerfile",
+          "how": "reference"
+        }
+      ],
+      "what": "Second name the back end's own image gives to DATABASE_URL, the address of the database with its user and password. Nothing reads it: the back end and Prisma read DATABASE_URL."
     }
   ],
   "logins": [
@@ -9776,8 +9861,8 @@
     {
       "class": "not_established",
       "unit": null,
-      "what": "names in no entry of environment: APP_GREET (devenv.nix:42), HOPP_LINT_FOR_PROD (packages/hoppscotch-common/eslint.config.mjs:46, and the same file of the web app, the desktop app and the Agent), APP_PORT and DB_URL (packages/hoppscotch-backend/Dockerfile:12 and :13), and the names that packages/hoppscotch-common/src/vite-envs.d.ts declares and no code reads",
-      "why": "APP_GREET is a word of a greeting, HOPP_LINT_FOR_PROD is read only by the linter, whose use has no word here, and a search of the tracked files finds nothing that reads the others"
+      "what": "names in no entry of environment: APP_GREET (devenv.nix:42) and the names that packages/hoppscotch-common/src/vite-envs.d.ts declares and no code reads",
+      "why": "APP_GREET is a word of a greeting. The names of the type file are only declared: no file sets them, and a search of the tracked files finds nothing that reads them."
     },
     {
       "class": "not_established",

@@ -2045,7 +2045,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/CI.yml:4",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2055,7 +2055,7 @@
           "how": "literal"
         }
       ],
-      "what": "Forces colored Cargo terminal output in GitHub Actions CI logs."
+      "what": "Forces colored Cargo terminal output in GitHub Actions CI logs. Cargo itself reads it."
     },
     {
       "name": "MSRV",
@@ -2086,7 +2086,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/CI.yml:51",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2096,7 +2096,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configures rustdoc lint flags (-D rustdoc::all -A rustdoc::private-doc-tests) during CI doc checks."
+      "what": "Configures rustdoc lint flags (-D rustdoc::all -A rustdoc::private-doc-tests) during CI doc checks. Cargo reads it and gives the flags to rustdoc."
     },
     {
       "name": "RUSTFLAGS",
@@ -2105,7 +2105,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/CI.yml:57",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2115,7 +2115,7 @@
           "how": "literal"
         }
       ],
-      "what": "Denies rustc warnings during the CI cargo-hack feature-matrix check."
+      "what": "Denies rustc warnings during the CI cargo-hack feature-matrix check. Cargo reads it and gives the flags to rustc."
     },
     {
       "name": "CC",
@@ -2124,7 +2124,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/CI.yml:179",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2134,7 +2134,7 @@
           "how": "literal"
         }
       ],
-      "what": "Selects clang as the C cross-compiler for the CI armv5te-unknown-linux-musleabi check."
+      "what": "Selects clang as the C cross-compiler for the CI armv5te-unknown-linux-musleabi check. The cc crate, in the build scripts of the dependencies, reads it."
     },
     {
       "name": "GITHUB_TOKEN",

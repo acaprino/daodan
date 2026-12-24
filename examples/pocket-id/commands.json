@@ -2291,6 +2291,16 @@
           "where": "ci",
           "at": ".github/workflows/ci.yml:614",
           "how": "reference"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:37",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:102",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Public URL of the instance; the e2e suite also uses it as the base URL under test"
@@ -2349,6 +2359,11 @@
           "where": "docs",
           "at": ".oss-scanner/threat_model.md:88",
           "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:17",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Key that encrypts stored secrets; validation rejects it under 16 bytes (env_config.go:255); ENCRYPTION_KEY_FILE is the alternative, and one of the two is needed"
@@ -2389,6 +2404,16 @@
           "where": "docs",
           "at": "charts/pocket-id/README.md:18",
           "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:36",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:47",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "SQLite path or postgres:// URL of the database; empty uses the SQLite default; required by the Helm chart, whose high-availability mode needs Postgres; can be read from a file"
@@ -2419,7 +2444,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": ".vscode/launch.json:10",
           "how": "literal"
         },
@@ -2452,6 +2477,11 @@
           "where": "dockerfile",
           "at": "docker/Dockerfile-prebuilt-debian:29",
           "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:270",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Runtime environment (production, development or test)"
@@ -2479,6 +2509,11 @@
           "where": "template",
           "at": "backend/.env.development-example:8",
           "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:272",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "HTTP port of the server; the PORT line of frontend/.env.development-example has no reader, since the dev script passes --port 3000"
@@ -2502,8 +2537,13 @@
       "default_in": "backend/internal/common/env_config.go:205",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:21",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:273",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -2531,6 +2571,16 @@
           "where": "deployment",
           "at": "charts/pocket-id/values.yaml:8",
           "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:146",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:164",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Whether the server trusts a reverse proxy in front of it"
@@ -2547,7 +2597,13 @@
       "read_in": "backend/internal/common/env_config.go:73",
       "required": false,
       "default_in": "backend/internal/common/env_config.go:201",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:247",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Days audit log entries are kept; validated to be above 0"
     },
     {
@@ -2578,7 +2634,13 @@
       "read_in": "backend/internal/common/env_config.go:90",
       "required": false,
       "default_in": "backend/internal/common/env_config.go:200",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:295",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Folder of files Pocket ID can download or render again, such as the GeoLite database"
     },
     {
@@ -2634,6 +2696,11 @@
           "where": "deployment",
           "at": "charts/pocket-id/ci/shared-filesystem-values.yaml:6",
           "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:306",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Storage backend for uploads: filesystem, shared-filesystem, s3 or database; the high-availability mode refuses filesystem"
@@ -2653,7 +2720,18 @@
       ],
       "required": false,
       "default_in": "backend/internal/common/env_config.go:599",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:271",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:307",
+          "where": "test",
+          "how": "empty"
+        }
+      ],
       "what": "Folder of uploaded files for the filesystem backend"
     },
     {
@@ -2678,6 +2756,11 @@
         {
           "where": "template",
           "at": "backend/.env.development-example:9",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:275",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -2710,7 +2793,13 @@
       "read_in": "backend/internal/common/env_config.go:128",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:150",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Trusts location headers of a Cloudflare proxy instead of GeoLite"
     },
     {
@@ -2725,7 +2814,13 @@
       "read_in": "backend/internal/common/env_config.go:133",
       "required": false,
       "default_in": "backend/internal/common/env_config.go:210",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:744",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Base URL of the icon collection for OIDC client logos; disabled turns it off"
     },
     {
@@ -2770,7 +2865,13 @@
       "read_in": "backend/internal/common/env_config.go:144",
       "required": false,
       "default_in": "backend/internal/common/env_config.go:206",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:277",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Port where this replica listens for the other replicas"
     },
     {
@@ -2791,6 +2892,11 @@
           "where": "deployment",
           "at": "charts/pocket-id/templates/deployment.yaml:69",
           "how": "variable"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:278",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Address where this replica listens for the other replicas"
@@ -2812,6 +2918,21 @@
         {
           "where": "compose",
           "at": "packages/tests/setup/docker-compose-francis.yml:35",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:485",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:495",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:517",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -2835,6 +2956,11 @@
           "where": "compose",
           "at": "packages/tests/setup/docker-compose-francis.yml:37",
           "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:507",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Pre-shared key matching the runtime's bootstrap.hostPSK; one of it or FRANCIS_HOST_JWT_FILE is needed with a standalone runtime"
@@ -2852,7 +2978,18 @@
       "required": false,
       "feature": "connection to a standalone Francis runtime",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:563",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:574",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Path of the host JWT file, the alternative to FRANCIS_HOST_PSK"
     },
     {
@@ -2887,6 +3024,11 @@
         {
           "where": "deployment",
           "at": "charts/pocket-id/templates/deployment.yaml:66",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:768",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -2934,7 +3076,18 @@
       "read_in": "backend/internal/common/env_config.go:175",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:413",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:424",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Dismisses the SQLite storage warning when set to the exact confirmation phrase"
     },
     {
@@ -3036,6 +3189,16 @@
           "where": "compose",
           "at": "packages/tests/setup/docker-compose.yml:27",
           "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:352",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:449",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Path of the TLS certificate file, set together with TLS_KEY_FILE; the e2e stack serves HTTPS with it"
@@ -3329,7 +3492,18 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:147",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:182",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Trusted senders whose PROXY protocol header the TCP listener accepts; not used with a Unix socket"
     },
     {
@@ -3365,7 +3539,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:148",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Turns off the daily analytics heartbeat of production instances"
     },
     {
@@ -3401,7 +3581,13 @@
       ],
       "required": false,
       "default_in": "backend/internal/common/env_config.go:202",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:149",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Accepts non-HTTPS OIDC redirect URLs; true by default"
     },
     {
@@ -3419,7 +3605,18 @@
       ],
       "required": false,
       "default_in": "backend/internal/common/env_config.go:546",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:122",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:132",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Base URL of the token, userinfo, introspection, JWKS and PAR endpoints in the OIDC discovery document; APP_URL when unset"
     },
     {
@@ -3437,7 +3634,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:143",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "The environment holds the whole application configuration, which the admin interface then cannot change"
     },
     {
@@ -3491,7 +3694,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:200",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Origins allowed to embed Pocket ID in a frame (CSP frame-ancestors)"
     },
     {
@@ -3677,7 +3886,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:220",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Unix socket path the server listens on instead of TCP; exclusive with SYSTEMD_SOCKET and PROXY_PROTOCOL"
     },
     {
@@ -3803,7 +4018,18 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:330",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:709",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "TLS certificate given inline; any TLS variable turns on HTTPS"
     },
     {
@@ -3821,7 +4047,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:341",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "TLS private key given inline"
     },
     {
@@ -3845,6 +4077,16 @@
           "where": "compose",
           "at": "packages/tests/setup/docker-compose.yml:28",
           "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:363",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "backend/internal/common/env_config_test.go:392",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Path of the TLS private key file"
@@ -3864,7 +4106,13 @@
       ],
       "required": false,
       "default_in": "backend/internal/common/env_config.go:309",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:276",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Path of the GeoLite2 City database; GeoLite2-City.mmdb in CACHE_PATH by default"
     },
     {
@@ -4236,9 +4484,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/build-next.yml:81"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4422,13 +4668,7 @@
         "tests",
         "release"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:36",
-        ".github/workflows/crowdin-download.yml:69",
-        ".github/workflows/release.yml:149",
-        ".github/workflows/release.yml:203",
-        ".github/workflows/release.yml:295"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4845,9 +5085,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:444"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4894,10 +5132,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:501",
-        ".github/workflows/ci.yml:643"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4912,7 +5147,7 @@
           "how": "literal"
         }
       ],
-      "what": "Folder of the merged Playwright HTML report"
+      "what": "Folder of the merged Playwright HTML report. Playwright reads it."
     },
     {
       "name": "ENCRYPTION_KEY_FILE",
@@ -4929,7 +5164,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:653",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Path of a file that holds ENCRYPTION_KEY; it wins over the variable itself. The way .env.example recommends (commented line 12)"
     },
     {
@@ -4947,7 +5188,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:654",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Path of a file that holds DB_CONNECTION_STRING; it wins over the variable itself"
     },
     {
@@ -5019,7 +5266,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:618",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Path of a file that holds FRANCIS_HOST_PSK; it wins over the variable itself"
     },
     {
@@ -5037,7 +5290,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/common/env_config_test.go:619",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Path of a file that holds FRANCIS_CA; it wins over the variable itself"
     },
     {
@@ -5055,7 +5314,13 @@
       ],
       "required": false,
       "default_in": "backend/internal/appconfig/model.go:143",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/appconfig/service_test.go:87",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Name of the instance shown in the interface and in the emails. A value set here wins over the one saved in the interface"
     },
     {
@@ -5109,7 +5374,13 @@
       ],
       "required": false,
       "default_in": "backend/internal/appconfig/model.go:146",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/appconfig/service_test.go:498",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Marks the email addresses of new users as verified. A value set here wins over the one saved in the interface"
     },
     {
@@ -5199,7 +5470,13 @@
       ],
       "required": false,
       "default_in": "backend/internal/appconfig/model.go:150",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/appconfig/service_test.go:88",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Custom claims given to new sign-ups, as a JSON array. A value set here wins over the one saved in the interface"
     },
     {
@@ -5217,7 +5494,13 @@
       ],
       "required": false,
       "default_in": "backend/internal/appconfig/model.go:153",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/appconfig/service_test.go:704",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Makes the email address of a user mandatory. A value set here wins over the one saved in the interface"
     },
     {
@@ -5236,7 +5519,13 @@
       "required": false,
       "feature": "email delivery",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/appconfig/service_test.go:490",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Host of the SMTP server. A value set here wins over the one saved in the interface"
     },
     {
@@ -5274,7 +5563,13 @@
       "required": false,
       "feature": "email delivery",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/appconfig/service_test.go:491",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Sender address of the emails. A value set here wins over the one saved in the interface"
     },
     {
@@ -5312,7 +5607,13 @@
       "required": false,
       "feature": "email delivery",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/appconfig/service_test.go:441",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Password of the SMTP server. A value set here wins over the one saved in the interface"
     },
     {
@@ -5331,7 +5632,13 @@
       "required": false,
       "feature": "email delivery",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/appconfig/service_test.go:748",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Path of a file that holds SMTP_PASSWORD; it wins over the variable itself"
     },
     {
@@ -5459,7 +5766,13 @@
       ],
       "required": false,
       "default_in": "backend/internal/appconfig/model.go:165",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/appconfig/service_test.go:506",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Email verification mode. A value set here wins over the one saved in the interface"
     },
     {
@@ -5535,7 +5848,13 @@
       "required": false,
       "feature": "LDAP synchronization",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/appconfig/service_test.go:758",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Password of the LDAP bind. A value set here wins over the one saved in the interface"
     },
     {
@@ -5554,7 +5873,13 @@
       "required": false,
       "feature": "LDAP synchronization",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/appconfig/service_test.go:737",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Path of a file that holds LDAP_BIND_PASSWORD; it wins over the variable itself"
     },
     {
@@ -6039,7 +6364,13 @@
       ],
       "required": false,
       "default_in": "backend/internal/bootstrap/observability_boostrap.go:86",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/bootstrap/observability_boostrap.go:86",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "OpenTelemetry exporter of the logs; the server sets none when it is empty"
     },
     {
@@ -6057,7 +6388,13 @@
       ],
       "required": false,
       "default_in": "backend/internal/bootstrap/observability_boostrap.go:147",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/bootstrap/observability_boostrap.go:147",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "OpenTelemetry exporter of the traces; the server sets none when it is empty. With otlp the browser traces are forwarded too"
     },
     {
@@ -6074,7 +6411,13 @@
       ],
       "required": false,
       "default_in": "backend/internal/bootstrap/observability_boostrap.go:191",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/internal/bootstrap/observability_boostrap.go:191",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "OpenTelemetry exporter of the metrics; the server sets none when it is empty"
     },
     {
@@ -6133,7 +6476,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose.yml:29",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6203,10 +6546,7 @@
         "prepares",
         "tests"
       ],
-      "read_in": [
-        "packages/tests/setup/kubernetes/cluster.sh:9",
-        "packages/tests/setup/kubernetes/up.sh:8"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6232,7 +6572,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose.yml:9",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6258,7 +6598,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose.yml:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6284,7 +6624,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose.yml:11",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6310,7 +6650,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose.yml:12",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6336,7 +6676,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose-postgres.yml:14",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6363,7 +6703,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose-postgres.yml:15",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6399,7 +6739,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose-postgres.yml:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6425,7 +6765,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose-s3.yml:13",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6446,7 +6786,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose-s3.yml:14",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6467,7 +6807,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose-s3.yml:15",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6488,7 +6828,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "packages/tests/setup/docker-compose-s3.yml:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6573,17 +6913,17 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".goreleaser.yaml:111",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": ".goreleaser.yaml:111",
           "how": "literal"
         }
       ],
-      "what": "Turns off the update check of syft while the SBOMs are written"
+      "what": "Turns off the update check of syft while the SBOMs are written. syft itself reads it."
     },
     {
       "name": "SYFT_CACHE_DIR",
@@ -6592,17 +6932,17 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".goreleaser.yaml:112",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": ".goreleaser.yaml:112",
           "how": "empty"
         }
       ],
-      "what": "Cache folder of syft; empty turns the cache off"
+      "what": "Cache folder of syft; empty turns the cache off. syft itself reads it."
     },
     {
       "name": "GITHUB_REF_NAME",

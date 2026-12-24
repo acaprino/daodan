@@ -2006,7 +2006,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/docs/vitest.config.ts:32",
           "how": "literal"
         }
@@ -2039,9 +2039,14 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/docs/vitest.config.ts:31",
           "how": "literal"
+        },
+        {
+          "at": "apps/docs/tests/agent-readiness.test.ts:416",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Deployment environment (production, preview, or development); controls canonical base URL, indexing headers, and PostHog capture. The template holds the list of the three choices, which env.ts refuses as it is: one must be kept."
@@ -2228,7 +2233,7 @@
       "default_in": "apps/docs/env.ts:40",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/docs/vitest.config.ts:33",
           "how": "literal"
         }
@@ -2366,8 +2371,18 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/docs/tests/agent-readiness.test.ts:96",
+          "how": "literal"
+        },
+        {
+          "at": "apps/docs/tests/agent-readiness.test.ts:120",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/docs/tests/agent-readiness.test.ts:160",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -2449,7 +2464,7 @@
       "default_in": "skills/heroui-react/scripts/get_component_docs.mjs:20",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "apps/docs/test_skills_scripts.mjs:117",
           "how": "variable"
         }

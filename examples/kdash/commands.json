@@ -3674,7 +3674,18 @@
         "src/event/events.rs:119"
       ],
       "default_in": "src/network/mod.rs:314",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src/event/events.rs:297",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "src/network/mod.rs:1574",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Path list of kubeconfig files; when unset kube-rs reads the default ~/.kube/config. kdash only reads it."
     },
     {
@@ -3706,7 +3717,18 @@
       ],
       "read_in": "src/network/mod.rs:381",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src/network/mod.rs:1066",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "src/network/mod.rs:1158",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Proxy URL applied to the kube-rs client, matched case-insensitively."
     },
     {
@@ -3796,7 +3818,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "scripts/uat/harness.py:126",
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -3805,7 +3827,7 @@
           "how": "literal"
         }
       ],
-      "what": "Terminal type the UAT harness gives the spawned kdash, xterm-256color."
+      "what": "Terminal type the UAT harness gives the spawned kdash, xterm-256color. No line of the project reads it; it is there for the terminal programs that kdash starts."
     },
     {
       "name": "KDASH_VERSION",
@@ -3968,12 +3990,7 @@
         "tests",
         "starts"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:72",
-        ".github/workflows/ci.yml:129",
-        "Makefile:26",
-        "Makefile:30"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -3997,7 +4014,7 @@
           "how": "literal"
         }
       ],
-      "what": "Cargo incremental compilation switch: 0 for coverage and clippy, 1 for make run."
+      "what": "Cargo incremental compilation switch: 0 for coverage and clippy, 1 for make run. cargo reads it."
     },
     {
       "name": "LLVM_PROFILE_FILE",
@@ -4009,7 +4026,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/ci.yml:73",
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4018,7 +4035,7 @@
           "how": "literal"
         }
       ],
-      "what": "Path pattern of the raw coverage profiles of the nightly run."
+      "what": "Path pattern of the raw coverage profiles of the nightly run. The LLVM profiling runtime in the test programs reads it."
     },
     {
       "name": "RUSTFLAGS",
@@ -4030,7 +4047,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/ci.yml:74",
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4039,7 +4056,7 @@
           "how": "literal"
         }
       ],
-      "what": "Compiler flags enabling coverage instrumentation and panic=abort for the nightly run."
+      "what": "Compiler flags enabling coverage instrumentation and panic=abort for the nightly run. cargo reads them."
     },
     {
       "name": "RUSTDOCFLAGS",
@@ -4051,7 +4068,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/ci.yml:75",
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4060,7 +4077,7 @@
           "how": "literal"
         }
       ],
-      "what": "Rustdoc flags of the nightly coverage run."
+      "what": "Rustdoc flags of the nightly coverage run. cargo reads them."
     },
     {
       "name": "RUST_BACKTRACE",
@@ -4073,10 +4090,7 @@
         "builds",
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/cicd-test.yml:13",
-        ".github/workflows/cd.yml:39"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4090,7 +4104,7 @@
           "how": "literal"
         }
       ],
-      "what": "Backtraces on panic in the release-matrix build and test jobs."
+      "what": "Backtraces on panic in the release-matrix build and test jobs. The Rust runtime reads it."
     },
     {
       "name": "DOCKER_BUILDKIT",
@@ -4102,7 +4116,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Makefile:42",
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4111,7 +4125,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns on BuildKit for make docker, needed by the cache mounts of Dockerfile:22."
+      "what": "Turns on BuildKit for make docker, needed by the cache mounts of Dockerfile:22. The docker command reads it."
     },
     {
       "name": "VERSION",
@@ -4500,13 +4514,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/publish-install-scripts-manual.yml:40",
-        ".github/workflows/publish-install-scripts-manual.yml:50",
-        ".github/workflows/publish-aur-manual.yml:150",
-        ".github/workflows/publish-homebrew-manual.yml:44",
-        ".github/workflows/publish-windows-packages-manual.yml:44"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4916,7 +4924,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:9",
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4925,7 +4933,7 @@
           "how": "literal"
         }
       ],
-      "what": "Author name cargo new needs in the builder image."
+      "what": "Author name cargo new needs in the builder image. cargo reads it."
     },
     {
       "name": "RUSTUP_TOOLCHAIN",
@@ -4937,7 +4945,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "deployment/aur/kdash-git/PKGBUILD:35",
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4946,7 +4954,7 @@
           "how": "literal"
         }
       ],
-      "what": "Toolchain of the build of the kdash-git package."
+      "what": "Toolchain of the build of the kdash-git package. rustup reads it."
     },
     {
       "name": "CARGO_TARGET_DIR",
@@ -4958,7 +4966,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "deployment/aur/kdash-git/PKGBUILD:36",
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4967,7 +4975,7 @@
           "how": "literal"
         }
       ],
-      "what": "Output folder of the build of the kdash-git package."
+      "what": "Output folder of the build of the kdash-git package. cargo reads it."
     },
     {
       "name": "CARGO_PKG_NAME",

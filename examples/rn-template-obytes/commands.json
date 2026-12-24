@@ -2041,7 +2041,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "docs/src/content/docs/getting-started/environment-vars-config.mdx:28",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2051,7 +2051,8 @@
           "how": "literal"
         }
       ],
-      "what": "Build-only secret variable present in the committed .env file and documented in environment-vars-config.mdx, not currently read by env.ts."
+      "what": "Build-only secret variable present in the committed .env file and documented in environment-vars-config.mdx; no file of the repository reads it, env.ts included.",
+      "documented_in": "docs/src/content/docs/getting-started/environment-vars-config.mdx:28"
     },
     {
       "name": "STRICT_ENV_VALIDATION",
@@ -2200,7 +2201,7 @@
         "prepares",
         "builds"
       ],
-      "read_in": ".github/actions/setup-jdk-generate-apk/action.yml:46",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2445,7 +2446,7 @@
         "obytesapp"
       ],
       "used_for": [],
-      "read_in": ".github/workflows/type-check.yml:48",
+      "read_in": null,
       "required": false,
       "feature": "PR review annotations for tsc errors",
       "default_in": null,
@@ -2515,7 +2516,7 @@
         "prepares",
         "builds"
       ],
-      "read_in": ".github/actions/setup-jdk-generate-apk/action.yml:48",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [

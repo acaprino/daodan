@@ -3783,47 +3783,47 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Clean.Architecture.Web/Properties/launchSettings.json:16",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "MinimalClean/src/MinimalClean.Architecture.Web/Properties/launchSettings.json:8",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "sample/src/NimblePros.SampleToDo.Web/Properties/launchSettings.json:16",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:10",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:10",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:10",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "src/Clean.Architecture.AspireHost/AppHost.cs:31",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs:30",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": ".vscode/launch.json:23",
           "how": "literal"
         },
@@ -3833,27 +3833,27 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:22",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:22",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "sample/src/NimblePros.SampleToDo.Web/Properties/launchSettings.json:23",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:22",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Clean.Architecture.Web/Properties/launchSettings.json:23",
           "how": "literal"
         }
@@ -3951,7 +3951,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "src/Clean.Architecture.AspireHost/AppHost.cs:30",
           "how": "reference"
         },
@@ -4066,7 +4066,7 @@
       ],
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs:31",
           "how": "reference"
         },
@@ -4158,32 +4158,32 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:11",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:11",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:11",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:23",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:23",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:23",
           "how": "literal"
         }
@@ -4211,32 +4211,32 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:12",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:12",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:12",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:24",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:24",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:24",
           "how": "literal"
         }
@@ -4264,32 +4264,32 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:13",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:13",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:13",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:25",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:25",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:25",
           "how": "literal"
         }
@@ -4303,11 +4303,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": [
-        ".github/workflows/cross-platform-build-test.yml:55",
-        ".github/workflows/cross-platform-build-test.yml:131",
-        ".github/workflows/cross-platform-build-test-minimal.yml:41"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4336,11 +4332,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": [
-        ".github/workflows/cross-platform-build-test.yml:55",
-        ".github/workflows/cross-platform-build-test.yml:131",
-        ".github/workflows/cross-platform-build-test-minimal.yml:41"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4960,6 +4952,54 @@
       ],
       "set_in": [],
       "what": "How many seconds the sample keeps a cached query result when the query names no cache profile."
+    },
+    {
+      "name": "Papercut__Smtp__Url",
+      "secret": false,
+      "units": [
+        "Clean.Architecture.Web",
+        "NimblePros.SampleToDo.Web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "code",
+          "at": "src/Clean.Architecture.AspireHost/AppHost.cs:32",
+          "how": "reference"
+        },
+        {
+          "where": "code",
+          "at": "sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:25",
+          "how": "reference"
+        }
+      ],
+      "what": "SMTP address of the Papercut container, which the AppHost passes to the Web project it starts. Nothing reads it: the e-mail sender uses the Mailserver section."
+    },
+    {
+      "name": "Papercut__Ui__Url",
+      "secret": false,
+      "units": [
+        "NimblePros.SampleToDo.Web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "code",
+          "at": "sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:26",
+          "how": "reference"
+        }
+      ],
+      "what": "Address of the web page of the Papercut container, which the AppHost of the sample passes to its Web project. Nothing reads it."
     }
   ],
   "logins": [
@@ -5031,8 +5071,8 @@
     {
       "class": "not_established",
       "unit": null,
-      "what": "Three variables are set and never read, so they are not in `environment`: Papercut__Smtp__Url and Papercut__Ui__Url, which the AppHosts pass to the Web project (src/Clean.Architecture.AspireHost/AppHost.cs:32, sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:25 and 26), and REPO_NAME, which the bug workflow exports (.github/workflows/repro-bug.yml:150).",
-      "why": "Searched by name in every tracked file: there is no read_in to cite."
+      "what": "REPO_NAME, which a step of the bug workflow exports for the steps after it (.github/workflows/repro-bug.yml:150), has no entry.",
+      "why": "It only goes from one step of the workflow to the next, and no later step reads it: searched by name in every tracked file."
     },
     {
       "class": "not_established",

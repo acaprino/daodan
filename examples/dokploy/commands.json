@@ -4283,7 +4283,7 @@
       "default_in": "packages/server/src/db/constants.ts:6",
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "packages/server/src/setup/postgres-setup.ts:13",
           "how": "literal"
         }
@@ -4305,9 +4305,14 @@
       "default_in": "packages/server/src/db/constants.ts:7",
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "packages/server/src/setup/postgres-setup.ts:14",
           "how": "literal"
+        },
+        {
+          "at": "packages/server/src/utils/databases/postgres.ts:41",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "PostgreSQL database name used with POSTGRES_PASSWORD_FILE (default dokploy). The local setup also gives it to the PostgreSQL service it creates."
@@ -4498,6 +4503,11 @@
           "where": "dockerfile",
           "at": "Dockerfile.cloud:28",
           "how": "literal"
+        },
+        {
+          "at": "apps/dokploy/__test__/traefik/server/update-server-config.test.ts:182",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Node runtime mode controlling Next.js dev mode, Traefik auto-init, and /etc/dokploy vs .docker base path. The production build of the web server writes the value of .env.production in the bundle (apps/dokploy/esbuild.config.ts:15)."
@@ -4549,7 +4559,18 @@
       "read_in": "packages/server/src/lib/auth-secret.ts:5",
       "required": false,
       "default_in": "packages/server/src/lib/auth-secret.ts:3",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "apps/dokploy/__test__/env/encryption.test.ts:102",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/dokploy/__test__/traefik/forward-auth.test.ts:291",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Signing and encryption key for Better Auth sessions and 2FA secrets (falls back to deprecated hardcoded legacy secret). It also supplies the fallback input for at-rest encryption when the dedicated setting is absent."
     },
     {
@@ -4611,7 +4632,13 @@
       "required": false,
       "feature": "at-rest encryption for stored provider secrets",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "apps/dokploy/__test__/env/encryption.test.ts:59",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Encryption key for sensitive provider credentials stored in PostgreSQL."
     },
     {
@@ -4804,12 +4831,12 @@
           "how": "literal"
         },
         {
-          "where": "deployment",
+          "where": "code",
           "at": "packages/server/src/setup/monitoring-setup.ts:81",
           "how": "variable"
         },
         {
-          "where": "deployment",
+          "where": "code",
           "how": "variable",
           "at": "packages/server/src/setup/monitoring-setup.ts:149"
         }
@@ -5142,6 +5169,21 @@
           "where": "template",
           "at": "apps/dokploy/.env.example:6",
           "how": "empty"
+        },
+        {
+          "at": "apps/dokploy/__test__/server/cloud-server-default-vpc.test.ts:21",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/dokploy/__test__/server/cloud-server-project.test.ts:21",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/dokploy/__test__/server/cloud-server-usage.test.ts:73",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "DigitalOcean API bearer token for provisioning managed cloud servers."
@@ -5164,6 +5206,16 @@
           "where": "template",
           "at": "apps/dokploy/.env.example:7",
           "how": "empty"
+        },
+        {
+          "at": "apps/dokploy/__test__/server/cloud-server-firewall.test.ts:295",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/dokploy/__test__/server/cloud-server-firewall.test.ts:302",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Optional maximum count of DigitalOcean droplets allowed."
@@ -5186,6 +5238,16 @@
           "where": "template",
           "at": "apps/dokploy/.env.example:8",
           "how": "empty"
+        },
+        {
+          "at": "apps/dokploy/__test__/server/cloud-server-project.test.ts:34",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/dokploy/__test__/server/cloud-server-project.test.ts:43",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "DigitalOcean project ID receiving newly provisioned cloud server droplets."
@@ -5455,7 +5517,13 @@
       "required": false,
       "feature": "disabling stdout JSON audit streaming in cloud mode",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "apps/dokploy/__test__/audit/audit-stream.test.ts:311",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Disables structured audit event output to stdout when set to true."
     },
     {
@@ -5824,12 +5892,12 @@
         "prepares",
         "starts"
       ],
-      "read_in": "packages/server/src/setup/postgres-setup.ts:15",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "packages/server/src/setup/postgres-setup.ts:15",
           "how": "literal"
         }
@@ -5951,7 +6019,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/server/src/setup/server-setup.ts:834",
           "how": "literal"
         }
@@ -5988,12 +6056,12 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/server/src/setup/server-setup.ts:844",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/server/src/utils/builders/railpack.ts:89",
           "how": "variable"
         }
@@ -6030,7 +6098,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/upgrade-integration-test.yml:141",
+      "read_in": null,
       "required": false,
       "feature": "installing without an address lookup",
       "default_in": null,
@@ -6159,14 +6227,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/create-pr.yml:46",
-        ".github/workflows/create-pr.yml:79",
-        ".github/workflows/dokploy.yml:220",
-        ".github/workflows/sync-openapi-docs.yml:50",
-        ".github/workflows/sync-openapi-docs.yml:87",
-        ".github/workflows/sync-openapi-docs.yml:121"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6420,7 +6481,13 @@
       "read_in": "packages/server/src/constants/index.ts:79",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/server/src/utils/sandbox/container.ts:110",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
       "what": "Home directory used by the server path selection."
     },
     {
@@ -6433,6 +6500,90 @@
       "default_in": null,
       "set_in": [],
       "what": "Marks the CI context in the real certificate reload test."
+    },
+    {
+      "name": "LEMON_SQUEEZY_API_KEY",
+      "secret": true,
+      "units": [
+        "@dokploy/api"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "apps/api/.env.example:1",
+          "how": "empty"
+        }
+      ],
+      "what": "Key of the Lemon Squeezy payment service in the template of apps/api. Nothing reads it."
+    },
+    {
+      "name": "LEMON_SQUEEZY_STORE_ID",
+      "secret": false,
+      "units": [
+        "@dokploy/api"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "apps/api/.env.example:2",
+          "how": "empty"
+        }
+      ],
+      "what": "Store of the Lemon Squeezy payment service in the template of apps/api. Nothing reads it."
+    },
+    {
+      "name": "INNGEST_EVENTS_RECEIVED_AFTER",
+      "secret": false,
+      "units": [
+        "@dokploy/api"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "apps/api/.env.example:9",
+          "how": "literal"
+        }
+      ],
+      "what": "Date from which GET /jobs should list the Inngest events, says the template, where the line is commented out. Nothing reads it."
+    },
+    {
+      "name": "INNGEST_JOBS_MAX_EVENTS",
+      "secret": false,
+      "units": [
+        "@dokploy/api"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "apps/api/.env.example:11",
+          "how": "literal"
+        }
+      ],
+      "what": "Most events GET /jobs should fetch, says the template, where the line is commented out. Nothing reads it: the code has a fixed limit (apps/api/src/service.ts:6)."
     }
   ],
   "logins": [
@@ -7004,12 +7155,6 @@
       "unit": "dokploy@apps/dokploy",
       "what": "Declared scripts db:seed (apps/dokploy/package.json:33 -> ./server/db/seed.ts) and manual-migration:run (apps/dokploy/package.json:23 -> migrate.ts) point to missing files",
       "why": "apps/dokploy/server/db/seed.ts and apps/dokploy/migrate.ts do not exist at this commit."
-    },
-    {
-      "class": "not_established",
-      "unit": "@dokploy/api",
-      "what": "Who sets LEMON_SQUEEZY_API_KEY, LEMON_SQUEEZY_STORE_ID, INNGEST_EVENTS_RECEIVED_AFTER and INNGEST_JOBS_MAX_EVENTS to use (apps/api/.env.example:1, 2, 9, 11)",
-      "why": "The template names them, but no source file at this commit reads them."
     },
     {
       "class": "not_established",

@@ -1647,6 +1647,16 @@
           "where": "docs",
           "at": "AGENTS.md:9",
           "how": "literal"
+        },
+        {
+          "at": "wger/tasks.py:209",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": "wger/tasks.py:213",
+          "where": "script",
+          "how": "literal"
         }
       ],
       "what": "Which settings Django loads; settings.main when unset."
@@ -1878,7 +1888,7 @@
       "default_in": "settings/main.py:101",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "wger/core/management/commands/generate-jwt-keys.py:79",
           "how": "reference"
         }
@@ -1900,7 +1910,7 @@
       "default_in": "settings/main.py:102",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "wger/core/management/commands/generate-jwt-keys.py:78",
           "how": "reference"
         }
@@ -1983,7 +1993,7 @@
       "default_in": "settings/main.py:128",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "wger/core/management/commands/generate-oidc-key.py:66",
           "how": "reference"
         }
@@ -3704,7 +3714,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "extras/open-food-facts/docker-compose.yml:9",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3714,7 +3724,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the temporary MongoDB."
+      "what": "User of the temporary MongoDB. The entrypoint of the mongo image reads it."
     },
     {
       "name": "MONGO_INITDB_ROOT_PASSWORD",
@@ -3723,7 +3733,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "extras/open-food-facts/docker-compose.yml:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3733,7 +3743,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the temporary MongoDB."
+      "what": "Password of the temporary MongoDB. The entrypoint of the mongo image reads it."
     },
     {
       "name": "ME_CONFIG_MONGODB_ADMINUSERNAME",
@@ -3742,7 +3752,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "extras/open-food-facts/docker-compose.yml:18",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3752,7 +3762,7 @@
           "how": "literal"
         }
       ],
-      "what": "User with which Mongo Express reads the database."
+      "what": "User with which Mongo Express reads the database. The mongo-express image reads it."
     },
     {
       "name": "ME_CONFIG_MONGODB_ADMINPASSWORD",
@@ -3761,7 +3771,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "extras/open-food-facts/docker-compose.yml:19",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3771,7 +3781,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password with which Mongo Express reads the database."
+      "what": "Password with which Mongo Express reads the database. The mongo-express image reads it."
     },
     {
       "name": "ME_CONFIG_MONGODB_URL",
@@ -3780,7 +3790,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "extras/open-food-facts/docker-compose.yml:20",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3790,7 +3800,7 @@
           "how": "literal"
         }
       ],
-      "what": "Address of the database for Mongo Express, with a password in it."
+      "what": "Address of the database for Mongo Express, with a password in it. The mongo-express image reads it."
     },
     {
       "name": "DOCKERHUB_USERNAME",
@@ -3938,9 +3948,9 @@
       "name": "RECAPTCHA_TESTING",
       "secret": false,
       "required": false,
-      "read_in": "wger/core/tests/base_testcase.py:161",
+      "read_in": null,
       "default_in": null,
-      "what": "Environment setting for the test process.",
+      "what": "Set by the base test case to skip the reCAPTCHA check. Nothing reads it: neither the project nor django-recaptcha 4.1.0, the version of the lockfile.",
       "used_for": [
         "tests"
       ],
@@ -3948,7 +3958,7 @@
       "set_in": [
         {
           "at": "wger/core/tests/base_testcase.py:161",
-          "where": "script",
+          "where": "test",
           "how": "literal"
         }
       ]

@@ -1041,7 +1041,7 @@
       "default_in": "src/services/user.ts:16",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "mise.toml:5",
           "how": "literal"
         },
@@ -1051,7 +1051,7 @@
           "how": "literal"
         },
         {
-          "where": "dockerfile",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:51",
           "how": "literal"
         },
@@ -1116,9 +1116,14 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/integration/printVersions.test.ts:18",
           "how": "literal"
+        },
+        {
+          "at": "tests/integration/printVersions.test.ts:14",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Switches on-the-fly dev Tailwind CSS route (non-production) and startup CLI tool version logging (production)."
@@ -1139,7 +1144,7 @@
       "default_in": "src/db/db.ts:53",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/preload.ts:10",
           "how": "reference"
         }
@@ -1349,7 +1354,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/preload.ts:34",
           "how": "literal"
         }
@@ -1370,7 +1375,13 @@
       "required": false,
       "feature": "extra FFmpeg input flags (e.g. hardware acceleration)",
       "default_in": "src/converters/ffmpeg.ts:902",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/converters/ffmpeg.test.ts:167",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Whitespace-split flags prepended before -i when spawning ffmpeg."
     },
     {
@@ -1389,8 +1400,13 @@
       "default_in": "src/converters/ffmpeg.ts:907",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "mise.toml:6",
+          "how": "literal"
+        },
+        {
+          "at": "tests/converters/ffmpeg.test.ts:153",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -1472,7 +1488,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:92",
+      "read_in": null,
       "required": false,
       "feature": "Calibre QtWebEngine conversions inside containers",
       "default_in": null,
@@ -1488,7 +1504,7 @@
           "how": "literal"
         }
       ],
-      "what": "Passes --no-sandbox to Chromium inside Calibre ebook-convert."
+      "what": "Passes --no-sandbox to the Chromium inside Calibre's ebook-convert. Qt WebEngine, which Calibre uses, reads it."
     },
     {
       "name": "CONVERTX_TEST_ROOT",
@@ -1508,7 +1524,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/preload.ts:11",
           "how": "reference"
         }

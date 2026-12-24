@@ -1400,13 +1400,9 @@
     },
     {
       "name": "MYSQL_DATABASE",
-      "read_in": [
-        "tests/compose.yml:7",
-        ".github/workflows/tests.yml:53",
-        ".github/workflows/tests.yml:96"
-      ],
+      "read_in": null,
       "default_in": null,
-      "what": "Database the MySQL and MariaDB containers create at their first start.",
+      "what": "Database the MySQL and MariaDB containers create at their first start. The images read it.",
       "units": [
         "gorm.io/gorm/tests"
       ],
@@ -1436,13 +1432,9 @@
     },
     {
       "name": "MYSQL_USER",
-      "read_in": [
-        "tests/compose.yml:8",
-        ".github/workflows/tests.yml:54",
-        ".github/workflows/tests.yml:97"
-      ],
+      "read_in": null,
       "default_in": null,
-      "what": "User the MySQL and MariaDB containers create for the tests.",
+      "what": "User the MySQL and MariaDB containers create for the tests. The images read it.",
       "units": [
         "gorm.io/gorm/tests"
       ],
@@ -1472,13 +1464,9 @@
     },
     {
       "name": "MYSQL_PASSWORD",
-      "read_in": [
-        "tests/compose.yml:9",
-        ".github/workflows/tests.yml:55",
-        ".github/workflows/tests.yml:98"
-      ],
+      "read_in": null,
       "default_in": null,
-      "what": "Password of the test user of the MySQL and MariaDB containers.",
+      "what": "Password of the test user of the MySQL and MariaDB containers. The images read it.",
       "units": [
         "gorm.io/gorm/tests"
       ],
@@ -1508,13 +1496,9 @@
     },
     {
       "name": "MYSQL_RANDOM_ROOT_PASSWORD",
-      "read_in": [
-        "tests/compose.yml:10",
-        ".github/workflows/tests.yml:56",
-        ".github/workflows/tests.yml:99"
-      ],
+      "read_in": null,
       "default_in": null,
-      "what": "Asks the MySQL and MariaDB containers for a random root password; a switch, not a password.",
+      "what": "Asks the MySQL and MariaDB containers for a random root password; a switch, not a password. The images read it.",
       "units": [
         "gorm.io/gorm/tests"
       ],
@@ -1544,12 +1528,9 @@
     },
     {
       "name": "POSTGRES_DB",
-      "read_in": [
-        "tests/compose.yml:17",
-        ".github/workflows/tests.yml:141"
-      ],
+      "read_in": null,
       "default_in": null,
-      "what": "Database the PostgreSQL container creates at its first start.",
+      "what": "Database the PostgreSQL container creates at its first start. The image reads it.",
       "units": [
         "gorm.io/gorm/tests"
       ],
@@ -1574,12 +1555,9 @@
     },
     {
       "name": "POSTGRES_USER",
-      "read_in": [
-        "tests/compose.yml:18",
-        ".github/workflows/tests.yml:140"
-      ],
+      "read_in": null,
       "default_in": null,
-      "what": "User the PostgreSQL container creates for the tests.",
+      "what": "User the PostgreSQL container creates for the tests. The image reads it.",
       "units": [
         "gorm.io/gorm/tests"
       ],
@@ -1604,12 +1582,9 @@
     },
     {
       "name": "POSTGRES_PASSWORD",
-      "read_in": [
-        "tests/compose.yml:19",
-        ".github/workflows/tests.yml:139"
-      ],
+      "read_in": null,
       "default_in": null,
-      "what": "Password of the test user of the PostgreSQL container.",
+      "what": "Password of the test user of the PostgreSQL container. The image reads it.",
       "units": [
         "gorm.io/gorm/tests"
       ],
@@ -1634,12 +1609,9 @@
     },
     {
       "name": "ACCEPT_EULA",
-      "read_in": [
-        "tests/compose.yml:26",
-        ".github/workflows/tests.yml:182"
-      ],
+      "read_in": null,
       "default_in": null,
-      "what": "Accepts the licence of the SQL Server image.",
+      "what": "Accepts the licence of the SQL Server image. The image reads it.",
       "units": [
         "gorm.io/gorm/tests"
       ],
@@ -1693,12 +1665,9 @@
     },
     {
       "name": "GS_PASSWORD",
-      "read_in": [
-        "tests/compose.yml:40",
-        ".github/workflows/tests.yml:257"
-      ],
+      "read_in": null,
       "default_in": null,
-      "what": "Password of the openGauss container; the tests sign in as gaussdb with it.",
+      "what": "Password of the openGauss container; the tests sign in as gaussdb with it. The image reads it.",
       "units": [
         "gorm.io/gorm/tests"
       ],
@@ -1723,11 +1692,9 @@
     },
     {
       "name": "GS_CLUSTER_NAME",
-      "read_in": [
-        "tests/compose.yml:41"
-      ],
+      "read_in": null,
       "default_in": null,
-      "what": "Cluster name given to the openGauss container.",
+      "what": "Cluster name given to the openGauss container. The image reads it.",
       "units": [
         "gorm.io/gorm/tests"
       ],
@@ -1747,11 +1714,9 @@
     },
     {
       "name": "PGDATA",
-      "read_in": [
-        "tests/compose.yml:42"
-      ],
+      "read_in": null,
       "default_in": null,
-      "what": "Data folder of the openGauss container.",
+      "what": "Data folder of the openGauss container. The image reads it.",
       "units": [
         "gorm.io/gorm/tests"
       ],
@@ -1771,16 +1736,9 @@
     },
     {
       "name": "TZ",
-      "read_in": [
-        "tests/compose.yml:16",
-        "tests/compose.yml:25",
-        "tests/compose.yml:39",
-        ".github/workflows/tests.yml:142",
-        ".github/workflows/tests.yml:181",
-        ".github/workflows/tests.yml:258"
-      ],
+      "read_in": null,
       "default_in": null,
-      "what": "Time zone of the PostgreSQL, SQL Server and openGauss containers.",
+      "what": "Time zone of the PostgreSQL, SQL Server and openGauss containers. The programs of the images read it.",
       "units": [
         "gorm.io/gorm/tests"
       ],
@@ -1825,7 +1783,7 @@
     },
     {
       "name": "SQLCMDPASSWORD",
-      "read_in": "tests/tests_all.sh:29",
+      "read_in": null,
       "default_in": null,
       "what": "Password sqlcmd uses to sign in as sa when the script prepares the arm64 SQL Server fixture.",
       "units": [
@@ -1887,11 +1845,7 @@
     },
     {
       "name": "ACTIONS_STEP_DEBUG",
-      "read_in": [
-        ".github/workflows/invalid_question.yml:16",
-        ".github/workflows/missing_playground.yml:16",
-        ".github/workflows/stale.yml:16"
-      ],
+      "read_in": null,
       "default_in": null,
       "what": "Asks GitHub Actions for debug output in the three jobs that close stale issues.",
       "units": [],

@@ -4303,7 +4303,9 @@
         ".github/workflows/build_linux_deb_arm64.yml:40",
         ".github/workflows/build_linux_deb_arm64.yml:58",
         ".github/workflows/build_linux_appimage_arm64.yml:43",
-        ".github/workflows/build_linux_rpm_x64.yml:60"
+        ".github/workflows/build_linux_rpm_x64.yml:60",
+        "cli/src/storage/mod.rs:71",
+        "cli/src/storage/config.rs:88"
       ],
       "required": false,
       "feature": "downloads folder when the system gives none",
@@ -4728,10 +4730,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/release.yml:92",
-        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/build_tool.dart:161"
-      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/build_tool.dart:161",
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4908,7 +4907,8 @@
       "read_in": [
         "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/util.dart:154",
         "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/rustup.dart:118",
-        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:10"
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:10",
+        ".github/workflows/build_linux_deb_arm64.yml:58"
       ],
       "required": false,
       "default_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/util.dart:154",
@@ -4917,6 +4917,11 @@
           "where": "ci",
           "at": ".github/workflows/build_linux_deb_arm64.yml:58",
           "how": "reference"
+        },
+        {
+          "at": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:12",
+          "where": "script",
+          "how": "variable"
         }
       ],
       "what": "Search path, where the build tool looks for rustup."
@@ -5311,6 +5316,11 @@
           "where": "script",
           "at": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:35",
           "how": "reference"
+        },
+        {
+          "at": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:165",
+          "where": "script",
+          "how": "reference"
         }
       ],
       "what": "Folder of the build tool itself, given by the native build."
@@ -5374,8 +5384,14 @@
       "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:188",
       "required": false,
       "default_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:188",
-      "set_in": [],
-      "what": "Extra flags of the Rust compiler, kept by the Android build."
+      "set_in": [
+        {
+          "at": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:160",
+          "where": "script",
+          "how": "variable"
+        }
+      ],
+      "what": "Extra flags of the Rust compiler. The Android build keeps those it receives, adds the folder of its libgcc workaround and gives them to cargo."
     },
     {
       "name": "PLATFORM_NAME",
@@ -5734,6 +5750,34 @@
       "default_in": null,
       "set_in": [],
       "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "COCOAPODS_DISABLE_STATS",
+      "secret": false,
+      "units": [
+        "app/ios",
+        "app/macos"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "app/ios/Podfile:5",
+          "where": "config",
+          "how": "literal"
+        },
+        {
+          "at": "app/macos/Podfile:4",
+          "where": "config",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns off the statistics that CocoaPods sends over the network, which slow the Flutter build. CocoaPods reads it."
     }
   ],
   "logins": [
@@ -6180,12 +6224,6 @@
       "unit": "build_tool",
       "what": "The Cargokit command precompile-binaries (packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/build_tool.dart:142), which publishes compiled libraries on GitHub Releases.",
       "why": "Vendored with the tool: no script or workflow calls it and no cargokit.yaml is tracked to configure it."
-    },
-    {
-      "class": "not_established",
-      "unit": "localsend_app",
-      "what": "COCOAPODS_DISABLE_STATS is not in the environment.",
-      "why": "The two Podfiles set it (app/ios/Podfile:5, app/macos/Podfile:4) and only CocoaPods reads it."
     }
   ]
 }

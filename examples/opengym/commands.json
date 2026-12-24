@@ -4475,6 +4475,16 @@
           "where": "ci",
           "at": ".gitlab-ci.yml:425",
           "how": "literal"
+        },
+        {
+          "at": "api/test/helpers.mjs:49",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "api/test/warmup.test.js:8",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Filesystem directory storing db.json, per-user state JSON files, media, coach data, and audit logs."
@@ -4969,7 +4979,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:79",
+      "read_in": null,
       "required": false,
       "feature": "remote HTTP MCP container",
       "default_in": null,
@@ -4985,7 +4995,7 @@
           "how": "literal"
         }
       ],
-      "what": "Docker Compose profile selector enabling optional services such as mcp."
+      "what": "Docker Compose profile selector enabling optional services such as mcp. Docker Compose itself reads it and starts the services whose profiles it lists."
     },
     {
       "name": "API_TARGET",
@@ -5073,6 +5083,86 @@
         {
           "where": "script",
           "at": "frontend/package.json:9",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/channel.test.js:6",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/health-sync.read.test.js:7",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/health-sync.test.js:6",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/live-activity.test.js:7",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/mobile.listener.test.js:18",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/mobile.remote-file.test.js:28",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/rest-alert.native.test.js:11",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/sound.test.js:209",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/system-bars.test.js:8",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/widget-logger.test.js:7",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/widgets.test.js:7",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/store/useStore.adopt-hold.test.jsx:17",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/store/useStore.media-backup.test.jsx:9",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/store/useStore.mobile-durable.test.jsx:11",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/store/useStore.mobile-remote.test.jsx:18",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/store/useStore.stale-sync-server.test.jsx:14",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -6327,6 +6417,11 @@
           "where": "template",
           "at": ".env.example:310",
           "how": "literal"
+        },
+        {
+          "at": "api/test/chatgpt-plan.test.js:10",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Enables the preview ChatGPT plan OAuth sign-in flow for AI Coach."
@@ -6347,7 +6442,18 @@
       "required": false,
       "feature": "deterministic AI Coach test fixture adapter",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "api/test/coach-limits.test.js:164",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "api/test/jobs.test.js:72",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Selects the in-repo deterministic fixture adapter when testing AI Coach flows."
     },
     {
@@ -7112,6 +7218,16 @@
           "where": "docs",
           "at": "mcp/README.md:40",
           "how": "literal"
+        },
+        {
+          "at": "mcp/test/log-workout.e2e.test.js:66",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "mcp/test/state.test.js:36",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Path to a local openGym data directory read directly by the stdio MCP server."
@@ -7139,6 +7255,21 @@
           "where": "docs",
           "at": "mcp/README.md:40",
           "how": "variable"
+        },
+        {
+          "at": "mcp/test/log-workout.e2e.test.js:67",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "mcp/test/state.test.js:37",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "mcp/test/write-tools.test.js:247",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "User profile ID selected by the stdio MCP server when multiple profiles exist in OPENGYM_DATA."
@@ -7521,7 +7652,13 @@
       "read_in": "frontend/src/lib/exercises.js:194",
       "required": false,
       "default_in": "frontend/src/lib/exercises.js:194",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "frontend/src/lib/media-prefetch.test.js:39",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Address, baked in at build time, from which the app loads the still pictures of the exercises."
     },
     {
@@ -7536,7 +7673,13 @@
       "read_in": "frontend/src/lib/exercises.js:195",
       "required": false,
       "default_in": "frontend/src/lib/exercises.js:195",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "frontend/src/lib/media-prefetch.test.js:40",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Address, baked in at build time, from which the app loads the exercise animations."
     },
     {
@@ -7565,6 +7708,21 @@
           "where": "docs",
           "at": "docs/APP_STORES.md:104",
           "how": "literal"
+        },
+        {
+          "at": "frontend/src/components/Animations.test.jsx:12",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/exercises.clip-ext.test.js:17",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/print-pictures.test.js:42",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Set to webp in the store builds: the animations are animated WebP files instead of MP4."
@@ -7591,6 +7749,11 @@
           "where": "docs",
           "at": "docs/APP_STORES.md:104",
           "how": "variable"
+        },
+        {
+          "at": "frontend/src/lib/print-pictures.test.js:41",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Size in pixels of the animations packed into an app build, 180 when unset."
@@ -7842,6 +8005,16 @@
           "where": "script",
           "at": "contrib/nix/frontend.nix:30",
           "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/season-clock.build.test.js:12",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/season-clock.build.test.js:17",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Node mode read by libraries and by Vite. The images and the Nix packages set it to production."
@@ -8085,6 +8258,46 @@
           "where": "ci",
           "at": ".github/workflows/audit.yml:94",
           "how": "reference"
+        },
+        {
+          "at": "frontend/src/lib/import-apps.test.js:9",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "frontend/src/lib/seasonal.test.js:21",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/streak.test.js:103",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "frontend/src/lib/voice.test.js:122",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "frontend/src/lib/voice.test.js:126",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "frontend/src/lib/wrapped.test.js:25",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "frontend/src/lib/wrapped.test.js:43",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "mcp/test/tools.test.js:950",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Time zone of the test process, which the scheduled audit changes."
@@ -8814,14 +9027,15 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "scripts/android/gym-reminder-emulator.sh:7",
-        "scripts/android/gym-reminder-approach-emulator.sh:4"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Device that adb talks to, read by adb itself."
+      "what": "Device that adb talks to, read by adb itself.",
+      "documented_in": [
+        "scripts/android/gym-reminder-emulator.sh:7",
+        "scripts/android/gym-reminder-approach-emulator.sh:4"
+      ]
     },
     {
       "name": "OPENGYM_DATA_DIR",
@@ -9536,7 +9750,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".gitlab-ci.yml:769",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -9557,7 +9771,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".gitlab-ci.yml:769",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -9578,7 +9792,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".gitlab-ci.yml:769",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9588,7 +9802,7 @@
           "how": "literal"
         }
       ],
-      "what": "Folder of the vulnerability database of Trivy, kept between the jobs."
+      "what": "Folder of the vulnerability database of Trivy, kept between the jobs. Trivy itself reads it."
     },
     {
       "name": "TRIVY_NO_PROGRESS",
@@ -9599,7 +9813,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".gitlab-ci.yml:769",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9609,7 +9823,7 @@
           "how": "literal"
         }
       ],
-      "what": "Hides the progress bars of Trivy in the job log."
+      "what": "Hides the progress bars of Trivy in the job log. Trivy itself reads it."
     },
     {
       "name": "RENOVATE_PLATFORM",
@@ -9620,7 +9834,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".gitlab-ci.yml:930",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9641,7 +9855,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".gitlab-ci.yml:930",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9651,7 +9865,7 @@
           "how": "reference"
         }
       ],
-      "what": "Address of the GitLab interface that Renovate calls."
+      "what": "Address of the GitLab interface that Renovate calls. Renovate itself reads it."
     },
     {
       "name": "RENOVATE_AUTODISCOVER",
@@ -9662,7 +9876,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".gitlab-ci.yml:930",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9672,7 +9886,7 @@
           "how": "literal"
         }
       ],
-      "what": "Keeps Renovate from looking for other projects."
+      "what": "Keeps Renovate from looking for other projects. Renovate itself reads it."
     },
     {
       "name": "RENOVATE_REPOSITORIES",
@@ -9683,7 +9897,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".gitlab-ci.yml:930",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9693,7 +9907,7 @@
           "how": "reference"
         }
       ],
-      "what": "The project that Renovate updates."
+      "what": "The project that Renovate updates. Renovate itself reads it."
     },
     {
       "name": "RENOVATE_ONBOARDING",
@@ -9704,7 +9918,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".gitlab-ci.yml:930",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9714,7 +9928,7 @@
           "how": "literal"
         }
       ],
-      "what": "Keeps Renovate from proposing a first configuration."
+      "what": "Keeps Renovate from proposing a first configuration. Renovate itself reads it."
     },
     {
       "name": "RENOVATE_REQUIRE_CONFIG",
@@ -9725,7 +9939,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".gitlab-ci.yml:930",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9735,7 +9949,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes Renovate stop when the project has no configuration of its own."
+      "what": "Makes Renovate stop when the project has no configuration of its own. Renovate itself reads it."
     },
     {
       "name": "LOG_LEVEL",
@@ -9746,7 +9960,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".gitlab-ci.yml:930",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9756,7 +9970,7 @@
           "how": "literal"
         }
       ],
-      "what": "Detail of the log of the Renovate job."
+      "what": "Detail of the log of the Renovate job. Renovate itself reads it."
     },
     {
       "name": "DOCKER_HOST",
@@ -9768,10 +9982,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".gitlab-ci.yml:346",
-        ".gitlab-ci.yml:395"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9793,10 +10004,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".gitlab-ci.yml:346",
-        ".gitlab-ci.yml:395"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9806,7 +10014,7 @@
           "how": "literal"
         }
       ],
-      "what": "Folder in which the Docker service of the GitLab jobs writes its certificates."
+      "what": "Folder in which the Docker service of the GitLab jobs writes its certificates. The program of the Docker-in-Docker image reads it."
     },
     {
       "name": "DOCKER_TLS_VERIFY",
@@ -9818,10 +10026,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".gitlab-ci.yml:346",
-        ".gitlab-ci.yml:395"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9831,7 +10036,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes the docker command check the certificate of the Docker service."
+      "what": "Makes the docker command check the certificate of the Docker service. The docker command reads it."
     },
     {
       "name": "DOCKER_CERT_PATH",
@@ -9843,10 +10048,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".gitlab-ci.yml:346",
-        ".gitlab-ci.yml:395"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9889,7 +10091,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".gitlab-ci.yml:548",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9911,10 +10113,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/audit.yml:128",
-        ".github/workflows/audit.yml:134"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9936,10 +10135,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/audit.yml:128",
-        ".github/workflows/audit.yml:134"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9949,7 +10145,7 @@
           "how": "literal"
         }
       ],
-      "what": "Lets faketime move only the wall clock, so that the timers keep their pace."
+      "what": "Lets faketime move only the wall clock, so that the timers keep their pace. The preloaded faketime library reads it."
     },
     {
       "name": "GITHUB_STEP_SUMMARY",

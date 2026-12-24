@@ -1738,7 +1738,7 @@
           "at": ".github/workflows/test.yml:28"
         },
         {
-          "where": "script",
+          "where": "config",
           "how": "literal",
           "at": ".goreleaser.yml:14"
         }
@@ -1980,7 +1980,7 @@
           "at": "README.md:276"
         },
         {
-          "where": "script",
+          "where": "code",
           "how": "reference",
           "at": "internal/view/exec.go:225"
         }
@@ -2036,6 +2036,13 @@
       "used_for": [
         "starts",
         "debug"
+      ],
+      "set_in": [
+        {
+          "at": "internal/config/files_int_test.go:26",
+          "where": "test",
+          "how": "variable"
+        }
       ]
     },
     {
@@ -2055,6 +2062,18 @@
       "used_for": [
         "starts",
         "debug"
+      ],
+      "set_in": [
+        {
+          "at": "internal/config/files_int_test.go:28",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "internal/config/files_test.go:50",
+          "where": "test",
+          "how": "variable"
+        }
       ]
     },
     {
@@ -2074,6 +2093,13 @@
       "used_for": [
         "starts",
         "debug"
+      ],
+      "set_in": [
+        {
+          "at": "internal/config/files_int_test.go:29",
+          "where": "test",
+          "how": "variable"
+        }
       ]
     },
     {
@@ -2123,6 +2149,13 @@
       "used_for": [
         "starts",
         "tests"
+      ],
+      "set_in": [
+        {
+          "at": "internal/client/switch_context_test.go:98",
+          "where": "test",
+          "how": "variable"
+        }
       ]
     },
     {
@@ -2429,12 +2462,10 @@
     },
     {
       "name": "GOOS",
-      "what": "Target system of go build in the image build.",
+      "what": "Target system of go build in the image build. The go command reads it.",
       "secret": false,
       "required": false,
-      "read_in": [
-        "Dockerfile:17"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "github.com/derailed/k9s"
@@ -2452,12 +2483,10 @@
     },
     {
       "name": "GOARCH",
-      "what": "Target architecture of go build in the image build.",
+      "what": "Target architecture of go build in the image build. The go command reads it.",
       "secret": false,
       "required": false,
-      "read_in": [
-        "Dockerfile:17"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "github.com/derailed/k9s"

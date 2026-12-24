@@ -1578,7 +1578,18 @@
       ],
       "secret": false,
       "required": false,
-      "set_in": []
+      "set_in": [
+        {
+          "at": "internal/config/parser_test.go:63",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "internal/config/parser_test.go:264",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "XDG_CONFIG_HOME",
@@ -1595,7 +1606,13 @@
       ],
       "secret": false,
       "required": false,
-      "set_in": []
+      "set_in": [
+        {
+          "at": "internal/config/parser_test.go:59",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "XDG_STATE_HOME",
@@ -1687,7 +1704,18 @@
       ],
       "secret": false,
       "required": false,
-      "set_in": []
+      "set_in": [
+        {
+          "at": "internal/shell/shell_test.go:12",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "internal/shell/shell_test.go:25",
+          "where": "test",
+          "how": "empty"
+        }
+      ]
     },
     {
       "name": "COMSPEC",
@@ -1703,11 +1731,17 @@
       ],
       "secret": false,
       "required": false,
-      "set_in": []
+      "set_in": [
+        {
+          "at": "internal/shell/shell_test.go:13",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "HOST",
-      "read_in": "docs/Dockerfile:20",
+      "read_in": null,
       "default_in": null,
       "what": "Bind address of the packaged documentation server. The Node adapter of Astro reads it, outside the checkout.",
       "units": [
@@ -1728,7 +1762,7 @@
     },
     {
       "name": "PORT",
-      "read_in": "docs/Dockerfile:21",
+      "read_in": null,
       "default_in": null,
       "what": "Port of the packaged documentation server. The Node adapter of Astro reads it, outside the checkout.",
       "units": [
@@ -2047,13 +2081,19 @@
       ],
       "secret": false,
       "required": false,
-      "set_in": []
+      "set_in": [
+        {
+          "at": "internal/tui/components/section/section_test.go:24",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "DEBUG",
-      "read_in": "Taskfile.yaml:43",
+      "read_in": null,
       "default_in": null,
-      "what": "Set by the debug and profile tasks. The code that read it is commented out (internal/tui/ui_test.go:74), so it has no effect at this commit.",
+      "what": "Set by the debug and profile tasks. Nothing reads it at this commit: the code that did is commented out (internal/tui/ui_test.go:74), so it has no effect.",
       "units": [
         "github.com/dlvhdr/gh-dash/v4"
       ],
@@ -2087,9 +2127,9 @@
     },
     {
       "name": "CGO_ENABLED",
-      "read_in": ".goreleaser.yaml:17",
+      "read_in": null,
       "default_in": null,
-      "what": "Turns cgo off in the release build.",
+      "what": "Turns cgo off in the release build. The go command reads it.",
       "units": [
         "github.com/dlvhdr/gh-dash/v4"
       ],
@@ -2100,7 +2140,7 @@
       "required": false,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "how": "literal",
           "at": ".goreleaser.yaml:17"
         }
@@ -2108,9 +2148,9 @@
     },
     {
       "name": "GOPROXY",
-      "read_in": ".goreleaser.yaml:10",
+      "read_in": null,
       "default_in": null,
-      "what": "Module proxy of the release build.",
+      "what": "Module proxy of the release build. The go command reads it.",
       "units": [
         "github.com/dlvhdr/gh-dash/v4"
       ],
@@ -2121,7 +2161,7 @@
       "required": false,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "how": "literal",
           "at": ".goreleaser.yaml:10"
         }
@@ -2129,9 +2169,9 @@
     },
     {
       "name": "GOSUMDB",
-      "read_in": ".goreleaser.yaml:11",
+      "read_in": null,
       "default_in": null,
-      "what": "Checksum database of the release build.",
+      "what": "Checksum database of the release build. The go command reads it.",
       "units": [
         "github.com/dlvhdr/gh-dash/v4"
       ],
@@ -2142,7 +2182,7 @@
       "required": false,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "how": "literal",
           "at": ".goreleaser.yaml:11"
         }
@@ -2150,9 +2190,9 @@
     },
     {
       "name": "GOPRIVATE",
-      "read_in": ".goreleaser.yaml:12",
+      "read_in": null,
       "default_in": null,
-      "what": "Modules that the release build takes without the proxy: the project itself.",
+      "what": "Modules that the release build takes without the proxy: the project itself. The go command reads it.",
       "units": [
         "github.com/dlvhdr/gh-dash/v4"
       ],
@@ -2163,7 +2203,7 @@
       "required": false,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "how": "literal",
           "at": ".goreleaser.yaml:12"
         }
@@ -2171,9 +2211,9 @@
     },
     {
       "name": "GOPATH",
-      "read_in": "devbox.json:4",
+      "read_in": null,
       "default_in": null,
-      "what": "Go folder of the devbox shell, inside .devbox.",
+      "what": "Go folder of the devbox shell, inside .devbox. The go command reads it.",
       "units": [
         "github.com/dlvhdr/gh-dash/v4"
       ],
@@ -2184,7 +2224,7 @@
       "required": false,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "how": "literal",
           "at": "devbox.json:4"
         }
@@ -2216,9 +2256,9 @@
     },
     {
       "name": "DEVBOX_COREPACK_ENABLED",
-      "read_in": "docs/devbox.json:4",
+      "read_in": null,
       "default_in": null,
-      "what": "Makes the devbox shell of the docs provide pnpm through corepack.",
+      "what": "Makes the devbox shell of the docs provide pnpm through corepack. Devbox reads it.",
       "units": [
         "docs"
       ],
@@ -2229,7 +2269,7 @@
       "required": false,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "how": "literal",
           "at": "docs/devbox.json:4"
         }

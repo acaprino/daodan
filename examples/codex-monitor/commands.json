@@ -2203,9 +2203,19 @@
       "default_in": "src-tauri/src/codex/home.rs:19",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "src-tauri/src/backend/app_server.rs:767",
           "how": "reference"
+        },
+        {
+          "at": "src-tauri/src/codex/home.rs:205",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "src-tauri/src/codex/home.rs:211",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Folder of the Codex CLI with config.toml, auth.json, agents, prompts and sessions; ~/.codex without it. A ~, $NAME or %NAME% inside the value is expanded, and the app passes the folder on to the codex process it starts."
@@ -2254,7 +2264,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "package.json:13",
+      "read_in": null,
       "required": false,
       "feature": "disable binary stripping during Linux AppImage bundling",
       "default_in": null,
@@ -2278,12 +2288,7 @@
         "tests",
         "release"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:94",
-        ".github/workflows/release.yml:272",
-        "flake.nix:74",
-        "flake.nix:114"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "LLVM libclang lookup for bindgen/whisper-rs on Windows and Nix",
       "default_in": null,
@@ -2409,7 +2414,13 @@
       "required": false,
       "feature": "NVIDIA PRIME WebKitGTK rendering workaround on Linux",
       "default_in": "src-tauri/src/lib.rs:75",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src-tauri/src/lib.rs:75",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "Controls NVIDIA PRIME render offload on Linux; defaults to 1 if unset."
     },
     {
@@ -2425,7 +2436,13 @@
       "required": false,
       "feature": "Wayland + NVIDIA WebKitGTK DMA-BUF workaround on Linux",
       "default_in": "src-tauri/src/lib.rs:84",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src-tauri/src/lib.rs:84",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "Disables WebKitGTK DMA-BUF renderer on Wayland NVIDIA systems when unset."
     },
     {
@@ -2441,7 +2458,13 @@
       "required": false,
       "feature": "X11 WebKitGTK blank-render workaround on Linux",
       "default_in": "src-tauri/src/lib.rs:90",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src-tauri/src/lib.rs:90",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "Disables WebKitGTK compositing mode on X11 when unset."
     },
     {
@@ -2454,32 +2477,32 @@
         "starts",
         "debug"
       ],
-      "read_in": "src-tauri/gen/apple/project.yml:22",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src-tauri/gen/apple/project.yml:22",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src-tauri/gen/apple/project.yml:62",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src-tauri/gen/apple/codex-monitor.xcodeproj/xcshareddata/xcschemes/codex-monitor_iOS.xcscheme:41",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src-tauri/gen/apple/codex-monitor.xcodeproj/xcshareddata/xcschemes/codex-monitor_iOS.xcscheme:76",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src-tauri/gen/apple/codex-monitor.xcodeproj/xcshareddata/xcschemes/codex-monitor_iOS.xcscheme:105",
           "how": "literal"
         }
@@ -2496,32 +2519,32 @@
         "starts",
         "debug"
       ],
-      "read_in": "src-tauri/gen/apple/project.yml:23",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src-tauri/gen/apple/project.yml:23",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src-tauri/gen/apple/project.yml:63",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src-tauri/gen/apple/codex-monitor.xcodeproj/xcshareddata/xcschemes/codex-monitor_iOS.xcscheme:46",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src-tauri/gen/apple/codex-monitor.xcodeproj/xcshareddata/xcschemes/codex-monitor_iOS.xcscheme:81",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src-tauri/gen/apple/codex-monitor.xcodeproj/xcshareddata/xcschemes/codex-monitor_iOS.xcscheme:110",
           "how": "literal"
         }
@@ -3338,7 +3361,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yml:145",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3394,12 +3417,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "src-tauri/src/backend/app_server.rs:695",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "src-tauri/src/shared/git_core.rs:26",
           "how": "reference"
         }
@@ -3445,7 +3468,23 @@
       ],
       "required": false,
       "default_in": "src-tauri/src/codex/home.rs:157",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src-tauri/src/codex/home.rs:223",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "src-tauri/src/shared/workspaces_core/helpers.rs:214",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "src-tauri/src/shared/workspaces_core/helpers.rs:222",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Home folder, under which the program finds ~/.codex, the data folder of the daemon and the tools of the person; the release writes the updater key there."
     },
     {
@@ -3483,7 +3522,18 @@
       ],
       "required": false,
       "default_in": "src-tauri/src/bin/codex_monitor_daemonctl.rs:268",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src-tauri/src/codex/home.rs:226",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "src-tauri/src/codex/home.rs:252",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Roaming data folder of Windows: daemonctl finds settings.json in it, and the app looks there for a codex installed with npm."
     },
     {
@@ -3623,7 +3673,7 @@
       "default_in": "src-tauri/src/terminal.rs:95",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "src-tauri/src/terminal.rs:238",
           "how": "reference"
         }
@@ -3644,7 +3694,7 @@
       "default_in": "src-tauri/src/terminal.rs:95",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "src-tauri/src/terminal.rs:237",
           "how": "reference"
         }
@@ -3665,12 +3715,12 @@
       "default_in": "src-tauri/src/tailscale/mod.rs:34",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "src-tauri/src/tailscale/mod.rs:35",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "src-tauri/src/terminal.rs:235",
           "how": "literal"
         }
@@ -3736,7 +3786,10 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "flake.nix:72",
+      "read_in": [
+        "src-tauri/build.rs:2",
+        "src-tauri/src/lib.rs:309"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3757,7 +3810,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "flake.nix:112",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3801,7 +3854,7 @@
         "prepares",
         "starts"
       ],
-      "read_in": "flake.nix:116",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3811,7 +3864,7 @@
           "how": "reference"
         }
       ],
-      "what": "Folder of the glib-networking modules in the Nix shell on Linux."
+      "what": "Folder of the glib-networking modules in the Nix shell on Linux. GLib reads it."
     },
     {
       "name": "PLATFORM_DISPLAY_NAME",

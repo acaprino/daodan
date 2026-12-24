@@ -2957,6 +2957,16 @@
           "where": "deployment",
           "at": "nix/module.nix:255",
           "how": "literal"
+        },
+        {
+          "at": "elixir/test/config/runtime_test.exs:25",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "elixir/test/config/runtime_test.exs:33",
+          "where": "test",
+          "how": "empty"
         }
       ],
       "what": "Directory containing the local PostgreSQL Unix socket instead of connecting over TCP."
@@ -3088,7 +3098,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "website/docs/installation/docker.md:49",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3096,9 +3106,19 @@
           "where": "docs",
           "at": "website/docs/installation/docker.md:49",
           "how": "literal"
+        },
+        {
+          "at": "website/docs/advanced_guides/apache.md:56",
+          "where": "docs",
+          "how": "variable"
+        },
+        {
+          "at": "website/docs/advanced_guides/traefik.md:63",
+          "where": "docs",
+          "how": "variable"
         }
       ],
-      "what": "PostgreSQL superuser created by the official postgres Docker container."
+      "what": "PostgreSQL superuser created by the official postgres Docker container. The image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -3108,10 +3128,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/elixir_test.yml:31",
-        "website/docs/installation/docker.md:50"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3124,6 +3141,16 @@
           "where": "docs",
           "at": "website/docs/installation/docker.md:50",
           "how": "literal"
+        },
+        {
+          "at": "website/docs/advanced_guides/apache.md:57",
+          "where": "docs",
+          "how": "variable"
+        },
+        {
+          "at": "website/docs/advanced_guides/traefik.md:64",
+          "where": "docs",
+          "how": "variable"
         }
       ],
       "what": "Password of the official postgres image, in the service of the CI tests and in the documented Compose stack; the image, outside the repository, reads it."
@@ -3135,7 +3162,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "website/docs/installation/docker.md:51",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3143,9 +3170,19 @@
           "where": "docs",
           "at": "website/docs/installation/docker.md:51",
           "how": "literal"
+        },
+        {
+          "at": "website/docs/advanced_guides/apache.md:58",
+          "where": "docs",
+          "how": "variable"
+        },
+        {
+          "at": "website/docs/advanced_guides/traefik.md:65",
+          "where": "docs",
+          "how": "variable"
         }
       ],
-      "what": "Initial database created by the official postgres Docker container."
+      "what": "Initial database created by the official postgres Docker container. The image reads it."
     },
     {
       "name": "PORT",
@@ -3781,10 +3818,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": [
-        "nix/flake-modules/devenv.nix:82",
-        "nix/flake-modules/formatter.nix:101"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3797,9 +3831,23 @@
           "where": "script",
           "at": "nix/flake-modules/formatter.nix:174",
           "how": "literal"
+        },
+        {
+          "at": "nix/flake-modules/formatter.nix:101",
+          "where": "config",
+          "how": "literal"
+        },
+        {
+          "at": "treefmt.toml:65",
+          "where": "config",
+          "how": "literal"
         }
       ],
-      "what": "Path to elixir/mix.exs when invoking Mix from the repository root."
+      "what": "Path to elixir/mix.exs when Mix is invoked from the repository root. Mix reads it.",
+      "documented_in": [
+        "elixir/mix.exs:10",
+        ".formatter.exs:3"
+      ]
     },
     {
       "name": "MIX_REBAR3",
@@ -3812,10 +3860,7 @@
         "prepares",
         "builds"
       ],
-      "read_in": [
-        "nix/flake-modules/devenv.nix:81",
-        "nix/flake-modules/formatter.nix:168"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3830,7 +3875,8 @@
           "how": "reference"
         }
       ],
-      "what": "Pinned rebar3 executable path set by Nix devenv and lint scripts."
+      "what": "Path of the pinned rebar3 executable, set by the Nix devenv shell and by the lint script. Mix reads it.",
+      "documented_in": "nix/flake-modules/formatter.nix:160"
     },
     {
       "name": "RELEASE_COOKIE",
@@ -3902,7 +3948,7 @@
       "default_in": "elixir/assets/scripts/build.js:9",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "elixir/config/dev.exs:11",
           "how": "literal"
         }
@@ -3971,6 +4017,11 @@
         {
           "where": "docs",
           "at": "website/docs/configuration/api.md:56",
+          "how": "literal"
+        },
+        {
+          "at": "elixir/test/tesla_api/auth/refresh_test.exs:160",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -4130,7 +4181,28 @@
       "required": false,
       "feature": "self-hosted Nominatim geocoder",
       "default_in": "elixir/lib/teslamate/locations/geocoder.ex:4",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "elixir/test/teslamate/http_test.exs:43",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "elixir/test/teslamate/http_test.exs:54",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "elixir/test/teslamate/locations/geocoder_test.exs:49",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "elixir/test/teslamate/locations/geocoder_test.exs:80",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Custom Nominatim base URL overriding https://nominatim.openstreetmap.org."
     },
     {
@@ -4146,7 +4218,13 @@
       "required": false,
       "feature": "HTTP proxy for Nominatim requests",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "elixir/test/teslamate/http_test.exs:23",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Optional HTTP proxy URI (http://host:port) for Nominatim geocoding requests."
     },
     {
@@ -4278,7 +4356,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:20",
+      "read_in": null,
       "required": false,
       "default_in": "grafana/Dockerfile:20",
       "set_in": [
@@ -4291,9 +4369,14 @@
           "where": "docs",
           "at": "website/docs/advanced_guides/traefik.md:78",
           "how": "variable"
+        },
+        {
+          "at": "website/docs/advanced_guides/apache.md:71",
+          "where": "docs",
+          "how": "variable"
         }
       ],
-      "what": "Default Grafana administrator username (admin)."
+      "what": "Default Grafana administrator username (admin). Set by the image, read by Grafana."
     },
     {
       "name": "GF_SECURITY_ADMIN_PASSWORD",
@@ -4304,7 +4387,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:19",
+      "read_in": null,
       "required": false,
       "default_in": "grafana/Dockerfile:19",
       "set_in": [
@@ -4317,9 +4400,14 @@
           "where": "docs",
           "at": "website/docs/advanced_guides/traefik.md:79",
           "how": "variable"
+        },
+        {
+          "at": "website/docs/advanced_guides/apache.md:72",
+          "where": "docs",
+          "how": "variable"
         }
       ],
-      "what": "Default Grafana administrator password seeded in the Grafana container image."
+      "what": "Default Grafana administrator password seeded in the Grafana container image. Read by Grafana."
     },
     {
       "name": "URL",
@@ -4660,10 +4748,7 @@
       "secret": true,
       "units": [],
       "used_for": [],
-      "read_in": [
-        ".github/workflows/cleanup_caches.yml:42",
-        ".github/workflows/cleanup_largest_caches.yml:26"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4678,7 +4763,7 @@
           "how": "secret"
         }
       ],
-      "what": "The token of the run, for the gh commands that list and delete Actions caches. Used by maintenance workflows, outside every command kind."
+      "what": "The token of the run, for the gh commands that list and delete Actions caches. Used by maintenance workflows, outside every command kind. The gh command reads it itself."
     },
     {
       "name": "GH_TOKEN_FOR_UPDATES",
@@ -4779,7 +4864,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/actions/build/action.yml:55",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4800,7 +4885,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "website/README.md:30",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4821,7 +4906,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "website/README.md:30",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4842,7 +4927,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "website/docs/installation/unsupported/debian.md:187",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5100,10 +5185,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "website/docs/advanced_guides/traefik.md:77",
-        "website/docs/advanced_guides/apache.md:70"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5129,7 +5211,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:13",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5150,7 +5232,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:14",
+      "read_in": null,
       "required": false,
       "default_in": "grafana/Dockerfile:14",
       "set_in": [
@@ -5171,7 +5253,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:15",
+      "read_in": null,
       "required": false,
       "default_in": "grafana/Dockerfile:15",
       "set_in": [
@@ -5192,7 +5274,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:16",
+      "read_in": null,
       "required": false,
       "default_in": "grafana/Dockerfile:16",
       "set_in": [
@@ -5213,7 +5295,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:17",
+      "read_in": null,
       "required": false,
       "default_in": "grafana/Dockerfile:17",
       "set_in": [
@@ -5225,6 +5307,11 @@
         {
           "where": "docs",
           "at": "website/docs/advanced_guides/traefik.md:80",
+          "how": "literal"
+        },
+        {
+          "at": "website/docs/advanced_guides/apache.md:74",
+          "where": "docs",
           "how": "literal"
         }
       ],
@@ -5239,7 +5326,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:18",
+      "read_in": null,
       "required": false,
       "default_in": "grafana/Dockerfile:18",
       "set_in": [
@@ -5265,7 +5352,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:21",
+      "read_in": null,
       "required": false,
       "default_in": "grafana/Dockerfile:21",
       "set_in": [
@@ -5286,7 +5373,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:22",
+      "read_in": null,
       "required": false,
       "default_in": "grafana/Dockerfile:22",
       "set_in": [
@@ -5307,7 +5394,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:23",
+      "read_in": null,
       "required": false,
       "default_in": "grafana/Dockerfile:23",
       "set_in": [
@@ -5328,7 +5415,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:24",
+      "read_in": null,
       "required": false,
       "default_in": "grafana/Dockerfile:24",
       "set_in": [
@@ -5349,7 +5436,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:25",
+      "read_in": null,
       "required": false,
       "default_in": "grafana/Dockerfile:25",
       "set_in": [
@@ -5370,7 +5457,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:26",
+      "read_in": null,
       "required": false,
       "default_in": "grafana/Dockerfile:26",
       "set_in": [
@@ -5391,7 +5478,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:27",
+      "read_in": null,
       "required": false,
       "default_in": "grafana/Dockerfile:27",
       "set_in": [
@@ -5412,7 +5499,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:28",
+      "read_in": null,
       "required": false,
       "default_in": "grafana/Dockerfile:28",
       "set_in": [
@@ -5433,7 +5520,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:29",
+      "read_in": null,
       "required": false,
       "default_in": "grafana/Dockerfile:29",
       "set_in": [
@@ -5454,7 +5541,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:30",
+      "read_in": null,
       "required": false,
       "default_in": "grafana/Dockerfile:30",
       "set_in": [
@@ -5475,7 +5562,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:31",
+      "read_in": null,
       "required": false,
       "default_in": "grafana/Dockerfile:31",
       "set_in": [
@@ -5496,7 +5583,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:32",
+      "read_in": null,
       "required": false,
       "default_in": "grafana/Dockerfile:32",
       "set_in": [
@@ -5517,7 +5604,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:33",
+      "read_in": null,
       "required": false,
       "default_in": "grafana/Dockerfile:33",
       "set_in": [
@@ -5538,7 +5625,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:34",
+      "read_in": null,
       "required": false,
       "default_in": "grafana/Dockerfile:34",
       "set_in": [
@@ -5559,7 +5646,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "grafana/Dockerfile:35",
+      "read_in": null,
       "required": false,
       "default_in": "grafana/Dockerfile:35",
       "set_in": [
@@ -5580,7 +5667,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "website/docs/advanced_guides/traefik.md:82",
+      "read_in": null,
       "required": false,
       "feature": "the Traefik and Apache guides",
       "default_in": null,
@@ -5607,7 +5694,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "website/docs/advanced_guides/traefik.md:81",
+      "read_in": null,
       "required": false,
       "feature": "the Traefik and Apache guides",
       "default_in": null,
@@ -5629,7 +5716,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "website/docs/advanced_guides/traefik.md:83",
+      "read_in": null,
       "required": false,
       "feature": "the Traefik and Apache guides",
       "default_in": null,

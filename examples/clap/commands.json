@@ -1603,7 +1603,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yml:13",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1618,7 +1618,7 @@
           "how": "literal"
         }
       ],
-      "what": "Prints backtraces of panics in the CI jobs."
+      "what": "Prints backtraces of panics in the CI jobs. The standard library of Rust reads it."
     },
     {
       "name": "CARGO_TERM_COLOR",
@@ -1628,7 +1628,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yml:14",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1638,7 +1638,7 @@
           "how": "literal"
         }
       ],
-      "what": "Forces colored cargo output in CI."
+      "what": "Forces colored cargo output in CI. Cargo reads it."
     },
     {
       "name": "CLICOLOR",
@@ -1648,7 +1648,10 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yml:15",
+      "read_in": [
+        "clap_builder/src/output/fmt.rs:47",
+        "clap_builder/src/output/fmt.rs:51"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1658,7 +1661,7 @@
           "how": "literal"
         }
       ],
-      "what": "Enables colored output of tools that honour CLICOLOR in CI."
+      "what": "Enables colored output of tools that honour CLICOLOR in CI. clap honours it too: the anstream library reads it when clap prints with automatic colours."
     },
     {
       "name": "CARGO_INCREMENTAL",
@@ -1668,7 +1671,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yml:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1678,7 +1681,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns off incremental compilation in CI."
+      "what": "Turns off incremental compilation in CI. Cargo reads it."
     },
     {
       "name": "RUST_TOOLCHAIN_STABLE",
@@ -1711,7 +1714,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yml:69",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1726,7 +1729,7 @@
           "how": "literal"
         }
       ],
-      "what": "Limits debug info to line tables in the test jobs to shrink the cache."
+      "what": "Limits debug info to line tables in the test jobs to shrink the cache. Cargo reads it."
     },
     {
       "name": "TOOLCHAIN_TARGET",
@@ -1754,7 +1757,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yml:226",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1764,7 +1767,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns warnings into errors for the documentation build."
+      "what": "Turns warnings into errors for the documentation build. Cargo reads it."
     },
     {
       "name": "CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS",
@@ -1774,7 +1777,7 @@
         "prepares",
         "tests"
       ],
-      "read_in": ".github/workflows/rust-next.yml:99",
+      "read_in": null,
       "required": false,
       "default_in": ".cargo/config.toml:2",
       "set_in": [
@@ -1784,7 +1787,7 @@
           "how": "literal"
         }
       ],
-      "what": "Lets cargo update pick dependency versions newer than the MSRV allows (overrides fallback in .cargo/config.toml)."
+      "what": "Lets cargo update pick dependency versions newer than the MSRV allows (overrides fallback in .cargo/config.toml). Cargo reads it."
     },
     {
       "name": "CI",
@@ -1833,7 +1836,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "examples/pacman.md:94",
+      "read_in": "examples/pacman.rs:121",
       "required": false,
       "feature": "overwriting snapshot files",
       "default_in": null,
@@ -1844,7 +1847,7 @@
           "how": "literal"
         }
       ],
-      "what": "SNAPSHOTS=overwrite makes snapbox and trycmd rewrite the expected outputs."
+      "what": "SNAPSHOTS=overwrite makes snapbox and trycmd rewrite the expected outputs. The snapbox library reads it when a test compares an output."
     },
     {
       "name": "ENV_ARG",
@@ -1882,9 +1885,14 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "clap_complete/tests/testsuite/common.rs:379",
           "how": "variable"
+        },
+        {
+          "at": "clap_complete/src/env/mod.rs:53",
+          "where": "docs",
+          "how": "literal"
         }
       ],
       "what": "Names the shell when a CompleteEnv program such as the dynamic example is called for completion."
@@ -2027,12 +2035,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/post-release.yml:38",
-        ".github/workflows/post-release.yml:55",
-        ".github/workflows/template.yml:53",
-        ".github/workflows/template.yml:57"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2312,7 +2315,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:12",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Environment-backed argument exercised by the parser tests."
     },
     {
@@ -2329,7 +2338,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:40",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Environment-backed argument exercised by the parser tests."
     },
     {
@@ -2346,7 +2361,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:41",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Environment-backed argument exercised by the parser tests."
     },
     {
@@ -2398,7 +2419,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:147",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Environment-backed argument exercised by the parser tests."
     },
     {
@@ -2415,7 +2442,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:176",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Environment-backed argument exercised by the parser tests."
     },
     {
@@ -2432,7 +2465,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:212",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Environment-backed argument exercised by the parser tests."
     },
     {
@@ -2449,7 +2488,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:240",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Environment-backed argument exercised by the parser tests."
     },
     {
@@ -2466,7 +2511,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:276",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Environment-backed argument exercised by the parser tests."
     },
     {
@@ -2483,7 +2534,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:305",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Environment-backed argument exercised by the parser tests."
     },
     {
@@ -2500,7 +2557,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:334",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Environment-backed argument exercised by the parser tests."
     },
     {
@@ -2517,7 +2580,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:362",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Environment-backed argument exercised by the parser tests."
     },
     {
@@ -2534,7 +2603,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:387",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Environment-backed argument exercised by the parser tests."
     },
     {
@@ -2551,7 +2626,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:406",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Environment-backed argument exercised by the parser tests."
     },
     {
@@ -2568,7 +2649,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:437",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Environment-backed argument exercised by the parser tests."
     },
     {
@@ -2585,7 +2672,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/builder/env.rs:457",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Environment-backed argument exercised by the parser tests."
     },
     {
@@ -2602,7 +2695,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/builder/global_args.rs:177",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Environment-backed argument exercised by the parser tests."
     },
     {
@@ -2626,7 +2725,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/builder/help_env.rs:85",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Environment-backed argument exercised by the parser tests."
     },
     {

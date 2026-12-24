@@ -1071,7 +1071,7 @@
         "prepares",
         "starts"
       ],
-      "read_in": "compose-dev.yaml:10",
+      "read_in": null,
       "required": false,
       "feature": "attaching kind cluster to the Compose default network",
       "default_in": null,
@@ -1082,7 +1082,7 @@
           "how": "reference"
         }
       ],
-      "what": "Experimental kind variable selecting the Docker network attached to the cluster created by ctlptl."
+      "what": "Experimental kind variable selecting the Docker network attached to the cluster created by ctlptl. kind reads it, started by ctlptl."
     },
     {
       "name": "TILT_DISABLE_ANALYTICS",
@@ -1091,7 +1091,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose-dev.yaml:48",
+      "read_in": null,
       "required": false,
       "feature": "disable Tilt telemetry",
       "default_in": null,
@@ -1102,7 +1102,7 @@
           "how": "literal"
         }
       ],
-      "what": "Disables Tilt analytics inside the tilt-up Compose container."
+      "what": "Disables Tilt analytics inside the tilt-up Compose container. The tilt command reads it."
     },
     {
       "name": "TILT_HOST",
@@ -1111,7 +1111,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose-dev.yaml:48",
+      "read_in": null,
       "required": false,
       "feature": "expose Tilt web UI on container network interface",
       "default_in": null,
@@ -1122,7 +1122,7 @@
           "how": "literal"
         }
       ],
-      "what": "Binds the Tilt web UI/API to 0.0.0.0 inside the tilt-up Compose container so host port 10350 can reach it."
+      "what": "Binds the Tilt web UI/API to 0.0.0.0 inside the tilt-up Compose container so host port 10350 can reach it. The tilt command reads it."
     }
   ],
   "logins": [],

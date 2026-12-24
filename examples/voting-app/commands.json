@@ -1354,9 +1354,9 @@
       "name": "FLASK_ENV",
       "secret": false,
       "required": false,
-      "read_in": "vote/Dockerfile:19",
+      "read_in": null,
       "default_in": null,
-      "what": "The vote image sets the Flask environment flag. The effect depends on the Flask version.",
+      "what": "Development mode of Flask, set by the image. No line of the project reads it: Flask does, and whether it has an effect depends on Flask's version.",
       "used_for": [
         "starts"
       ],
@@ -1437,8 +1437,8 @@
     {
       "class": "not_established",
       "unit": "vote",
-      "what": "FLASK_ENV=development, set by the stage dev (vote/Dockerfile:19), is not among the variables",
-      "why": "no line of the project reads it: Flask would, and its version is not pinned; app.run has debug=True anyway"
+      "what": "whether FLASK_ENV=development, set by the stage dev (vote/Dockerfile:19), changes anything",
+      "why": "no line of the project reads it: Flask would, and vote/requirements.txt does not pin its version; app.run has debug=True anyway"
     },
     {
       "class": "secret_in_source",

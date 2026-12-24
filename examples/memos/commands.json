@@ -2474,7 +2474,18 @@
       ],
       "required": false,
       "default_in": "cmd/memos/main.go:60",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "store/test/containers.go:306",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "store/test/containers.go:314",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "The database driver (also --driver): sqlite, mysql or postgres."
     },
     {
@@ -2498,6 +2509,11 @@
           "where": "script",
           "at": "scripts/entrypoint.sh:50",
           "how": "reference"
+        },
+        {
+          "at": "store/test/containers.go:315",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "The connection string of the database (also --dsn), with the credentials for MySQL and PostgreSQL; without it, the SQLite file in the data directory."
@@ -3053,7 +3069,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "scripts/Dockerfile:52",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3065,6 +3081,11 @@
         {
           "where": "script",
           "at": "scripts/release_version.sh:26",
+          "how": "literal"
+        },
+        {
+          "at": "scripts/release_version_test.go:37",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3260,10 +3281,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".github/workflows/release.yml:126",
-        "scripts/Dockerfile:21"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3289,7 +3307,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "scripts/build.sh:24",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3310,7 +3328,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "scripts/build.sh:25",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3668,6 +3686,131 @@
       "default_in": null,
       "set_in": [],
       "what": "The installer warns when its folder is not in it; the Go tests of the scripts put their fake commands before it."
+    },
+    {
+      "name": "MEMOS_MODE",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "scripts/release_smoke_test.sh:240",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "store/test/containers.go:294",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Mode of the server in the containers of the tests, some of which run older releases. No line of this source reads it: the options of the server (cmd/memos/main.go:82) have no mode."
+    },
+    {
+      "name": "TEST_POSTGRES_DSN",
+      "secret": true,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Address of a PostgreSQL for the tests of store/db/postgres, which a comment expects to be set. Nothing reads it: getTestDSN always returns an empty text and those tests are skipped.",
+      "documented_in": "store/db/postgres/user_setting_test.go:252"
+    },
+    {
+      "name": "SMTP_HOST",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Mail server. Named by the sample code for whoever calls the email package; nothing reads it: the server keeps its SMTP settings in the database.",
+      "documented_in": "internal/email/README.md:262"
+    },
+    {
+      "name": "SMTP_USERNAME",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "User of the mail server. Named by the sample code for whoever calls the email package; nothing reads it: the server keeps its SMTP settings in the database.",
+      "documented_in": "internal/email/README.md:264"
+    },
+    {
+      "name": "SMTP_PASSWORD",
+      "secret": true,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Password of the mail server. Named by the sample code for whoever calls the email package; nothing reads it: the server keeps its SMTP settings in the database.",
+      "documented_in": "internal/email/README.md:265"
+    },
+    {
+      "name": "SMTP_FROM_EMAIL",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Sender of the mails. Named by the sample code for whoever calls the email package; nothing reads it: the server keeps its SMTP settings in the database.",
+      "documented_in": "internal/email/README.md:266"
+    },
+    {
+      "name": "MYSQL_ROOT_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "store/test/containers.go:109",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "Password of the administrator of the MySQL container that the store tests start. The entrypoint of the MySQL image reads it."
     }
   ],
   "logins": [
@@ -3910,19 +4053,13 @@
       "class": "not_established",
       "unit": "github.com/usememos/memos",
       "what": "variables and credentials that are not in environment",
-      "why": "the declarative configuration files may name any variable with ${env:NAME} (core/configuration/decode.go:176): the names are in the operator's files, not in the repository, except MEMOS_EVAL_PASSWORD the examples of the documents (OIDC_CLIENT_SECRET, ADMIN_SSO_SUBJECT) and the MEMOS_TEST_* names that the tests set for themselves; TEST_FIXTURE, TEST_TAG and TEST_DOWNLOAD_LOG only pass from scripts/install_test.go:66 to the fake curl it writes; the SMTP_* names are in a sample of internal/email/README.md:262 that no code repeats; the credentials of SMTP, S3, the AI providers and the OAuth2 providers are not variables but instance settings in the database; store/test/store.go:93 also loads a .env file from the folder of the tests, which the repository does not have"
-    },
-    {
-      "class": "not_established",
-      "unit": "github.com/usememos/memos",
-      "what": "MEMOS_MODE is set but nothing in this source reads it",
-      "why": "scripts/release_smoke_test.sh:240 and store/test/containers.go:294 give it to the containers of the tests, which are partly older releases; the server's options (cmd/memos/main.go:82-98) have no mode, so it is not in environment"
+      "why": "the declarative configuration files may name any variable with ${env:NAME} (core/configuration/decode.go:176): the names are in the operator's files, not in the repository, except MEMOS_EVAL_PASSWORD, the examples of the documents (OIDC_CLIENT_SECRET, ADMIN_SSO_SUBJECT) and the MEMOS_TEST_* names that the tests set for themselves; TEST_FIXTURE, TEST_TAG and TEST_DOWNLOAD_LOG only pass from scripts/install_test.go:66 to the fake curl it writes; the credentials of SMTP, S3, the AI providers and the OAuth2 providers are not variables but instance settings in the database; store/test/store.go:93 also loads a .env file from the folder of the tests, which the repository does not have"
     },
     {
       "class": "not_established",
       "unit": "github.com/usememos/memos",
       "what": "no command runs the three PostgreSQL tests of store/db/postgres/user_setting_test.go",
-      "why": "their address comes from getTestDSN, which always returns an empty text (store/db/postgres/user_setting_test.go:251-254), so they are always skipped; a comment names TEST_POSTGRES_DSN, but no line reads it"
+      "why": "their address comes from getTestDSN, which always returns an empty text (store/db/postgres/user_setting_test.go:251-254), so they are always skipped"
     },
     {
       "class": "not_established",

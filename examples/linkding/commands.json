@@ -2772,12 +2772,12 @@
       "default_in": "manage.py:8",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "uwsgi.ini:3",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "pytest.ini:2",
           "how": "literal"
         }
@@ -2798,12 +2798,12 @@
       "default_in": "bookmarks/tests_e2e/helpers.py:11",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "bookmarks/tests_e2e/helpers.py:11",
           "how": "literal"
         }
       ],
-      "what": "Allows Django ORM calls inside Playwright's sync/async event loop during E2E tests."
+      "what": "Allows Django ORM calls inside Playwright's sync/async event loop during E2E tests. Django reads it at each of those calls; the helper of the tests keeps a value given from outside."
     },
     {
       "name": "HOST_NAME",
@@ -3023,6 +3023,11 @@
         {
           "where": "compose",
           "at": "scripts/test-environments/authelia-oidc/compose.yml:15",
+          "how": "literal"
+        },
+        {
+          "at": "bookmarks/tests/test_oidc_support.py:42",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3970,7 +3975,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker/default.Dockerfile:72",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3985,7 +3990,7 @@
           "how": "literal"
         }
       ],
-      "what": "Caps file descriptors used by uWSGI inside containers (4096)."
+      "what": "Caps file descriptors used by uWSGI inside containers (4096). uWSGI itself reads it."
     },
     {
       "name": "LD_CONTAINER_NAME",
@@ -4061,11 +4066,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "scripts/run-postgres.sh:8",
-        "scripts/test-postgres.sh:10",
-        "scripts/test-environments/postgres/compose.yml:9"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4085,7 +4086,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database name passed to the local PostgreSQL test container."
+      "what": "Database name passed to the local PostgreSQL test container. The program of the postgres image reads it."
     },
     {
       "name": "POSTGRES_USER",
@@ -4095,11 +4096,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "scripts/run-postgres.sh:9",
-        "scripts/test-postgres.sh:11",
-        "scripts/test-environments/postgres/compose.yml:10"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4119,7 +4116,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database user passed to the local PostgreSQL test container."
+      "what": "Database user passed to the local PostgreSQL test container. The program of the postgres image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -4129,11 +4126,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "scripts/run-postgres.sh:10",
-        "scripts/test-postgres.sh:12",
-        "scripts/test-environments/postgres/compose.yml:11"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4153,7 +4146,7 @@
           "how": "literal"
         }
       ],
-      "what": "Superuser password for the local PostgreSQL test container."
+      "what": "Superuser password for the local PostgreSQL test container. The program of the postgres image reads it."
     },
     {
       "name": "DOCKERHUB_USERNAME",

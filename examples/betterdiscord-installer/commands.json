@@ -1531,7 +1531,13 @@
       "required": false,
       "feature": "GTK display backend override on Linux",
       "default_in": "backend_linux.go:14",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend_linux.go:14",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "Overrides the GTK display backend on Linux; defaults to x11,wayland to avoid KWin double titlebars under Wayland."
     },
     {
@@ -1648,7 +1654,18 @@
       "required": false,
       "feature": "WSL environment detection",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "wsl/wsl_test.go:15",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "wsl/wsl_test.go:36",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "WSL distribution name checked by wsl.loadWSLInfo to detect execution inside Windows Subsystem for Linux."
     },
     {
@@ -1665,7 +1682,18 @@
       "required": false,
       "feature": "WSL interop metadata",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "wsl/wsl_test.go:16",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "wsl/wsl_test.go:37",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Interop socket path recorded in WSLInfo.InteropPath. Its readers are in wsl/wsl_test.go:30 and :47."
     },
     {
@@ -1706,7 +1734,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yml:119",
+      "read_in": null,
       "required": false,
       "feature": "manual workflow_dispatch re-release of an existing tag",
       "default_in": null,
@@ -1717,7 +1745,7 @@
           "how": "variable"
         }
       ],
-      "what": "Pins the release tag passed to GoReleaser during manual workflow_dispatch runs."
+      "what": "Pins the release tag passed to GoReleaser during manual workflow_dispatch runs. GoReleaser itself reads it."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -1775,7 +1803,7 @@
         "builds",
         "starts"
       ],
-      "read_in": "README.md:160",
+      "read_in": null,
       "required": false,
       "feature": "locating GTK/WebKitGTK pkg-config files on Fedora Linux",
       "default_in": null,
@@ -1791,7 +1819,7 @@
           "how": "literal"
         }
       ],
-      "what": "Documented pkg-config search path needed on Fedora Linux for Wails GTK/WebKitGTK compilation."
+      "what": "Documented pkg-config search path needed on Fedora Linux for Wails GTK/WebKitGTK compilation. pkg-config itself reads it."
     },
     {
       "name": "APPDATA",
@@ -1861,31 +1889,27 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".goreleaser.yaml:20",
-        ".goreleaser.yaml:42",
-        ".goreleaser.yaml:64"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "at": ".goreleaser.yaml:20",
           "how": "literal"
         },
         {
-          "where": "deployment",
+          "where": "config",
           "at": ".goreleaser.yaml:42",
           "how": "literal"
         },
         {
-          "where": "deployment",
+          "where": "config",
           "at": ".goreleaser.yaml:64",
           "how": "literal"
         }
       ],
-      "what": "Turns cgo on for the Linux and macOS builds of GoReleaser and off for Windows."
+      "what": "Turns cgo on for the Linux and macOS builds of GoReleaser and off for Windows. The go command reads it."
     },
     {
       "name": "CGO_CFLAGS",
@@ -1897,17 +1921,17 @@
         "builds",
         "release"
       ],
-      "read_in": ".goreleaser.yaml:70",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "at": ".goreleaser.yaml:70",
           "how": "literal"
         }
       ],
-      "what": "C compiler flags of the macOS build: minimum system version 12.0."
+      "what": "C compiler flags of the macOS build: minimum system version 12.0. The go command reads them."
     },
     {
       "name": "CGO_LDFLAGS",
@@ -1919,17 +1943,17 @@
         "builds",
         "release"
       ],
-      "read_in": ".goreleaser.yaml:71",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "at": ".goreleaser.yaml:71",
           "how": "literal"
         }
       ],
-      "what": "Linker flags of the macOS build: the UniformTypeIdentifiers framework and minimum system version 12.0."
+      "what": "Linker flags of the macOS build: the UniformTypeIdentifiers framework and minimum system version 12.0. The go command reads them."
     },
     {
       "name": "ARCH",
@@ -1941,7 +1965,7 @@
         "builds",
         "release"
       ],
-      "read_in": "scripts/build-appimage.sh:48",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1951,7 +1975,7 @@
           "how": "literal"
         }
       ],
-      "what": "Architecture appimagetool writes into the AppImage, x86_64."
+      "what": "Architecture appimagetool writes into the AppImage, x86_64. appimagetool itself reads it."
     },
     {
       "name": "GITHUB_OUTPUT",

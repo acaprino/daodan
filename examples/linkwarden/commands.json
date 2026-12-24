@@ -5130,6 +5130,71 @@
           "where": "ci",
           "at": ".github/workflows/e2e-tests.yml:40",
           "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/emailVerificationCode.integration.test.ts:58",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/emailVerificationCode.test.ts:44",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/passwordRetryRoutes.integration.test.ts:198",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/web/lib/api/preserved/createPreservedFormatUrl.test.ts:20",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/sessionRefresh.test.ts:88",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/web/lib/api/sessionRoutes.integration.test.ts:210",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/web/lib/api/setSessionCookie.test.ts:7",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalytics.integration.test.ts:154",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsEdgeCases.integration.test.ts:185",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsInvites.integration.test.ts:121",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsSelfHosted.integration.test.ts:134",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/web/lib/api/verifyToken.integration.test.ts:33",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/web/pages/api/v1/auth/request-verification-email.test.ts:56",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Secret key used by NextAuth and API token handlers to sign and encrypt JWT sessions and bearer tokens, the email verification codes and the short-lived links to preserved pages."
@@ -5172,6 +5237,51 @@
           "where": "ci",
           "at": ".github/workflows/e2e-tests.yml:41",
           "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/passwordRetryRoutes.integration.test.ts:199",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/sessionRefresh.test.ts:89",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/sessionRoutes.integration.test.ts:211",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/setSessionCookie.test.ts:8",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalytics.integration.test.ts:155",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsEdgeCases.integration.test.ts:186",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsInvites.integration.test.ts:122",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsSelfHosted.integration.test.ts:135",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/pages/api/v1/auth/request-verification-email.test.ts:57",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Canonical base URL of the NextAuth API (e.g., http://localhost:3000/api/v1/auth) determining cookie security and callback URLs."
@@ -5199,6 +5309,36 @@
           "where": "template",
           "at": ".env.sample:15",
           "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importConnections.integration.test.ts:37",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importEdgeCases.integration.test.ts:37",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importFiles.integration.test.ts:36",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importFromHTMLFile.integration.test.ts:31",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importIdleTransactions.integration.test.ts:45",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importers.integration.test.ts:37",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Local directory relative to the repo root where preserved archive files and avatars are stored when S3 is not configured (defaults to data)."
@@ -5251,6 +5391,11 @@
           "where": "template",
           "at": ".env.sample:94",
           "how": "empty"
+        },
+        {
+          "at": "packages/filesystem/s3Client.test.ts:99",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Region identifier for the S3-compatible bucket."
@@ -5277,6 +5422,11 @@
           "where": "template",
           "at": ".env.sample:93",
           "how": "empty"
+        },
+        {
+          "at": "packages/filesystem/s3Client.test.ts:102",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Target bucket name for storing preserved archives and avatars in S3."
@@ -5303,6 +5453,11 @@
           "where": "template",
           "at": ".env.sample:90",
           "how": "empty"
+        },
+        {
+          "at": "packages/filesystem/s3Client.test.ts:100",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Access key ID for S3-compatible object storage."
@@ -5329,6 +5484,11 @@
           "where": "template",
           "at": ".env.sample:91",
           "how": "empty"
+        },
+        {
+          "at": "packages/filesystem/s3Client.test.ts:101",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Secret access key for S3-compatible object storage."
@@ -5353,6 +5513,11 @@
           "where": "template",
           "at": ".env.sample:95",
           "how": "empty"
+        },
+        {
+          "at": "packages/filesystem/s3Client.test.ts:103",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "When set to true, forces path-style S3 URLs for self-hosted object stores like MinIO."
@@ -5485,6 +5650,26 @@
           "where": "ci",
           "at": ".github/workflows/e2e-tests.yml:78",
           "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalytics.integration.test.ts:159",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsEdgeCases.integration.test.ts:189",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsInvites.integration.test.ts:126",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsSelfHosted.integration.test.ts:139",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Enables email-verification enforcement and email-based UI flows when set to true."
@@ -5517,6 +5702,71 @@
         {
           "where": "ci",
           "at": ".github/workflows/e2e-tests.yml:76",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/emailChange.integration.test.ts:112",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/emailVerificationCode.integration.test.ts:56",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/passwordRetryRoutes.integration.test.ts:203",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/passwordRetryRoutes.integration.test.ts:628",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/sessionRoutes.integration.test.ts:214",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalytics.integration.test.ts:160",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsEdgeCases.integration.test.ts:190",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsEdgeCases.integration.test.ts:326",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsInvites.integration.test.ts:124",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsSelfHosted.integration.test.ts:140",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/verifyByCredentials.test.ts:41",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/pages/api/v1/auth/request-verification-email.test.ts:54",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "packages/lib/transporter.test.ts:74",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -5552,6 +5802,76 @@
           "where": "ci",
           "at": ".github/workflows/e2e-tests.yml:77",
           "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/emailChange.integration.test.ts:113",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/emailVerificationCode.integration.test.ts:57",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/passwordRetryRoutes.integration.test.ts:204",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/passwordRetryRoutes.integration.test.ts:629",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/sessionRoutes.integration.test.ts:215",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalytics.integration.test.ts:161",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsEdgeCases.integration.test.ts:191",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsEdgeCases.integration.test.ts:327",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsInvites.integration.test.ts:125",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsSelfHosted.integration.test.ts:141",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/verifyByCredentials.test.ts:42",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/pages/api/v1/auth/request-verification-email.test.ts:55",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/pages/api/v1/auth/request-verification-email.test.ts:66",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "packages/lib/transporter.test.ts:75",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "SMTP connection URI (may contain username and password) passed to Nodemailer."
@@ -5580,6 +5900,21 @@
           "where": "template",
           "at": ".env.sample:101",
           "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/emailChange.integration.test.ts:114",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/sendChangeEmailVerificationRequest.test.ts:32",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/pages/api/v1/auth/verify-email.test.ts:117",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Public origin URL used to construct password-reset, email-change and Stripe redirect links and the link of the trial-end email."
@@ -5605,6 +5940,21 @@
           "where": "template",
           "at": ".env.sample:28",
           "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsEdgeCases.integration.test.ts:300",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsEdgeCases.integration.test.ts:316",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsEdgeCases.integration.test.ts:328",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Numeric user ID granted instance administrator privileges (defaults to 1)."
@@ -5630,6 +5980,26 @@
           "where": "template",
           "at": ".env.sample:17",
           "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalytics.integration.test.ts:158",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsEdgeCases.integration.test.ts:188",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsInvites.integration.test.ts:127",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsSelfHosted.integration.test.ts:138",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Disables public user registration when set to true (administrators can still create users)."
@@ -5654,6 +6024,26 @@
           "where": "template",
           "at": ".env.sample:18",
           "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/passwordRetryRoutes.integration.test.ts:200",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/sessionRoutes.integration.test.ts:300",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/pages/api/v1/session/index.test.ts:46",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/pages/api/v1/session/index.test.ts:59",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Controls whether username/password login is enabled (enabled unless explicitly set to false)."
@@ -5704,6 +6094,61 @@
           "where": "template",
           "at": ".env.sample:25",
           "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/emailChange.integration.test.ts:116",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/passwordRetryRoutes.integration.test.ts:202",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/sessionRoutes.integration.test.ts:213",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalytics.integration.test.ts:157",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsEdgeCases.integration.test.ts:187",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsInvites.integration.test.ts:128",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsSelfHosted.integration.test.ts:137",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/verifyToken.integration.test.ts:36",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/pages/api/v1/auth/verify-email.test.ts:119",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/pages/api/v1/webhooks/app-store.test.ts:71",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/pages/api/v1/webhooks/stripe.test.ts:102",
+          "where": "test",
+          "how": "empty"
         }
       ],
       "what": "Puts Linkwarden into read-only demo mode when set to true."
@@ -5729,6 +6174,16 @@
           "where": "template",
           "at": ".env.sample:26",
           "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/passwordRetryRoutes.integration.test.ts:537",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/web/lib/api/passwordRetryRoutes.integration.test.ts:543",
+          "where": "test",
+          "how": "empty"
         }
       ],
       "what": "Demo account username shown on the login page when NEXT_PUBLIC_DEMO=true."
@@ -5752,6 +6207,16 @@
         {
           "where": "template",
           "at": ".env.sample:27",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/passwordRetryRoutes.integration.test.ts:538",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/web/lib/api/passwordRetryRoutes.integration.test.ts:544",
+          "where": "test",
           "how": "empty"
         }
       ],
@@ -5783,6 +6248,11 @@
           "where": "ci",
           "at": ".github/workflows/e2e-tests.yml:79",
           "how": "literal"
+        },
+        {
+          "at": "apps/web/e2e/support/oidc-provider.mjs:7",
+          "where": "docs",
+          "how": "literal"
         }
       ],
       "what": "Enables the generic OIDC NextAuth provider when set to true."
@@ -5813,6 +6283,11 @@
         {
           "where": "ci",
           "at": ".github/workflows/e2e-tests.yml:80",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/e2e/support/oidc-provider.mjs:7",
+          "where": "docs",
           "how": "literal"
         }
       ],
@@ -5949,6 +6424,11 @@
           "where": "template",
           "at": ".env.sample:124",
           "how": "empty"
+        },
+        {
+          "at": "apps/web/pages/api/v1/auth/mobile/apple.test.ts:62",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Enables Sign in with Apple on web and mobile auth endpoints."
@@ -6107,6 +6587,11 @@
           "where": "template",
           "at": ".env.sample:277",
           "how": "empty"
+        },
+        {
+          "at": "apps/web/pages/api/v1/auth/mobile/google.test.ts:61",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Enables Google OAuth and native mobile Google Sign-In."
@@ -6132,6 +6617,11 @@
           "where": "template",
           "at": ".env.sample:279",
           "how": "empty"
+        },
+        {
+          "at": "apps/web/pages/api/v1/auth/mobile/google.test.ts:62",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Google OAuth client ID used for web Google SSO and verifying mobile Google identity tokens."
@@ -6329,10 +6819,7 @@
         "prepares",
         "builds"
       ],
-      "read_in": [
-        "Dockerfile:18",
-        ".github/actions/setup/action.yml:24"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6347,7 +6834,7 @@
           "how": "reference"
         }
       ],
-      "what": "Skips downloading Playwright Chromium during yarn install/postinstall when set to 1."
+      "what": "Skips downloading Playwright Chromium during yarn install/postinstall when set to 1. The install command of Playwright reads it."
     },
     {
       "name": "PLAYWRIGHT_BROWSERS_PATH",
@@ -6360,9 +6847,7 @@
         "prepares",
         "starts"
       ],
-      "read_in": [
-        "Dockerfile:54"
-      ],
+      "read_in": "apps/worker/lib/browser.ts:60",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6372,7 +6857,7 @@
           "how": "literal"
         }
       ],
-      "what": "Directory where Playwright installs and locates Chromium binaries inside the container."
+      "what": "Directory where Playwright installs and locates Chromium binaries inside the container. Its install command reads it in the image build, and the Playwright library reads it when the worker launches the browser."
     },
     {
       "name": "DISABLE_BROWSER",
@@ -6835,6 +7320,11 @@
           "where": "template",
           "at": ".env.sample:43",
           "how": "empty"
+        },
+        {
+          "at": "apps/worker/lib/archiveHandler.integration.test.ts:160",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Optional character cap on extracted readable text stored in Link.textContent (unlimited by default)."
@@ -6913,6 +7403,11 @@
           "where": "template",
           "at": ".env.sample:56",
           "how": "empty"
+        },
+        {
+          "at": "apps/worker/lib/autoTagLink.integration.test.ts:31",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "API key for OpenAI or an OpenAI-compatible auto-tagging endpoint."
@@ -6937,6 +7432,11 @@
           "where": "template",
           "at": ".env.sample:57",
           "how": "empty"
+        },
+        {
+          "at": "apps/worker/lib/autoTagLink.integration.test.ts:32",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Model name for OpenAI or OpenAI-compatible link auto-tagging."
@@ -7301,7 +7801,108 @@
       "required": false,
       "feature": "Stripe subscription billing and paywall enforcement",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "apps/web/lib/api/controllers/migration/importConnections.integration.test.ts:34",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importEdgeCases.integration.test.ts:34",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importFiles.integration.test.ts:33",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importFromHTMLFile.integration.test.ts:27",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importIdleTransactions.integration.test.ts:42",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importers.integration.test.ts:34",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/emailChange.integration.test.ts:115",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/passwordRetryRoutes.integration.test.ts:201",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/sessionRefresh.test.ts:90",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/sessionRoutes.integration.test.ts:212",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalytics.integration.test.ts:156",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalytics.integration.test.ts:548",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsEdgeCases.integration.test.ts:230",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsEdgeCases.integration.test.ts:325",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsInvites.integration.test.ts:123",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsSelfHosted.integration.test.ts:136",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/verifyToken.integration.test.ts:35",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/pages/api/v1/auth/verify-email.test.ts:118",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/pages/api/v1/config/index.test.ts:27",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/pages/api/v1/webhooks/stripe.test.ts:103",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Stripe secret API key enabling Linkwarden Cloud subscription enforcement and checkout."
     },
     {
@@ -7319,7 +7920,18 @@
       "required": false,
       "feature": "Stripe webhook verification",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "apps/web/pages/api/v1/webhooks/stripe.test.ts:104",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/web/pages/api/v1/webhooks/stripe.test.ts:189",
+          "where": "test",
+          "how": "empty"
+        }
+      ],
       "what": "Signing secret used to verify incoming Stripe webhook payloads."
     },
     {
@@ -7354,7 +7966,18 @@
       "required": false,
       "feature": "Stripe monthly plan checkout",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "apps/web/lib/api/usageAnalytics.integration.test.ts:549",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsEdgeCases.integration.test.ts:404",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Stripe Price ID for the monthly Cloud subscription plan."
     },
     {
@@ -7372,7 +7995,18 @@
       "required": false,
       "feature": "Stripe yearly plan checkout",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "apps/web/lib/api/usageAnalytics.integration.test.ts:550",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsEdgeCases.integration.test.ts:405",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Stripe Price ID for the yearly Cloud subscription plan."
     },
     {
@@ -7390,7 +8024,38 @@
       "required": false,
       "feature": "Stripe billing UI",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "apps/web/lib/api/controllers/migration/importConnections.integration.test.ts:35",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importEdgeCases.integration.test.ts:35",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importFiles.integration.test.ts:34",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importFromHTMLFile.integration.test.ts:28",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importIdleTransactions.integration.test.ts:43",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importers.integration.test.ts:35",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Exposes Stripe subscription billing UI when set to true."
     },
     {
@@ -7430,7 +8095,48 @@
       "required": false,
       "feature": "credit-card-upfront trial requirement",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "apps/web/lib/api/controllers/migration/importConnections.integration.test.ts:36",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importEdgeCases.integration.test.ts:36",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importFiles.integration.test.ts:35",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importFromHTMLFile.integration.test.ts:29",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importIdleTransactions.integration.test.ts:44",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importers.integration.test.ts:36",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsEdgeCases.integration.test.ts:407",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/pages/api/v1/config/index.test.ts:29",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Requires an active subscription rather than an uncarded free trial when Stripe is enabled."
     },
     {
@@ -7451,7 +8157,18 @@
       ],
       "required": false,
       "default_in": "apps/web/lib/api/billing/verifySubscription.ts:12",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "apps/web/lib/api/usageAnalyticsEdgeCases.integration.test.ts:406",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/pages/api/v1/config/index.test.ts:28",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Length of the Cloud trial window in days (defaults to 14)."
     },
     {
@@ -7505,7 +8222,13 @@
       "required": false,
       "feature": "Apple App Store subscription verification",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "apps/web/pages/api/v1/webhooks/app-store.test.ts:72",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "App Store Connect API issuer UUID for verifying iOS subscriptions."
     },
     {
@@ -7523,7 +8246,13 @@
       "required": false,
       "feature": "Apple App Store subscription verification",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "apps/web/pages/api/v1/webhooks/app-store.test.ts:73",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "App Store Connect API key ID for verifying iOS subscriptions."
     },
     {
@@ -7541,7 +8270,18 @@
       "required": false,
       "feature": "Apple App Store subscription verification",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "apps/web/pages/api/v1/webhooks/app-store.test.ts:74",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/pages/api/v1/webhooks/app-store.test.ts:84",
+          "where": "test",
+          "how": "empty"
+        }
+      ],
       "what": "App Store Server API private key (PEM or path) for verifying iOS subscriptions."
     },
     {
@@ -7559,7 +8299,18 @@
       "required": false,
       "feature": "App Store server notification webhook",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "apps/web/pages/api/v1/webhooks/app-store.test.ts:75",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/pages/api/v1/webhooks/app-store.test.ts:94",
+          "where": "test",
+          "how": "empty"
+        }
+      ],
       "what": "Shared secret authorizing incoming POST /api/v1/webhooks/app-store calls."
     },
     {
@@ -7651,7 +8402,43 @@
       "required": false,
       "feature": "PostHog usage analytics",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "apps/web/lib/api/captureEvent.delivery.test.ts:120",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/captureEvent.test.ts:31",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/captureEvent.test.ts:42",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalytics.integration.test.ts:162",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalyticsEdgeCases.integration.test.ts:192",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/pages/api/v1/config/index.test.ts:39",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/pages/api/v1/config/index.test.ts:57",
+          "where": "test",
+          "how": "empty"
+        }
+      ],
       "what": "PostHog project API key enabling server, web, and mobile analytics on Cloud instances."
     },
     {
@@ -7670,7 +8457,38 @@
       "required": false,
       "feature": "PostHog usage analytics",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "apps/web/lib/api/captureEvent.delivery.test.ts:121",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "apps/web/lib/api/captureEvent.test.ts:32",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/captureEvent.test.ts:49",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/usageAnalytics.integration.test.ts:163",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/pages/api/v1/config/index.test.ts:40",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/pages/api/v1/config/index.test.ts:50",
+          "where": "test",
+          "how": "empty"
+        }
+      ],
       "what": "PostHog ingestion host URL paired with POSTHOG_KEY."
     },
     {
@@ -7812,6 +8630,11 @@
           "where": "template",
           "at": ".env.sample:20",
           "how": "empty"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importFromHTMLFile.integration.test.ts:30",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Maximum number of saved links permitted per user account (defaults to 30000)."
@@ -7862,6 +8685,21 @@
           "where": "template",
           "at": ".env.sample:49",
           "how": "empty"
+        },
+        {
+          "at": "apps/web/pages/api/v1/archives/[linkId].test.ts:53",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/pages/api/v1/config/index.test.ts:21",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "apps/web/pages/api/v1/preserved/view.test.ts:48",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Optional dedicated origin serving signed /api/v1/preserved/view pages isolated from app cookies."
@@ -8383,6 +9221,51 @@
           "where": "dockerfile",
           "at": "Dockerfile:51",
           "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importConnections.integration.test.ts:33",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importEdgeCases.integration.test.ts:33",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importFiles.integration.test.ts:32",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importFromHTMLFile.integration.test.ts:26",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importIdleTransactions.integration.test.ts:41",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/controllers/migration/importers.integration.test.ts:33",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/web/lib/api/verifyToken.integration.test.ts:32",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/worker/lib/archiveHandler.integration.test.ts:43",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "apps/worker/lib/autoTagLink.integration.test.ts:29",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Node.js runtime mode, production in the container image; outside production the Prisma client is kept on the global object across reloads, sandbox store purchases are accepted and, in development, translations are reloaded."
@@ -8525,9 +9408,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/mobile-release.yml:212"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "draft APK release publishing to linkwarden/builds",
       "default_in": null,
@@ -8538,7 +9419,7 @@
           "how": "secret"
         }
       ],
-      "what": "GitHub token used by mobile-release.yml to upload Android APK drafts to linkwarden/builds."
+      "what": "GitHub token with which mobile-release.yml uploads Android APK drafts to linkwarden/builds; the gh command reads it itself."
     },
     {
       "name": "APPLE_DIST_CERT_P12",
@@ -14563,9 +15444,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": [
-        "Dockerfile:13"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -14575,7 +15454,7 @@
           "how": "literal"
         }
       ],
-      "what": "Network timeout Yarn uses while the image is built."
+      "what": "Network timeout Yarn uses while the image is built. Yarn itself reads it."
     },
     {
       "name": "COREPACK_ENABLE_DOWNLOAD_PROMPT",
@@ -14586,9 +15465,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": [
-        "Dockerfile:14"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -14615,9 +15492,7 @@
         "prepares",
         "starts"
       ],
-      "read_in": [
-        "Dockerfile:15"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -14632,7 +15507,7 @@
           "how": "literal"
         }
       ],
-      "what": "Hides the update notice of the Prisma CLI in the image."
+      "what": "Hides the update notice of the Prisma CLI in the image. The Prisma CLI itself reads it."
     },
     {
       "name": "DEBIAN_FRONTEND",
@@ -14664,10 +15539,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/integration-tests.yml:26",
-        ".github/workflows/e2e-tests.yml:30"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -14682,7 +15554,7 @@
           "how": "literal"
         }
       ],
-      "what": "Name of the database the PostgreSQL service of the CI creates."
+      "what": "Name of the database the PostgreSQL service of the CI creates; the postgres image reads it."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -14977,6 +15849,512 @@
       "default_in": null,
       "set_in": [],
       "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "FORTYTWO_CLIENT_ID",
+      "secret": false,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:120",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Client ID of the 42 School sign-in in the sample. Nothing reads it: the code reads FORTY_TWO_CLIENT_ID, so filling this name gives no working sign-in.",
+      "feature": "42 School sign-in"
+    },
+    {
+      "name": "FORTYTWO_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:121",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Client secret of the 42 School sign-in in the sample. Nothing reads it: the code reads FORTY_TWO_CLIENT_SECRET, so filling this name gives no working sign-in.",
+      "feature": "42 School sign-in"
+    },
+    {
+      "name": "DUENDE_IDS6_CLIENT_ID",
+      "secret": false,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:220",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Client ID of the Duende IdentityServer6 sign-in in the sample. Nothing reads it: the code reads DUENDE_IDS6_ID, so filling this name gives no working sign-in.",
+      "feature": "Duende IdentityServer6 sign-in"
+    },
+    {
+      "name": "DUENDE_IDS6_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:221",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Client secret of the Duende IdentityServer6 sign-in in the sample. Nothing reads it: the code reads DUENDE_IDS6_SECRET, so filling this name gives no working sign-in.",
+      "feature": "Duende IdentityServer6 sign-in"
+    },
+    {
+      "name": "EVEONLINE_CLIENT_ID",
+      "secret": false,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:227",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Client ID of the EVE Online sign-in in the sample. Nothing reads it: the code reads EVE_CLIENT_ID, so filling this name gives no working sign-in.",
+      "feature": "EVE Online sign-in"
+    },
+    {
+      "name": "EVEONLINE_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:228",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Client secret of the EVE Online sign-in in the sample. Nothing reads it: the code reads EVE_CLIENT_SECRET, so filling this name gives no working sign-in.",
+      "feature": "EVE Online sign-in"
+    },
+    {
+      "name": "IDS4_CLIENT_ID",
+      "secret": false,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:291",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Client ID of the IdentityServer4 sign-in in the sample. Nothing reads it: the code reads IdentityServer4_CLIENT_ID, so filling this name gives no working sign-in.",
+      "feature": "IdentityServer4 sign-in"
+    },
+    {
+      "name": "IDS4_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:292",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Client secret of the IdentityServer4 sign-in in the sample. Nothing reads it: the code reads IdentityServer4_CLIENT_SECRET, so filling this name gives no working sign-in.",
+      "feature": "IdentityServer4 sign-in"
+    },
+    {
+      "name": "PATREON_CLIENT_ID",
+      "secret": false,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:374",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Client ID of the Patreon sign-in in the sample. Nothing reads it: the code reads PATREON_ID, so filling this name gives no working sign-in.",
+      "feature": "Patreon sign-in"
+    },
+    {
+      "name": "PATREON_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:375",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Client secret of the Patreon sign-in in the sample. Nothing reads it: the code reads PATREON_SECRET, so filling this name gives no working sign-in.",
+      "feature": "Patreon sign-in"
+    },
+    {
+      "name": "PINTEREST_CLIENT_ID",
+      "secret": false,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:380",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Client ID of the Pinterest sign-in in the sample. Nothing reads it: the code reads PINTEREST_ID, so filling this name gives no working sign-in.",
+      "feature": "Pinterest sign-in"
+    },
+    {
+      "name": "PINTEREST_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:381",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Client secret of the Pinterest sign-in in the sample. Nothing reads it: the code reads PINTEREST_SECRET, so filling this name gives no working sign-in.",
+      "feature": "Pinterest sign-in"
+    },
+    {
+      "name": "TODOIST_CLIENT_ID",
+      "secret": false,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:429",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Client ID of the Todoist sign-in in the sample. Nothing reads it: the code reads TODOIST_ID, so filling this name gives no working sign-in.",
+      "feature": "Todoist sign-in"
+    },
+    {
+      "name": "TODOIST_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:430",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Client secret of the Todoist sign-in in the sample. Nothing reads it: the code reads TODOIST_SECRET, so filling this name gives no working sign-in.",
+      "feature": "Todoist sign-in"
+    },
+    {
+      "name": "IDS4_ISSUER",
+      "secret": false,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:293",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Address of the issuer of the IdentityServer4 sign-in in the sample. Nothing reads it: the code reads IdentityServer4_Issuer.",
+      "feature": "IdentityServer4 sign-in"
+    },
+    {
+      "name": "FUSIONAUTH_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:259",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Client secret of the FusionAuth sign-in in the sample. Nothing reads it: the code reads FUSIONAUTH_SECRET, so filling this name gives no working sign-in.",
+      "feature": "FusionAuth sign-in"
+    },
+    {
+      "name": "APPLE_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:130",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Client secret of the Apple sign-in in the sample. Nothing reads it: the code computes the secret from the Apple team, key ID and private key.",
+      "feature": "Sign in with Apple"
+    },
+    {
+      "name": "ATLASSIAN_SCOPE",
+      "secret": false,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:137",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Scope of the Atlassian sign-in in the sample. Nothing reads it: the scope is written in the code (apps/web/lib/api/authProviders.ts:196).",
+      "feature": "Atlassian sign-in"
+    },
+    {
+      "name": "NEXT_PUBLIC_BUNGIE_ENABLED",
+      "secret": false,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:186",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Switch of a Bungie sign-in in the sample. Nothing reads it: apps/web/lib/api/authProviders.ts has no Bungie provider.",
+      "feature": "Bungie sign-in"
+    },
+    {
+      "name": "BUNGIE_CUSTOM_NAME",
+      "secret": false,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:187",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Label of a Bungie button in the sample. Nothing reads it: apps/web/lib/api/authProviders.ts has no Bungie provider.",
+      "feature": "Bungie sign-in"
+    },
+    {
+      "name": "BUNGIE_CLIENT_ID",
+      "secret": false,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:188",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Client ID of a Bungie sign-in in the sample. Nothing reads it: apps/web/lib/api/authProviders.ts has no Bungie provider.",
+      "feature": "Bungie sign-in"
+    },
+    {
+      "name": "BUNGIE_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:189",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Client secret of a Bungie sign-in in the sample. Nothing reads it: apps/web/lib/api/authProviders.ts has no Bungie provider.",
+      "feature": "Bungie sign-in"
+    },
+    {
+      "name": "BUNGIE_API_KEY",
+      "secret": true,
+      "units": [
+        "@linkwarden/web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.sample:190",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "API key of a Bungie sign-in in the sample. Nothing reads it: apps/web/lib/api/authProviders.ts has no Bungie provider.",
+      "feature": "Bungie sign-in"
     }
   ],
   "logins": [
@@ -15529,12 +16907,6 @@
       "unit": "linkwarden",
       "what": "Full environment variable reference documentation and self-hosting guides",
       "why": "Hosted in sibling repository linkwarden/docs (docs.linkwarden.app) referenced by .env.sample:1 and AGENTS.md:123."
-    },
-    {
-      "class": "environment_file",
-      "unit": "@linkwarden/web",
-      "what": ".env.sample names 23 variables that nothing reads: FORTYTWO_CLIENT_ID (:120), FORTYTWO_CLIENT_SECRET (:121), APPLE_CLIENT_SECRET (:130), ATLASSIAN_SCOPE (:137), NEXT_PUBLIC_BUNGIE_ENABLED (:186), BUNGIE_CUSTOM_NAME (:187), BUNGIE_CLIENT_ID (:188), BUNGIE_CLIENT_SECRET (:189), BUNGIE_API_KEY (:190), DUENDE_IDS6_CLIENT_ID (:220), DUENDE_IDS6_CLIENT_SECRET (:221), EVEONLINE_CLIENT_ID (:227), EVEONLINE_CLIENT_SECRET (:228), FUSIONAUTH_CLIENT_SECRET (:259), IDS4_CLIENT_ID (:291), IDS4_CLIENT_SECRET (:292), IDS4_ISSUER (:293), PATREON_CLIENT_ID (:374), PATREON_CLIENT_SECRET (:375), PINTEREST_CLIENT_ID (:380), PINTEREST_CLIENT_SECRET (:381), TODOIST_CLIENT_ID (:429), TODOIST_CLIENT_SECRET (:430)",
-      "why": "A search of the tracked files finds these names only there. For eight providers the code reads another name (FORTY_TWO_CLIENT_ID, DUENDE_IDS6_ID, EVE_CLIENT_ID, FUSIONAUTH_SECRET, IdentityServer4_CLIENT_ID, PATREON_ID, PINTEREST_ID, TODOIST_ID and their secrets), so a person who fills the sample gets no working sign-in there; Bungie has no provider in authProviders.ts, the Atlassian scope is written in the code (:195) and the Apple client secret is computed."
     },
     {
       "class": "not_established",

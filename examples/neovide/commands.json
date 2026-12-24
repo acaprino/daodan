@@ -814,7 +814,13 @@
         "builds"
       ],
       "units": [],
-      "set_in": []
+      "set_in": [
+        {
+          "at": "build.rs:6",
+          "where": "script",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "NEOVIDE_CONFIG",
@@ -840,7 +846,23 @@
         "starts"
       ],
       "units": [],
-      "set_in": []
+      "set_in": [
+        {
+          "at": "src/cmd_line.rs:680",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "src/settings/config.rs:239",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "src/settings/config.rs:467",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "NEOVIDE_SYSTEM_SWITCHER_GLASS_STYLE",
@@ -853,7 +875,23 @@
         "starts"
       ],
       "units": [],
-      "set_in": []
+      "set_in": [
+        {
+          "at": "src/cmd_line.rs:685",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "src/settings/config.rs:235",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "src/settings/config.rs:466",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "NEOVIM_BIN",
@@ -866,7 +904,18 @@
         "starts"
       ],
       "units": [],
-      "set_in": []
+      "set_in": [
+        {
+          "at": "src/cmd_line.rs:923",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "src/settings/config.rs:214",
+          "where": "code",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "WAYLAND_DISPLAY",

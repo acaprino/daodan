@@ -3234,9 +3234,7 @@
       "read_in": [
         "configure:94",
         "configure:175",
-        "Makefile.in:15",
-        "contrib/minizip/Makefile:1",
-        "Makefile.in:363"
+        "contrib/minizip/Makefile:1"
       ],
       "required": false,
       "default_in": "configure:178",
@@ -3250,6 +3248,21 @@
           "where": "ci",
           "at": ".github/workflows/configure.yml:112",
           "how": "variable"
+        },
+        {
+          "at": "Makefile.in:15",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "contrib/minizip/Makefile:1",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "Makefile.in:363",
+          "where": "script",
+          "how": "reference"
         }
       ],
       "what": "C compiler executable used by configure, CMake, and Makefiles."
@@ -3269,9 +3282,7 @@
       "read_in": [
         "configure:95",
         "configure:199",
-        "Makefile.in:17",
-        "contrib/minizip/Makefile:2",
-        "Makefile.in:363"
+        "contrib/minizip/Makefile:2"
       ],
       "required": false,
       "default_in": "configure:199",
@@ -3285,6 +3296,21 @@
           "where": "ci",
           "at": ".github/workflows/configure.yml:113",
           "how": "variable"
+        },
+        {
+          "at": "Makefile.in:17",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "contrib/minizip/Makefile:2",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": "Makefile.in:363",
+          "where": "script",
+          "how": "reference"
         }
       ],
       "what": "C compiler flags passed during configuration and compilation."
@@ -3301,8 +3327,7 @@
       ],
       "read_in": [
         "configure:203",
-        "configure:875",
-        "Makefile.in:24"
+        "configure:875"
       ],
       "required": false,
       "default_in": null,
@@ -3310,6 +3335,16 @@
         {
           "where": "ci",
           "at": ".github/workflows/configure.yml:114",
+          "how": "variable"
+        },
+        {
+          "at": "Makefile.in:24",
+          "where": "script",
+          "how": "empty"
+        },
+        {
+          "at": "configure:203",
+          "where": "script",
           "how": "variable"
         }
       ],
@@ -3374,13 +3409,16 @@
         "prepares",
         "builds"
       ],
-      "read_in": [
-        "configure:52",
-        "Makefile.in:35"
-      ],
+      "read_in": "configure:52",
       "required": false,
       "default_in": "configure:52",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "Makefile.in:35",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
       "what": "Archiver command used to create libz.a."
     },
     {
@@ -3393,13 +3431,16 @@
         "prepares",
         "builds"
       ],
-      "read_in": [
-        "configure:58",
-        "Makefile.in:36"
-      ],
+      "read_in": "configure:58",
       "required": false,
       "default_in": "configure:58",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "Makefile.in:36",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
       "what": "Flags passed to AR when archiving libz.a."
     },
     {
@@ -3412,13 +3453,16 @@
         "prepares",
         "builds"
       ],
-      "read_in": [
-        "configure:60",
-        "Makefile.in:37"
-      ],
+      "read_in": "configure:60",
       "required": false,
       "default_in": "configure:60",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "Makefile.in:37",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
       "what": "Archive index generator run on libz.a."
     },
     {
@@ -3446,13 +3490,16 @@
         "prepares",
         "builds"
       ],
-      "read_in": [
-        "configure:235",
-        "Makefile.in:26"
-      ],
+      "read_in": "configure:235",
       "required": false,
       "default_in": "configure:235",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "Makefile.in:26",
+          "where": "script",
+          "how": "reference"
+        }
+      ],
       "what": "Linker command used to build the shared library libz.so/libz.dylib."
     },
     {
@@ -3465,13 +3512,16 @@
         "prepares",
         "builds"
       ],
-      "read_in": [
-        "configure:74",
-        "Makefile.in:39"
-      ],
+      "read_in": "configure:74",
       "required": false,
       "default_in": "configure:74",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "Makefile.in:39",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
       "what": "C runtime library flag linked into the shared library."
     },
     {
@@ -3483,13 +3533,16 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": [
-        "configure:73",
-        "Makefile.in:38"
-      ],
+      "read_in": "configure:73",
       "required": false,
       "default_in": "configure:73",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "Makefile.in:38",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
       "what": "Dynamic linker cache updater invoked during make install-libs."
     },
     {
@@ -3771,13 +3824,16 @@
         "prepares",
         "builds"
       ],
-      "read_in": [
-        "configure:877",
-        "Makefile.in:27"
-      ],
+      "read_in": "configure:877",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "Makefile.in:27",
+          "where": "script",
+          "how": "reference"
+        }
+      ],
       "what": "C preprocessor command that configure writes in the Makefile; only the match.S rules use it."
     },
     {

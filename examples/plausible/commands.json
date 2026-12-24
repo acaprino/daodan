@@ -4115,7 +4115,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/playwright.config.ts:75",
           "how": "literal"
         }
@@ -4131,7 +4131,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/elixir.yml:108",
+      "read_in": null,
       "required": false,
       "feature": "partitions of the tests",
       "default_in": null,
@@ -4383,6 +4383,11 @@
           "where": "ci",
           "at": ".github/workflows/elixir.yml:129",
           "how": "literal"
+        },
+        {
+          "at": "test/plausible/config_test.exs:51",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Public address of the server; in production (prod, ce) no file gives it and the start stops without it."
@@ -4527,6 +4532,16 @@
           "where": "env file",
           "at": "config/.env.test:9",
           "how": "literal"
+        },
+        {
+          "at": "test/plausible/config_test.exs:155",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "test/plausible/config_test.exs:164",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Adapter of outgoing e-mail."
@@ -4543,7 +4558,13 @@
       "read_in": "config/runtime.exs:106",
       "required": false,
       "default_in": "config/runtime.exs:106",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "test/plausible/config_test.exs:58",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Sender address of outgoing e-mail."
     },
     {
@@ -4558,7 +4579,13 @@
       "read_in": "config/runtime.exs:109",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "test/plausible/config_test.exs:63",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Sender name of outgoing e-mail."
     },
     {
@@ -4716,7 +4743,13 @@
       "read_in": "config/runtime.exs:148",
       "required": false,
       "default_in": "config/runtime.exs:148",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "test/plausible/config_test.exs:753",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Timeout of a statistics query."
     },
     {
@@ -5654,6 +5687,11 @@
           "where": "env file",
           "at": "config/.env.test:10",
           "how": "literal"
+        },
+        {
+          "at": "test/plausible/config_test.exs:36",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Asks for the verification of addresses."
@@ -5815,7 +5853,13 @@
       "required": false,
       "feature": "log of failed sign-ins",
       "default_in": "config/runtime.exs:338",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "test/plausible/config_test.exs:259",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Logs failed sign-ins."
     },
     {
@@ -6009,6 +6053,16 @@
           "where": "env file",
           "at": "config/.env.ce_test:1",
           "how": "literal"
+        },
+        {
+          "at": "test/plausible/config_test.exs:439",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "test/plausible/config_test.exs:461",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Address of Postgres, with its password."
@@ -6165,7 +6219,13 @@
       "read_in": "config/runtime.exs:788",
       "required": false,
       "default_in": "config/runtime.exs:788",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "test/plausible/config_test.exs:164",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Compatibility mode of TLS to the mail server."
     },
     {
@@ -6838,7 +6898,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6848,7 +6908,7 @@
           "how": "literal"
         }
       ],
-      "what": "Options of Node in the image build."
+      "what": "Options of Node in the image build, read by Node itself."
     },
     {
       "name": "NODE_PATH",
@@ -6864,18 +6924,18 @@
       "default_in": "config/config.exs:25",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "config/config.exs:25",
           "how": "literal"
         },
         {
           "at": "config/ce.exs:16",
-          "where": "script",
+          "where": "config",
           "how": "literal"
         },
         {
           "at": "config/ce_dev.exs:10",
-          "where": "script",
+          "where": "config",
           "how": "literal"
         }
       ],
@@ -6890,7 +6950,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "assets/package.json:6",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6900,7 +6960,7 @@
           "how": "literal"
         }
       ],
-      "what": "Time zone of the dashboard tests."
+      "what": "Time zone of the dashboard tests; Node reads it."
     },
     {
       "name": "LANG",
@@ -6911,7 +6971,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:71",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6921,7 +6981,7 @@
           "how": "literal"
         }
       ],
-      "what": "Locale of the image."
+      "what": "Locale of the image, read by the Erlang virtual machine and the other programs in it; no line of the project does."
     },
     {
       "name": "npm_config_audit",
@@ -6934,7 +6994,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".github/workflows/elixir.yml:19",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6949,7 +7009,7 @@
           "how": "literal"
         }
       ],
-      "what": "Switches the npm audit off."
+      "what": "Switches the npm audit off; npm reads it."
     },
     {
       "name": "npm_config_fund",
@@ -6962,7 +7022,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".github/workflows/elixir.yml:20",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6977,7 +7037,7 @@
           "how": "literal"
         }
       ],
-      "what": "Switches the npm funding notice off."
+      "what": "Switches the npm funding notice off; npm reads it."
     },
     {
       "name": "GITHUB_WORKSPACE",
@@ -7308,10 +7368,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": [
-        "Makefile:45",
-        ".github/workflows/elixir.yml:39"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7343,10 +7400,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": [
-        "Makefile:27",
-        ".github/workflows/elixir.yml:45"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7366,7 +7420,7 @@
           "how": "literal"
         }
       ],
-      "what": "Leaves the default user of the ClickHouse container without a password."
+      "what": "Leaves the default user of the ClickHouse container without a password; the image reads it."
     },
     {
       "name": "TOKEN",
@@ -7377,7 +7431,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "Makefile:57",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7497,7 +7551,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "Makefile:78",
+      "read_in": null,
       "required": false,
       "feature": "local identity provider",
       "default_in": null,
@@ -7508,7 +7562,7 @@
           "how": "reference"
         }
       ],
-      "what": "Name of the server as a client of the local identity provider."
+      "what": "Name of the server as a client of the local identity provider; the image of the provider reads it."
     },
     {
       "name": "SIMPLESAMLPHP_SP_ASSERTION_CONSUMER_SERVICE",
@@ -7519,7 +7573,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "Makefile:78",
+      "read_in": null,
       "required": false,
       "feature": "local identity provider",
       "default_in": null,
@@ -7530,7 +7584,7 @@
           "how": "reference"
         }
       ],
-      "what": "Address where the local identity provider sends its answer."
+      "what": "Address where the local identity provider sends its answer; the image of the provider reads it."
     },
     {
       "name": "HAS_BUILT_TRACKER",
@@ -7580,7 +7634,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-private-images-ghcr.yml:26",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [

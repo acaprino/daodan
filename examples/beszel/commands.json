@@ -3141,17 +3141,17 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/agent_server_test.go:104",
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/agent_server_test.go:109",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/agent_server_test.go:117",
           "how": "reference"
         }
@@ -3180,7 +3180,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/hub_test.go:353",
           "how": "literal"
         }
@@ -3205,7 +3205,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/api_test.go:1354",
           "how": "literal"
         }
@@ -3230,7 +3230,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/api_test.go:1709",
           "how": "literal"
         }
@@ -3288,7 +3288,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/collections_test.go:300",
           "how": "literal"
         }
@@ -3315,7 +3315,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/systems/system_test.go:239",
           "how": "literal"
         }
@@ -3407,7 +3407,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/collections_test.go:320",
           "how": "literal"
         }
@@ -3431,17 +3431,17 @@
       "default_in": "internal/users/users.go:39",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/users/oauth_test.go:50",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/users/oauth_test.go:95",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/users/oauth_test.go:108",
           "how": "literal"
         }
@@ -3486,77 +3486,77 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/api_proxmox_test.go:24",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/api_settings_ownership_test.go:20",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/api_systemd_test.go:74",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/api_systemd_test.go:87",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/api_test.go:463",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/api_test.go:466",
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/collections_test.go:172",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/collections_test.go:474",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/collections_test.go:478",
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/collections_test.go:594",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/collections_test.go:600",
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/collections_test.go:616",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/collections_test.go:622",
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/systems/system_realtime_test.go:18",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/systems/systems_test.go:548",
           "how": "literal"
         }
@@ -3580,7 +3580,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/systems/system_sync_name_test.go:25",
           "how": "reference"
         }
@@ -3605,17 +3605,17 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/api_test.go:1407",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/api_test.go:1508",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/api_test.go:1609",
           "how": "literal"
         }
@@ -3639,22 +3639,22 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/api_test.go:1509",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/trusted_proxy_test.go:66",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/trusted_proxy_test.go:78",
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/trusted_proxy_test.go:86",
           "how": "literal"
         }
@@ -3678,12 +3678,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/collections_test.go:310",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/users/oauth_test.go:31",
           "how": "literal"
         }
@@ -3707,7 +3707,7 @@
       "default_in": "internal/migrations/initial-settings.go:11",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/users/oauth_test.go:93",
           "how": "literal"
         }
@@ -3731,7 +3731,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/users/oauth_test.go:94",
           "how": "literal"
         }
@@ -3925,12 +3925,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/smart_test.go:1356",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/smart_test.go:1359",
           "how": "empty"
         }
@@ -3954,7 +3954,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/connection_manager_test.go:534",
           "how": "reference"
         }
@@ -4046,17 +4046,17 @@
       "default_in": "agent/sensors.go:337",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/cpu_linux_test.go:143",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/disk_io_linux_test.go:55",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/disk_io_linux_test.go:90",
           "how": "reference"
         }
@@ -4112,12 +4112,12 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:49",
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "internal/cmd/agent/agent.go:139",
           "how": "reference"
         },
@@ -4912,9 +4912,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/update-helm-charts.yml:96"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4993,17 +4991,17 @@
       "default_in": "agent/package_updates.go:23",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/package_updates_test.go:82",
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/package_updates_test.go:85",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/package_updates_test.go:94",
           "how": "literal"
         }
@@ -5174,7 +5172,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/proxmox_test.go:146",
           "how": "literal"
         }
@@ -5199,22 +5197,22 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/proxmox_test.go:132",
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/proxmox_test.go:136",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/proxmox_test.go:140",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/proxmox_test.go:393",
           "how": "empty"
         }
@@ -5238,7 +5236,7 @@
       "default_in": "agent/pve/client.go:84",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/proxmox_test.go:141",
           "how": "literal"
         }
@@ -5262,7 +5260,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/sensors_test.go:486",
           "how": "empty"
         }
@@ -5303,7 +5301,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/systemd_test.go:366",
           "how": "reference"
         }
@@ -5328,7 +5326,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/sensors_test.go:828",
           "how": "literal"
         }
@@ -5369,7 +5367,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/systemd_test.go:219",
           "how": "literal"
         }
@@ -5410,22 +5408,22 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/smart_test.go:693",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/smart_test.go:1028",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/smart_test.go:1049",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/smart_test.go:1060",
           "how": "literal"
         }
@@ -5449,7 +5447,7 @@
       "default_in": "agent/smart.go:326",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/smart_test.go:417",
           "how": "literal"
         }
@@ -5557,22 +5555,22 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:630",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:733",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:743",
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "internal/cmd/agent/agent.go:142",
           "how": "reference"
         },
@@ -5751,47 +5749,47 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:659",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:671",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:682",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:694",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:734",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:745",
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:755",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:771",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:789",
           "how": "reference"
         }
@@ -5815,7 +5813,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/cpu_linux_test.go:45",
           "how": "empty"
         }
@@ -5907,6 +5905,13 @@
         "tests"
       ],
       "read_in": [
+        "agent/gpu.go:535",
+        "agent/utils/utils.go:100",
+        "agent/package_updates.go:169",
+        "agent/update.go:60",
+        "agent/wifi/wifi_linux.go:125",
+        "internal/hub/update.go:60",
+        "internal/ghupdate/ghupdate.go:388",
         "agent/network_monitor_ping_test.go:72",
         "agent/network_monitor_ping_test.go:171",
         "agent/package_updates_test.go:51",
@@ -5920,127 +5925,127 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_nvml_unsupported_test.go:15",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_test.go:1201",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_test.go:1262",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_test.go:1374",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_test.go:1396",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_test.go:1422",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_test.go:1450",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_test.go:1466",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_test.go:1748",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_test.go:1960",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_test.go:1990",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_test.go:2011",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_test.go:2090",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_test.go:2123",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_test.go:2208",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_test.go:2230",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/network_monitor_ping_test.go:72",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/network_monitor_ping_test.go:171",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/package_updates_test.go:51",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/package_updates_test.go:368",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/package_updates_test.go:554",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/systemd_test.go:154",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/systemd_test.go:167",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/systemd_test.go:215",
           "how": "reference"
         }
       ],
-      "what": "Search path used to substitute test utilities."
+      "what": "Search path where the agent and the hub look for the tools they start (GPU tools, package managers, service managers), through Go's exec.LookPath. The tests put folders of fake tools in it."
     },
     {
       "name": "BESZEL_ZFS_COMMAND_HELPER",
@@ -6058,7 +6063,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/zfs/zfs_test.go:139",
           "how": "literal"
         }
@@ -6081,8 +6086,28 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/network_monitor_ping_test.go:172",
+          "how": "literal"
+        },
+        {
+          "at": "agent/network_monitor_ping.go:288",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "agent/package_updates.go:182",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "agent/wifi/wifi_darwin.go:38",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "agent/zfs/zfs.go:23",
+          "where": "code",
           "how": "literal"
         }
       ],
@@ -6102,7 +6127,18 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "agent/wifi/wifi_darwin.go:38",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "agent/zfs/zfs.go:23",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "Language seen by the ZFS command helper."
     },
     {
@@ -6137,7 +6173,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "agent/cpu_linux_test.go:37",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Identifies an LXC environment during CPU collection."
     },
     {
@@ -6180,122 +6222,122 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:47",
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:117",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:177",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:223",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:270",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:372",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:441",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:512",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:582",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:610",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:899",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:918",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/connection_manager_test.go:235",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/connection_manager_test.go:242",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/connection_manager_test.go:337",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/connection_manager_test.go:434",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/connection_manager_test.go:455",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/lifecycle_test.go:19",
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/lifecycle_test.go:45",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/lifecycle_test.go:116",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/server_test.go:307",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/agent_connect_test.go:916",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/agent_connect_test.go:1101",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/agent_connect_test.go:1260",
           "how": "reference"
         }
@@ -6320,127 +6362,127 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:51",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:120",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:178",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:224",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:271",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:373",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:442",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:513",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:583",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:611",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:640",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:742",
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:900",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:919",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/connection_manager_test.go:236",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/connection_manager_test.go:243",
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/connection_manager_test.go:338",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/connection_manager_test.go:435",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/connection_manager_test.go:456",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/lifecycle_test.go:46",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/lifecycle_test.go:117",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/server_test.go:308",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/agent_connect_test.go:917",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/agent_connect_test.go:1102",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/agent_connect_test.go:1261",
           "how": "reference"
         }
@@ -6465,22 +6507,22 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:225",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:272",
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:319",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/connection_manager_test.go:436",
           "how": "reference"
         }
@@ -6505,12 +6547,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:713",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:744",
           "how": "empty"
         }
@@ -6535,22 +6577,22 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:865",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:888",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:901",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/client_test.go:920",
           "how": "literal"
         }
@@ -6577,37 +6619,37 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/connection_manager_test.go:102",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/connection_manager_test.go:251",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/connection_manager_test.go:270",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/server_test.go:209",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/server_test.go:246",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/server_test.go:395",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/server_test.go:464",
           "how": "literal"
         }
@@ -6632,17 +6674,17 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/cpu_linux_test.go:44",
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/cpu_linux_test.go:430",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/cpu_linux_test.go:443",
           "how": "literal"
         }
@@ -6667,7 +6709,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/data_dir_test.go:50",
           "how": "reference"
         }
@@ -6692,7 +6734,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/docker_image_updates_test.go:31",
           "how": "literal"
         }
@@ -6717,7 +6759,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/docker_image_updates_test.go:40",
           "how": "reference"
         }
@@ -6742,37 +6784,37 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_nvml_unsupported_test.go:16",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_test.go:1375",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_test.go:1397",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_test.go:1425",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_test.go:1433",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_test.go:1451",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_test.go:1467",
           "how": "literal"
         }
@@ -6797,7 +6839,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/gpu_test.go:1970",
           "how": "literal"
         }
@@ -6822,27 +6864,27 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/package_updates_test.go:80",
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/package_updates_test.go:95",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/agent_connect_test.go:772",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/agent_connect_test.go:1015",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/agent_connect_test.go:1213",
           "how": "literal"
         }
@@ -6867,12 +6909,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/proxmox_test.go:145",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/proxmox_test.go:394",
           "how": "empty"
         }
@@ -6897,7 +6939,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/sensors_test.go:416",
           "how": "literal"
         }
@@ -6922,7 +6964,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/sensors_test.go:417",
           "how": "literal"
         }
@@ -6947,12 +6989,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/sensors_test.go:418",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/sensors_test.go:487",
           "how": "empty"
         }
@@ -6977,7 +7019,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/sensors_test.go:419",
           "how": "literal"
         }
@@ -7002,12 +7044,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/sensors_test.go:489",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/sensors_test.go:499",
           "how": "empty"
         }
@@ -7032,7 +7074,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/systemd_test.go:363",
           "how": "reference"
         }
@@ -7061,72 +7103,72 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/alerts/alerts_access_test.go:50",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/alerts/alerts_access_test.go:177",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/alerts/alerts_access_test.go:232",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/alerts/alerts_access_test.go:234",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/alerts/alerts_access_test.go:311",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/alerts/alerts_access_test.go:346",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/api_proxmox_test.go:25",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/api_systemd_test.go:75",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/api_systemd_test.go:88",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/mcp/mcp_test.go:161",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/systems/system_realtime_test.go:19",
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/systems/system_realtime_test.go:60",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/systems/system_realtime_test.go:148",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/systems/systems_test.go:553",
           "how": "literal"
         }
@@ -7151,7 +7193,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/agent_server_test.go:128",
           "how": "reference"
         }
@@ -7176,7 +7218,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/api_test.go:1151",
           "how": "literal"
         }
@@ -7201,7 +7243,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/api_test.go:1152",
           "how": "literal"
         }
@@ -7226,7 +7268,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/mcp/mcp_test.go:160",
           "how": "literal"
         }
@@ -7252,7 +7294,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/server_test.go:75",
           "how": "reference"
         }
@@ -7278,7 +7320,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/server_test.go:76",
           "how": "reference"
         }
@@ -7303,7 +7345,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/trusted_proxy_test.go:87",
           "how": "literal"
         }
@@ -7320,13 +7362,13 @@
         "starts"
       ],
       "read_in": [
-        "agent/client.go:225"
+        "agent/client.go:258"
       ],
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "agent/client.go:225",
           "how": "reference"
         }
@@ -7343,18 +7385,19 @@
         "tests"
       ],
       "read_in": [
-        "agent/disk_io_linux_test.go:54"
+        "agent/disk.go:395",
+        "agent/disk.go:730"
       ],
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/disk_io_linux_test.go:54",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/disk_io_linux_test.go:89",
           "how": "reference"
         }
@@ -7371,18 +7414,19 @@
         "tests"
       ],
       "read_in": [
-        "agent/disk_io_linux_test.go:56"
+        "agent/disk.go:395",
+        "agent/disk.go:730"
       ],
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/disk_io_linux_test.go:56",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/disk_io_linux_test.go:91",
           "how": "reference"
         }
@@ -7399,18 +7443,19 @@
         "tests"
       ],
       "read_in": [
-        "agent/disk_io_linux_test.go:57"
+        "agent/disk.go:395",
+        "agent/disk.go:730"
       ],
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/disk_io_linux_test.go:57",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/disk_io_linux_test.go:92",
           "how": "reference"
         }
@@ -7434,7 +7479,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "agent/wifi/wifi_test.go:16",
           "how": "literal"
         }
@@ -7459,7 +7504,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "internal/hub/systems/system_test.go:259",
           "how": "literal"
         }
@@ -7625,9 +7670,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "internal/dockerfile_hub:21"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7652,7 +7695,7 @@
           "how": "reference"
         }
       ],
-      "what": "ARM version of the Go compiler, set only for linux/arm images."
+      "what": "ARM version of the Go compiler, set only for linux/arm images. The go command reads it."
     },
     {
       "name": "CGO_ENABLED",
@@ -7664,9 +7707,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        "internal/dockerfile_hub:23"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7701,22 +7742,22 @@
           "how": "literal"
         },
         {
-          "where": "ci",
+          "where": "config",
           "at": ".goreleaser.yml:15",
           "how": "literal"
         },
         {
-          "where": "ci",
+          "where": "config",
           "at": ".goreleaser.yml:41",
           "how": "literal"
         },
         {
-          "where": "ci",
+          "where": "config",
           "at": ".goreleaser.yml:93",
           "how": "literal"
         }
       ],
-      "what": "0 builds static binaries without C code, in the images and in the release."
+      "what": "0 builds static binaries without C code, in the images and in the release. The go command reads it."
     },
     {
       "name": "BASE_SHA",

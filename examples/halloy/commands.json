@@ -1192,7 +1192,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/build.yml:23",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1202,7 +1202,7 @@
           "how": "literal"
         }
       ],
-      "what": "Enables colored Cargo terminal output in CI logs."
+      "what": "Enables colored Cargo terminal output in CI logs. Cargo reads it."
     },
     {
       "name": "RUSTFLAGS",
@@ -1237,7 +1237,7 @@
         "builds",
         "release"
       ],
-      "read_in": "scripts/build-macos.sh:25",
+      "read_in": null,
       "required": false,
       "default_in": "scripts/build-macos.sh:25",
       "set_in": [
@@ -1247,7 +1247,7 @@
           "how": "literal"
         }
       ],
-      "what": "Minimum macOS deployment target (11.0) exported when building the universal macOS binary."
+      "what": "Minimum macOS deployment target (11.0) exported when building the universal macOS binary. The Rust compiler and the Apple linker read it."
     },
     {
       "name": "ISCC",
@@ -1367,17 +1367,17 @@
         "prepares",
         "builds"
       ],
-      "read_in": "assets/flatpak/org.squidowl.halloy.json:29",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "at": "assets/flatpak/org.squidowl.halloy.json:29",
           "how": "literal"
         }
       ],
-      "what": "Cargo cache/home directory used inside the Flatpak build sandbox."
+      "what": "Cargo cache/home directory used inside the Flatpak build sandbox. Cargo reads it."
     },
     {
       "name": "DOCS_VERSION",
@@ -1476,7 +1476,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": "scripts/sign-macos.sh:9",
+      "read_in": [
+        "scripts/sign-macos.sh:11",
+        "scripts/sign-macos.sh:18"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1491,7 +1494,8 @@
           "how": "secret"
         }
       ],
-      "what": "Base64-encoded Apple Developer ID PKCS#12 signing certificate for macOS releases."
+      "what": "Base64-encoded Apple Developer ID PKCS#12 signing certificate for macOS releases.",
+      "documented_in": "scripts/sign-macos.sh:9"
     },
     {
       "name": "MACOS_CERTIFICATE_PWD",
@@ -1502,7 +1506,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "scripts/sign-macos.sh:9",
+      "read_in": "scripts/sign-macos.sh:24",
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1528,7 +1532,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "scripts/sign-macos.sh:9",
+      "read_in": "scripts/sign-macos.sh:28",
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1554,7 +1558,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "scripts/sign-macos.sh:9",
+      "read_in": "scripts/sign-macos.sh:21",
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1580,7 +1584,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "scripts/sign-macos.sh:9",
+      "read_in": "scripts/sign-macos.sh:31",
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1606,7 +1610,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "scripts/sign-macos.sh:9",
+      "read_in": "scripts/sign-macos.sh:31",
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1632,7 +1636,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "scripts/sign-macos.sh:9",
+      "read_in": "scripts/sign-macos.sh:31",
       "required": true,
       "default_in": null,
       "set_in": [

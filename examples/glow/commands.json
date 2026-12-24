@@ -1103,6 +1103,11 @@
           "where": "docs",
           "how": "literal",
           "at": "README.md:189"
+        },
+        {
+          "at": "glow_test.go:49",
+          "where": "test",
+          "how": "literal"
         }
       ]
     },
@@ -1403,6 +1408,18 @@
       "used_for": [
         "starts",
         "tests"
+      ],
+      "set_in": [
+        {
+          "at": "ui/pager_test.go:9",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "utils/textsize_test.go:147",
+          "where": "test",
+          "how": "literal"
+        }
       ]
     },
     {
@@ -1567,10 +1584,7 @@
       "name": "GO111MODULE",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/coverage.yml:22",
-        ".github/workflows/coverage.yml:23"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "charm.land/glow/v3"
@@ -1592,9 +1606,7 @@
       "name": "COVERALLS_TOKEN",
       "secret": true,
       "required": true,
-      "read_in": [
-        ".github/workflows/coverage.yml:24"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "charm.land/glow/v3"

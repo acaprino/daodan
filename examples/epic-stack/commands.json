@@ -2055,7 +2055,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "playwright.config.ts:39",
           "how": "literal"
         }
@@ -2117,7 +2117,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "playwright.config.ts:38",
           "how": "reference"
         }
@@ -2256,12 +2256,12 @@
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/setup/db-setup.ts:9",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/setup/global-setup.ts:33",
           "how": "literal"
         }
@@ -2318,7 +2318,7 @@
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/setup/db-setup.ts:18",
           "how": "reference"
         }
@@ -2346,7 +2346,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "other/Dockerfile:68",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2367,12 +2367,12 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "tests/setup/global-setup.ts:35",
+      "read_in": null,
       "required": false,
       "default_in": "tests/setup/global-setup.ts:35",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/setup/global-setup.ts:35",
           "how": "literal"
         }
@@ -2818,6 +2818,21 @@
           "where": "docs",
           "at": "docs/deployment.md:85",
           "how": "secret"
+        },
+        {
+          "at": "app/routes/_auth/forgot-password.test.ts:51",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "app/routes/_auth/forgot-password.test.ts:71",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "app/routes/_auth/forgot-password.test.ts:99",
+          "where": "test",
+          "how": "empty"
         }
       ],
       "what": "The host names links may use, beside the Fly.io one and localhost; commented out in the template (.env.example line 23)."
@@ -3004,7 +3019,13 @@
       "required": false,
       "feature": "the fly.dev host in links and the address an instance advertises to LiteFS",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "app/routes/_auth/forgot-password.test.ts:100",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "The name of the app, given by Fly.io to its machines."
     },
     {
@@ -3254,6 +3275,37 @@
         }
       ],
       "what": "Skips the questions on Fly.io in a new project."
+    },
+    {
+      "name": "FLY",
+      "secret": false,
+      "units": [
+        "epic-stack-template"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "other/Dockerfile:57",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/deployment.md:210",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/skills/epic-deployment/SKILL.md:413",
+          "how": "literal"
+        }
+      ],
+      "what": "Says that the image runs on Fly.io; the guides set it to false for a run elsewhere. No line of the project reads it, and no file names a program that does."
     }
   ],
   "logins": [
@@ -3534,12 +3586,6 @@
       "unit": "remix.init",
       "what": "The generator npx epicli and how it installs the dependencies of remix.init.",
       "why": "Only the script it runs is here (remix.init/index.js)."
-    },
-    {
-      "class": "not_established",
-      "unit": "epic-stack-template",
-      "what": "Who reads the variable FLY.",
-      "why": "other/Dockerfile:57 and docs/deployment.md:210 set it and no line of the project reads it."
     },
     {
       "class": "not_established",

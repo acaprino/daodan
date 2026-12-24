@@ -760,7 +760,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yml:87",
+      "read_in": null,
       "required": false,
       "feature": "denying rustdoc warnings during docs.rs verification",
       "default_in": null,
@@ -771,7 +771,7 @@
           "how": "literal"
         }
       ],
-      "what": "Flags passed to rustdoc; CI sets -Dwarnings for the cargo docs-rs job."
+      "what": "Flags passed to rustdoc; CI sets -Dwarnings for the cargo docs-rs job. Cargo reads it, no file of the project does."
     },
     {
       "name": "MIRIFLAGS",
@@ -782,12 +782,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:111",
-        ".github/workflows/ci.yml:113",
-        ".github/workflows/ci.yml:115",
-        ".github/workflows/ci.yml:117"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "strict pointer provenance checking under Miri",
       "default_in": null,
@@ -798,7 +793,7 @@
           "how": "literal"
         }
       ],
-      "what": "Flags passed to Miri; CI sets -Zmiri-strict-provenance for all four target test runs."
+      "what": "Flags passed to Miri; CI sets -Zmiri-strict-provenance for all four target test runs. cargo miri reads it, no file of the project does."
     },
     {
       "name": "GITHUB_ENV",

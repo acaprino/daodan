@@ -1195,10 +1195,7 @@
         "tests",
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:6",
-        ".github/workflows/release.yml:9"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1225,12 +1222,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".builds/linux.yml:47",
-        ".builds/linux.yml:50",
-        ".builds/freebsd.yml:37",
-        ".builds/freebsd.yml:40"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1256,7 +1248,7 @@
         }
       ],
       "feature": "warnings as errors in the single-backend feature tests",
-      "what": "Compiler flags (-D warnings) for the wayland-only and x11-only tests."
+      "what": "Compiler flags (-D warnings) for the wayland-only and x11-only tests. Cargo reads it."
     },
     {
       "name": "MACOSX_DEPLOYMENT_TARGET",
@@ -1267,11 +1259,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "Makefile:39",
-        "Makefile:41",
-        "Makefile:42"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1292,7 +1280,7 @@
         }
       ],
       "feature": "macOS 10.12 as the minimum system of the binary",
-      "what": "Minimum macOS version the Makefile builds the binary for."
+      "what": "Minimum macOS version the Makefile builds the binary for. The Rust compiler reads it."
     },
     {
       "name": "ALACRITTY_SOCKET",
@@ -1665,19 +1653,17 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "alacritty_terminal/src/tty/unix.rs:234"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "at": "alacritty_terminal/src/tty/unix.rs:234",
-          "where": "script",
+          "where": "code",
           "how": "variable"
         }
       ],
-      "what": "Window identifier exported to the spawned Unix process under the platform-specific condition in the PTY setup."
+      "what": "Window identifier exported to the spawned Unix process, for clients that rely on X11 hacks. The shell and the programs run in the terminal may read it, no line of the project does."
     }
   ],
   "logins": [],

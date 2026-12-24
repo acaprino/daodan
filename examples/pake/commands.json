@@ -2512,17 +2512,17 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/index.js:513",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/index.js:618",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/release.js:76",
           "how": "literal"
         },
@@ -2530,6 +2530,11 @@
           "where": "docs",
           "at": "docs/cli-usage.md:64",
           "how": "literal"
+        },
+        {
+          "at": "tests/unit/mac-builder-targets.test.ts:22",
+          "where": "test",
+          "how": "empty"
         }
       ],
       "what": "On macOS makes the CLI build a .app instead of a .dmg."
@@ -2608,7 +2613,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "bin/builders/BaseBuilder.ts:335",
           "how": "literal"
         },
@@ -2638,23 +2643,48 @@
       "default_in": "bin/builders/BaseBuilder.ts:553",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "bin/utils/build-workspace.ts:164",
           "how": "variable"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/integration/ipc-security.mjs:169",
           "how": "variable"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/integration/last-url.mjs:93",
           "how": "variable"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/integration/build-workspace.mjs:115",
+          "how": "variable"
+        },
+        {
+          "at": "bin/utils/build-workspace.ts:168",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "dist/cli.js:550",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "tests/unit/base-builder.test.ts:104",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/unit/build-workspace.test.ts:206",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/unit/windows-toolchain.test.ts:233",
+          "where": "test",
           "how": "variable"
         }
       ],
@@ -2691,8 +2721,13 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "bin/helpers/rust.ts:53",
+          "how": "variable"
+        },
+        {
+          "at": "dist/cli.js:730",
+          "where": "code",
           "how": "variable"
         }
       ],
@@ -2712,9 +2747,19 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "bin/builders/env.ts:48",
           "how": "literal"
+        },
+        {
+          "at": "tests/unit/base-builder.test.ts:122",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit/base-builder.test.ts:127",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Panic strategy of the release profile: the CLI sets abort outside macOS unless a value is already given."
@@ -2731,7 +2776,13 @@
       "read_in": "bin/builders/env.ts:64",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/unit/windows-toolchain.test.ts:92",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Rust compiler flags the CLI extends for Windows GNU builds."
     },
     {
@@ -2746,7 +2797,18 @@
       "read_in": "bin/builders/env.ts:65",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/unit/windows-toolchain.test.ts:97",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/unit/windows-toolchain.test.ts:145",
+          "where": "test",
+          "how": "empty"
+        }
+      ],
       "what": "Encoded Rust compiler flags the CLI extends instead of RUSTFLAGS for Windows GNU builds when set."
     },
     {
@@ -2763,8 +2825,18 @@
       "default_in": "bin/builders/env.ts:84",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "bin/builders/env.ts:83",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit/windows-toolchain.test.ts:102",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/unit/windows-toolchain.test.ts:126",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -2784,9 +2856,14 @@
       "default_in": "rollup.config.js:15",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "bin/builders/env.ts:29",
           "how": "literal"
+        },
+        {
+          "at": "rollup.config.js:14",
+          "where": "config",
+          "how": "variable"
         }
       ],
       "what": "Minimum macOS version on macOS: a default while the CLI is bundled, a fixed value for every app build."
@@ -2805,7 +2882,7 @@
       "default_in": "rollup.config.js:16",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "bin/builders/env.ts:27",
           "how": "literal"
         }
@@ -2826,7 +2903,7 @@
       "default_in": "rollup.config.js:17",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "bin/builders/env.ts:28",
           "how": "literal"
         }
@@ -2840,7 +2917,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/single-app.yaml:266",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2891,7 +2968,13 @@
       "read_in": "src-tauri/src/lib.rs:224",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src-tauri/src/lib.rs:228",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "GTK display backend, which the app sets to wayland on pure Wayland sessions."
     },
     {
@@ -2906,7 +2989,13 @@
       "read_in": "src-tauri/src/lib.rs:271",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src-tauri/src/lib.rs:283",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "WebKitGTK renderer switch the app sets unless already given."
     },
     {
@@ -2921,7 +3010,13 @@
       "read_in": "src-tauri/src/lib.rs:272",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src-tauri/src/lib.rs:286",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "WebKitGTK compositing switch the app sets unless already given."
     },
     {
@@ -2936,7 +3031,13 @@
       "read_in": "src-tauri/src/lib.rs:276",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "src-tauri/src/lib.rs:277",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "WebKitGTK shared-memory renderer switch the app sets unless already given."
     },
     {
@@ -2954,7 +3055,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/blocking/run.mjs:94",
           "how": "variable"
         }
@@ -3185,7 +3286,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/npm-publish.yml:45",
+      "read_in": null,
       "required": false,
       "feature": "manual publish gate",
       "default_in": null,
@@ -3377,7 +3478,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/integration/build-workspace.mjs:114",
           "how": "literal"
         }
@@ -3424,8 +3525,28 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "bin/builders/env.ts:30",
+          "how": "variable"
+        },
+        {
+          "at": "bin/helpers/rust.ts:60",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "dist/cli.js:736",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "tests/unit/base-builder.test.ts:133",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit/base-builder.test.ts:145",
+          "where": "test",
           "how": "variable"
         }
       ],
@@ -3474,13 +3595,13 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "bin/helpers/rust.ts:108",
+      "read_in": null,
       "required": false,
       "feature": "Chinese mirrors",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "bin/helpers/rust.ts:108",
           "how": "literal"
         }
@@ -3496,13 +3617,13 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "bin/helpers/rust.ts:109",
+      "read_in": null,
       "required": false,
       "feature": "Chinese mirrors",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "bin/helpers/rust.ts:109",
           "how": "literal"
         }
@@ -3555,7 +3676,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/integration/build-workspace.mjs:116",
           "how": "variable"
         }
@@ -3571,12 +3692,12 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "tests/integration/ipc-security.mjs:168",
+      "read_in": "src-tauri/build.rs:4",
       "required": true,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/integration/ipc-security.mjs:168",
           "how": "variable"
         }
@@ -3597,7 +3718,7 @@
       "default_in": "tests/blocking/probe.swift:98",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/blocking/run.mjs:98",
           "how": "variable"
         }
@@ -4534,10 +4655,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        ".github/actions/setup-env/action.yml:123",
-        "Dockerfile:22"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4552,7 +4670,7 @@
           "how": "literal"
         }
       ],
-      "what": "Folders where pkg-config finds GLib and WebKitGTK for the Rust build on Linux."
+      "what": "Folders where pkg-config finds GLib and WebKitGTK for the Rust build on Linux. pkg-config itself reads it."
     },
     {
       "name": "REGISTRY",
@@ -4796,6 +4914,246 @@
       "default_in": null,
       "set_in": [],
       "what": "File of the runner where the quality workflow writes its result table."
+    },
+    {
+      "name": "NODE_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/pake-cli.yaml:4",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/quality-and-test.yml:18",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/release.yml:19",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/single-app.yaml:4",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of Node.js at the top of four workflows. Nothing reads it: the setup-env action writes its own version (.github/actions/setup-env/action.yml:70)."
+    },
+    {
+      "name": "PNPM_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/pake-cli.yaml:5",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/quality-and-test.yml:19",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/release.yml:20",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/single-app.yaml:5",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of pnpm at the top of four workflows. Nothing reads it: the setup-env action writes its own version (.github/actions/setup-env/action.yml:63)."
+    },
+    {
+      "name": "NAME",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/release.js:58",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "Name of the app that the release build test is packaging. The CLI it starts inherits it, but nothing reads it: the values the CLI uses are its arguments."
+    },
+    {
+      "name": "TITLE",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/release.js:59",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "Title of the app that the release build test is packaging. The CLI it starts inherits it, but nothing reads it: the values the CLI uses are its arguments."
+    },
+    {
+      "name": "NAME_ZH",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/release.js:60",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "Chinese name of the app that the release build test is packaging. The CLI it starts inherits it, but nothing reads it: the values the CLI uses are its arguments."
+    },
+    {
+      "name": "URL",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/release.js:61",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
+      "what": "Address of the app that the release build test is packaging. The CLI it starts inherits it, but nothing reads it: the values the CLI uses are its arguments."
+    },
+    {
+      "name": "PAKE_E2E_TEST",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/index.js:512",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Marks the builds that the tests start. Nothing reads it."
+    },
+    {
+      "name": "HDIUTIL_QUIET",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/index.js:799",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Asks the macOS build of a test for a quiet hdiutil. No line of the project reads it, and this source does not tell whether a program that makes the DMG does."
+    },
+    {
+      "name": "HDIUTIL_NO_AUTOOPEN",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/index.js:800",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Asks the macOS build of a test not to open the disk image. No line of the project reads it, and this source does not tell whether a program that makes the DMG does."
+    },
+    {
+      "name": "PAKE_EXEC_TEST",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/unit/shell.test.ts:60",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "tests/unit/shell.test.ts:67",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Value that a unit test gives to the program it starts, which prints it back, to prove that shellExec passes the environment."
     }
   ],
   "logins": [
@@ -4852,12 +5210,6 @@
       "unit": "pake-cli",
       "what": "keys of Logo.dev and Brandfetch written in bin/options/icon.ts:86 and 87, and again in the committed bundle dist/cli.js:3317 and 3318",
       "why": "They are constants of the icon lookup with no variable to replace them; the places are listed in secrets.json, without the values."
-    },
-    {
-      "class": "not_established",
-      "unit": null,
-      "what": "names that are set or named but that no code of the repository reads: NODE_VERSION and PNPM_VERSION of the workflows, NAME, TITLE, NAME_ZH and URL (tests/release.js:58-61), PAKE_E2E_TEST (tests/index.js:512), HDIUTIL_QUIET and HDIUTIL_NO_AUTOOPEN (tests/index.js:799-800), PAKE_EXEC_TEST (tests/unit/shell.test.ts:60, a value the test gives itself)",
-      "why": "git grep finds only the lines that write them; whether an outside program reads the HDIUTIL names cannot be told from this source"
     },
     {
       "class": "not_established",

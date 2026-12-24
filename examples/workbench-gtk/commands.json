@@ -2016,11 +2016,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": [
-        "CONTRIBUTING.md:56",
-        "src/workbench:3",
-        "src/cli/main.js:2"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2030,7 +2026,11 @@
           "how": "literal"
         }
       ],
-      "what": "Log domains whose debug messages GLib prints; CONTRIBUTING sets it to the app id. The comment of src/cli/main.js:2 sets it for the CLI on src/cli.js, a path that no longer exists."
+      "what": "Log domains whose debug messages GLib prints, read by GLib itself; CONTRIBUTING sets it to the app id. The comment of src/cli/main.js:2 sets it for the CLI on src/cli.js, a path that no longer exists.",
+      "documented_in": [
+        "src/workbench:3",
+        "src/cli/main.js:2"
+      ]
     },
     {
       "name": "PKG_CONFIG_PATH",
@@ -2112,7 +2112,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/workbench:17",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2133,7 +2133,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/workbench:18",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2154,7 +2154,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/workbench:19",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2175,7 +2175,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/workbench:20",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2196,10 +2196,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "src/workbench:23",
-        "src/lib/postcss.js:4244"
-      ],
+      "read_in": "src/lib/postcss.js:4244",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2220,7 +2217,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/meson.build:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2241,7 +2238,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/langs/python/workbench-python-previewer:2",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2251,7 +2248,7 @@
           "how": "literal"
         }
       ],
-      "what": "Folder of the Python previewer, so that it finds gdbus_ext.py."
+      "what": "Folder of the Python previewer, so that it finds gdbus_ext.py. The Python interpreter reads it."
     },
     {
       "name": "XDG_CACHE_HOME",
@@ -2349,12 +2346,12 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "build-aux/modules/python-ruff.json:9",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "at": "build-aux/modules/python-ruff.json:9",
           "how": "literal"
         }
@@ -2370,12 +2367,12 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "build-aux/modules/python-ruff.json:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "at": "build-aux/modules/python-ruff.json:10",
           "how": "literal"
         }
@@ -2431,7 +2428,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "demos/README.typescript.md:32",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2476,37 +2473,32 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "build-aux/re.sonny.Workbench.Devel.json:16",
-        "build-aux/re.sonny.Workbench.Devel.json:17",
-        "build-aux/re.sonny.Workbench.json:16",
-        "build-aux/re.sonny.Workbench.json:17"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "at": "build-aux/re.sonny.Workbench.Devel.json:16",
           "how": "reference"
         },
         {
-          "where": "deployment",
+          "where": "config",
           "at": "build-aux/re.sonny.Workbench.Devel.json:17",
           "how": "reference"
         },
         {
-          "where": "deployment",
+          "where": "config",
           "at": "build-aux/re.sonny.Workbench.json:16",
           "how": "reference"
         },
         {
-          "where": "deployment",
+          "where": "config",
           "at": "build-aux/re.sonny.Workbench.json:17",
           "how": "reference"
         }
       ],
-      "what": "Library folders flatpak-builder gives to the build of every manifest module: the one of LLVM first and the one of Vala last (prepend-ld-library-path and append-ld-library-path)."
+      "what": "Library folders flatpak-builder gives to the build of every manifest module: the one of LLVM first and the one of Vala last (prepend-ld-library-path and append-ld-library-path). The dynamic linker reads it when a build tool starts."
     },
     {
       "name": "CFLAGS",
@@ -2517,17 +2509,17 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "build-aux/modules/gtk.json:5",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "at": "build-aux/modules/gtk.json:5",
           "how": "literal"
         }
       ],
-      "what": "C flags of the bundled GTK module (cflags of the manifest): GLib assertions off."
+      "what": "C flags of the bundled GTK module (cflags of the manifest): GLib assertions off. Meson reads it when flatpak-builder builds GTK."
     },
     {
       "name": "CXXFLAGS",
@@ -2538,17 +2530,17 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "build-aux/modules/gtk.json:6",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "at": "build-aux/modules/gtk.json:6",
           "how": "literal"
         }
       ],
-      "what": "C++ flags of the bundled GTK module (cxxflags of the manifest): GLib assertions off."
+      "what": "C++ flags of the bundled GTK module (cxxflags of the manifest): GLib assertions off. Meson reads it when flatpak-builder builds GTK."
     },
     {
       "name": "V",

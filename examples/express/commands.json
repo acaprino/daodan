@@ -1633,22 +1633,22 @@
       "default_in": "lib/application.js:91",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/support/env.js:2",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "test/app.js:77",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "test/app.js:93",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "test/app.js:109",
           "how": "empty"
         },
@@ -1656,6 +1656,11 @@
           "where": "docs",
           "at": "examples/error-pages/index.js:23",
           "how": "literal"
+        },
+        {
+          "at": "test/app.js:81",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "The app's env setting: development by default, production turns the view cache on and the verbose errors of the error-pages example off, and the tests set test to silence logs."
@@ -1676,7 +1681,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/support/env.js:3",
           "how": "literal"
         }

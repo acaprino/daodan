@@ -2457,7 +2457,13 @@
       "required": false,
       "feature": "DDS instance targeting from subshells",
       "default_in": "yazi-dds/src/lib.rs:14",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "yazi-dds/src/lib.rs:14",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
       "what": "Unique numeric DDS instance ID inherited by child shells and copied to YAZI_PID."
     },
     {
@@ -2476,7 +2482,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "yazi-dds/src/lib.rs:12",
           "how": "reference"
         }
@@ -2868,7 +2874,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "yazi-build/src/build.rs:17",
+      "read_in": null,
       "required": false,
       "default_in": "yazi-build/src/build.rs:17",
       "set_in": [
@@ -2878,7 +2884,7 @@
           "how": "literal"
         }
       ],
-      "what": "Enables unstable trim-paths and share-generics flags in .cargo/release.toml during release builds."
+      "what": "Enables unstable trim-paths and share-generics flags in .cargo/release.toml during release builds. Cargo and rustc read it, no line of the project does."
     },
     {
       "name": "CARGO_INSTALL_ROOT",
@@ -2919,12 +2925,12 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".cargo/config.toml:16",
+      "read_in": null,
       "required": false,
       "default_in": ".cargo/config.toml:16",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": ".cargo/config.toml:16",
           "how": "literal"
         }
@@ -2941,7 +2947,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "nix/yazi-unwrapped.nix:42",
+      "read_in": null,
       "required": false,
       "feature": "linking against system libonig in Nix builds",
       "default_in": null,
@@ -2962,11 +2968,7 @@
         "builds",
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/test.yml:11",
-        ".github/workflows/check.yml:11",
-        ".github/workflows/draft.yml:77"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "sccache compiler caching in CI",
       "default_in": null,
@@ -2987,7 +2989,7 @@
           "how": "literal"
         }
       ],
-      "what": "Wraps rustc with sccache in GitHub Actions workflows."
+      "what": "Wraps rustc with sccache in GitHub Actions workflows; Cargo reads it."
     },
     {
       "name": "SCCACHE_GHA_ENABLED",
@@ -2997,11 +2999,7 @@
         "builds",
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/test.yml:10",
-        ".github/workflows/check.yml:10",
-        ".github/workflows/draft.yml:10"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "GitHub Actions cache backend for sccache",
       "default_in": null,
@@ -3022,7 +3020,7 @@
           "how": "literal"
         }
       ],
-      "what": "Enables GitHub Actions cache storage for sccache in CI."
+      "what": "Enables GitHub Actions cache storage for sccache in CI; sccache reads it."
     },
     {
       "name": "NIRI_SOCKET",
@@ -3167,10 +3165,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "yazi-build/src/build.rs:18",
-        "yazi-build/build.rs:68"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": "yazi-build/src/build.rs:18",
       "set_in": [
@@ -3185,7 +3180,7 @@
           "how": "literal"
         }
       ],
-      "what": "Cargo build target directory forced to target by yazi-build so staged artifacts land in a known path."
+      "what": "Cargo build target directory forced to target by yazi-build so staged artifacts land in a known path. Cargo reads it, no line of the project does."
     },
     {
       "name": "MACOSX_DEPLOYMENT_TARGET",
@@ -3194,17 +3189,17 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".cargo/config.toml:5",
+      "read_in": null,
       "required": false,
       "default_in": ".cargo/config.toml:5",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": ".cargo/config.toml:5",
           "how": "literal"
         }
       ],
-      "what": "Minimum macOS deployment target (10.12) configured for Cargo builds in .cargo/config.toml."
+      "what": "Minimum macOS deployment target (10.12) configured for Cargo builds in .cargo/config.toml; rustc and the C compilers read it."
     },
     {
       "name": "JEMALLOC_SYS_WITH_LG_PAGE",
@@ -3215,17 +3210,17 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".cargo/config.toml:6",
+      "read_in": null,
       "required": false,
       "default_in": ".cargo/config.toml:6",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": ".cargo/config.toml:6",
           "how": "literal"
         }
       ],
-      "what": "Page size jemalloc is compiled for, as a power of two: 16 is 64 KiB."
+      "what": "Page size jemalloc is compiled for, as a power of two: 16 is 64 KiB; the build script of tikv-jemalloc-sys reads it."
     },
     {
       "name": "CARGO_NET_OFFLINE",
@@ -3234,7 +3229,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "nix/yazi-unwrapped.nix:41",
+      "read_in": null,
       "required": false,
       "feature": "offline Cargo builds inside Nix sandbox",
       "default_in": null,
@@ -3273,11 +3268,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/draft.yml:213",
-        ".github/workflows/draft.yml:220",
-        ".github/workflows/publish.yml:60"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3297,7 +3288,7 @@
           "how": "secret"
         }
       ],
-      "what": "Snap Store credentials populated from secrets.SNAPCRAFT_TOKEN for snapcraft upload and promote."
+      "what": "Snap Store credentials populated from secrets.SNAPCRAFT_TOKEN for snapcraft upload and promote; snapcraft reads it."
     },
     {
       "name": "BUILDS_TOKEN",
@@ -3644,7 +3635,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "yazi-plugin/preset/plugins/zoxide.lua:108",
           "how": "literal"
         }
@@ -3671,12 +3662,12 @@
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "snap/snapcraft.yaml:20",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "snap/snapcraft.yaml:24",
           "how": "reference"
         },
@@ -3702,9 +3693,14 @@
       "default_in": "yazi-fs/src/cwd.rs:25",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "yazi-fs/src/cwd.rs:104",
           "how": "reference"
+        },
+        {
+          "at": "yazi-fs/src/cwd.rs:111",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Current folder with its symbolic links kept, used when it is absolute; yazi writes it again at every change of folder."
@@ -3779,18 +3775,18 @@
         "starts",
         "debug"
       ],
-      "read_in": "yazi-adapter/src/drivers/ueberzug.rs:92",
+      "read_in": null,
       "required": false,
       "feature": "Überzug++ logs",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "yazi-adapter/src/drivers/ueberzug.rs:92",
           "how": "literal"
         }
       ],
-      "what": "Log level given to the Überzug++ child process: debug when YAZI_LOG is on, empty otherwise."
+      "what": "Log level given to the Überzug++ child process, which reads it: debug when YAZI_LOG is on, empty otherwise."
     },
     {
       "name": "CLICOLOR",
@@ -3801,18 +3797,18 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "yazi-plugin/preset/plugins/zoxide.lua:109",
+      "read_in": null,
       "required": false,
       "feature": "zoxide jump plugin",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "yazi-plugin/preset/plugins/zoxide.lua:109",
           "how": "literal"
         }
       ],
-      "what": "Turns on the colours of the child process of the zoxide plugin."
+      "what": "Turns on the colours of zoxide, the child process of the zoxide plugin, and of what zoxide starts. The ls of the fzf preview reads it on macOS and BSD, no line of the project does."
     },
     {
       "name": "CLICOLOR_FORCE",
@@ -3823,18 +3819,18 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "yazi-plugin/preset/plugins/zoxide.lua:110",
+      "read_in": null,
       "required": false,
       "feature": "zoxide jump plugin",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "yazi-plugin/preset/plugins/zoxide.lua:110",
           "how": "literal"
         }
       ],
-      "what": "Forces the colours of the child process of the zoxide plugin."
+      "what": "Forces the colours of zoxide, the child process of the zoxide plugin, and of what zoxide starts. The ls of the fzf preview reads it on macOS and BSD, no line of the project does."
     },
     {
       "name": "_ZO_FZF_OPTS",
@@ -3845,18 +3841,18 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "yazi-plugin/preset/plugins/zoxide.lua:111",
+      "read_in": null,
       "required": false,
       "feature": "zoxide jump plugin",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "yazi-plugin/preset/plugins/zoxide.lua:111",
           "how": "reference"
         }
       ],
-      "what": "Options of fzf that the zoxide plugin builds from its preset, FZF_DEFAULT_OPTS and YAZI_ZOXIDE_OPTS and gives to zoxide."
+      "what": "Options of fzf that the zoxide plugin builds from its preset, FZF_DEFAULT_OPTS and YAZI_ZOXIDE_OPTS and gives to zoxide, which reads them."
     },
     {
       "name": "CARGO",
@@ -4030,7 +4026,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/draft.yml:39",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4049,7 +4045,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/draft.yml:40",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4068,7 +4064,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/draft.yml:41",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4087,7 +4083,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/draft.yml:78",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4106,7 +4102,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/draft.yml:79",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4126,7 +4122,7 @@
         "builds",
         "tests"
       ],
-      "read_in": ".github/workflows/test.yml:12",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4136,7 +4132,7 @@
           "how": "literal"
         }
       ],
-      "what": "Keeps the colours of Cargo in the logs of the test workflow."
+      "what": "Keeps the colours of Cargo in the logs of the test workflow; Cargo reads it."
     },
     {
       "name": "RELEASE_TAG",

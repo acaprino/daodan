@@ -3995,7 +3995,7 @@
           "how": "literal"
         },
         {
-          "where": "dockerfile",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:60",
           "how": "literal"
         }
@@ -4021,7 +4021,7 @@
           "how": "literal"
         },
         {
-          "where": "dockerfile",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:61",
           "how": "literal"
         }
@@ -5015,7 +5015,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "contrib/docker-compose/docker-compose-traefik.yml:38",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5025,7 +5025,7 @@
           "how": "literal"
         }
       ],
-      "what": "Set by the Traefik compose file; at this commit scaninterval is only a command-line flag (cmd/root.go:480, 500) and no Options field reads it."
+      "what": "Set by the Traefik compose file; at this commit scaninterval is only a command-line flag (cmd/root.go:480, 500) and no Options field reads it, so nothing uses the value."
     },
     {
       "name": "ND_SCANSCHEDULE",
@@ -5034,7 +5034,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "contrib/k8s/manifest.yml:44",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5044,7 +5044,7 @@
           "how": "literal"
         }
       ],
-      "what": "Set by the Kubernetes manifest (image 0.49.3, line 40); at this commit no default or Options field has this key, the schedule is ND_SCANNER_SCHEDULE."
+      "what": "Set by the Kubernetes manifest (image 0.49.3, line 40); at this commit no default or Options field has this key, so nothing reads it. The schedule is ND_SCANNER_SCHEDULE."
     },
     {
       "name": "ND_PLATFORM",
@@ -5059,7 +5059,18 @@
       "required": false,
       "feature": "platform field of the insights report",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "core/metrics/insights_internal_test.go:45",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "core/metrics/insights_internal_test.go:54",
+          "where": "test",
+          "how": "empty"
+        }
+      ],
       "what": "Self-declared app store or hosting provider sent in the insights report."
     },
     {
@@ -5077,7 +5088,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "cmd/svc.go:257",
           "how": "literal"
         }
@@ -5331,7 +5342,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/pipeline.yml:333",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5341,7 +5352,7 @@
           "how": "literal"
         }
       ],
-      "what": "Raises Node's heap size for the UI job in CI."
+      "what": "Raises Node's heap size for the UI job in CI. Node itself reads it."
     },
     {
       "name": "CGO_ENABLED",
@@ -5353,10 +5364,7 @@
         "tests",
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/pipeline.yml:318",
-        "Dockerfile:71"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5369,9 +5377,14 @@
           "where": "dockerfile",
           "at": "Dockerfile:71",
           "how": "literal"
+        },
+        {
+          "at": "Dockerfile:118",
+          "where": "dockerfile",
+          "how": "literal"
         }
       ],
-      "what": "Enables cgo, needed by go-sqlite3, for the Windows tests and the image build."
+      "what": "Enables cgo, needed by go-sqlite3, for the Windows tests and the image build. The go command reads it."
     },
     {
       "name": "BASE_REF",
@@ -5585,10 +5598,7 @@
         "release",
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/pipeline.yml:581",
-        ".github/workflows/coverage-on-pr.yml:39"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -5603,7 +5613,7 @@
           "how": "secret"
         }
       ],
-      "what": "Token of the gh command: deletes digest artifacts (pipeline.yml:583-584) and checks the PR head (coverage-on-pr.yml:46)."
+      "what": "Token of the gh command, which itself reads it: deletes digest artifacts (pipeline.yml:583-584) and checks the PR head (coverage-on-pr.yml:46)."
     },
     {
       "name": "IS_RELEASE",
@@ -5761,7 +5771,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/pipeline.yml:402",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5771,7 +5781,7 @@
           "how": "literal"
         }
       ],
-      "what": "Set to false for the Docker build steps of the build job."
+      "what": "Set to false for the Docker build steps of the build job. The action docker/build-push-action reads it."
     },
     {
       "name": "REGISTRY_IMAGE",
@@ -5840,7 +5850,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/coverage-on-pr.yml:57",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5850,7 +5860,7 @@
           "how": "reference"
         }
       ],
-      "what": "Points octocov at the pull request of the coverage comment."
+      "what": "Points octocov at the pull request of the coverage comment. The octocov action reads it."
     },
     {
       "name": "OCTOCOV_GITHUB_REF",
@@ -5859,7 +5869,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/coverage-on-pr.yml:58",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5869,7 +5879,7 @@
           "how": "reference"
         }
       ],
-      "what": "Merge ref of the pull request, for octocov."
+      "what": "Merge ref of the pull request, for octocov. The octocov action reads it."
     },
     {
       "name": "OCTOCOV_GITHUB_SHA",
@@ -5878,7 +5888,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/coverage-on-pr.yml:59",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5888,7 +5898,7 @@
           "how": "reference"
         }
       ],
-      "what": "Head commit of the pull request, for octocov."
+      "what": "Head commit of the pull request, for octocov. The octocov action reads it."
     },
     {
       "name": "OCTOCOV_GITHUB_RUN_ID",
@@ -5897,7 +5907,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/coverage-on-pr.yml:60",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5907,7 +5917,7 @@
           "how": "reference"
         }
       ],
-      "what": "Run that produced the coverage profile, for octocov."
+      "what": "Run that produced the coverage profile, for octocov. The octocov action reads it."
     },
     {
       "name": "POEDITOR_PROJECTID",
@@ -8397,7 +8407,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "conf/configuration_test.go:326",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Deprecated: true is the same as ND_RECENTLYADDEDBY set to the modification time."
     },
     {
@@ -8468,7 +8484,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/fakeproc/fakeproc.go:69",
           "how": "reference"
         }
@@ -8484,17 +8500,17 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "tests/fakeproc/fakeproc.go:71",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/fakeproc/fakeproc.go:71",
           "how": "literal"
         }
       ],
-      "what": "Options of the Go race detector: the fake processes of the tests exit at once."
+      "what": "Options of the Go race detector, whose runtime reads them: the fake processes of the tests exit at once."
     },
     {
       "name": "NODE_ENV",
@@ -8643,7 +8659,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "Makefile:100",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8651,9 +8667,19 @@
           "where": "script",
           "at": "Makefile:100",
           "how": "literal"
+        },
+        {
+          "at": "Makefile:101",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "Makefile:102",
+          "where": "script",
+          "how": "literal"
         }
       ],
-      "what": "Folder where make install-api-tools installs the tools."
+      "what": "Folder where make install-api-tools installs the tools. The go command reads it."
     },
     {
       "name": "GOTOOLCHAIN",
@@ -8667,7 +8693,7 @@
         "prepares",
         "builds"
       ],
-      "read_in": "Makefile:91",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8677,7 +8703,7 @@
           "how": "variable"
         }
       ],
-      "what": "Go toolchain used to build golangci-lint, the one of the repository."
+      "what": "Go toolchain used to build golangci-lint, the one of the repository. The go command that golangci-lint starts reads it."
     },
     {
       "name": "name",
@@ -8750,7 +8776,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Makefile:236",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8760,7 +8786,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns off the hints of the Docker command while the MSI builder image is built."
+      "what": "Turns off the hints of the Docker command while the MSI builder image is built. The docker command itself reads it."
     },
     {
       "name": "GOOS",
@@ -8777,10 +8803,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        "plugins/examples/Makefile:78",
-        "release/xxgo:10"
-      ],
+      "read_in": "release/xxgo:10",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8795,12 +8818,12 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "plugins/testdata_builder_test.go:79",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "plugins/cmd/ndpgen/integration_test.go:401",
           "how": "literal"
         }
@@ -8823,8 +8846,8 @@
         "release"
       ],
       "read_in": [
-        "plugins/examples/Makefile:78",
-        "release/xxgo:10"
+        "release/xxgo:10",
+        "release/xxgo:11"
       ],
       "required": false,
       "default_in": null,
@@ -8840,12 +8863,12 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "plugins/testdata_builder_test.go:79",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "plugins/cmd/ndpgen/integration_test.go:401",
           "how": "literal"
         }
@@ -8880,7 +8903,7 @@
         "tests",
         "builds"
       ],
-      "read_in": "plugins/examples/Makefile:97",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8890,12 +8913,12 @@
           "how": "variable"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "plugins/stream_integration_test.go:192",
           "how": "variable"
         }
       ],
-      "what": "Path of the Rust compiler of rustup, so that cargo finds the WebAssembly target."
+      "what": "Path of the Rust compiler of rustup, so that cargo finds the WebAssembly target. Cargo itself reads it."
     },
     {
       "name": "PYTHONPATH",
@@ -8907,7 +8930,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "plugins/examples/Makefile:88",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8917,7 +8940,7 @@
           "how": "literal"
         }
       ],
-      "what": "Folder where extism-py looks for the modules of the plugin."
+      "what": "Folder where extism-py looks for the modules of the plugin. extism-py itself reads it."
     },
     {
       "name": "WORKBOX_DIR",
@@ -8952,7 +8975,7 @@
       "default_in": ".devcontainer/Dockerfile:4",
       "set_in": [
         {
-          "where": "dockerfile",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:7",
           "how": "literal"
         }
@@ -8971,7 +8994,7 @@
       "default_in": ".devcontainer/Dockerfile:8",
       "set_in": [
         {
-          "where": "dockerfile",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:9",
           "how": "literal"
         }
@@ -8990,7 +9013,7 @@
       "default_in": ".devcontainer/Dockerfile:9",
       "set_in": [
         {
-          "where": "dockerfile",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:10",
           "how": "literal"
         }
@@ -9343,7 +9366,7 @@
         "builds",
         "release"
       ],
-      "read_in": "Dockerfile:141",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9353,7 +9376,7 @@
           "how": "reference"
         }
       ],
-      "what": "C compiler of the target that go build uses; set to its gcc for every system but macOS."
+      "what": "C compiler of the target that go build uses; the go command reads it. Set to its gcc for every system but macOS."
     },
     {
       "name": "CXX",
@@ -9365,7 +9388,7 @@
         "builds",
         "release"
       ],
-      "read_in": "Dockerfile:141",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9375,7 +9398,7 @@
           "how": "reference"
         }
       ],
-      "what": "C++ compiler of the target that go build uses; set to its g++ for every system but macOS."
+      "what": "C++ compiler of the target that go build uses; the go command reads it. Set to its g++ for every system but macOS."
     },
     {
       "name": "LD_EXTRA",
@@ -9435,7 +9458,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".devcontainer/Dockerfile:13",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9445,7 +9468,7 @@
           "how": "literal"
         }
       ],
-      "what": "Non-interactive apt-get in the development container."
+      "what": "Non-interactive apt-get in the development container. debconf, which apt-get starts, reads it."
     },
     {
       "name": "GITHUB_ENV",

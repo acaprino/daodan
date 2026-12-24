@@ -2517,7 +2517,7 @@
       "default_in": "packages/next/tests/fixtures/app/next.config.mjs:4",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/next/tests/helpers.ts:185",
           "how": "variable"
         }
@@ -2541,7 +2541,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/next/tests/helpers.ts:184",
           "how": "literal"
         },
@@ -2563,14 +2563,11 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "packages/next/tests/helpers.ts:186",
-        "packages/next/scripts/test-packed-package.mjs:321"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "packages/next/tests/helpers.ts:186",
           "how": "literal"
         },
@@ -2713,7 +2710,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/comment-released-prs-and-issues.yml:60",
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -2722,7 +2719,7 @@
           "how": "secret"
         }
       ],
-      "what": "Token of the workflow run with which gh reads the library manifest of the published commit."
+      "what": "Token of the workflow run with which gh reads the library manifest of the published commit. gh itself reads the variable."
     },
     {
       "name": "INPUT_GITHUB-TOKEN",
@@ -3007,7 +3004,13 @@
       ],
       "read_in": ".github/actions/release-commenter/index.js:943",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": ".github/actions/release-commenter/index.test.mjs:34",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "File where the release commenter adds the addresses of its comments; the CI runner sets it."
     },
     {

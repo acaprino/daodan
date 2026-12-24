@@ -1547,11 +1547,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/release.yml:64",
-        ".github/workflows/release.yml:107",
-        ".github/workflows/release.yml:156"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -1570,7 +1566,7 @@
           "how": "literal"
         }
       ],
-      "what": "Target system of the Go build in the native jobs."
+      "what": "Target system of the Go build in the native jobs; Wails and the go command it runs read it."
     },
     {
       "name": "GOARCH",
@@ -1582,11 +1578,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/release.yml:64",
-        ".github/workflows/release.yml:107",
-        ".github/workflows/release.yml:156"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -1605,7 +1597,7 @@
           "how": "variable"
         }
       ],
-      "what": "Target architecture of the Go build in the native jobs, one for each pass or runner."
+      "what": "Target architecture of the Go build in the native jobs, one for each pass or runner; Wails and the go command it runs read it."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -1655,7 +1647,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/winget.yml:27",
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {

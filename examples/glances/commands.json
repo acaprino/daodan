@@ -3249,7 +3249,13 @@
       "required": false,
       "feature": "LLM health report generation",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_plugin_llm_reporter.py:335",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "API key of the LLM provider, given through the GLANCES_<SECTION>__<KEY> overlay. It is required to use the report with every provider but Ollama; ANTHROPIC_API_KEY and OPENAI_API_KEY are ignored on purpose (llm_reporter.py:70-73).",
       "documented_in": "docs/aoa/llm_reporter.rst:65"
     },
@@ -3270,9 +3276,249 @@
       "default_in": "glances/config.py:255",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/test_webui_browser.py:63",
           "how": "reference"
+        },
+        {
+          "at": "tests/conftest.py:32",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_alerts.py:129",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_amps_list.py:35",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_api.py:39",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_client.py:471",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_config.py:52",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_fetch.py:32",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_history.py:165",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_issue.py:136",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_main.py:63",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_mcp_adapter.py:83",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_phase3_cve.py:241",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_amps.py:38",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_base.py:93",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_base_stop_and_threshold_field.py:47",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_connections.py:39",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_core.py:31",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_cpu.py:63",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_diskio.py:45",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_folders.py:51",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_fs.py:51",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_ip.py:41",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_list_base.py:37",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_load.py:39",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_mem.py:71",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_memswap.py:44",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_network.py:88",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_now.py:29",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_npu.py:33",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_percpu.py:55",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_processcount.py:30",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_processlist.py:31",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_programlist.py:30",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_quicklook.py:45",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_sensors.py:158",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_smart.py:39",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_system.py:29",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_uptime.py:31",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_version.py:30",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_vms.py:28",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_plugin_wifi.py:148",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_ratelimit.py:40",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_restful_doc.py:29",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_routes.py:88",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_scheduler.py:97",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_servers_list.py:264",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_version.py:30",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_webserver.py:55",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Overrides the user configuration directory searched for glances/glances.conf (defaults to ~/.config)."
@@ -3297,6 +3543,11 @@
           "where": "script",
           "at": "snap/local/launchers/glances-launch:22",
           "how": "reference"
+        },
+        {
+          "at": "tests/test_logger_private.py:53",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Overrides the cache directory where Glances writes its private rotating log file. The Snap launcher that sets it is named by no line of snapcraft.yaml."
@@ -3316,7 +3567,13 @@
       "required": false,
       "feature": "SVG graph exporter default output path",
       "default_in": "glances/exports/glances_graph/export.py:61",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_export_wave_e.py:183",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Overrides the base data directory for the Pygal SVG graph exporter (defaults to ~/.local/share)."
     },
     {
@@ -3334,7 +3591,13 @@
       "required": false,
       "feature": "Rootless Podman container socket discovery",
       "default_in": "glances/plugins/containers/model.py:47",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_plugin_containers.py:511",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Directory used to locate the rootless Podman Unix socket when running as a non-root user."
     },
     {
@@ -3363,6 +3626,11 @@
           "where": "dockerfile",
           "at": "docker-files/ubuntu.Dockerfile:168",
           "how": "literal"
+        },
+        {
+          "at": "tests/test_logger_private.py:145",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Path to a custom JSON logging configuration file (set to /app/docker-logger.json in Docker dev images)."
@@ -3493,6 +3761,11 @@
           "where": "script",
           "at": "tests-data/issues/issue3333-homeassistant/run-homeassistant.sh:7",
           "how": "literal"
+        },
+        {
+          "at": "tests/test_plugin_containers.py:471",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Time zone given to the containers."
@@ -3504,10 +3777,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "docker-compose/docker-compose.yml:55",
-        "docker-compose/docker-compose-tui.yml:44"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3522,7 +3792,7 @@
           "how": "literal"
         }
       ],
-      "what": "Redirects Python bytecode cache into /tmp/py_caches inside read-only rootfs Docker containers."
+      "what": "Redirects Python bytecode cache into /tmp/py_caches inside read-only rootfs Docker containers. The Python interpreter reads it."
     },
     {
       "name": "PYTHON_VERSION",
@@ -3863,9 +4133,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".github/workflows/build_docker.yml:107"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3899,7 +4167,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/test_main.py:548",
           "how": "literal"
         }
@@ -3923,7 +4191,7 @@
       "default_in": "glances/main.py:85",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/test_main.py:549",
           "how": "literal"
         }
@@ -3946,7 +4214,13 @@
       "required": false,
       "feature": "Public IP address lookup behind a proxy",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_plugin_ip.py:514",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "documented_in": "docs/aoa/ip.rst:62",
       "what": "Proxy of the public IP lookup for http addresses: urllib reads it when the opener is built (model.py:268)."
     },
@@ -4033,8 +4307,7 @@
         "starts"
       ],
       "read_in": [
-        "docs/build.sh:5",
-        "snap/snapcraft.yaml:54"
+        "glances/__init__.py:34"
       ],
       "required": false,
       "default_in": null,
@@ -4045,12 +4318,12 @@
           "how": "literal"
         },
         {
-          "where": "deployment",
+          "where": "config",
           "at": "snap/snapcraft.yaml:54",
           "how": "literal"
         }
       ],
-      "what": "Locale of the manual page build and of the Snap application."
+      "what": "Locale of the manual page build and of the Snap application. Glances takes its locale from it at start, through locale.setlocale."
     },
     {
       "name": "LANG",
@@ -4062,18 +4335,18 @@
         "starts"
       ],
       "read_in": [
-        "snap/snapcraft.yaml:53"
+        "glances/__init__.py:34"
       ],
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "at": "snap/snapcraft.yaml:53",
           "how": "literal"
         }
       ],
-      "what": "Locale of the Snap application."
+      "what": "Locale of the Snap application. Glances takes its locale from it at start, through locale.setlocale."
     },
     {
       "name": "INFLUXDB3_AUTH_TOKEN",
@@ -4104,9 +4377,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "tests/test_export_timescaledb.sh:20"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4116,7 +4387,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the TimescaleDB test container."
+      "what": "Password of the TimescaleDB test container. The timescaledb-ha image reads it."
     },
     {
       "name": "CLICKHOUSE_DB",
@@ -4125,9 +4396,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "tests/test_export_clickhouse.sh:23"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4137,7 +4406,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database the ClickHouse test container creates."
+      "what": "Database the ClickHouse test container creates. The entrypoint of the clickhouse-server image reads it."
     },
     {
       "name": "CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT",
@@ -4146,9 +4415,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "tests/test_export_clickhouse.sh:24"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4158,7 +4425,7 @@
           "how": "literal"
         }
       ],
-      "what": "Lets the default user of the ClickHouse test container manage access."
+      "what": "Lets the default user of the ClickHouse test container manage access. The entrypoint of the clickhouse-server image reads it."
     },
     {
       "name": "CLICKHOUSE_USER",
@@ -4167,9 +4434,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "tests/test_export_clickhouse.sh:25"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4179,7 +4444,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the ClickHouse test container."
+      "what": "User of the ClickHouse test container. The entrypoint of the clickhouse-server image reads it."
     },
     {
       "name": "CLICKHOUSE_PASSWORD",
@@ -4188,9 +4453,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "tests/test_export_clickhouse.sh:26"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4200,7 +4463,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the ClickHouse test container."
+      "what": "Password of the ClickHouse test container. The entrypoint of the clickhouse-server image reads it."
     },
     {
       "name": "OLLAMA_HOST",
@@ -4209,9 +4472,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "tests-data/tools/ollama-for-llm-plugin/docker-compose.yaml:21"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4221,7 +4482,7 @@
           "how": "literal"
         }
       ],
-      "what": "Address of the Ollama server for the container that pulls the model."
+      "what": "Address of the Ollama server for the container that pulls the model. The ollama command in that container reads it."
     },
     {
       "name": "HOMEPAGE_ALLOWED_HOSTS",
@@ -4230,9 +4491,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "tests-data/issues/issue3322-homepage/run-homepage.sh:6"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4242,16 +4501,14 @@
           "how": "literal"
         }
       ],
-      "what": "Host names the Homepage sample container answers to."
+      "what": "Host names the Homepage sample container answers to. The Homepage image reads it."
     },
     {
       "name": "GH_TOKEN",
       "secret": true,
       "units": [],
       "used_for": [],
-      "read_in": [
-        ".github/workflows/needs_contributor.yml:18"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4268,9 +4525,7 @@
       "secret": false,
       "units": [],
       "used_for": [],
-      "read_in": [
-        ".github/workflows/needs_contributor.yml:18"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [

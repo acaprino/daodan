@@ -1772,7 +1772,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/main.yml:233",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1791,7 +1791,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/main.yml:175",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3262,7 +3262,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "rel/env.sh.eex:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3283,7 +3283,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "rel/env.sh.eex:12",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3304,7 +3304,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "rel/env.sh.eex:13",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3331,7 +3331,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "config/config.exs:189",
           "how": "reference"
         }
@@ -3353,7 +3353,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "lib/hexpm/diff/generator.ex:227",
           "how": "literal"
         }
@@ -3508,7 +3508,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:88",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3518,7 +3518,7 @@
           "how": "literal"
         }
       ],
-      "what": "Home of the image's user."
+      "what": "Home of the image's user. The Erlang virtual machine and the other programs of the container read it; no line of the project does."
     },
     {
       "name": "LANG",
@@ -3530,7 +3530,7 @@
         "builds",
         "starts"
       ],
-      "read_in": "Dockerfile:7",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3545,7 +3545,7 @@
           "how": "literal"
         }
       ],
-      "what": "Locale of the image."
+      "what": "Locale of the build image and of the final image. The Erlang virtual machine and the other programs of the container read it; no line of the project does."
     },
     {
       "name": "IMAGE_NAME",
@@ -3704,7 +3704,7 @@
         "prepares",
         "tests"
       ],
-      "read_in": "docker-compose.yaml:5",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3729,7 +3729,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the database's container."
+      "what": "User of the database's container; the image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -3741,7 +3741,7 @@
         "prepares",
         "tests"
       ],
-      "read_in": "docker-compose.yaml:6",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3766,7 +3766,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the database's container."
+      "what": "Password of the database's container; the image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -3777,7 +3777,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/main.yml:99",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3797,7 +3797,7 @@
           "how": "literal"
         }
       ],
-      "what": "First database of the CI container."
+      "what": "First database of the CI container; the image reads it."
     },
     {
       "name": "PGDATA",
@@ -3808,7 +3808,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker-compose.yaml:7",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3818,7 +3818,7 @@
           "how": "literal"
         }
       ],
-      "what": "Data folder of the database's container."
+      "what": "Data folder of the database's container; the image reads it."
     },
     {
       "name": "otp",

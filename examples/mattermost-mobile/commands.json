@@ -4939,7 +4939,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "fastlane/.env.default:2",
+      "read_in": null,
       "required": false,
       "feature": "mode of Babel",
       "default_in": null,
@@ -4950,7 +4950,7 @@
           "how": "literal"
         }
       ],
-      "what": "Mode of Babel in the release builds."
+      "what": "Mode of Babel in the release builds. Babel reads it itself."
     },
     {
       "name": "NODE_OPTIONS",
@@ -5001,18 +5001,23 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "jest.config.js:5",
+      "read_in": null,
       "required": false,
       "feature": "stable times in the tests",
       "default_in": "jest.config.js:5",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "jest.config.js:5",
           "how": "literal"
+        },
+        {
+          "at": "detox/maestro/scripts/set_timezone.js:23",
+          "where": "test",
+          "how": "variable"
         }
       ],
-      "what": "Timezone of the unit tests."
+      "what": "Timezone of the unit tests, set by the Jest configuration and read by Node. The Maestro tests also set it in the iOS simulator, where the system gives it to the app."
     },
     {
       "name": "EXPO_OS",
@@ -5023,18 +5028,28 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "index.tsx:21",
+      "read_in": null,
       "required": false,
       "feature": "platform name for Expo",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "index.tsx:21",
           "how": "reference"
+        },
+        {
+          "at": "test/setup.ts:21",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "test/setup.ts:787",
+          "where": "test",
+          "how": "literal"
         }
       ],
-      "what": "Platform name that the entry file sets itself."
+      "what": "Platform name that the entry file sets itself. The packages of Expo read it; no line of the project does."
     },
     {
       "name": "INTUNE_ENABLED",
@@ -6423,7 +6438,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "fastlane/env_vars_example:25",
+      "read_in": null,
       "required": false,
       "feature": "Apple account of match",
       "default_in": null,
@@ -6445,7 +6460,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "fastlane/env_vars_example:28",
+      "read_in": null,
       "required": false,
       "feature": "keychain of the machine",
       "default_in": null,
@@ -6467,7 +6482,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "fastlane/env_vars_example:26",
+      "read_in": null,
       "required": false,
       "feature": "Apple account without an API key",
       "default_in": null,
@@ -6489,7 +6504,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "fastlane/env_vars_example:38",
+      "read_in": null,
       "required": false,
       "feature": "Apple account of pilot",
       "default_in": null,
@@ -8340,7 +8355,12 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "package.json:204",
+      "read_in": [
+        "libraries/@mattermost/calls-native/mattermost-calls-native.podspec:33",
+        "libraries/@mattermost/hardware-keyboard/mattermost-hardware-keyboard.podspec:18",
+        "libraries/@mattermost/rnutils/mattermost-rnutils.podspec:20",
+        "libraries/@mattermost/secure-pdf-viewer/secure-pdf-viewer.podspec:18"
+      ],
       "required": false,
       "feature": "new architecture",
       "default_in": null,
@@ -8371,7 +8391,7 @@
           "how": "literal"
         }
       ],
-      "what": "Read by the React Native Pods: new architecture."
+      "what": "Turns on the new architecture of React Native. Read by the React Native Pods and by the podspecs of the project's own libraries."
     },
     {
       "name": "EXPO_USE_COMMUNITY_AUTOLINKING",
@@ -8458,7 +8478,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "ios/bundleReactNative.sh:6",
+      "read_in": null,
       "required": false,
       "feature": "JavaScript bundle of the iOS app",
       "default_in": null,
@@ -8469,7 +8489,7 @@
           "how": "literal"
         }
       ],
-      "what": "Command of the React Native CLI that makes the bundle."
+      "what": "Command of the React Native CLI that makes the bundle. The react-native-xcode.sh script of React Native, in node_modules, reads it."
     },
     {
       "name": "ENTRY_FILE",
@@ -8480,7 +8500,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "ios/bundleReactNative.sh:7",
+      "read_in": null,
       "required": false,
       "feature": "JavaScript bundle of the iOS app",
       "default_in": null,
@@ -8491,7 +8511,7 @@
           "how": "literal"
         }
       ],
-      "what": "First file of the JavaScript bundle."
+      "what": "First file of the JavaScript bundle. The react-native-xcode.sh script of React Native, in node_modules, reads it."
     },
     {
       "name": "NODE_BINARY",
@@ -8502,7 +8522,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "ios/.xcode.env:10",
+      "read_in": null,
       "required": false,
       "feature": "Node of the Xcode build phases",
       "default_in": null,
@@ -8513,7 +8533,7 @@
           "how": "reference"
         }
       ],
-      "what": "Node that the build phases of Xcode run."
+      "what": "Node that the build phases of Xcode run. The scripts of React Native in node_modules read it."
     },
     {
       "name": "SENTRY_PROPERTIES",
@@ -8525,7 +8545,7 @@
         "builds",
         "release"
       ],
-      "read_in": "ios/uploadDebugSymbols.sh:6",
+      "read_in": null,
       "required": false,
       "feature": "account and project of the Sentry CLI",
       "default_in": null,
@@ -8705,7 +8725,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/e2e/test/setup.ts:380",
           "how": "literal"
         }
@@ -9222,7 +9242,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/maestro/fixtures/seed.ts:309",
           "how": "reference"
         }
@@ -9604,18 +9624,28 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "detox/.detoxrc.json:36",
+      "read_in": null,
       "required": false,
       "feature": "dialogs as apps forms",
       "default_in": "detox/.detoxrc.json:36",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/.detoxrc.json:36",
+          "how": "literal"
+        },
+        {
+          "at": "detox/.detoxrc.json:45",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "detox/.detoxrc.json:54",
+          "where": "test",
           "how": "literal"
         }
       ],
-      "what": "Given to the device by the Detox configuration."
+      "what": "Given to the device by the Detox configuration. No line of the project reads it."
     },
     {
       "name": "MM_SERVER_HAS_CHANNEL_ATTRIBUTES",
@@ -9632,7 +9662,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/e2e/global_setup.js:267",
           "how": "reference"
         }
@@ -9654,9 +9684,14 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/e2e/global_setup.js:311",
           "how": "reference"
+        },
+        {
+          "at": "detox/e2e/global_setup.js:317",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Written by the global setup."
@@ -9676,7 +9711,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/e2e/global_setup.js:327",
           "how": "reference"
         }
@@ -9698,7 +9733,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/e2e/global_setup.js:290",
           "how": "reference"
         }
@@ -10275,12 +10310,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/maestro/fixtures/seed.ts:312",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/maestro/fixtures/calls_seed.ts:115",
           "how": "reference"
         }
@@ -10301,12 +10336,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/maestro/fixtures/seed.ts:313",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/maestro/fixtures/calls_seed.ts:116",
           "how": "reference"
         }
@@ -10327,12 +10362,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/maestro/fixtures/seed.ts:311",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/maestro/fixtures/calls_seed.ts:114",
           "how": "reference"
         }
@@ -10354,12 +10389,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/maestro/fixtures/seed.ts:310",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/maestro/fixtures/calls_seed.ts:113",
           "how": "reference"
         }
@@ -10411,12 +10446,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/maestro/fixtures/seed.ts:328",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/maestro/fixtures/calls_seed.ts:130",
           "how": "reference"
         }
@@ -10437,12 +10472,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/maestro/fixtures/seed.ts:329",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/maestro/fixtures/calls_seed.ts:131",
           "how": "reference"
         }
@@ -10463,12 +10498,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/maestro/fixtures/seed.ts:331",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/maestro/fixtures/calls_seed.ts:133",
           "how": "reference"
         }
@@ -10489,12 +10524,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/maestro/fixtures/seed.ts:332",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "detox/maestro/fixtures/calls_seed.ts:134",
           "how": "reference"
         }
@@ -12765,7 +12800,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "fastlane/env_vars_example:21",
+      "read_in": null,
       "required": false,
       "feature": "language of the tools",
       "default_in": null,
@@ -12779,9 +12814,29 @@
           "where": "dockerfile",
           "at": ".cursor/Dockerfile:23",
           "how": "literal"
+        },
+        {
+          "at": "CLAUDE-IOS-SIMULATOR.md:47",
+          "where": "docs",
+          "how": "literal"
+        },
+        {
+          "at": "detox/maestro/scripts/run_calls_two_device.sh:25",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "detox/maestro/scripts/run_channel_sync_two_device.sh:21",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "detox/maestro/scripts/run_two_device.sh:10",
+          "where": "script",
+          "how": "literal"
         }
       ],
-      "what": "Language of the tools, read by fastlane itself."
+      "what": "Language of the tools: fastlane and CocoaPods read it. The Maestro scripts give tr the C locale with it."
     },
     {
       "name": "SUBMIT_IOS_TO_TESTFLIGHT",
@@ -12790,7 +12845,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "fastlane/env_vars_example:61",
+      "read_in": null,
       "required": false,
       "feature": "none: no code reads it",
       "default_in": null,
@@ -12810,7 +12865,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "fastlane/env_vars_example:62",
+      "read_in": null,
       "required": false,
       "feature": "none: no code reads it",
       "default_in": null,
@@ -13354,7 +13409,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/e2e-flake-verify.yml:281",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -13584,6 +13639,351 @@
         }
       ],
       "what": "AWS role that the release jobs assume through OIDC to write to S3; no variable carries it."
+    },
+    {
+      "name": "TERM",
+      "secret": false,
+      "units": [
+        "mattermost-mobile"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/ci.yml:14",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/build-pr.yml:10",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/build-android-beta.yml:12",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/build-android-release.yml:12",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/build-ios-beta.yml:13",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/build-ios-release.yml:13",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Kind of terminal of the CI jobs. The terminal programs that the steps start read it.",
+      "feature": "output of the CI jobs"
+    },
+    {
+      "name": "DISPLAY",
+      "secret": false,
+      "units": [
+        "mattermost-mobile-e2e",
+        "mattermost-mobile-maestro"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/e2e-android-template.yml:434",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/e2e-maestro-template.yml:912",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Virtual screen that Xvfb opens on the Android runners. The X programs, such as the window of the emulator, read it.",
+      "feature": "virtual screen of the Android runners"
+    },
+    {
+      "name": "LANG",
+      "secret": false,
+      "units": [
+        "mattermost-mobile"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".cursor/Dockerfile:22",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "CLAUDE-IOS-SIMULATOR.md:46",
+          "where": "docs",
+          "how": "literal"
+        }
+      ],
+      "what": "Locale in UTF-8 of the image of the cloud agent and of the iOS guide, which says that CocoaPods requires it. CocoaPods and the other programs of the system read it.",
+      "feature": "UTF-8 for CocoaPods"
+    },
+    {
+      "name": "ANDROID_SDK_ROOT",
+      "secret": false,
+      "units": [
+        "mattermost-mobile-e2e",
+        "mattermost-mobile-maestro"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/e2e-maestro-template.yml:906",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/e2e-android-template.yml:283",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/e2e-maestro-template.yml:903",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/e2e-maestro-template.yml:906",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder of the Android SDK under its older name, equal to ANDROID_HOME. The Android tools read it.",
+      "feature": "older name of ANDROID_HOME"
+    },
+    {
+      "name": "GIT_SSH_COMMAND",
+      "secret": false,
+      "units": [
+        "mattermost-mobile"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/actions/setup-intune/action.yaml:23",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "SSH command with the key of the private Intune submodule. Git reads it when it fetches the submodule."
+    },
+    {
+      "name": "ORG_GRADLE_PROJECT_jvmargs",
+      "secret": false,
+      "units": [
+        ":app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/e2e-detox-pr.yml:582",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/compatibility-matrix-testing.yml:311",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Gradle turns it into the project property jvmargs, which no build file uses: the memory of the build is org.gradle.jvmargs in android/gradle.properties:13.",
+      "feature": "memory of Gradle"
+    },
+    {
+      "name": "DETOX_DEVICE_TYPE",
+      "secret": false,
+      "units": [
+        "mattermost-mobile-e2e"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/e2e-ios-template.yml:905",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "what": "Simulator of the iOS shard, from DEVICE_NAME. No line of the project reads it. Only Detox, in node_modules, can.",
+      "feature": "simulator of the shard"
+    },
+    {
+      "name": "DETOX_OS_VERSION",
+      "secret": false,
+      "units": [
+        "mattermost-mobile-e2e"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/e2e-ios-template.yml:906",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "what": "Version of iOS of the shard, from DEVICE_OS_VERSION. No line of the project reads it. Only Detox, in node_modules, can.",
+      "feature": "simulator of the shard"
+    },
+    {
+      "name": "DETOX_LOGLEVEL",
+      "secret": false,
+      "units": [
+        "mattermost-mobile-e2e"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/e2e-ios-template.yml:904",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Level of the log of Detox on iOS. No line of the project reads it: Detox does.",
+      "feature": "log of Detox"
+    },
+    {
+      "name": "DETOX_DISABLE_HIERARCHY_DUMP",
+      "secret": false,
+      "units": [
+        "mattermost-mobile-e2e"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/e2e-ios-template.yml:902",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Asks for no dump of the view hierarchy on iOS. No line of the project reads it. Only Detox, in node_modules, can.",
+      "feature": "fewer artifacts"
+    },
+    {
+      "name": "DETOX_DISABLE_SCREENSHOT_TRACKING",
+      "secret": false,
+      "units": [
+        "mattermost-mobile-e2e"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/e2e-ios-template.yml:903",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Asks for no tracking of screenshots on iOS. No line of the project reads it. Only Detox, in node_modules, can.",
+      "feature": "fewer artifacts"
+    },
+    {
+      "name": "INCREMENT_VERSION_NUMBER",
+      "secret": false,
+      "units": [
+        "fastlane",
+        "mattermost-mobile"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "scripts/bump.sh:65",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
+      "what": "Written by scripts/bump.sh beside VERSION_NUMBER when the version is raised. Nothing reads it: the Fastfile only reads VERSION_NUMBER (fastlane/Fastfile:83).",
+      "feature": "version change"
+    },
+    {
+      "name": "FAILURE_MESSAGE",
+      "secret": false,
+      "units": [
+        "mattermost-mobile-e2e"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/e2e-android-template.yml:195",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/e2e-ios-template.yml:182",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Text for a failed run in the two Detox workflows. Nothing reads it.",
+      "feature": "message of a failed run"
     }
   ],
   "logins": [
@@ -13962,12 +14362,6 @@
       "unit": "mattermost-mobile",
       "what": "snyk sbom, cyclonedx merge and cyclonedx validate (github-release.yml:68, :111, :182, :185, :193), the CodeQL analysis (codeql-analysis.yml), the reviews of documentation and tests with a model (docs-impact-review.yml, pr-test-analysis.yml) and the checks of the Intune settings (validate-intune-clean.yml)",
       "why": "bills of materials, code analysis and reviews have no kind"
-    },
-    {
-      "class": "not_established",
-      "unit": "mattermost-mobile",
-      "what": "TERM, DISPLAY, LANG, LC_ALL, ANDROID_SDK_ROOT, GIT_SSH_COMMAND, ORG_GRADLE_PROJECT_jvmargs, DETOX_DEVICE_TYPE, DETOX_OS_VERSION, DETOX_LOGLEVEL, DETOX_DISABLE_HIERARCHY_DUMP, DETOX_DISABLE_SCREENSHOT_TRACKING, INCREMENT_VERSION_NUMBER and FAILURE_MESSAGE have no entry",
-      "why": "the workflows, the scripts, a guide or the Dockerfile of the cloud agent set them and no file of the repository reads them: only the tools outside it (terminal, X server, CocoaPods, Android tools, git, Gradle, Detox) can; INCREMENT_VERSION_NUMBER (scripts/bump.sh:65) and FAILURE_MESSAGE have no reader at all"
     },
     {
       "class": "not_established",

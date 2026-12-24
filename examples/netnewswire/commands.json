@@ -1828,10 +1828,7 @@
         "builds",
         "tests"
       ],
-      "read_in": [
-        "buildscripts/quiet_build_and_test.sh:22",
-        "buildscripts/quiet_build_and_test.sh:31"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1846,7 +1843,7 @@
           "how": "literal"
         }
       ],
-      "what": "Set to disable in quiet_build_and_test.sh to suppress verbose Apple OS activity logging during builds and tests."
+      "what": "Set to disable in quiet_build_and_test.sh to suppress verbose Apple OS activity logging during builds and tests. The logging system of Apple reads it in the programs that xcodebuild starts."
     },
     {
       "name": "ENCRYPTION_SECRET",
@@ -2019,9 +2016,7 @@
       "secret": false,
       "units": [],
       "used_for": [],
-      "read_in": [
-        "scripts/symbolicate_crash_simple.sh:176"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [

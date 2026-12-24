@@ -1299,10 +1299,7 @@
         "prepares",
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yml:5",
-        ".github/workflows/ci.yml:41"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1317,7 +1314,7 @@
           "how": "literal"
         }
       ],
-      "what": "Root password required by the mysql:8.4 container image in Docker Compose and CI."
+      "what": "Root password required by the mysql:8.4 container image in Docker Compose and CI. The program of that image reads it."
     },
     {
       "name": "COOKIE_SECRET",
@@ -1614,7 +1611,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": ".env.example:3",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1624,7 +1621,7 @@
           "how": "literal"
         }
       ],
-      "what": "Set to production in .env.example. No file of the project reads it (src/server.ts:11 advises against it); the template is given as its place because only the installed packages could read it."
+      "what": "Set to production in .env.example. No file of the project reads it (src/server.ts:11 advises against it); only the installed packages could read it."
     },
     {
       "name": "GITHUB_ENV",

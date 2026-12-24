@@ -4829,15 +4829,23 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "packages/react/package.json:42"
-      ],
+      "read_in": null,
       "default_in": null,
       "what": "Flag the start script gives to Storybook. No code of the repository reads it.",
       "set_in": [
         {
           "where": "script",
           "at": "packages/react/package.json:42",
+          "how": "literal"
+        },
+        {
+          "at": "contributor-docs/testing.md:198",
+          "where": "docs",
+          "how": "literal"
+        },
+        {
+          "at": "contributor-docs/testing.md:221",
+          "where": "docs",
           "how": "literal"
         }
       ]
@@ -4884,10 +4892,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "package.json:21",
-        "package.json:22"
-      ],
+      "read_in": null,
       "default_in": null,
       "what": "The docs scripts give their Node process the OpenSSL legacy provider. Node itself reads the variable.",
       "set_in": [
@@ -5235,7 +5240,7 @@
       "what": "The published library keeps its development warnings unless the consumer's bundler sets production. The canvas bundle fixes production at build time.",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "packages/canvas/rolldown.config.ts:49",
           "how": "literal"
         }
@@ -5771,15 +5776,18 @@
         "prepares",
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/fix-flaky-tests.md:22"
-      ],
+      "read_in": null,
       "default_in": null,
-      "what": "Folder where Playwright installs and finds the browser in the flaky test workflow.",
+      "what": "Folder where Playwright installs and finds the browser in the flaky test workflow. Playwright itself reads it.",
       "set_in": [
         {
           "where": "ci",
           "at": ".github/workflows/fix-flaky-tests.md:22",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/fix-flaky-tests.lock.yml:82",
+          "where": "ci",
           "how": "literal"
         }
       ]
@@ -5815,7 +5823,7 @@
       "required": false,
       "used_for": [],
       "read_in": [
-        ".github/workflows/release-schedule.yml:46"
+        ".github/workflows/release-schedule.yml:65"
       ],
       "default_in": null,
       "what": "true makes the release schedule print the issue instead of writing it. It comes from the input of a manual run.",
@@ -6136,7 +6144,13 @@
       "what": "GitHub Actions runner variable used by workflow steps.",
       "used_for": [],
       "units": [],
-      "set_in": []
+      "set_in": [
+        {
+          "at": "packages/vitest-config/src/flaky-test-workflow.test.ts:41",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "RUNNER_TOOL_CACHE",
