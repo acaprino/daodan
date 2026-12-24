@@ -18,7 +18,7 @@ A case is one folder, `examples/<case>/`. A folder counts as a case when it hold
 | `source.json` | Where the project is: `repo`, `commit` (40 characters), `licence`, `why` (what the case proves) | exactly these four fields |
 | `system.json` | The system map with its flows: `case`, `root`, `commit`, `scope`, `made`, `nodes`, `flows`, `areas`, `packages`, `gaps` | the fields of `daodan/system-map/v1` plus `inside`, `what`, `proof`, `routes`, `registry`, `family`, `role` and `mode` on a node, `entries` and `effects` on a flow, `has` on a proof and on an arrow, and `id`, `when` and `next` on an arrow ([what follows a step](#what-follows-a-step)) |
 | `graph.json` | What the steps should give below the map: `modules`, `module_edges`, `externals`, `entry_points`, `routes`, `external_calls`, `stores`, `config`, `gaps` | `daodan/real-graph-expected/v1`, exactly these fields with `schema` and `case` |
-| `commands.json` | What tests, starts, builds, prepares, debugs or deploys each module: `commands`, `environment`, `logins`, `gaps` | `daodan/real-commands-expected/v1`, exactly these fields with `schema`, `case`, `commit` and `made` |
+| `commands.json` | What tests, starts, builds, prepares, debugs, deploys, checks or maintains each module: `commands`, `environment`, `logins`, `gaps` | `daodan/real-commands-expected/v1`, exactly these fields with `schema`, `case`, `commit` and `made` |
 | `expected.json` | The expectation for the pre-map. Every case has `units`, `frameworks`, `services` and `traps`; a case may also have `languages`, `excluded`, `workspace`, `toolchains`, `dependencies`, `needs`, `cases`, `unknown` and `connections` | no schema field; the checkers require the file and its `units` |
 | `secrets.json` | Optional locations of credentials or lookalikes, with `secrets` and `gaps`. See [secret detection benchmarks](../../benchmarks/secret-detection/README.md). | `daodan/real-secrets-expected/v1`, exactly these fields with `schema`, `case`, `commit` and `made` |
 | `<case>.daodan` | The project file of the case, generated from `source.json`, `system.json`, `graph.json` and `commands.json` | [Project file](../specs/project-file.md) |
@@ -28,7 +28,7 @@ files its row names: `secrets.json` never enters it, since a project file is wha
 
 The App reads the [reference registers](../specs/project-file.md#the-apps-file-and-a-corpus-cases-file) with
 `/api/app/project/records?kind=reference`. The command register retains variants, working directories,
-launchers, prerequisites and source sites. Deployment and debug declarations carry no permission to run.
+launchers, prerequisites and source sites. Deployment, debug, check and maintenance declarations carry no permission to run.
 
 ## Tools
 
@@ -130,13 +130,15 @@ Without them it would list «save as paid» and «save as held» one after the o
 ### The commands (`real_references.strict_commands_shape`)
 
 - The schema, the case name and the exact set of fields.
-- A command has a kind among `tests`, `starts`, `builds`, `prepares`, `debug`, `deploys` and a `source` among `ci`, `project`,
+- A command has a [kind](#the-kinds-of-a-command) among `tests`, `starts`, `builds`, `prepares`, `debug`, `deploys`, `checks`,
+  `maintains` and a `source` among `ci`, `project`,
   `convention` (grade `dichiarato`, declared) and `proposal` (grade `proposto`, proposed); an `argv`, empty only
   beside a `launcher`; a `unit` that is a module of the graph, or null with `whole_system`; a `what`; and `in_daodan`
   equal to `not measured`.
 - A declared command has `declared_in` and `has`. A proposal has `rests_on` and `why`, and no `declared_in`.
 - `deploys` records only declared deployments and publications, including workflows that use an action instead of an
-  executable. It never satisfies a missing start, build or test. Release credentials still use `used_for: ["release"]`.
+  executable. `checks` and `maintains` are declared too. None of the three satisfies a missing start, build or test.
+  The `used_for` of a variable takes the same words, with `release` in place of `deploys`.
 - A test names its `runner`; its `scope`, where given, is `unit`, `integration` or `ui`.
 - An `interface` is a node of `system.json`. A `surface` is one of `registry_build.SURFACES`.
 - A unit or target written by a name that two modules share is refused: the `unit_key` is required. A workspace unit
@@ -152,6 +154,27 @@ Without them it would list «save as paid» and «save as held» one after the o
   `what`, and a unit and interface that exist.
 - A gap has `what`, `why` and a class of `GAP_CLASSES` (`daodan/core/delegated_tasks/commands.py`).
 - In a checkout (`commands_cited`): every place exists, and the line a command or a login cites holds its `has`.
+
+#### The kinds of a command
+
+| Kind | What the command does |
+| --- | --- |
+| `prepares` | What a build, a test, a start or a publication needs first: installs, generates code that is not in the repository, creates, migrates or seeds a database, signs or packs what a publication takes, looks at the tools of the machine |
+| `builds`, `tests`, `starts`, `debug` | Builds a product, runs its tests or benchmarks, runs it, or runs it under a debugger, a profiler or a script that drives it |
+| `deploys` | Publishes or deploys, with the attestations and debug symbols of what it publishes, or announces a release |
+| `checks` | Judges the sources, the dependencies or a finished product without running its tests: lint, format (also when it rewrites the files), type check, licences, spelling, links, size, dependency audits and outdated versions, the rules and reviews of pull requests, also when it closes one that breaks a rule |
+| `maintains` | Acts on what already exists, or reads its state. In an installation: stops, updates or removes it, backs up, restores or deletes its data, opens a console, a local port, an administration command, the logs or a health check. In the repository: deletes build output, regenerates kept files, writes a new migration, moves versions, exchanges translations, turns test results into a report, keeps issues, pull requests and caches in order, reads the releases or what a changelog needs, draws what the sources depend on |
+
+A command that drops or resets data is `maintains`, also when it creates the data again. A command that builds and publishes is
+`deploys`. A build, a test or a start that also checks keeps its kind. Upkeep that rebuilds at the end, such as an update of the
+dependencies, stays `maintains`. A version written only on the CI runner before a publication is `prepares`, one that is committed is
+`maintains`. A generator of files kept in the repository is `prepares` when the declared build, test or start runs
+it first. The gap `other_kind` holds what is no command of any kind, such as a help text or a bare pass-through to a tool, and a check or
+upkeep that the project makes possible but writes no command for.
+
+**Example.** The shop declares `npm run lint`, `npm run db:migrate` and `npm run db:reset`. The first is `checks`. The second is
+`prepares`, because the server needs the tables. The third is `maintains`, because it deletes the orders before it creates the
+tables again, and nobody should run it to get the shop ready.
 
 #### Who reads a variable, and who sets it
 
