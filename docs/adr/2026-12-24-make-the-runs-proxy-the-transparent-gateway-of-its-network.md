@@ -81,15 +81,19 @@ after the TLS greeting at port 443, where the client waits for the server's part
 plain HTTP request is never held. Where nobody answers, the connection is refused at once and stays a request
 (`approval_required`). The asking container's own name (`is_loopback`) is never held, since no answer could open it.
 A client that closes or resets its connection while it is held is recorded as gone, and the gateway drops it. At
-most half the gateway's connections wait at once: past that, a host nobody decided is asked and refused at once, so
-the hosts that are open keep their room. Events go to the gateway's standard output (`@@daodan-refused`,
-`@@daodan-asked`, `@@daodan-gone`, `@@daodan-full`), each event once and no more than `EVENTS` of them, since the
-host reads the whole log again and again. A refusal names a host and a port number or nothing, since what a client
-wrote in their place can be a credential, and a name with a sign no host name has is neither asked about nor logged.
+most half the gateway's connections wait at once: past that, a host nobody decided is asked, answered with the
+refusal and recorded as gone (`@@daodan-asked`, `@@daodan-gone`, without `@@daodan-refused`, so approving the host in
+the same turn leaves no false `host_denied`), keeping room for the hosts that are open. Events go to the gateway's
+standard output (`@@daodan-refused`, `@@daodan-unreached`, `@@daodan-asked`, `@@daodan-gone`, `@@daodan-full`), each
+event once and no more than `EVENTS` of them, since the host reads the whole log again and again. A refusal names a
+host and a port number or nothing, since what a client wrote in their place can be a credential, and a name with a
+sign no host name has is neither asked about nor logged.
 
 **A client is always told.** A request head or a TLS greeting has 30 seconds in all (`HEAD_SECONDS`). An open host
-the gateway cannot reach is said to the client (a TLS `internal_error` alert, `502` in a tunnel) and in the log. A
-gateway with no room answers `503` at ports 80 and 3128; at port 443 it can only close the connection.
+the gateway cannot reach is said to the client (a TLS `internal_error` alert, `502` over apt HTTP or in a tunnel) and
+recorded as `@@daodan-unreached` rather than `@@daodan-refused`, so a transient upstream error never turns an allowed
+host into `host_denied`. A gateway with no room answers `503` at ports 80 and 3128; at port 443 it can only close the
+connection.
 
 **How a container finds the gateway** (`container.start_proxy`, `name_resolver`, `resolver`, `RESOLVERS`). Kiri
 0.3.2's own resolver answers no outside name to a container whose networks are all internal, with `--dns` too, and
@@ -225,7 +229,9 @@ Measured:
 
 Not measured on a real Kiri:
 
-- The mounted `resolv.conf` in a container that joins the pod.
+- The mounted `resolv.conf` in a container that joins the pod
+  (`test_a_pod_joiner_resolves_its_service_and_reaches_an_allowed_host_through_the_gateway` in `RealEngineSmokeTest`,
+  written and awaiting the next Modal smoke run).
 - Yarn without the proxy settings it had, and `apt-get` from an archive in a phase of a run.
 
 Not measured anywhere: a connection reused for a second host over HTTP/2, and a program that refuses private

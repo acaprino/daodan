@@ -811,3 +811,25 @@ def test_the_real_tests_responder_answers_a_request_a_step_registers_before_it_s
         assert egress.preflight(PROJECT, ("fetch.example.org",)) == ([], [])
         assert asked == {"fetch.example.org"}
         assert egress.session(PROJECT)["allow"] == ["fetch.example.org"]
+
+
+def test_an_open_host_not_reached_is_not_a_host_denied_gap(shared):
+    log = f'{egress.UNREACHED}{{"host": "pypi.org", "port": "443"}}\n'
+    assert egress.refused(log, egress.UNREACHED) == [{"host": "pypi.org", "port": "443"}]
+    assert egress.refused(log) == []
+    assert egress.collect(PROJECT, egress.refused(log)) == ([], [])
+
+
+def test_half_pool_overflow_after_approval_emits_no_host_denied(shared):
+    import time
+
+    waiting = container.Asked(None, "unused", PROJECT)
+    row = {"host": "hooks.example.org", "port": "443"}
+    waiting.rows[row["host"]] = row
+    waiting.gone.add(row["host"])
+    waiting.deadlines[row["host"]] = time.monotonic() + 60
+    egress.respond(row["host"], PROJECT, "once")
+    assert waiting.settle() == ([], True)
+    log = f'{egress.ASKED}{json.dumps(row)}\n{egress.GONE}{json.dumps(row)}\n'
+    assert egress.collect(PROJECT, egress.refused(log)) == ([], [])
+
