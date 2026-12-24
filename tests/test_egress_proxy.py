@@ -729,7 +729,9 @@ def test_hold_gone_max_connections_and_the_answer_file(tmp_path: Path):
             held.sendall(greeting("held-slot.example"))
             said(output, "held-slot.example")
             with socket.create_connection(("127.0.0.1", proxy.http_port), timeout=5) as overflow:
-                assert overflow.recv(1) == b""
+                assert overflow.recv(64).startswith(b"HTTP/1.1 503")  # told in its protocol, where that has words
+            with socket.create_connection(("127.0.0.1", proxy.tls_port), timeout=5) as overflow:
+                assert overflow.recv(64) == b""
         finally:
             held.close()
         said(output, egress_proxy.MARK_GONE)
@@ -749,7 +751,7 @@ def test_hold_gone_max_connections_and_the_answer_file(tmp_path: Path):
             assert "access denied" in told(client.recv(1024)).lower()
 
     log = proxy.log_output()
-    assert egress_proxy.count_full(log) == 1
+    assert egress_proxy.count_full(log) == 2
     assert egress_proxy.parse_events(log, egress_proxy.MARK_GONE) == [{"host": "held-slot.example", "port": "443"}]
     assert {"host": "private.example", "port": "443"} in egress_proxy.parse_events(log, egress_proxy.MARK_REFUSED)
 
@@ -762,3 +764,112 @@ def test_the_command_line_takes_hosts_and_ports_and_knows_no_proxy_variable(caps
     with pytest.raises(SystemExit) as exc_info:
         egress_proxy.main(["--ports", "53,80", "ok.example"])
     assert exc_info.value.code == 2
+
+
+def test_half_the_gateway_at_most_waits_for_a_person_and_the_rest_stays_for_open_hosts(https_site, tmp_path: Path):
+    """A page that asks for one unknown host after another would fill the gateway with connections that wait, and an
+    allowed host would then find it closed: past half its connections a host nobody decided is asked and refused at
+    once, as where nobody answers."""
+    output = io.StringIO()
+    with egress_proxy.EgressProxy(allowed=("ok.example",), ask_dir=str(tmp_path), bind="127.0.0.1", out=output,
+                                  max_connections=4) as proxy:
+        waiting = [socket.create_connection(("127.0.0.1", proxy.tls_port), timeout=5) for _ in range(2)]
+        try:
+            for number, client in enumerate(waiting):
+                client.sendall(greeting(f"held{number}.example"))
+                said(output, f"held{number}.example")
+            assert "ACCESS_DENIED" in told(ask(proxy.tls_port, greeting("third.example")))  # asked, not waited for
+            assert b" 200 " in fetch_https(proxy.tls_port, https_site)  # the open host still has its room
+        finally:
+            for client in waiting:
+                client.close()
+    asked = [row["host"] for row in egress_proxy.parse_events(output.getvalue(), egress_proxy.MARK_ASKED)]
+    assert asked == ["held0.example", "held1.example", "third.example"]
+    assert {"host": "third.example", "port": "443"} in egress_proxy.parse_events(output.getvalue())
+
+
+def test_a_head_has_one_time_for_all_of_it(monkeypatch):
+    """A client that sends a byte now and then would keep its connection as long as it liked: the time is the head's,
+    not each byte's."""
+    monkeypatch.setattr(egress_proxy, "HEAD_SECONDS", 1)
+    with egress_proxy.EgressProxy(allowed=("ok.example",), bind="127.0.0.1") as proxy:
+        for port, start in ((proxy.tls_port, greeting("ok.example")[:3]), (proxy.http_port, b"GET / HT"),
+                            (proxy.tunnel_port, b"CONNECT ok.ex")):
+            with socket.create_connection(("127.0.0.1", port), timeout=5) as client:
+                began = time.monotonic()
+                for byte in start:  # one byte each 0.4 s: each arrives well inside any per-read time
+                    try:
+                        client.sendall(bytes([byte]))
+                    except OSError:
+                        break
+                    time.sleep(0.4)
+                    if time.monotonic() - began > 3:
+                        break
+                client.settimeout(3)
+                try:
+                    assert client.recv(64) == b""
+                except ConnectionError:
+                    pass
+                assert time.monotonic() - began < 3, port
+
+
+def test_the_log_holds_each_event_once_and_no_more_than_its_cap(monkeypatch):
+    """The host reads the whole log again and again: a client that repeats a refused request, or names one host after
+    another, must not make it grow without end."""
+    monkeypatch.setattr(egress_proxy, "EVENTS", 3)
+    output = io.StringIO()
+    with egress_proxy.EgressProxy(bind="127.0.0.1", out=output) as proxy:
+        for name in ("a.example", "a.example", "a.example", "b.example", "c.example", "d.example", "e.example"):
+            assert ask(proxy.http_port, f"GET / HTTP/1.1\r\nHost: {name}\r\n\r\n".encode()).startswith(b"HTTP/1.1 403")
+    lines = [line for line in output.getvalue().splitlines() if line.startswith(egress_proxy.MARK_REFUSED)]
+    assert len(lines) == 3
+    assert [row["host"] for row in egress_proxy.parse_events(output.getvalue())] == ["a.example", "b.example", "c.example"]
+
+
+def test_reading_a_long_log_takes_time_in_proportion():
+    log = "".join(f'{egress_proxy.MARK_REFUSED}{{"host": "h{number}.example", "port": "443"}}\n' for number in range(40_000))
+    began = time.monotonic()
+    assert len(egress_proxy.parse_events(log)) == 40_000
+    assert time.monotonic() - began < 5  # 22 s where each new row was compared with every row before it
+
+
+def test_an_open_host_the_gateway_cannot_reach_is_said_to_the_client_and_in_the_log(monkeypatch):
+    """Not a bare close: a TLS client reads an alert, a tunnel's client `502`, and the host has a line to read."""
+    def unreachable(host: str, port: int, timeout: float = 30.0):
+        raise socket.gaierror("no address")
+
+    monkeypatch.setattr(egress_proxy, "connect_public", unreachable)
+    output = io.StringIO()
+    with egress_proxy.EgressProxy(allowed=("ok.example",), bind="127.0.0.1", out=output) as proxy:
+        with socket.create_connection(("127.0.0.1", proxy.tls_port), timeout=5) as client:
+            client.sendall(greeting("ok.example"))
+            assert client.recv(64) == egress_proxy.TLS_UNREACHED
+        with pytest.raises(ssl.SSLError, match="INTERNAL_ERROR"):  # and OpenSSL reads it as the alert it is
+            context = ssl.create_default_context()
+            with socket.create_connection(("127.0.0.1", proxy.tls_port), timeout=5) as raw:
+                context.wrap_socket(raw, server_hostname="ok.example")
+        assert ask(proxy.tunnel_port, b"CONNECT ok.example:443 HTTP/1.1\r\n\r\n").startswith(b"HTTP/1.1 502")
+    assert egress_proxy.parse_events(output.getvalue()) == [{"host": "ok.example", "port": "443"}]
+
+
+@pytest.mark.parametrize("name", ["registry.npmjs.org,evil.example", "*.github.com", "-rf.example", "a%20b.example",
+                                  "a$(x).example", "a\"b.example", "a..b@c.example"])
+def test_a_name_no_host_has_is_neither_asked_about_nor_logged(tmp_path: Path, name: str):
+    output = io.StringIO()
+    with egress_proxy.EgressProxy(ask_dir=str(tmp_path), bind="127.0.0.1", out=output) as proxy:
+        answer = ask(proxy.tunnel_port, f"CONNECT {name}:443 HTTP/1.1\r\n\r\n".encode())
+    assert answer.startswith(b"HTTP/1.1 403")
+    assert egress_proxy.parse_events(output.getvalue(), egress_proxy.MARK_ASKED) == []
+    assert egress_proxy.parse_events(output.getvalue()) == []
+
+
+@pytest.mark.parametrize("port", ["\u00b9\u00b2\u00b3", "4430000", "00000443"])
+def test_a_refusal_names_a_port_number_or_none(port: str):
+    output = io.StringIO()
+    with egress_proxy.EgressProxy(bind="127.0.0.1", out=output) as proxy:
+        ask(proxy.tunnel_port, f"CONNECT no.example:{port} HTTP/1.1\r\n\r\n".encode("utf-8"))
+    assert egress_proxy.parse_events(output.getvalue()) == []
+
+
+def test_a_site_local_address_is_not_public():
+    assert not egress_proxy.is_public_ip("fec0::1")

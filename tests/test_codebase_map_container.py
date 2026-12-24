@@ -1544,14 +1544,12 @@ class FakeEngineTest(unittest.TestCase):
         self.assertTrue(ask("tunnel", b"CONNECT 169.254.169.254:443 HTTP/1.1\r\n\r\n").startswith(b"HTTP/1.1 403"))
         self.assertTrue(ask("tunnel", b"GET http://registry.npmjs.org/ HTTP/1.1\r\n\r\n").startswith(b"HTTP/1.1 403"))
         self.assertTrue(ask("tunnel", b"BREW\r\n\r\n").startswith(b"HTTP/1.1 403"))
-        # each refusal is one line of the log, the host and port as asked and none resolved by the proxy; what names
-        # no host says none, and what stands before an `@` can be a secret
-        self.assertEqual([said() for _ in range(10)], [
+        # each refusal is one line of the log, once, the host and port as asked and none resolved by the proxy; what
+        # names no host says none, and what stands before an `@` can be a secret
+        self.assertEqual([said() for _ in range(7)], [
             {"host": "example.com", "port": "443"}, {"host": "example.com", "port": "80"},
             {"host": "10.0.0.1", "port": "8080"}, {"host": "[::1]", "port": "80"}, {"host": "", "port": ""},
-            {"host": "example.com", "port": "443"}, {"host": "registry.npmjs.org", "port": "80"},
-            {"host": "169.254.169.254", "port": "443"}, {"host": "registry.npmjs.org", "port": "80"},
-            {"host": "", "port": ""}])
+            {"host": "registry.npmjs.org", "port": "80"}, {"host": "169.254.169.254", "port": "443"}])
 
     def test_a_connection_the_proxy_has_no_thread_for_is_said(self):
         """Closed as before, and said: a build that opens more connections than the proxy holds sees them reset

@@ -214,7 +214,7 @@ def _seed(engine, image, request, limits, timeout, out_dir, shared, lock, owner,
     lease = lock.parent / f"{token}.lease"
     network, proxy = f"daodan-net-{token}", f"daodan-proxy-{token}"
     lease.touch()
-    run[1].update(pid=owner, names=names)
+    run[1].update(pid=owner, names=list(names))  # a list of its own: what the run creates later is not kept with these
     container.record_volumes(entry, **run[1])
     logged = []  # the proxy whose refusals are still to read
 

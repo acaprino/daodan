@@ -80,9 +80,16 @@ after the TLS greeting at port 443, where the client waits for the server's part
 `CONNECT` request at the tunnel port, where it waits for the answer. The gateway sends nothing while it holds. A
 plain HTTP request is never held. Where nobody answers, the connection is refused at once and stays a request
 (`approval_required`). The asking container's own name (`is_loopback`) is never held, since no answer could open it.
-A client that closes or resets its connection while it is held is recorded as gone, and the gateway drops it. Events
-go to the gateway's standard output (`@@daodan-refused`, `@@daodan-asked`, `@@daodan-gone`, `@@daodan-full`); a
-refusal names a host and a port number or nothing, since what a client wrote in their place can be a credential.
+A client that closes or resets its connection while it is held is recorded as gone, and the gateway drops it. At
+most half the gateway's connections wait at once: past that, a host nobody decided is asked and refused at once, so
+the hosts that are open keep their room. Events go to the gateway's standard output (`@@daodan-refused`,
+`@@daodan-asked`, `@@daodan-gone`, `@@daodan-full`), each event once and no more than `EVENTS` of them, since the
+host reads the whole log again and again. A refusal names a host and a port number or nothing, since what a client
+wrote in their place can be a credential, and a name with a sign no host name has is neither asked about nor logged.
+
+**A client is always told.** A request head or a TLS greeting has 30 seconds in all (`HEAD_SECONDS`). An open host
+the gateway cannot reach is said to the client (a TLS `internal_error` alert, `502` in a tunnel) and in the log. A
+gateway with no room answers `503` at ports 80 and 3128; at port 443 it can only close the connection.
 
 **How a container finds the gateway** (`container.start_proxy`, `name_resolver`, `resolver`, `RESOLVERS`). Kiri
 0.3.2's own resolver answers no outside name to a container whose networks are all internal, with `--dns` too, and
@@ -146,6 +153,9 @@ program that was told nothing, a host that is asked, a host that is refused and 
   The explicit proxy could at least be asked for such a tunnel, and recorded the refusal.
 - TLS without a server name is refused, and its refusal names no host, so no request lists it.
 - DNS over TCP is not served. The answers fit a datagram.
+- A greeting of TLS 1.0 or 1.1 is refused before its name is read, and names no host in the log.
+- A relayed connection on which nothing passes for 300 seconds is closed, as before this decision: a long poll or an
+  idle HTTP/2 connection ends there, with no line in the log.
 - `/etc/resolv.conf` is read-only in the run's containers: a step that rewrites it fails at that line.
 - A held TLS connection meets its client's own handshake timeout. A client that gives up is recorded as gone
   (`@@daodan-gone`), and the person's answer opens the next attempt.

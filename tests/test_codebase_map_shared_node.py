@@ -31,9 +31,14 @@ def engine(tmp_path, monkeypatch):
     monkeypatch.setattr(container, "find_engine", lambda: fake)
     monkeypatch.setattr(container, "free_memory", lambda: 16 * 2**30)
     monkeypatch.setattr(container, "volume_registry", lambda: tmp_path / "registry")
-    # as the proxy's start ends (`container.name_resolver`): it is the resolver of its network
-    monkeypatch.setattr(container, "start_proxy", lambda _engine, _box, network, *rest: monkeypatch.setitem(
-        container.RESOLVERS, network, "daodan-dns-fake"))
+    def start_proxy(engine_, _box, network, *rest):
+        """As the proxy's start ends (`container.name_resolver`): a volume of the run in course is the resolver of its
+        network. The run removes it at its end: the seed keeps its own two volumes, not this one."""
+        volume = f"daodan-dns-{network[-12:]}"
+        container.hold("names", volume)
+        container.cli(engine_, "volume", "create", volume)
+        monkeypatch.setitem(container.RESOLVERS, network, volume)
+    monkeypatch.setattr(container, "start_proxy", start_proxy)
     def cli(_engine, *args, **options):
         if args[:2] == ("volume", "create"):
             states[args[2]] = set()

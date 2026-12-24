@@ -30,7 +30,6 @@ tun2proxy and sing-box (all need `CAP_NET_ADMIN`, the last two also `/dev/net/tu
 import argparse
 import base64
 from collections.abc import Iterable
-import errno
 import hashlib
 import http.client
 import io
@@ -55,6 +54,8 @@ TUNNEL_PORT = 3128  # where a client that is told so asks for a tunnel (`CONNECT
 # connections stay bounded in memory at ~28 MiB RSS).
 MAX_CONNECTIONS = 256
 HEAD_CAP = 64 * 1024  # what a TLS greeting or an HTTP request head may hold before it has named its host
+HEAD_SECONDS = 30  # and the time it has for all of it: a client that sends a byte now and then keeps no connection
+EVENTS = 4096  # the distinct events, and the closed connections, a gateway writes: its log is read whole, again and again
 DNS_TTL = 60  # seconds: the answer is the same for the whole life of the gateway
 ANSWER_DIR = "/tmp/daodan-answers"
 ASK_ENV = "DAODAN_ASK"
@@ -79,16 +80,7 @@ HOP_BY_HOP_HEADERS = BODY_HEADERS | {
 HEADER_TOKEN_BYTES = frozenset(
     b"!#$%&'*+-.^_`|~0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 )
-TRANSIENT_ACCEPT_ERRNOS = frozenset(
-    code
-    for code in (
-        getattr(errno, "EMFILE", None),
-        getattr(errno, "ENFILE", None),
-        getattr(errno, "ECONNABORTED", None),
-        getattr(errno, "EINTR", None),
-    )
-    if code is not None
-)
+HOST_LETTERS = frozenset("abcdefghijklmnopqrstuvwxyz0123456789-._")
 
 
 class Answers(NamedTuple):
@@ -102,6 +94,10 @@ class Answers(NamedTuple):
 
 HTTP = Answers(b"HTTP/1.1 403 Forbidden\r\n\r\n", b"HTTP/1.1 502 Bad Gateway\r\n\r\n")
 TUNNEL = HTTP._replace(opened=b"HTTP/1.1 200 Connection established\r\n\r\n")
+FULL = b"HTTP/1.1 503 Service Unavailable\r\nRetry-After: 1\r\n\r\n"
+# A TLS record of one fatal alert, `internal_error` (RFC 8446, sections 5.1 and 6): what a TLS client is told where
+# its host is open and the gateway did not reach it. OpenSSL writes an alert only for a greeting it refuses.
+TLS_UNREACHED = bytes((21, 3, 3, 0, 2, 2, 80))
 
 
 def parse_ip(text: str) -> IPAddress | None:
@@ -149,6 +145,7 @@ def is_public_ip(text: str) -> bool:
         and not target.is_multicast
         and not target.is_reserved
         and not target.is_unspecified
+        and not getattr(target, "is_site_local", False)  # fec0::/10, which `is_global` still takes
     )
 
 
@@ -180,7 +177,10 @@ def _parse_host_entry(raw: str) -> tuple[bool, str, bool]:
         inner = body[1:-1].rstrip(".")
         return is_http, inner, False
     bare = body.rstrip(".")
-    valid = bool(bare) and not any(ch in "[]:@" for ch in bare)  # what stands before an `@` can be a credential
+    # The letters a host name has (RFC 1123, and `_` for the names services take): what stands before an `@` can be a
+    # credential, and any other sign is no host a person could be asked about.
+    valid = bool(bare) and all(ch in HOST_LETTERS for ch in bare) and not any(
+        label.startswith("-") for label in bare.split("."))
     return is_http, bare, valid
 
 
@@ -400,6 +400,7 @@ def write_answer_tar(
 def parse_events(log: str, mark: str = MARK_REFUSED) -> list[dict[str, str]]:
     """Extract deduplicated `{host, port}` events prefixed by `mark` (`MARK_REFUSED`, `MARK_ASKED`, `MARK_GONE`)."""
     found: list[dict[str, str]] = []
+    seen: set[tuple[str, str]] = set()
     for line in log.splitlines():
         if not line.startswith(mark):
             continue
@@ -409,9 +410,9 @@ def parse_events(log: str, mark: str = MARK_REFUSED) -> list[dict[str, str]]:
         except (ValueError, KeyError, TypeError):
             continue
         if isinstance(host, str) and isinstance(port, str) and host:
-            entry = {"host": host.lower(), "port": port}
-            if entry not in found:
-                found.append(entry)
+            if (host.lower(), port) not in seen:
+                seen.add((host.lower(), port))
+                found.append({"host": host.lower(), "port": port})
     return found
 
 
@@ -589,6 +590,9 @@ class EgressProxy:
         self._emit_lock = threading.Lock()
         self._state_lock = threading.Lock()
         self._slots = threading.BoundedSemaphore(self.max_connections)
+        self._held = 0  # the connections that wait for a person's answer
+        self._said: set[tuple[str, str, str]] = set()  # the events written, each once
+        self._closed = 0  # the connections closed for want of room, as written
         self._listeners: tuple[socket.socket, ...] | None = None
         self._stopping = threading.Event()
         self._thread: threading.Thread | None = None
@@ -600,7 +604,21 @@ class EgressProxy:
             stream.flush()
 
     def _emit_event(self, mark: str, host: str, port: str) -> None:
-        self._emit(mark + json.dumps({"host": host[:255], "port": port[:5]}))
+        """One line of the log for an event, once: whoever reads the log reads each event once (`parse_events`), and
+        a client that repeats itself, or names one host after another, does not fill it (`EVENTS`)."""
+        event = (mark, host[:255], port[:5])
+        with self._state_lock:
+            if event in self._said or len(self._said) >= EVENTS:
+                return
+            self._said.add(event)
+        self._emit(mark + json.dumps({"host": event[1], "port": event[2]}))
+
+    def _emit_full(self) -> None:
+        with self._state_lock:
+            self._closed += 1
+            if self._closed > EVENTS:
+                return
+        self._emit(MARK_FULL)
 
     def log_output(self) -> str:
         """Thread-safe snapshot when `out` is an `io.StringIO` buffer."""
@@ -672,6 +690,21 @@ class EgressProxy:
         said = self.answer_for(host)
         if said not in ("allow", "deny"):
             self._emit_event(MARK_ASKED, host, port)
+        with self._state_lock:
+            room = self._held < max(1, self.max_connections // 2)
+            self._held += room
+        if not room:  # half the gateway waits already: the rest stays for the hosts that are open. Asked, not waited for
+            if said not in ("allow", "deny"):
+                self._emit_event(MARK_GONE, host, port)
+                return False
+            return said == "allow"
+        try:
+            return self._wait(client, host, port, said)
+        finally:
+            with self._state_lock:
+                self._held -= 1
+
+    def _wait(self, client: socket.socket, host: str, port: str, said: str) -> bool | None:
         with selectors.DefaultSelector() as selector:
             selector.register(client, selectors.EVENT_READ)
             while said not in ("allow", "deny") and not self._stopping.is_set():
@@ -705,7 +738,7 @@ class EgressProxy:
         """Log a refused connection without resolving its host name, tell the client in its protocol, and close. The
         log names a host and a port number or nothing: what a client wrote in their place can be a credential."""
         _, canonical, valid = _parse_host_entry(host) if len(host) <= 255 else (False, "", False)
-        named = valid and (not port or port.isdigit())
+        named = valid and (not port or (port.isascii() and port.isdecimal() and len(port) <= 5))
         self._emit_event(MARK_REFUSED, canonical if named else "", port if named else "")
         try:
             client.sendall(answer)
@@ -782,8 +815,8 @@ class EgressProxy:
             return
         try:
             upstream = connect_public(canonical, port) if opened else None
-        except OSError:
-            client.sendall(answers.failed)
+        except OSError:  # open, and not reached: said to the client and in the log, as a refusal is
+            self.refuse(client, host, str(port), answers.failed)
             return
         if upstream is None:  # closed, or a name that leads to no public address
             self.refuse(client, host, str(port), answers.refused)
@@ -797,23 +830,32 @@ class EgressProxy:
             raise
         relay(client, upstream, sent)
 
+    @staticmethod
+    def _more(client: socket.socket, deadline: float) -> bytes:
+        """The next bytes of a head, within what is left of its time (`HEAD_SECONDS`)."""
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("the head took too long")
+        client.settimeout(left)
+        return client.recv(16384)
+
     def _serve_tls(self, client: socket.socket) -> None:
-        greeting, named = b"", None
+        greeting, named, deadline = b"", None, time.monotonic() + HEAD_SECONDS
         while named is None and len(greeting) <= HEAD_CAP:
-            chunk = client.recv(16384)
+            chunk = self._more(client, deadline)
             if not chunk:
                 return
             greeting += chunk
             named = server_name(greeting)
         host, refusal = named or ("", b"")
-        self._open(client, host, TLS_PORT, greeting, Answers(refusal))
+        self._open(client, host, TLS_PORT, greeting, Answers(refusal, TLS_UNREACHED))
 
     def _read_head(self, client: socket.socket) -> bytes:
         """What `client` sent up to the end of its HTTP request head and beyond; empty where it left before that or
         sent more than a head holds, which it is told."""
-        head = b""
+        head, deadline = b"", time.monotonic() + HEAD_SECONDS
         while b"\r\n\r\n" not in head and len(head) <= HEAD_CAP:
-            chunk = client.recv(16384)
+            chunk = self._more(client, deadline)
             if not chunk:
                 return b""
             head += chunk
@@ -871,26 +913,31 @@ class EgressProxy:
         except OSError:
             pass
 
-    def _accept(self, server: socket.socket, serve) -> None:
+    def _accept(self, server: socket.socket, serve, full: bytes = b"") -> None:
+        """One connection to `serve` in a thread of its own; where the gateway has no room for it, it is told so in
+        its protocol (`full`) where that has words for it, and closed."""
         try:
             connection, _ = server.accept()
         except (BlockingIOError, InterruptedError):
             return
-        except OSError as error:
-            if error.errno in TRANSIENT_ACCEPT_ERRNOS:
-                time.sleep(0.05)
-                return
-            raise
-        connection.setblocking(True)
-        if not self._slots.acquire(blocking=False):
-            self._emit(MARK_FULL)
-            connection.close()
+        except OSError:  # one connection that could not be taken: the gateway goes on, for DNS and for the others
+            time.sleep(0.05)
             return
-        try:
-            threading.Thread(target=self._serve, args=(connection, serve), daemon=True).start()
-        except RuntimeError:
-            self._slots.release()
-            self._emit(MARK_FULL)
+        connection.setblocking(True)
+        started = self._slots.acquire(blocking=False)
+        if started:
+            try:
+                threading.Thread(target=self._serve, args=(connection, serve), daemon=True).start()
+            except RuntimeError:
+                self._slots.release()
+                started = False
+        if not started:
+            self._emit_full()
+            try:
+                connection.settimeout(1)
+                connection.sendall(full)
+            except OSError:
+                pass
             connection.close()
 
     def serve_forever(self, *, announce: bool = True) -> None:
@@ -902,15 +949,15 @@ class EgressProxy:
             self._emit(f"ready {self.dns_port} {self.http_port} {self.tls_port} {self.tunnel_port}")
         with selectors.DefaultSelector() as selector:
             selector.register(dns, selectors.EVENT_READ)
-            selector.register(http, selectors.EVENT_READ, self._serve_http)
-            selector.register(tls, selectors.EVENT_READ, self._serve_tls)
-            selector.register(tunnel, selectors.EVENT_READ, self._serve_tunnel)
+            selector.register(http, selectors.EVENT_READ, (self._serve_http, FULL))
+            selector.register(tls, selectors.EVENT_READ, (self._serve_tls, b""))
+            selector.register(tunnel, selectors.EVENT_READ, (self._serve_tunnel, FULL))
             while not self._stopping.is_set():
                 for key, _ in selector.select(timeout=0.2):
                     if key.fileobj is dns:
                         self._answer_dns(dns)
                     else:
-                        self._accept(key.fileobj, key.data)  # type: ignore[arg-type]
+                        self._accept(key.fileobj, *key.data)  # type: ignore[arg-type]
 
 
 PROXY_SCRIPT: str = Path(__file__).read_text(encoding="utf-8") if "__file__" in globals() else ""
