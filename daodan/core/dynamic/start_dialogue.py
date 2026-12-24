@@ -198,13 +198,18 @@ def _of_stop(talk: Talk, needs: Needs, start: dict, seen: dict, settled: set[str
     return values
 
 
+def walls(seen: dict, start: dict) -> list[dict]:
+    """The logins of `start` that a user and a password open and that the exploration is not past."""
+    return [gap for gap in _said(seen, start, ("login_not_passed",))
+            if not gap.get("signed_in") and {"form", "http"} & set(gap.get("kinds") or ())]
+
+
 def _of_login(talk: Talk, start: dict, seen: dict, tried: bool) -> dict[str, str]:
-    """The user and the password of the login the exploration met, unless it is already past it."""
-    walls = [gap for gap in _said(seen, start, ("login_not_passed",))
-             if not gap.get("signed_in") and {"form", "http"} & set(gap.get("kinds") or ())]
-    if not walls:
+    """The user and the password of the login the exploration met."""
+    met = walls(seen, start)
+    if not met:
         return {}
-    pages = ", ".join(walls[0].get("examples") or ())
+    pages = ", ".join(met[0].get("examples") or ())
     talk.say(f"{_place(start)} chiede un accesso" + (f": {pages}" if pages else "") + (
         ". Con i dati che hai dato non sono entrato." if tried else "."))
     user = talk.secret(f"Utente per entrare in {_place(start)}",

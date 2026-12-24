@@ -293,7 +293,7 @@ async function ran(cdp, read, origin, unmapped) {
 // A pilot opens the app's page for one visit, with nothing of the visits before: `visit()` gives `{page, context, close}`; `first` is
 // the page a visit meets by itself (None for a browser, which is sent to a URL). The browser's is a context of its own, which starts
 // from `session`, the cookies and the local storage left by the person's login, once there is one, and answers an HTTP login of the
-// app's origin. `keeps`: the pilot takes a session. A token kept in `sessionStorage` or in memory alone is lost with its page.
+// app's origin. `keeps`: the pilot takes a session. A token kept only in `sessionStorage`, in IndexedDB or in memory is lost with its page.
 async function browserPilot() {
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'],
     ...(ZAP ? { proxy: { server: ZAP.server, bypass: ZAP.bypass } } : {}) });

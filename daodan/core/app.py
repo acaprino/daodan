@@ -693,7 +693,7 @@ class App:
 
     def run(self, body: dict) -> dict:
         """One decision for all observation. Overrides select alternatives and variable sources.
-        The local approval still names concrete commands. Typed values stay on this computer."""
+        The local approval still names concrete commands. Typed values go in the vault."""
         from daodan.core import dynamic
         service, run_id = self._active()
         project, enabled = self._project(), body.get("enabled")
@@ -735,7 +735,7 @@ class App:
 
     def start_file(self, data: bytes | None, query: dict) -> dict:
         """Keep the file the person chose for `path`, a file the manifests of a start of `root` mount (`commands.start_files`):
-        on this computer alone. Without `data`, forget it."""
+        in the vault alone. Without `data`, forget it."""
         service, run_id = self._active()
         self._idle("change the files when it ends")
         project, root, path = self._project(), query.get("root"), query.get("path")

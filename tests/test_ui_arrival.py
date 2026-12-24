@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from daodan.core.dynamic import app
+from daodan.core.dynamic import app, start_dialogue
 from test_codebase_map_dynamic_explore import explore
 
 BROWSER = Path(os.environ.get("DAODAN_PLAYWRIGHT") or "/opt/playwright/node_modules/playwright-core")
@@ -180,7 +180,10 @@ def test_with_the_persons_login_the_pages_behind_it_are_explored(tmp_path, mode)
     assert result["visits"]["opened"] == result["visits"]["closed"]
 
 
-def test_a_wrong_password_leaves_the_login_to_be_asked_again(tmp_path):
-    result, seen = enter(tmp_path, "redirect", "wrong-password")
-    [gap] = [gap for gap in result["gaps"] if gap["kind"] == "login_not_passed"]
-    assert "signed_in" not in gap and gap["kinds"] == ["form"] and "Refresh" not in seen
+@pytest.mark.parametrize("mode, kind", [("redirect", "form"), ("same", "form"), ("http", "http")])
+def test_a_wrong_password_leaves_the_login_to_be_asked_again(tmp_path, mode, kind):
+    _, seen = enter(tmp_path, mode, "wrong-password")
+    start = {"root": ".", "declared_in": "package.json#scripts.start", "argv": ["node", "server.js"]}
+    _, gaps = app._explore_extra_outcome(start, 0, {}, tmp_path / "out")  # as the app's outcome has them
+    [wall] = start_dialogue.walls({"gaps": gaps}, start)
+    assert wall["kinds"] == [kind] and wall["examples"] and "Refresh" not in seen
