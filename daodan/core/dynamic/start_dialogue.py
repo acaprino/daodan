@@ -282,19 +282,21 @@ def _stop(needs: Needs, start: dict, seen: dict, settled: set[str], sources) -> 
 
 
 def _of_stop(talk: Talk, start: dict, printed: str, left: list[str], settled: set[str]) -> dict[str, str]:
-    """What the person gives a start that stopped, among the names `left` of its output."""
-    talk.say(f"L’avvio di {_place(start)} si è fermato.")
+    """What the person gives a start that stopped, among the names `left` of its output. What the program printed is a
+    message of the conversation, a line each (the runs join its lines with " | ": `runner.tail`, `container.log_end`):
+    under the field of a secret there is room for one sentence."""
+    lines = printed[-1200:].replace(" | ", "\n")
+    talk.say(f"L’avvio di {_place(start)} si è fermato. Il programma ha scritto:\n{lines}")
     values = {}
-    context = f"Il programma ha scritto:\n{printed[-1200:]}"
     while left and not talk.silent:
         name = left[0]
         if len(left) > 1 or values:
             shown = left[:ui_dialogue.OPTIONS - 1]
             name = talk.ask({"kind": "choice", "question": f"Quale variabile vuoi dare a {_place(start)}?",
-                             "context": context, "options": [*shown, ENOUGH]})
+                             "options": [*shown, ENOUGH]})
             if name in (None, ENOUGH):
                 break
-        value = talk.secret(f"Valore di {name} per {_place(start)}", "" if len(left) > 1 or values else context)
+        value = talk.secret(f"Valore di {name} per {_place(start)}")
         if value is not None:
             values[name] = value
         settled.add(name)

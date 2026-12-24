@@ -90,11 +90,24 @@ def test_a_variable_the_stopped_program_names_is_asked_and_the_start_runs_again_
     person.answers = ["jwt-value"]
     seen, last, given = play(person, [stopped("set SHOP_JWT_SECRET first"), READY])
     assert [(kind, text) for kind, text, *_ in person.asked] == [("secret", "Valore di SHOP_JWT_SECRET per api")]
-    assert "set SHOP_JWT_SECRET first" in person.asked[0][3]
+    assert person.asked[0][3] == start_dialogue.KEPT  # under the field the short sentence alone
     assert given == [(set(), {}), ({"SHOP_JWT_SECRET"}, {"SHOP_JWT_SECRET": "jwt-value"})]
     assert last is READY and seen["apps"][0]["state"] == "ready" and seen["gaps"] == [] and seen["kept"] == 1
     assert "jwt-value" not in json.dumps([seen, last])
     assert "jwt-value" not in (person.shared / ui_dialogue.FILE).read_text()
+
+
+def test_what_the_stopped_program_printed_is_a_message_of_the_chat_with_its_lines(person):
+    person.answers = ["SHOP_JWT_SECRET", "jwt-value", start_dialogue.ENOUGH]
+    SOURCES.append("LC_ALL")
+    try:
+        play(person, [stopped("Error: boom | at start (server.js:3:9) | set LC_ALL=C or SHOP_JWT_SECRET"), READY])
+    finally:
+        SOURCES.pop()
+    assert said(person)[0] == ("L’avvio di api si è fermato. Il programma ha scritto:\nnpm run start in api ended: Error: boom\n"
+                               "at start (server.js:3:9)\nset LC_ALL=C or SHOP_JWT_SECRET")
+    assert [(kind, context) for kind, _, _, context in person.asked] == [
+        ("choice", ""), ("secret", start_dialogue.KEPT), ("choice", "")]
 
 
 def test_a_variable_named_above_the_lines_kept_of_the_output_is_asked(person):
