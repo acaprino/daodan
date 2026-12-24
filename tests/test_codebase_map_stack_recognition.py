@@ -72,24 +72,11 @@ def snapshot_of(work: Path, files: dict[str, str]) -> Path:
 TYPE_OF = {ecosystem: kind for kind, ecosystem in registry_build.ECOSYSTEMS.items()}  # the pre-map's name -> the tool's
 
 
-def recognized(work: Path, files: dict[str, str] | None = None, packages=()) -> dict:
-    """`stack_recognition.run` with the registry shipped, over a project of `files` (a test that uses it takes `real_stack`:
-    what the project shows is what the release recognizes). `packages`, facts of the pre-map's shape (`fact`), test the
-    catalogue's rule for a name instead: the release is given each as its declaration, at the path the fact names, and
-    `found` reads its evidence there. The step itself sends none: it runs before `find_modules`."""
+def recognized(work: Path, files: dict[str, str] | None = None) -> dict:
+    """`stack_recognition.run` with the registry shipped, over a project of `files` (a test that uses it takes
+    `real_stack`: what the project shows is what the release recognizes)."""
     manifest = snapshot_of(work, files or {"README.md": "# app\n"})
-    if not packages:
-        return stack_recognition.run(manifest, service_registry.load())
-    sent = []
-    for item in packages:
-        path, line = service_registry._split_declared_in(item["declared_in"])
-        sent += [{"type": TYPE_OF.get(item["ecosystem"], item["ecosystem"]), "name": item["name"], "path": path,
-                  **({"line": line} if line else {}), "source": source} for source in item["sources"]]
-    with open_snapshot(manifest) as store:
-        root = Path(store["root"])
-    payload = stack_analyser.run(root, declarations=sent, skip_dirs=(".git",))
-    found, gaps = stack_recognition.found(payload, service_registry.load(), {d["path"] for d in sent}, ())
-    return {"found": found, "gaps": gaps}
+    return stack_recognition.run(manifest, service_registry.load())
 
 
 
