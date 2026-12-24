@@ -57,6 +57,7 @@ from pathlib import Path
 
 from daodan.core import egress_proxy  # noqa: E402
 from daodan.core.embedding_worker import shared_cache_dir  # noqa: E402
+from daodan.core.review_experience import REPLACE_TRIES, REPLACE_WAIT  # noqa: E402  how long a refused `replace` is tried again
 from daodan.core.run_store import _try_lock  # noqa: E402  the OS byte-range lock the store takes for its registry
 
 # Daodan's canonical package/toolchain whitelist (`package-managers.json`), passed explicitly into `egress_proxy`
@@ -235,14 +236,26 @@ def _read(name: str) -> dict:
     return held if isinstance(held, dict) else {}
 
 
+def replace(whole: Path | str, target: Path | str) -> None:
+    """`os.replace`, tried again where it is refused: Windows refuses it while another process has either file open, as
+    the app has for an instant each time it reads a file that an analysis writes."""
+    for left in range(REPLACE_TRIES - 1, -1, -1):
+        try:
+            return os.replace(whole, target)
+        except PermissionError:
+            if not left:
+                raise
+            time.sleep(REPLACE_WAIT)
+
+
 def _replace(path: Path, value: dict) -> None:
-    """`path` holds `value`, written whole: a temporary file of its own beside it, then `os.replace`."""
+    """`path` holds `value`, written whole: a temporary file of its own beside it, then `replace`."""
     path.parent.mkdir(parents=True, exist_ok=True)
     descriptor, partial = tempfile.mkstemp(prefix=f"{path.name}.", suffix=".partial", dir=path.parent)
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
             stream.write(json.dumps(value, sort_keys=True, indent=1))
-        os.replace(partial, path)
+        replace(partial, path)
     except BaseException:
         Path(partial).unlink(missing_ok=True)
         raise
@@ -252,7 +265,7 @@ def _write(name: str, value: dict) -> None:
     try:
         _replace(shared_cache_dir() / name, value)
     except OSError:
-        pass  # the requests' copy in this process still holds them
+        pass  # the requests' copy in this process still holds them; a question of the conversation expires or still waits
 
 
 def _hosts(value) -> list[str]:

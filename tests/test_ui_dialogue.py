@@ -135,3 +135,14 @@ def test_a_request_is_checked_before_it_is_asked():
         with pytest.raises(ValueError):
             ui_dialogue.ask(P, need)
 
+
+
+def test_a_request_is_never_written_without_its_id(monkeypatch):
+    written, write = [], egress._write  # the page reads the file without the lock: each write is one it can meet
+
+    def kept(name, value):
+        written.append([item.get("id") for item in value[P]["messages"] if item["kind"] == "ask"])
+        write(name, value)
+    monkeypatch.setattr(egress, "_write", kept)
+    assert ui_dialogue.ask(P, {"kind": "secret", "question": "Password di prova"}, seconds=0) == {"state": "expired"}
+    assert [ids for ids in written if ids] and None not in sum(written, [])

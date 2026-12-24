@@ -74,11 +74,13 @@ def _folder(project: str) -> Path:
 
 
 def _add(project: str, message: dict) -> dict:
-    """`message` at the end of the project's conversation, with its number and instant."""
+    """`message` at the end of the project's conversation, with its number and instant, and a request with its id."""
     with egress.locked():
         shared = egress._read(FILE)
         row = _row(shared, project)
         message = {"n": row["next"], "at": _now(), **message}
+        if message["kind"] == "ask":
+            message["id"] = f"{row['token']}-{message['n']}"  # in this write: the page reads without the lock
         row["next"] += 1
         row["messages"].append(message)
         extra = len(row["messages"]) - MESSAGES
@@ -194,11 +196,10 @@ def ask(project: str, need: dict, *, stop: threading.Event | None = None, second
         return {"state": "unanswerable"}
     stop, own = stop or threading.Event(), X25519PrivateKey.generate()
     with egress.locked():
-        token = _row(egress._read(FILE), project)["token"] or begin(project)
-        message = _add(project, {"from": "explorer", "kind": "ask", "text": asked["question"], "ask": asked,
-                                 "state": "waiting", "key": own.public_key().public_bytes_raw().hex()})
-        ask_id = f"{token}-{message['n']}"
-        _patch(project, message["n"], id=ask_id)
+        if not _row(egress._read(FILE), project)["token"]:
+            begin(project)
+        ask_id = _add(project, {"from": "explorer", "kind": "ask", "text": asked["question"], "ask": asked,
+                                "state": "waiting", "key": own.public_key().public_bytes_raw().hex()})["id"]
     deadline = time.monotonic() + seconds
     while True:
         with egress.locked():
@@ -223,17 +224,6 @@ def ask(project: str, need: dict, *, stop: threading.Event | None = None, second
                 egress._write(FILE, shared)
                 return {"state": "stopped" if stop.is_set() else "expired"}
         stop.wait(POLL)
-
-
-def _patch(project: str, n: int, **fields) -> None:
-    with egress.locked():
-        shared = egress._read(FILE)
-        row = _row(shared, project)
-        for message in row["messages"]:
-            if message["n"] == n:
-                message.update(fields)
-        shared[project] = row
-        egress._write(FILE, shared)
 
 
 def reply(project: str, ask_id: str, value: str | None) -> None:
@@ -264,6 +254,12 @@ def password_of(project: str, ask_id: str) -> str | None:
     """Which password of the vault the request asked (`PASSWORDS`); None where it asked something else."""
     return next((item["ask"].get("password") for item in _row(egress._read(FILE), project)["messages"]
                  if item.get("id") == ask_id), None)
+
+
+def asks_secret(project: str) -> bool:
+    """Whether a request for a secret waits. What the person writes meanwhile (`tell`) would be kept as written."""
+    return any(item.get("state") == "waiting" and item["ask"]["kind"] == "secret"
+               for item in _row(egress._read(FILE), project)["messages"])
 
 
 class Conversation:

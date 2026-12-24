@@ -140,7 +140,7 @@ class _InMemory(sqlite3.Connection):
                     staging = _staging(self.file)
                     try:
                         staging.write_text(sealing.seal(self.serialize(), self.key, PROTECTED), encoding="utf-8")
-                        os.replace(staging, self.file)
+                        sealing.put(staging, self.file)
                     finally:
                         staging.unlink(missing_ok=True)
         finally:
@@ -1522,7 +1522,7 @@ def copy(source: Path | str, target: Path | str, *, key: sealing.Key | None = No
             if sealed_with:
                 staging.write_text(sealing.seal(out.serialize(), sealed_with, PROTECTED), encoding="utf-8")
         open_project(staging, key=sealed_with).close()
-        os.replace(staging, target)
+        sealing.put(staging, target)
     except sqlite3.Error as error:
         raise ProjectError(f"cannot copy the project file: {error}") from error
     finally:

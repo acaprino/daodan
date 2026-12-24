@@ -36,7 +36,7 @@ before.
 A copy saved elsewhere can be protected with a password (`project_file.copy`). One received is shown once the person
 gives its password (`/api/app/project/unlock`), and stays sealed on the disk.
 The UI exploration talks to the person through its conversation (`ui_dialogue`): the page reads it and answers what it
-asks at `/api/app/dialogue`.
+asks at `/api/app/dialogue`. A request of an analysis that is over no longer waits (`_end_unread`).
 An analysis always runs the project's tests and starts its apps in Daodan's container (what the person chose, else
 each slot's preselection); only the person turns that off, before it starts (`_off`).
 """
@@ -66,6 +66,7 @@ from daodan.core import commands  # noqa: E402
 from daodan.core import commit_changes  # noqa: E402
 from daodan.core import confinement  # noqa: E402
 from daodan.core import egress  # noqa: E402
+from daodan.core import engine_pass  # noqa: E402
 from daodan.core.dynamic import ui_dialogue  # noqa: E402
 from daodan.core import engines  # noqa: E402
 from daodan.core import llm_orchestrator  # noqa: E402
@@ -81,6 +82,7 @@ from daodan.core import visual  # noqa: E402
 from daodan.core.llm_orchestrator import LINKS, MAP, ROUNDS, SYSTEM  # noqa: E402
 from daodan.core.mcp_service import EVENT_FILE, MapService  # noqa: E402
 from daodan.core.pipeline import events as pipeline_events  # noqa: E402
+from daodan.core.snapshot_store import resolve_run_snapshot  # noqa: E402
 
 PACKAGE = SCRIPT_DIR.parent
 VIEWER, PAGE = PACKAGE / "assets" / "viewer", PACKAGE / "assets" / "app"
@@ -178,7 +180,9 @@ class App:
         self.recorded = {"state": "idle", "rev": None, "cause": None}  # the project file: see `_record`
         self._following = self._followed = None  # the selection whose pass's end is followed, and followed: `_follow`
         self._key: sealing.Key | None = None  # what opens the file shown, where a password protects it: kept only here
-        self._awaiting: tuple[Path, str] | None = None  # the opened copy that waits for its password, and its name
+        # The opened copy that waits for its password, its name, and whether it is the one a server before this one
+        # showed: that one holds what the person changed in it.
+        self._awaiting: tuple[Path, str, bool] | None = None
         self._finalizing = False  # True while `_follow` runs card consolidation or records `project.daodan`
         self.offered = {"state": "idle", "cause": None}  # the commands planned again: see `_replan`
         self.marks = service_registry.Marks()  # the logos the two pages ask for
@@ -262,7 +266,7 @@ class App:
                 try:
                     context, head_rev, _ = self._file_context(target, run, saved["display"])
                 except project_file.Protected:
-                    self._awaiting = target, saved["display"]
+                    self._awaiting = target, saved["display"], True
                     return
                 self.recorded = {"state": "done", "rev": head_rev, "cause": None}
                 self.context = context
@@ -431,7 +435,6 @@ class App:
                 self._settled("mapped")
                 if service is not None and (service.root / "runs" / context["run_id"] / "state.json").is_file():
                     from daodan.core import graph_consolidation
-                    from daodan.core.snapshot_store import resolve_run_snapshot
                     run_dir = service.root / "runs" / context["run_id"]
                     try:
                         built_engine = engines.configured(self.engine, self.environment)
@@ -583,6 +586,7 @@ class App:
             with self._lock:
                 self._engine_cache = (engine_key, described_engine)
         return {"job": job, "context": context, "locked_file": awaiting and awaiting[1],
+                "locked_file_edited": bool(awaiting and awaiting[2]),
                 "engine": described_engine, "mcp": mcp,
                 "mcp_ready": mcp_ready, "asked": asked, "links": linked, "mapped": mapped, "project": recorded,
                 "offer": offered,
@@ -613,12 +617,16 @@ class App:
     def dialogue_reply(self, body: dict) -> dict:
         """What the person says in that conversation: `{"ask": id, "value": text | null}` answers or declines a
         request (`ui_dialogue.reply`), `{"say": text}` writes to the exploration (`ui_dialogue.tell`). Only this
-        action answers: MCP and the command line only read."""
+        action answers: MCP and the command line only read. While a secret is asked `say` is refused: the conversation
+        keeps what is written there, and a value typed in the wrong field would stay in the clear."""
         if "ask" in body:
             ui_dialogue.reply(self._project(), body.get("ask"), body.get("value"))
             self._opened_with(body["ask"], body.get("value"))
         else:
-            ui_dialogue.tell(self._project(), body.get("say"))
+            with egress.locked():
+                if ui_dialogue.asks_secret(self._project()):
+                    raise ValueError("Scrivi il valore nel campo che lo nasconde: qui resterebbe leggibile.")
+                ui_dialogue.tell(self._project(), body.get("say"))
         return self.state({})
 
     def _opened_with(self, ask: str, value) -> None:
@@ -655,8 +663,21 @@ class App:
         except vault.WrongPassword:
             raise ValueError("La password non apre la cassaforte.") from None
         commands.into_vault()
+        self._answer_with(body["password"])
         self._notify()
         return self.state({})
+
+    def _answer_with(self, password: str) -> None:
+        """`_opened_with` the other way round: the password that opened the vault in its window answers the analysis
+        that asks for it in the conversation, so that it is asked once."""
+        try:
+            project = self._project()
+        except ValueError:
+            return  # no repository is selected: no analysis asks
+        for ask in ui_dialogue.summary(project)["waiting"]:
+            if ui_dialogue.password_of(project, ask) == "open":
+                with contextlib.suppress(ValueError):  # answered or expired meanwhile
+                    ui_dialogue.reply(project, ask, password)
 
     def command(self, body: dict) -> dict:
         """The person's command of a folder of the selected checkout, kept as the user's (`confermato`, `commands`):
@@ -772,6 +793,8 @@ class App:
         with self._lock:
             service, context = self.service, self.context
         status = service.status(context["run_id"], delivery=False) if service is not None and context is not None else {}
+        if status and context.get("path"):
+            self._end_unread(service, context, status.get("state") or {})  # before `_held` reads the conversation
         engine = status.get("engine") or {}
         pass_state = {key: engine.get(key) for key in ("state", "reason", "memory")}
         if assembly := engine.get("assembly"):
@@ -782,6 +805,22 @@ class App:
         return {**self._held(),
                 "run": {"plan": status.get("plan"), "progress": status.get("progress"),
                          "pass": pass_state} if status else None}
+
+    def _end_unread(self, service: MapService, context: dict, run_state: dict) -> None:
+        """End the requests of the conversation that nobody will read the answer of: the ones that still wait once the
+        pass of the selected run is known to be over. Its record says so: a final state, or a process that is gone
+        (`engine_pass.pass_state`). No record is not that: a pass that starts has none for an instant, and a request
+        ended by mistake silences the rest of its analysis. The requests are read before the record: one asked after
+        that reading is of a pass that started later, and is not ended here."""
+        project = self._project(context)
+        if not ui_dialogue.summary(project)["waiting"]:
+            return
+        try:
+            last = engine_pass.pass_state(resolve_run_snapshot(service.root / "runs" / context["run_id"], run_state))
+        except (ValueError, OSError):
+            return  # no snapshot to read the pass of: nothing is known
+        if last is not None and last["state"] != "running":
+            ui_dialogue.end(project)
 
     @staticmethod
     def _journals(root: Path, run: str) -> list:
@@ -1284,7 +1323,7 @@ class App:
                 shutil.copyfile(received, staged)
                 with self._lock:
                     os.replace(staged, target)
-                    self._awaiting = target, display_name
+                    self._awaiting = target, display_name, False
                 self._prune_opened()
                 self._notify()
                 return {"project": None, "repository": None, "state": self.state({})}
@@ -1302,17 +1341,17 @@ class App:
 
     def project_unlock(self, body: dict) -> dict:
         """`{"password": text}` shows the copy that waits for its password, which is not kept, and `{"forget": true}`
-        leaves it closed."""
+        leaves it closed: asked twice, as a double click does, it is so already."""
         with self._lock:
             waiting = self._awaiting
-        if waiting is None:
-            raise ValueError("Nessun file aspetta la password.")
         if body.get("forget") is True:
             with self._lock:
                 self._awaiting = None
                 self._remember_selection()
+        elif waiting is None:
+            raise ValueError("Nessun file aspetta la password.")
         else:
-            target, display_name = waiting
+            target, display_name, _ = waiting
             try:
                 key = project_file.unlock(target, body.get("password"))
             except sealing.WrongPassword:
