@@ -1303,17 +1303,13 @@ def test_an_example_env_file_is_public_by_its_name_and_only_the_true_files_value
 
 def test_every_environment_file_is_one_name_rule_for_the_host_the_copy_and_the_container_s_shell(tmp_path):
     """`secrets.ENV_PATTERNS` is the one rule: the copy names a tracked `service.env` among the files whose values
-    are read in the container alone, and the matching shell expression finds it too."""
-    import subprocess
+    are read in the container alone."""
     assert secrets.ENV_PATTERNS == (".env", ".env.*", ".env-*", ".env_*", ".flaskenv", ".flaskenv.*", "*.env")
     write_files = {"service.env": "KEY=one\n", ".env.docker": "A=b\n", ".env-prod": "P=q\n",
                    ".flaskenv": "F=g\n", "app/.env": "C=d\n", "env.txt": "E=f\n"}
-    for rel, text in write_files.items():
-        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / rel).write_text(text, encoding="utf-8")
-    found = subprocess.run(["sh", "-c", secrets.find_env_shell(".")], cwd=tmp_path, capture_output=True, text=True,
-                           check=True).stdout.split()
-    assert sorted(found) == ["./.env-prod", "./.env.docker", "./.flaskenv", "./app/.env", "./service.env"]
+    assert [rel for rel, _ in secrets.filter_env_paths(write_files)] == [
+        ".env-prod", ".env.docker", ".flaskenv", "app/.env", "service.env"
+    ]
     assert container.RESOLVE.count(repr(list(secrets.ENV_PATTERNS)).replace("'", '"')) == 1
 
 

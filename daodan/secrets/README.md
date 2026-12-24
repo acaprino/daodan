@@ -17,9 +17,8 @@ including examples. Kiri uses placeholders in private files unless a command has
 - **Examples**: the words `example`, `sample`, `template` and `dist`. For `.env.*`, `.env-*`, `.env_*` and
   `.flaskenv.*` only the last segment counts (`.env.example` is an example, `.env.example.local` is not); for `*.env`
   any segment before the suffix counts (`template.env`).
-- **Helpers**: `is_env_file(name)`, `is_env_example(name)`, `bare_name(path)`,
-  `filter_env_paths(paths) -> [(path, is_example), ...]` in sorted order, and `find_env_shell(root)`, the POSIX `find`
-  command a container's shell runs to list environment files.
+- **Helpers**: `is_env_file(name)`, `is_env_example(name)`, `bare_name(path)` and
+  `filter_env_paths(paths) -> [(path, is_example), ...]` in sorted order.
 
 ## Secret rules
 
@@ -226,7 +225,7 @@ The secret register and runtime catalog are described [above](#secret-rules).
 ## Tests
 
 `tests/test_secrets_module.py` holds the contract: no import of `daodan.core`, the command in process and in a fresh
-process, the three kinds on real names, `filter_env_paths` and `find_env_shell`, what `engine_rule` writes for each
+process, the three kinds on real names, `filter_env_paths`, what `engine_rule` writes for each
 form of expression and what it refuses, the readers of Kingfisher and Titus with the secret each takes, each reader refusing a rule key it does not know, the files
 `build` joins, `check` on a file `build` would not write (also a hand edit with its checksum written again; a strict
 `xfail` keeps the edit of a variant read from a pinned catalogue, which only the workflow refuses) and
