@@ -14,7 +14,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from daodan.core import commands, container, dynamic, premap, secret_mask  # noqa: E402
-from daodan.core.dynamic import app, deployment, recipe, runner  # noqa: E402
+from daodan.core.dynamic import app, deployment, recipe, runner, start_dialogue  # noqa: E402
 from daodan.core.pipeline import plan  # noqa: E402
 from daodan.core.premap import compose, profiles  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
@@ -372,6 +372,16 @@ def test_the_person_settles_a_manual_variable(tmp_path):
     choice = {key: value for key, value in dynamic.offered(None, record)[0].items() if key != "deployed"}
     assert reasons(row(record, [{**choice, "env": {"DB_PASSWORD": None}}])) == set()
     assert reasons(row(record, [{**choice, "env": {"DB_PASSWORD": dynamic.USER_ENV}}])) == {("value_missing", "DB_PASSWORD", None)}
+
+
+def test_before_the_run_the_chat_asks_only_a_secret_for_which_the_manifests_offer_no_value(tmp_path):
+    record = read(tmp_path, deployment_of(env="{name: API_KEY, valueFrom: {secretKeyRef: {name: s, key: k}}}, "
+                                          "{name: POD_IP, valueFrom: {fieldRef: {fieldPath: status.podIP}}}, "
+                                          "{name: MODE, value: web}") + SERVICE)
+    needs = recipe.Needs(record, tmp_path)
+    assert {item["name"]: item.get("manual") for item in needs.variables("web")["items"]} == {
+        "API_KEY": "secret", "MODE": None, "POD_IP": "cluster"}
+    assert start_dialogue.missing(needs, WEB) == {"API_KEY": start_dialogue.OF_MANIFESTS}  # no person has a pod's address
 
 
 def test_a_file_a_secret_mounts_is_said(tmp_path):

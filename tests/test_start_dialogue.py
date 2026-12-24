@@ -59,7 +59,7 @@ def wall(**more):
                                "examples": ["http://localhost:3000/login"], **more}]}
 
 
-def play(person, outcomes, choices=None):
+def play(person, outcomes, choices=None, start=START):
     """`explore` over `outcomes`, and what each run was given."""
     given = []
 
@@ -67,7 +67,7 @@ def play(person, outcomes, choices=None):
         values = commands.env_values(person.project).get(commands.env_slot_key("starts", "api")) or {}
         given.append(({name for one in choices or () for name, source in (one.get("env") or {}).items() if source == dynamic.USER_ENV}, values))
         return outcomes[min(len(given), len(outcomes)) - 1]
-    seen, last = start_dialogue.explore(run, RECORD, [START], choices, person.project, lambda: SOURCES)
+    seen, last = start_dialogue.explore(run, {**RECORD, "starts": [start]}, [start], choices, person.project, lambda: SOURCES)
     return seen, last, given
 
 
@@ -113,11 +113,24 @@ def test_the_rounds_end_when_each_run_names_another_variable(person, monkeypatch
     assert len(given) == start_dialogue.ROUNDS + 1
 
 
-def test_a_variable_the_person_said_they_would_write_is_asked_before_the_start(person):
+IMAGE = {**START, "runner": "docker", "argv": None, "declared_in": "docker-compose.yml#services.api", "image": {
+    "dockerfile": "api/Dockerfile", "context": "api", "args": {}, "compose_service": "api",
+    "compose_file": "docker-compose.yml", "env": {"SHOP_TOKEN": ""}}}  # Compose names the variable and gives it no value
+
+
+@pytest.mark.parametrize("start", [START, IMAGE])
+def test_a_variable_the_person_said_they_would_write_is_asked_before_the_start(person, start):
     person.answers = ["early"]
-    _, _, given = play(person, [READY], [{**START, "env": {"SHOP_TOKEN": dynamic.USER_ENV}}])
-    assert [text for _, text, *_ in person.asked] == ["Valore di SHOP_TOKEN per api"]
+    _, _, given = play(person, [READY], [{**start, "env": {"SHOP_TOKEN": dynamic.USER_ENV}}], start)
+    assert [(text, context) for _, text, _, context in person.asked] == [
+        ("Valore di SHOP_TOKEN per api", f"{start_dialogue.OWN}\n{start_dialogue.KEPT}")]
     assert given == [({"SHOP_TOKEN"}, {"SHOP_TOKEN": "early"})]
+
+
+def test_a_login_the_vault_does_not_give_is_never_a_missing_variable(person):
+    login = {LOGIN_USER: dynamic.USER_ENV, LOGIN_PASSWORD: dynamic.USER_ENV}
+    _, _, given = play(person, [READY], [{**START, "env": login}])
+    assert person.asked == [] and given == [(set(login), {})]  # the app is explored as a visitor
 
 
 @pytest.mark.parametrize("state", ["ready", "not_verified"])  # a test of its module that failed stops no start

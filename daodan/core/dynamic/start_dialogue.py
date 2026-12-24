@@ -8,7 +8,8 @@ vault its password is asked here (`opened`). No model is called here, none reads
 value: what follows the run sees the names alone.
 
 Which variables are asked is decided on names alone, for every project the same way:
-- before a start, the ones the person said they would write and did not, and the ones its manifests leave to the person;
+- before a start, the ones the person said they would write and did not, and the ones its manifests mark as a secret
+  and give no value for (`missing`);
 - after a stop, the ones the end of the program's own output names (`named`), where the project's code names them too.
   The person picks among them, so a word that only looks like a variable costs a look and no value.
 
@@ -28,7 +29,8 @@ from collections.abc import Callable, Iterable
 from daodan.core import commands, dynamic, egress, vault
 from daodan.core.container import LOGIN_PASSWORD, LOGIN_USER
 from daodan.core.dynamic import deployment, module_runtime, ui_dialogue
-from daodan.core.dynamic.recipe import Needs
+from daodan.core.dynamic.recipe import LOGIN, Needs
+from daodan.core.premap import profiles
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +41,9 @@ STOPPED = ("app_not_started", "not_ready", "port_not_declared")  # the gaps that
 VARIABLE = re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b")
 ENOUGH = "Basta così"
 KEPT = "Il valore va solo al programma avviato: Daodan non lo dà mai all’IA e non lo scrive nella conversazione."
+# Why a value is asked before the first run.
+OWN = "Hai scelto di scriverlo tu e non ha ancora un valore."
+OF_MANIFESTS = "Nei manifest di Kubernetes è un segreto: Daodan non lo riporta."
 
 
 def attended() -> bool:
@@ -78,14 +83,24 @@ class Talk:
             ui_dialogue.end(self.project)
 
 
-def missing(needs: Needs, start: dict) -> list[str]:
-    """The names known before the start to lack a value only the person has."""
+def missing(needs: Needs, start: dict) -> dict[str, str]:
+    """The names known before the start to lack a value only the person has, each with why it is asked: one the person
+    chose to write, or one that the manifests mark as a secret and give no value for. What only a cluster gives (a pod's
+    address) no person has, and the login's two names stop no start: the app is explored without them and `_of_login`
+    asks."""
     folder = dynamic.slot(start)[0]
     given = (start.get("image") or {}).get("env") or {}
     written = needs.values(folder)
-    return [item["name"] for item in needs.variables(folder)["items"] if item["name"] not in given and (
-        item["name"] not in written if item["chosen"] == dynamic.USER_ENV
-        else not item["chosen"] and not item.get("left_out") and bool(item.get("manual")))]
+    found = {}
+    for item in needs.variables(folder)["items"]:
+        name = item["name"]
+        if item["chosen"] == dynamic.USER_ENV:
+            if name not in written and name not in LOGIN:
+                found[name] = OWN
+        elif (name not in given and not item["chosen"] and not item.get("left_out")
+              and item.get("manual") == profiles.SECRET and not item["options"]):
+            found[name] = OF_MANIFESTS
+    return found
 
 
 def named(text: str, known: Iterable[str], sources: Callable[[], Iterable[str]]) -> list[str]:
@@ -260,8 +275,8 @@ def explore(run: Callable[[list[dict], list[dict] | None], dict], record: dict, 
             opened(talk)  # what lacks a value can have it there
         for start in picks:
             values = {}
-            for name in missing(Needs(record, project, choices), start):
-                value = talk.secret(f"Valore di {name} per {_place(start)}", "Il progetto lo richiede e non lo contiene.")
+            for name, why in missing(Needs(record, project, choices), start).items():
+                value = talk.secret(f"Valore di {name} per {_place(start)}", why)
                 settled[id(start)].add(name)
                 if value is not None:
                     values[name] = value
