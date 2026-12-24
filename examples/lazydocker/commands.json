@@ -1567,6 +1567,18 @@
       ],
       "used_for": [
         "tests"
+      ],
+      "set_in": [
+        {
+          "at": "pkg/commands/docker_test.go:26",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "pkg/commands/docker_test.go:32",
+          "where": "test",
+          "how": "literal"
+        }
       ]
     },
     {
@@ -1622,14 +1634,10 @@
     },
     {
       "name": "GOFLAGS",
-      "what": "-mod=vendor makes the go command use the vendored dependencies: in the CI jobs, in the test wrapper, in GoReleaser and, by the contributing guide, in the shell of who develops.",
+      "what": "-mod=vendor makes the go command, which reads it, use the vendored dependencies: in the CI jobs, in the test wrapper, in GoReleaser and, by the contributing guide, in the shell of who develops.",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/ci.yml:62",
-        "test.sh:19",
-        ".circleci/config.yml:26"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "github.com/jesseduffield/lazydocker"
@@ -1673,7 +1681,7 @@
           "at": "test.sh:6"
         },
         {
-          "where": "deployment",
+          "where": "config",
           "how": "literal",
           "at": ".goreleaser.yml:5"
         },
@@ -1699,12 +1707,7 @@
       "what": "Operating system the go command compiles for: linux, windows and darwin in the CI builds, linux in the image.",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/ci.yml:62",
-        ".github/workflows/ci.yml:65",
-        ".github/workflows/ci.yml:68",
-        "Dockerfile:13"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "github.com/jesseduffield/lazydocker"
@@ -1797,13 +1800,10 @@
     },
     {
       "name": "CGO_ENABLED",
-      "what": "0 compiles the released program, the program of the image and its docker command without cgo. The race detector of test.sh needs cgo.",
+      "what": "Read by the go command: 0 compiles the released program, the program of the image and its docker command without cgo. The race detector of test.sh needs cgo.",
       "secret": false,
       "required": false,
-      "read_in": [
-        "Dockerfile:13",
-        "Dockerfile:30"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "github.com/jesseduffield/lazydocker"
@@ -1824,7 +1824,7 @@
           "at": "Dockerfile:26"
         },
         {
-          "where": "deployment",
+          "where": "config",
           "how": "literal",
           "at": ".goreleaser.yml:4"
         }
@@ -1864,9 +1864,7 @@
       "what": "Token with which GoReleaser creates the GitHub Release and writes the formula into the tap repository.",
       "secret": true,
       "required": true,
-      "read_in": [
-        ".github/workflows/cd.yml:27"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "github.com/jesseduffield/lazydocker"
@@ -1887,9 +1885,7 @@
       "what": "auto in the GoReleaser build: go decides on module mode from go.mod.",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".goreleaser.yml:6"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "github.com/jesseduffield/lazydocker"
@@ -1899,7 +1895,7 @@
       ],
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "how": "literal",
           "at": ".goreleaser.yml:6"
         }
@@ -1910,10 +1906,7 @@
       "what": "direct makes go get read the repositories instead of the module proxy, which lags behind.",
       "secret": false,
       "required": false,
-      "read_in": [
-        "scripts/bump_gocui.sh:3",
-        "scripts/bump_lazycore.sh:3"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "github.com/jesseduffield/lazydocker"
@@ -2185,9 +2178,7 @@
       "what": "Set for the build of docker/cli, whose scripts the Dockerfile clones and this repository does not hold; by its name it turns off their warning about a build outside a container.",
       "secret": false,
       "required": false,
-      "read_in": [
-        "Dockerfile:30"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "github.com/jesseduffield/lazydocker"

@@ -3499,10 +3499,7 @@
       "name": "NO_COLOR",
       "secret": false,
       "required": false,
-      "read_in": [
-        "internal/tty/tty.go:14",
-        "internal/tty/tty.go:18"
-      ],
+      "read_in": "internal/tty/tty.go:14",
       "default_in": null,
       "units": [
         "charm.land/gum/v2"
@@ -3510,7 +3507,8 @@
       "what": "Turns the colours of the output off. The colorprofile library reads it from the environment that gum passes.",
       "used_for": [
         "starts"
-      ]
+      ],
+      "documented_in": "internal/tty/tty.go:18"
     },
     {
       "name": "CLICOLOR",

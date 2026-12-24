@@ -290,9 +290,14 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test.js:426",
           "how": "literal"
+        },
+        {
+          "at": "test.js:434",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "A test helper saves it, sets it to linux so that is-unicode-supported reports no Unicode, and restores it; nobody has to set it."

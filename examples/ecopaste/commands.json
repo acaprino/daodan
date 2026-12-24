@@ -1049,10 +1049,7 @@
       "name": "GITHUB_TOKEN",
       "secret": true,
       "required": true,
-      "read_in": [
-        ".github/workflows/release.yml:263",
-        ".github/workflows/nightly.yml:248"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "EcoPaste"
@@ -1061,7 +1058,7 @@
         "builds",
         "release"
       ],
-      "what": "Allows the CI release step to upload artifacts to the GitHub release.",
+      "what": "Allows the CI release step to upload artifacts to the GitHub release; the action tauri-apps/tauri-action reads it. The nightly workflow also gives it to changelogithub for the release notes.",
       "set_in": [
         {
           "where": "ci",
@@ -1072,6 +1069,11 @@
           "where": "ci",
           "how": "secret",
           "at": ".github/workflows/nightly.yml:248"
+        },
+        {
+          "at": ".github/workflows/nightly.yml:112",
+          "where": "ci",
+          "how": "secret"
         }
       ]
     },
@@ -1352,14 +1354,45 @@
       "name": "PYTHONIOENCODING",
       "secret": false,
       "required": false,
-      "read_in": ".claude/hooks/session-start.py:273",
+      "read_in": null,
       "default_in": null,
-      "what": "Development hook context.",
+      "what": "Makes the Python scripts that the session start hooks of the coding agents launch write UTF-8. The hooks set it for the child process and the Python interpreter reads it.",
       "used_for": [
         "prepares"
       ],
       "units": [],
-      "set_in": []
+      "set_in": [
+        {
+          "at": ".codex/hooks/session-start.py:175",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": ".cursor/hooks/session-start.py:273",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": ".gemini/hooks/session-start.py:273",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": ".github/copilot/hooks/session-start.py:180",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": ".kiro/hooks/session-start.py:273",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": ".claude/hooks/session-start.py:273",
+          "where": "script",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "TASK_JSON_PATH",
@@ -1391,14 +1424,69 @@
       "name": "TRELLIS_CONTEXT_ID",
       "secret": false,
       "required": false,
-      "read_in": ".claude/hooks/session-start.py:275",
+      "read_in": [
+        ".trellis/scripts/common/active_task.py:391",
+        ".opencode/lib/trellis-context.js:110"
+      ],
       "default_in": null,
-      "what": "Development hook context.",
+      "what": "Key of the coding agent session, by which the Trellis development scripts find the active task. The session start hooks and the OpenCode plugin set it for the scripts and commands they launch, and a value given from outside overrides the detected key.",
       "used_for": [
         "prepares"
       ],
       "units": [],
-      "set_in": []
+      "set_in": [
+        {
+          "at": ".claude/hooks/session-start.py:280",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": ".codex/hooks/session-start.py:177",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": ".cursor/hooks/session-start.py:275",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": ".gemini/hooks/session-start.py:275",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": ".github/copilot/hooks/session-start.py:182",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": ".kiro/hooks/session-start.py:275",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": ".opencode/plugins/inject-subagent-context.js:320",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": ".claude/hooks/session-start.py:275",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": ".opencode/lib/session-utils.js:126",
+          "where": "script",
+          "how": "variable"
+        },
+        {
+          "at": ".opencode/lib/trellis-context.js:307",
+          "where": "script",
+          "how": "variable"
+        }
+      ],
+      "documented_in": ".agents/skills/trellis-meta/references/customize-local/change-task-lifecycle.md:71"
     },
     {
       "name": "TRELLIS_DISABLE_HOOKS",

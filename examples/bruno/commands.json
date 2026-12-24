@@ -5509,7 +5509,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/playwright/index.ts:305",
           "how": "literal"
         }
@@ -5531,7 +5531,7 @@
       "default_in": "packages/bruno-electron/src/index.js:163",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/playwright/index.ts:307",
           "how": "literal"
         }
@@ -5553,7 +5553,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/playwright/index.ts:304",
           "how": "reference"
         },
@@ -5674,7 +5674,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/playwright/index.ts:306",
           "how": "literal"
         }
@@ -5748,7 +5748,13 @@
       "required": false,
       "feature": "HashiCorp Vault secret integration",
       "default_in": "packages/bruno-requests/src/utils/node-vault.ts:259",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-requests/src/utils/node-vault.spec.ts:36",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Base URL of the HashiCorp Vault server (defaults to http://127.0.0.1:8200). Only createVaultClient reads it, and no code of the repository calls that function."
     },
     {
@@ -5764,7 +5770,13 @@
       "required": false,
       "feature": "HashiCorp Vault secret integration",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-requests/src/utils/node-vault.spec.ts:37",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Authentication token for reading secrets from HashiCorp Vault. Only createVaultClient reads it, and no code of the repository calls that function."
     },
     {
@@ -5780,7 +5792,13 @@
       "required": false,
       "feature": "HashiCorp Vault secret integration",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-requests/src/utils/node-vault.spec.ts:38",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Optional HashiCorp Vault namespace header value. Only createVaultClient reads it, and no code of the repository calls that function."
     },
     {
@@ -5916,7 +5934,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "packages/bruno-app/package.json:8",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5937,7 +5955,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "packages/bruno-app/package.json:8",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5989,7 +6007,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": "packages/bruno-sqlite/package.json:34",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6024,7 +6042,8 @@
           "how": "literal"
         }
       ],
-      "what": "Options of Node.js: turns the built-in SQLite module on for the tests and the scripts of the SQLite package, and raises the memory limit of ESLint in the root scripts."
+      "what": "Options of Node.js, which itself reads them: turns the built-in SQLite module on for the tests and the scripts of the SQLite package, and raises the memory limit of ESLint in the root scripts.",
+      "documented_in": ".claude/rules/sqlite.md:215"
     },
     {
       "name": "http_proxy",
@@ -6041,7 +6060,23 @@
       "required": false,
       "feature": "system proxy",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/src/store/tests/system-proxy.spec.js:35",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "packages/bruno-requests/src/network/system-proxy/index.spec.js:44",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "packages/bruno-requests/src/utils/shell-env.spec.ts:33",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Proxy for HTTP requests, when the request uses the system proxy. The desktop app reads it again from the shell of the person."
     },
     {
@@ -6059,7 +6094,18 @@
       "required": false,
       "feature": "system proxy",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/src/store/tests/system-proxy.spec.js:69",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "packages/bruno-requests/src/network/system-proxy/index.spec.js:45",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Upper-case form of http_proxy: proxy for HTTP requests, when the request uses the system proxy. The desktop app reads it again from the shell of the person."
     },
     {
@@ -6077,7 +6123,13 @@
       "required": false,
       "feature": "system proxy",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-requests/src/network/system-proxy/index.spec.js:46",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Proxy for HTTPS requests, when the request uses the system proxy. The desktop app reads it again from the shell of the person."
     },
     {
@@ -6095,7 +6147,13 @@
       "required": false,
       "feature": "system proxy",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-requests/src/network/system-proxy/index.spec.js:47",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Upper-case form of https_proxy: proxy for HTTPS requests, when the request uses the system proxy. The desktop app reads it again from the shell of the person."
     },
     {
@@ -6113,7 +6171,13 @@
       "required": false,
       "feature": "system proxy",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/src/store/tests/system-proxy.spec.js:46",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Hosts reached without the proxy, when the request uses the system proxy. The desktop app reads it again from the shell of the person."
     },
     {
@@ -6131,7 +6195,13 @@
       "required": false,
       "feature": "system proxy",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-requests/src/network/system-proxy/index.spec.js:61",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Upper-case form of no_proxy: hosts reached without the proxy, when the request uses the system proxy. The desktop app reads it again from the shell of the person."
     },
     {
@@ -6184,7 +6254,7 @@
       "default_in": "packages/bruno-electron/src/ipc/yml-migration.js:387",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/tests/collection/migrate-to-yml-cancel/migrate-to-yml-cancel.spec.ts:35",
           "how": "literal"
         }
@@ -6229,7 +6299,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/tests/ipc/openapi-sync-merge.spec.js:8",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Mode of the tools: in production the renderer build stops when the script API manifest is missing, and in tests the OpenAPI module exports its internal functions."
     },
     {
@@ -6332,7 +6408,13 @@
       "required": false,
       "feature": "built-in terminal",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/tests/utils/install-packages.spec.js:136",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Home folder where the built-in terminal opens."
     },
     {
@@ -6367,8 +6449,29 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
-      "what": "Folders of the programs: the app looks for npm there, and joins the PATH of the shell of the person to its own."
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/tests/utils/install-packages.spec.js:63",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "packages/bruno-requests/src/utils/shell-env.spec.ts:46",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "packages/bruno-requests/src/utils/shell-env.ts:41",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "packages/bruno-electron/electron-builder-config.js:110",
+          "where": "config",
+          "how": "variable"
+        }
+      ],
+      "what": "Folders of the programs: the app looks for npm there, and joins the PATH of the shell of the person to its own. The snap package gives the app its own folders."
     },
     {
       "name": "NVM_BIN",
@@ -6383,7 +6486,13 @@
       "required": false,
       "feature": "install of the packages of a collection",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/tests/utils/install-packages.spec.js:62",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Folder of the Node.js version chosen by nvm: the app looks for npm there before the PATH."
     },
     {
@@ -6414,7 +6523,13 @@
       "read_in": "packages/bruno-electron/src/utils/home-path.js:3",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "packages/bruno-electron/src/app/recent-collections.spec.js:318",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Real home folder of the person when the app runs as a snap. snapd sets it."
     },
     {
@@ -6756,22 +6871,22 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/tests/auth/ntlm/ntlm.spec.ts:32",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/tests/auth/ntlm/ntlm.spec.ts:164",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/tests/auth/ntlm/ntlm-tls.spec.ts:30",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/tests/auth/ntlm/ntlm-tls.spec.ts:51",
           "how": "reference"
         }
@@ -6792,7 +6907,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/tests/auth/ntlm/ntlm.spec.ts:164",
           "how": "reference"
         }
@@ -6813,6 +6928,179 @@
       "default_in": null,
       "set_in": [],
       "what": "When it is true the tests of the TOML package print what they compare."
+    },
+    {
+      "name": "FORCE_COLOR",
+      "secret": false,
+      "units": [
+        "usebruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "e2e/utils/cli.ts:10",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns off the colours of the CLI that the end-to-end tests start, so that they can compare its output. No code of the repository reads it: Node and the colour libraries of the CLI do."
+    },
+    {
+      "name": "UV_THREADPOOL_SIZE",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "code",
+          "at": "packages/bruno-electron/src/services/collection-scan/index.js:46",
+          "how": "literal"
+        }
+      ],
+      "what": "Number of threads of the process that scans the disk for collections. libuv, inside Node, reads it."
+    },
+    {
+      "name": "GIT_TERMINAL_PROMPT",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "code",
+          "at": "packages/bruno-electron/src/utils/git.js:799",
+          "how": "literal"
+        },
+        {
+          "where": "test",
+          "at": "e2e/tests/collection/git/clone-ssh-fallback.spec.ts:38",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps Git from asking for a login on a terminal when the app lists the branches of a remote, and in the test of the clone. Git reads it."
+    },
+    {
+      "name": "GIT_EXEC_PATH",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "config",
+          "at": "packages/bruno-electron/electron-builder-config.js:111",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder of the Git programs inside the snap package. Git reads it.",
+      "feature": "Git in the snap package"
+    },
+    {
+      "name": "GIT_CONFIG_GLOBAL",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "e2e/tests/collection/git/clone-ssh-fallback.spec.ts:37",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps the Git configuration of the person out of the test of the clone. Git reads it."
+    },
+    {
+      "name": "GIT_ASKPASS",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "e2e/tests/collection/git/clone-ssh-fallback.spec.ts:39",
+          "how": "empty"
+        }
+      ],
+      "what": "Empty in the test of the clone, so that Git starts no program that asks for a password. Git reads it."
+    },
+    {
+      "name": "SSH_ASKPASS",
+      "secret": false,
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "test",
+          "at": "e2e/tests/collection/git/clone-ssh-fallback.spec.ts:40",
+          "how": "empty"
+        }
+      ],
+      "what": "Empty in the test of the clone, so that no program asks for a password. Git and ssh read it."
+    },
+    {
+      "name": "ESLINT_PLUGIN_DIFF_COMMIT",
+      "secret": false,
+      "units": [
+        "usebruno"
+      ],
+      "used_for": [],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/lint-checks.yml:26",
+          "how": "reference"
+        }
+      ],
+      "what": "Branch that the lint of CI compares with, to check only the changed lines. The ESLint plugin eslint-plugin-diff (eslint.config.js:5) reads it."
     }
   ],
   "logins": [
@@ -7107,7 +7395,7 @@
       "class": "not_established",
       "unit": "usebruno",
       "what": "Variable names that appear only as test data",
-      "why": "The specs and the test collections name variables such as API_HOST, API_KEY, FOO, BAR, TOKEN, MISSING, BASE_URL and TEST_* to try the interpolation and the .env files. Each test creates them: no command needs them, so they are not in the environment list. FORCE_COLOR, UV_THREADPOOL_SIZE, GIT_TERMINAL_PROMPT and GIT_EXEC_PATH, which the code sets for a child process, and ESLINT_PLUGIN_DIFF_COMMIT, which CI sets for an ESLint plugin, are left out too: no code of the repository reads them."
+      "why": "The specs and the test collections name variables such as API_HOST, API_KEY, FOO, BAR, TOKEN, MISSING, BASE_URL and TEST_* to try the interpolation and the .env files. Each test creates them: no command needs them, so they are not in the environment list."
     }
   ]
 }

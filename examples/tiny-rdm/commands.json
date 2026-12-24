@@ -1922,7 +1922,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:12",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1932,7 +1932,7 @@
           "how": "literal"
         }
       ],
-      "what": "Raises Node's heap for the front-end build in the image."
+      "what": "Raises the heap of Node for the front-end build in the image; Node reads it."
     },
     {
       "name": "GOPROXY",
@@ -1943,7 +1943,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "Dockerfile:22",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2278,10 +2278,16 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "backend/services/preferences_service.go:271",
+      "read_in": null,
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "backend/services/preferences_service.go:271",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "Locale of the process. The app does not read it: at start and when the preferences change it sets zh_CN.UTF-8 for a Chinese interface and removes the variable otherwise (line 273), for the libraries and the programs it starts."
     },
     {
@@ -2293,14 +2299,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "Dockerfile:28",
-        ".github/workflows/release-linux.yaml:89",
-        ".github/workflows/release-linux-webkit2-41.yaml:89",
-        ".github/workflows/release-macos.yaml:85",
-        ".github/workflows/release-windows.yaml:86",
-        ".github/workflows/release-windows.yaml:106"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2335,7 +2334,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns cgo off for the static web server and on for the desktop builds."
+      "what": "Turns cgo off for the static web server and on for the desktop builds; the go command reads it."
     },
     {
       "name": "GOOS",
@@ -2346,7 +2345,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:28",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2356,7 +2355,7 @@
           "how": "literal"
         }
       ],
-      "what": "Target system of the web server binary, linux in the image."
+      "what": "Target system of the web server binary, linux in the image; the go command reads it."
     },
     {
       "name": "GOFLAGS",
@@ -2368,10 +2367,7 @@
         "prepares",
         "builds"
       ],
-      "read_in": [
-        "Dockerfile:22",
-        "Dockerfile:28"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2482,7 +2478,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": ".github/workflows/release-linux.yaml:153",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [

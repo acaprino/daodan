@@ -6101,6 +6101,11 @@
           "where": "docs",
           "at": "cli/transmission-cli.1:128",
           "how": "empty"
+        },
+        {
+          "at": "tests/libtransmission/platform-test.cc:59",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Overrides the default Transmission configuration directory holding settings.json, resume/, torrents/, and blocklists/. The default at line 188 is the one of Unix; macOS and Windows have their own just above it."
@@ -6124,6 +6129,11 @@
           "where": "docs",
           "at": "docs/Environment-Variables.md:5",
           "how": "empty"
+        },
+        {
+          "at": "tests/libtransmission/platform-test.cc:108",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Overrides the directory from which the embedded HTTP server serves Web UI static assets."
@@ -6140,7 +6150,13 @@
       "read_in": "libtransmission/platform.cc:218",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/libtransmission/platform-test.cc:99",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Legacy alias for overriding the Web UI static assets directory checked before TRANSMISSION_WEB_HOME."
     },
     {
@@ -6161,6 +6177,11 @@
           "where": "docs",
           "at": "docs/Environment-Variables.md:13",
           "how": "empty"
+        },
+        {
+          "at": "tests/libtransmission/platform-test.cc:34",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "XDG base directory used on Unix to locate the default Transmission configuration directory."
@@ -6182,6 +6203,11 @@
           "where": "docs",
           "at": "docs/Environment-Variables.md:12",
           "how": "empty"
+        },
+        {
+          "at": "tests/libtransmission/platform-test.cc:118",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "XDG user data directory searched when locating installed Web UI assets."
@@ -6428,7 +6454,7 @@
         "prepares",
         "builds"
       ],
-      "read_in": ".github/workflows/actions.yml:1123",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6438,7 +6464,7 @@
           "how": "literal"
         }
       ],
-      "what": "Default vcpkg triplet (arm64-android) used by the Android CI job."
+      "what": "Default vcpkg triplet (arm64-android) used by the Android CI job. vcpkg reads it."
     },
     {
       "name": "QT_QPA_PLATFORM",
@@ -6452,11 +6478,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "tests/qt/CMakeLists.txt:22",
-        ".github/actions/set-test-env/action.yml:46",
-        ".github/workflows/actions.yml:1374"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": "tests/qt/CMakeLists.txt:22",
       "set_in": [
@@ -6491,7 +6513,7 @@
           "how": "literal"
         }
       ],
-      "what": "Sets Qt platform plugin to offscreen for headless QtTest execution."
+      "what": "Sets the Qt platform plugin to offscreen, so that the QtTest programs run without a display. The Qt library reads it when a test starts."
     },
     {
       "name": "CTEST_OUTPUT_ON_FAILURE",
@@ -6508,7 +6530,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/actions/set-test-env/action.yml:45",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6530,7 +6552,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/actions.yml:15",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6540,7 +6562,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configures GoogleTest XML report output directory in GitHub Actions."
+      "what": "Configures GoogleTest XML report output directory in GitHub Actions. GoogleTest, linked into the test programs, reads it."
     },
     {
       "name": "ASAN_OPTIONS",
@@ -6553,7 +6575,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/actions/set-test-env/action.yml:81",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6563,7 +6585,7 @@
           "how": "reference"
         }
       ],
-      "what": "AddressSanitizer runtime options configured for sanitizer CI test runs."
+      "what": "AddressSanitizer runtime options configured for sanitizer CI test runs. The AddressSanitizer runtime compiled into the test programs reads it."
     },
     {
       "name": "UBSAN_OPTIONS",
@@ -6576,7 +6598,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/actions/set-test-env/action.yml:89",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6586,7 +6608,7 @@
           "how": "reference"
         }
       ],
-      "what": "UndefinedBehaviorSanitizer runtime options configured for sanitizer CI test runs."
+      "what": "UndefinedBehaviorSanitizer runtime options configured for sanitizer CI test runs. The UndefinedBehaviorSanitizer runtime compiled into the test programs reads it."
     },
     {
       "name": "LSAN_OPTIONS",
@@ -6599,7 +6621,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/actions/set-test-env/action.yml:97",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6609,7 +6631,7 @@
           "how": "reference"
         }
       ],
-      "what": "LeakSanitizer runtime options configured for sanitizer CI test runs."
+      "what": "LeakSanitizer runtime options configured for sanitizer CI test runs. The LeakSanitizer runtime compiled into the test programs reads it."
     },
     {
       "name": "LC_ALL",
@@ -6929,7 +6951,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "appveyor.yml:79",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6939,7 +6961,7 @@
           "how": "reference"
         }
       ],
-      "what": "Directory used by ccache in AppVeyor Windows builds."
+      "what": "Directory of the cache in the AppVeyor Windows builds. Ccache reads it."
     },
     {
       "name": "CCACHE_MAXSIZE",
@@ -6948,7 +6970,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "appveyor.yml:80",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6958,7 +6980,7 @@
           "how": "literal"
         }
       ],
-      "what": "Maximum ccache cache size configured in AppVeyor Windows builds."
+      "what": "Maximum size of the cache in the AppVeyor Windows builds. Ccache reads it."
     },
     {
       "name": "AWS_ACCESS_KEY_ID",
@@ -6967,10 +6989,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "release/windows/main.ps1:205",
-        "release/windows/main.ps1:226"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "S3 cache of the built Windows dependencies",
       "default_in": null,
@@ -6990,10 +7009,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "release/windows/main.ps1:205",
-        "release/windows/main.ps1:226"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "S3 cache of the built Windows dependencies",
       "default_in": null,
@@ -7085,7 +7101,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/actions/set-test-env/action.yml:60",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7105,7 +7121,7 @@
           "how": "reference"
         }
       ],
-      "what": "Path to the llvm-symbolizer found on the runner, which gives names to the stack traces of the sanitizers."
+      "what": "Path to the llvm-symbolizer found on the runner, which gives names to the stack traces of the sanitizers. The sanitizer runtime reads it."
     },
     {
       "name": "DEPS_PREFIX",
@@ -7306,6 +7322,11 @@
           "where": "docs",
           "at": "docs/Environment-Variables.md:14",
           "how": "empty"
+        },
+        {
+          "at": "tests/libtransmission/platform-test.cc:33",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "User home directory used to derive default config, XDG data, and Downloads paths."
@@ -7381,7 +7402,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "appveyor.yml:11",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7400,7 +7421,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "release/windows/main.ps1:285",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7410,7 +7431,7 @@
           "how": "reference"
         }
       ],
-      "what": "C compiler flags the script gives to the builds of the dependencies and of Transmission on Windows."
+      "what": "C compiler flags the script gives to the builds of the dependencies and of Transmission on Windows. CMake and the other build tools it starts read them; no line of the project does."
     },
     {
       "name": "CXXFLAGS",
@@ -7419,7 +7440,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "release/windows/main.ps1:286",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7429,7 +7450,7 @@
           "how": "reference"
         }
       ],
-      "what": "C++ compiler flags the script gives to the builds of the dependencies and of Transmission on Windows."
+      "what": "C++ compiler flags the script gives to the builds of the dependencies and of Transmission on Windows. CMake and the other build tools it starts read them; no line of the project does."
     },
     {
       "name": "LDFLAGS",
@@ -7457,7 +7478,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "release/windows/main.ps1:290",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7472,7 +7493,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes CMake compile through ccache in the parts of the Windows build named by -CCachePart."
+      "what": "Makes CMake compile C code through ccache in the parts of the Windows build named by -CCachePart. CMake reads it when it configures a build."
     },
     {
       "name": "CMAKE_CXX_COMPILER_LAUNCHER",
@@ -7481,7 +7502,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "release/windows/main.ps1:291",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7496,7 +7517,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes CMake compile through ccache in the parts of the Windows build named by -CCachePart."
+      "what": "Makes CMake compile C++ code through ccache in the parts of the Windows build named by -CCachePart. CMake reads it when it configures a build."
     },
     {
       "name": "SystemDrive",
@@ -7578,7 +7599,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/actions/set-test-env/action.yml:61",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7610,10 +7631,7 @@
         "builds",
         "tests"
       ],
-      "read_in": [
-        ".github/actions/install-deps/action.yml:152",
-        ".github/workflows/actions.yml:1695"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7628,7 +7646,7 @@
           "how": "literal"
         }
       ],
-      "what": "UTF-8 locale that Qt asks for, set for the Debian and Ubuntu jobs that build Qt and for the DragonFly BSD job."
+      "what": "UTF-8 locale that Qt asks for, set for the Debian and Ubuntu jobs that build Qt and for the DragonFly BSD job. Qt and its tools read it."
     },
     {
       "name": "PKG_PATH",
@@ -7637,7 +7655,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".github/workflows/actions.yml:1579",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7819,10 +7837,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": [
-        "daemon/my-valgrind.sh:2",
-        "gtk/my-valgrind.sh:2"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7837,7 +7852,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes the slice allocator of GLib use malloc, so that Valgrind sees each block."
+      "what": "Makes the slice allocator of GLib use malloc, so that Valgrind sees each block. GLib reads it."
     },
     {
       "name": "G_DEBUG",
@@ -7849,10 +7864,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": [
-        "daemon/my-valgrind.sh:3",
-        "gtk/my-valgrind.sh:3"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7867,7 +7879,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes GLib clear the memory it frees, so that Valgrind reports fewer false leaks."
+      "what": "Makes GLib clear the memory it frees, so that Valgrind reports fewer false leaks. GLib reads it."
     },
     {
       "name": "GLIBCXX_FORCE_NEW",
@@ -7879,10 +7891,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": [
-        "daemon/my-valgrind.sh:4",
-        "gtk/my-valgrind.sh:4"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7897,7 +7906,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns off the memory pools of the C++ library, so that Valgrind sees each block."
+      "what": "Turns off the memory pools of the C++ library, so that Valgrind sees each block. The GNU C++ library reads it."
     },
     {
       "name": "http_proxy",
@@ -7934,18 +7943,19 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/Scripts.md:22",
+      "read_in": null,
       "required": false,
       "feature": "scripts on torrent events",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "libtransmission/torrent.cc:420",
           "how": "reference"
         }
       ],
-      "what": "Version of Transmission, given to the script a person sets for a torrent that is added, done or finished seeding."
+      "what": "Version of Transmission, given to the script a person sets for a torrent that is added, done or finished seeding. No line of the project reads it.",
+      "documented_in": "docs/Scripts.md:22"
     },
     {
       "name": "TR_TIME_LOCALTIME",
@@ -7962,7 +7972,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "libtransmission/torrent.cc:421",
           "how": "reference"
         }
@@ -7978,18 +7988,19 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/Scripts.md:24",
+      "read_in": null,
       "required": false,
       "feature": "scripts on torrent events",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "libtransmission/torrent.cc:422",
           "how": "reference"
         }
       ],
-      "what": "Bytes downloaded for the torrent, given to the script a person sets for a torrent that is added, done or finished seeding."
+      "what": "Bytes downloaded for the torrent, given to the script a person sets for a torrent that is added, done or finished seeding. No line of the project reads it.",
+      "documented_in": "docs/Scripts.md:24"
     },
     {
       "name": "TR_TORRENT_DIR",
@@ -8000,18 +8011,19 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/Scripts.md:25",
+      "read_in": null,
       "required": false,
       "feature": "scripts on torrent events",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "libtransmission/torrent.cc:423",
           "how": "reference"
         }
       ],
-      "what": "Folder of the downloaded data, given to the script a person sets for a torrent that is added, done or finished seeding."
+      "what": "Folder of the downloaded data, given to the script a person sets for a torrent that is added, done or finished seeding. No line of the project reads it.",
+      "documented_in": "docs/Scripts.md:25"
     },
     {
       "name": "TR_TORRENT_HASH",
@@ -8022,18 +8034,19 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/Scripts.md:26",
+      "read_in": null,
       "required": false,
       "feature": "scripts on torrent events",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "libtransmission/torrent.cc:424",
           "how": "reference"
         }
       ],
-      "what": "Info hash of the torrent, given to the script a person sets for a torrent that is added, done or finished seeding."
+      "what": "Info hash of the torrent, given to the script a person sets for a torrent that is added, done or finished seeding. No line of the project reads it.",
+      "documented_in": "docs/Scripts.md:26"
     },
     {
       "name": "TR_TORRENT_ID",
@@ -8044,18 +8057,19 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/Scripts.md:27",
+      "read_in": null,
       "required": false,
       "feature": "scripts on torrent events",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "libtransmission/torrent.cc:425",
           "how": "reference"
         }
       ],
-      "what": "Number of the torrent in the session, given to the script a person sets for a torrent that is added, done or finished seeding."
+      "what": "Number of the torrent in the session, given to the script a person sets for a torrent that is added, done or finished seeding. No line of the project reads it.",
+      "documented_in": "docs/Scripts.md:27"
     },
     {
       "name": "TR_TORRENT_LABELS",
@@ -8066,18 +8080,19 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/Scripts.md:28",
+      "read_in": null,
       "required": false,
       "feature": "scripts on torrent events",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "libtransmission/torrent.cc:426",
           "how": "reference"
         }
       ],
-      "what": "Labels of the torrent, separated by commas, given to the script a person sets for a torrent that is added, done or finished seeding."
+      "what": "Labels of the torrent, separated by commas, given to the script a person sets for a torrent that is added, done or finished seeding. No line of the project reads it.",
+      "documented_in": "docs/Scripts.md:28"
     },
     {
       "name": "TR_TORRENT_NAME",
@@ -8094,7 +8109,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "libtransmission/torrent.cc:427",
           "how": "reference"
         }
@@ -8110,18 +8125,19 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/Scripts.md:30",
+      "read_in": null,
       "required": false,
       "feature": "scripts on torrent events",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "libtransmission/torrent.cc:428",
           "how": "reference"
         }
       ],
-      "what": "Priority of the torrent, from -1 to 1, given to the script a person sets for a torrent that is added, done or finished seeding."
+      "what": "Priority of the torrent, from -1 to 1, given to the script a person sets for a torrent that is added, done or finished seeding. No line of the project reads it.",
+      "documented_in": "docs/Scripts.md:30"
     },
     {
       "name": "TR_TORRENT_TRACKERS",
@@ -8132,18 +8148,19 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/Scripts.md:31",
+      "read_in": null,
       "required": false,
       "feature": "scripts on torrent events",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "libtransmission/torrent.cc:429",
           "how": "reference"
         }
       ],
-      "what": "Announce addresses of the trackers, separated by commas, given to the script a person sets for a torrent that is added, done or finished seeding."
+      "what": "Announce addresses of the trackers, separated by commas, given to the script a person sets for a torrent that is added, done or finished seeding. No line of the project reads it.",
+      "documented_in": "docs/Scripts.md:31"
     },
     {
       "name": "GITHUB_ACTION_PATH",
@@ -8218,6 +8235,24 @@
       "default_in": null,
       "set_in": [],
       "what": "The workflow shell reads the value of GITHUB_RUN_ID provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "TR_DHT_VERBOSE",
+      "secret": false,
+      "units": [
+        "transmission"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Documented as the switch that logs all the activity of the DHT to standard error. No tracked file reads it. third-party/dht is a submodule and is empty in the checkout, so a use there cannot be read.",
+      "feature": "verbose DHT logging",
+      "documented_in": "docs/Environment-Variables.md:8"
     }
   ],
   "logins": [
@@ -8388,12 +8423,6 @@
       "unit": "transmissioncli",
       "what": "No file builds or runs the Xcode transmissioncli target",
       "why": "The only xcodebuild in CI builds the Transmission scheme, whose target does not depend on transmissioncli; its CMake counterpart is transmission-cli."
-    },
-    {
-      "class": "not_established",
-      "unit": "transmission",
-      "what": "docs/Environment-Variables.md:8 documents TR_DHT_VERBOSE, but no source reads it",
-      "why": "Searched for the name in all the tracked files: only the page has it. third-party/dht is a submodule and is empty in the checkout, so a use there cannot be read."
     },
     {
       "class": "outside_repository",

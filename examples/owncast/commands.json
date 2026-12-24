@@ -4170,7 +4170,23 @@
       "required": false,
       "feature": null,
       "default_in": "pluginhost/registry.go:42",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "pluginhost/registry_test.go:106",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "pluginhost/registry_test.go:131",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "pluginhost/registry_test.go:141",
+          "where": "test",
+          "how": "empty"
+        }
+      ],
       "what": "Address of another plugin catalog."
     },
     {
@@ -4195,6 +4211,26 @@
         {
           "where": "script",
           "at": "test/automated/activitypub/dev-up.sh:188",
+          "how": "literal"
+        },
+        {
+          "at": "services/activitypub/inbox/worker_test.go:71",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "services/activitypub/utils/nodeinfo_test.go:218",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "services/activitypub/webfinger/webfinger_test.go:15",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "services/activitypub/workerpool/outbound_test.go:24",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -4222,6 +4258,21 @@
         {
           "where": "script",
           "at": "test/automated/activitypub/dev-up.sh:189",
+          "how": "literal"
+        },
+        {
+          "at": "services/activitypub/inbox/worker_test.go:74",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "services/activitypub/webfinger/webfinger_test.go:18",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "services/activitypub/workerpool/outbound_test.go:25",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -4372,7 +4423,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/container.yaml:87",
+      "read_in": null,
       "required": false,
       "feature": "push of the images",
       "default_in": null,
@@ -4504,7 +4555,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/storybook-screenshots.yml:146",
+      "read_in": null,
       "required": true,
       "feature": null,
       "default_in": null,
@@ -4520,7 +4571,7 @@
           "how": "secret"
         }
       ],
-      "what": "Token for comments on pull requests."
+      "what": "Token for comments on pull requests; the gh command reads it."
     },
     {
       "name": "S3_BUCKET",
@@ -4729,7 +4780,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/container.yaml:118",
+      "read_in": null,
       "required": true,
       "feature": null,
       "default_in": null,
@@ -4759,7 +4810,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/container.yaml:118",
+      "read_in": null,
       "required": true,
       "feature": null,
       "default_in": null,
@@ -4789,7 +4840,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/container.yaml:119",
+      "read_in": null,
       "required": false,
       "feature": null,
       "default_in": ".github/workflows/container.yaml:119",
@@ -5049,7 +5100,13 @@
       "required": false,
       "feature": "service worker of the production site",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "web/build-scripts/extract-antd-styles.js:26",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
       "what": "Mode that Next.js sets."
     },
     {
@@ -5196,7 +5253,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/browser-testing.yml:128",
+      "read_in": null,
       "required": false,
       "feature": "videos of the tests",
       "default_in": "test/automated/browser/cypress.config.js:74",
@@ -5207,7 +5264,7 @@
           "how": "literal"
         }
       ],
-      "what": "Records the browser tests."
+      "what": "Records the browser tests; Cypress reads it, over the value of its configuration file."
     },
     {
       "name": "CYPRESS_RECORD_KEY",
@@ -5244,7 +5301,7 @@
         "builds",
         "tests"
       ],
-      "read_in": "Earthfile:20",
+      "read_in": null,
       "required": false,
       "feature": null,
       "default_in": null,
@@ -5260,7 +5317,8 @@
           "how": "literal"
         }
       ],
-      "what": "Lets Go download the declared toolchain in the build containers."
+      "what": "Lets Go download the toolchain declared in go.mod in the build containers. The go command reads it.",
+      "documented_in": ".github/workflows/go-tests.yaml:115"
     },
     {
       "name": "SKIP_BUILD",

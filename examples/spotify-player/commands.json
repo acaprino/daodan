@@ -1437,6 +1437,11 @@
           "where": "docs",
           "at": "README.md:557",
           "how": "reference"
+        },
+        {
+          "at": "spotify_player/src/main.rs:44",
+          "where": "code",
+          "how": "literal"
         }
       ],
       "what": "Log filter; off disables log files; set to spotify_player=info,librespot=info when unset. The example of lyric_finder reads it through env_logger, with no default of its own."
@@ -1454,7 +1459,13 @@
       "required": false,
       "feature": "pulseaudio-backend",
       "default_in": "spotify_player/src/main.rs:87",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "spotify_player/src/main.rs:87",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "PulseAudio application name; the program sets it when absent."
     },
     {
@@ -1470,7 +1481,13 @@
       "required": false,
       "feature": "pulseaudio-backend",
       "default_in": "spotify_player/src/main.rs:90",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "spotify_player/src/main.rs:90",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "PulseAudio icon name; the program sets it when absent."
     },
     {
@@ -1502,7 +1519,13 @@
       "required": false,
       "feature": "pulseaudio-backend",
       "default_in": "spotify_player/src/main.rs:103",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "spotify_player/src/main.rs:103",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "PulseAudio media software property; the program sets it when absent."
     },
     {
@@ -1518,7 +1541,13 @@
       "required": false,
       "feature": "pulseaudio-backend",
       "default_in": "spotify_player/src/main.rs:106",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "spotify_player/src/main.rs:106",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "PulseAudio media role; the program sets it to music when absent."
     },
     {
@@ -1653,7 +1682,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/ci.yml:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1663,7 +1692,7 @@
           "how": "literal"
         }
       ],
-      "what": "Colours cargo output in CI."
+      "what": "Colours cargo output in CI. Cargo reads it."
     },
     {
       "name": "RUST_BACKTRACE",
@@ -1673,7 +1702,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yml:11",
+      "read_in": "Cross.toml:4",
       "required": false,
       "default_in": null,
       "set_in": [

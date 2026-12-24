@@ -2170,6 +2170,198 @@
         }
       ],
       "what": "Matrix variable of the mirror job: the branch pushed to the internal mirror."
+    },
+    {
+      "name": "CDP_DEFINITION_BUILD_COUNT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:13",
+          "where": "ci",
+          "how": "variable"
+        }
+      ],
+      "what": "Pipeline variable: a counter of the runs. The version task of the OneBranch pipelines, in another repository, reads it."
+    },
+    {
+      "name": "system.debug",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:14",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "what": "Pipeline variable: detailed logs, from the parameter debug that a person chooses at the start of a run. Azure Pipelines reads it."
+    },
+    {
+      "name": "ENABLE_PRS_DELAYSIGN",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:15",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Pipeline variable about delayed signing, set to 1. The OneBranch templates, in another repository, are its possible readers; no file here reads it."
+    },
+    {
+      "name": "ROOT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:16",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "what": "Pipeline variable: the folder of the sources. The OneBranch templates, in another repository, are its possible readers; no file here reads it."
+    },
+    {
+      "name": "REPOROOT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".pipelines/WinUI-Gallery-OneBranch-Official.yml:18"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:17",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "what": "Pipeline variable: the folder of the sources, from which OUTPUTROOT is made."
+    },
+    {
+      "name": "OUTPUTROOT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:18",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "what": "Pipeline variable: the folder out inside the sources. The OneBranch templates, in another repository, are its possible readers; no file here reads it."
+    },
+    {
+      "name": "NUGET_XMLDOC_MODE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:19",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Pipeline variable about the XML documentation of the restored packages, set to none. NuGet reads it."
+    },
+    {
+      "name": "WindowsContainerImage",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:22",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Pipeline variable: the container image that builds the project. The OneBranch templates, in another repository, read it."
+    },
+    {
+      "name": "Codeql.Enabled",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:24",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Pipeline variable: turns the CodeQL analysis on. The OneBranch templates, in another repository, read it."
+    },
+    {
+      "name": "ob_artifactSuffix",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".pipelines/WinUI-Gallery-OneBranch-Official.yml:61",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "what": "Pipeline variable of OneBranch: the end of the name of the artifact, made of the platform and the configuration. The OneBranch templates, in another repository, read it."
     }
   ],
   "logins": [
@@ -2306,7 +2498,7 @@
     },
     {
       "class": "outside_repository",
-      "what": "What starts and governs the internal pipelines, and the variables that .pipelines/WinUI-Gallery-OneBranch-Official.yml sets and no file reads: CDP_DEFINITION_BUILD_COUNT, system.debug, ENABLE_PRS_DELAYSIGN, ROOT, OUTPUTROOT, NUGET_XMLDOC_MODE, WindowsContainerImage, Codeql.Enabled and ob_artifactSuffix (lines 13-24 and 61). BuildDefinitionName only names the runs.",
+      "what": "What starts and governs the internal pipelines, and what their templates do with the variables that .pipelines/WinUI-Gallery-OneBranch-Official.yml sets and no file reads. BuildDefinitionName, given by Azure Pipelines, only names the runs and is not in the list.",
       "why": "The templates they extend, OneBranch.Pipelines/GovernedTemplates and 1ESPipelineTemplates, are other repositories and are not in this one. The approvals, the service connection and the default trigger of the mirror job are settings of Azure DevOps."
     },
     {

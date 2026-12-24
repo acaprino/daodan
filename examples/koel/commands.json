@@ -2190,7 +2190,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:16",
           "how": "literal"
         }
@@ -2238,7 +2238,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:18",
           "how": "literal"
         }
@@ -2307,12 +2307,12 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:19",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/InitCommand.php:152",
           "how": "variable"
         }
@@ -2403,7 +2403,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/unit-frontend.yml:25",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2418,7 +2418,7 @@
           "how": "literal"
         }
       ],
-      "what": "Lets the Laravel Vite plugin run in CI."
+      "what": "Lets the Laravel Vite plugin run in CI. The plugin, in Vite, reads it."
     },
     {
       "name": "COMPOSER_PROCESS_TIMEOUT",
@@ -2429,7 +2429,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test-backend-sqlite.yml:52",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2449,7 +2449,7 @@
           "how": "literal"
         }
       ],
-      "what": "Timeout of the composer script."
+      "what": "Timeout of the composer script. Composer reads it."
     },
     {
       "name": "CADDY_VERSION",
@@ -2528,7 +2528,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test-backend-mariadb.yml:37",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2538,7 +2538,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database of the MariaDB test container."
+      "what": "Database of the MariaDB test container. The mariadb image reads it."
     },
     {
       "name": "MYSQL_USER",
@@ -2547,7 +2547,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test-backend-mariadb.yml:38",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2557,7 +2557,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the MariaDB test container."
+      "what": "User of the MariaDB test container. The mariadb image reads it."
     },
     {
       "name": "MYSQL_PASSWORD",
@@ -2566,7 +2566,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test-backend-mariadb.yml:39",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2576,7 +2576,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the MariaDB test container."
+      "what": "Password of the MariaDB test container. The mariadb image reads it."
     },
     {
       "name": "MYSQL_ROOT_PASSWORD",
@@ -2585,7 +2585,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test-backend-mariadb.yml:40",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2595,7 +2595,7 @@
           "how": "literal"
         }
       ],
-      "what": "Root password of the MariaDB test container."
+      "what": "Root password of the MariaDB test container. The mariadb image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -2604,7 +2604,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test-backend-pgsql.yml:37",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2614,7 +2614,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database of the PostgreSQL test container."
+      "what": "Database of the PostgreSQL test container. The postgres image reads it."
     },
     {
       "name": "POSTGRES_USER",
@@ -2623,7 +2623,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test-backend-pgsql.yml:38",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2633,7 +2633,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the PostgreSQL test container."
+      "what": "User of the PostgreSQL test container. The postgres image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -2642,7 +2642,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test-backend-pgsql.yml:39",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2652,7 +2652,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the PostgreSQL test container."
+      "what": "Password of the PostgreSQL test container. The postgres image reads it."
     },
     {
       "name": "DB_CONNECTION",
@@ -2695,7 +2695,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:27",
           "how": "literal"
         },
@@ -2710,7 +2710,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/InitCommand.php:172",
           "how": "variable"
         }
@@ -2755,7 +2755,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/InitCommand.php:186",
           "how": "variable"
         }
@@ -2800,7 +2800,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/InitCommand.php:187",
           "how": "variable"
         }
@@ -2849,7 +2849,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:28",
           "how": "literal"
         },
@@ -2864,12 +2864,12 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/InitCommand.php:184",
           "how": "variable"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/InitCommand.php:188",
           "how": "variable"
         }
@@ -2914,7 +2914,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/InitCommand.php:189",
           "how": "variable"
         }
@@ -2959,7 +2959,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/InitCommand.php:190",
           "how": "variable"
         }
@@ -3306,27 +3306,27 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:20",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/Storage/SetupLocalStorageCommand.php:32",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/Storage/SetupS3StorageCommand.php:22",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/Storage/SetupDropboxStorageCommand.php:27",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/Storage/SetupWebDAVStorageCommand.php:23",
           "how": "literal"
         },
@@ -3410,7 +3410,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/environment-variables.md:24",
+      "read_in": [
+        "config/filesystems.php:64",
+        "config/logging.php:39"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3447,7 +3450,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/Storage/SetupS3StorageCommand.php:23",
           "how": "variable"
         },
@@ -3494,7 +3497,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/Storage/SetupS3StorageCommand.php:24",
           "how": "variable"
         },
@@ -3540,12 +3543,12 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:39",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/Storage/SetupS3StorageCommand.php:29",
           "how": "variable"
         },
@@ -3590,7 +3593,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/Storage/SetupS3StorageCommand.php:30",
           "how": "variable"
         },
@@ -3637,12 +3640,12 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:40",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/Storage/SetupS3StorageCommand.php:31",
           "how": "variable"
         },
@@ -3754,7 +3757,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/Storage/SetupDropboxStorageCommand.php:29",
           "how": "variable"
         }
@@ -3782,7 +3785,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/Storage/SetupDropboxStorageCommand.php:34",
           "how": "variable"
         }
@@ -3810,7 +3813,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/Storage/SetupDropboxStorageCommand.php:63",
           "how": "variable"
         }
@@ -4000,7 +4003,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/Storage/SetupWebDAVStorageCommand.php:25",
           "how": "variable"
         },
@@ -4033,7 +4036,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/Storage/SetupWebDAVStorageCommand.php:34",
           "how": "variable"
         },
@@ -4066,7 +4069,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/Storage/SetupWebDAVStorageCommand.php:39",
           "how": "variable"
         },
@@ -4098,7 +4101,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "app/Console/Commands/Storage/SetupWebDAVStorageCommand.php:44",
           "how": "variable"
         },
@@ -4475,7 +4478,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:23",
           "how": "literal"
         },
@@ -4600,7 +4603,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "composer.json:28",
+      "read_in": "bootstrap/providers.php:23",
       "required": false,
       "feature": "Meilisearch search",
       "default_in": null,
@@ -4627,7 +4630,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "composer.json:28",
+      "read_in": "bootstrap/providers.php:23",
       "required": false,
       "feature": "Meilisearch search",
       "default_in": null,
@@ -4739,7 +4742,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:33",
           "how": "literal"
         }
@@ -4767,7 +4770,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:34",
           "how": "literal"
         }
@@ -4816,7 +4819,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:36",
           "how": "empty"
         }
@@ -4844,7 +4847,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:37",
           "how": "empty"
         }
@@ -4872,7 +4875,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:38",
           "how": "literal"
         }
@@ -5632,7 +5635,7 @@
       "default_in": "config/koel.php:246",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:29",
           "how": "literal"
         }
@@ -5707,7 +5710,7 @@
       "default_in": "config/broadcasting.php:18",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:26",
           "how": "literal"
         },
@@ -5717,7 +5720,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:41",
           "how": "literal"
         },
@@ -6449,7 +6452,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:43",
           "how": "literal"
         }
@@ -6768,7 +6771,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:21",
           "how": "literal"
         }
@@ -6810,7 +6813,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:24",
           "how": "literal"
         }
@@ -7095,7 +7098,7 @@
       "default_in": "config/hashing.php:29",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:17",
           "how": "literal"
         }
@@ -7252,7 +7255,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:31",
           "how": "empty"
         }
@@ -7394,7 +7397,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:32",
           "how": "empty"
         }
@@ -7491,7 +7494,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:30",
           "how": "empty"
         }
@@ -7559,6 +7562,228 @@
       "default_in": null,
       "set_in": [],
       "what": "Environment input used by logger.ts for runtime configuration."
+    },
+    {
+      "name": "SFTP_PORT",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.example:90",
+          "where": "template",
+          "how": "empty"
+        },
+        {
+          "at": "docs/plus/cloud-storage-support.md:39",
+          "where": "docs",
+          "how": "empty"
+        }
+      ],
+      "what": "SFTP port, as the template and the documentation present it. Nothing reads it: the sftp disk of config/filesystems.php:102 names no port.",
+      "documented_in": "docs/environment-variables.md:74",
+      "feature": "SFTP storage"
+    },
+    {
+      "name": "SQS_PUBLIC_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.example:383",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Key id of the SQS queue in the template. Nothing reads it: config/queue.php:55 reads AWS_ACCESS_KEY_ID.",
+      "feature": "SQS queue"
+    },
+    {
+      "name": "SQS_SECRET_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.example:384",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Secret key of the SQS queue in the template. Nothing reads it: config/queue.php:56 reads AWS_SECRET_ACCESS_KEY.",
+      "feature": "SQS queue"
+    },
+    {
+      "name": "SQS_QUEUE_PREFIX",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.example:385",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Prefix of the SQS queue in the template. Nothing reads it: config/queue.php:57 reads SQS_PREFIX.",
+      "feature": "SQS queue"
+    },
+    {
+      "name": "SQS_QUEUE_NAME",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.example:386",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Name of the SQS queue in the template. Nothing reads it: config/queue.php:58 reads SQS_QUEUE.",
+      "feature": "SQS queue"
+    },
+    {
+      "name": "SQS_QUEUE_REGION",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.example:387",
+          "where": "template",
+          "how": "empty"
+        }
+      ],
+      "what": "Region of the SQS queue in the template. Nothing reads it: config/queue.php:60 reads AWS_DEFAULT_REGION.",
+      "feature": "SQS queue"
+    },
+    {
+      "name": "FILESYSTEM_DISK",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.example:394",
+          "where": "template",
+          "how": "literal"
+        }
+      ],
+      "what": "Default disk of Laravel in the template. No line of the project reads it: config/filesystems.php:19 writes the default disk itself."
+    },
+    {
+      "name": "SESSION_LIFETIME",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env.example:397",
+          "where": "template",
+          "how": "literal"
+        }
+      ],
+      "what": "Life of a session in the template. No line of the project reads it: config/session.php:31 writes the time itself."
+    },
+    {
+      "name": "QUEUE_DRIVER",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "phpunit.xml.dist:25",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "Queue driver the test configuration asks for. Nothing reads it: config/queue.php:15 reads QUEUE_CONNECTION."
+    },
+    {
+      "name": "CACHE_MEDIA",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "phpunit.xml.dist:42",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "A switch of the test configuration. Nothing reads it."
     }
   ],
   "logins": [
@@ -7975,12 +8200,6 @@
       "unit": "koel/koel",
       "what": "the standalone binary (./koel php-server) and the Railway template",
       "why": "they are built in other repositories; the documentation only shows how to use them. The FrankenPHP run of this repository, with Caddyfile.example, is a command here"
-    },
-    {
-      "class": "not_established",
-      "unit": "koel/koel",
-      "what": "SFTP_PORT, SQS_PUBLIC_KEY, SQS_SECRET_KEY, SQS_QUEUE_PREFIX, SQS_QUEUE_NAME, SQS_QUEUE_REGION, SESSION_LIFETIME and FILESYSTEM_DISK in .env.example; QUEUE_DRIVER and CACHE_MEDIA in phpunit.xml.dist",
-      "why": "they are set, but no configuration file of the repository reads them"
     },
     {
       "class": "not_established",

@@ -734,7 +734,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": "Makefile:20",
+      "read_in": "frogmouth/app/app.py:29",
       "required": false,
       "feature": "connection to the Textual devtools console",
       "default_in": null,

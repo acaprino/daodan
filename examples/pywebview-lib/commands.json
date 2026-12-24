@@ -695,13 +695,23 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/run_qt.py:6",
           "how": "literal"
         },
         {
           "where": "docs",
           "at": "docs/contributing/development.md:149",
+          "how": "literal"
+        },
+        {
+          "at": "tests/test_util.py:1136",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_util.py:1149",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -762,7 +772,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/conftest.py:21",
           "how": "literal"
         }
@@ -785,7 +795,13 @@
       "required": false,
       "feature": "auto-selecting Qt backend on KDE desktops",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_util.py:1138",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Detects a KDE desktop session so Linux defaults to the Qt backend instead of GTK."
     },
     {
@@ -806,7 +822,28 @@
       "required": false,
       "feature": "selecting coreclr or netfx .NET runtime on Windows",
       "default_in": "webview/util.py:246",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_clr_runtime.py:77",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/test_clr_runtime.py:103",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "webview/util.py:210",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "webview/util.py:246",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "Chooses whether pythonnet loads .NET Core (coreclr) or .NET Framework (netfx) on Windows."
     },
     {
@@ -825,7 +862,13 @@
       "required": false,
       "feature": "custom CoreCLR runtimeconfig.json path",
       "default_in": "webview/util.py:197",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_clr_runtime.py:149",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Points pythonnet CoreCLR to webview/lib/pywebview-runtimeconfig.json unless overridden."
     },
     {
@@ -844,7 +887,13 @@
       "required": false,
       "feature": "locating x64 .NET runtime on Windows ARM64",
       "default_in": "webview/util.py:205",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_clr_runtime.py:180",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Overrides the .NET runtime directory used by pythonnet CoreCLR."
     },
     {
@@ -863,7 +912,13 @@
       "required": false,
       "feature": "locating x64 .NET runtime under emulation on Windows",
       "default_in": "webview/util.py:206",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_clr_runtime.py:181",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Overrides the x64 .NET runtime directory used by pythonnet CoreCLR."
     },
     {
@@ -933,7 +988,8 @@
         "starts"
       ],
       "read_in": [
-        ".github/workflows/ci.yml:158"
+        "webview/platforms/gtk.py:117",
+        "webview/platforms/qt.py:1118"
       ],
       "required": false,
       "feature": "X11 display server for Linux GTK and Qt GUI windows",
@@ -957,7 +1013,7 @@
         "tests"
       ],
       "read_in": [
-        ".github/workflows/ci.yml:159"
+        "webview/platforms/qt.py:1118"
       ],
       "required": false,
       "feature": "headless Qt platform plugin",
@@ -997,9 +1053,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:448"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "overriding Buildozer Android target ABIs",
       "default_in": "tests/android/buildozer.spec:43",
@@ -1008,9 +1062,14 @@
           "where": "ci",
           "at": ".github/workflows/ci.yml:448",
           "how": "literal"
+        },
+        {
+          "at": "tests/android/README.md:21",
+          "where": "docs",
+          "how": "literal"
         }
       ],
-      "what": "Overrides [app] android.archs in tests/android/buildozer.spec to build only x86_64 in CI."
+      "what": "Overrides [app] android.archs in tests/android/buildozer.spec to build only x86_64 in CI. Buildozer reads it."
     },
     {
       "name": "PYWEBVIEW_ANDROID_TEST_TIMEOUT",
@@ -1142,9 +1201,9 @@
       "name": "EGL_LOG_LEVEL",
       "secret": false,
       "required": false,
-      "read_in": "webview/platforms/gtk.py:27",
+      "read_in": null,
       "default_in": null,
-      "what": "Runtime configuration used by webview/platforms/gtk.py.",
+      "what": "Log level of the EGL library, set to fatal when the GTK backend is loaded. The EGL implementation of Mesa reads it, no line of the project does.",
       "used_for": [
         "starts"
       ],
@@ -1152,7 +1211,7 @@
       "set_in": [
         {
           "at": "webview/platforms/gtk.py:27",
-          "where": "script",
+          "where": "code",
           "how": "literal"
         }
       ]
@@ -1200,9 +1259,9 @@
       "name": "QTWEBENGINE_REMOTE_DEBUGGING",
       "secret": false,
       "required": false,
-      "read_in": "webview/platforms/qt.py:527",
+      "read_in": null,
       "default_in": null,
-      "what": "Runtime configuration used by webview/platforms/qt.py.",
+      "what": "Port of the remote web inspector, set by the Qt backend for the first window when debug is on. Qt WebEngine reads it, no line of the project does.",
       "used_for": [
         "starts"
       ],
@@ -1210,7 +1269,7 @@
       "set_in": [
         {
           "at": "webview/platforms/qt.py:527",
-          "where": "script",
+          "where": "code",
           "how": "reference"
         }
       ]
@@ -1219,9 +1278,9 @@
       "name": "QT_STYLE_OVERRIDE",
       "secret": false,
       "required": false,
-      "read_in": "webview/platforms/qt.py:97",
+      "read_in": null,
       "default_in": null,
-      "what": "Runtime configuration used by webview/platforms/qt.py.",
+      "what": "Widget style forced on Qt, emptied when the Qt backend is loaded to avoid an error about an invalid style on some Linux distributions. Qt reads it, no line of the project does.",
       "used_for": [
         "starts"
       ],
@@ -1229,8 +1288,8 @@
       "set_in": [
         {
           "at": "webview/platforms/qt.py:97",
-          "where": "script",
-          "how": "literal"
+          "where": "code",
+          "how": "empty"
         }
       ]
     },

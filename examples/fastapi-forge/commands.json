@@ -1039,10 +1039,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yaml:8",
-        ".github/workflows/cli_test.yaml:13"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1067,7 +1064,7 @@
           "how": "literal"
         }
       ],
-      "what": "PostgreSQL superuser name for the local sample database and CI test service container."
+      "what": "PostgreSQL superuser name for the local sample database and CI test service container. The entrypoint of the postgres image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -1077,10 +1074,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yaml:7",
-        ".github/workflows/cli_test.yaml:12"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1105,7 +1099,7 @@
           "how": "literal"
         }
       ],
-      "what": "PostgreSQL password for the local sample database and CI test service container."
+      "what": "PostgreSQL password for the local sample database and CI test service container. The entrypoint of the postgres image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -1115,10 +1109,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "docker-compose.yaml:9",
-        ".github/workflows/cli_test.yaml:14"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1143,7 +1134,7 @@
           "how": "literal"
         }
       ],
-      "what": "Initial PostgreSQL database name for the local sample database and CI test service container."
+      "what": "Initial PostgreSQL database name for the local sample database and CI test service container. The entrypoint of the postgres image reads it."
     },
     {
       "name": "GAME_ZONE_PG_HOST",
@@ -1292,7 +1283,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yaml:32",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1311,7 +1302,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yaml:33",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [

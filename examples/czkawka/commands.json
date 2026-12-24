@@ -4886,7 +4886,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "cedinia/src/lib.rs:41",
           "how": "reference"
         }
@@ -4910,7 +4910,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "ci_tester/src/main.rs:207",
           "how": "literal"
         }
@@ -4982,6 +4982,11 @@
           "where": "ci",
           "at": ".github/workflows/windows.yml:12",
           "how": "variable"
+        },
+        {
+          "at": "czkawka_core/build.rs:44",
+          "where": "script",
+          "how": "literal"
         }
       ],
       "what": "Marks compiled binaries as official CI builds (1) versus local unofficial builds (0)."
@@ -5096,7 +5101,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/src/krokiet.rs:41",
           "how": "reference"
         },
@@ -5106,7 +5111,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "krokiet/src/renderer_selection.rs:36",
           "how": "reference"
         },
@@ -5133,12 +5138,12 @@
       "default_in": "krokiet/src/renderer_selection.rs:29",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "krokiet/src/renderer_selection.rs:37",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "krokiet/src/renderer_selection.rs:53",
           "how": "reference"
         }
@@ -5171,7 +5176,7 @@
         "starts",
         "debug"
       ],
-      "read_in": "krokiet/README.md:91",
+      "read_in": "krokiet/src/main.rs:265",
       "required": false,
       "feature": "Slint backend and frame-rate overlay diagnostics",
       "default_in": null,
@@ -5259,7 +5264,7 @@
       "default_in": "cedinia/src/thumbnail_loader.rs:61",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/src/krokiet.rs:40",
           "how": "reference"
         }
@@ -5458,7 +5463,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/android.yml:47",
+      "read_in": null,
       "required": false,
       "feature": "Android NDK path exported for cargo-apk in CI",
       "default_in": null,
@@ -5469,7 +5474,7 @@
           "how": "reference"
         }
       ],
-      "what": "NDK root path exported to GITHUB_ENV from ANDROID_HOME and NDK_VERSION in the Android CI workflow."
+      "what": "NDK root path exported to GITHUB_ENV from ANDROID_HOME and NDK_VERSION in the Android CI workflow. cargo-apk, which the workflow runs after it, reads it to find the NDK."
     },
     {
       "name": "KEYSTORE_PASSWORD",
@@ -5628,12 +5633,7 @@
         "tests",
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/quality.yml:11",
-        ".github/workflows/linux.yml:11",
-        ".github/workflows/mac.yml:11",
-        ".github/workflows/windows.yml:11"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5658,7 +5658,7 @@
           "how": "literal"
         }
       ],
-      "what": "Forces colored Cargo diagnostics output in GitHub Actions logs."
+      "what": "Forces colored Cargo diagnostics output in GitHub Actions logs. Cargo itself reads it."
     },
     {
       "name": "NDK_VERSION",
@@ -5739,7 +5739,7 @@
         "prepares",
         "builds"
       ],
-      "read_in": "cedinia/TMP_INSTALL.md:5",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5765,11 +5765,7 @@
         "debug",
         "tests"
       ],
-      "read_in": [
-        "justfile:80",
-        "justfile:496",
-        "instructions/Instruction.md:91"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5877,10 +5873,7 @@
         "debug",
         "builds"
       ],
-      "read_in": [
-        "justfile:37",
-        "justfile:77"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5895,7 +5888,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "ci_tester/src/main.rs:208",
           "how": "literal"
         },
@@ -5905,7 +5898,7 @@
           "how": "literal"
         }
       ],
-      "what": "Asks the Rust runtime for a backtrace on a panic."
+      "what": "Asks the Rust runtime for a backtrace on a panic. The standard library of Rust reads it, no file of the project does."
     },
     {
       "name": "RUST_LOG",
@@ -5918,12 +5911,19 @@
         "tests",
         "debug"
       ],
-      "read_in": "e2e/src/krokiet.rs:43",
+      "read_in": [
+        "czkawka_core/src/common/logger.rs:51",
+        "czkawka_core/src/common/logger.rs:53",
+        "czkawka_core/src/common/logger.rs:56",
+        "czkawka_core/src/common/logger.rs:62",
+        "ci_tester/src/main.rs:42",
+        "misc/test_image_perf/src/main.rs:80"
+      ],
       "required": false,
       "default_in": "czkawka_core/src/common/logger.rs:21",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/src/krokiet.rs:43",
           "how": "literal"
         },
@@ -5933,7 +5933,7 @@
           "how": "literal"
         }
       ],
-      "what": "Log level the e2e tests and the bug report page set. The code of the applications never reads it by name: their logger fixes its levels."
+      "what": "Log level that the e2e tests and the bug report page set. No code of the applications names it: the handsome_logger library reads it when the program creates its loggers, and it takes the place of the levels the code gives."
     },
     {
       "name": "ASAN_OPTIONS",
@@ -5947,10 +5947,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": [
-        "justfile:80",
-        "cedinia/android/asan_wrap.sh:19"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5963,9 +5960,14 @@
           "where": "script",
           "at": "cedinia/android/asan_wrap.sh:19",
           "how": "literal"
+        },
+        {
+          "at": "justfile:79",
+          "where": "script",
+          "how": "literal"
         }
       ],
-      "what": "Options of the AddressSanitizer runtime in the sanitizer runs, on the computer and on Android."
+      "what": "Options of the AddressSanitizer runtime in the sanitizer runs, on the computer and on Android. That runtime itself reads them."
     },
     {
       "name": "ASAN_SYMBOLIZER_PATH",
@@ -5978,7 +5980,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": "justfile:78",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5988,7 +5990,7 @@
           "how": "reference"
         }
       ],
-      "what": "Path of llvm-symbolizer for the AddressSanitizer reports."
+      "what": "Path of llvm-symbolizer for the AddressSanitizer reports. The AddressSanitizer runtime reads it."
     },
     {
       "name": "LD_PRELOAD",
@@ -5999,7 +6001,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": "cedinia/android/asan_wrap.sh:23",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6014,7 +6016,7 @@
           "how": "reference"
         }
       ],
-      "what": "Loads the AddressSanitizer runtime before Cedinia in the sanitizer APK."
+      "what": "Loads the AddressSanitizer runtime before Cedinia in the sanitizer APK. The dynamic linker of Android reads it."
     },
     {
       "name": "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER",
@@ -6025,7 +6027,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": "justfile:492",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6035,7 +6037,7 @@
           "how": "reference"
         }
       ],
-      "what": "Linker of the NDK for the Android sanitizer build, read by Cargo and the cc crate."
+      "what": "Linker of the NDK for the Android sanitizer build. Cargo reads it."
     },
     {
       "name": "CC_aarch64_linux_android",
@@ -6046,7 +6048,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": "justfile:493",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6067,7 +6069,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": "justfile:494",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6088,7 +6090,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": "justfile:495",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6110,25 +6112,22 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "krokiet/src/main.rs:125",
-        "e2e/src/krokiet.rs:42"
-      ],
+      "read_in": "krokiet/src/main.rs:265",
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "krokiet/src/main.rs:125",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/src/krokiet.rs:42",
           "how": "reference"
         }
       ],
-      "what": "Scale of the Slint window, read by Slint. Krokiet sets it from its settings when the manual scale is on; the e2e tests set it too."
+      "what": "Scale of the Slint window. The Slint library reads it when Krokiet runs its window. Krokiet sets it from its settings when the manual scale is on; the e2e tests set it too."
     },
     {
       "name": "SLINT_WGPU_CPU",
@@ -6140,12 +6139,12 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "e2e/src/scenarios/renderers.rs:35",
+      "read_in": "krokiet/src/main.rs:265",
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/src/scenarios/renderers.rs:35",
           "how": "literal"
         }
@@ -6168,7 +6167,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/src/krokiet.rs:36",
           "how": "reference"
         },
@@ -6244,7 +6243,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/src/krokiet.rs:39",
           "how": "reference"
         }
@@ -6275,7 +6274,7 @@
       "default_in": "cedinia/src/volumes.rs:16",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "e2e/src/krokiet.rs:38",
           "how": "reference"
         },
@@ -6379,6 +6378,11 @@
           "where": "docs",
           "at": "cedinia/TMP_INSTALL.md:9",
           "how": "reference"
+        },
+        {
+          "at": "krokiet/src/macos_path.rs:14",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Folders where ffmpeg and ffprobe are searched: on macOS Krokiet adds the Homebrew ones at startup, and the end-to-end runner checks there that its tools are installed."
@@ -6452,7 +6456,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "misc/bench_disk_usage_matrix.sh:86",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6462,7 +6466,7 @@
           "how": "reference"
         }
       ],
-      "what": "Build folder of Cargo; the benchmark matrix gives one to each configuration."
+      "what": "Build folder of Cargo, which itself reads it; the benchmark matrix gives one to each configuration."
     },
     {
       "name": "CARGO_PROFILE_RELEASE_LTO",
@@ -6494,7 +6498,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "misc/test_compilation_speed_size/src/main.rs:100",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6504,7 +6508,7 @@
           "how": "literal"
         }
       ],
-      "what": "Selects the nightly toolchain when the compilation benchmark uses Cranelift."
+      "what": "Selects the nightly toolchain when the compilation benchmark uses Cranelift. rustup reads it when the benchmark starts cargo."
     },
     {
       "name": "OLLAMA_VULKAN",
@@ -6515,7 +6519,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "justfile:618",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6525,7 +6529,7 @@
           "how": "literal"
         }
       ],
-      "what": "Lets Ollama use the graphics card through Vulkan while it downloads the translation model."
+      "what": "Lets Ollama use the graphics card through Vulkan while it downloads the translation model. Ollama itself reads it."
     },
     {
       "name": "HSA_OVERRIDE_GFX_VERSION",
@@ -6536,7 +6540,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "justfile:618",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6546,7 +6550,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes the AMD libraries accept the author's graphics card for Ollama."
+      "what": "Makes the AMD libraries accept the author's graphics card for Ollama. The ROCm libraries of AMD read it."
     },
     {
       "name": "WINEPREFIX",
@@ -6557,7 +6561,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/windows.yml:49",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6572,7 +6576,7 @@
           "how": "reference"
         }
       ],
-      "what": "Temporary Wine folder in which the workflow runs rcedit to put the icon in the Windows programs."
+      "what": "Temporary Wine folder in which the workflow runs rcedit to put the icon in the Windows programs. Wine itself reads it."
     },
     {
       "name": "ARCHNAME",

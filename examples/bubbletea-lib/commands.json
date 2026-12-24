@@ -1024,7 +1024,13 @@
       "required": false,
       "feature": "runtime output and event trace log file",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tea_test.go:99",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "File path to which Program appends internal input and ANSI output trace logs when set."
     },
     {
@@ -1067,7 +1073,13 @@
       "required": false,
       "feature": "terminal capability and input decoder selection",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tea_test.go:890",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Terminal type used by Ultraviolet's input reader, renderer, and synchronized-output capability probe."
     },
     {
@@ -1083,7 +1095,13 @@
       "required": false,
       "feature": "synchronized output capability heuristic",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tea_test.go:890",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Terminal emulator identifier checked to avoid synchronized-output probes on Apple Terminal."
     },
     {
@@ -1135,7 +1153,18 @@
       "required": false,
       "feature": "fallback terminal width",
       "default_in": "tty.go:234",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tty_test.go:33",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "tty_test.go:73",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Fallback terminal column width used when TTY size reporting returns non-positive width or under WASM (defaults to 80)."
     },
     {
@@ -1155,7 +1184,18 @@
       "required": false,
       "feature": "fallback terminal height",
       "default_in": "tty.go:235",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tty_test.go:34",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "tty_test.go:74",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Fallback terminal row height used when TTY size reporting returns non-positive height or under WASM (defaults to 24)."
     },
     {
@@ -1256,7 +1296,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/coverage.yml:12",
+      "read_in": null,
       "required": false,
       "feature": "explicit Go module mode in CI coverage job",
       "default_in": null,
@@ -1267,7 +1307,7 @@
           "how": "literal"
         }
       ],
-      "what": "Forces Go module mode on during the coverage GitHub Actions workflow."
+      "what": "Forces Go module mode on during the coverage GitHub Actions workflow. The go command reads it."
     },
     {
       "name": "GOOS",
@@ -1280,10 +1320,7 @@
         "tests",
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/build.yml:42",
-        ".github/workflows/build.yml:69"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "cross-compilation OS target (wasip1, js)",
       "default_in": null,
@@ -1299,7 +1336,7 @@
           "how": "variable"
         }
       ],
-      "what": "Go target operating system set to wasip1 or js in WebAssembly CI test and build jobs."
+      "what": "Go target operating system set to wasip1 or js in WebAssembly CI test and build jobs. The go command reads it."
     },
     {
       "name": "GOARCH",
@@ -1312,10 +1349,7 @@
         "tests",
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/build.yml:43",
-        ".github/workflows/build.yml:70"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "cross-compilation architecture target (wasm)",
       "default_in": null,
@@ -1331,7 +1365,7 @@
           "how": "variable"
         }
       ],
-      "what": "Go target architecture set to wasm in WebAssembly CI test and build jobs."
+      "what": "Go target architecture set to wasm in WebAssembly CI test and build jobs. The go command reads it."
     },
     {
       "name": "GITHUB_PATH",

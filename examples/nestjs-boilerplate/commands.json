@@ -5042,7 +5042,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yaml:9",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5067,7 +5067,7 @@
           "how": "reference"
         }
       ],
-      "what": "The user the PostgreSQL container creates, from DATABASE_USERNAME."
+      "what": "The user the PostgreSQL container creates, from DATABASE_USERNAME. The postgres image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -5077,7 +5077,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yaml:10",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -5102,7 +5102,7 @@
           "how": "reference"
         }
       ],
-      "what": "The password of the user the PostgreSQL container creates, from DATABASE_PASSWORD."
+      "what": "The password of the user the PostgreSQL container creates, from DATABASE_PASSWORD. The postgres image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -5112,7 +5112,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yaml:11",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5137,7 +5137,7 @@
           "how": "reference"
         }
       ],
-      "what": "The database the PostgreSQL container creates, from DATABASE_NAME."
+      "what": "The database the PostgreSQL container creates, from DATABASE_NAME. The postgres image reads it."
     },
     {
       "name": "MONGO_INITDB_ROOT_USERNAME",
@@ -5147,7 +5147,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.document.yaml:14",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5167,7 +5167,7 @@
           "how": "reference"
         }
       ],
-      "what": "The root user the MongoDB container creates, from DATABASE_USERNAME."
+      "what": "The root user the MongoDB container creates, from DATABASE_USERNAME. The mongo image reads it."
     },
     {
       "name": "MONGO_INITDB_ROOT_PASSWORD",
@@ -5177,7 +5177,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.document.yaml:15",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5197,7 +5197,7 @@
           "how": "reference"
         }
       ],
-      "what": "The password of the root user of the MongoDB container, from DATABASE_PASSWORD."
+      "what": "The password of the root user of the MongoDB container, from DATABASE_PASSWORD. The mongo image reads it."
     },
     {
       "name": "ME_CONFIG_BASICAUTH_USERNAME",
@@ -5206,7 +5206,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.document.yaml:27",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5216,7 +5216,7 @@
           "how": "reference"
         }
       ],
-      "what": "The user Mongo Express asks for, from DATABASE_USERNAME."
+      "what": "The user Mongo Express asks for, from DATABASE_USERNAME. The mongo-express image reads it."
     },
     {
       "name": "ME_CONFIG_BASICAUTH_PASSWORD",
@@ -5225,7 +5225,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.document.yaml:28",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5235,7 +5235,7 @@
           "how": "reference"
         }
       ],
-      "what": "The password Mongo Express asks for, from DATABASE_PASSWORD."
+      "what": "The password Mongo Express asks for, from DATABASE_PASSWORD. The mongo-express image reads it."
     },
     {
       "name": "ME_CONFIG_MONGODB_URL",
@@ -5244,7 +5244,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.document.yaml:29",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5254,7 +5254,33 @@
           "how": "reference"
         }
       ],
-      "what": "The address of MongoDB for Mongo Express, with the user and the password of the database."
+      "what": "The address of MongoDB for Mongo Express, with the user and the password of the database. The mongo-express image reads it."
+    },
+    {
+      "name": "WORKER_HOST",
+      "secret": false,
+      "units": [
+        "nestjs-boilerplate"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "env-example-relational:62",
+          "where": "template",
+          "how": "literal"
+        },
+        {
+          "at": "env-example-document:54",
+          "where": "template",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of a Redis for a background worker, in the two templates. Nothing reads it: the source has no worker, and the redis service of the compose files is commented out."
     }
   ],
   "logins": [
@@ -5554,12 +5580,6 @@
       "unit": "nestjs-boilerplate",
       "what": "the variables of release-it (a GitHub token) are not in environment",
       "why": "no file of the project names them; package.json:167 only turns the GitHub release on"
-    },
-    {
-      "class": "not_established",
-      "unit": "nestjs-boilerplate",
-      "what": "WORKER_HOST of the templates (env-example-relational:62, env-example-document:54) is not in environment",
-      "why": "nothing reads it"
     },
     {
       "class": "not_established",

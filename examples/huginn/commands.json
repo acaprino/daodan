@@ -3678,6 +3678,11 @@
           "where": "script",
           "at": "docker/test/scripts/test_env:9",
           "how": "literal"
+        },
+        {
+          "at": "deployment/heroku/puma.rb:4",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Active Rails environment (development, test, or production)."
@@ -4455,7 +4460,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "app.json:17",
+      "read_in": null,
       "required": false,
       "feature": "selectable Procfile on Heroku",
       "default_in": null,
@@ -4463,6 +4468,11 @@
         {
           "where": "deployment",
           "at": "app.json:17",
+          "how": "literal"
+        },
+        {
+          "at": "bin/setup_heroku:90",
+          "where": "script",
           "how": "literal"
         }
       ],
@@ -4569,6 +4579,11 @@
         {
           "where": "script",
           "at": "bin/screenshots:69",
+          "how": "literal"
+        },
+        {
+          "at": "spec/db/seeds/admin_and_default_scenario_spec.rb:31",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -5827,6 +5842,11 @@
           "where": "template",
           "at": ".env.example:228",
           "how": "literal"
+        },
+        {
+          "at": "spec/lib/network_timeout_spec.rb:58",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Connection open timeout in seconds for outbound Agent HTTP and network calls."
@@ -5848,6 +5868,11 @@
           "where": "template",
           "at": ".env.example:229",
           "how": "literal"
+        },
+        {
+          "at": "spec/lib/network_timeout_spec.rb:27",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Overall read/write timeout in seconds for outbound Agent HTTP and network calls."
@@ -5868,6 +5893,11 @@
         {
           "where": "template",
           "at": ".env.example:233",
+          "how": "literal"
+        },
+        {
+          "at": "spec/support/shared_examples/web_request_concern.rb:115",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -5900,6 +5930,11 @@
         {
           "where": "env file",
           "at": "spec/env.test",
+          "how": "literal"
+        },
+        {
+          "at": "spec/models/agents/local_file_agent_spec.rb:134",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -6983,8 +7018,8 @@
         "tests"
       ],
       "read_in": [
-        "docker/test/develop.yml:6",
-        ".github/workflows/ci.yml:42"
+        "docker/single-process/docker-compose.yml:11",
+        "docker/multi-process/develop.yml:11"
       ],
       "required": false,
       "feature": "MySQL container root password",
@@ -7052,10 +7087,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "docker/test/develop.yml:17",
-        ".github/workflows/ci.yml:53"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "PostgreSQL container superuser name",
       "default_in": null,
@@ -7086,10 +7118,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "docker/test/develop.yml:18",
-        ".github/workflows/ci.yml:54"
-      ],
+      "read_in": "docker/single-process/postgresql.yml:11",
       "required": false,
       "feature": "PostgreSQL container password",
       "default_in": null,
@@ -7541,8 +7570,13 @@
       "set_in": [
         {
           "at": "spec/models/agents/jq_agent_spec.rb:81",
-          "where": "script",
+          "where": "test",
           "how": "literal"
+        },
+        {
+          "at": "spec/models/agents/jq_agent_spec.rb:87",
+          "where": "test",
+          "how": "variable"
         }
       ]
     }

@@ -2247,7 +2247,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yml:4",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2257,7 +2257,7 @@
           "how": "literal"
         }
       ],
-      "what": "Name of the database the Postgres container of the compose file creates."
+      "what": "Name of the database the Postgres container of the compose file creates; the image reads it."
     },
     {
       "name": "POSTGRES_USER",
@@ -2267,7 +2267,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yml:5",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2277,7 +2277,7 @@
           "how": "literal"
         }
       ],
-      "what": "User the Postgres container of the compose file creates."
+      "what": "User the Postgres container of the compose file creates; the image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -2287,7 +2287,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yml:6",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2297,7 +2297,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the user of the compose file's Postgres container."
+      "what": "Password of the user of the compose file's Postgres container; the image reads it."
     },
     {
       "name": "USE_POSTGRESQL",
@@ -2376,12 +2376,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": [
-        "readme.md:204",
-        "readme.md:206",
-        "readme.md:208",
-        "readme.md:210"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2408,12 +2403,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": [
-        "readme.md:204",
-        "readme.md:206",
-        "readme.md:208",
-        "readme.md:210"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [

@@ -2561,7 +2561,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "Makefile:59",
+      "read_in": null,
       "required": false,
       "default_in": "Makefile:59",
       "set_in": [
@@ -2571,7 +2571,7 @@
           "how": "literal"
         }
       ],
-      "what": "Account that the PostgreSQL container creates; the postgres image defaults to postgres."
+      "what": "Account that the PostgreSQL container creates; the postgres image reads it and defaults to postgres."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -2580,7 +2580,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "Makefile:60",
+      "read_in": null,
       "required": true,
       "default_in": "Makefile:60",
       "set_in": [
@@ -2590,7 +2590,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the account that the PostgreSQL container creates."
+      "what": "Password of the account that the PostgreSQL container creates; the postgres image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -2599,7 +2599,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "Makefile:61",
+      "read_in": null,
       "required": false,
       "default_in": "Makefile:61",
       "set_in": [
@@ -2609,7 +2609,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database that the PostgreSQL container creates."
+      "what": "Database that the PostgreSQL container creates; the postgres image reads it."
     },
     {
       "name": "CGO_ENABLED",
@@ -2620,10 +2620,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "Makefile:25",
-        "Dockerfile:16"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": "Makefile:25",
       "set_in": [
@@ -2638,7 +2635,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns cgo off, so that the binary is static and runs in an image made from scratch."
+      "what": "Read by the go command: turns cgo off, so that the binary is static and runs in an image made from scratch."
     },
     {
       "name": "GOOS",
@@ -2649,7 +2646,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:16",
+      "read_in": null,
       "required": false,
       "default_in": "Dockerfile:16",
       "set_in": [
@@ -2659,7 +2656,7 @@
           "how": "literal"
         }
       ],
-      "what": "Operating system the image's binary is built for."
+      "what": "Operating system the image's binary is built for; the go command reads it."
     },
     {
       "name": "GOARCH",
@@ -2670,7 +2667,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:16",
+      "read_in": null,
       "required": false,
       "default_in": "Dockerfile:16",
       "set_in": [
@@ -2680,7 +2677,7 @@
           "how": "literal"
         }
       ],
-      "what": "Processor the image's binary is built for."
+      "what": "Processor the image's binary is built for; the go command reads it."
     },
     {
       "name": "HOME",

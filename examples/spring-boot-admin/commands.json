@@ -1901,7 +1901,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/issue-metrics.yml:49",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1911,7 +1911,7 @@
           "how": "secret"
         }
       ],
-      "what": "GitHub token read by the scheduled issue-metrics workflow."
+      "what": "GitHub token of the scheduled issue-metrics workflow. The action github-community-projects/issue-metrics reads it."
     },
     {
       "name": "SEARCH_QUERY",
@@ -1920,7 +1920,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/issue-metrics.yml:50",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1930,7 +1930,7 @@
           "how": "literal"
         }
       ],
-      "what": "GitHub search filter used by the monthly issue-metrics workflow."
+      "what": "GitHub search filter used by the monthly issue-metrics workflow. The action github-community-projects/issue-metrics reads it."
     },
     {
       "name": "SEMGREP_RULES",
@@ -1939,7 +1939,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/vulnerability-scan.yml:25",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1949,7 +1949,7 @@
           "how": "literal"
         }
       ],
-      "what": "Semgrep rule pack executed by the manual vulnerability scan workflow."
+      "what": "Semgrep rule pack executed by the manual vulnerability scan workflow. The semgrep command reads it."
     },
     {
       "name": "MAVEN_USERNAME",
@@ -2059,7 +2059,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release-to-maven-central.yml:74",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2069,7 +2069,7 @@
           "how": "literal"
         }
       ],
-      "what": "JVM --add-opens flags supplied during the Maven Central release deploy step."
+      "what": "JVM --add-opens flags supplied during the Maven Central release deploy step. The java launcher reads it."
     },
     {
       "name": "PROJECT_VERSION",
@@ -2086,12 +2086,12 @@
       "default_in": "spring-boot-admin-server-ui/vite.config.mts:24",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "spring-boot-admin-server-ui/pom.xml:253",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/pom.xml:70",
           "how": "reference"
         }
@@ -2117,7 +2117,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "spring-boot-admin-docs/pom.xml:44",
           "how": "literal"
         },
@@ -2153,17 +2153,17 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "spring-boot-admin-server-ui/pom.xml:163",
+      "read_in": null,
       "required": false,
       "default_in": "spring-boot-admin-server-ui/pom.xml:42",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "spring-boot-admin-server-ui/pom.xml:163",
           "how": "reference"
         }
       ],
-      "what": "Overrides the npm registry URL when building spring-boot-admin-server-ui with -PlocalNpm."
+      "what": "Overrides the npm registry URL when building spring-boot-admin-server-ui with -PlocalNpm. npm reads it."
     },
     {
       "name": "VERSION",
@@ -2185,7 +2185,7 @@
       "default_in": "spring-boot-admin-docs/src/site/docusaurus.config.ts:15",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "spring-boot-admin-docs/pom.xml:45",
           "how": "reference"
         },
@@ -2270,7 +2270,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:28",
+      "read_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/src/main/java/de/codecentric/boot/admin/SpringBootAdminEurekaApplication.java:51",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2280,7 +2280,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configures Eureka sample services in Docker Compose to register by container IP."
+      "what": "Configures Eureka sample services in Docker Compose to register by container IP. In the admin container Spring Boot reads it at start, as the property eureka.instance.prefer-ip-address."
     },
     {
       "name": "LOGGING_FILE",
@@ -2291,7 +2291,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:29",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2301,7 +2301,7 @@
           "how": "literal"
         }
       ],
-      "what": "Log file path inside the Eureka sample admin container."
+      "what": "Meant as the log file path inside the Eureka sample admin container. Nothing reads it: Spring Boot 4 takes the path from logging.file.name, whose variable is LOGGING_FILE_NAME."
     },
     {
       "name": "AUTH",
@@ -2310,7 +2310,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:98",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2320,7 +2320,7 @@
           "how": "literal"
         }
       ],
-      "what": "Boolean authentication toggle (no) passed to the demo MongoDB container in the Eureka sample compose stack."
+      "what": "Boolean authentication toggle (no) passed to the demo MongoDB container in the Eureka sample compose stack. The tutum/mongodb image reads it."
     },
     {
       "name": "VCAP_APPLICATION",

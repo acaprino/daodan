@@ -445,7 +445,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "rollup.config.js:64",
           "how": "literal"
         }

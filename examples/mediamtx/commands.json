@@ -2787,7 +2787,13 @@
       "required": false,
       "feature": "encrypted configuration file",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "internal/conf/conf_test.go:439",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Legacy name of MTX_CONFKEY."
     },
     {
@@ -2813,6 +2819,11 @@
           "where": "docs",
           "at": "docs/2-features/04-configuration.md:44",
           "how": "literal"
+        },
+        {
+          "at": "internal/conf/conf_test.go:371",
+          "where": "test",
+          "how": "empty"
         }
       ],
       "what": "Overrides rtspTransports; tcp turns off the UDP transport behind Docker's network."
@@ -3044,6 +3055,11 @@
           "where": "docs",
           "at": "docs/2-features/04-configuration.md:56",
           "how": "literal"
+        },
+        {
+          "at": "internal/conf/conf_test.go:475",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "User name of the first internal user."
@@ -3079,7 +3095,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/2-features/28-decrease-cpu-consumption.md:7",
+      "read_in": null,
       "required": false,
       "feature": "memory tuning",
       "default_in": null,
@@ -3090,7 +3106,8 @@
           "how": "literal"
         }
       ],
-      "what": "How often the garbage collector of the Go runtime runs, 100 by default; the code of the repository does not read it."
+      "what": "How often the garbage collector of the Go runtime runs, 100 by default; the code of the repository does not read it.",
+      "documented_in": "docs/2-features/28-decrease-cpu-consumption.md:7"
     },
     {
       "name": "GOMEMLIMIT",
@@ -3101,7 +3118,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/2-features/28-decrease-cpu-consumption.md:8",
+      "read_in": null,
       "required": false,
       "feature": "memory tuning",
       "default_in": null,
@@ -3112,7 +3129,8 @@
           "how": "literal"
         }
       ],
-      "what": "Soft memory limit of the Go runtime; the code of the repository does not read it."
+      "what": "Soft memory limit of the Go runtime; the code of the repository does not read it.",
+      "documented_in": "docs/2-features/28-decrease-cpu-consumption.md:8"
     },
     {
       "name": "MTX_PATH",
@@ -3143,7 +3161,28 @@
       "required": false,
       "feature": "hook commands",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "internal/hooks/on_available.go:29",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "internal/hooks/on_demand.go:27",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "internal/hooks/on_online.go:29",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "internal/hooks/on_read.go:30",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
       "what": "Query of the request, escaped. The server gives it to the hook commands of demand, availability and reading (internal/hooks/on_demand.go:27); the hook program of the core tests checks it."
     },
     {
@@ -3204,15 +3243,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        "scripts/binaries.mk:17",
-        "scripts/binaries.mk:23",
-        "scripts/binaries.mk:27",
-        "scripts/binaries.mk:31",
-        "scripts/binaries.mk:35",
-        "scripts/binaries.mk:39",
-        "scripts/binaries.mk:43"
-      ],
+      "read_in": null,
       "required": false,
       "feature": null,
       "default_in": null,
@@ -3233,7 +3264,7 @@
           "how": "literal"
         }
       ],
-      "what": "0 compiles the program without cgo; the race detector of the tests needs cgo."
+      "what": "0 compiles the program without cgo; the race detector of the tests needs cgo. The go command reads it."
     },
     {
       "name": "GOOS",
@@ -3245,15 +3276,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        "scripts/binaries.mk:17",
-        "scripts/binaries.mk:23",
-        "scripts/binaries.mk:27",
-        "scripts/binaries.mk:31",
-        "scripts/binaries.mk:35",
-        "scripts/binaries.mk:39",
-        "scripts/binaries.mk:43"
-      ],
+      "read_in": null,
       "required": false,
       "feature": null,
       "default_in": null,
@@ -3304,7 +3327,7 @@
           "how": "literal"
         }
       ],
-      "what": "Operating system the go command compiles for."
+      "what": "Operating system the go command compiles for; only the go command reads it."
     },
     {
       "name": "GOARCH",
@@ -3316,15 +3339,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        "scripts/binaries.mk:17",
-        "scripts/binaries.mk:23",
-        "scripts/binaries.mk:27",
-        "scripts/binaries.mk:31",
-        "scripts/binaries.mk:35",
-        "scripts/binaries.mk:39",
-        "scripts/binaries.mk:43"
-      ],
+      "read_in": null,
       "required": false,
       "feature": null,
       "default_in": null,
@@ -3375,7 +3390,7 @@
           "how": "literal"
         }
       ],
-      "what": "Architecture the go command compiles for."
+      "what": "Architecture the go command compiles for; only the go command reads it."
     },
     {
       "name": "GOARM",
@@ -3387,10 +3402,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        "scripts/binaries.mk:35",
-        "scripts/binaries.mk:39"
-      ],
+      "read_in": null,
       "required": false,
       "feature": null,
       "default_in": null,
@@ -3411,7 +3423,7 @@
           "how": "literal"
         }
       ],
-      "what": "ARM version of a 32-bit ARM build; the upgrade reads it back from the program to choose the archive (internal/core/core.go:122)."
+      "what": "ARM version of a 32-bit ARM build, which the go command reads; the upgrade takes it back from the build information inside the program, not from the environment, to choose the archive (internal/core/core.go:122)."
     },
     {
       "name": "GOMIPS",
@@ -3422,7 +3434,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "docs/7-misc/1-compile.md:84",
+      "read_in": null,
       "required": false,
       "feature": null,
       "default_in": null,
@@ -3433,7 +3445,7 @@
           "how": "literal"
         }
       ],
-      "what": "Floating point mode of a MIPS build, in the example of the documentation."
+      "what": "Floating point mode of a MIPS build, in the example of the documentation; the go command reads it."
     },
     {
       "name": "ARCH",
@@ -3493,7 +3505,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/2-features/05-authentication.md:208",
+      "read_in": null,
       "required": false,
       "feature": "JWT tutorial",
       "default_in": null,
@@ -3513,7 +3525,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/2-features/05-authentication.md:208",
+      "read_in": null,
       "required": false,
       "feature": "JWT tutorial",
       "default_in": null,
@@ -3524,14 +3536,14 @@
           "how": "literal"
         }
       ],
-      "what": "Password of that administrator."
+      "what": "Password of the first administrator of the Keycloak container of the JWT tutorial, read by that image."
     },
     {
       "name": "RTSP_PROTOCOLS",
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/conf_test.go:306"
+        "internal/conf/conf.go:589"
       ],
       "default_in": null,
       "units": [
@@ -3545,7 +3557,7 @@
         {
           "at": "internal/conf/conf_test.go:306",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -3554,8 +3566,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/conf_test.go:309",
-        "internal/conf/conf_test.go:337"
+        "internal/conf/conf.go:594"
       ],
       "default_in": null,
       "units": [
@@ -3569,12 +3580,12 @@
         {
           "at": "internal/conf/conf_test.go:309",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         },
         {
           "at": "internal/conf/conf_test.go:337",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -3583,7 +3594,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/conf_test.go:312"
+        "internal/conf/conf.go:594"
       ],
       "default_in": null,
       "units": [
@@ -3597,7 +3608,7 @@
         {
           "at": "internal/conf/conf_test.go:312",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -3606,7 +3617,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/conf_test.go:315"
+        "internal/conf/conf.go:594"
       ],
       "default_in": null,
       "units": [
@@ -3620,7 +3631,7 @@
         {
           "at": "internal/conf/conf_test.go:315",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -3629,7 +3640,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/conf_test.go:349"
+        "internal/conf/conf.go:594"
       ],
       "default_in": null,
       "units": [
@@ -3643,7 +3654,7 @@
         {
           "at": "internal/conf/conf_test.go:349",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -3652,7 +3663,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/conf_test.go:361"
+        "internal/conf/conf.go:594"
       ],
       "default_in": null,
       "units": [
@@ -3666,7 +3677,7 @@
         {
           "at": "internal/conf/conf_test.go:361",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -3675,7 +3686,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/conf_test.go:381"
+        "internal/conf/conf.go:594"
       ],
       "default_in": null,
       "units": [
@@ -3689,7 +3700,7 @@
         {
           "at": "internal/conf/conf_test.go:381",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -3698,7 +3709,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/conf_test.go:382"
+        "internal/conf/conf.go:594"
       ],
       "default_in": null,
       "units": [
@@ -3712,7 +3723,7 @@
         {
           "at": "internal/conf/conf_test.go:382",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -3721,7 +3732,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/conf_test.go:396"
+        "internal/conf/conf.go:594"
       ],
       "default_in": null,
       "units": [
@@ -3735,7 +3746,7 @@
         {
           "at": "internal/conf/conf_test.go:396",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -3744,7 +3755,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/conf_test.go:397"
+        "internal/conf/conf.go:594"
       ],
       "default_in": null,
       "units": [
@@ -3758,7 +3769,7 @@
         {
           "at": "internal/conf/conf_test.go:397",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -3767,7 +3778,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/conf_test.go:398"
+        "internal/conf/conf.go:594"
       ],
       "default_in": null,
       "units": [
@@ -3781,7 +3792,7 @@
         {
           "at": "internal/conf/conf_test.go:398",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -3790,7 +3801,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/conf_test.go:407"
+        "internal/conf/conf.go:594"
       ],
       "default_in": null,
       "units": [
@@ -3804,7 +3815,7 @@
         {
           "at": "internal/conf/conf_test.go:407",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -3813,7 +3824,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:65"
+        "internal/conf/env/env_test.go:81"
       ],
       "default_in": null,
       "units": [
@@ -3827,7 +3838,7 @@
         {
           "at": "internal/conf/env/env_test.go:65",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -3836,7 +3847,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:66"
+        "internal/conf/env/env_test.go:81"
       ],
       "default_in": null,
       "units": [
@@ -3850,7 +3861,7 @@
         {
           "at": "internal/conf/env/env_test.go:66",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -3859,7 +3870,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:67"
+        "internal/conf/env/env_test.go:81"
       ],
       "default_in": null,
       "units": [
@@ -3873,7 +3884,7 @@
         {
           "at": "internal/conf/env/env_test.go:67",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -3882,7 +3893,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:68"
+        "internal/conf/env/env_test.go:81"
       ],
       "default_in": null,
       "units": [
@@ -3896,7 +3907,7 @@
         {
           "at": "internal/conf/env/env_test.go:68",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -3905,7 +3916,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:69"
+        "internal/conf/env/env_test.go:81"
       ],
       "default_in": null,
       "units": [
@@ -3919,7 +3930,7 @@
         {
           "at": "internal/conf/env/env_test.go:69",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -3928,7 +3939,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:70"
+        "internal/conf/env/env_test.go:81"
       ],
       "default_in": null,
       "units": [
@@ -3942,7 +3953,7 @@
         {
           "at": "internal/conf/env/env_test.go:70",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -3951,7 +3962,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:71"
+        "internal/conf/env/env_test.go:81"
       ],
       "default_in": null,
       "units": [
@@ -3965,7 +3976,7 @@
         {
           "at": "internal/conf/env/env_test.go:71",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -3974,7 +3985,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:72"
+        "internal/conf/env/env_test.go:81"
       ],
       "default_in": null,
       "units": [
@@ -3988,7 +3999,7 @@
         {
           "at": "internal/conf/env/env_test.go:72",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -3997,7 +4008,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:73"
+        "internal/conf/env/env_test.go:81"
       ],
       "default_in": null,
       "units": [
@@ -4011,7 +4022,7 @@
         {
           "at": "internal/conf/env/env_test.go:73",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4020,7 +4031,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:74"
+        "internal/conf/env/env_test.go:81"
       ],
       "default_in": null,
       "units": [
@@ -4034,7 +4045,7 @@
         {
           "at": "internal/conf/env/env_test.go:74",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4043,7 +4054,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:75"
+        "internal/conf/env/env_test.go:81"
       ],
       "default_in": null,
       "units": [
@@ -4057,7 +4068,7 @@
         {
           "at": "internal/conf/env/env_test.go:75",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4066,7 +4077,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:76"
+        "internal/conf/env/env_test.go:81"
       ],
       "default_in": null,
       "units": [
@@ -4080,7 +4091,7 @@
         {
           "at": "internal/conf/env/env_test.go:76",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4089,7 +4100,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:77"
+        "internal/conf/env/env_test.go:81"
       ],
       "default_in": null,
       "units": [
@@ -4103,7 +4114,7 @@
         {
           "at": "internal/conf/env/env_test.go:77",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4112,7 +4123,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:78"
+        "internal/conf/env/env_test.go:81"
       ],
       "default_in": null,
       "units": [
@@ -4126,7 +4137,7 @@
         {
           "at": "internal/conf/env/env_test.go:78",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4135,7 +4146,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:79"
+        "internal/conf/env/env_test.go:81"
       ],
       "default_in": null,
       "units": [
@@ -4149,7 +4160,7 @@
         {
           "at": "internal/conf/env/env_test.go:79",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4158,7 +4169,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:126"
+        "internal/conf/env/env_test.go:132"
       ],
       "default_in": null,
       "units": [
@@ -4172,7 +4183,7 @@
         {
           "at": "internal/conf/env/env_test.go:126",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4181,7 +4192,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:127"
+        "internal/conf/env/env_test.go:132"
       ],
       "default_in": null,
       "units": [
@@ -4195,7 +4206,7 @@
         {
           "at": "internal/conf/env/env_test.go:127",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4204,7 +4215,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:128"
+        "internal/conf/env/env_test.go:132"
       ],
       "default_in": null,
       "units": [
@@ -4218,7 +4229,7 @@
         {
           "at": "internal/conf/env/env_test.go:128",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4227,7 +4238,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:129"
+        "internal/conf/env/env_test.go:132"
       ],
       "default_in": null,
       "units": [
@@ -4241,7 +4252,7 @@
         {
           "at": "internal/conf/env/env_test.go:129",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4250,7 +4261,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:130"
+        "internal/conf/env/env_test.go:132"
       ],
       "default_in": null,
       "units": [
@@ -4264,7 +4275,7 @@
         {
           "at": "internal/conf/env/env_test.go:130",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4273,8 +4284,8 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:150",
-        "internal/conf/env/env_test.go:157"
+        "internal/conf/env/env_test.go:152",
+        "internal/conf/env/env_test.go:159"
       ],
       "default_in": null,
       "units": [
@@ -4288,12 +4299,12 @@
         {
           "at": "internal/conf/env/env_test.go:150",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         },
         {
           "at": "internal/conf/env/env_test.go:157",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4302,7 +4313,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:181"
+        "internal/conf/env/env_test.go:188"
       ],
       "default_in": null,
       "units": [
@@ -4316,7 +4327,7 @@
         {
           "at": "internal/conf/env/env_test.go:181",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4325,7 +4336,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:182"
+        "internal/conf/env/env_test.go:188"
       ],
       "default_in": null,
       "units": [
@@ -4339,7 +4350,7 @@
         {
           "at": "internal/conf/env/env_test.go:182",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4348,7 +4359,7 @@
       "secret": true,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:183"
+        "internal/conf/env/env_test.go:188"
       ],
       "default_in": null,
       "units": [
@@ -4362,7 +4373,7 @@
         {
           "at": "internal/conf/env/env_test.go:183",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4371,7 +4382,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:184"
+        "internal/conf/env/env_test.go:188"
       ],
       "default_in": null,
       "units": [
@@ -4385,7 +4396,7 @@
         {
           "at": "internal/conf/env/env_test.go:184",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4394,7 +4405,7 @@
       "secret": true,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:185"
+        "internal/conf/env/env_test.go:188"
       ],
       "default_in": null,
       "units": [
@@ -4408,7 +4419,7 @@
         {
           "at": "internal/conf/env/env_test.go:185",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4417,7 +4428,7 @@
       "secret": true,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:186"
+        "internal/conf/env/env_test.go:188"
       ],
       "default_in": null,
       "units": [
@@ -4431,7 +4442,7 @@
         {
           "at": "internal/conf/env/env_test.go:186",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4440,7 +4451,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:226"
+        "internal/conf/env/env_test.go:228"
       ],
       "default_in": null,
       "units": [
@@ -4454,7 +4465,7 @@
         {
           "at": "internal/conf/env/env_test.go:226",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4463,7 +4474,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:264"
+        "internal/conf/env/env_test.go:267"
       ],
       "default_in": null,
       "units": [
@@ -4477,7 +4488,7 @@
         {
           "at": "internal/conf/env/env_test.go:264",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4486,7 +4497,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/conf/env/env_test.go:265"
+        "internal/conf/env/env_test.go:267"
       ],
       "default_in": null,
       "units": [
@@ -4500,7 +4511,7 @@
         {
           "at": "internal/conf/env/env_test.go:265",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4509,7 +4520,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "internal/core/core_test.go:295"
+        "internal/conf/conf.go:594"
       ],
       "default_in": null,
       "units": [
@@ -4523,7 +4534,7 @@
         {
           "at": "internal/core/core_test.go:295",
           "how": "literal",
-          "where": "script"
+          "where": "test"
         }
       ]
     },
@@ -4545,7 +4556,7 @@
       "set_in": [
         {
           "at": "internal/hooks/on_connect.go:31",
-          "where": "script",
+          "where": "code",
           "how": "variable"
         }
       ],
@@ -4569,7 +4580,7 @@
       "set_in": [
         {
           "at": "internal/hooks/on_connect.go:32",
-          "where": "script",
+          "where": "code",
           "how": "variable"
         }
       ],
@@ -4595,12 +4606,12 @@
       "set_in": [
         {
           "at": "internal/hooks/on_available.go:31",
-          "where": "script",
+          "where": "code",
           "how": "variable"
         },
         {
           "at": "internal/hooks/on_online.go:31",
-          "where": "script",
+          "where": "code",
           "how": "variable"
         }
       ],
@@ -4626,12 +4637,12 @@
       "set_in": [
         {
           "at": "internal/hooks/on_available.go:32",
-          "where": "script",
+          "where": "code",
           "how": "variable"
         },
         {
           "at": "internal/hooks/on_online.go:32",
-          "where": "script",
+          "where": "code",
           "how": "variable"
         }
       ],
@@ -4655,7 +4666,7 @@
       "set_in": [
         {
           "at": "internal/hooks/on_read.go:31",
-          "where": "script",
+          "where": "code",
           "how": "variable"
         }
       ],
@@ -4679,7 +4690,7 @@
       "set_in": [
         {
           "at": "internal/hooks/on_read.go:32",
-          "where": "script",
+          "where": "code",
           "how": "variable"
         }
       ],
@@ -4703,12 +4714,12 @@
       "set_in": [
         {
           "at": "internal/core/path.go:1071",
-          "where": "script",
+          "where": "code",
           "how": "variable"
         },
         {
           "at": "internal/core/path.go:1087",
-          "where": "script",
+          "where": "code",
           "how": "variable"
         }
       ],
@@ -4723,19 +4734,21 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "internal/core/path.go:1088"
-      ],
+      "read_in": "internal/core/path_test.go:704",
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "at": "internal/core/path.go:1088",
-          "where": "script",
+          "where": "code",
           "how": "variable"
         }
       ],
-      "what": "Recording duration delivered to a configured completion hook. The hook implementation is external."
+      "what": "Recording duration, in seconds, delivered to a configured completion hook. The hook implementation is external; the hook command of a core test writes it to a file.",
+      "documented_in": [
+        "docs/2-features/19-hooks.md:206",
+        "mediamtx.yml:864"
+      ]
     },
     {
       "name": "QUIC_GO_DISABLE_RECEIVE_BUFFER_WARNING",
@@ -4747,20 +4760,21 @@
         "starts"
       ],
       "read_in": [
-        "internal/protocols/httpp3/server.go:105",
-        "internal/servers/moq/native_listener.go:45"
+        "internal/protocols/httpp3/server.go:186",
+        "internal/protocols/httpp3/server.go:188",
+        "internal/servers/moq/native_listener.go:77"
       ],
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "at": "internal/protocols/httpp3/server.go:105",
-          "where": "script",
+          "where": "code",
           "how": "literal"
         },
         {
           "at": "internal/servers/moq/native_listener.go:45",
-          "where": "script",
+          "where": "code",
           "how": "literal"
         }
       ],

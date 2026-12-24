@@ -1648,7 +1648,13 @@
       "required": false,
       "feature": "bypass startup Visual C++ Redistributable runtime check",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "mRemoteNGTests/App/ProgramRootTests.cs:22",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "When set to 1 or true, skips the startup check for installed Visual C++ Redistributable x64 runtimes."
     },
     {
@@ -2241,10 +2247,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/Build_mR-NB.yml:157",
-        ".github/workflows/Build_mR-NB.yml:163"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "build with the installed .NET SDK in CI",
       "default_in": null,
@@ -2255,7 +2258,7 @@
           "how": "variable"
         }
       ],
-      "what": "Folder of the .NET installation, for the tools that MSBuild starts at these lines. No file of the repository reads it by name."
+      "what": "Folder of the .NET installation, for the tools that MSBuild starts in the build steps. The .NET programs read it, no file of the repository reads it by name."
     },
     {
       "name": "MSBuildSDKsPath",
@@ -2266,10 +2269,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/Build_mR-NB.yml:157",
-        ".github/workflows/Build_mR-NB.yml:163"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "build with the installed .NET SDK in CI",
       "default_in": null,
@@ -2280,7 +2280,7 @@
           "how": "variable"
         }
       ],
-      "what": "Folder of the MSBuild SDKs, for the MSBuild started at these lines. No file of the repository reads it by name."
+      "what": "Folder of the MSBuild SDKs, for the MSBuild started in the build steps. MSBuild itself reads it, no file of the repository reads it by name."
     },
     {
       "name": "DOTNET_MSBUILD_SDK_RESOLVER_CLI_DIR",
@@ -2291,10 +2291,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/Build_mR-NB.yml:157",
-        ".github/workflows/Build_mR-NB.yml:163"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "build with the installed .NET SDK in CI",
       "default_in": null,
@@ -2305,7 +2302,7 @@
           "how": "variable"
         }
       ],
-      "what": "Folder where the SDK resolver of the MSBuild started at these lines looks for .NET. No file of the repository reads it by name."
+      "what": "Folder where the SDK resolver of the MSBuild started in the build steps looks for .NET. That resolver reads it, no file of the repository reads it by name."
     },
     {
       "name": "GITHUB_WORKSPACE",

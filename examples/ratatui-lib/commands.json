@@ -4109,10 +4109,7 @@
       "secret": true,
       "required": true,
       "units": [],
-      "read_in": [
-        ".github/workflows/release-plz.yml:43",
-        ".github/workflows/release-plz.yml:73"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4182,10 +4179,7 @@
       "units": [
         "xtask"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:160",
-        ".github/workflows/daily.yml:35"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4197,6 +4191,11 @@
           "where": "ci",
           "at": ".github/workflows/daily.yml:22",
           "how": "literal"
+        },
+        {
+          "at": "xtask/src/main.rs:89",
+          "where": "script",
+          "how": "variable"
         }
       ],
       "used_for": [
@@ -4213,10 +4212,7 @@
         "ratatui",
         "ratatui-widgets"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:205",
-        ".github/workflows/ci.yml:208"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4250,9 +4246,7 @@
         "ratatui-termwiz",
         "ratatui-widgets"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:248"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4338,9 +4332,7 @@
       "units": [
         "modifiers"
       ],
-      "read_in": [
-        "examples/vhs/modifiers.tape:9"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4359,9 +4351,7 @@
       "secret": true,
       "required": true,
       "units": [],
-      "read_in": [
-        ".github/workflows/daily.yml:79"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4378,9 +4368,7 @@
       "secret": false,
       "required": true,
       "units": [],
-      "read_in": [
-        ".github/workflows/daily.yml:79"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {

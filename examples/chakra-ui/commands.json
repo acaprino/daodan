@@ -3093,7 +3093,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "apps/www/next.config.mjs:47",
           "how": "literal"
         }
@@ -3156,7 +3156,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yml:52",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3166,7 +3166,7 @@
           "how": "secret"
         }
       ],
-      "what": "npm token read through the .npmrc that setup-node writes for registry.npmjs.org; it takes the value of the secret NPM_TOKEN."
+      "what": "npm token that npm reads through the .npmrc setup-node writes for registry.npmjs.org; no line of the project reads it. It takes the value of the secret NPM_TOKEN."
     },
     {
       "name": "USE_EMOTION_REGISTRY",

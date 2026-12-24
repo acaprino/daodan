@@ -2743,7 +2743,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/export.yml:4",
+      "read_in": null,
       "required": false,
       "feature": "disabling Reflex CLI telemetry during CI export",
       "default_in": null,
@@ -2796,6 +2796,11 @@
         {
           "where": "docs",
           "at": "multi_modal_medical_agent/README.md:40",
+          "how": "literal"
+        },
+        {
+          "at": "open_deep_researcher/README.md:56",
+          "where": "docs",
           "how": "literal"
         }
       ],
@@ -2889,7 +2894,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "agentic_rag/README.md:45",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2899,7 +2904,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database name created inside the agnohq/pgvector:16 container."
+      "what": "Database name created inside the agnohq/pgvector:16 container. The program of the image reads it."
     },
     {
       "name": "POSTGRES_USER",
@@ -2910,7 +2915,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "agentic_rag/README.md:46",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2920,7 +2925,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database username created inside the agnohq/pgvector:16 container."
+      "what": "Database username created inside the agnohq/pgvector:16 container. The program of the image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -2931,7 +2936,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "agentic_rag/README.md:47",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2941,7 +2946,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database password configured on the agnohq/pgvector:16 container."
+      "what": "Database password configured on the agnohq/pgvector:16 container. The program of the image reads it."
     },
     {
       "name": "PGDATA",
@@ -2952,7 +2957,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "agentic_rag/README.md:48",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2962,7 +2967,7 @@
           "how": "literal"
         }
       ],
-      "what": "PostgreSQL data directory path inside the pgvector container."
+      "what": "PostgreSQL data directory path inside the pgvector container. The program of the agnohq/pgvector:16 image reads it."
     },
     {
       "name": "HOSTING_REPOSITORY_DISPATCH",
@@ -3004,6 +3009,48 @@
       "default_in": null,
       "set_in": [],
       "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "SERPAPI_API_KEY",
+      "secret": true,
+      "units": [
+        "open_deep_researcher"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "open_deep_researcher/README.md:62",
+          "where": "docs",
+          "how": "literal"
+        }
+      ],
+      "what": "Key of SerpApi, which the README asks a person to export. Nothing reads it: the app takes the key from a constant with the same name (open_deep_researcher/researcher/researcher.py:12), so exporting it has no effect."
+    },
+    {
+      "name": "JINA_API_KEY",
+      "secret": true,
+      "units": [
+        "open_deep_researcher"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "open_deep_researcher/README.md:68",
+          "where": "docs",
+          "how": "literal"
+        }
+      ],
+      "what": "Key of Jina AI, which the README asks a person to export. Nothing reads it: the app takes the key from a constant with the same name (open_deep_researcher/researcher/researcher.py:13), so exporting it has no effect."
     }
   ],
   "logins": [
@@ -3376,8 +3423,8 @@
     {
       "class": "not_established",
       "unit": "open_deep_researcher",
-      "what": "environment variables GOOGLE_API_KEY, SERPAPI_API_KEY, and JINA_API_KEY documented in README are not read by code",
-      "why": "open_deep_researcher/README.md:56,62,68 has them exported, but no file of open_deep_researcher reads the environment: researcher.py:11-13 assigns placeholder constants, so SERPAPI_API_KEY and JINA_API_KEY are not listed under environment and exporting them has no effect"
+      "what": "GOOGLE_API_KEY, which open_deep_researcher/README.md:56 has a person export, is not read by this app",
+      "why": "no file of open_deep_researcher reads the environment: researcher.py:11 assigns a placeholder constant under another name and line 18 gives it to the Gemini client. The entry of GOOGLE_API_KEY is about the four other apps that need it"
     },
     {
       "class": "outside_repository",

@@ -4206,7 +4206,11 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "cart/Dockerfile:3",
+      "read_in": [
+        "cart/server.js:4",
+        "catalogue/server.js:4",
+        "user/server.js:4"
+      ],
       "also_in": [
         "catalogue/Dockerfile:3",
         "user/Dockerfile:3"
@@ -4231,7 +4235,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns on the profiling of Instana's Node sensor: the sensor reads it, no line of the project does."
+      "what": "Turns on the profiling of Instana's Node sensor. No line of the project names it in code: the sensor's library reads it when the service starts the sensor."
     },
     {
       "name": "MYSQL_ALLOW_EMPTY_PASSWORD",
@@ -4242,7 +4246,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "mysql/Dockerfile:5",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4263,7 +4267,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "mysql/Dockerfile:6",
+      "read_in": null,
       "required": true,
       "default_in": "mysql/Dockerfile:6",
       "set_in": [
@@ -4284,7 +4288,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "mysql/Dockerfile:7",
+      "read_in": null,
       "required": true,
       "default_in": "mysql/Dockerfile:7",
       "set_in": [
@@ -4305,7 +4309,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "mysql/Dockerfile:8",
+      "read_in": null,
       "required": true,
       "default_in": "mysql/Dockerfile:8",
       "set_in": [
@@ -4406,7 +4410,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "OpenShift/README.md:39",
+      "read_in": null,
       "required": false,
       "feature": "deployment on OpenShift 4",
       "default_in": null,

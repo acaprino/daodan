@@ -2593,6 +2593,16 @@
           "where": "ci",
           "how": "reference",
           "at": ".github/workflows/cicd.yaml:101"
+        },
+        {
+          "at": "tests/test_platform/test_system_info.py:243",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_platform/test_system_info.py:268",
+          "where": "test",
+          "how": "empty"
         }
       ]
     },
@@ -2747,6 +2757,41 @@
           "where": "ci",
           "how": "literal",
           "at": ".github/workflows/cicd.yaml:76"
+        },
+        {
+          "at": "tests/test_logging.py:23",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_platform/test_system_info.py:13",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "tests/test_platform/test_system_info.py:18",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/test_platform/test_system_info.py:297",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/tests_clipboard/test_handlers/test_qtclipboard.py:25",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "tests/tests_clipboard/test_handlers/test_wlclipboard.py:28",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/tests_clipboard/test_handlers/test_xclip.py:30",
+          "where": "test",
+          "how": "variable"
         }
       ]
     },
@@ -2770,7 +2815,53 @@
         "prepares"
       ],
       "what": "A value also marks the session as Wayland.",
-      "set_in": []
+      "set_in": [
+        {
+          "at": "tests/test_logging.py:24",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_platform/test_system_info.py:14",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/test_platform/test_system_info.py:19",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "tests/test_platform/test_system_info.py:298",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/tests_clipboard/test_handlers/test_qtclipboard.py:24",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/tests_clipboard/test_handlers/test_qtclipboard.py:32",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "tests/tests_clipboard/test_handlers/test_wlclipboard.py:27",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/tests_clipboard/test_handlers/test_xclip.py:29",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/tests_screenshot/test_handlers/test_grim.py:66",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "units": [
@@ -2792,7 +2883,18 @@
         "tests"
       ],
       "what": "Name of the desktop, to recognise GNOME, Sway, Unity, Awesome and wlroots compositors.",
-      "set_in": []
+      "set_in": [
+        {
+          "at": "tests/test_platform/test_system_info.py:315",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_platform/test_system_info.py:385",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "units": [
@@ -2853,7 +2955,23 @@
         "tests"
       ],
       "what": "A value other than this-is-deprecated marks the session as GNOME.",
-      "set_in": []
+      "set_in": [
+        {
+          "at": "tests/test_platform/test_system_info.py:334",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_platform/test_system_info.py:384",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "tests/test_platform/test_system_info.py:410",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "units": [
@@ -2889,7 +3007,13 @@
         "tests"
       ],
       "what": "Folder of the user's configuration on Linux and macOS, where the app keeps its language files; ~/.config without it.",
-      "set_in": []
+      "set_in": [
+        {
+          "at": "tests/test_platform/test_system_info.py:136",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
     },
     {
       "units": [
@@ -2925,7 +3049,18 @@
         "tests"
       ],
       "what": "Folder of the app's data on Windows, which the uninstaller deletes. The installed app needs it or APPDATA; the portable one uses neither.",
-      "set_in": []
+      "set_in": [
+        {
+          "at": "tests/test_platform/test_system_info.py:117",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_platform/test_system_info.py:121",
+          "where": "test",
+          "how": "empty"
+        }
+      ]
     },
     {
       "units": [
@@ -2943,7 +3078,18 @@
         "tests"
       ],
       "what": "Folder of the app's data on Windows when LOCALAPPDATA is missing.",
-      "set_in": []
+      "set_in": [
+        {
+          "at": "tests/test_platform/test_system_info.py:122",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_platform/test_system_info.py:127",
+          "where": "test",
+          "how": "empty"
+        }
+      ]
     },
     {
       "units": [
@@ -2978,7 +3124,13 @@
         "tests"
       ],
       "what": "Set by Flatpak: the app then takes the language files of the package and the folders of the sandbox.",
-      "set_in": []
+      "set_in": [
+        {
+          "at": "tests/test_platform/test_system_info.py:101",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "units": [
@@ -3001,6 +3153,16 @@
           "where": "docs",
           "how": "literal",
           "at": "README.md:135"
+        },
+        {
+          "at": "normcap/environment.py:28",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_environ.py:34",
+          "where": "test",
+          "how": "literal"
         }
       ]
     },
@@ -3020,7 +3182,23 @@
         "tests"
       ],
       "what": "In Flatpak the app empties it when it loads gtk-nocsd, which does not work there.",
-      "set_in": []
+      "set_in": [
+        {
+          "at": "normcap/environment.py:51",
+          "where": "code",
+          "how": "empty"
+        },
+        {
+          "at": "tests/test_environ.py:43",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_environ.py:47",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "units": [
@@ -3038,7 +3216,18 @@
         "tests"
       ],
       "what": "Size of the cursor on Wayland; the app sets it when it is missing.",
-      "set_in": []
+      "set_in": [
+        {
+          "at": "normcap/environment.py:16",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "tests/test_environ.py:27",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
     },
     {
       "units": [
@@ -3066,6 +3255,21 @@
           "where": "env file",
           "how": "literal",
           "at": ".env.test:5"
+        },
+        {
+          "at": "normcap/environment.py:21",
+          "where": "code",
+          "how": "literal"
+        },
+        {
+          "at": "tests/conftest.py:17",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/test_environ.py:28",
+          "where": "test",
+          "how": "variable"
         }
       ]
     },
@@ -3076,9 +3280,7 @@
       "name": "QT_DEBUG_PLUGINS",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/cicd.yaml:111"
-      ],
+      "read_in": null,
       "default_in": null,
       "used_for": [
         "tests"
@@ -3112,7 +3314,13 @@
         "tests"
       ],
       "what": "Read by Qt: the tests set it before importing Qt, to silence its debug messages.",
-      "set_in": []
+      "set_in": [
+        {
+          "at": "tests/conftest.py:22",
+          "where": "test",
+          "how": "literal"
+        }
+      ]
     },
     {
       "units": [
@@ -3188,7 +3396,7 @@
       "what": "Written in the debug log. The AppImage container extends it with the folder of shiboken6.",
       "set_in": [
         {
-          "where": "dockerfile",
+          "where": "config",
           "how": "reference",
           "at": "pyproject.toml:356"
         }
@@ -3309,9 +3517,7 @@
       "name": "GH_TOKEN",
       "secret": true,
       "required": true,
-      "read_in": [
-        ".github/actions/draft-release/action.yaml:47"
-      ],
+      "read_in": null,
       "default_in": null,
       "used_for": [
         "release"
@@ -3330,9 +3536,7 @@
       "name": "GH_REPO",
       "secret": false,
       "required": true,
-      "read_in": [
-        ".github/actions/draft-release/action.yaml:47"
-      ],
+      "read_in": null,
       "default_in": null,
       "used_for": [
         "release"

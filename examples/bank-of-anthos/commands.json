@@ -5806,9 +5806,14 @@
           "where": "env file",
           "at": "src/ledgermonolith/init/ledgermonolith.env:8",
           "how": "literal"
+        },
+        {
+          "at": "extras/postgres-hpa/helm-postgres-ha/values.yaml:54",
+          "where": "deployment",
+          "how": "secret"
         }
       ],
-      "what": "PostgreSQL database password for accounts-db and ledger-db containers."
+      "what": "PostgreSQL database password for accounts-db and ledger-db containers. The pgpool2_exporter image reads it in the optional PostgreSQL chart."
     },
     {
       "name": "USE_DEMO_DATA",
@@ -6477,9 +6482,14 @@
           "where": "docs",
           "at": "extras/cloudsql/README.md:26",
           "how": "literal"
+        },
+        {
+          "at": "extras/postgres-hpa/helm-postgres-ha/values.yaml:48",
+          "where": "deployment",
+          "how": "reference"
         }
       ],
-      "what": "Kubernetes namespace: the label of the metrics the Java services export, the namespace of a pull request deployment, and the one the Cloud SQL scripts and the Pgpool operator work in."
+      "what": "Kubernetes namespace: the label of the metrics the Java services export, the namespace of a pull request deployment, and the one the Cloud SQL scripts and the Pgpool operator work in. The pgpool2_exporter image reads it in the optional PostgreSQL chart."
     },
     {
       "name": "HOSTNAME",
@@ -7126,9 +7136,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/ui-tests/README.md:34"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7149,9 +7157,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/ui-tests/run_for_env.sh:36"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7161,7 +7167,7 @@
           "how": "literal"
         }
       ],
-      "what": "Switches off the colours in the output of Cypress."
+      "what": "Switches off the colours in the output of Cypress. Cypress reads it."
     },
     {
       "name": "USE_GKE_GCLOUD_AUTH_PLUGIN",
@@ -7172,9 +7178,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/ui-tests/Dockerfile:29"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7184,7 +7188,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes gcloud and kubectl of the test image use the GKE sign-in plugin the image installs."
+      "what": "Makes gcloud and kubectl of the test image use the GKE sign-in plugin the image installs. gcloud reads it, no line of the project does."
     },
     {
       "name": "XDG_CONFIG_HOME",
@@ -7195,9 +7199,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/ui-tests/Dockerfile:30"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7207,7 +7209,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configuration folder of the programs in the test image."
+      "what": "Configuration folder of the programs in the test image, such as the Cypress browser. Those programs read it, no line of the project does."
     },
     {
       "name": "GEVENT_SUPPORT",
@@ -7219,9 +7221,7 @@
         "starts",
         "debug"
       ],
-      "read_in": [
-        "src/loadgenerator/Dockerfile:43"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7231,7 +7231,7 @@
           "how": "literal"
         }
       ],
-      "what": "Lets the debugger work with the gevent threads of Locust."
+      "what": "Lets the debugger work with the gevent threads of Locust. The Python debugger (pydevd) reads it, no line of the project does."
     },
     {
       "name": "LOCUST_HOST",
@@ -7242,9 +7242,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "extras/postgres-hpa/loadgenerator.yaml:72"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7265,9 +7263,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "extras/postgres-hpa/loadgenerator.yaml:72"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7288,9 +7284,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "extras/postgres-hpa/loadgenerator.yaml:72"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7311,9 +7305,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "extras/postgres-hpa/loadgenerator.yaml:72"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7334,9 +7326,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "extras/postgres-hpa/loadgenerator.yaml:72"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7364,7 +7354,10 @@
         "release"
       ],
       "read_in": [
-        "docs/environments.md:9"
+        "src/frontend/frontend.py:729",
+        "src/accounts/contacts/contacts.py:204",
+        "src/accounts/userservice/userservice.py:229",
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:83"
       ],
       "required": false,
       "default_in": null,
@@ -7383,10 +7376,16 @@
           "where": "deployment",
           "at": "src/components/cloud-sql-fwi/add-fwi.yaml:24",
           "how": "literal"
+        },
+        {
+          "at": "docs/environments.md:27",
+          "where": "docs",
+          "how": "secret"
         }
       ],
       "what": "Path of the file the Google Cloud libraries sign in with, for traces and metrics. The fleet workload identity components set it, also on the Cloud SQL proxy; outside GKE the guide mounts a service account key.",
-      "feature": "export of traces and metrics, access to Cloud SQL"
+      "feature": "export of traces and metrics, access to Cloud SQL",
+      "documented_in": "docs/environments.md:9"
     },
     {
       "name": "CSQL_PROXY_INSTANCE_CONNECTION_NAME",
@@ -7404,9 +7403,7 @@
         "starts",
         "prepares"
       ],
-      "read_in": [
-        "src/components/cloud-sql/cloud-sql-proxy/add-container.yaml:21"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7471,10 +7468,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": [
-        "src/accounts/accounts-db/k8s/components/init-db-job/init-db-job.yaml:248",
-        "src/ledger/ledger-db/k8s/components/init-db-job/init-db-job.yaml:245"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7511,10 +7505,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": [
-        "src/accounts/accounts-db/k8s/components/init-db-job/init-db-job.yaml:255",
-        "src/ledger/ledger-db/k8s/components/init-db-job/init-db-job.yaml:252"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7552,11 +7543,7 @@
         "starts",
         "prepares"
       ],
-      "read_in": [
-        "src/ledger/ledger-db/initdb/1_create_transactions.sh:45",
-        "src/accounts/accounts-db/k8s/components/init-db-job/init-db-job.yaml:250",
-        "src/ledger/ledger-db/k8s/components/init-db-job/init-db-job.yaml:247"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7604,7 +7591,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py:77",
           "how": "literal"
         }
@@ -8499,6 +8486,250 @@
       "default_in": null,
       "set_in": [],
       "what": "Cloud Build substitution with the number of the pull request, filled in by Cloud Build for a trigger on pull requests: it names the namespace and the rollout."
+    },
+    {
+      "name": "JVM_OPTS",
+      "secret": false,
+      "units": [
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory",
+        "ledgermonolith"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/balance-reader.yaml:79",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/ledger-writer.yaml:75",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "kubernetes-manifests/transaction-history.yaml:83",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "extras/cloudsql/kubernetes-manifests/balance-reader.yaml:52",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "extras/cloudsql/kubernetes-manifests/ledger-writer.yaml:47",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "extras/cloudsql/kubernetes-manifests/transaction-history.yaml:55",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/kubernetes-manifests/balance-reader.yaml:67",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/kubernetes-manifests/ledger-writer.yaml:62",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/kubernetes-manifests/transaction-history.yaml:70",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "src/ledger/balancereader/k8s/base/balancereader.yaml:60",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "src/ledger/ledgerwriter/k8s/base/ledgerwriter.yaml:55",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "src/ledger/transactionhistory/k8s/base/transactionhistory.yaml:63",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "src/ledgermonolith/init/ledgermonolith.env:3",
+          "how": "literal"
+        }
+      ],
+      "what": "Memory options meant for the JVM of the Java services. Nothing reads it: the images have the entry point that Jib writes, and the VM runs java -jar without it (src/ledgermonolith/init/install-script.sh:118).",
+      "documented_in": [
+        "src/ledger/balancereader/README.md:31",
+        "src/ledger/ledgerwriter/README.md:21",
+        "src/ledger/transactionhistory/README.md:37",
+        "src/ledgermonolith/README.md:27"
+      ]
+    },
+    {
+      "name": "POSTGRES_USERNAME",
+      "secret": false,
+      "units": [
+        "accounts-db"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/helm-postgres-ha/values.yaml:52",
+          "how": "literal"
+        }
+      ],
+      "what": "User the metrics sidecar of Pgpool connects with. The program of the pgpool2_exporter image reads it.",
+      "feature": "metrics of PostgreSQL with autoscaling"
+    },
+    {
+      "name": "POSTGRES_DATABASE",
+      "secret": false,
+      "units": [
+        "accounts-db"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/helm-postgres-ha/values.yaml:59",
+          "how": "literal"
+        }
+      ],
+      "what": "Database the metrics sidecar of Pgpool connects to. The program of the pgpool2_exporter image reads it.",
+      "feature": "metrics of PostgreSQL with autoscaling"
+    },
+    {
+      "name": "PGPOOL_SERVICE",
+      "secret": false,
+      "units": [
+        "accounts-db"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/helm-postgres-ha/values.yaml:61",
+          "how": "literal"
+        }
+      ],
+      "what": "Host name of the Pgpool service whose metrics the sidecar collects. The program of the pgpool2_exporter image reads it.",
+      "feature": "metrics of PostgreSQL with autoscaling"
+    },
+    {
+      "name": "PGPOOL_SERVICE_PORT",
+      "secret": false,
+      "units": [
+        "accounts-db"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/helm-postgres-ha/values.yaml:63",
+          "how": "literal"
+        }
+      ],
+      "what": "Port of the Pgpool service whose metrics the sidecar collects. The program of the pgpool2_exporter image reads it.",
+      "feature": "metrics of PostgreSQL with autoscaling"
+    },
+    {
+      "name": "SSLMODE",
+      "secret": false,
+      "units": [
+        "accounts-db"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/helm-postgres-ha/values.yaml:65",
+          "how": "literal"
+        }
+      ],
+      "what": "TLS mode of the connection of the metrics sidecar to Pgpool. The program of the pgpool2_exporter image reads it.",
+      "feature": "metrics of PostgreSQL with autoscaling"
+    },
+    {
+      "name": "POD_ID",
+      "secret": false,
+      "units": [
+        "accounts-db"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "extras/postgres-hpa/helm-postgres-ha/values.yaml:87",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/helm-postgres-ha/values.yaml:90",
+          "how": "reference"
+        }
+      ],
+      "what": "Identifier of the pod, given by Kubernetes. The command of the prometheus-to-sd sidecar passes it as --pod-id.",
+      "feature": "metrics of PostgreSQL with autoscaling"
+    },
+    {
+      "name": "POD_NAMESPACE",
+      "secret": false,
+      "units": [
+        "accounts-db"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "extras/postgres-hpa/helm-postgres-ha/values.yaml:88",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/helm-postgres-ha/values.yaml:95",
+          "how": "reference"
+        }
+      ],
+      "what": "Namespace of the pod, given by Kubernetes. The command of the prometheus-to-sd sidecar passes it as --namespace-id.",
+      "feature": "metrics of PostgreSQL with autoscaling"
     }
   ],
   "logins": [
@@ -8857,16 +9088,10 @@
       "why": "pom.xml:193 sets the spring-boot-maven-plugin mainClass to TransActionHistoryApplication, a class that does not exist (TransactionHistoryApplication.java:39), and POM configuration overrides -Dspring-boot.run.main-class; the service runs only from its Jib image (skaffold.yaml)."
     },
     {
-      "class": "not_established",
-      "unit": "bank-of-anthos",
-      "what": "JVM_OPTS is not in environment.",
-      "why": "The manifests of the Java services (kubernetes-manifests/balance-reader.yaml:79, ledger-writer.yaml:75, transaction-history.yaml:83) and src/ledgermonolith/init/ledgermonolith.env:3 set it, but a search of the tracked files finds no command, script or code that reads it: the images have the entry point Jib writes, and the VM runs java -jar without it (src/ledgermonolith/init/install-script.sh:118)."
-    },
-    {
       "class": "outside_repository",
       "unit": "accounts-db",
-      "what": "The command that installs the PostgreSQL HA chart with extras/postgres-hpa/helm-postgres-ha/values.yaml, and the variables of its metrics sidecars (lines 47-98).",
-      "why": "The guide (extras/postgres-hpa/README.md) and the README beside the values name no chart version nor helm command, and the images that read the variables are third-party."
+      "what": "The command that installs the PostgreSQL HA chart with extras/postgres-hpa/helm-postgres-ha/values.yaml.",
+      "why": "The guide (extras/postgres-hpa/README.md) and the README beside the values name no chart version nor helm command."
     }
   ]
 }

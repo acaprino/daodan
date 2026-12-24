@@ -1724,7 +1724,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/rust.yml:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1734,7 +1734,7 @@
           "how": "literal"
         }
       ],
-      "what": "Colored cargo output in the Rust CI workflow."
+      "what": "Colored cargo output in the Rust CI workflow; cargo reads it."
     },
     {
       "name": "CARGO_NET_GIT_FETCH_WITH_CLI",
@@ -1745,7 +1745,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:12",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1755,7 +1755,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes cargo fetch git dependencies with the git command during the image build."
+      "what": "Makes cargo, which reads it, fetch git dependencies with the git command during the image build."
     },
     {
       "name": "DEBIAN_FRONTEND",
@@ -1766,7 +1766,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "Dockerfile:5",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1776,7 +1776,7 @@
           "how": "literal"
         }
       ],
-      "what": "Non-interactive apt-get in the build stage."
+      "what": "Non-interactive apt-get in the build stage; debconf, which apt-get runs, reads it."
     },
     {
       "name": "GITHUB_TOKEN",

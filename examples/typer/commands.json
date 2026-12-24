@@ -1286,7 +1286,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "typer/_completion_shared.py:25",
           "how": "reference"
         }
@@ -1308,7 +1308,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "typer/_completion_shared.py:26",
           "how": "reference"
         }
@@ -1334,19 +1334,24 @@
       "default_in": "typer/_completion_classes.py:110",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "typer/_completion_shared.py:38",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "typer/_completion_shared.py:44",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "typer/_completion_shared.py:52",
           "how": "reference"
+        },
+        {
+          "at": "typer/_completion_shared.py:62",
+          "where": "code",
+          "how": "empty"
         }
       ],
       "used_for": [
@@ -1366,7 +1371,7 @@
       "default_in": "typer/_completion_classes.py:185",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "typer/_completion_shared.py:44",
           "how": "literal"
         }
@@ -1388,9 +1393,14 @@
       "default_in": "typer/_completion_classes.py:215",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "typer/_completion_shared.py:53",
           "how": "reference"
+        },
+        {
+          "at": "typer/_completion_shared.py:63",
+          "where": "code",
+          "how": "empty"
         }
       ],
       "used_for": [
@@ -1450,9 +1460,19 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "typer/_adapters.py:52",
           "how": "literal"
+        },
+        {
+          "at": "tests/test_coercion.py:245",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "typer/_adapters.py:59",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "used_for": [
@@ -1470,7 +1490,13 @@
       ],
       "read_in": "typer/_click/utils.py:373",
       "default_in": "typer/_click/utils.py:373",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_types_file.py:307",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "used_for": [
         "starts",
         "tests"
@@ -1574,7 +1600,7 @@
       "units": [
         "typer"
       ],
-      "read_in": "scripts/docs.py:23",
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -1587,7 +1613,7 @@
         "starts",
         "builds"
       ],
-      "what": "Set by the docs helper before every subcommand, so that macOS finds the Homebrew Cairo library."
+      "what": "Set by the docs helper before every subcommand, so that macOS finds the Homebrew Cairo library. The library loading of macOS and Python reads it, no line of the project does."
     },
     {
       "name": "COVERAGE_FILE",
@@ -1596,10 +1622,7 @@
       "units": [
         "typer"
       ],
-      "read_in": [
-        ".github/workflows/test.yml:71",
-        ".github/workflows/test-cpython-nightly.yml:52"
-      ],
+      "read_in": null,
       "default_in": "pyproject.toml:118",
       "set_in": [
         {
@@ -1651,10 +1674,7 @@
       "units": [
         "typer"
       ],
-      "read_in": [
-        ".github/workflows/test.yml:15",
-        ".github/workflows/test-cpython-nightly.yml:11"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -1680,7 +1700,7 @@
       "units": [
         "typer"
       ],
-      "read_in": ".github/workflows/test.yml:42",
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -1702,7 +1722,7 @@
       "units": [
         "typer"
       ],
-      "read_in": ".github/workflows/test.yml:43",
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -1724,7 +1744,7 @@
       "units": [
         "typer"
       ],
-      "read_in": "scripts/docker/Dockerfile:22",
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -1736,7 +1756,7 @@
       "used_for": [
         "prepares"
       ],
-      "what": "Makes uv install into the system Python of the completion image."
+      "what": "Makes uv install into the system Python of the completion image. uv reads it, no line of the project does."
     },
     {
       "name": "PREPARE_RELEASE_BUMP",
@@ -1752,6 +1772,11 @@
           "where": "ci",
           "at": ".github/workflows/prepare-release.yml:49",
           "how": "reference"
+        },
+        {
+          "at": "tests/test_prepare_release.py:234",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "used_for": [
@@ -1773,6 +1798,11 @@
           "where": "ci",
           "at": ".github/workflows/prepare-release.yml:50",
           "how": "reference"
+        },
+        {
+          "at": "tests/test_prepare_release.py:237",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "used_for": [
@@ -1803,6 +1833,11 @@
           "where": "ci",
           "at": ".github/workflows/create-draft-release.yml:18",
           "how": "literal"
+        },
+        {
+          "at": "tests/test_prepare_release.py:235",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "used_for": [
@@ -1832,6 +1867,11 @@
           "where": "ci",
           "at": ".github/workflows/create-draft-release.yml:19",
           "how": "literal"
+        },
+        {
+          "at": "tests/test_prepare_release.py:236",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "used_for": [
@@ -2056,12 +2096,7 @@
       "secret": true,
       "required": true,
       "units": [],
-      "read_in": [
-        ".github/workflows/create-draft-release.yml:50",
-        ".github/workflows/prepare-release.yml:75",
-        ".github/workflows/bump-pre-commit-hooks.yml:60",
-        ".github/workflows/pre-commit.yml:77"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -2141,7 +2176,7 @@
       "secret": true,
       "required": true,
       "units": [],
-      "read_in": ".github/workflows/smokeshow.yml:48",
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -2160,7 +2195,7 @@
       "secret": false,
       "required": true,
       "units": [],
-      "read_in": ".github/workflows/smokeshow.yml:49",
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -2172,14 +2207,14 @@
       "used_for": [
         "release"
       ],
-      "what": "Commit that gets the coverage status."
+      "what": "Commit that gets the coverage status; Smokeshow reads it."
     },
     {
       "name": "SMOKESHOW_GITHUB_STATUS_DESCRIPTION",
       "secret": false,
       "required": false,
       "units": [],
-      "read_in": ".github/workflows/smokeshow.yml:45",
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -2191,14 +2226,14 @@
       "used_for": [
         "release"
       ],
-      "what": "Text of the coverage status."
+      "what": "Text of the coverage status; Smokeshow reads it."
     },
     {
       "name": "SMOKESHOW_GITHUB_COVERAGE_THRESHOLD",
       "secret": false,
       "required": false,
       "units": [],
-      "read_in": ".github/workflows/smokeshow.yml:46",
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -2210,14 +2245,14 @@
       "used_for": [
         "release"
       ],
-      "what": "Coverage percentage below which the status fails."
+      "what": "Coverage percentage below which the status fails; Smokeshow reads it."
     },
     {
       "name": "SMOKESHOW_GITHUB_CONTEXT",
       "secret": false,
       "required": false,
       "units": [],
-      "read_in": ".github/workflows/smokeshow.yml:47",
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -2229,7 +2264,7 @@
       "used_for": [
         "release"
       ],
-      "what": "Name of the coverage status."
+      "what": "Name of the coverage status; Smokeshow reads it."
     },
     {
       "name": "PROJECTS_TOKEN",

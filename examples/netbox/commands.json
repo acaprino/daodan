@@ -3686,12 +3686,12 @@
       "default_in": "netbox/manage.py:6",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "netbox/manage.py:6",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "netbox/netbox/cli.py:92",
           "how": "literal"
         }
@@ -3738,6 +3738,11 @@
         {
           "where": "docs",
           "at": "docs/development/getting-started.md:204",
+          "how": "literal"
+        },
+        {
+          "at": "netbox/utilities/tests/test_query_counts.py:90",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -4066,7 +4071,7 @@
         "tests",
         "release"
       ],
-      "read_in": ".github/workflows/release.yml:307",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4076,7 +4081,7 @@
           "how": "literal"
         }
       ],
-      "what": "Lets the smoke test import its configuration from scripts."
+      "what": "Lets the smoke test import its configuration from scripts. The Python interpreter reads it."
     },
     {
       "name": "POSTGRES_CONTAINER",
@@ -4136,7 +4141,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/ci.yml:145",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4387,7 +4392,7 @@
       "secret": true,
       "units": [],
       "used_for": [],
-      "read_in": ".github/workflows/claude-issue-triage.yml:36",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4417,7 +4422,7 @@
           "how": "secret"
         }
       ],
-      "what": "The token of the workflow run, for the gh commands."
+      "what": "The token of the workflow run, for the gh commands. The gh command itself reads it."
     },
     {
       "name": "QUERY_PROMPT",
@@ -4551,7 +4556,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docs/development/translations.md:36",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4561,14 +4566,14 @@
           "how": "variable"
         }
       ],
-      "what": "The API token of a maintainer on Transifex, read by its client."
+      "what": "The API token of a maintainer on Transifex, read by its client. The client is the tx command."
     },
     {
       "name": "GH_REPO",
       "secret": false,
       "units": [],
       "used_for": [],
-      "read_in": ".github/workflows/enforce-milestone.yml:21",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [

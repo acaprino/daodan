@@ -1787,7 +1787,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "server/mcp/standalone_manager.go:174",
           "how": "reference"
         }
@@ -1820,7 +1820,7 @@
         "prepares",
         "builds"
       ],
-      "read_in": "server/main.go:11",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1838,9 +1838,19 @@
           "where": "script",
           "at": "server/main.go:11",
           "how": "literal"
+        },
+        {
+          "at": "deploy/docker/Dockerfile:15",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "README-en.md:146",
+          "where": "docs",
+          "how": "literal"
         }
       ],
-      "what": "Go's module mode, set with go env -w."
+      "what": "Go's module mode, set with go env -w. The go command reads it."
     },
     {
       "name": "GOPROXY",
@@ -1852,7 +1862,7 @@
         "prepares",
         "builds"
       ],
-      "read_in": "server/main.go:12",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1870,9 +1880,24 @@
           "where": "script",
           "at": "server/main.go:12",
           "how": "literal"
+        },
+        {
+          "at": "deploy/docker/Dockerfile:15",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "README-en.md:148",
+          "where": "docs",
+          "how": "literal"
+        },
+        {
+          "at": "gin-vue-admin.code-workspace:18",
+          "where": "config",
+          "how": "literal"
         }
       ],
-      "what": "The proxy Go downloads modules from, set with go env -w."
+      "what": "The proxy Go downloads modules from, set with go env -w. The go command reads it."
     },
     {
       "name": "CGO_ENABLED",
@@ -1883,7 +1908,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yaml:117",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1901,9 +1926,14 @@
           "where": "script",
           "at": "Makefile:55",
           "how": "literal"
+        },
+        {
+          "at": ".github/workflows/ci.yaml:226",
+          "where": "ci",
+          "how": "literal"
         }
       ],
-      "what": "Whether Go links C code."
+      "what": "Whether Go links C code. The go command reads it."
     },
     {
       "name": "TZ",
@@ -1933,7 +1963,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker/Dockerfile:3",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1943,7 +1973,7 @@
           "how": "literal"
         }
       ],
-      "what": "The language of the all-in-one image."
+      "what": "The language of the all-in-one image. The C library of the programs in the image reads it, no line of the project does."
     },
     {
       "name": "VITE_CLI_PORT",
@@ -2179,7 +2209,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/docker-compose.yaml:61",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2189,7 +2219,7 @@
           "how": "literal"
         }
       ],
-      "what": "The database the MySQL container creates."
+      "what": "The database the MySQL container creates. The image reads it."
     },
     {
       "name": "MYSQL_USER",
@@ -2198,7 +2228,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/docker-compose.yaml:62",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2208,7 +2238,7 @@
           "how": "literal"
         }
       ],
-      "what": "The user the MySQL container creates."
+      "what": "The user the MySQL container creates. The image reads it."
     },
     {
       "name": "MYSQL_PASSWORD",
@@ -2217,7 +2247,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/docker-compose.yaml:63",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2227,7 +2257,7 @@
           "how": "literal"
         }
       ],
-      "what": "The password of that user."
+      "what": "The password of that user. The image reads it."
     },
     {
       "name": "GVA_VERSION",
@@ -2548,6 +2578,33 @@
           "how": "variable"
         }
       ]
+    },
+    {
+      "name": "ENV",
+      "secret": false,
+      "units": [
+        "gin-vue-admin"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "web/.env.development:1",
+          "where": "env file",
+          "how": "literal"
+        },
+        {
+          "at": "web/.env.production:1",
+          "where": "env file",
+          "how": "literal"
+        }
+      ],
+      "what": "The name of the environment in the two files of values of the web app. Nothing reads it: the code asks Vite for DEV, PROD and MODE and for the names that start with VITE_."
     }
   ],
   "logins": [
@@ -2670,7 +2727,7 @@
       "class": "environment_file",
       "unit": "gin-vue-admin",
       "what": "web/.env.development and web/.env.production are tracked files of values: their names were read, their values were not",
-      "why": "the first sets the seven VITE names, the second VITE_BASE_API, VITE_FILE_API and VITE_BASE_PATH; both also set ENV, which no code of the project reads and which is not listed"
+      "why": "the first sets the seven VITE names, the second VITE_BASE_API, VITE_FILE_API and VITE_BASE_PATH; both also set ENV"
     },
     {
       "class": "other_kind",

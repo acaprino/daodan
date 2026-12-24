@@ -2320,7 +2320,7 @@
       "default_in": "Jellyfin.Server/Helpers/StartupHelpers.cs:128",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "Jellyfin.Server/Program.cs:93",
           "how": "variable"
         }
@@ -2492,7 +2492,7 @@
       "default_in": "Emby.Server.Implementations/ConfigurationOptions.cs:22",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/Jellyfin.Server.Integration.Tests/JellyfinApplicationFactory.cs:73",
           "how": "literal"
         }
@@ -2737,13 +2737,13 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Jellyfin.Server/Program.cs:96",
+      "read_in": null,
       "required": false,
       "feature": "tone mapping on Intel VAAPI",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "Jellyfin.Server/Program.cs:96",
           "how": "literal"
         }
@@ -2759,13 +2759,13 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Jellyfin.Server/Program.cs:97",
+      "read_in": null,
       "required": false,
       "feature": "tone mapping on Intel VAAPI",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "Jellyfin.Server/Program.cs:97",
           "how": "literal"
         }
@@ -2781,13 +2781,13 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs:1059",
+      "read_in": null,
       "required": false,
       "feature": "VAAPI transcoding",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs:1059",
           "how": "literal"
         }
@@ -2803,13 +2803,13 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs:1060",
+      "read_in": null,
       "required": false,
       "feature": "VAAPI transcoding",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs:1060",
           "how": "literal"
         }
@@ -2825,13 +2825,13 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs:1078",
+      "read_in": null,
       "required": false,
       "feature": "VAAPI transcoding",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "MediaBrowser.Controller/MediaEncoding/EncodingHelper.cs:1078",
           "how": "literal"
         }
@@ -2859,17 +2859,17 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "Jellyfin.Server/Properties/launchSettings.json:8",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "Jellyfin.Server/Properties/launchSettings.json:14",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "Jellyfin.Server/Properties/launchSettings.json:24",
           "how": "literal"
         }
@@ -2885,21 +2885,18 @@
         "tests",
         "debug"
       ],
-      "read_in": [
-        ".vscode/tasks.json:27",
-        ".vscode/launch.json:52"
-      ],
+      "read_in": null,
       "required": false,
       "feature": null,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": ".vscode/tasks.json:27",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": ".vscode/launch.json:52",
           "how": "literal"
         }
@@ -2916,10 +2913,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "fuzz/Emby.Server.Implementations.Fuzz/fuzz.sh:11",
-        "fuzz/Jellyfin.Api.Fuzz/fuzz.sh:11"
-      ],
+      "read_in": null,
       "required": true,
       "feature": null,
       "default_in": null,
@@ -3394,10 +3388,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/commands.yml:60",
-        ".github/workflows/issue-template-check.yml:30"
-      ],
+      "read_in": null,
       "required": true,
       "feature": "triage scripts",
       "default_in": null,
@@ -3422,10 +3413,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/commands.yml:61",
-        ".github/workflows/issue-template-check.yml:31"
-      ],
+      "read_in": null,
       "required": true,
       "feature": "triage scripts",
       "default_in": null,
@@ -3441,7 +3429,7 @@
           "how": "reference"
         }
       ],
-      "what": "Repository the triage scripts work on."
+      "what": "Repository the triage scripts work on. They live in another repository (jellyfin/jellyfin-triage-script) and read it there."
     },
     {
       "name": "ISSUE",
@@ -3450,10 +3438,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/commands.yml:62",
-        ".github/workflows/issue-template-check.yml:32"
-      ],
+      "read_in": null,
       "required": true,
       "feature": "triage scripts",
       "default_in": null,
@@ -3469,7 +3454,7 @@
           "how": "reference"
         }
       ],
-      "what": "Issue the triage scripts work on."
+      "what": "Issue the triage scripts work on. They live in another repository (jellyfin/jellyfin-triage-script) and read it there."
     },
     {
       "name": "COMMENT_ID",
@@ -3478,7 +3463,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/commands.yml:63",
+      "read_in": null,
       "required": true,
       "feature": "triage scripts",
       "default_in": null,
@@ -3489,7 +3474,7 @@
           "how": "reference"
         }
       ],
-      "what": "Comment that asked for the rename."
+      "what": "Comment that asked for the rename. Read by the rename script of another repository (jellyfin/jellyfin-triage-script)."
     },
     {
       "name": "HEAD_REF",

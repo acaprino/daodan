@@ -2733,12 +2733,12 @@
       "default_in": "build-plugins/define-esbuild.ts:27",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "pom.xml:1221",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "pom.xml:1081",
           "how": "reference"
         }
@@ -2877,7 +2877,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "dockerfile",
+          "where": "config",
           "at": "pom.xml:653",
           "how": "literal"
         }
@@ -3069,7 +3069,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/main/docker/app.yml:7",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3095,7 +3095,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/main/docker/app.yml:9",
+      "read_in": "src/main/java/io/github/jhipster/sample/JhipsterSampleApplicationApp.java:71",
       "required": false,
       "default_in": "src/main/resources/config/application-prod.yml:26",
       "set_in": [
@@ -3136,7 +3136,7 @@
         "prepares",
         "starts"
       ],
-      "read_in": "src/main/docker/postgresql.yml:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3146,7 +3146,7 @@
           "how": "literal"
         }
       ],
-      "what": "The authentication method of the local Postgres container."
+      "what": "The authentication method of the local Postgres container. The Postgres image reads it."
     },
     {
       "name": "JHIPSTER_SECURITY_AUTHENTICATION_JWT_BASE64_SECRET",
@@ -3312,7 +3312,7 @@
         "tests",
         "starts"
       ],
-      "read_in": ".github/workflows/github-actions.yml:11",
+      "read_in": "src/main/java/io/github/jhipster/sample/JhipsterSampleApplicationApp.java:71",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3322,7 +3322,7 @@
           "how": "literal"
         },
         {
-          "where": "dockerfile",
+          "where": "config",
           "at": "pom.xml:652",
           "how": "literal"
         }
@@ -3338,7 +3338,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/github-actions.yml:12",
+      "read_in": "src/main/java/io/github/jhipster/sample/JhipsterSampleApplicationApp.java:71",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3360,7 +3360,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/github-actions.yml:14",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3498,7 +3498,7 @@
       "default_in": ".devcontainer/Dockerfile:4",
       "set_in": [
         {
-          "where": "dockerfile",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:11",
           "how": "literal"
         }
@@ -3517,7 +3517,7 @@
       "default_in": ".devcontainer/Dockerfile:17",
       "set_in": [
         {
-          "where": "dockerfile",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:16",
           "how": "literal"
         },
@@ -3588,7 +3588,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/main/docker/monitoring.yml:22",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3607,7 +3607,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/main/docker/monitoring.yml:23",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3626,7 +3626,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/main/docker/monitoring.yml:24",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3645,7 +3645,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/main/docker/sonar.yml:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3664,7 +3664,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/main/docker/jhipster-control-center.yml:43",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3683,7 +3683,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/main/docker/jhipster-control-center.yml:46",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3693,7 +3693,7 @@
           "how": "literal"
         }
       ],
-      "what": "Where JHipster Control Center finds the application: port 8080 of the host."
+      "what": "Where JHipster Control Center finds the application: port 8080 of the host. Its image reads it."
     },
     {
       "name": "LOGGING_FILE_NAME",
@@ -3702,7 +3702,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/main/docker/jhipster-control-center.yml:47",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3712,7 +3712,29 @@
           "how": "literal"
         }
       ],
-      "what": "The log file of JHipster Control Center in its container."
+      "what": "The log file of JHipster Control Center in its container. Its image reads it."
+    },
+    {
+      "name": "JHI_DISABLE_WEBPACK_LOGS",
+      "secret": false,
+      "units": [
+        "jhipster-sample-application"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/github-actions.yml:13",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "By its name, silences the logs of webpack in the CI. No line of the project reads it, and the web app is built with esbuild (angular.json:21), not with webpack; whether an installed package reads it is not known."
     }
   ],
   "logins": [
@@ -3904,12 +3926,6 @@
       "unit": "jhipster-sample-application",
       "what": "e2e:cypress:record (package.json:44) records the outcome on Cypress Cloud",
       "why": "--record asks for a key of a Cypress Cloud account, which no file of the project names"
-    },
-    {
-      "class": "not_established",
-      "unit": null,
-      "what": "what JHI_DISABLE_WEBPACK_LOGS is for (github-actions.yml:13)",
-      "why": "no other tracked file names it (searched in the whole checkout) and the web app is built with esbuild (angular.json:21), not with webpack: whether an installed package reads it is not known"
     },
     {
       "class": "not_established",

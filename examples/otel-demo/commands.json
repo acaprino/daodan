@@ -8130,7 +8130,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:546",
+      "read_in": "src/product-catalog/main.go:112",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8140,7 +8140,7 @@
           "how": "literal"
         }
       ],
-      "what": "Path of the declarative OpenTelemetry configuration mounted in product-catalog."
+      "what": "Path of the declarative OpenTelemetry configuration mounted in product-catalog, which the otelconf library reads when the service creates its SDK."
     },
     {
       "name": "_JAVA_OPTIONS",
@@ -8259,7 +8259,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:107",
+      "read_in": "src/cart/src/Program.cs:24",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8269,7 +8269,7 @@
           "how": "reference"
         }
       ],
-      "what": "Port ASP.NET Core listens on in the cart service."
+      "what": "Port ASP.NET Core listens on in the cart service; the framework reads it when the program creates its web application builder."
     },
     {
       "name": "CART_ADDR",
@@ -8465,7 +8465,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:234",
+      "read_in": "src/email/email_server.rb:6",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8475,7 +8475,7 @@
           "how": "literal"
         }
       ],
-      "what": "Sinatra environment of the email service."
+      "what": "Sinatra environment of the email service; Sinatra reads it when the service loads it."
     },
     {
       "name": "ENVOY_ADDR",
@@ -8593,7 +8593,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:271",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8603,7 +8603,7 @@
           "how": "reference"
         }
       ],
-      "what": "Port the standalone Next.js server listens on."
+      "what": "Port the standalone Next.js server listens on; the server.js that Next.js generates in the build reads it."
     },
     {
       "name": "FRONTEND_ADDR",
@@ -10511,7 +10511,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.agent.yaml:45",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -10521,7 +10521,8 @@
           "how": "reference"
         }
       ],
-      "what": "The same key under the name the OpenAI client library reads. Compose always fills it from API_KEY, so with Compose only API_KEY has effect, although a comment of .env.override suggests this name."
+      "what": "The same key under the name the OpenAI client library looks for when it is given none. The agent always gives its client the value of API_KEY (src/agent/src/agents/llm.py:35), so nothing uses this one. Compose always fills it from API_KEY, so with Compose only API_KEY has effect, although a comment of .env.override suggests this name.",
+      "documented_in": ".env.override:19"
     },
     {
       "name": "USE_VCR",
@@ -10701,7 +10702,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "compose.tests.yaml:18",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -10711,7 +10712,7 @@
           "how": "reference"
         }
       ],
-      "what": "Base URL of the Cypress tests in the tests' container."
+      "what": "Base URL of the Cypress tests in the tests' container; Cypress reads it, over the baseUrl of cypress.config.ts."
     },
     {
       "name": "TEST_SCOPE",
@@ -10954,7 +10955,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/run-telemetry-tests.yml:163",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -10974,7 +10975,7 @@
           "how": "literal"
         }
       ],
-      "what": "Extra pytest options set by the CI job; the Makefile's docker run does not pass it into the tests' container."
+      "what": "Extra pytest options set by the CI jobs. pytest would read it, but the Makefile's docker run does not pass it into the tests' container, so nothing does."
     },
     {
       "name": "FRONTEND_PROXY_HOST",
@@ -11371,6 +11372,1303 @@
         ".github/workflows/checks.yml:163"
       ],
       "what": "Workspace path passed as the source of the telemetry schema mount for the validation container."
+    },
+    {
+      "name": "OTEL_EXPORTER_OTLP_INSECURE",
+      "secret": false,
+      "units": [
+        "src/agent",
+        "src/mcp",
+        "src/chatbot"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.agent.yaml:47",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.agent.yaml:86",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.agent.yaml:122",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Sends the telemetry to the collector without TLS. The OpenTelemetry SDK for Python reads it.",
+      "documented_in": [
+        "src/agent/README.md:79",
+        "src/mcp/README.md:57"
+      ]
+    },
+    {
+      "name": "OTEL_PYTHON_SDK_INTERNAL_METRICS_ENABLED",
+      "secret": false,
+      "units": [
+        "src/agent",
+        "src/mcp",
+        "src/chatbot",
+        "src/load-generator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.agent.yaml:52",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.agent.yaml:90",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.agent.yaml:123",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.yaml:451",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns on the metrics of the SDK about itself. The OpenTelemetry SDK for Python reads it."
+    },
+    {
+      "name": "OTEL_DOTNET_AUTO_TRACES_ENTITYFRAMEWORKCORE_INSTRUMENTATION_ENABLED",
+      "secret": false,
+      "units": [
+        "Accounting"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.full.yaml:34",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns off the traces of Entity Framework Core. The OpenTelemetry .NET auto-instrumentation reads it. At start the service only prints it, with every OTEL_, KAFKA_ and DOTNET_ variable (src/accounting/Program.cs:10)."
+    },
+    {
+      "name": "OTEL_DOTNET_AUTO_TRACES_ADDITIONAL_SOURCES",
+      "secret": false,
+      "units": [
+        "Accounting"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/accounting/Dockerfile:34",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Adds the activity source of the consumer to the traces. The OpenTelemetry .NET auto-instrumentation reads it. At start the service only prints it, with every OTEL_, KAFKA_ and DOTNET_ variable (src/accounting/Program.cs:10)."
+    },
+    {
+      "name": "OTEL_INSTRUMENTATION_KAFKA_EXPERIMENTAL_SPAN_ATTRIBUTES",
+      "secret": false,
+      "units": [
+        "src/fraud-detection"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.full.yaml:70",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Adds experimental attributes to the Kafka spans. The OpenTelemetry Java agent reads it."
+    },
+    {
+      "name": "OTEL_INSTRUMENTATION_MESSAGING_EXPERIMENTAL_RECEIVE_TELEMETRY_ENABLED",
+      "secret": false,
+      "units": [
+        "src/fraud-detection"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.full.yaml:71",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns on the telemetry of the receipt of messages. The OpenTelemetry Java agent reads it."
+    },
+    {
+      "name": "OTEL_EXPERIMENTAL_SDK_TELEMETRY_VERSION",
+      "secret": false,
+      "units": [
+        "src/ad",
+        "src/fraud-detection",
+        "src/recommendation"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.yaml:63",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.yaml:634",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.full.yaml:74",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.full.yaml:113",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns on the experimental metrics of the SDK about itself, for the self-observability dashboard of Grafana. The OpenTelemetry SDK for Java reads it, in the three services and in the Kafka container."
+    },
+    {
+      "name": "OTEL_LOGS_EXPORTER",
+      "secret": false,
+      "units": [
+        "src/ad"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.yaml:59",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Exports the logs over OTLP. The OpenTelemetry Java agent reads it."
+    },
+    {
+      "name": "OTEL_EXPORTER_OTLP_PROTOCOL",
+      "secret": false,
+      "units": [
+        "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+        "payment",
+        "shipping"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.yaml:145",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.yaml:494",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.yaml:675",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.yaml:711",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Protocol of the exported telemetry. The OpenTelemetry SDK for Node reads it in payment, and flagd reads it in its container. Checkout and shipping choose HTTP in their code (src/checkout/main.go:99, src/shipping/src/telemetry_conf.rs:46)."
+    },
+    {
+      "name": "OTEL_GO_X_OBSERVABILITY",
+      "secret": false,
+      "units": [
+        "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+        "github.com/opentelemetry/opentelemetry-demo/src/product-catalog"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.yaml:148",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.yaml:543",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns on the experimental metrics of the SDK about itself. The OpenTelemetry SDK for Go reads it."
+    },
+    {
+      "name": "OTEL_SEMCONV_STABILITY_OPT_IN",
+      "secret": false,
+      "units": [
+        "github.com/opentelemetry/opentelemetry-demo/src/product-catalog"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.yaml:547",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Chooses the stable names of the database attributes. The OpenTelemetry instrumentation libraries for Go read it."
+    },
+    {
+      "name": "OTEL_PHP_AUTOLOAD_ENABLED",
+      "secret": false,
+      "units": [
+        "openteletry-demo/quote"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.yaml:590",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Starts the SDK by itself when the program loads its classes. The OpenTelemetry SDK for PHP reads it."
+    },
+    {
+      "name": "OTEL_PHP_INTERNAL_METRICS_ENABLED",
+      "secret": false,
+      "units": [
+        "openteletry-demo/quote"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.yaml:592",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns on the metrics of the SDK about itself. The OpenTelemetry SDK for PHP reads it."
+    },
+    {
+      "name": "GOMEMLIMIT",
+      "secret": false,
+      "units": [
+        "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+        "github.com/opentelemetry/opentelemetry-demo/src/product-catalog"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.yaml:143",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.yaml:539",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.yaml:712",
+          "where": "compose",
+          "how": "literal"
+        },
+        {
+          "at": "compose.yaml:882",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Soft memory limit of a Go program. The Go runtime reads it, in the two services and in the flagd and collector containers."
+    },
+    {
+      "name": "PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION",
+      "secret": false,
+      "units": [
+        "src/load-generator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.yaml:452",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes protobuf use its implementation in Python. The protobuf library reads it."
+    },
+    {
+      "name": "JAVA_TOOL_OPTIONS",
+      "secret": false,
+      "units": [
+        "src/ad",
+        "src/fraud-detection",
+        "src/recommendation"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ad/Dockerfile:29",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "src/fraud-detection/Dockerfile:22",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "src/recommendation/Dockerfile:25",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Options of the JVM: the memory limit, and in ad and fraud-detection the OpenTelemetry Java agent. The JVM reads it."
+    },
+    {
+      "name": "NODE_OPTIONS",
+      "secret": false,
+      "units": [
+        "frontend",
+        "payment"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/payment/Dockerfile:40",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "src/frontend/package.json:6",
+          "where": "script",
+          "how": "literal"
+        }
+      ],
+      "what": "Loads the OpenTelemetry instrumentation before the program: in the payment image and in the dev script of the frontend. Node reads it."
+    },
+    {
+      "name": "PLAYWRIGHT_BROWSERS_PATH",
+      "secret": false,
+      "units": [
+        "src/load-generator"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/load-generator/Dockerfile:18",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder where the image installs Chromium and where the load generator finds it. Playwright reads it."
+    },
+    {
+      "name": "PYTHONDONTWRITEBYTECODE",
+      "secret": false,
+      "units": [
+        "src/agent",
+        "src/chatbot",
+        "src/mcp"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/agent/Dockerfile:6",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "src/chatbot/Dockerfile:6",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "src/mcp/Dockerfile:6",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps Python from writing compiled files. Python reads it."
+    },
+    {
+      "name": "PYTHONUNBUFFERED",
+      "secret": false,
+      "units": [
+        "src/agent",
+        "src/chatbot",
+        "src/mcp"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/agent/Dockerfile:7",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "src/chatbot/Dockerfile:7",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "src/mcp/Dockerfile:7",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes Python write its output at once. Python reads it."
+    },
+    {
+      "name": "DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE",
+      "secret": false,
+      "units": [
+        "cart"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/cart/src/Dockerfile:51",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps the .NET host from watching its configuration files. The .NET host reads it."
+    },
+    {
+      "name": "LANG",
+      "secret": false,
+      "units": [
+        "flagd_ui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/flagd-ui/Dockerfile:96",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Locale of the Flagd UI image, in UTF-8. The Erlang runtime and the C library read the locale of the system."
+    },
+    {
+      "name": "LANGUAGE",
+      "secret": false,
+      "units": [
+        "flagd_ui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/flagd-ui/Dockerfile:97",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Order of the languages of the messages of the Flagd UI image, in UTF-8. The Erlang runtime and the C library read the locale of the system."
+    },
+    {
+      "name": "LC_ALL",
+      "secret": false,
+      "units": [
+        "flagd_ui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/flagd-ui/Dockerfile:98",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Locale that wins over LANG of the Flagd UI image, in UTF-8. The Erlang runtime and the C library read the locale of the system."
+    },
+    {
+      "name": "KAFKA_ADVERTISED_LISTENERS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.full.yaml:105",
+          "where": "compose",
+          "how": "reference"
+        }
+      ],
+      "what": "Address the broker gives to its clients. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_LISTENERS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.full.yaml:106",
+          "where": "compose",
+          "how": "reference"
+        }
+      ],
+      "what": "Addresses on which the broker and its controller listen. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_CONTROLLER_QUORUM_VOTERS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.full.yaml:107",
+          "where": "compose",
+          "how": "reference"
+        }
+      ],
+      "what": "The one controller of the cluster, with its address. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_HEAP_OPTS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.full.yaml:114",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Memory of the JVM of Kafka. The start scripts of Kafka read it."
+    },
+    {
+      "name": "KAFKA_CONTROLLER_LISTENER_NAMES",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:14",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the listener of the controller. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_LISTENER_SECURITY_PROTOCOL_MAP",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:15",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Security protocol of each listener: none has TLS. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:16",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Wait before the first assignment of a group of consumers. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_PROCESS_ROLES",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:17",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes the one process both controller and broker. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_NODE_ID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:18",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Number of the node in the cluster. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_METADATA_LOG_SEGMENT_MS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:19",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Age at which a segment of the metadata log is closed. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_METADATA_MAX_RETENTION_MS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:20",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Age at which the old metadata is deleted. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_METADATA_LOG_MAX_RECORD_BYTES_BETWEEN_SNAPSHOTS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:21",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Size of the metadata log between two snapshots. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_AUTO_CREATE_TOPICS_ENABLE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:22",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Creates a topic at its first use. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:23",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Copies of the topic of the offsets: one, as there is one broker. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:24",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Copies of the topic of the transactions: one, as there is one broker. The Kafka image reads it."
+    },
+    {
+      "name": "KAFKA_OPTS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:25",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Options of the JVM of Kafka: the OpenTelemetry Java agent and its metrics of the broker. The start scripts of Kafka read it."
+    },
+    {
+      "name": "CLUSTER_ID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/kafka/Dockerfile:26",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Identifier of the Kafka cluster, for the format of its storage. The Kafka image reads it."
+    },
+    {
+      "name": "GF_INSTALL_PLUGINS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.observability.yaml:52",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Plugin that Grafana installs at its start, the data source of OpenSearch. The Grafana image reads it."
+    },
+    {
+      "name": "OPENSEARCH_JAVA_OPTS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.observability.yaml:112",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Memory of the JVM of OpenSearch. The OpenSearch image reads it."
+    },
+    {
+      "name": "DISABLE_INSTALL_DEMO_CONFIG",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.observability.yaml:113",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps OpenSearch from installing the demo configuration of its security plugin. The OpenSearch image reads it."
+    },
+    {
+      "name": "DISABLE_SECURITY_PLUGIN",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.observability.yaml:114",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns off the security plugin of OpenSearch, so that it answers without TLS and without a login. The OpenSearch image reads it."
+    },
+    {
+      "name": "BASE_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "compose.profiling.yaml:37",
+          "where": "compose",
+          "how": "literal"
+        }
+      ],
+      "what": "Path under which Firepit serves its pages behind the proxy. The Firepit image reads it."
+    },
+    {
+      "name": "SOME_APP_SSL_KEY_PATH",
+      "secret": false,
+      "units": [
+        "flagd_ui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a TLS key. Named only by a sample in a comment of the Phoenix configuration; nothing reads it.",
+      "documented_in": "src/flagd-ui/config/runtime.exs:78"
+    },
+    {
+      "name": "SOME_APP_SSL_CERT_PATH",
+      "secret": false,
+      "units": [
+        "flagd_ui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a TLS certificate. Named only by a sample in a comment of the Phoenix configuration; nothing reads it.",
+      "documented_in": "src/flagd-ui/config/runtime.exs:79"
+    },
+    {
+      "name": "MAILGUN_API_KEY",
+      "secret": true,
+      "units": [
+        "flagd_ui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "API key of Mailgun. Named only by a sample in a comment of the Phoenix configuration; nothing reads it.",
+      "documented_in": "src/flagd-ui/config/runtime.exs:108"
+    },
+    {
+      "name": "MAILGUN_DOMAIN",
+      "secret": false,
+      "units": [
+        "flagd_ui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Domain of Mailgun. Named only by a sample in a comment of the Phoenix configuration; nothing reads it.",
+      "documented_in": "src/flagd-ui/config/runtime.exs:109"
+    },
+    {
+      "name": "FEATURE_FLAG_GRPC_SERVICE_ADDR",
+      "secret": false,
+      "units": [
+        "src/ad"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/ad/README.md:23",
+          "where": "docs",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of a feature flag service, which the page of the ad service sets before it starts it. Nothing reads it."
+    },
+    {
+      "name": "POSTGRES_DOCKERFILE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env:169",
+          "where": "env file",
+          "how": "literal"
+        }
+      ],
+      "what": "Path of a Dockerfile for PostgreSQL. Nothing reads it, and the file it names, src/postgresql/Dockerfile, does not exist."
+    },
+    {
+      "name": "AGENT_ADDR",
+      "secret": false,
+      "units": [
+        "src/agent"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env:214",
+          "where": "env file",
+          "how": "reference"
+        }
+      ],
+      "what": "Address of the agent, from its host and port. Nothing reads it."
+    },
+    {
+      "name": "KAFKA_PORT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": ".env:155",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".env:153",
+          "where": "env file",
+          "how": "literal"
+        }
+      ],
+      "what": "Port of Kafka. Docker Compose uses it only inside .env, to build KAFKA_ADDR."
+    },
+    {
+      "name": "CGO_ENABLED",
+      "secret": false,
+      "units": [
+        "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+        "github.com/opentelemetry/opentelemetry-demo/src/product-catalog"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/checkout/Dockerfile:20",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "src/product-catalog/Dockerfile:19",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns cgo off, so that the Go service is one static program. The go command reads it."
+    },
+    {
+      "name": "GOOS",
+      "secret": false,
+      "units": [
+        "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+        "github.com/opentelemetry/opentelemetry-demo/src/product-catalog"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/checkout/Dockerfile:20",
+          "where": "dockerfile",
+          "how": "literal"
+        },
+        {
+          "at": "src/product-catalog/Dockerfile:19",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "System the Go services are built for, Linux. The go command reads it."
+    },
+    {
+      "name": "GO111MODULE",
+      "secret": false,
+      "units": [
+        "github.com/opentelemetry/opentelemetry-demo/src/product-catalog"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/product-catalog/Dockerfile:19",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns Go modules on for the build of the image. The go command reads it."
+    },
+    {
+      "name": "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER",
+      "secret": false,
+      "units": [
+        "shipping"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "src/shipping/Dockerfile:27",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ],
+      "what": "Linker for the ARM64 build of the image on another machine. Cargo reads it."
     }
   ],
   "logins": [
@@ -11538,20 +12836,14 @@
     {
       "class": "environment_file",
       "unit": null,
-      "what": "The tracked .env sets 145 variables, .env.override none, and src/react-native-app/.env one. set_in names the file without a line, and a port that only .env sets is cited at the Compose or Dockerfile line that passes it.",
-      "why": "The three are environment files and not templates, and this corpus never cites a line of such a file."
+      "what": "The tracked .env sets 145 variables, .env.override none, and src/react-native-app/.env one. set_in cites each at its line of the file.",
+      "why": "The three are environment files and not templates."
     },
     {
       "class": "not_established",
       "unit": null,
-      "what": "KAFKA_PORT, POSTGRES_DOCKERFILE and AGENT_ADDR are names of .env that are not in environment. KAFKA_PORT is used only inside .env, to build KAFKA_ADDR; POSTGRES_DOCKERFILE names src/postgresql/Dockerfile, which does not exist; AGENT_ADDR has no reader.",
-      "why": "A search of every tracked file finds the three names only in .env."
-    },
-    {
-      "class": "not_established",
-      "unit": null,
-      "what": "These variables are not listed in environment. Set only for third-party software: the OTEL_* of the SDKs and agents that no file of the project reads, KAFKA_* and CLUSTER_ID of the Kafka image, GF_INSTALL_PLUGINS, OPENSEARCH_JAVA_OPTS, DISABLE_INSTALL_DEMO_CONFIG, DISABLE_SECURITY_PLUGIN, BASE_PATH of Firepit, GOMEMLIMIT, JAVA_TOOL_OPTIONS, NODE_OPTIONS, PLAYWRIGHT_BROWSERS_PATH, PYTHONDONTWRITEBYTECODE, PYTHONUNBUFFERED, PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION (compose.yaml:452), DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE and the locale variables. Internal to the build tools: the variables of one workflow step, the GITHUB_* of the runner other than GITHUB_TOKEN, the lists DOCKER_COMPOSE_FILES* and DOCKER_COMPOSE_ENV of the Makefile, FILENAME (Makefile:56) and the VERSION that make chlog-update takes (Makefile:167), which is not the VERSION of currency. Named only in comments or in documentation: SOME_APP_SSL_KEY_PATH, SOME_APP_SSL_CERT_PATH, MAILGUN_API_KEY and MAILGUN_DOMAIN (src/flagd-ui/config/runtime.exs:78, 79, 108, 109), and FEATURE_FLAG_GRPC_SERVICE_ADDR (src/ad/README.md:23).",
-      "why": "No code of the project reads them. The first group has its values where it is set, the second is filled by the tool that uses it, and a search finds no reader for the third."
+      "what": "These variables are not listed in environment. Internal to the build tools: the variables of one workflow step, the GITHUB_* of the runner other than GITHUB_TOKEN, the lists DOCKER_COMPOSE_FILES* and DOCKER_COMPOSE_ENV of the Makefile, FILENAME (Makefile:56) and the VERSION that make chlog-update takes (Makefile:167), which is not the VERSION of currency.",
+      "why": "No code of the project reads them: each is filled by the tool that uses it."
     },
     {
       "class": "secret_in_source",

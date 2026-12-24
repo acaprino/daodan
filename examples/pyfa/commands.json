@@ -2163,9 +2163,7 @@
       "what": "Makes the AppImage tool extract itself and run, so that the job does not depend on FUSE.",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/build.yml:74"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "pyfa"
@@ -2212,9 +2210,7 @@
       "what": "Makes uv use its own Python builds, which target older macOS versions than those of Homebrew.",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/build.yml:178"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "pyfa"
@@ -2235,11 +2231,7 @@
       "what": "Token of the workflow, with write access to the contents, used by gh to create or fill the draft release.",
       "secret": true,
       "required": true,
-      "read_in": [
-        ".github/workflows/build.yml:255",
-        ".github/workflows/build.yml:261",
-        ".github/workflows/build.yml:263"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "pyfa"
@@ -2356,12 +2348,10 @@
     },
     {
       "name": "DEBIAN_FRONTEND",
-      "what": "Makes the installation of the system packages ask no question.",
+      "what": "Makes the installation of the system packages ask no question; debconf reads it.",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/build.yml:41"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "pyfa"
@@ -2379,13 +2369,10 @@
     },
     {
       "name": "PYTHONHOME",
-      "what": "Home of the Python in the AppImage, while its packages are installed and when it runs.",
+      "what": "Home of the Python in the AppImage, while its packages are installed and when it runs; Python reads it.",
       "secret": false,
       "required": false,
-      "read_in": [
-        "dist_assets/linux/AppImageBuilder.yml:52",
-        "dist_assets/linux/AppImageBuilder.yml:12"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "pyfa"
@@ -2461,12 +2448,10 @@
     },
     {
       "name": "SSL_CERT_FILE",
-      "what": "Certificate bundle of the AppImage, from certifi.",
+      "what": "Certificate bundle of the AppImage, from certifi; OpenSSL reads it, under the ssl module of Python.",
       "secret": false,
       "required": false,
-      "read_in": [
-        "dist_assets/linux/AppImageBuilder.yml:12"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "pyfa"
@@ -2510,9 +2495,7 @@
       "what": "Font cache folder of matplotlib. The frozen program points it at the save folder, so that the cache survives between launches.",
       "secret": false,
       "required": false,
-      "read_in": [
-        "config.py:168"
-      ],
+      "read_in": "graphs/mpl_fonts.py:33",
       "default_in": null,
       "units": [
         "pyfa"
@@ -2522,7 +2505,7 @@
       ],
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "how": "reference",
           "at": "config.py:168"
         }

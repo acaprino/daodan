@@ -1299,7 +1299,10 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/ci.yaml:180",
+      "read_in": [
+        "src/tests/cases/raw_mode.rs:64",
+        "src/display/components/display_bandwidth.rs:127"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1323,10 +1326,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".github/workflows/ci.yaml:59",
-        ".github/workflows/release.yaml:49"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1342,7 +1342,7 @@
         }
       ],
       "feature": "panic backtraces in CI logs",
-      "what": "Enables Rust stack backtraces on panics in CI test and release jobs."
+      "what": "Enables Rust stack backtraces on panics in CI test and release jobs. The Rust standard library reads it."
     },
     {
       "name": "RUSTFLAGS",
@@ -1354,7 +1354,7 @@
         "builds",
         "release"
       ],
-      "read_in": ".github/workflows/release.yaml:125",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1365,7 +1365,7 @@
         }
       ],
       "feature": "stripping debug symbols in release builds",
-      "what": "Passes -C strip=symbols to rustc during release builds."
+      "what": "Passes -C strip=symbols to rustc during release builds. Cargo reads it."
     },
     {
       "name": "SCCACHE_GHA_ENABLED",
@@ -1377,7 +1377,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yaml:56",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1388,7 +1388,7 @@
         }
       ],
       "feature": "GitHub Actions sccache backend",
-      "what": "Enables sccache GitHub Actions caching on native cargo CI jobs."
+      "what": "Enables sccache GitHub Actions caching on native cargo CI jobs. sccache reads it."
     },
     {
       "name": "RUSTC_WRAPPER",
@@ -1400,7 +1400,7 @@
         "tests",
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yaml:57",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1411,7 +1411,7 @@
         }
       ],
       "feature": "sccache build caching in CI",
-      "what": "Sets sccache as Cargo's rustc wrapper on non-cross CI jobs."
+      "what": "Sets sccache as Cargo's rustc wrapper on non-cross CI jobs. Cargo reads it."
     },
     {
       "name": "NPCAP_OEM_URL",

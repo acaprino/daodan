@@ -1358,6 +1358,11 @@
           "where": "docs",
           "at": "FAQ.md:458",
           "how": "literal"
+        },
+        {
+          "at": "tests/feature.rs:332",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "File path to a ripgrep rc file whose non-comment lines are prepended to CLI arguments unless --no-config is passed."
@@ -1376,7 +1381,13 @@
       "required": false,
       "feature": "default worker thread count",
       "default_in": "crates/core/flags/hiargs.rs:1367",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/feature.rs:624",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Default number of search threads used when -j/--threads is not explicitly specified."
     },
     {
@@ -1654,10 +1665,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".github/workflows/release.yml:76",
-        ".github/workflows/release.yml:315"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "static PCRE2 C library linking",
       "default_in": null,
@@ -1678,7 +1686,7 @@
           "how": "literal"
         }
       ],
-      "what": "Forces pcre2-sys to build and statically link PCRE2 instead of dynamically linking a system library."
+      "what": "Forces pcre2-sys to build and statically link PCRE2 instead of dynamically linking a system library. The build script of pcre2-sys reads it."
     },
     {
       "name": "RUST_BACKTRACE",
@@ -1691,10 +1699,7 @@
         "builds",
         "release"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:48",
-        ".github/workflows/release.yml:74"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "Rust panic backtraces in CI",
       "default_in": null,
@@ -1715,7 +1720,7 @@
           "how": "literal"
         }
       ],
-      "what": "Enables Rust panic backtraces during CI test and release builds."
+      "what": "Enables Rust panic backtraces during CI test and release builds. The Rust runtime reads it."
     },
     {
       "name": "RUSTDOCFLAGS",
@@ -1726,7 +1731,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/ci.yml:252",
+      "read_in": null,
       "required": false,
       "feature": "strict rustdoc warnings in CI",
       "default_in": null,
@@ -1737,7 +1742,7 @@
           "how": "literal"
         }
       ],
-      "what": "Passes -D warnings to rustdoc in the CI documentation check job."
+      "what": "Passes -D warnings to rustdoc in the CI documentation check job. cargo reads it."
     },
     {
       "name": "TARGET_DIR",
@@ -1800,7 +1805,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish.yml:22",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1810,7 +1815,7 @@
           "how": "reference"
         }
       ],
-      "what": "Short-lived OIDC token minted by rust-lang/crates-io-auth-action to publish crates to crates.io."
+      "what": "Short-lived OIDC token minted by rust-lang/crates-io-auth-action to publish crates to crates.io. cargo publish reads it."
     },
     {
       "name": "GITHUB_TOKEN",

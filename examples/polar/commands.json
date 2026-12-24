@@ -7479,6 +7479,36 @@
           "where": "deployment",
           "at": "terraform/test/vercel-services.tf:107",
           "how": "literal"
+        },
+        {
+          "at": "server/benchmarks/conftest.py:3",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/scripts/generate_openapi.py:42",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "server/tests/conftest.py:3",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/tests/invoice/test_renderer.py:16",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/tests/observability/observability/conftest.py:15",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/tests/worker/conftest.py:14",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Environment, which also chooses the file of values."
@@ -9578,6 +9608,11 @@
           "where": "dockerfile",
           "at": "server/Dockerfile:183",
           "how": "literal"
+        },
+        {
+          "at": "server/tests/invoice/test_renderer.py:17",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Path of the e-mail renderer; the file must exist."
@@ -12675,7 +12710,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/pyproject.toml:111",
+      "read_in": "server/polar/oauth2/requests.py:72",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -12693,9 +12728,14 @@
           "where": "compose",
           "at": "dev/docker/docker-compose.dev.yml:64",
           "how": "literal"
+        },
+        {
+          "at": "server/tests/oauth2/conftest.py:40",
+          "where": "test",
+          "how": "literal"
         }
       ],
-      "what": "Lets the OAuth library work without HTTPS; the library reads it."
+      "what": "Lets the OAuth library work without HTTPS; Authlib reads it when the server builds an OAuth request."
     },
     {
       "name": "RELEASE_VERSION",
@@ -12794,7 +12834,38 @@
       "read_in": "server/polar/observability/checkout_metrics.py:20",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "server/polar/observability/metrics.py:9",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "server/tests/invoice/test_renderer.py:41",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/tests/invoice/test_renderer.py:57",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/tests/observability/observability/conftest.py:22",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/tests/observability/observability/test_http_middleware.py:21",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/tests/worker/conftest.py:21",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Folder of the metrics shared by the processes."
     },
     {
@@ -13482,6 +13553,11 @@
           "where": "deployment",
           "at": "terraform/test/vercel.tf:50",
           "how": "literal"
+        },
+        {
+          "at": "clients/apps/web/next.config.mjs:18",
+          "where": "config",
+          "how": "variable"
         }
       ],
       "what": "Address of the web app."
@@ -14373,6 +14449,11 @@
           "where": "deployment",
           "at": "terraform/production/vercel.tf:99",
           "how": "secret"
+        },
+        {
+          "at": "clients/apps/web/src/utils/attio.test.ts:47",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Key of Attio."
@@ -14746,7 +14827,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "clients/apps/app/package.json:23",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -14958,7 +15039,10 @@
         "starts",
         "release"
       ],
-      "read_in": ".github/workflows/test_client.yaml:200",
+      "read_in": [
+        "clients/packages/cli/src/services/telemetry.ts:18",
+        "clients/packages/cli/src/services/telemetry.ts:62"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -15010,7 +15094,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "clients/adapters/better-auth/example/.env.template:1",
+      "read_in": "clients/adapters/better-auth/example/src/lib/auth.ts:7",
       "required": true,
       "default_in": null,
       "set_in": [
@@ -15031,7 +15115,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "clients/adapters/better-auth/example/.env.template:2",
+      "read_in": "clients/adapters/better-auth/example/src/lib/auth.ts:7",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -15098,7 +15182,48 @@
       "read_in": "sdk/generator/python/template/polar/metering/__init__.py:454",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "sdk/generator/python/template/tests/metering/test_metering.py:90",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "sdk/generator/python/template/tests/metering/test_metering.py:97",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "sdk/generator/typescript/template/src/metering/client.test.ts:404",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "sdk/generator/typescript/template/src/metering/client.test.ts:414",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "sdk/python/tests/metering/test_metering.py:90",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "sdk/python/tests/metering/test_metering.py:97",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "sdk/typescript/src/metering/client.test.ts:402",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "sdk/typescript/src/metering/client.test.ts:412",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Redis of the metering helpers of the SDK."
     },
     {
@@ -15110,7 +15235,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "infra/tailscale/render.yaml:7",
+      "read_in": "infra/tailscale/run-tailscale.sh:11",
       "required": true,
       "default_in": null,
       "set_in": [
@@ -15151,7 +15276,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "infra/tailscale/render.yaml:9",
+      "read_in": [
+        "infra/tailscale/run-tailscale.sh:6",
+        "infra/tailscale/run-tailscale.sh:11"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -15181,7 +15309,7 @@
         "tests",
         "starts"
       ],
-      "read_in": "server/docker-compose.yml:16",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -15206,7 +15334,7 @@
           "how": "literal"
         }
       ],
-      "what": "User the Postgres image creates."
+      "what": "User the Postgres image creates; the image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -15216,7 +15344,7 @@
         "tests",
         "starts"
       ],
-      "read_in": "server/docker-compose.yml:17",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -15241,7 +15369,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password the Postgres image sets."
+      "what": "Password the Postgres image sets; the image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -15251,7 +15379,7 @@
         "tests",
         "starts"
       ],
-      "read_in": "server/docker-compose.yml:18",
+      "read_in": "server/init-readonly-user.sql:7",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -15285,7 +15413,11 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/docker-compose.yml:50",
+      "read_in": [
+        "server/.minio/configure.sh:3",
+        "server/.minio/local.sh:6",
+        "dev/cli/commands/docker.py:533"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -15319,7 +15451,11 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/docker-compose.yml:51",
+      "read_in": [
+        "server/.minio/configure.sh:3",
+        "server/.minio/local.sh:6",
+        "dev/cli/commands/docker.py:533"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -15353,7 +15489,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/docker-compose.yml:103",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -15368,7 +15504,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the local Grafana."
+      "what": "Password of the local Grafana; the image reads it."
     },
     {
       "name": "WEB_CONCURRENCY",
@@ -15380,7 +15516,7 @@
         "starts",
         "release"
       ],
-      "read_in": "terraform/modules/render_service/main.tf:220",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -15402,7 +15538,7 @@
         "starts",
         "release"
       ],
-      "read_in": "terraform/modules/render_service/main.tf:221",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -15671,7 +15807,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/modules/render_service/main.tf:144",
+      "read_in": [
+        "server/polar/kit/db/postgres.py:75",
+        "server/polar/kit/db/postgres.py:107"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -15707,7 +15846,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/modules/render_service/main.tf:147",
+      "read_in": [
+        "server/polar/kit/db/postgres.py:75",
+        "server/polar/kit/db/postgres.py:107"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -15743,15 +15885,13 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/modules/render_service/variables.tf:180",
+      "read_in": [
+        "server/polar/integrations/aws/s3/client.py:19",
+        "server/polar/worker/_sqs.py:82"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
-        {
-          "where": "deployment",
-          "at": "terraform/modules/render_service/variables.tf:180",
-          "how": "reference"
-        },
         {
           "where": "deployment",
           "at": "terraform/modules/backend_environment/main.tf:132",
@@ -17276,7 +17416,7 @@
         "prepares",
         "release"
       ],
-      "read_in": "server/scripts/tinybird.py:28",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -17284,9 +17424,14 @@
           "where": "ci",
           "at": ".github/workflows/test_server.yaml:160",
           "how": "literal"
+        },
+        {
+          "at": "server/scripts/tinybird.py:28",
+          "where": "script",
+          "how": "reference"
         }
       ],
-      "what": "Address of Tinybird for its CLI; the deployment script fills it from POLAR_TINYBIRD_API_URL."
+      "what": "Address of Tinybird, read by its CLI (tb); the deployment script fills it from POLAR_TINYBIRD_API_URL."
     },
     {
       "name": "TB_ADMIN_TOKEN",
@@ -17299,17 +17444,22 @@
         "prepares",
         "release"
       ],
-      "read_in": "server/scripts/tinybird.py:26",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "where": "ci",
           "at": ".github/workflows/test_server.yaml:161",
+          "how": "variable"
+        },
+        {
+          "at": "server/scripts/tinybird.py:26",
+          "where": "script",
           "how": "reference"
         }
       ],
-      "what": "Token of the Tinybird CLI; the deployment script fills it from POLAR_TINYBIRD_API_TOKEN."
+      "what": "Token of Tinybird that the deployment script fills from POLAR_TINYBIRD_API_TOKEN and the CI job from the local Tinybird container. Nothing reads it: the Tinybird CLI (tb) takes its token from TB_TOKEN."
     },
     {
       "name": "PYTHONTZPATH",
@@ -17320,11 +17470,17 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "server/scripts/generate_openapi.py:8",
+      "read_in": null,
       "required": false,
       "default_in": "server/scripts/generate_openapi.py:8",
-      "set_in": [],
-      "what": "Emptied by the script that writes the OpenAPI document, so that Python uses its own time zones."
+      "set_in": [
+        {
+          "at": "server/scripts/generate_openapi.py:8",
+          "where": "script",
+          "how": "empty"
+        }
+      ],
+      "what": "Emptied by the script that writes the OpenAPI document, so that Python, whose zoneinfo module reads it, uses its own time zones and not those of the system."
     },
     {
       "name": "PYTHON_BASIC_REPL",
@@ -17618,7 +17774,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/docker-compose.yml:102",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -17644,7 +17800,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/docker-compose.yml:104",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -17671,7 +17827,7 @@
         "tests",
         "starts"
       ],
-      "read_in": "server/docker-compose.yml:116",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -17708,7 +17864,7 @@
         "tests",
         "starts"
       ],
-      "read_in": "server/docker-compose.yml:117",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -17745,7 +17901,7 @@
         "tests",
         "starts"
       ],
-      "read_in": "server/docker-compose.yml:118",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -17781,7 +17937,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/docker-compose.yml:135",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -17802,7 +17958,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "dev/docker/docker-compose.dev.yml:142",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -17844,7 +18000,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "dev/secrets.env.template:12",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -17854,7 +18010,7 @@
           "how": "empty"
         }
       ],
-      "what": "Identifier of the GitHub App in the shared file of the developer; no setting of the server has this name."
+      "what": "Identifier of the GitHub App in the shared file of the developer; no setting of the server has this name, and nothing else reads it."
     },
     {
       "name": "POLAR_GITHUB_APP_WEBHOOK_SECRET",
@@ -17865,7 +18021,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "dev/secrets.env.template:11",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -17875,7 +18031,7 @@
           "how": "empty"
         }
       ],
-      "what": "Webhook secret of the GitHub App in the shared file of the developer; no setting of the server has this name."
+      "what": "Webhook secret of the GitHub App in the shared file of the developer; no setting of the server has this name, and nothing else reads it."
     },
     {
       "name": "POLAR_GITHUB_APP_PRIVATE_KEY",
@@ -17886,7 +18042,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "dev/secrets.env.template:13",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -17896,7 +18052,7 @@
           "how": "empty"
         }
       ],
-      "what": "Private key of the GitHub App in the shared file of the developer; no setting of the server has this name."
+      "what": "Private key of the GitHub App in the shared file of the developer; no setting of the server has this name, and nothing else reads it."
     },
     {
       "name": "DO_NOT_TRACK",
@@ -18089,7 +18245,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/modules/vercel/main.tf:53",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -18115,7 +18271,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/production/vercel.tf:91",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -18146,7 +18302,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/production/vercel.tf:92",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -18167,7 +18323,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/production/vercel.tf:93",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -18188,7 +18344,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/production/vercel.tf:95",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -18209,7 +18365,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/modules/vercel/main.tf:60",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -18236,7 +18392,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "vercel.toml:100",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -18257,7 +18413,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "vercel.toml:103",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -18278,7 +18434,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/test/vercel-services.tf:281",
+      "read_in": [
+        "server/polar/integrations/aws/s3/client.py:19",
+        "server/polar/worker/_sqs.py:82"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -18299,7 +18458,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/test/vercel-services.tf:284",
+      "read_in": [
+        "server/polar/integrations/aws/s3/client.py:19",
+        "server/polar/worker/_sqs.py:82"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -18353,7 +18515,13 @@
       "read_in": "clients/packages/cli/src/services/config.ts:34",
       "required": false,
       "default_in": "clients/packages/cli/src/services/config.ts:34",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "clients/packages/cli/src/services/config.test.ts:24",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Folder of the settings of the CLI on Windows."
     },
     {
@@ -18368,7 +18536,13 @@
       "read_in": "clients/packages/cli/src/services/config.ts:35",
       "required": false,
       "default_in": "clients/packages/cli/src/services/config.ts:35",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "clients/packages/cli/src/services/config.test.ts:23",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Folder of the settings of the CLI elsewhere."
     },
     {
@@ -18707,7 +18881,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/deploy.yml:544",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -18749,7 +18923,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/modules/render_service/backoffice.tf:92",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -18770,7 +18944,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/modules/render_service/backoffice.tf:99",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -18791,7 +18965,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/modules/render_service/backoffice.tf:100",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -18812,7 +18986,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/modules/render_service/backoffice.tf:101",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -18833,7 +19007,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/modules/render_service/backoffice.tf:102",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -18854,7 +19028,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/modules/render_service/backoffice.tf:103",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -18875,7 +19049,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/modules/render_service/backoffice.tf:104",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -18896,7 +19070,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/modules/render_service/backoffice.tf:105",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -18917,7 +19091,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/modules/render_service/backoffice.tf:106",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -18989,7 +19163,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/modules/planetscale_metrics/main.tf:96",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -18999,7 +19173,7 @@
           "how": "reference"
         }
       ],
-      "what": "Versions of the secrets, so that a new one starts the collector again."
+      "what": "Versions of the secrets, so that a new one starts the collector again; no program reads it."
     },
     {
       "name": "PLANETSCALE_METRICS_TOKEN",
@@ -19213,7 +19387,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/global/aws.tf:51",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -19234,7 +19408,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/global/aws.tf:63",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -19244,7 +19418,7 @@
           "how": "reference"
         }
       ],
-      "what": "AWS role of the runs of HCP Terraform."
+      "what": "AWS role of the runs of HCP Terraform; HCP Terraform reads it."
     },
     {
       "name": "RENDER_API_KEY",
@@ -19255,7 +19429,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/global/main.tf:118",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -19265,7 +19439,7 @@
           "how": "secret"
         }
       ],
-      "what": "Key of the Render provider of Terraform."
+      "what": "Key of the Render provider of Terraform, which reads it."
     },
     {
       "name": "RENDER_OWNER_ID",
@@ -19276,7 +19450,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/global/main.tf:130",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -19286,7 +19460,7 @@
           "how": "literal"
         }
       ],
-      "what": "Owner on Render for the provider of Terraform."
+      "what": "Owner on Render for the provider of Terraform, which reads it."
     },
     {
       "name": "VERCEL_API_TOKEN",
@@ -19297,7 +19471,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "terraform/global/main.tf:174",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -19307,7 +19481,7 @@
           "how": "secret"
         }
       ],
-      "what": "Token of the Vercel provider of Terraform."
+      "what": "Token of the Vercel provider of Terraform, which reads it."
     },
     {
       "name": "TFE_HOST",
@@ -19342,7 +19516,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/terraform_drift.yaml:19",
+      "read_in": ".github/workflows/terraform_drift.yaml:21",
       "required": true,
       "default_in": null,
       "set_in": [
@@ -19366,7 +19540,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/terraform_drift.yaml:44",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -19594,6 +19768,16 @@
           "where": "ci",
           "at": ".github/workflows/deploy-notify.yml:31",
           "how": "variable"
+        },
+        {
+          "at": ".github/scripts/deploy-notify/progress.test.mjs:7",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": ".github/scripts/deploy-notify/slack.test.mjs:6",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Slack channel of the deployment notices."
@@ -19613,6 +19797,11 @@
           "where": "ci",
           "at": ".github/workflows/deploy-notify.yml:33",
           "how": "variable"
+        },
+        {
+          "at": ".github/scripts/deploy-notify/slack.test.mjs:7",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Slack users of the authors named in a deployment notice."
@@ -19624,7 +19813,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release_cli.yml:278",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -19704,7 +19893,7 @@
           "how": "secret"
         }
       ],
-      "what": "Token of the GitHub CLI in the workflows."
+      "what": "Token of the GitHub CLI in the workflows; gh reads it."
     },
     {
       "name": "GH_REPO",
@@ -19715,7 +19904,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release_cli.yml:279",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -19735,7 +19924,7 @@
           "how": "reference"
         }
       ],
-      "what": "Repository of the GitHub CLI in the release workflows."
+      "what": "Repository of the GitHub CLI in the release workflows; gh reads it."
     },
     {
       "name": "EMERGENCY_MERGE_APP_ID",
@@ -20014,7 +20203,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/docker-compose.yml:136",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -20035,7 +20224,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/docker-compose.yml:137",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -20140,7 +20329,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/benchmark.yaml:68",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -20161,7 +20350,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/benchmark.yaml:70",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -20180,7 +20369,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/agentic-review.yml:65",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -20190,7 +20379,7 @@
           "how": "literal"
         }
       ],
-      "what": "Address of the model of the scheduled review of the dashboards."
+      "what": "Address of the model of the scheduled review of the dashboards; Claude Code, which the action runs, reads it."
     },
     {
       "name": "POSTHOG_AGENTIC_REVIEW_API_KEY",
@@ -20486,8 +20675,142 @@
       ],
       "required": false,
       "default_in": "dev/cli/up_steps/02_setup_node.py:83",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "dev/cli/up_steps/02_setup_node.py:85",
+          "where": "script",
+          "how": "variable"
+        }
+      ],
       "what": "Python reads this optional setting through the process environment. The lookup itself tolerates an absent key."
+    },
+    {
+      "name": "CLI_DASHBOARD_ID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/agentic-review.yml:50",
+        ".github/workflows/agentic-review.yml:110"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/agentic-review.yml:14",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "PostHog dashboard of the CLI that the scheduled review reads."
+    },
+    {
+      "name": "MCP_DASHBOARD_ID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/agentic-review.yml:51",
+        ".github/workflows/agentic-review.yml:110"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/agentic-review.yml:15",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "PostHog dashboard of the MCP server that the scheduled review reads."
+    },
+    {
+      "name": "REVIEWERS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/agentic-review.yml:176",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/agentic-review.yml:16",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "GitHub account asked to review the pull request of the scheduled review."
+    },
+    {
+      "name": "EMERGENCY_MERGE_BOT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/emergency_merge_test_failure_alert.yml:43",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/emergency_merge_test_failure_alert.yml:33",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Account of the bot that merges in an emergency: the notice of a failed test looks for its merges."
+    },
+    {
+      "name": "REVIEWER_SLACK_ID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/unapproved_merges_report.yml:134",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/unapproved_merges_report.yml:91",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Slack user named in the report of the merges without an approval."
+    },
+    {
+      "name": "SLACK_CHANNEL_ID",
+      "secret": false,
+      "units": [
+        "web"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/test_e2e.yaml:93",
+        ".github/workflows/test_e2e.yaml:143",
+        ".github/workflows/test_e2e.yaml:158",
+        ".github/workflows/test_e2e.yaml:173",
+        ".github/workflows/test_e2e.yaml:193"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/test_e2e.yaml:26",
+          "where": "ci",
+          "how": "secret"
+        }
+      ],
+      "what": "Slack channel of the results of the checkout tests, from the GitHub secret E2E_SLACK_CHANNEL_ID."
     }
   ],
   "logins": [
@@ -21212,8 +21535,8 @@
     {
       "class": "not_established",
       "unit": null,
-      "what": "the names a workflow gives only to its own steps have no entry: ARTIFACT_URL, BASE_SHA, CHANGES_RESULT, CLI_DASHBOARD_ID, MCP_DASHBOARD_ID, COMMIT_MESSAGE, DEPLOYMENT_URL, EJECTED, EMERGENCY_MERGE_BOT, EVENT_BEFORE, EXECUTION_FILE, HEAD_SHA, HOST, PLAN_OUTPUTS, PUBLISH, RELEASE_ID, REPORT, RESULT, RESULTS, REVIEWERS, REVIEWER_SLACK_ID, REVIEW_DIR, RUN_ID, RUN_URL, SERVER_FILES, SLACK_CHANNEL_ID, SLACK_THREAD_TS, SOURCE_SHA, SOURCE_URL, TAG, TELEMETRY_DIR, WINDOW_START, WINDOW_END, WORKFLOW_NAME, ZERO_SHA",
-      "why": "the same file writes each of them, from an earlier step or as a fixed text, and a step of that file reads it; nobody sets them from outside"
+      "what": "the names a workflow gives only to its own steps have no entry: ARTIFACT_URL, BASE_SHA, CHANGES_RESULT, COMMIT_MESSAGE, DEPLOYMENT_URL, EJECTED, EVENT_BEFORE, EXECUTION_FILE, HEAD_SHA, HOST, PLAN_OUTPUTS, PUBLISH, RELEASE_ID, REPORT, RESULT, RESULTS, REVIEW_DIR, RUN_ID, RUN_URL, SERVER_FILES, SLACK_THREAD_TS, SOURCE_SHA, SOURCE_URL, TAG, TELEMETRY_DIR, WINDOW_START, WINDOW_END, WORKFLOW_NAME, ZERO_SHA",
+      "why": "the same file writes each of them, from the event, an earlier step, the matrix or a fixed text such as a path, and a step of that file reads it; none is a setting of the project and nobody sets them from outside"
     }
   ]
 }

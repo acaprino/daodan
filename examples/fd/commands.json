@@ -1030,7 +1030,7 @@
       ],
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/testenv/mod.rs:327",
           "how": "empty"
         }
@@ -1120,7 +1120,7 @@
       ],
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/testenv/mod.rs:321",
           "how": "variable"
         }
@@ -1585,9 +1585,7 @@
       "name": "GH_TOKEN",
       "secret": true,
       "required": true,
-      "read_in": [
-        ".github/workflows/CICD.yml:167"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "fd-find"
@@ -1631,10 +1629,7 @@
       "name": "CARGO_TARGET_AARCH64_PC_WINDOWS_GNULLVM_LINKER",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/CICD.yml:184",
-        ".github/workflows/CICD.yml:220"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "fd-find"
@@ -1656,10 +1651,7 @@
       "name": "CARGO_TARGET_AARCH64_PC_WINDOWS_GNULLVM_RUSTFLAGS",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/CICD.yml:184",
-        ".github/workflows/CICD.yml:220"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "fd-find"
@@ -1675,7 +1667,7 @@
         "builds",
         "tests"
       ],
-      "what": "Links libunwind statically for aarch64-pc-windows-gnullvm."
+      "what": "Links libunwind statically for aarch64-pc-windows-gnullvm. Cargo reads it."
     },
     {
       "name": "GITHUB_REF",

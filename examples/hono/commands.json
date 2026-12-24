@@ -3223,22 +3223,22 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "runtime-tests/node/vitest.config.ts:6",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "runtime-tests/workerd/index.test.ts:10",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "runtime-tests/deno/hono.test.ts:9",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "runtime-tests/bun/index.test.tsx:19",
           "how": "literal"
         }
@@ -3263,22 +3263,22 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "src/utils/color.test.ts:13",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "src/middleware/logger/index.test.ts:134",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "src/helper/dev/index.test.ts:134",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "runtime-tests/workerd/index.test.ts:46",
           "how": "literal"
         }
@@ -3455,10 +3455,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/actions/perf-measures/action.yml:53",
-        ".github/actions/perf-measures/action.yml:63"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3473,7 +3470,7 @@
           "how": "literal"
         }
       ],
-      "what": "Path of the bundle size metrics, for the octocov action."
+      "what": "Path of the bundle size metrics, for the octocov action. octocov itself reads it."
     },
     {
       "name": "OCTOCOV_CUSTOM_METRICS_DIAGNOSTICS_TSC",
@@ -3484,10 +3481,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/actions/perf-measures/action.yml:53",
-        ".github/actions/perf-measures/action.yml:63"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3502,7 +3496,7 @@
           "how": "literal"
         }
       ],
-      "what": "Path of the tsc diagnostics, for the octocov action."
+      "what": "Path of the tsc diagnostics, for the octocov action. octocov itself reads it."
     },
     {
       "name": "OCTOCOV_CUSTOM_METRICS_DIAGNOSTICS_TSGO",
@@ -3513,10 +3507,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/actions/perf-measures/action.yml:53",
-        ".github/actions/perf-measures/action.yml:63"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3531,7 +3522,7 @@
           "how": "literal"
         }
       ],
-      "what": "Path of the tsgo diagnostics, for the octocov action."
+      "what": "Path of the tsgo diagnostics, for the octocov action. octocov itself reads it."
     },
     {
       "name": "OCTOCOV_GITHUB_REF",
@@ -3542,9 +3533,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        ".github/actions/perf-measures/action.yml:63"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3554,7 +3543,7 @@
           "how": "literal"
         }
       ],
-      "what": "Git reference the octocov action files the metrics under, on main."
+      "what": "Git reference the octocov action files the metrics under, on main. octocov itself reads it."
     },
     {
       "name": "GITHUB_REPOSITORY",
@@ -3583,9 +3572,7 @@
         "hono"
       ],
       "used_for": [],
-      "read_in": [
-        ".github/workflows/ci.yml:59"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3595,7 +3582,7 @@
           "how": "reference"
         }
       ],
-      "what": "Token of the workflow, passed to the editorconfig-checker step; a check has no kind among the commands."
+      "what": "Token of the workflow, passed to the editorconfig-checker step; a check has no kind among the commands. editorconfig-checker itself reads it."
     },
     {
       "name": "GITHUB_REF_NAME",

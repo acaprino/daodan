@@ -6348,12 +6348,12 @@
       "what": "Short hash of the working directory and package name, written by the serve and build commands themselves; the page uses it to name its settings in the browser's storage. A person does not set it.",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/ladle/lib/cli/serve.js:13",
           "how": "variable"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/ladle/lib/cli/build.js:21",
           "how": "variable"
         }
@@ -6464,7 +6464,7 @@
       "default_in": "packages/ladle/lib/shared/default-config.js:50",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "packages/ladle/lib/cli/apply-cli-config.js:26",
           "how": "variable"
         }
@@ -6501,9 +6501,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/release.yml:55"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -6570,9 +6568,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        "packages/website/README.md:30"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -6593,9 +6589,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        "packages/website/README.md:30"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -6620,7 +6614,7 @@
       "default_in": ".devcontainer/Dockerfile:1",
       "set_in": [
         {
-          "where": "dockerfile",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:6",
           "how": "literal"
         }
@@ -6666,9 +6660,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": [
-        ".devcontainer/Dockerfile:15"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -6682,7 +6674,7 @@
           "how": "empty"
         }
       ],
-      "what": "Keeps apt-get from asking questions while the development image is built."
+      "what": "Keeps apt-get from asking questions while the development image is built. The Debian package tools read it."
     }
   ],
   "logins": [],

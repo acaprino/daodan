@@ -2455,7 +2455,18 @@
       "required": false,
       "feature": "external SQL buffer editor",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/unit_tests/test_external.py:50",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_external.py:61",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Preferred external editor command invoked when editing the current SQL buffer outside Harlequin."
     },
     {
@@ -2474,7 +2485,28 @@
       "required": false,
       "feature": "external SQL buffer editor fallback",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/functional_tests/test_query_editor.py:680",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/functional_tests/test_query_editor.py:769",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/unit_tests/test_external.py:51",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_external.py:67",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Fallback external editor command used when VISUAL is unset."
     },
     {
@@ -2662,7 +2694,13 @@
       "required": false,
       "feature": "remote SSH session flag in diagnostics",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/unit_tests/test_environment.py:36",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Checked only for presence (boolean) to note whether Harlequin runs inside an SSH session."
     },
     {
@@ -2695,7 +2733,13 @@
       "required": false,
       "feature": "locating the ssh client executable",
       "default_in": "src/harlequin/ssh.py:970",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/unit_tests/test_ssh.py:204",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Searched directly (ignoring cwd) to locate the system ssh binary for SSH tunneling."
     },
     {
@@ -2730,7 +2774,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/test_plugin.py:168",
           "how": "reference"
         }
@@ -2768,7 +2812,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-artifacts.yml:127",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2778,7 +2822,7 @@
           "how": "reference"
         }
       ],
-      "what": "Token passed to gh pr list (sourced from SITE_TOKEN) to check for an existing artifact PR on harlequin-web."
+      "what": "Token passed to gh pr list (sourced from SITE_TOKEN) to check for an existing artifact PR on harlequin-web. gh itself reads it."
     },
     {
       "name": "HARLEQUIN_RELEASE_TOKEN",
@@ -2945,9 +2989,14 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/conftest.py:49",
           "how": "reference"
+        },
+        {
+          "at": "tests/unit_tests/test_config.py:1265",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Home folder on POSIX systems, where harlequin looks for harlequin.toml, .harlequin.toml, .duckdbrc and .sqliterc through Path.home()."
@@ -2972,7 +3021,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/conftest.py:50",
           "how": "reference"
         }
@@ -2995,7 +3044,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/conftest.py:51",
           "how": "reference"
         }
@@ -3018,7 +3067,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/conftest.py:57",
           "how": "reference"
         }
@@ -3040,7 +3089,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/conftest.py:52",
           "how": "reference"
         }
@@ -3065,7 +3114,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/conftest.py:53",
           "how": "reference"
         }
@@ -3087,7 +3136,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/conftest.py:58",
           "how": "reference"
         }
@@ -3109,7 +3158,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/conftest.py:59",
           "how": "reference"
         }
@@ -3131,9 +3180,14 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/test_ssh.py:738",
           "how": "reference"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:1106",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "File to which the fake ssh client of the tests appends the arguments of each call."
@@ -3153,8 +3207,13 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/test_ssh.py:282",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:310",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3178,8 +3237,13 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/functional_tests/test_ssh_recovery.py:224",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:262",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3200,7 +3264,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/test_ssh.py:463",
           "how": "literal"
         }
@@ -3222,7 +3286,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/test_ssh.py:448",
           "how": "literal"
         }
@@ -3244,8 +3308,13 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/functional_tests/test_ssh_recovery.py:225",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:366",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3266,8 +3335,13 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/test_ssh.py:355",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:404",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3288,8 +3362,13 @@
       "default_in": "tests/data/unit_tests/ssh/ssh:132",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/test_ssh.py:344",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:381",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3310,7 +3389,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/conftest.py:167",
           "how": "reference"
         }
@@ -3332,7 +3411,7 @@
       "default_in": "tests/data/unit_tests/ssh/ssh:97",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/test_ssh.py:261",
           "how": "literal"
         }
@@ -3354,8 +3433,13 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/test_ssh.py:322",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:625",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3376,8 +3460,13 @@
       "default_in": "tests/data/unit_tests/ssh/ssh:111",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit_tests/test_ssh.py:608",
+          "how": "literal"
+        },
+        {
+          "at": "tests/unit_tests/test_ssh.py:617",
+          "where": "test",
           "how": "literal"
         }
       ],

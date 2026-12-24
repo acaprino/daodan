@@ -3206,7 +3206,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "app/src/main/resources/application.yml:64",
+      "read_in": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/Application.kt:76",
       "required": false,
       "default_in": "app/src/main/resources/application.yml:64",
       "set_in": [
@@ -4538,7 +4538,7 @@
         "starts",
         "builds"
       ],
-      "read_in": "app/docker/Dockerfile:7",
+      "read_in": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/Application.kt:76",
       "required": false,
       "default_in": "app/docker/Dockerfile:7",
       "set_in": [
@@ -4569,7 +4569,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "app/docker/Dockerfile:6",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4589,7 +4589,8 @@
           "how": "literal"
         }
       ],
-      "what": "Options of the JVM, the heap sizes by default."
+      "what": "Options of the JVM, the heap sizes by default. The JVM reads it when it starts.",
+      "documented_in": "docs/docs/setup/sizing.md:182"
     },
     {
       "name": "JDK_AOT_VM_OPTIONS",
@@ -4600,7 +4601,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "app/docker/training/train.sh:31",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4610,7 +4611,7 @@
           "how": "literal"
         }
       ],
-      "what": "Options of the JVM that writes the AOT cache."
+      "what": "Options of the JVM that writes the AOT cache; the JVM reads it."
     },
     {
       "name": "TZ",
@@ -4710,7 +4711,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "app/build.gradle.kts:205",
+      "read_in": "app/src/uiTest/kotlin/com/kuvaszuptime/kuvasz/uitest/UiTestSpec.kt:46",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4720,7 +4721,7 @@
           "how": "literal"
         }
       ],
-      "what": "Keeps Playwright from downloading every browser; read by the library."
+      "what": "Keeps Playwright from downloading every browser in the UI tests; the Playwright library reads it when the tests create it."
     },
     {
       "name": "POSTGRES_USER",
@@ -4729,7 +4730,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-examples/docker-compose.yml:8",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4754,7 +4755,7 @@
           "how": "variable"
         }
       ],
-      "what": "User the database container creates."
+      "what": "User the database container creates; the image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -4763,7 +4764,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-examples/docker-compose.yml:9",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4788,7 +4789,7 @@
           "how": "secret"
         }
       ],
-      "what": "Password of the user the database container creates."
+      "what": "Password of the user the database container creates; the image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -4797,7 +4798,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "helm/kuvasz-uptime/templates/postgresql-statefulset.yaml:40",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4807,7 +4808,7 @@
           "how": "variable"
         }
       ],
-      "what": "Database the chart's container creates."
+      "what": "Database the chart's container creates; the image reads it."
     },
     {
       "name": "POSTGRES_INITDB_ARGS",
@@ -4816,7 +4817,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "helm/kuvasz-uptime/templates/postgresql-statefulset.yaml:49",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4826,7 +4827,7 @@
           "how": "literal"
         }
       ],
-      "what": "Options of the initialization of the chart's database."
+      "what": "Options of the initialization of the chart's database; the image reads it."
     },
     {
       "name": "KC_BOOTSTRAP_ADMIN_USERNAME",
@@ -4835,7 +4836,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:39",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4845,7 +4846,7 @@
           "how": "literal"
         }
       ],
-      "what": "Administrator of the local Keycloak."
+      "what": "Administrator of the local Keycloak; the Keycloak image reads it."
     },
     {
       "name": "KC_BOOTSTRAP_ADMIN_PASSWORD",
@@ -4854,7 +4855,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:40",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4864,7 +4865,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the administrator of the local Keycloak."
+      "what": "Password of the administrator of the local Keycloak; the Keycloak image reads it."
     },
     {
       "name": "KC_HOSTNAME",
@@ -4873,7 +4874,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:42",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4883,7 +4884,7 @@
           "how": "literal"
         }
       ],
-      "what": "Address the local Keycloak advertises."
+      "what": "Address the local Keycloak advertises; the Keycloak image reads it."
     },
     {
       "name": "KC_HTTP_ENABLED",
@@ -4892,7 +4893,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:48",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4902,7 +4903,7 @@
           "how": "literal"
         }
       ],
-      "what": "Plain HTTP of the local Keycloak."
+      "what": "Plain HTTP of the local Keycloak; the Keycloak image reads it."
     },
     {
       "name": "KC_HTTP_PORT",
@@ -4911,7 +4912,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:49",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4921,7 +4922,7 @@
           "how": "literal"
         }
       ],
-      "what": "Port of the local Keycloak."
+      "what": "Port of the local Keycloak; the Keycloak image reads it."
     },
     {
       "name": "KC_DB",
@@ -4930,7 +4931,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:50",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4940,7 +4941,7 @@
           "how": "literal"
         }
       ],
-      "what": "Kind of database of the local Keycloak."
+      "what": "Kind of database of the local Keycloak; the Keycloak image reads it."
     },
     {
       "name": "KC_DB_URL",
@@ -4949,7 +4950,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:51",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4959,7 +4960,7 @@
           "how": "literal"
         }
       ],
-      "what": "Address of the database of the local Keycloak."
+      "what": "Address of the database of the local Keycloak; the Keycloak image reads it."
     },
     {
       "name": "KC_DB_USERNAME",
@@ -4968,7 +4969,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:52",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4978,7 +4979,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the database of the local Keycloak."
+      "what": "User of the database of the local Keycloak; the Keycloak image reads it."
     },
     {
       "name": "KC_DB_PASSWORD",
@@ -4987,7 +4988,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:53",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4997,7 +4998,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the database of the local Keycloak."
+      "what": "Password of the database of the local Keycloak; the Keycloak image reads it."
     },
     {
       "name": "PRIMARY_RESOLVER",
@@ -5007,7 +5008,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "localdev/docker-compose.yml:87",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5022,12 +5023,12 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "app/src/test/kotlin/com/kuvaszuptime/kuvasz/services/proxy/ProxyE2ETest.kt:195",
           "how": "literal"
         }
       ],
-      "what": "DNS resolver of the local proxies."
+      "what": "DNS resolver of the local proxies; the 3proxy image reads it."
     },
     {
       "name": "PROXY_LOGIN",
@@ -5037,7 +5038,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "localdev/docker-compose.yml:96",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5047,12 +5048,12 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "app/src/test/kotlin/com/kuvaszuptime/kuvasz/services/proxy/ProxyE2ETest.kt:198",
           "how": "reference"
         }
       ],
-      "what": "User of the authenticated local proxy."
+      "what": "User of the authenticated local proxy; the 3proxy image reads it."
     },
     {
       "name": "PROXY_PASSWORD",
@@ -5062,7 +5063,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "localdev/docker-compose.yml:97",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5072,12 +5073,12 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "app/src/test/kotlin/com/kuvaszuptime/kuvasz/services/proxy/ProxyE2ETest.kt:199",
           "how": "reference"
         }
       ],
-      "what": "Password of the authenticated local proxy; the documentation also uses the name in an example of kuvasz.yml."
+      "what": "Password of the authenticated local proxy, which the 3proxy image reads; the documentation also uses the name in an example of kuvasz.yml."
     },
     {
       "name": "HOST",
@@ -5086,7 +5087,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:107",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5096,7 +5097,7 @@
           "how": "literal"
         }
       ],
-      "what": "Address the local MCP inspector listens on."
+      "what": "Address the local MCP inspector listens on; the inspector reads it."
     },
     {
       "name": "MCP_AUTO_OPEN_ENABLED",
@@ -5105,7 +5106,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:108",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5115,7 +5116,7 @@
           "how": "literal"
         }
       ],
-      "what": "Keeps the local MCP inspector from opening a browser."
+      "what": "Keeps the local MCP inspector from opening a browser; the inspector reads it."
     },
     {
       "name": "UPTIME_DATA_RETENTION_DAYS",
@@ -5124,7 +5125,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "localdev/docker-compose.yml:23",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5143,7 +5144,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "benchmark/compose.yml:64",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5162,7 +5163,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "benchmark/compose.yml:68",
+      "read_in": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/Application.kt:76",
       "required": false,
       "default_in": "app/src/main/resources/application.yml:143",
       "set_in": [
@@ -5952,7 +5953,7 @@
         "starts",
         "builds"
       ],
-      "read_in": "CONTRIBUTING.md:46",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5962,7 +5963,7 @@
           "how": "literal"
         }
       ],
-      "what": "Lets the documentation build find Cairo on Apple Silicon."
+      "what": "Lets the documentation build find Cairo on Apple Silicon; the dynamic linker of macOS reads it."
     },
     {
       "name": "SMTP_CONFIG_HOST",
@@ -6083,7 +6084,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/docs/management/examples.md:289",
+      "read_in": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/Application.kt:76",
       "required": false,
       "feature": "host resolution behind a proxy",
       "default_in": null,
@@ -6105,7 +6106,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/docs/management/examples.md:290",
+      "read_in": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/Application.kt:76",
       "required": false,
       "feature": "host resolution behind a proxy",
       "default_in": null,
@@ -6127,7 +6128,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/docs/management/proxies.md:200",
+      "read_in": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/Application.kt:76",
       "required": false,
       "feature": "notifications through a proxy",
       "default_in": null,
@@ -6149,7 +6150,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/docs/management/proxies.md:201",
+      "read_in": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/Application.kt:76",
       "required": false,
       "feature": "notifications through a proxy",
       "default_in": null,
@@ -6171,7 +6172,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/docs/management/proxies.md:203",
+      "read_in": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/Application.kt:76",
       "required": false,
       "feature": "notifications through a proxy",
       "default_in": null,
@@ -6193,7 +6194,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/docs/management/proxies.md:204",
+      "read_in": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/Application.kt:76",
       "required": false,
       "feature": "notifications through a proxy",
       "default_in": null,
@@ -6290,17 +6291,17 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "app/src/test/kotlin/com/kuvaszuptime/kuvasz/config/SMTPMailerConfigTest.kt:56",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "app/src/test/kotlin/com/kuvaszuptime/kuvasz/config/SMTPMailerConfigTest.kt:56",
           "how": "literal"
         }
       ],
-      "what": "Certificate of the mail server container of a test."
+      "what": "Certificate of the mail server container of a test. Mailpit, the program of that container, reads it."
     },
     {
       "name": "MP_SMTP_TLS_KEY",
@@ -6311,17 +6312,17 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "app/src/test/kotlin/com/kuvaszuptime/kuvasz/config/SMTPMailerConfigTest.kt:57",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "app/src/test/kotlin/com/kuvaszuptime/kuvasz/config/SMTPMailerConfigTest.kt:57",
           "how": "literal"
         }
       ],
-      "what": "Key of the mail server container of a test; the container makes a self-signed one."
+      "what": "Key of the mail server container of a test. Mailpit, the program of that container, reads it and makes a self-signed one."
     },
     {
       "name": "EVENT",

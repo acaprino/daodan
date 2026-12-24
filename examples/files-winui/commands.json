@@ -3824,10 +3824,7 @@
       "name": "GH_TOKEN",
       "secret": true,
       "required": true,
-      "read_in": [
-        ".github/workflows/format-xaml.yml:35",
-        ".github/workflows/format-xaml.yml:52"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [],
       "used_for": [],

@@ -4231,7 +4231,15 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:39",
+      "read_in": [
+        "crates/atuin-common/src/time/utc_offset.rs:30",
+        "crates/atuin-common/src/time/utc_offset.rs:40",
+        "crates/atuin-ai/src/commands/resume.rs:339",
+        "crates/atuin-ai/src/commands/resume.rs:359",
+        "crates/atuin-ai/src/commands/session.rs:1068",
+        "crates/atuin/src/command/client/wrapped.rs:143",
+        "crates/atuin-ai/src/tools/session/list.rs:61"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4239,9 +4247,29 @@
           "where": "dockerfile",
           "at": "Dockerfile:39",
           "how": "literal"
+        },
+        {
+          "at": "demos/render.sh:115",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": "demos/rigs/threads.sh:101",
+          "where": "script",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/beta-release.yml:52",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": "docs/docs/self-hosting/docker.md:51",
+          "where": "docs",
+          "how": "literal"
         }
       ],
-      "what": "Time zone of the server's container."
+      "what": "Time zone of the server's container, set in its image; no line of the server reads it. The client takes it through the time and chrono libraries, for the local offset of the times it shows."
     },
     {
       "name": "ATUIN_DB_NAME",
@@ -4323,7 +4351,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "k8s/atuin.yaml:76",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4336,9 +4364,24 @@
           "where": "ci",
           "at": ".buildkite/scripts/start-postgres.sh:8",
           "how": "literal"
+        },
+        {
+          "at": "docs/docs/self-hosting/docker.md:48",
+          "where": "docs",
+          "how": "reference"
+        },
+        {
+          "at": "docs/docs/self-hosting/docker.md:158",
+          "where": "docs",
+          "how": "reference"
+        },
+        {
+          "at": "docs/docs/self-hosting/kubernetes.md:65",
+          "where": "docs",
+          "how": "secret"
         }
       ],
-      "what": "User of the PostgreSQL container."
+      "what": "User of the PostgreSQL container. The program of the postgres image reads it, no file of the project does."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -4348,7 +4391,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "k8s/atuin.yaml:70",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4378,7 +4421,7 @@
           "how": "reference"
         }
       ],
-      "what": "Password of the PostgreSQL container."
+      "what": "Password of the PostgreSQL container. The program of the postgres image reads it, no file of the project does."
     },
     {
       "name": "POSTGRES_DB",
@@ -4388,7 +4431,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "k8s/atuin.yaml:68",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4401,9 +4444,24 @@
           "where": "ci",
           "at": ".buildkite/scripts/start-postgres.sh:8",
           "how": "literal"
+        },
+        {
+          "at": "docs/docs/self-hosting/docker.md:50",
+          "where": "docs",
+          "how": "reference"
+        },
+        {
+          "at": "docs/docs/self-hosting/docker.md:157",
+          "where": "docs",
+          "how": "reference"
+        },
+        {
+          "at": "docs/docs/self-hosting/kubernetes.md:57",
+          "where": "docs",
+          "how": "literal"
         }
       ],
-      "what": "Database of the PostgreSQL container."
+      "what": "Database of the PostgreSQL container. The program of the postgres image reads it, no file of the project does."
     },
     {
       "name": "ATUIN_HOME",
@@ -4488,7 +4546,7 @@
       "default_in": "crates/atuin-client/src/settings.rs:1596",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "crates/atuin/tests/e2e_fresh_install.rs:55",
           "how": "reference"
         }
@@ -4547,7 +4605,7 @@
       "default_in": "crates/atuin-client/src/settings.rs:1671",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "crates/atuin/tests/common/mod.rs:56",
           "how": "literal"
         }
@@ -4570,7 +4628,7 @@
       "default_in": "crates/atuin-client/src/settings.rs:1672",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "crates/atuin/tests/common/mod.rs:55",
           "how": "literal"
         }
@@ -4593,7 +4651,7 @@
       "default_in": "crates/atuin-client/src/settings.rs:1706",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "crates/atuin/tests/common/mod.rs:57",
           "how": "reference"
         }
@@ -4939,7 +4997,7 @@
         "starts",
         "debug"
       ],
-      "read_in": "CONTRIBUTING.md:298",
+      "read_in": "crates/atuin/src/logs/otel/enabled.rs:77",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4961,7 +5019,7 @@
         "starts",
         "debug"
       ],
-      "read_in": "CONTRIBUTING.md:299",
+      "read_in": "crates/atuin/src/logs/otel/enabled.rs:77",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4983,7 +5041,7 @@
         "starts",
         "debug"
       ],
-      "read_in": "CONTRIBUTING.md:300",
+      "read_in": "crates/atuin/src/logs/otel/enabled.rs:77",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5189,6 +5247,11 @@
           "where": "script",
           "at": "demos/render.sh:68",
           "how": "literal"
+        },
+        {
+          "at": "crates/atuin/tests/e2e_pty.rs:231",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Host name recorded with a command."
@@ -5283,7 +5346,7 @@
       "default_in": "crates/atuin/src/shell/atuin.zsh:130",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "crates/atuin/src/command/client/init/zsh.rs:10",
           "how": "literal"
         }
@@ -5304,7 +5367,7 @@
       "default_in": "crates/atuin/src/shell/atuin.zsh:172",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "crates/atuin/src/command/client/init/zsh.rs:7",
           "how": "reference"
         }
@@ -5325,7 +5388,7 @@
       "default_in": "crates/atuin/src/shell/atuin.zsh:173",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "crates/atuin/src/command/client/init/zsh.rs:8",
           "how": "reference"
         }
@@ -5347,7 +5410,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "crates/atuin-pty-proxy/src/runtime.rs:123",
           "how": "literal"
         }
@@ -6051,7 +6114,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "atuin.nix:33",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6071,7 +6134,7 @@
           "how": "literal"
         }
       ],
-      "what": "Links the system OpenSSL instead of compiling it."
+      "what": "Links the system OpenSSL instead of compiling it. The build script of the openssl-sys crate reads it."
     },
     {
       "name": "CARGO_TARGET_DIR",
@@ -6087,7 +6150,7 @@
       "default_in": ".buildkite/scripts/prune-target.sh:14",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:40",
           "how": "literal"
         }
@@ -6130,7 +6193,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".buildkite/pipeline.yml:72",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6138,9 +6201,14 @@
           "where": "ci",
           "at": ".buildkite/pipeline.yml:72",
           "how": "literal"
+        },
+        {
+          "at": ".buildkite/scripts/illumos.sh:40",
+          "where": "ci",
+          "how": "literal"
         }
       ],
-      "what": "Leaves debug information out of CI's development builds."
+      "what": "Leaves debug information out of CI's development builds. Cargo reads it."
     },
     {
       "name": "CARGO_PROFILE_TEST_DEBUG",
@@ -6151,7 +6219,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".buildkite/pipeline.yml:73",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6161,7 +6229,7 @@
           "how": "literal"
         }
       ],
-      "what": "Leaves debug information out of CI's test builds."
+      "what": "Leaves debug information out of CI's test builds. Cargo reads it."
     },
     {
       "name": "CARGO_INCREMENTAL",
@@ -6172,7 +6240,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".buildkite/scripts/toolchain.sh:33",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6180,9 +6248,14 @@
           "where": "ci",
           "at": ".buildkite/scripts/toolchain.sh:33",
           "how": "literal"
+        },
+        {
+          "at": ".buildkite/scripts/illumos.sh:40",
+          "where": "ci",
+          "how": "literal"
         }
       ],
-      "what": "Turns incremental builds off in CI."
+      "what": "Turns incremental builds off in CI. Cargo reads it."
     },
     {
       "name": "CARGO_TERM_COLOR",
@@ -6194,7 +6267,7 @@
         "builds",
         "tests"
       ],
-      "read_in": ".buildkite/pipeline.yml:68",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6209,7 +6282,7 @@
           "how": "literal"
         }
       ],
-      "what": "Colours in the output of cargo in CI."
+      "what": "Colours in the output of cargo in CI. Cargo itself reads it."
     },
     {
       "name": "RUST_TOOLCHAIN",
@@ -6386,7 +6459,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".buildkite/pipeline.yml:76",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6401,7 +6474,7 @@
           "how": "literal"
         }
       ],
-      "what": "Profile of .config/nextest.toml."
+      "what": "Profile of .config/nextest.toml. The test runner cargo-nextest reads it."
     },
     {
       "name": "NEXTEST_COMMAND",
@@ -6438,7 +6511,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".buildkite/pipeline.yml:58",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6448,7 +6521,7 @@
           "how": "literal"
         }
       ],
-      "what": "Suite of Buildkite Test Engine."
+      "what": "Suite of Buildkite Test Engine. Its client bktec reads it."
     },
     {
       "name": "BUILDKITE_TEST_ENGINE_TEST_RUNNER",
@@ -6459,7 +6532,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".buildkite/pipeline.yml:59",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6469,7 +6542,7 @@
           "how": "literal"
         }
       ],
-      "what": "Runner kind of Buildkite Test Engine."
+      "what": "Runner kind of Buildkite Test Engine. Its client bktec reads it."
     },
     {
       "name": "BUILDKITE_TEST_ENGINE_TEST_CMD",
@@ -6480,7 +6553,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".buildkite/pipeline.yml:60",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6490,7 +6563,7 @@
           "how": "literal"
         }
       ],
-      "what": "Command bktec runs on its share."
+      "what": "Command bktec, the client of Buildkite Test Engine, runs on its share. bktec itself reads it."
     },
     {
       "name": "BUILDKITE_TEST_ENGINE_RESULT_PATH",
@@ -6522,7 +6595,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".buildkite/scripts/run-tests.sh:46",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6537,7 +6610,7 @@
           "how": "literal"
         }
       ],
-      "what": "List of the tests to split."
+      "what": "List of the tests to split. bktec, the client of Buildkite Test Engine, reads it."
     },
     {
       "name": "BUILDKITE_TEST_ENGINE_UPLOAD_RESULTS",
@@ -6548,7 +6621,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".buildkite/scripts/lib.sh:78",
+      "read_in": null,
       "required": false,
       "feature": "upload of the test timings",
       "default_in": null,
@@ -6559,7 +6632,7 @@
           "how": "literal"
         }
       ],
-      "what": "Whether bktec uploads the results."
+      "what": "Whether bktec uploads the results. bktec, the client of Buildkite Test Engine, reads it."
     },
     {
       "name": "RUSTDOCFLAGS",
@@ -6570,7 +6643,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".buildkite/pipeline.yml:298",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6585,7 +6658,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes documentation warnings fail."
+      "what": "Makes documentation warnings fail. Cargo reads it and gives the flags to rustdoc."
     },
     {
       "name": "RUSTFLAGS",
@@ -6597,7 +6670,7 @@
         "builds",
         "starts"
       ],
-      "read_in": "CONTRIBUTING.md:330",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6607,7 +6680,7 @@
           "how": "literal"
         }
       ],
-      "what": "Compiler flags of the statistical profile."
+      "what": "Compiler flags of the statistical profile. Cargo reads them and gives them to rustc."
     },
     {
       "name": "SHELLCHECK_OPTS",
@@ -6618,7 +6691,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".buildkite/pipeline.yml:457",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6633,7 +6706,7 @@
           "how": "literal"
         }
       ],
-      "what": "Options of ShellCheck."
+      "what": "Options of ShellCheck. ShellCheck itself reads them."
     },
     {
       "name": "CACHIX_AUTH_TOKEN",
@@ -6645,7 +6718,7 @@
         "builds",
         "release"
       ],
-      "read_in": ".buildkite/pipeline.yml:414",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6655,7 +6728,7 @@
           "how": "secret"
         }
       ],
-      "what": "Token that pushes the builds of main to the Nix binary cache."
+      "what": "Token that pushes the builds of main to the Nix binary cache. The cachix command reads it."
     },
     {
       "name": "ANTHROPIC_API_KEY",
@@ -6830,7 +6903,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".buildkite/pipeline.yml:169",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6840,7 +6913,7 @@
           "how": "secret"
         }
       ],
-      "what": "Token wrangler publishes the demos with."
+      "what": "Token wrangler publishes the demos with. wrangler itself reads it."
     },
     {
       "name": "CLOUDFLARE_ACCOUNT_ID",
@@ -6851,7 +6924,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".buildkite/pipeline.yml:171",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6861,7 +6934,7 @@
           "how": "literal"
         }
       ],
-      "what": "Account wrangler publishes the demos to."
+      "what": "Account wrangler publishes the demos to. wrangler itself reads it."
     },
     {
       "name": "WRANGLER_SEND_METRICS",
@@ -6872,7 +6945,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".buildkite/pipeline.yml:172",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6882,7 +6955,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns wrangler's telemetry off."
+      "what": "Turns wrangler's telemetry off. wrangler itself reads it."
     },
     {
       "name": "MISE_NODE_VERSION",
@@ -6893,7 +6966,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".buildkite/pipeline.yml:175",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6903,7 +6976,7 @@
           "how": "literal"
         }
       ],
-      "what": "Node version wrangler runs on."
+      "what": "Node version wrangler runs on. The version manager mise reads it."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -6915,7 +6988,7 @@
         "release",
         "builds"
       ],
-      "read_in": ".github/workflows/publish-winget.yml:44",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6975,7 +7048,7 @@
           "how": "secret"
         }
       ],
-      "what": "Token komac submits to WinGet with, given by the secret WINGET_TOKEN; the workflows also hand the job's own token to the registry login and to dist."
+      "what": "Token komac submits to WinGet with, given by the secret WINGET_TOKEN; komac itself reads it. The workflows also hand the job's own token to the registry login and to dist."
     },
     {
       "name": "GH_TOKEN",
@@ -7201,7 +7274,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/docs/self-hosting/docker.md:91",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7211,7 +7284,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password file passed to the PostgreSQL container in the compose secret example."
+      "what": "Password file passed to the PostgreSQL container in the compose secret example. The program of the postgres image reads it, no file of the project does."
     },
     {
       "name": "CONFIG",
@@ -7256,7 +7329,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "crates/atuin-pty-proxy/src/runtime.rs:126",
           "how": "reference"
         }
@@ -7283,12 +7356,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "crates/atuin-pty-proxy/src/runtime.rs:130",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "crates/atuin-pty-proxy/src/runtime.rs:481",
           "how": "literal"
         }
@@ -7640,11 +7713,13 @@
         "tests"
       ],
       "read_in": [
+        "crates/atuin-daemon/src/service/backend/launchd/macos.rs:562",
+        "crates/atuin/src/shell/atuin.bash:374",
+        "crates/atuin/src/shell/atuin.fish:151",
+        "crates/atuin/src/shell/atuin.zsh:175",
         "crates/atuin-common/src/executable.rs:33",
         "crates/atuin-common/src/harnesstools/mcp.rs:262",
         "crates/atuin-common/src/harnesstools/opencode/mod.rs:195",
-        "crates/atuin-common/src/harnesstools/opencode/mod.rs:200",
-        "crates/atuin/tests/common/ai.rs:241",
         "crates/atuin/tests/common/mod.rs:41",
         "crates/atuin/tests/common/shell.rs:74",
         "crates/atuin/tests/e2e_capture.rs:64",
@@ -7652,8 +7727,49 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
-      "what": "Search path used when resolving executables."
+      "set_in": [
+        {
+          "at": "crates/atuin-common/src/harnesstools/opencode/mod.rs:200",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "crates/atuin/tests/common/ai.rs:241",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "crates/atuin/src/shell/atuin.bash:374",
+          "where": "code",
+          "how": "reference"
+        },
+        {
+          "at": "crates/atuin/src/shell/atuin.fish:151",
+          "where": "code",
+          "how": "reference"
+        },
+        {
+          "at": "crates/atuin/src/shell/atuin.zsh:175",
+          "where": "code",
+          "how": "reference"
+        },
+        {
+          "at": ".devcontainer/Dockerfile:56",
+          "where": "dockerfile",
+          "how": "reference"
+        },
+        {
+          "at": ".buildkite/scripts/lib.sh:85",
+          "where": "script",
+          "how": "reference"
+        },
+        {
+          "at": ".buildkite/scripts/toolchain.sh:32",
+          "where": "script",
+          "how": "reference"
+        }
+      ],
+      "what": "Search path used to find programs, handed on to the launchd agent and to the tmux popup."
     },
     {
       "name": "PATHEXT",
@@ -7685,14 +7801,28 @@
         "tests"
       ],
       "read_in": [
-        "crates/atuin-ai/src/commands/resume.rs:799",
         "crates/atuin-common/src/utils.rs:118",
-        "crates/atuin/tests/common/ai.rs:376",
-        "crates/atuin/tests/e2e_ai_sessions.rs:184"
+        "crates/atuin/tests/common/agents.rs:1872"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "crates/atuin-ai/src/commands/resume.rs:799",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "crates/atuin/tests/common/ai.rs:376",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "crates/atuin/tests/e2e_ai_sessions.rs:184",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Working directory reported by the shell."
     },
     {
@@ -7708,15 +7838,35 @@
       ],
       "read_in": [
         "crates/atuin-pty-proxy/src/pty_proxy.rs:116",
-        "crates/atuin-pty-proxy/src/runtime.rs:83",
-        "crates/atuin-pty-proxy/src/runtime.rs:91",
-        "crates/atuin-pty-proxy/src/runtime.rs:207",
+        "crates/atuin-pty-proxy/src/runtime.rs:87",
         "crates/atuin/src/command/client/import.rs:81",
-        "crates/atuin/tests/common/pty.rs:96"
+        "crates/atuin/src/command/client/setup.rs:1082",
+        "crates/atuin-pty-proxy/src/runtime.rs:200"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "crates/atuin-pty-proxy/src/runtime.rs:83",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "crates/atuin-pty-proxy/src/runtime.rs:91",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "crates/atuin-pty-proxy/src/runtime.rs:207",
+          "where": "code",
+          "how": "variable"
+        },
+        {
+          "at": "crates/atuin/tests/common/pty.rs:96",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Shell executable selected by the user environment."
     },
     {

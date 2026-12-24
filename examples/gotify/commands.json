@@ -2056,7 +2056,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "config/config_test.go:113",
           "how": "reference"
         }
@@ -2185,7 +2185,7 @@
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "ui/src/tests/setup.ts:165",
           "how": "reference"
         }
@@ -2424,7 +2424,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "config/config_test.go:16",
           "how": "literal"
         }
@@ -2447,7 +2447,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "config/config_test.go:100",
           "how": "reference"
         }
@@ -2474,7 +2474,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "config/config_test.go:18",
           "how": "literal"
         }
@@ -2522,7 +2522,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "config/config_test.go:24",
           "how": "literal"
         }
@@ -2549,7 +2549,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "config/config_test.go:21",
           "how": "literal"
         }
@@ -2576,7 +2576,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "config/config_test.go:22",
           "how": "literal"
         }
@@ -2603,7 +2603,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "config/config_test.go:23",
           "how": "literal"
         }
@@ -2714,7 +2714,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "ui/src/tests/setup.ts:166",
           "how": "literal"
         }
@@ -2741,7 +2741,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "config/config_test.go:15",
           "how": "literal"
         }
@@ -2791,7 +2791,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "config/config_test.go:99",
           "how": "reference"
         }
@@ -2839,8 +2839,13 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "config/config_test.go:121",
+          "how": "literal"
+        },
+        {
+          "at": "config/config_test.go:128",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -2867,7 +2872,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "ui/src/tests/setup.ts:167",
           "how": "reference"
         }
@@ -2960,7 +2965,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "ui/src/tests/setup.ts:54",
           "how": "literal"
         },
@@ -2998,7 +3003,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "ui/src/tests/setup.ts:55",
           "how": "reference"
         },
@@ -3036,7 +3041,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "ui/src/tests/setup.ts:56",
           "how": "literal"
         },
@@ -3074,7 +3079,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "ui/src/tests/setup.ts:57",
           "how": "literal"
         },
@@ -3197,7 +3202,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "ui/src/tests/setup.ts:58",
           "how": "reference"
         },
@@ -3234,7 +3239,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "ui/src/tests/setup.ts:59",
           "how": "reference"
         }
@@ -3261,7 +3266,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "ui/src/tests/setup.ts:60",
           "how": "reference"
         }
@@ -3314,7 +3319,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "config/config_test.go:25",
           "how": "literal"
         }
@@ -3362,7 +3367,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "config/config_test.go:26",
           "how": "empty"
         }
@@ -3838,7 +3843,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "test/oidc/authelia/docker-compose.yml:7",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3857,7 +3862,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "test/oidc/authelia/docker-compose.yml:8",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [

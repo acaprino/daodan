@@ -7917,7 +7917,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:59",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7937,7 +7937,7 @@
           "how": "literal"
         }
       ],
-      "what": "Address of MongoDB, needed outside dev mode and tests."
+      "what": "Address of MongoDB, needed outside dev mode and tests; Quarkus reads it in the fights service, no line of the project does."
     },
     {
       "name": "QUARKUS_MONGODB_CREDENTIALS_USERNAME",
@@ -7948,7 +7948,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:62",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7963,7 +7963,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the fights database, needed outside dev mode and tests."
+      "what": "User of the fights database, needed outside dev mode and tests; Quarkus reads it in the fights service, no line of the project does."
     },
     {
       "name": "QUARKUS_MONGODB_CREDENTIALS_PASSWORD",
@@ -7974,7 +7974,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:63",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7994,7 +7994,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the fights database, needed outside dev mode and tests."
+      "what": "Password of the fights database, needed outside dev mode and tests; Quarkus reads it in the fights service, no line of the project does."
     },
     {
       "name": "QUARKUS_LIQUIBASE_MONGODB_MIGRATE_AT_START",
@@ -8037,7 +8037,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:60",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8062,7 +8062,7 @@
           "how": "literal"
         }
       ],
-      "what": "Address of Kafka, needed outside dev mode and tests."
+      "what": "Address of Kafka, needed outside dev mode and tests; Quarkus reads it in the services, no line of the project does."
     },
     {
       "name": "MP_MESSAGING_CONNECTOR_SMALLRYE_KAFKA_APICURIO_REGISTRY_URL",
@@ -8074,7 +8074,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:69",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8099,7 +8099,7 @@
           "how": "literal"
         }
       ],
-      "what": "Address of the schema registry, needed outside dev mode and tests."
+      "what": "Address of the schema registry, needed outside dev mode and tests; Quarkus reads it in the services, no line of the project does."
     },
     {
       "name": "QUARKUS_STORK_HERO_SERVICE_SERVICE_DISCOVERY_ADDRESS_LIST",
@@ -8294,14 +8294,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "deploy/docker-compose/java25.yml:70",
-        "deploy/docker-compose/java25.yml:136",
-        "deploy/docker-compose/java25.yml:164",
-        "deploy/docker-compose/java25.yml:185",
-        "deploy/docker-compose/java25.yml:213",
-        "deploy/docker-compose/java25.yml:239"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "telemetry",
       "default_in": null,
@@ -8342,7 +8335,7 @@
           "how": "literal"
         }
       ],
-      "what": "Address of the telemetry collector."
+      "what": "Address of the telemetry collector; Quarkus reads it in the services, no line of the project does."
     },
     {
       "name": "QUARKUS_DATASOURCE_JDBC_URL",
@@ -8354,10 +8347,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "deploy/docker-compose/java25.yml:131",
-        "deploy/docker-compose/java25.yml:208"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8372,7 +8362,7 @@
           "how": "literal"
         }
       ],
-      "what": "Address of the database, needed outside dev mode and tests."
+      "what": "Address of the database, needed outside dev mode and tests; Quarkus reads it in the services, no line of the project does."
     },
     {
       "name": "QUARKUS_DATASOURCE_REACTIVE_URL",
@@ -8383,7 +8373,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:159",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8393,7 +8383,7 @@
           "how": "literal"
         }
       ],
-      "what": "Address of the heroes database, needed outside dev mode and tests."
+      "what": "Address of the heroes database, needed outside dev mode and tests; Quarkus reads it in the heroes service, no line of the project does."
     },
     {
       "name": "QUARKUS_DATASOURCE_USERNAME",
@@ -8406,11 +8396,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "deploy/docker-compose/java25.yml:133",
-        "deploy/docker-compose/java25.yml:161",
-        "deploy/docker-compose/java25.yml:210"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8430,7 +8416,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the database, needed outside dev mode and tests."
+      "what": "User of the database, needed outside dev mode and tests; Quarkus reads it in the services, no line of the project does."
     },
     {
       "name": "QUARKUS_DATASOURCE_PASSWORD",
@@ -8443,11 +8429,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "deploy/docker-compose/java25.yml:134",
-        "deploy/docker-compose/java25.yml:162",
-        "deploy/docker-compose/java25.yml:211"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8482,7 +8464,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the database, needed outside dev mode and tests."
+      "what": "Password of the database, needed outside dev mode and tests; Quarkus reads it in the services, no line of the project does."
     },
     {
       "name": "QUARKUS_HIBERNATE_ORM_SCHEMA_MANAGEMENT_STRATEGY",
@@ -8597,7 +8579,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/src/main/resources/content/rest-narration.md:90",
+      "read_in": null,
       "required": false,
       "feature": "narration and images written by OpenAI",
       "default_in": "rest-narration/src/main/resources/application.properties:9",
@@ -8606,9 +8588,14 @@
           "where": "docs",
           "at": "docs/src/main/resources/content/rest-narration.md:90",
           "how": "empty"
+        },
+        {
+          "at": "rest-narration/deploy-openai-key.sh:7",
+          "where": "script",
+          "how": "secret"
         }
       ],
-      "what": "The same key, as the property of the extension."
+      "what": "The same key, as the property of the extension; the LangChain4j extension of Quarkus reads it, no line of the project does. On OpenShift a script gives it to the narration service from a secret."
     },
     {
       "name": "QUARKUS_PROFILE",
@@ -8619,7 +8606,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "rest-narration/deploy-openai-key.sh:8",
+      "read_in": null,
       "required": false,
       "feature": "narration and images written by OpenAI",
       "default_in": null,
@@ -8630,7 +8617,7 @@
           "how": "literal"
         }
       ],
-      "what": "The profile of the deployed narration service."
+      "what": "The profile of the deployed narration service; Quarkus reads it at start, no line of the project does."
     },
     {
       "name": "QUARKUS_LANGCHAIN4J_OPENAI_TIMEOUT",
@@ -8733,14 +8720,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": [
-        "event-statistics/src/main/docker/Dockerfile.jvm:21",
-        "grpc-locations/src/main/docker/Dockerfile.jvm:21",
-        "rest-fights/src/main/docker/Dockerfile.jvm:21",
-        "rest-heroes/src/main/docker/Dockerfile.jvm:21",
-        "rest-narration/src/main/docker/Dockerfile.jvm:21",
-        "rest-villains/src/main/docker/Dockerfile.jvm:21"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -8780,7 +8760,7 @@
           "how": "literal"
         }
       ],
-      "what": "Opens the debug port of the JVM image."
+      "what": "Opens the debug port of the JVM image; the start script of the OpenJDK base image reads it."
     },
     {
       "name": "JAVA_OPTS_APPEND",
@@ -8797,15 +8777,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "event-statistics/src/main/docker/Dockerfile.jvm:102",
-        "grpc-locations/src/main/docker/Dockerfile.jvm:102",
-        "rest-fights/src/main/docker/Dockerfile.jvm:102",
-        "rest-heroes/src/main/docker/Dockerfile.jvm:102",
-        "rest-narration/src/main/docker/Dockerfile.jvm:102",
-        "rest-villains/src/main/docker/Dockerfile.jvm:102",
-        "ui-super-heroes/src/main/docker/Dockerfile.jvm:102"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8845,7 +8817,16 @@
           "how": "literal"
         }
       ],
-      "what": "Options of the JVM in the image."
+      "what": "Options added to those of the JVM in the image. The start script of the OpenJDK base image, run-java.sh, reads it.",
+      "documented_in": [
+        "event-statistics/src/main/docker/Dockerfile.jvm:29",
+        "grpc-locations/src/main/docker/Dockerfile.jvm:29",
+        "rest-fights/src/main/docker/Dockerfile.jvm:29",
+        "rest-heroes/src/main/docker/Dockerfile.jvm:29",
+        "rest-narration/src/main/docker/Dockerfile.jvm:29",
+        "rest-villains/src/main/docker/Dockerfile.jvm:29",
+        "ui-super-heroes/src/main/docker/Dockerfile.jvm:29"
+      ]
     },
     {
       "name": "JAVA_APP_JAR",
@@ -8862,15 +8843,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "event-statistics/src/main/docker/Dockerfile.jvm:103",
-        "grpc-locations/src/main/docker/Dockerfile.jvm:103",
-        "rest-fights/src/main/docker/Dockerfile.jvm:103",
-        "rest-heroes/src/main/docker/Dockerfile.jvm:103",
-        "rest-narration/src/main/docker/Dockerfile.jvm:103",
-        "rest-villains/src/main/docker/Dockerfile.jvm:103",
-        "ui-super-heroes/src/main/docker/Dockerfile.jvm:103"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -8910,7 +8883,7 @@
           "how": "literal"
         }
       ],
-      "what": "The jar that the image starts."
+      "what": "The jar that the image starts. The start script of the OpenJDK base image, run-java.sh, reads it."
     },
     {
       "name": "MONGO_INITDB_DATABASE",
@@ -8919,7 +8892,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:14",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8929,7 +8902,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database in which the first script of MongoDB runs."
+      "what": "Database in which the first script of MongoDB runs; the mongo image reads it."
     },
     {
       "name": "MONGO_INITDB_ROOT_USERNAME",
@@ -8938,7 +8911,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:15",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8948,7 +8921,7 @@
           "how": "literal"
         }
       ],
-      "what": "Root user of MongoDB."
+      "what": "Root user of MongoDB; the mongo image reads it."
     },
     {
       "name": "MONGO_INITDB_ROOT_PASSWORD",
@@ -8957,7 +8930,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8972,7 +8945,7 @@
           "how": "literal"
         }
       ],
-      "what": "Root password of MongoDB."
+      "what": "Root password of MongoDB; the mongo image reads it."
     },
     {
       "name": "REGISTRY_AUTH_ANONYMOUS_READ_ACCESS_ENABLED",
@@ -8981,7 +8954,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:26",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8991,7 +8964,7 @@
           "how": "literal"
         }
       ],
-      "what": "Lets anyone read the schema registry."
+      "what": "Lets anyone read the schema registry; the Apicurio Registry image reads it."
     },
     {
       "name": "QUARKUS_HTTP_PORT",
@@ -9000,7 +8973,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:27",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9010,7 +8983,7 @@
           "how": "literal"
         }
       ],
-      "what": "Port of the schema registry."
+      "what": "Port of the schema registry; the Apicurio Registry image reads it."
     },
     {
       "name": "LOG_DIR",
@@ -9019,7 +8992,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:37",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9029,7 +9002,7 @@
           "how": "literal"
         }
       ],
-      "what": "Log folder of Kafka."
+      "what": "Log folder of Kafka; the Kafka image reads it."
     },
     {
       "name": "KAFKA_ADVERTISED_LISTENERS",
@@ -9038,7 +9011,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:38",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -9048,7 +9021,7 @@
           "how": "literal"
         }
       ],
-      "what": "Address at which the services reach Kafka."
+      "what": "Address at which the services reach Kafka; the Kafka image reads it."
     },
     {
       "name": "KAFKA_NODE_ID",
@@ -9057,7 +9030,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:39",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -9067,7 +9040,7 @@
           "how": "literal"
         }
       ],
-      "what": "Id of the Kafka node."
+      "what": "Id of the Kafka node; the Kafka image reads it."
     },
     {
       "name": "KAFKA_PROCESS_ROLES",
@@ -9076,7 +9049,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:40",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -9086,7 +9059,7 @@
           "how": "literal"
         }
       ],
-      "what": "Roles of the Kafka node."
+      "what": "Roles of the Kafka node; the Kafka image reads it."
     },
     {
       "name": "KAFKA_CONTROLLER_QUORUM_VOTERS",
@@ -9095,7 +9068,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:41",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -9105,7 +9078,7 @@
           "how": "literal"
         }
       ],
-      "what": "Voters of the Kafka controller."
+      "what": "Voters of the Kafka controller; the Kafka image reads it."
     },
     {
       "name": "KAFKA_LISTENERS",
@@ -9114,7 +9087,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:42",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -9124,7 +9097,7 @@
           "how": "literal"
         }
       ],
-      "what": "Listeners of Kafka."
+      "what": "Listeners of Kafka; the Kafka image reads it."
     },
     {
       "name": "KAFKA_CONTROLLER_LISTENER_NAMES",
@@ -9133,7 +9106,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:43",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -9143,7 +9116,7 @@
           "how": "literal"
         }
       ],
-      "what": "Listener of the Kafka controller."
+      "what": "Listener of the Kafka controller; the Kafka image reads it."
     },
     {
       "name": "KAFKA_LISTENER_SECURITY_PROTOCOL_MAP",
@@ -9152,7 +9125,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:44",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -9162,7 +9135,7 @@
           "how": "literal"
         }
       ],
-      "what": "Protocol of each Kafka listener."
+      "what": "Protocol of each Kafka listener; the Kafka image reads it."
     },
     {
       "name": "KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR",
@@ -9171,7 +9144,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:45",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -9181,7 +9154,7 @@
           "how": "literal"
         }
       ],
-      "what": "Copies of the topic of the offsets, one on a single broker."
+      "what": "Copies of the topic of the offsets, one on a single broker; the Kafka image reads it."
     },
     {
       "name": "KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR",
@@ -9190,7 +9163,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:46",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9200,7 +9173,7 @@
           "how": "literal"
         }
       ],
-      "what": "Copies of the log of the transactions."
+      "what": "Copies of the log of the transactions; the Kafka image reads it."
     },
     {
       "name": "KAFKA_TRANSACTION_STATE_LOG_MIN_ISR",
@@ -9209,7 +9182,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:47",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9219,7 +9192,7 @@
           "how": "literal"
         }
       ],
-      "what": "Copies in sync required for the log of the transactions."
+      "what": "Copies in sync required for the log of the transactions; the Kafka image reads it."
     },
     {
       "name": "POSTGRES_USER",
@@ -9228,7 +9201,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:91",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9243,7 +9216,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of each PostgreSQL database."
+      "what": "User of each PostgreSQL database; the postgres image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -9252,7 +9225,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:92",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -9267,7 +9240,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of each PostgreSQL database."
+      "what": "Password of each PostgreSQL database; the postgres image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -9276,7 +9249,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:93",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9291,7 +9264,7 @@
           "how": "literal"
         }
       ],
-      "what": "Name of each PostgreSQL database."
+      "what": "Name of each PostgreSQL database; the postgres image reads it."
     },
     {
       "name": "MARIADB_USER",
@@ -9300,7 +9273,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:115",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9310,7 +9283,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the locations database."
+      "what": "User of the locations database; the mariadb image reads it."
     },
     {
       "name": "MARIADB_PASSWORD",
@@ -9319,7 +9292,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:116",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9329,7 +9302,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the locations database."
+      "what": "Password of the locations database; the mariadb image reads it."
     },
     {
       "name": "MARIADB_DATABASE",
@@ -9338,7 +9311,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:117",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9348,7 +9321,7 @@
           "how": "literal"
         }
       ],
-      "what": "Name of the locations database."
+      "what": "Name of the locations database; the mariadb image reads it."
     },
     {
       "name": "MARIADB_ROOT_PASSWORD",
@@ -9357,7 +9330,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:118",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -9367,7 +9340,7 @@
           "how": "literal"
         }
       ],
-      "what": "Root password of MariaDB."
+      "what": "Root password of MariaDB; the mariadb image reads it."
     },
     {
       "name": "MARIADB_SKIP_TEST_DB",
@@ -9376,7 +9349,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/docker-compose/java25.yml:119",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9386,7 +9359,7 @@
           "how": "literal"
         }
       ],
-      "what": "Leaves out the test database of MariaDB."
+      "what": "Leaves out the test database of MariaDB; the mariadb image reads it."
     },
     {
       "name": "IMAGE_BASE_NAME",
@@ -9630,11 +9603,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/create-deploy-resources.yml:63",
-        ".github/workflows/create-deploy-resources.yml:108",
-        ".github/workflows/delete-artifacts.yml:12"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -9654,7 +9623,7 @@
           "how": "secret"
         }
       ],
-      "what": "Token of the gh command."
+      "what": "Token of the gh command, which reads it."
     },
     {
       "name": "PR_URL",
@@ -9968,7 +9937,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/deploy-docs-site.yml:42",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -9983,7 +9952,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes the documentation server generate the site and stop."
+      "what": "Makes the documentation server generate the site and stop; the Roq extension of Quarkus reads it, no line of the project does."
     },
     {
       "name": "QUARKUS_VERSION",
@@ -10020,7 +9989,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/k8s/java25-kubernetes.yml:1526",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -10035,7 +10004,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns the Liquibase migration off in the service and on in the job that loads the sample fights on a cluster."
+      "what": "Turns the Liquibase migration off in the service and on in the job that loads the sample fights on a cluster; Quarkus reads it at start, no line of the project does."
     },
     {
       "name": "QUARKUS_INIT_AND_EXIT",
@@ -10046,7 +10015,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/k8s/java25-kubernetes.yml:1640",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -10056,7 +10025,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes the job of the migration stop once the sample fights are loaded."
+      "what": "Makes the job of the migration stop once the sample fights are loaded; Quarkus reads it at start, no line of the project does."
     },
     {
       "name": "KUBERNETES_NAMESPACE",
@@ -10073,7 +10042,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/k8s/java25-kubernetes.yml:230",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -10113,7 +10082,7 @@
           "how": "reference"
         }
       ],
-      "what": "Namespace the pod runs in."
+      "what": "Namespace the pod runs in, taken from the pod itself. No line of the project reads it: only the Kubernetes client of Quarkus, which the fights service has, takes it from the environment."
     },
     {
       "name": "QUARKUS_OTEL_K8S_RESOURCE_NAMESPACE",
@@ -10130,7 +10099,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/k8s/java25-kubernetes.yml:234",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -10175,7 +10144,7 @@
           "how": "reference"
         }
       ],
-      "what": "Namespace written in the telemetry.",
+      "what": "Namespace written in the telemetry; the OpenTelemetry extension of Quarkus reads it, no line of the project does.",
       "feature": "telemetry"
     },
     {
@@ -10193,7 +10162,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/k8s/java25-kubernetes.yml:238",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -10238,7 +10207,7 @@
           "how": "reference"
         }
       ],
-      "what": "Name of the pod written in the telemetry.",
+      "what": "Name of the pod written in the telemetry; the OpenTelemetry extension of Quarkus reads it, no line of the project does.",
       "feature": "telemetry"
     },
     {
@@ -10256,7 +10225,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/k8s/java25-kubernetes.yml:242",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -10301,7 +10270,7 @@
           "how": "reference"
         }
       ],
-      "what": "Id of the pod written in the telemetry.",
+      "what": "Id of the pod written in the telemetry; the OpenTelemetry extension of Quarkus reads it, no line of the project does.",
       "feature": "telemetry"
     },
     {
@@ -10319,7 +10288,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/k8s/java25-kubernetes.yml:246",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -10364,7 +10333,7 @@
           "how": "reference"
         }
       ],
-      "what": "Name of the node written in the telemetry.",
+      "what": "Name of the node written in the telemetry; the OpenTelemetry extension of Quarkus reads it, no line of the project does.",
       "feature": "telemetry"
     },
     {
@@ -10382,7 +10351,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/k8s/java25-kubernetes.yml:250",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -10427,7 +10396,7 @@
           "how": "literal"
         }
       ],
-      "what": "Name of the container written in the telemetry.",
+      "what": "Name of the container written in the telemetry; the OpenTelemetry extension of Quarkus reads it, no line of the project does.",
       "feature": "telemetry"
     },
     {
@@ -10445,7 +10414,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "deploy/k8s/java25-kubernetes.yml:252",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -10490,7 +10459,7 @@
           "how": "literal"
         }
       ],
-      "what": "Name of the deployment written in the telemetry.",
+      "what": "Name of the deployment written in the telemetry; the OpenTelemetry extension of Quarkus reads it, no line of the project does.",
       "feature": "telemetry"
     },
     {

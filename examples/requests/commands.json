@@ -1109,20 +1109,45 @@
         "starts"
       ],
       "units": [],
-      "set_in": []
+      "set_in": [
+        {
+          "at": "tests/test_requests.py:736",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_utils.py:159",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "NO_PROXY",
       "secret": false,
       "required": false,
-      "read_in": "tests/test_utils.py:917",
+      "read_in": [
+        "src/requests/utils.py:820",
+        "src/requests/utils.py:144"
+      ],
       "default_in": null,
-      "what": "Environment setting for the test process.",
+      "what": "Hosts that requests reaches without a proxy, read when the lowercase no_proxy is missing or empty. The Windows registry tests empty it.",
       "used_for": [
         "tests"
       ],
       "units": [],
-      "set_in": []
+      "set_in": [
+        {
+          "at": "tests/test_utils.py:950",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "tests/test_utils.py:917",
+          "where": "test",
+          "how": "empty"
+        }
+      ]
     },
     {
       "name": "REQUESTS_CA_BUNDLE",
@@ -1150,7 +1175,13 @@
       "units": [
         "requests"
       ],
-      "set_in": []
+      "set_in": [
+        {
+          "at": "tests/test_utils.py:916",
+          "where": "test",
+          "how": "empty"
+        }
+      ]
     }
   ],
   "logins": [],

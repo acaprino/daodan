@@ -1644,7 +1644,7 @@
       "default_in": "CTFd/config.py:107",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:23",
           "how": "empty"
         }
@@ -1666,7 +1666,7 @@
       "default_in": "CTFd/config.py:123",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:31",
           "how": "empty"
         },
@@ -1698,7 +1698,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:39",
           "how": "empty"
         }
@@ -1720,7 +1720,7 @@
       "default_in": "CTFd/config.py:114",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:43",
           "how": "empty"
         }
@@ -1742,7 +1742,7 @@
       "default_in": "CTFd/config.py:115",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:47",
           "how": "empty"
         }
@@ -1764,7 +1764,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:51",
           "how": "empty"
         }
@@ -1786,7 +1786,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:55",
           "how": "empty"
         }
@@ -1808,7 +1808,7 @@
       "default_in": "CTFd/config.py:119",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:59",
           "how": "empty"
         }
@@ -1830,7 +1830,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:67",
           "how": "empty"
         },
@@ -1857,7 +1857,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:75",
           "how": "empty"
         }
@@ -1878,7 +1878,7 @@
       "default_in": "CTFd/config.py:128",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:81",
           "how": "empty"
         }
@@ -1899,7 +1899,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:85",
           "how": "empty"
         }
@@ -1920,7 +1920,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:89",
           "how": "empty"
         }
@@ -1941,7 +1941,7 @@
       "default_in": "CTFd/config.py:131",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:93",
           "how": "empty"
         }
@@ -1962,7 +1962,7 @@
       "default_in": "CTFd/config.py:132",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:97",
           "how": "empty"
         }
@@ -1983,7 +1983,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:109",
           "how": "empty"
         }
@@ -2004,7 +2004,7 @@
       "default_in": "CTFd/config.py:157",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:113",
           "how": "literal"
         }
@@ -2025,7 +2025,7 @@
       "default_in": "CTFd/config.py:160",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:118",
           "how": "literal"
         }
@@ -2046,7 +2046,7 @@
       "default_in": "CTFd/config.py:163",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:122",
           "how": "literal"
         }
@@ -2067,7 +2067,7 @@
       "default_in": "CTFd/config.py:166",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:126",
           "how": "empty"
         }
@@ -2088,7 +2088,7 @@
       "default_in": "CTFd/config.py:196",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:133",
           "how": "empty"
         }
@@ -2109,7 +2109,7 @@
       "default_in": "CTFd/config.py:198",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:141",
           "how": "empty"
         }
@@ -2130,7 +2130,7 @@
       "default_in": "CTFd/config.py:200",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:143",
           "how": "empty"
         }
@@ -2151,7 +2151,7 @@
       "default_in": "CTFd/config.py:202",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:145",
           "how": "empty"
         }
@@ -2172,7 +2172,7 @@
       "default_in": "CTFd/config.py:204",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:147",
           "how": "empty"
         }
@@ -2193,7 +2193,7 @@
       "default_in": "CTFd/config.py:206",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:149",
           "how": "empty"
         }
@@ -2214,7 +2214,7 @@
       "default_in": "CTFd/config.py:208",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:151",
           "how": "empty"
         }
@@ -2235,7 +2235,7 @@
       "default_in": "CTFd/config.py:210",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:153",
           "how": "empty"
         }
@@ -2256,7 +2256,7 @@
       "default_in": "CTFd/config.py:212",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:155",
           "how": "empty"
         }
@@ -2277,7 +2277,7 @@
       "default_in": "CTFd/config.py:214",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:157",
           "how": "empty"
         }
@@ -2298,7 +2298,7 @@
       "default_in": "CTFd/config.py:216",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:159",
           "how": "empty"
         }
@@ -2319,7 +2319,7 @@
       "default_in": "CTFd/config.py:220",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:165",
           "how": "empty"
         }
@@ -2341,7 +2341,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:169",
           "how": "empty"
         }
@@ -2363,7 +2363,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:173",
           "how": "empty"
         }
@@ -2384,7 +2384,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:177",
           "how": "empty"
         }
@@ -2405,7 +2405,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:181",
           "how": "empty"
         }
@@ -2426,7 +2426,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:185",
           "how": "empty"
         }
@@ -2447,7 +2447,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:189",
           "how": "empty"
         }
@@ -2468,7 +2468,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:193",
           "how": "empty"
         }
@@ -2489,7 +2489,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:201",
           "how": "empty"
         }
@@ -2511,7 +2511,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:206",
           "how": "empty"
         }
@@ -2533,7 +2533,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:211",
           "how": "empty"
         }
@@ -2554,7 +2554,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:217",
           "how": "empty"
         }
@@ -2575,7 +2575,7 @@
       "default_in": "CTFd/config.py:246",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:269",
           "how": "empty"
         },
@@ -2601,7 +2601,7 @@
       "default_in": "CTFd/config.py:250",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:223",
           "how": "empty"
         }
@@ -2622,7 +2622,7 @@
       "default_in": "CTFd/config.py:253",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:228",
           "how": "empty"
         },
@@ -2650,7 +2650,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:232",
           "how": "empty"
         },
@@ -2698,7 +2698,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:236",
           "how": "empty"
         },
@@ -2745,7 +2745,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:240",
           "how": "empty"
         }
@@ -2767,7 +2767,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:244",
           "how": "empty"
         }
@@ -2789,7 +2789,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:248",
           "how": "empty"
         }
@@ -2810,7 +2810,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:259",
           "how": "empty"
         }
@@ -2831,7 +2831,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:264",
           "how": "empty"
         }
@@ -2852,7 +2852,7 @@
       "default_in": "CTFd/config.py:270",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:254",
           "how": "empty"
         }
@@ -2873,7 +2873,7 @@
       "default_in": "CTFd/config.py:273",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:278",
           "how": "empty"
         },
@@ -2899,7 +2899,7 @@
       "default_in": "CTFd/config.py:275",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:287",
           "how": "empty"
         }
@@ -2920,7 +2920,7 @@
       "default_in": "CTFd/config.py:277",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:283",
           "how": "empty"
         }
@@ -2941,7 +2941,7 @@
       "default_in": "CTFd/config.py:279",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:293",
           "how": "empty"
         }
@@ -2963,7 +2963,7 @@
       "default_in": "CTFd/config.py:281",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:297",
           "how": "empty"
         }
@@ -2984,7 +2984,7 @@
       "default_in": "CTFd/config.py:285",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:301",
           "how": "empty"
         }
@@ -3005,7 +3005,7 @@
       "default_in": "CTFd/config.py:287",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:306",
           "how": "empty"
         }
@@ -3026,7 +3026,7 @@
       "default_in": "CTFd/__init__.py:75",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:311",
           "how": "empty"
         }
@@ -3048,7 +3048,7 @@
       "default_in": "CTFd/config.py:291",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:316",
           "how": "empty"
         }
@@ -3069,7 +3069,7 @@
       "default_in": "CTFd/config.py:293",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:321",
           "how": "empty"
         }
@@ -3090,7 +3090,7 @@
       "default_in": "CTFd/config.py:295",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:351",
           "how": "empty"
         }
@@ -3111,7 +3111,7 @@
       "default_in": "CTFd/config.py:297",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:339",
           "how": "empty"
         }
@@ -3132,7 +3132,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:346",
           "how": "empty"
         }
@@ -3153,7 +3153,7 @@
       "default_in": "CTFd/config.py:308",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:327",
           "how": "empty"
         }
@@ -3174,7 +3174,7 @@
       "default_in": "CTFd/config.py:309",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:333",
           "how": "empty"
         }
@@ -3196,7 +3196,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:388",
           "how": "empty"
         }
@@ -3218,7 +3218,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:392",
           "how": "empty"
         }
@@ -3239,7 +3239,7 @@
       "default_in": "CTFd/utils/git/github.py:22",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:402",
           "how": "empty"
         }
@@ -3260,7 +3260,7 @@
       "default_in": "CTFd/utils/git/github.py:13",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:409",
           "how": "empty"
         }
@@ -3281,7 +3281,7 @@
       "default_in": "CTFd/utils/git/gitlab.py:18",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:413",
           "how": "empty"
         }
@@ -3302,7 +3302,7 @@
       "default_in": "CTFd/utils/git/gitlab.py:12",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:418",
           "how": "empty"
         }
@@ -3324,7 +3324,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:359",
           "how": "empty"
         }
@@ -3346,7 +3346,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:363",
           "how": "empty"
         }
@@ -3368,7 +3368,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:367",
           "how": "empty"
         }
@@ -3390,7 +3390,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:372",
           "how": "empty"
         }
@@ -3411,7 +3411,7 @@
       "default_in": "CTFd/config.py:335",
       "set_in": [
         {
-          "where": "env file",
+          "where": "config",
           "at": "CTFd/config.ini:383",
           "how": "empty"
         }
@@ -3592,7 +3592,10 @@
       "used_for": [
         "debug"
       ],
-      "read_in": ".flaskenv:1",
+      "read_in": [
+        "CTFd/__init__.py:188",
+        "CTFd/utils/helpers/__init__.py:43"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3602,7 +3605,7 @@
           "how": "literal"
         }
       ],
-      "what": "Environment of Flask, read by the flask command."
+      "what": "Environment of Flask. Flask 2.1 reads it when CTFd creates the application, and CTFd serves the development files of a theme when it is development."
     },
     {
       "name": "FLASK_RUN_PORT",
@@ -3613,7 +3616,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": ".flaskenv:2",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3623,7 +3626,7 @@
           "how": "literal"
         }
       ],
-      "what": "Port of flask run."
+      "what": "Port of flask run. The flask command reads it."
     },
     {
       "name": "FLASK_RUN_FROM_CLI",
@@ -3647,7 +3650,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:54",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3657,7 +3660,7 @@
           "how": "literal"
         }
       ],
-      "what": "Root password of the database container."
+      "what": "Root password of the database container. The entrypoint of the mariadb image reads it."
     },
     {
       "name": "MARIADB_USER",
@@ -3666,7 +3669,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:55",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3676,7 +3679,7 @@
           "how": "literal"
         }
       ],
-      "what": "User the database container creates."
+      "what": "User the database container creates. The entrypoint of the mariadb image reads it."
     },
     {
       "name": "MARIADB_PASSWORD",
@@ -3685,7 +3688,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:56",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3695,7 +3698,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of that user."
+      "what": "Password of that user. The entrypoint of the mariadb image reads it."
     },
     {
       "name": "MARIADB_DATABASE",
@@ -3704,7 +3707,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:57",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3714,7 +3717,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database the container creates."
+      "what": "Database the container creates. The entrypoint of the mariadb image reads it."
     },
     {
       "name": "MARIADB_AUTO_UPGRADE",
@@ -3723,7 +3726,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:58",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3733,7 +3736,7 @@
           "how": "literal"
         }
       ],
-      "what": "Upgrades the system tables of the container."
+      "what": "Upgrades the system tables of the container. The entrypoint of the mariadb image reads it."
     },
     {
       "name": "MYSQL_ROOT_PASSWORD",
@@ -3742,7 +3745,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/mysql.yml:20",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3762,7 +3765,7 @@
           "how": "literal"
         }
       ],
-      "what": "Root password of the MySQL and MariaDB test containers."
+      "what": "Root password of the MySQL and MariaDB test containers. The entrypoints of the mysql and mariadb images read it."
     },
     {
       "name": "MYSQL_DATABASE",
@@ -3771,7 +3774,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/mariadb.yml:21",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3781,7 +3784,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database the MariaDB test container creates."
+      "what": "Database the MariaDB test container creates. The entrypoint of the mariadb image reads it."
     },
     {
       "name": "POSTGRES_HOST_AUTH_METHOD",
@@ -3790,7 +3793,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/postgres.yml:22",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3800,7 +3803,7 @@
           "how": "literal"
         }
       ],
-      "what": "How the PostgreSQL test container authenticates."
+      "what": "How the PostgreSQL test container authenticates. The entrypoint of the postgres image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -3809,7 +3812,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/postgres.yml:23",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3819,7 +3822,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database the PostgreSQL test container creates."
+      "what": "Database the PostgreSQL test container creates. The entrypoint of the postgres image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -3828,7 +3831,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/postgres.yml:24",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3838,7 +3841,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the PostgreSQL test container."
+      "what": "Password of the PostgreSQL test container. The entrypoint of the postgres image reads it."
     },
     {
       "name": "DOCKERHUB_USERNAME",
@@ -3954,7 +3957,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "prepare.sh:3",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3979,7 +3982,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes the package installation ask no question."
+      "what": "Makes the package installation ask no question. debconf, which apt-get runs, reads it."
     },
     {
       "name": "GITHUB_ENV",

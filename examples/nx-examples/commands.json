@@ -1427,10 +1427,7 @@
         "tests",
         "builds"
       ],
-      "read_in": [
-        ".circleci/config.yml:16",
-        ".nx/workflows/agents.yaml:22"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "Nx Cloud I/O snapshot caching (Ultracache)",
       "default_in": null,
@@ -1446,7 +1443,7 @@
           "how": "literal"
         }
       ],
-      "what": "Enables Nx Cloud Ultracache I/O snapshot hashing in CircleCI and Nx Cloud agents."
+      "what": "Enables Nx Cloud Ultracache I/O snapshot hashing in CircleCI and Nx Cloud agents; the Nx Cloud client reads it."
     },
     {
       "name": "NX_BASE",
@@ -1513,7 +1510,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".circleci/config.yml:28",
+      "read_in": null,
       "required": false,
       "feature": "Pinned mise installer version in CircleCI",
       "default_in": null,
@@ -1524,7 +1521,7 @@
           "how": "literal"
         }
       ],
-      "what": "Pins the mise binary version installed during CircleCI toolchain setup."
+      "what": "Pins the mise binary version installed during CircleCI toolchain setup; the install script of mise.run reads it."
     },
     {
       "name": "DISPLAY",
@@ -1536,7 +1533,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".nx/workflows/agents.yaml:20",
+      "read_in": null,
       "required": false,
       "feature": "Shared Xvfb X11 display for parallel Cypress runs on Nx Cloud agents",
       "default_in": null,
@@ -1547,7 +1544,7 @@
           "how": "literal"
         }
       ],
-      "what": "Points parallel Cypress tasks on Nx Cloud agents at the shared :99 Xvfb display."
+      "what": "Points parallel Cypress tasks on Nx Cloud agents at the shared :99 Xvfb display; Cypress and the browsers it starts read it."
     },
     {
       "name": "ASPNETCORE_ENVIRONMENT",

@@ -1603,10 +1603,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "Dockerfile:32",
-        "backend/Dockerfile:34"
-      ],
+      "read_in": null,
       "required": false,
       "feature": "locating NVIDIA cuBLAS and cuDNN shared libraries in Docker containers",
       "default_in": null,
@@ -1622,7 +1619,7 @@
           "how": "literal"
         }
       ],
-      "what": "Shared library search path pointing to the container venv's NVIDIA cuBLAS and cuDNN directories."
+      "what": "Shared library search path pointing to the container venv's NVIDIA cuBLAS and cuDNN directories. The dynamic loader of Linux reads it."
     },
     {
       "name": "DOCKER_USERNAME",
@@ -1978,11 +1975,17 @@
         "starts",
         "tests"
       ],
-      "read_in": "modules/whisper/whisper_factory.py:58",
+      "read_in": null,
       "required": false,
       "default_in": "modules/whisper/whisper_factory.py:58",
-      "set_in": [],
-      "what": "Set to True by WhisperFactory in its own process, for the OpenMP runtime of the inference libraries; no project code reads it."
+      "set_in": [
+        {
+          "at": "modules/whisper/whisper_factory.py:58",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Set to True by WhisperFactory in its own process. The OpenMP runtime of the inference libraries reads it; no project code does."
     },
     {
       "name": "GIT_TAG",

@@ -1468,7 +1468,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tox.ini:23",
           "how": "reference"
         }
@@ -1777,17 +1777,17 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "tox.ini:25",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tox.ini:25",
           "how": "literal"
         }
       ],
-      "what": "Stops Python writing bytecode files in the tox test environments."
+      "what": "Stops Python writing bytecode files in the tox test environments. The Python interpreter reads it."
     },
     {
       "name": "PYTHONUNBUFFERED",
@@ -1798,17 +1798,17 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "tox.ini:26",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tox.ini:26",
           "how": "literal"
         }
       ],
-      "what": "Unbuffered output in the tox test environments."
+      "what": "Unbuffered output in the tox test environments. The Python interpreter reads it."
     },
     {
       "name": "SPHINXBUILD",
@@ -1924,7 +1924,7 @@
       "secret": true,
       "units": [],
       "used_for": [],
-      "read_in": ".github/workflows/readmechanged.yml:24",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1982,17 +1982,17 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "asv.conf.json:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "asv.conf.json:16",
           "how": "literal"
         }
       ],
-      "what": "Set by the asv build command for pip wheel."
+      "what": "Set by the asv build command for pip wheel. pip reads it."
     }
   ],
   "logins": [],

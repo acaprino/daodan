@@ -2548,12 +2548,12 @@
       "default_in": "src/Web/appsettings.json:3",
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Program.cs:26",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/Application.FunctionalTests/Infrastructure/WebApiFactory.cs:15",
           "how": "reference"
         }
@@ -2614,32 +2614,32 @@
       "default_in": "src/AppHost/Extensions.cs:11",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Web/Properties/launchSettings.json:11",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Web/Properties/launchSettings.json:21",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:10",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:23",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:34",
           "how": "literal"
         },
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Extensions.cs:13",
           "how": "reference"
         }
@@ -2655,22 +2655,22 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/AppHost/Properties/launchSettings.json:11",
+      "read_in": "src/AppHost/Program.cs:3",
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:11",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:24",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:35",
           "how": "literal"
         }
@@ -2686,17 +2686,17 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/AppHost/Properties/launchSettings.json:12",
+      "read_in": "src/AppHost/Program.cs:3",
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:12",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:25",
           "how": "literal"
         }
@@ -2712,17 +2712,17 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "src/AppHost/Properties/launchSettings.json:13",
+      "read_in": "src/AppHost/Program.cs:3",
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:13",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:26",
           "how": "literal"
         }
@@ -2741,23 +2741,23 @@
         "starts",
         "tests"
       ],
-      "read_in": "src/AppHost/Properties/launchSettings.json:22",
+      "read_in": "src/AppHost/Program.cs:3",
       "required": false,
       "feature": "start of the app host over plain http",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/AppHost/Properties/launchSettings.json:22",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/Application.FunctionalTests/FunctionalTestSetup.cs:28",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/Web.AcceptanceTests/AspireSetup.cs:27",
           "how": "literal"
         }
@@ -2783,7 +2783,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Program.cs:43",
           "how": "reference"
         }
@@ -2809,7 +2809,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Program.cs:41",
           "how": "reference"
         }
@@ -2835,7 +2835,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/AppHost/Program.cs:41",
           "how": "reference"
         }
@@ -2913,7 +2913,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/codeql.yml:41",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [

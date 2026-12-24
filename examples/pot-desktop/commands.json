@@ -2397,9 +2397,7 @@
       "secret": true,
       "required": true,
       "units": [],
-      "read_in": [
-        ".github/workflows/package.yml:454"
-      ],
+      "read_in": null,
       "default_in": null,
       "used_for": [
         "release"
@@ -2730,9 +2728,7 @@
       "units": [
         "pot@src-tauri"
       ],
-      "read_in": [
-        ".github/actions/build-for-linux/entrypoint.sh:19"
-      ],
+      "read_in": null,
       "default_in": null,
       "used_for": [
         "builds"
@@ -2753,10 +2749,7 @@
       "units": [
         "pot@src-tauri"
       ],
-      "read_in": [
-        ".github/actions/build-for-linux/entrypoint.sh:29",
-        ".github/actions/build-for-linux/entrypoint.sh:39"
-      ],
+      "read_in": null,
       "default_in": null,
       "used_for": [
         "builds"
@@ -2782,9 +2775,7 @@
       "units": [
         "pot@src-tauri"
       ],
-      "read_in": [
-        ".github/actions/build-for-linux/entrypoint.sh:25"
-      ],
+      "read_in": null,
       "default_in": null,
       "used_for": [
         "builds"
@@ -2805,14 +2796,12 @@
       "units": [
         "pot@src-tauri"
       ],
-      "read_in": [
-        ".github/actions/build-for-linux/entrypoint.sh:26"
-      ],
+      "read_in": null,
       "default_in": null,
       "used_for": [
         "builds"
       ],
-      "what": "C cross compiler for aarch64_unknown_linux_gnu.",
+      "what": "C cross compiler for aarch64_unknown_linux_gnu; the cc crate reads it in the build scripts.",
       "set_in": [
         {
           "where": "script",
@@ -2828,14 +2817,12 @@
       "units": [
         "pot@src-tauri"
       ],
-      "read_in": [
-        ".github/actions/build-for-linux/entrypoint.sh:27"
-      ],
+      "read_in": null,
       "default_in": null,
       "used_for": [
         "builds"
       ],
-      "what": "C++ cross compiler for aarch64_unknown_linux_gnu.",
+      "what": "C++ cross compiler for aarch64_unknown_linux_gnu; the cc crate reads it in the build scripts.",
       "set_in": [
         {
           "where": "script",
@@ -2851,9 +2838,7 @@
       "units": [
         "pot@src-tauri"
       ],
-      "read_in": [
-        ".github/actions/build-for-linux/entrypoint.sh:35"
-      ],
+      "read_in": null,
       "default_in": null,
       "used_for": [
         "builds"
@@ -2874,14 +2859,12 @@
       "units": [
         "pot@src-tauri"
       ],
-      "read_in": [
-        ".github/actions/build-for-linux/entrypoint.sh:36"
-      ],
+      "read_in": null,
       "default_in": null,
       "used_for": [
         "builds"
       ],
-      "what": "C cross compiler for armv7_unknown_linux_gnueabihf.",
+      "what": "C cross compiler for armv7_unknown_linux_gnueabihf; the cc crate reads it in the build scripts.",
       "set_in": [
         {
           "where": "script",
@@ -2897,14 +2880,12 @@
       "units": [
         "pot@src-tauri"
       ],
-      "read_in": [
-        ".github/actions/build-for-linux/entrypoint.sh:37"
-      ],
+      "read_in": null,
       "default_in": null,
       "used_for": [
         "builds"
       ],
-      "what": "C++ cross compiler for armv7_unknown_linux_gnueabihf.",
+      "what": "C++ cross compiler for armv7_unknown_linux_gnueabihf; the cc crate reads it in the build scripts.",
       "set_in": [
         {
           "where": "script",
@@ -2974,9 +2955,7 @@
       "units": [
         "pot@src-tauri"
       ],
-      "read_in": [
-        "README_EN.md:257"
-      ],
+      "read_in": null,
       "default_in": null,
       "used_for": [
         "starts"
@@ -2998,15 +2977,27 @@
         "pot@src-tauri"
       ],
       "read_in": [
-        "src-tauri/src/cmd.rs:114",
-        "src-tauri/src/cmd.rs:123"
+        "src/services/translate/google/index.jsx:15",
+        "src/utils/invoke_plugin.js:24",
+        "src-tauri/src/backup.rs:22",
+        "src-tauri/src/backup.rs:27",
+        "src-tauri/src/backup.rs:182",
+        "src-tauri/src/backup.rs:190",
+        "src-tauri/src/updater.rs:15",
+        "src/window/Updater/index.jsx:29"
       ],
       "default_in": null,
       "used_for": [
         "starts"
       ],
       "what": "Proxy address for the HTTP clients of the native process. The app itself writes it at its start (src-tauri/src/main.rs:105) from the settings proxy_host and proxy_port, when proxy_enable is on, and replaces a value inherited from the system. A change in the settings page acts at the next start, because nothing calls unset_proxy or set_proxy later. The user name and password that the settings page asks (src/window/Config/pages/General/index.jsx:42) are never used.",
-      "set_in": []
+      "set_in": [
+        {
+          "at": "src-tauri/src/cmd.rs:114",
+          "where": "code",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "https_proxy",
@@ -3016,15 +3007,27 @@
         "pot@src-tauri"
       ],
       "read_in": [
-        "src-tauri/src/cmd.rs:115",
-        "src-tauri/src/cmd.rs:124"
+        "src/services/translate/google/index.jsx:15",
+        "src/utils/invoke_plugin.js:24",
+        "src-tauri/src/backup.rs:22",
+        "src-tauri/src/backup.rs:27",
+        "src-tauri/src/backup.rs:182",
+        "src-tauri/src/backup.rs:190",
+        "src-tauri/src/updater.rs:15",
+        "src/window/Updater/index.jsx:29"
       ],
       "default_in": null,
       "used_for": [
         "starts"
       ],
       "what": "Proxy address for the HTTP clients of the native process. The app itself writes it at its start (src-tauri/src/main.rs:105) from the settings proxy_host and proxy_port, when proxy_enable is on, and replaces a value inherited from the system. A change in the settings page acts at the next start, because nothing calls unset_proxy or set_proxy later.",
-      "set_in": []
+      "set_in": [
+        {
+          "at": "src-tauri/src/cmd.rs:115",
+          "where": "code",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "all_proxy",
@@ -3034,15 +3037,27 @@
         "pot@src-tauri"
       ],
       "read_in": [
-        "src-tauri/src/cmd.rs:116",
-        "src-tauri/src/cmd.rs:125"
+        "src/services/translate/google/index.jsx:15",
+        "src/utils/invoke_plugin.js:24",
+        "src-tauri/src/backup.rs:22",
+        "src-tauri/src/backup.rs:27",
+        "src-tauri/src/backup.rs:182",
+        "src-tauri/src/backup.rs:190",
+        "src-tauri/src/updater.rs:15",
+        "src/window/Updater/index.jsx:29"
       ],
       "default_in": null,
       "used_for": [
         "starts"
       ],
       "what": "Proxy address for the HTTP clients of the native process. The app itself writes it at its start (src-tauri/src/main.rs:105) from the settings proxy_host and proxy_port, when proxy_enable is on, and replaces a value inherited from the system. A change in the settings page acts at the next start, because nothing calls unset_proxy or set_proxy later.",
-      "set_in": []
+      "set_in": [
+        {
+          "at": "src-tauri/src/cmd.rs:116",
+          "where": "code",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "no_proxy",
@@ -3052,15 +3067,27 @@
         "pot@src-tauri"
       ],
       "read_in": [
-        "src-tauri/src/cmd.rs:117",
-        "src-tauri/src/cmd.rs:126"
+        "src/services/translate/google/index.jsx:15",
+        "src/utils/invoke_plugin.js:24",
+        "src-tauri/src/backup.rs:22",
+        "src-tauri/src/backup.rs:27",
+        "src-tauri/src/backup.rs:182",
+        "src-tauri/src/backup.rs:190",
+        "src-tauri/src/updater.rs:15",
+        "src/window/Updater/index.jsx:29"
       ],
       "default_in": null,
       "used_for": [
         "starts"
       ],
       "what": "Hosts that skip the proxy for the HTTP clients of the native process. The app itself writes it at its start (src-tauri/src/main.rs:105) from the settings no_proxy, when proxy_enable is on, and replaces a value inherited from the system. A change in the settings page acts at the next start, because nothing calls unset_proxy or set_proxy later.",
-      "set_in": []
+      "set_in": [
+        {
+          "at": "src-tauri/src/cmd.rs:117",
+          "where": "code",
+          "how": "reference"
+        }
+      ]
     },
     {
       "name": "GITHUB_OUTPUT",

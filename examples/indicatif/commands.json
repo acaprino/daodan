@@ -759,16 +759,14 @@
       "secret": false,
       "required": false,
       "read_in": [
-        ".github/workflows/rust.yml:44",
-        ".github/workflows/rust.yml:59",
-        ".github/workflows/rust.yml:68",
-        ".github/workflows/rust.yml:81"
+        "src/style.rs:384",
+        "src/style.rs:390"
       ],
       "default_in": null,
       "units": [
         "indicatif"
       ],
-      "what": "CI sets it for every job to keep colours in output that is not a terminal. No line of this repository reads it: the crate console and the tools of the jobs do.",
+      "what": "CI sets it for every job to keep colours in output that is not a terminal. The crate console, which writes the styled text, and the tools of the jobs read it.",
       "used_for": [
         "tests",
         "builds"
@@ -785,9 +783,7 @@
       "name": "RUSTDOCFLAGS",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/rust.yml:81"
-      ],
+      "read_in": null,
       "default_in": null,
       "units": [
         "indicatif"

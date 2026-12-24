@@ -1291,7 +1291,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "spec/rails_helper.rb:4",
           "how": "literal"
         },
@@ -1313,7 +1313,7 @@
         "builds",
         "tests"
       ],
-      "read_in": "Dockerfile:23",
+      "read_in": "config/webpack/webpack.config.js:5",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1357,9 +1357,14 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:40",
           "how": "empty"
+        },
+        {
+          "at": "config/dotenv.rb:60",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "The address of the database, with its password; empty in production means SQLite. When its host holds an underscore the code splits it into the DATABASE_* variables and deletes it (config/dotenv.rb:89)."
@@ -1379,7 +1384,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:94",
           "how": "reference"
         }
@@ -1401,7 +1406,7 @@
       "default_in": "config/dotenv.rb:95",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:95",
           "how": "reference"
         }
@@ -1423,7 +1428,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:96",
           "how": "reference"
         }
@@ -1445,7 +1450,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:97",
           "how": "reference"
         }
@@ -1467,7 +1472,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:98",
           "how": "reference"
         }
@@ -1504,7 +1509,7 @@
       "default_in": "config/dotenv.rb:41",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:41",
           "how": "reference"
         }
@@ -1593,7 +1598,7 @@
       "default_in": "config/dotenv.rb:108",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:108",
           "how": "reference"
         }
@@ -1614,7 +1619,7 @@
       "default_in": "config/dotenv.rb:109",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "config/dotenv.rb:109",
           "how": "reference"
         }
@@ -2435,7 +2440,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:103",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2469,7 +2474,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:51",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2488,7 +2493,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:105",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2498,7 +2503,7 @@
           "how": "literal"
         }
       ],
-      "what": "Read by jemalloc."
+      "what": "Settings of the jemalloc memory allocator, read by jemalloc and by no line of the project."
     },
     {
       "name": "HOME",
@@ -2507,7 +2512,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Dockerfile:100",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2517,7 +2522,7 @@
           "how": "literal"
         }
       ],
-      "what": "The home folder in the image."
+      "what": "The home folder in the image. The shell, Ruby and the other programs of the image read it, no line of the project does."
     },
     {
       "name": "BUNDLE_WITHOUT",
@@ -2527,7 +2532,7 @@
         "builds",
         "prepares"
       ],
-      "read_in": "Dockerfile:50",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2677,7 +2682,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yml:20",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2702,7 +2707,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yml:21",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2727,7 +2732,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yml:22",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [

@@ -2130,7 +2130,7 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "README.md:801"
+        "src/term/tui.rs:102"
       ],
       "default_in": null,
       "units": [
@@ -2140,7 +2140,8 @@
         "starts"
       ],
       "set_in": [],
-      "what": "Disables the colors. No file of src reads it: the documentation names it, and the terminal library has to honour it."
+      "what": "Disables the colors. No file of src reads it by name: the documentation names it, and the terminal library crossterm reads it when the program draws.",
+      "documented_in": "README.md:801"
     },
     {
       "name": "IMAGE_TAG",

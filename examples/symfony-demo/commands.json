@@ -913,7 +913,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.dist.xml:16",
           "how": "literal"
         }
@@ -1155,7 +1155,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.dist.xml:17",
           "how": "literal"
         }
@@ -1178,7 +1178,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:17",
           "how": "literal"
         }
@@ -1201,7 +1201,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:18",
           "how": "literal"
         }
@@ -1323,6 +1323,32 @@
       "default_in": ".github/workflows/end_to_end_tests.yaml:58",
       "set_in": [],
       "what": "The configuration folder of the user, searched for the same logs."
+    },
+    {
+      "name": "fail-fast",
+      "secret": false,
+      "units": [
+        "symfony/symfony-demo"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/tests.yaml:10",
+          "where": "ci",
+          "how": "literal"
+        },
+        {
+          "at": ".github/workflows/lint.yaml:10",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Set to true for the whole workflow of the tests and for the one of the linters. Nothing in the checkout reads it. It has the name of a key of a job's strategy, which neither file sets, so what it is for is not established."
     }
   ],
   "logins": [
@@ -1519,12 +1545,6 @@
       "unit": "symfony/symfony-demo",
       "what": "The PHP version a person needs, by the documentation.",
       "why": "README.md:12 says 8.2.0 or higher and composer.json:9 requires 8.4 or higher: the commands follow the manifest."
-    },
-    {
-      "class": "not_established",
-      "unit": "symfony/symfony-demo",
-      "what": "What the workflow variable fail-fast is for.",
-      "why": ".github/workflows/tests.yaml:10 and .github/workflows/lint.yaml:10 set it to true in env and nothing in the checkout reads it, so it is not in environment. It has the name of a key of a job's strategy, which neither file sets."
     }
   ]
 }

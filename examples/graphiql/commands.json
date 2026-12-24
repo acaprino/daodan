@@ -4528,7 +4528,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/pr-graphql-compat-check.yml:70",
+      "read_in": null,
       "required": false,
       "feature": "excluding Cypress specs on GraphQL 16",
       "default_in": null,
@@ -4539,7 +4539,7 @@
           "how": "literal"
         }
       ],
-      "what": "Cypress override used in the GraphQL 16 regression job to skip incremental-delivery.cy.ts."
+      "what": "Cypress override used in the GraphQL 16 regression job to skip incremental-delivery.cy.ts. Cypress reads it."
     },
     {
       "name": "NODE_ENV",
@@ -4627,7 +4627,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "scripts/babel-config.spec.mts:21",
           "how": "literal"
         }
@@ -4649,7 +4649,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "scripts/babel-config.spec.mts:21",
           "how": "literal"
         }
@@ -4671,12 +4671,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "packages/graphiql-toolkit/tsup.config.ts:18",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "packages/graphiql-toolkit/tsup.config.ts:26",
           "how": "literal"
         }
@@ -4691,7 +4691,7 @@
         "prepares",
         "builds"
       ],
-      "read_in": "netlify.toml:8",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4701,7 +4701,7 @@
           "how": "literal"
         }
       ],
-      "what": "Passes --frozen-lockfile to Netlify's build image when installing dependencies."
+      "what": "Passes --frozen-lockfile to Netlify's build image when installing dependencies. Netlify's build reads it."
     },
     {
       "name": "CI",
@@ -4893,6 +4893,28 @@
       "default_in": null,
       "set_in": [],
       "what": "File GitHub Actions gives a step for its outputs: the release workflow writes there whether an extension was published, and the CDN example workflow whether the page changed."
+    },
+    {
+      "name": "GRAPHQL_NO_NAME_WARNING",
+      "secret": false,
+      "units": [
+        "graphql-language-service-cli"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "packages/graphql-language-service-cli/bin/graphql.js:11",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
+      "what": "Set by the start file of the command line for its own process, before it loads the CLI; by its name it silences a warning about names. No line of the repository reads it: only a dependency could, and which one is not established."
     }
   ],
   "logins": [
@@ -5333,12 +5355,6 @@
       "unit": "vscode-graphql",
       "what": "the names in packages/vscode-graphql/.envrc",
       "why": "env:source exports them (packages/vscode-graphql/package.json:180), but the file is not tracked, there is no template of it and no other file mentions it"
-    },
-    {
-      "class": "not_established",
-      "unit": "graphql-language-service-cli",
-      "what": "who reads GRAPHQL_NO_NAME_WARNING",
-      "why": "bin/graphql.js:11 sets it before loading the CLI and git grep finds no line that reads it, so its reader can only be a dependency, whose source is not in the repository"
     },
     {
       "class": "no_ui_tests",

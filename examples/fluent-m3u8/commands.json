@@ -1542,18 +1542,18 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Fluent-M3U8.py:21",
+      "read_in": "app/common/application.py:21",
       "required": false,
       "feature": "interface zoom",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "Fluent-M3U8.py:21",
           "how": "literal"
         }
       ],
-      "what": "Read by Qt, not by the project's code: the program writes it before it creates the application when the MainWindow.DpiScale setting is not Auto, to turn off Qt's own scaling."
+      "what": "Read by Qt when the program creates its QApplication: the program writes it just before, when the MainWindow.DpiScale setting is not Auto, to turn off Qt's own scaling."
     },
     {
       "name": "QT_SCALE_FACTOR",
@@ -1564,18 +1564,18 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "Fluent-M3U8.py:22",
+      "read_in": "app/common/application.py:21",
       "required": false,
       "feature": "interface zoom",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "Fluent-M3U8.py:22",
           "how": "variable"
         }
       ],
-      "what": "Read by Qt, not by the project's code: the program writes in it the value of the MainWindow.DpiScale setting when that is not Auto."
+      "what": "Read by Qt when the program creates its QApplication: the program writes in it the value of the MainWindow.DpiScale setting when that is not Auto."
     },
     {
       "name": "RE_KEEP_IMAGE_SEGMENTS",
@@ -1586,13 +1586,13 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "app/service/m3u8dl_service.py:245",
+      "read_in": null,
       "required": false,
       "feature": "keep image segments",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "app/service/m3u8dl_service.py:245",
           "how": "literal"
         }

@@ -2090,7 +2090,13 @@
       "required": false,
       "feature": "config file elsewhere",
       "default_in": "internal/paths/paths.go:33",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "internal/config/config_test.go:122",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Path of the config file instead of config.yaml in the XDG config directory."
     },
     {
@@ -2116,6 +2122,21 @@
           "where": "script",
           "at": "demo/readme.tape:17",
           "how": "reference"
+        },
+        {
+          "at": "tests/test_environment_palette.py:12",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_load_env_file_dialog.py:36",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/test_snapshots.py:211",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Root of the config directory."
@@ -2143,6 +2164,11 @@
           "where": "script",
           "at": "demo/readme.tape:17",
           "how": "reference"
+        },
+        {
+          "at": "cmd/posting/import_test.go:132",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Root of the default collection, themes, history and environment memory."
@@ -2161,7 +2187,13 @@
       "required": false,
       "feature": "sockets outside the temporary directory",
       "default_in": "internal/paths/paths.go:59",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "cmd/posting/remote_test.go:168",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Directory of the remote control sockets."
     },
     {
@@ -2181,7 +2213,13 @@
       "required": false,
       "feature": "home folder",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_load_env_file_dialog.py:127",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Home folder, read by the os.UserHomeDir function of Go: base of the config and data directories when no XDG variable is set, and of ~ in the path of an environment file."
     },
     {
@@ -2203,6 +2241,16 @@
           "where": "docs",
           "at": "docs/guide/agents.md:117",
           "how": "literal"
+        },
+        {
+          "at": "cmd/posting/remote_test.go:169",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "cmd/posting/remote_test.go:286",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Chooses which running instance posting remote talks to."
@@ -2308,7 +2356,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": "CONTRIBUTING.md:90",
+      "read_in": "src/posting/app.py:1389",
       "required": false,
       "feature": "Textual devtools",
       "default_in": null,
@@ -2394,7 +2442,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".agents/setup:47",
+      "read_in": null,
       "required": false,
       "feature": "no toolchain download",
       "default_in": null,
@@ -2405,7 +2453,7 @@
           "how": "literal"
         }
       ],
-      "what": "Set to local so Go uses the toolchain the setup installed."
+      "what": "Set to local so Go uses the toolchain the setup installed. The go command reads it."
     },
     {
       "name": "PYTEST_ADDOPTS",
@@ -2416,7 +2464,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test.yml:10",
+      "read_in": null,
       "required": false,
       "feature": "coloured test output",
       "default_in": null,
@@ -2427,7 +2475,7 @@
           "how": "literal"
         }
       ],
-      "what": "Adds --color=yes to pytest in CI."
+      "what": "Adds --color=yes to pytest in CI. pytest reads it."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -2494,7 +2542,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": ".github/workflows/release.yml:46",
+      "read_in": null,
       "required": false,
       "feature": "faster cask check",
       "default_in": null,
@@ -2505,7 +2553,7 @@
           "how": "literal"
         }
       ],
-      "what": "Stops brew from updating itself before installing the cask."
+      "what": "Stops brew from updating itself before installing the cask. Homebrew reads it."
     },
     {
       "name": "RELEASE_TAG",
@@ -2825,7 +2873,13 @@
         "internal/config/config.go:146",
         "src/posting/config.py:117"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_history_ui.py:229",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Whether responses are kept on disk.",
       "documented_in": "docs/guide/configuration.md:146"
     },
@@ -2923,7 +2977,13 @@
         "internal/config/config.go:148",
         "src/posting/config.py:21"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "internal/config/config_test.go:127",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Whether the header shows the user and host.",
       "documented_in": "docs/guide/configuration.md:150"
     },
@@ -2950,6 +3010,11 @@
           "where": "docs",
           "at": "docs/assets/features/README.md:26",
           "how": "literal"
+        },
+        {
+          "at": "internal/config/config_test.go:126",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Text shown instead of the user and host.",
@@ -3048,7 +3113,13 @@
         "internal/config/config.go:150",
         "src/posting/config.py:109"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_history_ui.py:259",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Side of the sidebar.",
       "documented_in": "docs/guide/configuration.md:155"
     },
@@ -3145,7 +3216,13 @@
         "internal/config/config.go:290",
         "src/posting/config.py:59"
       ],
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_snapshots.py:268",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Part that has the focus at the start.",
       "documented_in": "docs/guide/configuration.md:159"
     },
@@ -3188,7 +3265,13 @@
       "required": false,
       "feature": "setting focus.on_request_open",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_snapshots.py:789",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Part that takes the focus when a request is opened.",
       "documented_in": "docs/guide/configuration.md:161"
     },
@@ -3322,6 +3405,11 @@
           "where": "docs",
           "at": "docs/guide/configuration.md:125",
           "how": "literal"
+        },
+        {
+          "at": "cmd/posting/run_test.go:160",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "PEM file of extra certificate authorities.",
@@ -3387,7 +3475,13 @@
       "required": false,
       "feature": "setting ssl.password",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "internal/config/config_test.go:125",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Password of the encrypted private key.",
       "documented_in": "docs/guide/configuration.md:171"
     },
@@ -3520,7 +3614,13 @@
       "required": false,
       "feature": "proxy from the environment",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_ssl.py:21",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Hosts reached without the proxy. Read by the default transport of Go and by httpx, not by the project itself.",
       "documented_in": "docs/guide/requests.md:234"
     },
@@ -3558,7 +3658,13 @@
       "required": false,
       "feature": "other certificate authorities",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tests/test_ssl.py:200",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Certificates trusted instead of those of the system. Read by the standard library of Go on Linux and by httpx, not by the project itself. The TLS tests of Posting 2 remove it (tests/test_ssl.py:22)."
     },
     {
@@ -3595,7 +3701,13 @@
       "required": false,
       "feature": "child process of a test",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "cmd/posting/cleanup_unix_test.go:41",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Folder of the socket for the child process of the signal test, which sets it at cmd/posting/cleanup_unix_test.go:41."
     },
     {
@@ -3737,7 +3849,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": "docs/research/import-validation.md:107",
+      "read_in": null,
       "required": false,
       "feature": "build outside the workspace",
       "default_in": null,
@@ -3776,7 +3888,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": ".goreleaser.yaml:7",
           "how": "literal"
         }
@@ -3792,7 +3904,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/assets/features/README.md:27",
+      "read_in": "cmd/posting/main.go:125",
       "required": false,
       "feature": "image capture",
       "default_in": null,
@@ -3814,12 +3926,13 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "docs/assets/history/README.md:8",
+      "read_in": "src/posting/app.py:1389",
       "required": false,
       "feature": "test run without it",
       "default_in": null,
       "set_in": [],
-      "what": "Turns off terminal colours. The documented run of the Posting 2 tests removes it, since the snapshots hold colours."
+      "what": "Turns off terminal colours. The documented run of the Posting 2 tests removes it, since the snapshots hold colours.",
+      "documented_in": "docs/assets/history/README.md:8"
     },
     {
       "name": "ARGS",

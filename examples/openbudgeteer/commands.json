@@ -2012,7 +2012,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "examples/compose-mariadb.yaml:24",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2177,7 +2177,7 @@
       "default_in": "OpenBudgeteer.Blazor/appsettings.json:4",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "OpenBudgeteer.Blazor/Properties/launchSettings.json:23",
           "how": "literal"
         }
@@ -2200,27 +2200,27 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "OpenBudgeteer.Blazor/Properties/launchSettings.json:15",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "OpenBudgeteer.Blazor/Properties/launchSettings.json:22",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "OpenBudgeteer.API/Properties/launchSettings.json:17",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "OpenBudgeteer.API/Properties/launchSettings.json:27",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "OpenBudgeteer.API/Properties/launchSettings.json:34",
           "how": "literal"
         }
@@ -2235,7 +2235,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "examples/compose-mariadb.yaml:35",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2250,7 +2250,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of root of the MariaDB container."
+      "what": "Password of root of the MariaDB container. The image reads it."
     },
     {
       "name": "MARIADB_DATABASE",
@@ -2259,7 +2259,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test.yml:29",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2269,7 +2269,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database of the MariaDB container of the test workflow."
+      "what": "Database of the MariaDB container of the test workflow. The image reads it."
     },
     {
       "name": "MARIADB_USER",
@@ -2278,7 +2278,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test.yml:30",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2288,7 +2288,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the MariaDB container of the test workflow."
+      "what": "User of the MariaDB container of the test workflow. The image reads it."
     },
     {
       "name": "MARIADB_PASSWORD",
@@ -2297,7 +2297,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test.yml:31",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2307,7 +2307,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the user of the MariaDB container of the test workflow."
+      "what": "Password of the user of the MariaDB container of the test workflow. The image reads it."
     },
     {
       "name": "MYSQL_ROOT_PASSWORD",
@@ -2316,7 +2316,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "examples/compose-mysql.yaml:35",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2326,7 +2326,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of root of the MySQL container."
+      "what": "Password of root of the MySQL container. The image reads it."
     },
     {
       "name": "POSTGRES_USER",
@@ -2335,7 +2335,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "examples/compose-postgres.yaml:33",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2345,7 +2345,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the PostgreSQL container."
+      "what": "User of the PostgreSQL container. The image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -2354,7 +2354,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "examples/compose-postgres.yaml:34",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2364,7 +2364,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the user of the PostgreSQL container."
+      "what": "Password of the user of the PostgreSQL container. The image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -2373,7 +2373,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "examples/compose-postgres.yaml:35",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2383,7 +2383,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database of the PostgreSQL container."
+      "what": "Database of the PostgreSQL container. The image reads it."
     },
     {
       "name": "TARGETARCH",
@@ -2452,7 +2452,7 @@
         "builds",
         "starts"
       ],
-      "read_in": "Dockerfile:4",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2486,7 +2486,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "API.Dockerfile:4",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2496,7 +2496,7 @@
           "how": "literal"
         }
       ],
-      "what": "Tells the .NET runtime that it is in a container; read by the runtime, not by the project."
+      "what": "Says that the program runs in a container. The Data Protection library of ASP.NET Core can read it, no line of the project does."
     },
     {
       "name": "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT",
@@ -2505,7 +2505,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "API.Dockerfile:5",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2623,10 +2623,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/docker-image-release.yml:136",
-        ".github/workflows/docker-image-release.yml:143"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2636,7 +2633,7 @@
           "how": "reference"
         }
       ],
-      "what": "Token of the workflow for the gh command."
+      "what": "Token of the workflow for the gh command. gh reads it itself."
     },
     {
       "name": "VERSION",

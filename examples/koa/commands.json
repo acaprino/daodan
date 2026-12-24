@@ -517,12 +517,12 @@
       "default_in": "lib/application.js:100",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit/application/inspect.test.js:8",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/unit/application/index.test.js:40",
           "how": "empty"
         }
@@ -814,7 +814,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/bench/index.test.js:22",
           "how": "literal"
         }
@@ -837,7 +837,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "tests/bench/index.test.js:22",
           "how": "variable"
         }

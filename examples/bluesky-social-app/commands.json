@@ -4125,6 +4125,11 @@
           "where": "script",
           "at": "scripts/release/validate.cjs:14",
           "how": "literal"
+        },
+        {
+          "at": "plugins/starterPackAppClipExtension/appConfig.test.js:11",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "The environment of the app: development, testflight, production or e2e."
@@ -4202,7 +4207,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "package.json:52",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4212,7 +4217,7 @@
           "how": "literal"
         }
       ],
-      "what": "Skips the git-status check of expo prebuild."
+      "what": "Skips the git-status check of expo prebuild. The Expo CLI reads it."
     },
     {
       "name": "EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH",
@@ -4223,7 +4228,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "package.json:61",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4233,7 +4238,7 @@
           "how": "literal"
         }
       ],
-      "what": "Enables Metro graph optimisation for the web export."
+      "what": "Enables Metro graph optimisation for the web export. The Expo CLI reads it."
     },
     {
       "name": "EXPO_UNSTABLE_TREE_SHAKING",
@@ -4244,7 +4249,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "package.json:61",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4254,7 +4259,7 @@
           "how": "literal"
         }
       ],
-      "what": "Enables tree shaking for the web export."
+      "what": "Enables tree shaking for the web export. The Expo CLI reads it."
     },
     {
       "name": "EXPO_PUBLIC_RELEASE_VERSION",
@@ -5022,7 +5027,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bskyweb/Makefile:46",
+      "read_in": [
+        "bskyweb/cmd/bskyweb/main.go:12",
+        "bskyweb/cmd/embedr/main.go:12"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5711,7 +5719,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bskyogcard/package.json:16",
+      "read_in": "bskyogcard/src/logger.ts:3",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5732,7 +5740,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bskyogcard/package.json:16",
+      "read_in": "bskyogcard/src/logger.ts:3",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5755,7 +5763,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "dev-env/package.json:14",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5775,7 +5783,7 @@
           "how": "literal"
         }
       ],
-      "what": "Postgres port of the test network."
+      "what": "Postgres port of the test network. No code of the project reads it: it is a variable of the PostgreSQL clients, and the test network takes DB_POSTGRES_URL."
     },
     {
       "name": "PGHOST",
@@ -5788,7 +5796,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "dev-env/package.json:14",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5808,7 +5816,7 @@
           "how": "literal"
         }
       ],
-      "what": "Postgres host."
+      "what": "Postgres host of the test network. No code of the project reads it: it is a variable of the PostgreSQL clients, and the test network takes DB_POSTGRES_URL."
     },
     {
       "name": "PGUSER",
@@ -5821,7 +5829,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "dev-env/package.json:14",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5841,7 +5849,7 @@
           "how": "literal"
         }
       ],
-      "what": "Postgres user."
+      "what": "Postgres user of the test network. No code of the project reads it: it is a variable of the PostgreSQL clients, and the test network takes DB_POSTGRES_URL."
     },
     {
       "name": "PGPASSWORD",
@@ -5854,7 +5862,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "dev-env/package.json:14",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -5874,7 +5882,7 @@
           "how": "literal"
         }
       ],
-      "what": "Postgres password of the test database."
+      "what": "Postgres password of the test database. No code of the project reads it: it is a variable of the PostgreSQL clients, and the test network takes DB_POSTGRES_URL."
     },
     {
       "name": "PGDATABASE",
@@ -5887,7 +5895,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "dev-env/package.json:14",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5907,7 +5915,7 @@
           "how": "literal"
         }
       ],
-      "what": "Postgres database."
+      "what": "Postgres database of the test network. No code of the project reads it: it is a variable of the PostgreSQL clients, and the test network takes DB_POSTGRES_URL."
     },
     {
       "name": "DB_POSTGRES_URL",
@@ -5921,8 +5929,10 @@
         "tests"
       ],
       "read_in": [
-        "dev-env/package.json:14",
-        "bskylink/tests/index.ts:17"
+        "bskylink/tests/index.ts:17",
+        "bskylink/tests/index.ts:294",
+        "bskylink/tests/infra/_common.sh:55",
+        "dev-env/test-pds.ts:74"
       ],
       "required": true,
       "default_in": null,
@@ -5941,6 +5951,11 @@
           "where": "script",
           "at": "bskylink/tests/infra/_common.sh:33",
           "how": "literal"
+        },
+        {
+          "at": "bskylink/tests/infra/_common.sh:81",
+          "where": "script",
+          "how": "reference"
         }
       ],
       "what": "Postgres URL of the AT Protocol test network and of the bskylink e2e tests."
@@ -5955,7 +5970,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "dev-env/package.json:14",
+      "read_in": "dev-env/test-pds.ts:74",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5970,7 +5985,7 @@
           "how": "literal"
         }
       ],
-      "what": "Redis of the test network."
+      "what": "Redis of the test network. The TestNetwork of @atproto/dev-env reads it."
     },
     {
       "name": "POSTGRES_USER",
@@ -5983,10 +5998,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "dev-env/dev-infra/docker-compose.yaml:7",
-        "bskylink/tests/infra/docker-compose.yaml:7"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6001,7 +6013,7 @@
           "how": "literal"
         }
       ],
-      "what": "User of the throwaway Postgres containers."
+      "what": "User of the throwaway Postgres containers. The postgres image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -6014,10 +6026,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "dev-env/dev-infra/docker-compose.yaml:8",
-        "bskylink/tests/infra/docker-compose.yaml:8"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6032,7 +6041,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the throwaway Postgres containers."
+      "what": "Password of the throwaway Postgres containers. The postgres image reads it."
     },
     {
       "name": "PLATFORM",
@@ -6416,7 +6425,11 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/nightly-e2e.yml:481",
+      "read_in": [
+        ".github/workflows/nightly-e2e.yml:493",
+        ".github/workflows/nightly-e2e.yml:520",
+        ".github/workflows/nightly-e2e.yml:575"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6440,7 +6453,11 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-and-push-link-aws.yaml:9",
+      "read_in": [
+        ".github/workflows/build-and-push-link-aws.yaml:40",
+        ".github/workflows/build-and-push-bskyweb-aws.yaml:56",
+        ".github/workflows/build-and-push-bskyweb-ghcr.yaml:87"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6483,7 +6500,11 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-and-push-link-aws.yaml:10",
+      "read_in": [
+        ".github/workflows/build-and-push-link-aws.yaml:41",
+        ".github/workflows/build-and-push-bskyweb-aws.yaml:57",
+        ".github/workflows/build-and-push-bskyweb-ghcr.yaml:88"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6513,7 +6534,7 @@
           "how": "secret"
         }
       ],
-      "what": "User of the AWS container registry."
+      "what": "User of the container registry the workflow logs into: the one of AWS, or the GitHub actor for ghcr.io."
     },
     {
       "name": "PASSWORD",
@@ -6526,7 +6547,11 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-and-push-link-aws.yaml:11",
+      "read_in": [
+        ".github/workflows/build-and-push-link-aws.yaml:42",
+        ".github/workflows/build-and-push-bskyweb-aws.yaml:58",
+        ".github/workflows/build-and-push-bskyweb-ghcr.yaml:89"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6598,12 +6623,13 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bskylink/README.md:37",
+      "read_in": "bskylink/src/db/awsIamAuth.ts:32",
       "required": false,
       "default_in": null,
       "set_in": [],
       "feature": "RDS IAM database authentication",
-      "what": "Read by the AWS credential provider chain of the RDS token signer; one of the ways to give it an identity."
+      "what": "Read by the AWS credential provider chain of the RDS token signer; one of the ways to give it an identity.",
+      "documented_in": "bskylink/README.md:37"
     },
     {
       "name": "AWS_WEB_IDENTITY_TOKEN_FILE",
@@ -6614,12 +6640,13 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bskylink/README.md:37",
+      "read_in": "bskylink/src/db/awsIamAuth.ts:32",
       "required": false,
       "default_in": null,
       "set_in": [],
       "feature": "RDS IAM database authentication",
-      "what": "Read by the AWS credential provider chain of the RDS token signer; one of the ways to give it an identity."
+      "what": "Read by the AWS credential provider chain of the RDS token signer; one of the ways to give it an identity.",
+      "documented_in": "bskylink/README.md:37"
     },
     {
       "name": "ANALYZE",
@@ -6651,7 +6678,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "package.json:109",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7213,7 +7240,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-submit-ios.yml:312",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7234,7 +7261,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/build-submit-ios.yml:313",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -7495,7 +7522,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/nightly-e2e.yml:19",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7516,7 +7543,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/nightly-e2e.yml:20",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7537,7 +7564,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/nightly-e2e.yml:21",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7558,7 +7585,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/nightly-e2e.yml:22",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7653,7 +7680,7 @@
         "builds",
         "starts"
       ],
-      "read_in": "docs/build.md:41",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7677,10 +7704,7 @@
         "builds",
         "starts"
       ],
-      "read_in": [
-        "Dockerfile:22",
-        "Dockerfile.bskylink:38"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7745,10 +7769,7 @@
         "prepares",
         "builds"
       ],
-      "read_in": [
-        "Dockerfile:18",
-        "Dockerfile.embedr:18"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7776,10 +7797,7 @@
         "tests",
         "starts"
       ],
-      "read_in": [
-        "bskyweb/Makefile:6",
-        "Dockerfile:82"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7811,10 +7829,7 @@
         "builds",
         "starts"
       ],
-      "read_in": [
-        "Dockerfile:106",
-        "Dockerfile.embedr:72"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7850,10 +7865,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "Dockerfile:79",
-        "Dockerfile.embedr:41"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7879,10 +7891,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "Dockerfile:80",
-        "Dockerfile.embedr:43"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7908,10 +7917,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "Dockerfile:81",
-        "Dockerfile.embedr:44"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [

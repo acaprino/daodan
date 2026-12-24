@@ -2016,7 +2016,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "package.json:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2036,7 +2036,7 @@
           "how": "literal"
         }
       ],
-      "what": "The port of the built server. The Nitro server produced by the build reads it, not a file of the project: read_in is the line that passes it."
+      "what": "The port of the built server. The Nitro server produced by the build reads it, not a file of the project."
     },
     {
       "name": "NODE_OPTIONS",
@@ -2047,7 +2047,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:32",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2150,7 +2150,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "https-dev-config/local-https-server.mjs:4",
+      "read_in": "https-dev-config/local-https-server.mjs:8",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2171,7 +2171,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "https-dev-config/local-https-server.mjs:5",
+      "read_in": "https-dev-config/local-https-server.mjs:8",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2376,6 +2376,90 @@
       "default_in": null,
       "set_in": [],
       "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "NUXT_PUBLIC_DISABLE_VERSION_CHECK",
+      "secret": false,
+      "units": [
+        "@elk-zone/elk"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:17",
+          "how": "empty"
+        }
+      ],
+      "what": "Switch of a version check, left in the template. Nothing reads it: runtimeConfig in nuxt.config.ts has no key for it."
+    },
+    {
+      "name": "NUXT_GITHUB_CLIENT_ID",
+      "secret": false,
+      "units": [
+        "@elk-zone/elk"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:19",
+          "how": "empty"
+        }
+      ],
+      "what": "Identifier of a GitHub OAuth app, left in the template. Nothing reads it: runtimeConfig in nuxt.config.ts has no key for it."
+    },
+    {
+      "name": "NUXT_GITHUB_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "@elk-zone/elk"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:20",
+          "how": "empty"
+        }
+      ],
+      "what": "Secret of a GitHub OAuth app, left in the template. Nothing reads it: runtimeConfig in nuxt.config.ts has no key for it."
+    },
+    {
+      "name": "NUXT_GITHUB_INVITE_TOKEN",
+      "secret": true,
+      "units": [
+        "@elk-zone/elk"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:21",
+          "how": "empty"
+        }
+      ],
+      "what": "GitHub token for invitations, left in the template. Nothing reads it: runtimeConfig in nuxt.config.ts has no key for it."
     }
   ],
   "logins": [
@@ -2545,12 +2629,6 @@
       "unit": "@elk-zone/elk",
       "what": "the names NUXT_VERCEL_URL, NUXT_VERCEL_TOKEN, NUXT_VERCEL_ENV and NUXT_VERCEL_BASE",
       "why": "no file of the repository writes them: the code reads the keys of runtimeConfig (nuxt.config.ts:166, server/utils/shared.ts:39) and the names come from Nuxt's convention, NUXT_ plus the path of the key. The other NUXT_ names are in .env.example"
-    },
-    {
-      "class": "not_established",
-      "unit": "@elk-zone/elk",
-      "what": "variables of .env.example that no file reads",
-      "why": "NUXT_GITHUB_CLIENT_ID, NUXT_GITHUB_CLIENT_SECRET, NUXT_GITHUB_INVITE_TOKEN and NUXT_PUBLIC_DISABLE_VERSION_CHECK have no key in runtimeConfig and no reader: they are not in environment"
     },
     {
       "class": "not_established",

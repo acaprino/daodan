@@ -3976,6 +3976,11 @@
           "where": "deployment",
           "at": "render.yaml:28",
           "how": "reference"
+        },
+        {
+          "at": "packages/prisma/helper.ts:9",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Address of the database, with the pooler when there is one."
@@ -4019,6 +4024,11 @@
         {
           "where": "script",
           "at": "docker/start.sh:28",
+          "how": "variable"
+        },
+        {
+          "at": "packages/prisma/helper.ts:10",
+          "where": "code",
           "how": "variable"
         }
       ],
@@ -4514,7 +4524,7 @@
         "builds",
         "starts"
       ],
-      "read_in": "render.yaml:12",
+      "read_in": null,
       "required": false,
       "feature": null,
       "default_in": null,
@@ -4525,7 +4535,7 @@
           "how": "literal"
         }
       ],
-      "what": "Node version of Render."
+      "what": "Node version of Render. Render reads it when it builds and starts the service."
     },
     {
       "name": "NEXTAUTH_URL",
@@ -4534,7 +4544,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "render.yaml:19",
+      "read_in": null,
       "required": false,
       "feature": null,
       "default_in": null,
@@ -4611,7 +4621,7 @@
         "tests",
         "builds"
       ],
-      "read_in": "packages/app-tests/package.json:8",
+      "read_in": null,
       "required": false,
       "feature": null,
       "default_in": null,
@@ -4627,7 +4637,7 @@
           "how": "literal"
         }
       ],
-      "what": "Options of the Node process."
+      "what": "Options of the Node process. Node itself reads it."
     },
     {
       "name": "HUSKY",
@@ -4636,7 +4646,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker/Dockerfile:45",
+      "read_in": null,
       "required": false,
       "feature": null,
       "default_in": null,
@@ -4652,7 +4662,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns the installation of the git hooks off."
+      "what": "Read by husky: turns the installation of the git hooks off."
     },
     {
       "name": "DOCKER_OUTPUT",
@@ -4661,7 +4671,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "docker/Dockerfile:46",
+      "read_in": null,
       "required": false,
       "feature": null,
       "default_in": null,
@@ -4681,7 +4691,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "docker/Dockerfile:47",
+      "read_in": null,
       "required": false,
       "feature": null,
       "default_in": null,
@@ -4692,7 +4702,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns the telemetry of Next.js off in the build."
+      "what": "Turns the telemetry of Next.js off in the build of the image; only Next.js reads it."
     },
     {
       "name": "DANGEROUS_BYPASS_RATE_LIMITS",
@@ -6009,6 +6019,16 @@
         {
           "where": "template",
           "at": ".env.example:84",
+          "how": "empty"
+        },
+        {
+          "at": "packages/lib/constants/app.test.ts:23",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "packages/lib/constants/app.test.ts:17",
+          "where": "test",
           "how": "empty"
         }
       ],
@@ -7929,7 +7949,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker/development/compose.yml:50",
+      "read_in": null,
       "required": true,
       "feature": null,
       "default_in": null,
@@ -7940,7 +7960,7 @@
           "how": "literal"
         }
       ],
-      "what": "User the Gotenberg container asks for."
+      "what": "User the Gotenberg container asks for. The Gotenberg program of the image reads it."
     },
     {
       "name": "GOTENBERG_API_BASIC_AUTH_PASSWORD",
@@ -7949,7 +7969,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker/development/compose.yml:51",
+      "read_in": null,
       "required": true,
       "feature": null,
       "default_in": null,
@@ -7960,7 +7980,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password the Gotenberg container asks for."
+      "what": "Password the Gotenberg container asks for. The Gotenberg program of the image reads it."
     },
     {
       "name": "PLATFORM",
@@ -8145,7 +8165,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/translations-pull.yml:50",
+      "read_in": null,
       "required": true,
       "feature": null,
       "default_in": null,
@@ -8171,7 +8191,7 @@
           "how": "secret"
         }
       ],
-      "what": "Token the workflows push and comment with; the two translation pulls fill it from the secret GH_PAT, the others from the token of the run."
+      "what": "Token the workflows push and comment with; the two translation pulls fill it from the secret GH_PAT, the others from the token of the run. The gh command, the Crowdin action and the action that checks the titles of pull requests read it."
     },
     {
       "name": "DOCKERHUB_USERNAME",
@@ -8287,12 +8307,18 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "apps/docs/content/docs/self-hosting/configuration/background-jobs.mdx:45",
+      "read_in": "packages/lib/jobs/client/inngest.ts:77",
       "required": false,
       "feature": "jobs on Inngest",
       "default_in": null,
-      "set_in": [],
-      "what": "Key that checks the calls of Inngest. No line of the repository reads it: the documentation asks for it, for the Inngest library."
+      "set_in": [
+        {
+          "at": "apps/docs/content/docs/self-hosting/configuration/background-jobs.mdx:45",
+          "where": "docs",
+          "how": "literal"
+        }
+      ],
+      "what": "Key that checks the calls of Inngest. No line of the repository names it in code: the Inngest library reads it when the program creates the route that receives the calls, and the documentation asks for it."
     },
     {
       "name": "NEXT_PUBLIC_AI_FEATURES_ENABLED",
@@ -8412,6 +8438,93 @@
       "default_in": null,
       "set_in": [],
       "what": "Environment input used by app.ts for runtime configuration."
+    },
+    {
+      "name": "E2E_TEST_AUTHENTICATE_USERNAME",
+      "secret": false,
+      "units": [
+        "@documenso/app-tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:229",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the user of the end-to-end tests. The template asks for it and turbo.json lists it for the build cache, but nothing reads it.",
+      "documented_in": "turbo.json:155"
+    },
+    {
+      "name": "E2E_TEST_AUTHENTICATE_USER_EMAIL",
+      "secret": false,
+      "units": [
+        "@documenso/app-tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:230",
+          "how": "literal"
+        }
+      ],
+      "what": "E-mail of the user of the end-to-end tests. The template asks for it and turbo.json lists it for the build cache, but nothing reads it.",
+      "documented_in": "turbo.json:156"
+    },
+    {
+      "name": "E2E_TEST_AUTHENTICATE_USER_PASSWORD",
+      "secret": true,
+      "units": [
+        "@documenso/app-tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:231",
+          "how": "literal"
+        }
+      ],
+      "what": "Password of the user of the end-to-end tests. The template asks for it and turbo.json lists it for the build cache, but nothing reads it.",
+      "documented_in": "turbo.json:157"
+    },
+    {
+      "name": "HOSTNAME",
+      "secret": false,
+      "units": [
+        "@documenso/remix"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "docker/start.sh:34",
+          "how": "literal"
+        }
+      ],
+      "what": "Address the start script of the image gives to the server. Nothing reads it: the server passes only the port to serve (apps/remix/server/main.js:49)."
     }
   ],
   "logins": [
@@ -8717,7 +8830,7 @@
     {
       "class": "not_established",
       "unit": "@documenso/lib",
-      "what": "Who outside the server could set NEXT_PUBLIC_AI_FEATURES_ENABLED, NEXT_PUBLIC_DOCUMENT_CONVERSION_ENABLED, NEXT_PUBLIC_GOOGLE_SSO_ENABLED, NEXT_PUBLIC_MICROSOFT_SSO_ENABLED, NEXT_PUBLIC_OIDC_SSO_ENABLED, NEXT_PUBLIC_OIDC_PROVIDER_LABEL and NEXT_PUBLIC_SIGNING_TRANSPORT_IS_CSC: they have no entry.",
+      "what": "Who outside the server could set NEXT_PUBLIC_AI_FEATURES_ENABLED, NEXT_PUBLIC_DOCUMENT_CONVERSION_ENABLED, NEXT_PUBLIC_GOOGLE_SSO_ENABLED, NEXT_PUBLIC_MICROSOFT_SSO_ENABLED, NEXT_PUBLIC_OIDC_SSO_ENABLED, NEXT_PUBLIC_OIDC_PROVIDER_LABEL and NEXT_PUBLIC_SIGNING_TRANSPORT_IS_CSC.",
       "why": "packages/lib/utils/env.ts:55 to 73 computes them for the browser from the settings of the server; they are not settings."
     },
     {
@@ -8945,8 +9058,8 @@
     {
       "class": "not_established",
       "unit": null,
-      "what": "Variables that turbo.json or the types name and no code reads: NEXT_PUBLIC_PROJECT, NEXT_PRIVATE_GITHUB_TOKEN, NEXT_PRIVATE_SIGNING_LOCAL_FILE_ENCODING, NEXT_IGNORE_INCORRECT_LOCKFILE, E2E_TEST_AUTHENTICATE_USERNAME, E2E_TEST_AUTHENTICATE_USER_EMAIL, E2E_TEST_AUTHENTICATE_USER_PASSWORD, NEXT_PUBLIC_STRIPE_ENTERPRISE_PLAN_MONTHLY_PRICE_ID and HOSTNAME.",
-      "why": "Only a list of variables of the build cache, the types, the template, a test that is commented out (template-signers-step.spec.ts:9) or docker/start.sh:34 name them."
+      "what": "Variables that turbo.json, the types or a comment name and no code reads: NEXT_PUBLIC_PROJECT, NEXT_PRIVATE_GITHUB_TOKEN, NEXT_PRIVATE_SIGNING_LOCAL_FILE_ENCODING, NEXT_IGNORE_INCORRECT_LOCKFILE and NEXT_PUBLIC_STRIPE_ENTERPRISE_PLAN_MONTHLY_PRICE_ID. They have no entry.",
+      "why": "No file sets them or asks a person to: only a list of variables of the build cache, the types and a test that is commented out (packages/app-tests/e2e/templates-flow/template-signers-step.spec.ts:9) name them."
     },
     {
       "class": "outside_repository",

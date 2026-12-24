@@ -3556,7 +3556,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "test/io/conftest.py:42",
           "how": "literal"
         },
@@ -3610,7 +3610,7 @@
       "default_in": "src/library/PostgREST/Config.hs:291",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/io/conftest.py:68",
           "how": "literal"
         },
@@ -3767,7 +3767,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "test/io/conftest.py:33",
           "how": "literal"
         },
@@ -4028,7 +4028,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "test/io/conftest.py:43",
           "how": "literal"
         },
@@ -4070,7 +4070,7 @@
       "default_in": "src/library/PostgREST/Config.hs:320",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/io/conftest.py:31",
           "how": "literal"
         },
@@ -4323,6 +4323,11 @@
           "where": "env file",
           "at": "test/io/configs/no-defaults-env.yaml:30",
           "how": "literal"
+        },
+        {
+          "at": "test/io/test_config.py:62",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "jwt-secret-is-base64: decodes jwt-secret from base64."
@@ -4379,7 +4384,7 @@
       "default_in": "src/library/PostgREST/Config.hs:436",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/io/conftest.py:32",
           "how": "literal"
         },
@@ -4526,7 +4531,7 @@
       "default_in": "src/library/PostgREST/Config.hs:545",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/io/postgrest.py:118",
           "how": "literal"
         },
@@ -4563,7 +4568,7 @@
       "default_in": "src/library/PostgREST/Config.hs:379",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/io/postgrest.py:117",
           "how": "variable"
         },
@@ -4666,7 +4671,7 @@
           "how": "variable"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "test/io/postgrest.py:124",
           "how": "variable"
         },
@@ -4764,7 +4769,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "test/io/postgrest.py:128",
           "how": "variable"
         },
@@ -4791,7 +4796,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/io/postgrest.py:133",
           "how": "variable"
         },
@@ -4854,7 +4859,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/io/conftest.py:64",
           "how": "literal"
         }
@@ -4881,7 +4886,7 @@
           "how": "variable"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "test/io/conftest.py:53",
           "how": "variable"
         },
@@ -5050,7 +5055,7 @@
           "how": "variable"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "test/io/conftest.py:54",
           "how": "variable"
         }
@@ -5066,7 +5071,10 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "test/io/postgrest.py:137",
+      "read_in": [
+        "test/io/config.py:26",
+        "test/io/config.py:29"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5079,9 +5087,19 @@
           "where": "script",
           "at": "nix/overlays/checked-shell-script.nix:86",
           "how": "variable"
+        },
+        {
+          "at": "test/io/test_cli.py:53",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "test/io/postgrest.py:137",
+          "where": "test",
+          "how": "variable"
         }
       ],
-      "what": "file where an HPC-instrumented postgrest writes its coverage counts."
+      "what": "File where an HPC-instrumented postgrest writes its coverage counts. The input and output tests read it to give each postgrest process a file name of its own, and the coverage runtime of GHC inside the program reads that one."
     },
     {
       "name": "FAKETIME_LIB",
@@ -5354,10 +5372,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/actions/configure-bot/action.yaml:41",
-        ".github/workflows/bump-version.yaml:33"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5709,7 +5724,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/explanations/ghc.rst:6",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5724,7 +5739,8 @@
           "how": "literal"
         }
       ],
-      "what": "options of the GHC runtime (cores, allocation area); accepted because the executable is linked with -rtsopts (postgrest.cabal:288)."
+      "what": "options of the GHC runtime (cores, allocation area); accepted because the executable is linked with -rtsopts (postgrest.cabal:288).",
+      "documented_in": "docs/explanations/ghc.rst:6"
     },
     {
       "name": "PGAPPNAME",
@@ -5740,7 +5756,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/io/test_connection.py:107",
           "how": "literal"
         }
@@ -5761,7 +5777,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/io/postgrest.py:203",
           "how": "variable"
         }
@@ -5782,7 +5798,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/io/postgrest.py:204",
           "how": "variable"
         }
@@ -5819,7 +5835,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/io/test_settings.py:51",
           "how": "literal"
         }
@@ -5877,7 +5893,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "nix/tools/withTools.nix:277",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5887,7 +5903,7 @@
           "how": "variable"
         }
       ],
-      "what": "false start time libfaketime gives to PostgREST in the load tests."
+      "what": "false start time that libfaketime, which reads it, gives to PostgREST in the load tests."
     },
     {
       "name": "LD_PRELOAD",
@@ -5898,7 +5914,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "nix/tools/withTools.nix:277",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5908,7 +5924,7 @@
           "how": "variable"
         }
       ],
-      "what": "loads libfaketime (FAKETIME_LIB) in the PostgREST process."
+      "what": "loads libfaketime (FAKETIME_LIB) in the PostgREST process; the dynamic loader of the system reads it."
     },
     {
       "name": "LOCALE_ARCHIVE",
@@ -5919,7 +5935,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "nix/tools/tests.nix:179",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5929,7 +5945,7 @@
           "how": "variable"
         }
       ],
-      "what": "glibc locales for hpc markup in the coverage run on Linux."
+      "what": "glibc locales for hpc markup in the coverage run on Linux; glibc reads it."
     },
     {
       "name": "LC_ALL",
@@ -5940,12 +5956,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "nix/tools/docs.nix:42",
-        "nix/tools/docs.nix:129",
-        "nix/tools/docs.nix:153",
-        "nix/tools/docs.nix:173"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5968,9 +5979,14 @@
           "where": "script",
           "at": "nix/tools/docs.nix:173",
           "how": "literal"
+        },
+        {
+          "at": "nix/tools/devTools.nix:272",
+          "where": "script",
+          "how": "literal"
         }
       ],
-      "what": "UTF-8 locale of the documentation scripts."
+      "what": "locale of the documentation scripts, set to C because of a Sphinx issue (nix/tools/docs.nix:41), and of the tr that generates a secret; Sphinx and the shell tools read it through the C library."
     },
     {
       "name": "TZ",
@@ -5981,7 +5997,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "nix/tools/withTools.nix:85",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5991,7 +6007,7 @@
           "how": "variable"
         }
       ],
-      "what": "time zone initdb writes in the temporary cluster, taken from PGTZ."
+      "what": "time zone initdb, which reads it, writes in the temporary cluster, taken from PGTZ."
     },
     {
       "name": "NO_PROXY",
@@ -6003,7 +6019,7 @@
         "prepares",
         "tests"
       ],
-      "read_in": "shell.nix:48",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6013,7 +6029,7 @@
           "how": "literal"
         }
       ],
-      "what": "set to * in the development shell so that the test suites do not go through a proxy."
+      "what": "set to * in the development shell so that the test suites do not go through a proxy; the HTTP clients of the tests read it."
     },
     {
       "name": "HISTFILE",
@@ -6024,7 +6040,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "shell.nix:44",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6034,7 +6050,7 @@
           "how": "literal"
         }
       ],
-      "what": "history file of the development shell."
+      "what": "history file of the development shell; bash reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -6045,7 +6061,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/explanations/install.rst:159",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6066,7 +6082,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/explanations/install.rst:160",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6088,10 +6104,7 @@
         "starts",
         "prepares"
       ],
-      "read_in": [
-        "docs/explanations/install.rst:161",
-        "docs/tutorials/tut0.rst:30"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6106,7 +6119,7 @@
           "how": "literal"
         }
       ],
-      "what": "password of the PostgreSQL container in the compose text and in the tutorial."
+      "what": "password of the PostgreSQL container in the compose text and in the tutorial; the postgres image reads it."
     },
     {
       "name": "API_URL",
@@ -6117,7 +6130,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docs/explanations/install.rst:180",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -6127,7 +6140,49 @@
           "how": "literal"
         }
       ],
-      "what": "address of the API that the optional swagger-ui container shows."
+      "what": "address of the API that the optional swagger-ui container, whose image reads it, shows."
+    },
+    {
+      "name": "PGRST_DB_USE_LEGACY_GUCS",
+      "secret": false,
+      "units": [
+        "postgrest"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "test/io/configs/no-defaults-env.yaml:26",
+          "where": "env file",
+          "how": "literal"
+        }
+      ],
+      "what": "db-use-legacy-gucs, an option that was removed (CHANGELOG.md:666) and that the configuration test still sets. Nothing uses it: PostgREST takes in every name that starts with PGRST_ (src/library/PostgREST/Config.hs:614) and looks up only the ones it knows."
+    },
+    {
+      "name": "PGRST_NOT_EXISTING",
+      "secret": false,
+      "units": [
+        "postgrest"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "test/io/conftest.py:34",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
+      "what": "A name that does not exist, set by the default environment of the io tests to prove that unknown PGRST_ names are ignored. Nothing uses its value."
     }
   ],
   "logins": [
@@ -6180,12 +6235,6 @@
       "unit": "postgrest",
       "what": "Wrapper and maintenance scripts of the Nix shell: postgrest-clean (nix/tools/cabalTools.nix:25), postgrest-watch (nix/tools/devTools.nix:25), postgrest-with-all (nix/tools/withTools.nix:187), postgrest-with-pgrst (nix/tools/withTools.nix:240), postgrest-with-monitor (nix/tools/withTools.nix:321), postgrest-coverage-draft-overlay (nix/tools/tests.nix:266), postgrest-loadtest-report (nix/tools/loadtest.nix:304), postgrest-loadtest-report-load (nix/tools/loadtest.nix:324), postgrest-dump-minimal-imports (nix/tools/devTools.nix:93), postgrest-hsie-minimal-imports (nix/tools/devTools.nix:115), postgrest-hsie-graph-modules (nix/tools/devTools.nix:128), postgrest-hsie-graph-symbols (nix/tools/devTools.nix:139), postgrest-time-curl (nix/tools/devTools.nix:150), postgrest-parallel-curl (nix/tools/devTools.nix:175), postgrest-gen-ctags (nix/tools/devTools.nix:199), postgrest-gen-jwt (nix/tools/devTools.nix:211), postgrest-gen-secret (nix/tools/devTools.nix:266), postgrest-nixpkgs-upgrade (nix/tools/nixpkgsTools.nix:13). The backport workflow (.github/workflows/backport.yaml:52) only opens a pull request.",
       "why": "They wrap another command, draw graphs, clean, upgrade pins, make test tokens or print reports: none is a test, build, start, preparation, debug session or publication."
-    },
-    {
-      "class": "not_established",
-      "unit": "postgrest",
-      "what": "The key db-use-legacy-gucs (test/io/configs/no-defaults-env.yaml:26) and PGRST_NOT_EXISTING (test/io/conftest.py:34) are set by tests and not listed as variables.",
-      "why": "No line of src/library reads them: the first is a removed option (CHANGELOG.md:666), the second is there to prove that unknown names are ignored."
     },
     {
       "class": "not_established",

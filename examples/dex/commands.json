@@ -3080,7 +3080,13 @@
       "required": false,
       "default_in": "pkg/featureflags/set.go:10",
       "what": "Feature flag expand_env, true by default.",
-      "set_in": []
+      "set_in": [
+        {
+          "at": "cmd/dex/config_test.go:443",
+          "where": "test",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "DEX_API_CONNECTORS_CRUD",
@@ -3095,7 +3101,23 @@
       "read_in": "pkg/featureflags/flag.go:19",
       "required": false,
       "default_in": "pkg/featureflags/set.go:13",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "server/apiserver/api_test.go:541",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/apiserver/connectors_test.go:16",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/helpers_test.go:135",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "feature": "the connector methods of the gRPC API",
       "what": "Feature flag api_connectors_crud, false by default."
     },
@@ -3158,7 +3180,18 @@
       "read_in": "pkg/featureflags/flag.go:19",
       "required": false,
       "default_in": "pkg/featureflags/set.go:26",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "server/authflow/finalize_test.go:22",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/helpers_test.go:126",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "feature": "browser auth sessions",
       "what": "Feature flag sessions_enabled, false by default."
     },
@@ -3175,7 +3208,13 @@
       "read_in": "pkg/featureflags/flag.go:19",
       "required": false,
       "default_in": "pkg/featureflags/set.go:29",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "server/apiserver/api_test.go:978",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "feature": "the session and identity methods of the gRPC API",
       "what": "Feature flag api_sessions_identities_crud, false by default."
     },
@@ -3191,7 +3230,18 @@
       "read_in": "server/signer/vault.go:48",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "server/signer/vault_test.go:14",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/signer/vault_test.go:19",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "feature": "the Vault signer",
       "what": "Address of Vault, used when the signer configuration gives none."
     },
@@ -3207,7 +3257,18 @@
       "read_in": "server/signer/vault.go:54",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "server/signer/vault_test.go:15",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/signer/vault_test.go:20",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "feature": "the Vault signer",
       "what": "Vault token, used when the signer configuration gives none."
     },
@@ -4230,7 +4291,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:36",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4240,7 +4301,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns on cgo for the image build (go-sqlite3 needs it)."
+      "what": "Turns on cgo for the image build (go-sqlite3 needs it). The go command reads it."
     },
     {
       "name": "GOPROXY",
@@ -4251,7 +4312,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:30",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4261,7 +4322,7 @@
           "how": "variable"
         }
       ],
-      "what": "Build argument passed to go mod download."
+      "what": "Build argument passed to go mod download, for the module proxy. The go command reads it."
     },
     {
       "name": "VERSION",
@@ -4319,7 +4380,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/ci.yaml:20",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4334,7 +4395,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the postgres and postgres-ent service containers of the CI test job"
+      "what": "Time zone set on the postgres and postgres-ent service containers of the CI test job. The programs of the postgres image read it."
     },
     {
       "name": "MYSQL_ROOT_PASSWORD",
@@ -4346,7 +4407,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": ".github/workflows/ci.yaml:36",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4381,7 +4442,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the four MySQL service containers of the CI test job and of the development MySQL services"
+      "what": "Root password set on the four MySQL service containers of the CI test job and of the development MySQL services. The mysql image reads it."
     },
     {
       "name": "MYSQL_DATABASE",
@@ -4393,7 +4454,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": ".github/workflows/ci.yaml:37",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4428,7 +4489,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the four MySQL service containers of the CI test job (dex) and of the development MySQL services"
+      "what": "Database set on the four MySQL service containers of the CI test job (dex) and of the development MySQL services. The mysql image reads it."
     },
     {
       "name": "ETCD_LISTEN_CLIENT_URLS",
@@ -4440,7 +4501,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": ".github/workflows/ci.yaml:74",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4455,7 +4516,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the etcd service container of the CI test job and of the development etcd service"
+      "what": "Set on the etcd service container of the CI test job and of the development etcd service. The etcd program reads it."
     },
     {
       "name": "ETCD_ADVERTISE_CLIENT_URLS",
@@ -4467,7 +4528,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": ".github/workflows/ci.yaml:75",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4482,7 +4543,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the etcd service container of the CI test job and of the development etcd service"
+      "what": "Set on the etcd service container of the CI test job and of the development etcd service. The etcd program reads it."
     },
     {
       "name": "VAULT_DEV_ROOT_TOKEN_ID",
@@ -4494,7 +4555,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": ".github/workflows/ci.yaml:90",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4509,7 +4570,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the vault service container of the CI test job and of the development Vault service"
+      "what": "Root token set on the vault service container of the CI test job and of the development Vault service. The program of the hashicorp/vault image reads it."
     },
     {
       "name": "VAULT_DEV_LISTEN_ADDRESS",
@@ -4521,7 +4582,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": ".github/workflows/ci.yaml:91",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4536,7 +4597,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the vault service container of the CI test job and of the development Vault service"
+      "what": "Listen address set on the vault service container of the CI test job and of the development Vault service. The program of the hashicorp/vault image reads it."
     },
     {
       "name": "BAO_DEV_ROOT_TOKEN_ID",
@@ -4548,7 +4609,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": ".github/workflows/ci.yaml:99",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4563,7 +4624,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the openbao service container of the CI test job and of the development OpenBao service"
+      "what": "Root token set on the openbao service container of the CI test job and of the development OpenBao service. The program of the openbao image reads it."
     },
     {
       "name": "BAO_DEV_LISTEN_ADDRESS",
@@ -4575,7 +4636,7 @@
         "tests",
         "prepares"
       ],
-      "read_in": ".github/workflows/ci.yaml:100",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4590,7 +4651,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the openbao service container of the CI test job and of the development OpenBao service"
+      "what": "Listen address set on the openbao service container of the CI test job and of the development OpenBao service. The program of the openbao image reads it."
     },
     {
       "name": "TRIVY_SKIP_DB_UPDATE",
@@ -4601,7 +4662,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/artifacts.yaml:246",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4611,7 +4672,7 @@
           "how": "variable"
         }
       ],
-      "what": "set on the Trivy scan step of the image job to the cache-hit output of the Trivy cache step"
+      "what": "Set on the Trivy scan step of the image job to the cache-hit output of the Trivy cache step. Trivy reads it and keeps the database it has."
     },
     {
       "name": "TRIVY_SKIP_JAVA_DB_UPDATE",
@@ -4622,7 +4683,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/artifacts.yaml:247",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4632,7 +4693,7 @@
           "how": "variable"
         }
       ],
-      "what": "set on the Trivy scan step of the image job to the cache-hit output of the Trivy cache step"
+      "what": "Set on the Trivy scan step of the image job to the cache-hit output of the Trivy cache step. Trivy reads it and keeps the Java database it has."
     },
     {
       "name": "SAN",
@@ -4715,7 +4776,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker-compose.yaml:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4730,7 +4791,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the mysql and mysql8 development containers (make up)"
+      "what": "User set on the mysql and mysql8 development containers (make up). The mysql image reads it."
     },
     {
       "name": "MYSQL_PASSWORD",
@@ -4739,7 +4800,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker-compose.yaml:17",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4754,7 +4815,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the mysql and mysql8 development containers (make up)"
+      "what": "Password set on the mysql and mysql8 development containers (make up). The mysql image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -4763,7 +4824,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker-compose.yaml:32",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4773,7 +4834,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the postgres development container (make up)"
+      "what": "Database set on the postgres development container (make up). The postgres image reads it."
     },
     {
       "name": "POSTGRES_USER",
@@ -4782,7 +4843,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker-compose.yaml:33",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4792,7 +4853,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the postgres development container (make up)"
+      "what": "User set on the postgres development container (make up). The postgres image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -4801,7 +4862,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker-compose.yaml:34",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4811,7 +4872,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the postgres development container (make up)"
+      "what": "Password set on the postgres development container (make up). The postgres image reads it."
     },
     {
       "name": "LDAP_BASE_DN",
@@ -4821,7 +4882,7 @@
         "prepares",
         "tests"
       ],
-      "read_in": "docker-compose.test.yaml:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4836,7 +4897,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the OpenLDAP container that the CI test job starts with docker-compose.test.yaml (.github/workflows/ci.yaml:122) and on the development one"
+      "what": "Set on the OpenLDAP container that the CI test job starts with docker-compose.test.yaml (.github/workflows/ci.yaml:122) and on the development one. The osixia/openldap image reads it."
     },
     {
       "name": "LDAP_TLS",
@@ -4846,7 +4907,7 @@
         "prepares",
         "tests"
       ],
-      "read_in": "docker-compose.test.yaml:11",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4861,7 +4922,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the OpenLDAP test and development containers"
+      "what": "Set on the OpenLDAP test and development containers. The osixia/openldap image reads it."
     },
     {
       "name": "LDAP_TLS_VERIFY_CLIENT",
@@ -4871,7 +4932,7 @@
         "prepares",
         "tests"
       ],
-      "read_in": "docker-compose.test.yaml:12",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4891,7 +4952,7 @@
           "how": "literal"
         }
       ],
-      "what": "set on the OpenLDAP containers; the LDAP example downgrades it to try because dex sends no client certificate (examples/ldap/docker-compose.yaml:16)"
+      "what": "Set on the OpenLDAP containers, whose osixia/openldap image reads it; the LDAP example downgrades it to try because dex sends no client certificate (examples/ldap/docker-compose.yaml:16)."
     },
     {
       "name": "GOOGLE_APPLICATION_CREDENTIALS",
@@ -4906,7 +4967,18 @@
       "read_in": "connector/google/google.go:391",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "connector/google/google_test.go:163",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "connector/google/google_test.go:340",
+          "where": "test",
+          "how": "empty"
+        }
+      ],
       "feature": "group lookup of the Google connector",
       "what": "Path of the service account file the Google library looks up when the connector has no serviceAccountFilePath; the metadata service answers when it is unset."
     },
@@ -4971,7 +5043,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Makefile:46",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5007,7 +5079,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Dockerfile:18",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5017,7 +5089,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes the cross compiler of the image build prefer ld, for ppc64le only."
+      "what": "Makes the cross compiler of the image build prefer ld, for ppc64le only. The xx-clang program of the tonistiigi/xx image reads it."
     },
     {
       "name": "CONFIG_FILE",

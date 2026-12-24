@@ -1359,7 +1359,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker-compose.yml:7",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1374,7 +1374,7 @@
           "how": "literal"
         }
       ],
-      "what": "Root password of the MySQL container, left empty by the compose file."
+      "what": "Root password of the MySQL container, left empty by the compose file. The program of the mysql image reads it."
     },
     {
       "name": "MYSQL_ALLOW_EMPTY_PASSWORD",
@@ -1383,7 +1383,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker-compose.yml:8",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1393,7 +1393,7 @@
           "how": "literal"
         }
       ],
-      "what": "Lets the MySQL container start with an empty root password."
+      "what": "Lets the MySQL container start with an empty root password. The program of the mysql image reads it."
     },
     {
       "name": "MYSQL_PASSWORD",
@@ -1402,7 +1402,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker-compose.yml:10",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1417,7 +1417,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the user the MySQL container creates; the application's MYSQL_PASS must be the same."
+      "what": "Password of the user the MySQL container creates, read by the program of the mysql image; the application's MYSQL_PASS must be the same."
     },
     {
       "name": "MYSQL_DATABASE",
@@ -1426,7 +1426,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker-compose.yml:11",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1441,7 +1441,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database the MySQL container creates."
+      "what": "Database the MySQL container creates. The program of the mysql image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -1451,10 +1451,7 @@
         "prepares",
         "release"
       ],
-      "read_in": [
-        "docker-compose.yml:19",
-        "k8s/db.yml:52"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1474,7 +1471,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the user the PostgreSQL container creates; the application's POSTGRES_PASS must be the same."
+      "what": "Password of the user the PostgreSQL container creates, read by the program of the postgres image; the application's POSTGRES_PASS must be the same."
     },
     {
       "name": "POSTGRES_DB",
@@ -1484,10 +1481,7 @@
         "prepares",
         "release"
       ],
-      "read_in": [
-        "docker-compose.yml:21",
-        "k8s/db.yml:57"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1507,7 +1501,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database the PostgreSQL container creates."
+      "what": "Database the PostgreSQL container creates. The program of the postgres image reads it."
     },
     {
       "name": "SPRING_PROFILES_ACTIVE",
@@ -1519,7 +1513,7 @@
         "starts",
         "release"
       ],
-      "read_in": "k8s/petclinic.yml:35",
+      "read_in": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java:33",
       "required": false,
       "feature": "MySQL or PostgreSQL instead of H2",
       "default_in": null,
@@ -1541,7 +1535,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "k8s/petclinic.yml:39",
+      "read_in": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java:33",
       "required": false,
       "feature": "the probes /livez and /readyz",
       "default_in": null,
@@ -1561,7 +1555,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "k8s/petclinic.yml:37",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [

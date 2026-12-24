@@ -1335,12 +1335,12 @@
       "name": "GO111MODULE",
       "secret": false,
       "required": false,
-      "read_in": ".github/workflows/coverage.yml:12",
+      "read_in": null,
       "default_in": null,
       "units": [
         "charm.land/lipgloss/v2"
       ],
-      "what": "Turns Go modules on in the coverage job.",
+      "what": "Turns Go modules on in the coverage job. The go command reads it.",
       "used_for": [
         "tests"
       ],
@@ -1356,7 +1356,7 @@
       "name": "COVERALLS_TOKEN",
       "secret": true,
       "required": false,
-      "read_in": ".github/workflows/coverage.yml:32",
+      "read_in": null,
       "feature": "coverage upload",
       "default_in": null,
       "units": [

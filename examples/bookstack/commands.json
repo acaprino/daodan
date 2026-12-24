@@ -2585,7 +2585,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:19",
           "how": "literal"
         },
@@ -2617,7 +2617,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:20",
           "how": "literal"
         }
@@ -2649,7 +2649,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:26",
           "how": "literal"
         },
@@ -2657,6 +2657,11 @@
           "where": "docs",
           "at": "dev/docs/development.md:83",
           "how": "literal"
+        },
+        {
+          "at": "tests/Unit/ConfigTest.php:219",
+          "where": "test",
+          "how": "empty"
         }
       ],
       "what": "The key of everything the application encrypts; key:generate writes one."
@@ -2691,8 +2696,33 @@
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:24",
+          "how": "literal"
+        },
+        {
+          "at": "tests/Entity/PageContentFilteringTest.php:503",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/Search/EntitySearchTest.php:39",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/SecurityHeaderTest.php:30",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/Unit/ConfigTest.php:135",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "tests/UrlTest.php:11",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -2718,7 +2748,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:21",
           "how": "literal"
         }
@@ -2745,7 +2775,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:23",
           "how": "literal"
         }
@@ -2773,7 +2803,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:25",
           "how": "literal"
         },
@@ -2805,7 +2835,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:27",
           "how": "literal"
         }
@@ -2833,9 +2863,19 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:22",
           "how": "literal"
+        },
+        {
+          "at": "tests/TestCase.php:188",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "tests/Theme/LogicalThemeTest.php:19",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "The folder of the active theme."
@@ -2881,7 +2921,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:36",
           "how": "literal"
         }
@@ -2916,6 +2956,11 @@
           "where": "compose",
           "at": "docker-compose.yml:25",
           "how": "literal"
+        },
+        {
+          "at": "tests/Unit/ConfigTest.php:189",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "The database host, with an optional port."
@@ -3157,7 +3202,7 @@
         "starts",
         "tests"
       ],
-      "read_in": "docker-compose.yml:11",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3172,7 +3217,7 @@
           "how": "literal"
         }
       ],
-      "what": "The database the MySQL container creates."
+      "what": "The database the MySQL container creates. The mysql image reads it."
     },
     {
       "name": "MYSQL_USER",
@@ -3237,7 +3282,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:14",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3247,7 +3292,7 @@
           "how": "literal"
         }
       ],
-      "what": "Asks the MySQL container for a random root password; a switch, not a password."
+      "what": "Asks the MySQL container for a random root password; a switch, not a password. The mysql image reads it."
     },
     {
       "name": "MYSQL_ROOT_PASSWORD",
@@ -3256,7 +3301,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "dev/docker/db-testing/run.sh:63",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3266,7 +3311,7 @@
           "how": "literal"
         }
       ],
-      "what": "The root password of the databases of the compatibility run."
+      "what": "The root password of the databases of the compatibility run. The MySQL and MariaDB images read it."
     },
     {
       "name": "MARIADB_USER",
@@ -3275,7 +3320,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".forgejo/workflows/test-migrations.yml:35",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3285,7 +3330,7 @@
           "how": "literal"
         }
       ],
-      "what": "The user of the migration tests' MariaDB."
+      "what": "The user of the migration tests' MariaDB. The mariadb image reads it."
     },
     {
       "name": "MARIADB_PASSWORD",
@@ -3294,7 +3339,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".forgejo/workflows/test-migrations.yml:36",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3304,7 +3349,7 @@
           "how": "literal"
         }
       ],
-      "what": "The password of the migration tests' MariaDB."
+      "what": "The password of the migration tests' MariaDB. The mariadb image reads it."
     },
     {
       "name": "MARIADB_DATABASE",
@@ -3313,7 +3358,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".forgejo/workflows/test-migrations.yml:37",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3323,7 +3368,7 @@
           "how": "literal"
         }
       ],
-      "what": "The database of the migration tests' MariaDB."
+      "what": "The database of the migration tests' MariaDB. The mariadb image reads it."
     },
     {
       "name": "MARIADB_ROOT_PASSWORD",
@@ -3332,7 +3377,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".forgejo/workflows/test-migrations.yml:38",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3342,7 +3387,7 @@
           "how": "literal"
         }
       ],
-      "what": "The root password of the migration tests' MariaDB."
+      "what": "The root password of the migration tests' MariaDB. The mariadb image reads it."
     },
     {
       "name": "MYSQL_ATTR_SSL_CA",
@@ -3397,7 +3442,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:38",
           "how": "literal"
         }
@@ -3519,9 +3564,14 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:39",
           "how": "literal"
+        },
+        {
+          "at": "tests/Unit/ConfigTest.php:165",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "The mail server's port."
@@ -3602,6 +3652,11 @@
           "where": "template",
           "at": ".env.example.complete:87",
           "how": "empty"
+        },
+        {
+          "at": "tests/Unit/ConfigTest.php:165",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Requires TLS to the mail server."
@@ -3626,8 +3681,13 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:40",
+          "how": "literal"
+        },
+        {
+          "at": "tests/Unit/ConfigTest.php:119",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3689,7 +3749,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:33",
           "how": "literal"
         }
@@ -3796,7 +3856,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:35",
           "how": "literal"
         }
@@ -3823,7 +3883,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:34",
           "how": "literal"
         }
@@ -3907,7 +3967,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:53",
           "how": "literal"
         }
@@ -3939,8 +3999,13 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:54",
+          "how": "literal"
+        },
+        {
+          "at": "tests/Unit/ConfigTest.php:21",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -3966,7 +4031,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:56",
           "how": "literal"
         }
@@ -3993,7 +4058,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:55",
           "how": "literal"
         }
@@ -4151,7 +4216,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:42",
           "how": "literal"
         }
@@ -4178,7 +4243,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:43",
           "how": "literal"
         }
@@ -4486,7 +4551,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:57",
           "how": "literal"
         }
@@ -4514,7 +4579,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:58",
           "how": "literal"
         }
@@ -4541,7 +4606,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:59",
           "how": "empty"
         }
@@ -4568,7 +4633,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:60",
           "how": "empty"
         }
@@ -4704,7 +4769,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:61",
           "how": "literal"
         }
@@ -4732,7 +4797,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:62",
           "how": "literal"
         }
@@ -4759,7 +4824,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:65",
           "how": "empty"
         }
@@ -4786,7 +4851,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:63",
           "how": "empty"
         }
@@ -4813,7 +4878,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:64",
           "how": "empty"
         }
@@ -5315,7 +5380,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:50",
           "how": "literal"
         }
@@ -5342,7 +5407,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:49",
           "how": "literal"
         }
@@ -5517,7 +5582,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:51",
           "how": "literal"
         }
@@ -5608,7 +5673,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:52",
           "how": "literal"
         }
@@ -6380,7 +6445,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:44",
           "how": "literal"
         }
@@ -6407,7 +6472,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:48",
           "how": "empty"
         }
@@ -6518,7 +6583,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:73",
           "how": "literal"
         }
@@ -6630,7 +6695,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:72",
           "how": "literal"
         }
@@ -6679,7 +6744,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:71",
           "how": "literal"
         }
@@ -6706,8 +6771,13 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:47",
+          "how": "literal"
+        },
+        {
+          "at": "tests/Unit/ConfigTest.php:212",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -6730,6 +6800,11 @@
           "where": "template",
           "at": ".env.example.complete:371",
           "how": "literal"
+        },
+        {
+          "at": "tests/Unit/ConfigTest.php:205",
+          "where": "test",
+          "how": "empty"
         }
       ],
       "what": "What is filtered out of the pages' content; phpunit.xml:46 sets the name CONTENT_FILTERING instead, which no code reads, so the tests run with the default."
@@ -6775,7 +6850,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:45",
           "how": "literal"
         }
@@ -6802,9 +6877,14 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:30",
           "how": "empty"
+        },
+        {
+          "at": "tests/SecurityHeaderTest.php:20",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "The sites that may show the instance in a frame."
@@ -6829,7 +6909,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:31",
           "how": "literal"
         }
@@ -6856,7 +6936,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:28",
           "how": "empty"
         }
@@ -6883,7 +6963,7 @@
           "how": "empty"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:29",
           "how": "empty"
         }
@@ -6910,7 +6990,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:32",
           "how": "literal"
         }
@@ -6979,7 +7059,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:68",
           "how": "literal"
         }
@@ -7001,7 +7081,7 @@
       "default_in": "app/Config/logging.php:23",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:41",
           "how": "literal"
         }
@@ -7029,7 +7109,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:69",
           "how": "empty"
         }
@@ -7056,7 +7136,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:70",
           "how": "literal"
         }
@@ -7083,7 +7163,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:74",
           "how": "literal"
         }
@@ -7105,7 +7185,7 @@
       "default_in": "app/Config/hashing.php:24",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:37",
           "how": "literal"
         }
@@ -7143,7 +7223,7 @@
       "default_in": "app/Config/debugbar.php:17",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml:66",
           "how": "literal"
         }
@@ -7277,7 +7357,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".forgejo/workflows/test-php.yml:65",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7297,7 +7377,7 @@
           "how": "secret"
         }
       ],
-      "what": "Composer's token for GitHub downloads, from the secret GH_TOKEN."
+      "what": "Composer's token for GitHub downloads, from the secret GH_TOKEN. Composer reads it."
     },
     {
       "name": "CROWDIN_PROJECT_ID",
@@ -7415,7 +7495,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "dev/docker/entrypoint.node.sh:8",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [

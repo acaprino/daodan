@@ -2167,7 +2167,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:26",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2177,7 +2177,7 @@
           "how": "literal"
         }
       ],
-      "what": "PostgreSQL superuser created by the bootzooka-db container."
+      "what": "PostgreSQL superuser created by the bootzooka-db container; the image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -2186,7 +2186,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:27",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2206,7 +2206,7 @@
           "how": "literal"
         }
       ],
-      "what": "PostgreSQL superuser password for the database container."
+      "what": "PostgreSQL superuser password for the database container; the image reads it."
     },
     {
       "name": "POSTGRES_DB",
@@ -2215,7 +2215,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker-compose.yml:28",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2230,7 +2230,7 @@
           "how": "literal"
         }
       ],
-      "what": "Initial PostgreSQL database name created by the database container."
+      "what": "Initial PostgreSQL database name created by the database container; the image reads it."
     },
     {
       "name": "JAVA_OPTS",
@@ -2242,7 +2242,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "helm/bootzooka/templates/configmap.yaml:6",
+      "read_in": null,
       "required": false,
       "default_in": "helm/bootzooka/values.yaml:60",
       "set_in": [
@@ -2263,7 +2263,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "helm/bootzooka/templates/configmap.yaml:24",
+      "read_in": null,
       "required": false,
       "default_in": "helm/bootzooka/values.yaml:61",
       "set_in": [
@@ -2273,7 +2273,7 @@
           "how": "reference"
         }
       ],
-      "what": "Helm ConfigMap flag for JSON logback output (currently not referenced by backend/src/main/resources/logback.xml)."
+      "what": "Helm ConfigMap flag for JSON logback output. Nothing reads it: backend/src/main/resources/logback.xml does not refer to it."
     },
     {
       "name": "DOCKERHUB_USERNAME",

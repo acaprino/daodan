@@ -2948,7 +2948,7 @@
       "default_in": "web/app.php:11",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:29",
           "how": "literal"
         },
@@ -2980,7 +2980,7 @@
       "default_in": "web/app.php:12",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:30",
           "how": "literal"
         }
@@ -2994,7 +2994,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "scripts/update.sh:56",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3055,6 +3055,11 @@
           "where": "docs",
           "at": "doc/content/admin/installation/installation.md:87",
           "how": "literal"
+        },
+        {
+          "at": "tests/integration/Command/InstallCommandTest.php:62",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Address of the database; SQLite by default."
@@ -3317,6 +3322,21 @@
           "where": "env file",
           "at": ".env.test",
           "how": "literal"
+        },
+        {
+          "at": "tests/functional/Controller/Api/UserRestControllerTest.php:117",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/functional/Controller/Api/UserRestControllerTest.php:118",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "tests/functional/Controller/CaptchaUserControllerTest.php:118",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Adds a captcha to the account forms."
@@ -3737,7 +3757,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "phpunit.xml.dist:31",
+      "read_in": null,
       "required": false,
       "default_in": "phpunit.xml.dist:31",
       "set_in": [
@@ -3757,12 +3777,12 @@
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "phpunit.xml.dist:31",
           "how": "literal"
         }
       ],
-      "what": "How many deprecations make the tests fail, and the log of the rest."
+      "what": "How many deprecations make the tests fail, and the log of the rest. The PHPUnit bridge of Symfony reads it."
     },
     {
       "name": "WALLABAG_SYMFONY_DEPRECATIONS_HELPER_BASE",
@@ -3790,7 +3810,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/continuous-integration.yml:12",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3809,7 +3829,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".github/workflows/continuous-integration.yml:84",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3819,7 +3839,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the PostgreSQL client commands of the CI."
+      "what": "Password of the PostgreSQL client commands of the CI. createdb, a program of PostgreSQL, reads it."
     },
     {
       "name": "COMPOSER_TOKEN",
@@ -3830,7 +3850,7 @@
         "tests",
         "release"
       ],
-      "read_in": ".github/workflows/continuous-integration.yml:16",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3855,7 +3875,7 @@
           "how": "secret"
         }
       ],
-      "what": "GitHub token that the PHP setup action gives to Composer."
+      "what": "GitHub token that the PHP setup action gives to Composer. The action setup-php reads it."
     },
     {
       "name": "CODECOV_TOKEN",
@@ -3940,7 +3960,7 @@
         "prepares",
         "release"
       ],
-      "read_in": "scripts/release.sh:15",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3950,7 +3970,7 @@
           "how": "literal"
         }
       ],
-      "what": "Memory limit of Composer in the release script."
+      "what": "Memory limit of Composer in the release script. Composer itself reads it."
     },
     {
       "name": "PORT",
@@ -3978,7 +3998,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": ".github/CONTRIBUTING.md:25",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3988,7 +4008,8 @@
           "how": "literal"
         }
       ],
-      "what": "Name of the Compose project, to run several stacks; Docker Compose reads it."
+      "what": "Name of the Compose project, to run several stacks; Docker Compose reads it.",
+      "documented_in": ".github/CONTRIBUTING.md:25"
     },
     {
       "name": "PHP_MEMORY_LIMIT",
@@ -4074,7 +4095,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:33",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4094,7 +4115,7 @@
         "tests",
         "debug"
       ],
-      "read_in": "docker/php/Dockerfile:67",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4109,7 +4130,7 @@
           "how": "literal"
         }
       ],
-      "what": "Mode of Xdebug: off for the tests and the checks, debug in the optional file of the container."
+      "what": "Mode of Xdebug: off for the tests and the checks, debug in the optional file of the container. The Xdebug extension of PHP reads it."
     },
     {
       "name": "XDEBUG_CONFIG",
@@ -4118,7 +4139,7 @@
       "used_for": [
         "debug"
       ],
-      "read_in": "docker/php/Dockerfile:67",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4137,7 +4158,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker/php/blackfire.example:1",
+      "read_in": null,
       "required": false,
       "feature": "Blackfire profiling",
       "default_in": null,
@@ -4157,7 +4178,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:86",
+      "read_in": null,
       "required": false,
       "feature": "Blackfire profiling",
       "default_in": null,
@@ -4168,7 +4189,7 @@
           "how": "literal"
         }
       ],
-      "what": "Key of the Blackfire server account."
+      "what": "Key of the Blackfire server account. The blackfire image reads it. Its service in compose.yaml is commented out."
     },
     {
       "name": "BLACKFIRE_CLIENT_ID",
@@ -4177,7 +4198,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker/php/blackfire.example:3",
+      "read_in": null,
       "required": false,
       "feature": "Blackfire profiling",
       "default_in": null,
@@ -4197,7 +4218,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:38",
+      "read_in": null,
       "required": false,
       "feature": "Blackfire profiling",
       "default_in": null,
@@ -4208,7 +4229,7 @@
           "how": "literal"
         }
       ],
-      "what": "Key of the Blackfire client account."
+      "what": "Key of the Blackfire client account. The Blackfire client reads it. The line of compose.yaml that loads the file is commented out."
     },
     {
       "name": "MYSQL_ROOT_PASSWORD",
@@ -4218,7 +4239,7 @@
         "starts",
         "prepares"
       ],
-      "read_in": "compose.yaml:67",
+      "read_in": null,
       "required": false,
       "feature": "MariaDB as database",
       "default_in": null,
@@ -4229,7 +4250,7 @@
           "how": "literal"
         }
       ],
-      "what": "Root password of the optional MariaDB container."
+      "what": "Root password of the optional MariaDB container. The entrypoint of the mariadb image reads it. Its service in compose.yaml is commented out."
     },
     {
       "name": "MYSQL_DATABASE",
@@ -4238,7 +4259,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:67",
+      "read_in": null,
       "required": false,
       "feature": "MariaDB as database",
       "default_in": null,
@@ -4249,7 +4270,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database of the optional MariaDB container."
+      "what": "Database of the optional MariaDB container. The entrypoint of the mariadb image reads it. Its service in compose.yaml is commented out."
     },
     {
       "name": "POSTGRES_USER",
@@ -4258,7 +4279,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker/postgres/env:1",
+      "read_in": null,
       "required": false,
       "feature": "PostgreSQL as database",
       "default_in": null,
@@ -4269,7 +4290,7 @@
           "how": "literal"
         }
       ],
-      "what": "PostgreSQL user supplied to the image by this env file only if the optional service is enabled. Its Compose reference at compose.yaml:53 is commented out."
+      "what": "PostgreSQL user supplied to the image by this env file only if the optional service is enabled. Its Compose reference at compose.yaml:53 is commented out. The entrypoint of the postgres image reads it."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -4278,7 +4299,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:53",
+      "read_in": null,
       "required": false,
       "feature": "PostgreSQL as database",
       "default_in": null,
@@ -4289,7 +4310,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password of the optional PostgreSQL container."
+      "what": "Password of the optional PostgreSQL container. The entrypoint of the postgres image reads it. Its service in compose.yaml is commented out."
     },
     {
       "name": "POSTGRES_DB",
@@ -4298,7 +4319,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "compose.yaml:53",
+      "read_in": null,
       "required": false,
       "feature": "PostgreSQL as database",
       "default_in": null,
@@ -4309,7 +4330,7 @@
           "how": "literal"
         }
       ],
-      "what": "Database of the optional PostgreSQL container."
+      "what": "Database of the optional PostgreSQL container. The entrypoint of the postgres image reads it. Its service in compose.yaml is commented out."
     },
     {
       "name": "HUGO_VERSION",
@@ -4318,7 +4339,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "doc/netlify.toml:6",
+      "read_in": null,
       "required": false,
       "default_in": "doc/netlify.toml:6",
       "set_in": [
@@ -4328,7 +4349,7 @@
           "how": "literal"
         }
       ],
-      "what": "Version of Hugo that Netlify installs."
+      "what": "Version of Hugo that Netlify installs. Netlify reads it when it builds the documentation."
     },
     {
       "name": "GO_VERSION",
@@ -4337,7 +4358,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "doc/netlify.toml:7",
+      "read_in": null,
       "required": false,
       "default_in": "doc/netlify.toml:7",
       "set_in": [
@@ -4347,7 +4368,7 @@
           "how": "literal"
         }
       ],
-      "what": "Version of Go that Netlify installs."
+      "what": "Version of Go that Netlify installs. Netlify reads it when it builds the documentation."
     },
     {
       "name": "DEPLOY_PRIME_URL",
@@ -4488,7 +4509,7 @@
       "secret": true,
       "units": [],
       "used_for": [],
-      "read_in": ".github/workflows/dependabot-automerge-js.yml:21",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [

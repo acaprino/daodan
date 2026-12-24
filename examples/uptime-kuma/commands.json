@@ -3289,8 +3289,13 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "playwright.config.js:79",
+          "how": "literal"
+        },
+        {
+          "at": "server/server.js:73",
+          "where": "code",
           "how": "literal"
         }
       ],
@@ -3491,7 +3496,13 @@
       ],
       "required": false,
       "default_in": "server/database.js:152",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "test/backend-test/test-reset-password-embedded.js:24",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Directory storing kuma.db, db-config.json, uploads, screenshots, and error.log (defaults to ./data/)."
     },
     {
@@ -3766,7 +3777,13 @@
       "required": false,
       "feature": "headless initial admin seeding",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "test/backend-test/test-initial-admin.ts:24",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Username for seeding the initial administrator on first startup when no user exists."
     },
     {
@@ -3786,7 +3803,13 @@
       "required": false,
       "feature": "headless initial admin seeding",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "test/backend-test/test-initial-admin.ts:30",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Password paired with UK_INITIAL_ADMIN_USERNAME for non-interactive admin creation."
     },
     {
@@ -3805,7 +3828,23 @@
       ],
       "required": false,
       "default_in": "server/better-auth.ts:39",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "test/backend-test/test-better-auth-mariadb-ssl.ts:34",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "test/backend-test/test-initial-admin.ts:71",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "test/backend-test/test-initial-admin.ts:77",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Disables Better Auth Have I Been Pwned leaked-password checks when set truthy."
     },
     {
@@ -3823,7 +3862,13 @@
       ],
       "required": false,
       "default_in": "server/server.js:77",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "server/server.js:77",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "Controls Socket.io origin verification policy (cors-like by default, or bypass)."
     },
     {
@@ -3902,11 +3947,22 @@
       ],
       "read_in": [
         "src/util.ts:221",
-        "test/backend-test/test-domain.js:1"
+        "src/util.ts:222"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "test/backend-test/test-monitor-timeout.js:1",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "test/backend-test/test-domain.js:1",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Comma-separated log level/module filter hiding matching log messages."
     },
     {
@@ -4018,7 +4074,13 @@
       "read_in": "server/uptime-kuma-server.ts:448",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "server/uptime-kuma-server.ts:239",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
       "what": "Time zone of the server when none is saved in the settings; the server then writes the chosen zone back to it."
     },
     {
@@ -4062,6 +4124,11 @@
           "where": "script",
           "at": "package.json:70",
           "how": "literal"
+        },
+        {
+          "at": "test/backend-test/test-uptime-calculator-storage.ts:28",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Signals backend unit/integration test execution to uptime calculator and utility helpers."
@@ -4082,7 +4149,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "playwright.config.js:79",
           "how": "literal"
         }
@@ -4113,7 +4180,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/auto-test.yml:127",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4174,10 +4241,7 @@
         "prepares",
         "builds"
       ],
-      "read_in": [
-        "docker/dockerfile:17",
-        "docker/dockerfile:72"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4192,7 +4256,7 @@
           "how": "literal"
         }
       ],
-      "what": "Prevents npm install from downloading a redundant Chromium binary inside Docker builds."
+      "what": "Tells the installer of Puppeteer to download no Chromium during npm install in the Docker builds. Puppeteer is not among the dependencies of the project, so nothing reads it."
     },
     {
       "name": "NODE_V8_COVERAGE",
@@ -4203,7 +4267,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "package.json:70",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4959,6 +5023,11 @@
           "where": "ci",
           "at": ".github/workflows/release.yml:259",
           "how": "reference"
+        },
+        {
+          "at": "extra/release/release.mjs:26",
+          "where": "script",
+          "how": "literal"
         }
       ],
       "what": "Marks a release workflow execution as a beta release when set to true."
@@ -5435,7 +5504,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "package.json:55",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -5456,13 +5525,23 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "package.json:56",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
         {
           "where": "script",
           "at": "package.json:56",
+          "how": "literal"
+        },
+        {
+          "at": "test/backend-test/test-better-auth-mariadb-ssl.ts:39",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "test/backend-test/test-migration.js:211",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -5477,7 +5556,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "extra/uptime-kuma-push/package.json:5",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5517,7 +5596,7 @@
           "how": "literal"
         }
       ],
-      "what": "Target operating system the Go compiler builds the push agent for."
+      "what": "Target operating system the Go compiler builds the push agent for. The Go toolchain reads it, no line of the project does."
     },
     {
       "name": "GOARCH",
@@ -5528,7 +5607,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "extra/uptime-kuma-push/package.json:5",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5568,7 +5647,7 @@
           "how": "literal"
         }
       ],
-      "what": "Target architecture the Go compiler builds the push agent for."
+      "what": "Target architecture the Go compiler builds the push agent for. The go command reads it."
     },
     {
       "name": "GOARM",
@@ -5579,7 +5658,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "extra/uptime-kuma-push/package.json:8",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5599,7 +5678,7 @@
           "how": "literal"
         }
       ],
-      "what": "Target ARM version the Go compiler builds the push agent for."
+      "what": "Target ARM version the Go compiler builds the push agent for. The go command reads it."
     },
     {
       "name": "BASE_IMAGE",
@@ -5937,7 +6016,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": "extra/release/generate-changelog.mjs:229",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5947,7 +6026,8 @@
           "how": "literal"
         }
       ],
-      "what": "Permissions given to opencode while it sorts the changelog: no shell and no web access."
+      "what": "Permissions given to opencode while it sorts the changelog: no shell and no web access. Only opencode could read it, and a comment of a workflow says that opencode run does not enforce it.",
+      "documented_in": ".github/workflows/duplicate-issues.yml:36"
     },
     {
       "name": "ISSUE_NUMBER",

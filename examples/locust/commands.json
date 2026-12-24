@@ -3961,6 +3961,11 @@
           "where": "docs",
           "at": "docs/configuration.rst:34",
           "how": "literal"
+        },
+        {
+          "at": "locust/test/test_parser.py:144",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Locustfile path, directory, comma-separated list, remote URL, or '-' for worker download from master (default locustfile.py)."
@@ -4003,6 +4008,11 @@
           "where": "deployment",
           "at": "examples/azure/postgres.yaml:9",
           "how": "literal"
+        },
+        {
+          "at": "locust/test/test_parser.py:145",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Peak number of concurrent simulated Locust users."
@@ -4024,6 +4034,11 @@
         {
           "where": "deployment",
           "at": "examples/azure/grpc.yaml:11",
+          "how": "literal"
+        },
+        {
+          "at": "locust/test/test_parser.py:146",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -4051,6 +4066,11 @@
         {
           "where": "deployment",
           "at": "examples/azure/postgres.yaml:11",
+          "how": "literal"
+        },
+        {
+          "at": "locust/test/test_parser.py:147",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -4555,7 +4575,13 @@
       "read_in": "locust/argument_parser.py:785",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "locust/test/test_parser.py:148",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Resets statistics once all simulated users finish spawning."
     },
     {
@@ -4653,7 +4679,13 @@
       "read_in": "locust/argument_parser.py:868",
       "required": false,
       "default_in": "locust/argument_parser.py:866",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "locust/test/test_parser.py:149",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Seconds to wait for running tasks to finish gracefully before stopping users (default 0)."
     },
     {
@@ -4684,7 +4716,13 @@
       "read_in": "locust/argument_parser.py:896",
       "required": false,
       "default_in": "locust/argument_parser.py:896",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "locust/test/test_parser.py:150",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Space-separated list of User class names to execute."
     },
     {
@@ -4746,7 +4784,23 @@
       "read_in": "locust/runners.py:864",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "locust/test/test_main.py:1448",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "locust/test/test_runners.py:1071",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "locust/test/test_runners.py:3429",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Override wait timeout in seconds for worker user-count reports after distributed ramp-up."
     },
     {
@@ -4793,6 +4847,16 @@
           "where": "docs",
           "at": "docs/telemetry.rst:77",
           "how": "literal"
+        },
+        {
+          "at": "locust/test/test_opentelemetry.py:22",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "locust/test/test_opentelemetry_request_listener.py:21",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Comma-separated OpenTelemetry trace exporters (otlp, console, none; default otlp)."
@@ -4810,7 +4874,18 @@
       "required": false,
       "feature": "OpenTelemetry metrics export",
       "default_in": "locust/opentelemetry.py:25",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "locust/test/test_opentelemetry.py:21",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "locust/test/test_opentelemetry_request_listener.py:20",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Comma-separated OpenTelemetry metric exporters (otlp, console, none; default otlp)."
     },
     {
@@ -4826,7 +4901,18 @@
       "required": false,
       "feature": "OpenTelemetry logs export",
       "default_in": "locust/opentelemetry.py:26",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "locust/test/test_opentelemetry.py:23",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "locust/test/test_opentelemetry_request_listener.py:22",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Comma-separated OpenTelemetry log exporters (otlp, console, none; default otlp)."
     },
     {
@@ -4932,7 +5018,13 @@
       "required": false,
       "feature": "OpenAIUser contrib client",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "locust/test/test_oai.py:10",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "API key required at import time when using locust.contrib.oai.OpenAIUser."
     },
     {
@@ -4972,10 +5064,7 @@
         "prepares",
         "builds"
       ],
-      "read_in": [
-        "Dockerfile:31",
-        ".readthedocs.yaml:13"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4990,7 +5079,7 @@
           "how": "reference"
         }
       ],
-      "what": "Target virtual environment path used by uv sync and uv build."
+      "what": "Path of the virtual environment that uv sync and uv build use, in the image and in the Read the Docs build. Uv reads it."
     },
     {
       "name": "READTHEDOCS_VIRTUALENV_PATH",
@@ -5018,11 +5107,7 @@
         "starts",
         "tests"
       ],
-      "read_in": [
-        "Dockerfile:43",
-        "Dockerfile.ci:22",
-        "pyproject.toml:254"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -5040,9 +5125,19 @@
           "where": "script",
           "at": "pyproject.toml:254",
           "how": "literal"
+        },
+        {
+          "at": "locust/test/subprocess_utils.py:59",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "docs/running-without-web-ui.rst:110",
+          "where": "docs",
+          "how": "literal"
         }
       ],
-      "what": "Disables Python stdout/stderr buffering in Docker containers and the debugging_advanced test script."
+      "what": "Disables the buffering of Python's stdout and stderr in the Docker containers, in the debugging_advanced test script and in the processes the tests start. The Python interpreter reads it."
     },
     {
       "name": "HATCH_TEST_ARGS",

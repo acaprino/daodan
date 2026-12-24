@@ -1821,7 +1821,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "desktop-app/e2e/fixtures/electron-app.ts:43",
           "how": "literal"
         }
@@ -1839,7 +1839,7 @@
         "starts",
         "prepares"
       ],
-      "read_in": "desktop-app/package.json:28",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1909,7 +1909,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "desktop-app/e2e/fixtures/electron-app.ts:49",
           "how": "literal"
         }
@@ -2013,7 +2013,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-extension.yml:45",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2034,7 +2034,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-extension.yml:45",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2055,7 +2055,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-extension.yml:45",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2076,7 +2076,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-extension.yml:45",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2119,7 +2119,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-extension.yml:59",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2162,7 +2162,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-extension.yml:59",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2184,10 +2184,7 @@
         "release",
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/publish.yml:83",
-        ".github/workflows/test.yml:96"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -2213,7 +2210,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish.yml:83",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2234,7 +2231,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish.yml:83",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2321,7 +2318,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish.yml:83",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2412,7 +2409,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "desktop-app/e2e/fixtures/electron-app.ts:44",
           "how": "literal"
         }
@@ -2436,7 +2433,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "desktop-app/e2e/fixtures/electron-app.ts:45",
           "how": "variable"
         }
@@ -2587,17 +2584,17 @@
       "default_in": "desktop-app/src/common/mcp.ts:3",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "desktop-app/src/mcp-cli/launch.ts:65",
           "how": "variable"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "desktop-app/e2e/fixtures/electron-app.ts:46",
           "how": "variable"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "desktop-app/e2e/tests/mcp-bridge-stdio.spec.ts:35",
           "how": "variable"
         }

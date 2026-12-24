@@ -2834,7 +2834,13 @@
       "required": false,
       "feature": "console log filter",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "lapce-app/src/app.rs:3866",
+          "where": "code",
+          "how": "literal"
+        }
+      ],
       "what": "Tracing target filter for console output; the editor sets it on the child it spawns at lapce-app/src/app.rs:3866."
     },
     {
@@ -2929,7 +2935,13 @@
       "required": false,
       "feature": "registering the lapce binary folder on PATH",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "lapce-proxy/src/lib.rs:156",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
       "what": "Search path that register_lapce_path, called by the proxy (lib.rs:132) and by the editor (lapce-app/src/app.rs:3894), extends with the folder of the running program (lib.rs:156); if it is unset the error is logged and the program goes on."
     },
     {
@@ -3090,7 +3102,7 @@
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:21",
           "how": "variable"
         },
@@ -3218,10 +3230,7 @@
         "prepares",
         "release"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:21",
-        ".github/workflows/release.yml:25"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3249,12 +3258,7 @@
         "builds",
         "tests"
       ],
-      "read_in": [
-        ".github/workflows/ci.yml:22",
-        "extra/linux/docker/alpine/Dockerfile:34",
-        "extra/linux/docker/debian/Dockerfile:33",
-        "extra/linux/docker/fedora/Dockerfile:44"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3279,7 +3283,7 @@
           "how": "literal"
         }
       ],
-      "what": "Selects the sparse crates.io index protocol for Cargo in CI and Linux Docker builds."
+      "what": "Selects the sparse crates.io index protocol in CI and in the Linux Docker builds. Cargo reads it."
     },
     {
       "name": "MACOSX_DEPLOYMENT_TARGET",
@@ -3290,11 +3294,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "Makefile:42",
-        "Makefile:45",
-        "Makefile:46"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3314,7 +3314,7 @@
           "how": "literal"
         }
       ],
-      "what": "Minimum macOS deployment target (10.11) passed to Cargo release-lto builds in the Makefile."
+      "what": "Minimum macOS deployment target (10.11) passed to Cargo release-lto builds in the Makefile; rustc and the C compilers read it."
     },
     {
       "name": "PACKAGE_NAME",
@@ -3336,7 +3336,7 @@
       "default_in": "docker-bake.hcl:10",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:20",
           "how": "variable"
         },
@@ -3377,7 +3377,7 @@
       "default_in": "docker-bake.hcl:2",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:22",
           "how": "variable"
         }
@@ -3405,12 +3405,12 @@
       "default_in": "docker-bake.hcl:6",
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:23",
           "how": "variable"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:166",
           "how": "literal"
         }
@@ -3437,22 +3437,22 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:102",
           "how": "variable"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:125",
           "how": "variable"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:169",
           "how": "variable"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:220",
           "how": "variable"
         }
@@ -3480,22 +3480,22 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:103",
           "how": "variable"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:126",
           "how": "variable"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:170",
           "how": "variable"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:221",
           "how": "variable"
         }
@@ -3613,10 +3613,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "extra/linux/docker/debian/Dockerfile:98",
-        "extra/linux/docker/ubuntu/Dockerfile:121"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3643,12 +3640,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "extra/linux/docker/alpine/Dockerfile:101",
-        "extra/linux/docker/debian/Dockerfile:96",
-        "extra/linux/docker/fedora/Dockerfile:139",
-        "extra/linux/docker/ubuntu/Dockerfile:119"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3673,7 +3665,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes rustc link with clang and lld, or on Alpine with mold and a static C runtime."
+      "what": "Makes rustc link with clang and lld, or on Alpine with mold and a static C runtime; Cargo reads it."
     },
     {
       "name": "PKG_CONFIG",
@@ -3685,12 +3677,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "extra/linux/docker/alpine/Dockerfile:102",
-        "extra/linux/docker/debian/Dockerfile:97",
-        "extra/linux/docker/fedora/Dockerfile:140",
-        "extra/linux/docker/ubuntu/Dockerfile:120"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3727,11 +3714,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "extra/linux/docker/debian/Dockerfile:75",
-        "extra/linux/docker/fedora/Dockerfile:85",
-        "extra/linux/docker/ubuntu/Dockerfile:94"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3751,7 +3734,7 @@
           "how": "literal"
         }
       ],
-      "what": "C compiler wrapper for cross-compilation in the builder images."
+      "what": "C compiler wrapper for cross-compilation in the builder images. The build scripts of the C dependencies read it, through the cc crate; no line of the project does."
     },
     {
       "name": "CXX",
@@ -3763,11 +3746,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "extra/linux/docker/debian/Dockerfile:76",
-        "extra/linux/docker/fedora/Dockerfile:86",
-        "extra/linux/docker/ubuntu/Dockerfile:95"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3787,7 +3766,7 @@
           "how": "literal"
         }
       ],
-      "what": "C++ compiler wrapper for cross-compilation in the builder images."
+      "what": "C++ compiler wrapper for cross-compilation in the builder images. The build scripts of the C++ dependencies read it, through the cc crate; no line of the project does."
     },
     {
       "name": "OPENSSL_NO_VENDOR",
@@ -3799,22 +3778,17 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "extra/linux/docker/alpine/Dockerfile:99",
-        "extra/linux/docker/debian/Dockerfile:78",
-        "extra/linux/docker/fedora/Dockerfile:88",
-        "extra/linux/docker/ubuntu/Dockerfile:102"
-      ],
+      "read_in": "extra/linux/docker/ubuntu/Dockerfile:102",
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:51",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:70",
           "how": "literal"
         },
@@ -3846,22 +3820,17 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "extra/linux/docker/alpine/Dockerfile:100",
-        "extra/linux/docker/debian/Dockerfile:79",
-        "extra/linux/docker/fedora/Dockerfile:89",
-        "extra/linux/docker/ubuntu/Dockerfile:97"
-      ],
+      "read_in": "extra/linux/docker/ubuntu/Dockerfile:97",
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:46",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:65",
           "how": "literal"
         },
@@ -3881,7 +3850,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes zstd-sys use the zstd library of the system."
+      "what": "Asks zstd-sys to use the zstd library of the system in the Linux image builds. Nothing reads it: the locked zstd-sys 2.0.1 does not know it and compiles its own copy; the Ubuntu Dockerfile only hands it to the build."
     },
     {
       "name": "LIBGIT2_STATIC",
@@ -3893,20 +3862,17 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "extra/linux/docker/alpine/Dockerfile:96",
-        "extra/linux/docker/ubuntu/Dockerfile:98"
-      ],
+      "read_in": "extra/linux/docker/ubuntu/Dockerfile:98",
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:47",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:66",
           "how": "literal"
         },
@@ -3916,7 +3882,7 @@
           "how": "literal"
         }
       ],
-      "what": "Links libgit2 statically on Alpine and in the binary targets of the bake file, dynamically in the package ones."
+      "what": "Asks for a static libgit2: 1 on Alpine and in the binary targets of the bake file, 0 in the package ones. Nothing reads it in this build: the vendored-libgit2 feature of git2 (Cargo.toml:44) always compiles libgit2 from the crate's copy and links it statically."
     },
     {
       "name": "LIBSSH2_STATIC",
@@ -3928,20 +3894,17 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "extra/linux/docker/alpine/Dockerfile:95",
-        "extra/linux/docker/ubuntu/Dockerfile:99"
-      ],
+      "read_in": "extra/linux/docker/ubuntu/Dockerfile:99",
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:48",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:67",
           "how": "literal"
         },
@@ -3951,7 +3914,7 @@
           "how": "literal"
         }
       ],
-      "what": "Links libssh2 statically on Alpine and in the binary targets of the bake file, dynamically in the package ones."
+      "what": "Asks for a static libssh2: 1 on Alpine and in the binary targets of the bake file, 0 in the package ones. Nothing reads it: no crate in Cargo.lock uses libssh2."
     },
     {
       "name": "LIBZ_SYS_STATIC",
@@ -3963,20 +3926,17 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "extra/linux/docker/alpine/Dockerfile:94",
-        "extra/linux/docker/ubuntu/Dockerfile:100"
-      ],
+      "read_in": "extra/linux/docker/ubuntu/Dockerfile:100",
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:49",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:68",
           "how": "literal"
         },
@@ -3998,20 +3958,17 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "extra/linux/docker/alpine/Dockerfile:97",
-        "extra/linux/docker/ubuntu/Dockerfile:101"
-      ],
+      "read_in": "extra/linux/docker/ubuntu/Dockerfile:101",
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:50",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:69",
           "how": "literal"
         },
@@ -4033,20 +3990,17 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "extra/linux/docker/alpine/Dockerfile:98",
-        "extra/linux/docker/ubuntu/Dockerfile:103"
-      ],
+      "read_in": "extra/linux/docker/ubuntu/Dockerfile:103",
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:52",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "docker-bake.hcl:71",
           "how": "literal"
         },
@@ -4056,7 +4010,7 @@
           "how": "literal"
         }
       ],
-      "what": "Links every library found with pkg-config statically on Alpine and in the binary targets of the bake file, dynamically in the package ones."
+      "what": "Makes the pkg-config crate ask for the static form of every library it looks up. Set to 1 on Alpine and in the binary targets of the bake file and to 0 in the package ones, but the crate only looks at whether it is set, so 0 asks the same as 1."
     },
     {
       "name": "OPENSSL_DIR",
@@ -4067,10 +4021,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        "extra/linux/docker/alpine/Dockerfile:89",
-        "extra/linux/docker/alpine/Dockerfile:91"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4085,7 +4036,7 @@
           "how": "variable"
         }
       ],
-      "what": "Folder of the static OpenSSL of the target architecture in the Alpine builder image."
+      "what": "Folder of the static OpenSSL of the target architecture in the Alpine builder image; the build script of openssl-sys reads it."
     },
     {
       "name": "CARGO_HOME",
@@ -4129,10 +4080,7 @@
         "prepares",
         "builds"
       ],
-      "read_in": [
-        "extra/linux/docker/fedora/Dockerfile:28",
-        "extra/linux/docker/ubuntu/Dockerfile:41"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4147,7 +4095,7 @@
           "how": "literal"
         }
       ],
-      "what": "Folder of the rustup toolchains in the Fedora and Ubuntu builder images."
+      "what": "Folder of the rustup toolchains in the Fedora and Ubuntu builder images. Rustup and its installer read it."
     },
     {
       "name": "CARGO_NET_GIT_FETCH_WITH_CLI",
@@ -4158,7 +4106,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "extra/linux/docker/fedora/Dockerfile:46",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4168,7 +4116,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes Cargo fetch git dependencies with the git program in the Fedora builder image."
+      "what": "Makes Cargo fetch git dependencies with the git program in the Fedora builder image. Cargo reads it."
     },
     {
       "name": "DEBIAN_FRONTEND",
@@ -4179,10 +4127,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": [
-        "extra/linux/docker/debian/Dockerfile:13",
-        "extra/linux/docker/ubuntu/Dockerfile:13"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4197,7 +4142,7 @@
           "how": "literal"
         }
       ],
-      "what": "Stops apt from asking questions in the Debian and Ubuntu builder images."
+      "what": "Stops apt from asking questions in the Debian and Ubuntu builder images. Debconf, which the package installation runs, reads it."
     },
     {
       "name": "XX_DEBUG_DNF",
@@ -4208,7 +4153,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "extra/linux/docker/fedora/Dockerfile:72",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4246,10 +4191,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/release.yml:358",
-        ".github/workflows/release.yml:373"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4268,7 +4210,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yml:373",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4358,7 +4300,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yml:373",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4493,6 +4435,94 @@
       "default_in": null,
       "set_in": [],
       "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "VOLT_OS",
+      "secret": false,
+      "units": [
+        "lapce-proxy"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "lapce-proxy/src/plugin/wasi.rs:469",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Operating system on which the plugin runs. The proxy sets it in the WASI environment of each plugin and never reads it: the readers are the third-party plugins, which are not in this repository.",
+      "feature": "plugins"
+    },
+    {
+      "name": "VOLT_ARCH",
+      "secret": false,
+      "units": [
+        "lapce-proxy"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "lapce-proxy/src/plugin/wasi.rs:470",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Processor architecture on which the plugin runs. The proxy sets it in the WASI environment of each plugin and never reads it: the readers are the third-party plugins, which are not in this repository.",
+      "feature": "plugins"
+    },
+    {
+      "name": "VOLT_LIBC",
+      "secret": false,
+      "units": [
+        "lapce-proxy"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "lapce-proxy/src/plugin/wasi.rs:471",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "C library of the Linux system, empty on the other systems. The proxy sets it in the WASI environment of each plugin and never reads it: the readers are the third-party plugins, which are not in this repository.",
+      "feature": "plugins"
+    },
+    {
+      "name": "VOLT_URI",
+      "secret": false,
+      "units": [
+        "lapce-proxy"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "lapce-proxy/src/plugin/wasi.rs:473",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
+      "what": "Folder of the plugin, as a file address. The proxy sets it in the WASI environment of each plugin and never reads it: the readers are the third-party plugins, which are not in this repository.",
+      "feature": "plugins"
     }
   ],
   "logins": [
@@ -4556,12 +4586,6 @@
       "unit": "lapce",
       "what": "cargo fmt --all --check (ci.yml:88), crate-ci/typos (ci.yml:91), cargo clippy --profile ci (ci.yml:119) with the rustfmt and clippy components they install (ci.yml:85, :106), cargo fmt --all and cargo clippy (CONTRIBUTING.md:41), cargo clean (ci.yml:71, Makefile:84), make help and make all, which only runs it (Makefile:32, :30), make install and install-universal (Makefile:76, :77)",
       "why": "Format, spelling, lint, cleaning, the help text and opening the built disk image in Finder are none of the kinds."
-    },
-    {
-      "class": "outside_repository",
-      "unit": "lapce-proxy",
-      "what": "Who reads VOLT_OS, VOLT_ARCH, VOLT_LIBC and VOLT_URI",
-      "why": "The proxy sets them in the WASI environment of each plugin (lapce-proxy/src/plugin/wasi.rs:469-473) and never reads them; the readers are the third-party plugins, which are not in this repository."
     },
     {
       "class": "not_established",

@@ -4041,13 +4041,11 @@
       "used_for": [
         "debug"
       ],
-      "read_in": [
-        "Wikipedia.xcodeproj/xcshareddata/xcschemes/Performance Testing.xcscheme:93"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Performance Testing.xcscheme:93",
           "how": "literal"
         }
@@ -4066,18 +4064,16 @@
         "debug",
         "tests"
       ],
-      "read_in": [
-        "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:120"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:120",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "WikipediaUITests/Robots/WikipediaAppRobot.swift:100",
           "how": "literal"
         }
@@ -4530,9 +4526,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": [
-        "Test Plans/Wikipedia.xctestplan:20"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -4541,7 +4535,7 @@
           "how": "literal"
         }
       ],
-      "what": "Time zone of the unit tests, fixed by the test plan."
+      "what": "Time zone of the unit tests, fixed by the test plan; the system libraries read it, no code of the project does."
     },
     {
       "name": "_XCWidgetKind",
@@ -4554,18 +4548,16 @@
         "starts",
         "debug"
       ],
-      "read_in": [
-        "Wikipedia.xcodeproj/xcshareddata/xcschemes/WidgetsExtension.xcscheme:82"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WidgetsExtension.xcscheme:82",
           "how": "literal"
         }
       ],
-      "what": "Widget that Xcode shows when it starts the extension."
+      "what": "Widget that Xcode shows when it starts the extension; the tools of Xcode read it, no code of the project does."
     },
     {
       "name": "_XCWidgetFamily",
@@ -4578,18 +4570,16 @@
         "starts",
         "debug"
       ],
-      "read_in": [
-        "Wikipedia.xcodeproj/xcshareddata/xcschemes/WidgetsExtension.xcscheme:92"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WidgetsExtension.xcscheme:92",
           "how": "literal"
         }
       ],
-      "what": "Size of the widget that Xcode shows."
+      "what": "Size of the widget that Xcode shows; the tools of Xcode read it, no code of the project does."
     },
     {
       "name": "_XCWidgetDefaultView",
@@ -4602,18 +4592,16 @@
         "starts",
         "debug"
       ],
-      "read_in": [
-        "Wikipedia.xcodeproj/xcshareddata/xcschemes/WidgetsExtension.xcscheme:87"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WidgetsExtension.xcscheme:87",
           "how": "literal"
         }
       ],
-      "what": "View of the widget that Xcode shows first; the scheme has it switched off."
+      "what": "View of the widget that Xcode shows first; the scheme has it switched off. The tools of Xcode read it, no code of the project does."
     },
     {
       "name": "SRCROOT",
@@ -5545,9 +5533,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/v2_deploy_alpha.yml:314"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -5568,9 +5554,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/v2_deploy_alpha.yml:318"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -5591,9 +5575,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/v2_deploy_alpha.yml:319"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -6312,9 +6294,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        "fastlane/.env:2"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {
@@ -6335,9 +6315,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        "fastlane/.env:3"
-      ],
+      "read_in": null,
       "default_in": null,
       "set_in": [
         {

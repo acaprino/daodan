@@ -2958,6 +2958,11 @@
           "where": "template",
           "at": "docker/.env.example:593",
           "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/agents/aibitat/plugins/websocket.test.js:457",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Agent skills that run without a confirmation prompt."
@@ -3491,6 +3496,16 @@
           "where": "template",
           "at": "docker/.env.example:576",
           "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/agents/toolReranker.test.js:46",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/agents/toolReranker.test.js:52",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Turns the reranking of agent tools off when set to false; it is on otherwise."
@@ -3519,6 +3534,16 @@
           "where": "template",
           "at": "docker/.env.example:577",
           "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/agents/toolReranker.test.js:64",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/agents/toolReranker.test.js:70",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Number of tools the reranker keeps; a built-in default applies when unset or not a positive integer."
@@ -3603,19 +3628,24 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "server/__tests__/utils/AiProviders/reasoningEffort/requestBody.test.js:14",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "server/__tests__/utils/agents/aibitat/index.test.js:145",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "server/__tests__/utils/agents/aibitat/index.test.js:190",
           "how": "literal"
+        },
+        {
+          "at": "server/utils/helpers/customModels.js:392",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Credential of the Anthropic LLM provider."
@@ -3757,7 +3787,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:102",
           "how": "literal"
         }
@@ -3900,6 +3930,11 @@
           "where": "template",
           "at": "docker/.env.example:427",
           "how": "literal"
+        },
+        {
+          "at": "server/endpoints/system.js:634",
+          "where": "code",
+          "how": "empty"
         }
       ],
       "what": "Password of single-user mode; when set, the UI asks for it at login."
@@ -3984,6 +4019,11 @@
           "where": "template",
           "at": "docker/.env.example:113",
           "how": "literal"
+        },
+        {
+          "at": "server/utils/helpers/customModels.js:1510",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Credential of the AWS Bedrock LLM provider."
@@ -4329,6 +4369,11 @@
           "where": "template",
           "at": "docker/.env.example:24",
           "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/helpers/azureOpenAiModelPref.test.js:27",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Model the Azure OpenAI LLM provider uses; OPEN_MODEL_PREF is read when it is unset."
@@ -4347,7 +4392,18 @@
       "required": false,
       "feature": "Azure OpenAI LLM provider",
       "default_in": "server/models/systemSettings.js:913",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "server/__tests__/utils/helpers/resolveTemperature.test.js:15",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/utils/helpers/resolveTemperature.test.js:76",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Model type of the Azure OpenAI deployment; default by default."
     },
     {
@@ -4443,7 +4499,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker/docker-entrypoint.sh:22",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4868,6 +4924,11 @@
           "where": "template",
           "at": "docker/.env.example:152",
           "how": "literal"
+        },
+        {
+          "at": "server/utils/helpers/customModels.js:843",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Credential of the DeepSeek LLM provider."
@@ -5073,6 +5134,16 @@
           "where": "template",
           "at": "docker/.env.example:598",
           "how": "literal"
+        },
+        {
+          "at": "server/__tests__/models/documentSyncQueue.test.js:11",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/models/documentSyncQueue.test.js:20",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Age in milliseconds after which an entry of the document sync queue counts as stale."
@@ -5095,6 +5166,11 @@
         {
           "where": "template",
           "at": "docker/.env.example:205",
+          "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/AiProviders/embeddedLemonade/engine.test.js:124",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -5141,6 +5217,16 @@
           "where": "template",
           "at": "docker/.env.example:204",
           "how": "empty"
+        },
+        {
+          "at": "server/__tests__/utils/AiProviders/embeddedLemonade/index.test.js:106",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/utils/AiProviders/embeddedLemonade/index.test.js:111",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Context window, in tokens, of the model of the embedded Lemonade LLM engine."
@@ -5180,6 +5266,16 @@
           "where": "template",
           "at": "docker/.env.example:206",
           "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/AiProviders/embeddedLemonade/index.test.js:325",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/AiProviders/embeddedLemonade/index.test.js:557",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Model registry the embedded Lemonade engine uses."
@@ -5392,6 +5488,11 @@
         {
           "where": "docs",
           "at": "docker/HOW_TO_USE_DOCKER.md:238",
+          "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/AiProviders/embeddedLemonade/config.test.js:74",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -5644,6 +5745,11 @@
           "where": "template",
           "at": "docker/.env.example:18",
           "how": "empty"
+        },
+        {
+          "at": "server/utils/helpers/customModels.js:929",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Credential of the Google Gemini LLM provider."
@@ -5760,6 +5866,11 @@
           "where": "template",
           "at": "docker/.env.example:88",
           "how": "literal"
+        },
+        {
+          "at": "server/utils/helpers/customModels.js:1346",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Credential of the generic OpenAI-compatible LLM provider."
@@ -5967,7 +6078,13 @@
       "required": false,
       "feature": "generic OpenAI-compatible LLM provider",
       "default_in": "server/utils/AiProviders/genericOpenAi/index.js:45",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "server/__tests__/utils/AiProviders/genericOpenAi/index.test.js:189",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Maximum number of tokens the generic OpenAI-compatible LLM provider may generate in one answer."
     },
     {
@@ -5993,6 +6110,11 @@
         {
           "where": "template",
           "at": "docker/.env.example:90",
+          "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/AiProviders/genericOpenAi/index.test.js:206",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -6204,6 +6326,11 @@
           "where": "template",
           "at": "docker/.env.example:71",
           "how": "literal"
+        },
+        {
+          "at": "server/utils/helpers/customModels.js:438",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Credential of the Groq LLM provider."
@@ -6244,11 +6371,17 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/utils/helpers/customModels.js:464",
+      "read_in": null,
       "required": false,
       "feature": "Groq speech-to-text",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "server/utils/helpers/customModels.js:464",
+          "where": "code",
+          "how": "reference"
+        }
+      ],
       "what": "Name under which the model list of Groq saves a working key (server/utils/helpers/customModels.js:464); nothing reads it back, because speech-to-text reads STT_GROQ_API_KEY."
     },
     {
@@ -6838,6 +6971,11 @@
           "where": "docs",
           "at": "cloud-deployments/openshift/README.md:104",
           "how": "secret"
+        },
+        {
+          "at": "server/endpoints/system.js:635",
+          "where": "code",
+          "how": "empty"
         }
       ],
       "what": "Secret that signs the session tokens; the server cannot issue a login token without it."
@@ -7066,6 +7204,11 @@
           "where": "template",
           "at": "server/.env.example:251",
           "how": "literal"
+        },
+        {
+          "at": "server/utils/helpers/customModels.js:483",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Credential of the LiteLLM provider."
@@ -7174,7 +7317,13 @@
       "required": false,
       "feature": "LLMMan LLM provider",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "server/utils/helpers/customModels.js:1100",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
       "what": "Credential of the LLMMan LLM provider."
     },
     {
@@ -7322,6 +7471,26 @@
           "where": "docs",
           "at": "docker/HOW_TO_USE_DOCKER.md:108",
           "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/helpers/modelPricing/index.test.js:799",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/utils/helpers/modelPricing/index.test.js:803",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/helpers/reasoningEffort.test.js:290",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/utils/helpers/reasoningEffort.test.js:294",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Selects the LLM provider of the system."
@@ -7457,6 +7626,11 @@
           "where": "template",
           "at": "docker/.env.example:43",
           "how": "literal"
+        },
+        {
+          "at": "server/utils/helpers/customModels.js:411",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Credential of the LocalAI LLM provider."
@@ -7732,6 +7906,11 @@
           "where": "template",
           "at": "docker/.env.example:187",
           "how": "literal"
+        },
+        {
+          "at": "server/utils/helpers/customModels.js:807",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Credential of the MiniMax LLM provider."
@@ -7789,9 +7968,14 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "server/__tests__/utils/helpers/resolveTemperature.test.js:120",
           "how": "literal"
+        },
+        {
+          "at": "server/utils/helpers/customModels.js:715",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Credential of the Mistral LLM provider."
@@ -7868,6 +8052,11 @@
           "where": "template",
           "at": "docker/.env.example:160",
           "how": "literal"
+        },
+        {
+          "at": "server/utils/helpers/customModels.js:971",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Credential of the Moonshot AI LLM provider."
@@ -7963,22 +8152,22 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:100",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": ".vscode/launch.json:12",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": ".vscode/launch.json:29",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": ".vscode/launch.json:46",
           "how": "literal"
         },
@@ -7990,6 +8179,51 @@
         {
           "where": "docs",
           "at": "BARE_METAL.md:60",
+          "how": "literal"
+        },
+        {
+          "at": "server/__tests__/models/modelRouter.test.js:2",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/AiProviders/modelRouter/onInferenceComplete.test.js:2",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/AiProviders/modelRouter/temperature.test.js:2",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/agentFlows/index.test.js:4",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/agents/aibitat/emitter.test.js:2",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/agents/defaults.test.js:3",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/agents/imported.test.js:4",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/boot/migrateWebBrowsingToDefault.test.js:2",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/helpers/modelPricing/index.test.js:5",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -8088,6 +8322,11 @@
           "where": "template",
           "at": "docker/.env.example:148",
           "how": "literal"
+        },
+        {
+          "at": "server/utils/helpers/updateENV.js:938",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Base URL of the NVIDIA NIM LLM provider."
@@ -8132,7 +8371,13 @@
       "required": false,
       "feature": "NVIDIA NIM LLM provider",
       "default_in": "server/utils/AiProviders/nvidiaNim/index.js:89",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "server/utils/AiProviders/nvidiaNim/index.js:79",
+          "where": "code",
+          "how": "variable"
+        }
+      ],
       "what": "Context window, in tokens, of the model of the NVIDIA NIM LLM provider."
     },
     {
@@ -8158,6 +8403,11 @@
           "where": "template",
           "at": "docker/.env.example:49",
           "how": "literal"
+        },
+        {
+          "at": "server/utils/helpers/customModels.js:571",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Credential of the Ollama LLM provider."
@@ -8460,17 +8710,17 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "server/__tests__/utils/AiProviders/openRouter/index.test.js:16",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "server/__tests__/utils/AiProviders/reasoningEffort/openRouterRequestBody.test.js:13",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "server/__tests__/utils/agents/aibitat/index.test.js:231",
           "how": "literal"
         },
@@ -8538,6 +8788,16 @@
           "where": "template",
           "at": "docker/.env.example:68",
           "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/AiProviders/openRouter/index.test.js:35",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/AiProviders/openRouter/index.test.js:83",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Service tier requested from OpenRouter."
@@ -8609,29 +8869,39 @@
           "how": "secret"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "server/__tests__/utils/AiProviders/reasoningEffort/openaiReasoningStream.test.js:9",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "server/__tests__/utils/AiProviders/reasoningEffort/requestBody.test.js:13",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "server/__tests__/utils/agents/aibitat/index.test.js:10",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "server/__tests__/utils/agents/aibitat/index.test.js:144",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "server/__tests__/utils/agents/aibitat/index.test.js:189",
           "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/agents/aibitat/index.test.js:15",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/utils/helpers/customModels.js:318",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Credential of the OpenAI LLM provider."
@@ -8659,6 +8929,11 @@
         {
           "where": "template",
           "at": "docker/.env.example:15",
+          "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/helpers/azureOpenAiModelPref.test.js:28",
+          "where": "test",
           "how": "literal"
         }
       ],
@@ -9217,7 +9492,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker/Dockerfile:164",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9227,7 +9502,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:82",
           "how": "literal"
         },
@@ -9237,7 +9512,7 @@
           "how": "literal"
         }
       ],
-      "what": "Mirror from which Puppeteer downloads Chrome; the Dockerfile and the dev container set it."
+      "what": "Mirror from which Puppeteer downloads Chrome; the Dockerfile and the dev container set it. The install script of Puppeteer reads it."
     },
     {
       "name": "PUPPETEER_SKIP_DOWNLOAD",
@@ -9248,7 +9523,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".github/workflows/run-tests.yaml:69",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9263,7 +9538,7 @@
           "how": "literal"
         }
       ],
-      "what": "Skips the Chrome download of Puppeteer at install time; CI sets it."
+      "what": "Skips the Chrome download of Puppeteer at install time; CI sets it. The install script of Puppeteer reads it."
     },
     {
       "name": "QDRANT_API_KEY",
@@ -9483,7 +9758,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".github/workflows/run-tests.yaml:70",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -9498,7 +9773,7 @@
           "how": "literal"
         }
       ],
-      "what": "Makes sharp ignore a global libvips at install time; CI sets it."
+      "what": "Makes sharp ignore a global libvips at install time; CI sets it. The install script of sharp reads it."
     },
     {
       "name": "SIG_KEY",
@@ -9747,6 +10022,156 @@
           "where": "docs",
           "at": "cloud-deployments/openshift/README.md:102",
           "how": "literal"
+        },
+        {
+          "at": "collector/__tests__/processLink/convert/generic.test.js:2",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "collector/__tests__/processLink/helpers/htmlToMarkdown.test.js:2",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "collector/__tests__/processLink/options.test.js:2",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "collector/__tests__/processRawText/index.test.js:2",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "collector/__tests__/utils/WhisperProviders/ffmpeg/index.test.js:1",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "collector/__tests__/utils/extensions/Confluence/ConfluenceLoader.test.js:2",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "collector/__tests__/utils/extensions/RepoLoader/GiteaRepo.test.js:2",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "collector/__tests__/utils/extensions/RepoLoader/GithubRepo.test.js:2",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "collector/__tests__/utils/extensions/RepoLoader/GitlabRepo.test.js:2",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "collector/__tests__/utils/extensions/WebsiteDepth/index.test.js:2",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "collector/__tests__/utils/url/index.test.js:1",
+          "where": "test",
+          "how": "literal"
+        },
+        {
+          "at": "server/__tests__/endpoints/api/mcpServers.test.js:120",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/models/modelRouter.test.js:1",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/utils/AiProviders/embeddedLemonade/agentProvider.test.js:2",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/utils/AiProviders/modelRouter/onInferenceComplete.test.js:1",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/utils/AiProviders/modelRouter/temperature.test.js:1",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/utils/MCP/hypervisor.test.js:75",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/utils/MCP/identity.test.js:134",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/utils/MCP/index.test.js:101",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/utils/agentFlows/index.test.js:3",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/utils/agents/aibitat/emitter.test.js:1",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/utils/agents/aibitat/plugins/create-files/pptx/images.test.js:3",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/utils/agents/aibitat/plugins/generate-image.test.js:7",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/utils/agents/defaults.test.js:2",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/utils/agents/imported.test.js:3",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/utils/boot/migrateWebBrowsingToDefault.test.js:1",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/utils/chats/embed.test.js:25",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/utils/files/isWithin.test.js:1",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/utils/files/moveProcessedDocsToFolder.test.js:1",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/utils/helpers/modelPricing/index.test.js:47",
+          "where": "test",
+          "how": "variable"
         }
       ],
       "what": "Folder where the server keeps its database, documents and vector cache; outside development most paths cannot be resolved without it, and a few modules fall back to server/storage (collector/utils/comKey/index.js:9, server/utils/MCP/hypervisor/index.js:84)."
@@ -9774,6 +10199,11 @@
           "where": "template",
           "at": "docker/.env.example:414",
           "how": "empty"
+        },
+        {
+          "at": "server/utils/helpers/customModels.js:1194",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Credential of the Deepgram speech-to-text."
@@ -10171,6 +10601,11 @@
           "where": "template",
           "at": "docker/.env.example:53",
           "how": "literal"
+        },
+        {
+          "at": "server/utils/helpers/customModels.js:584",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Credential of the Together AI LLM provider."
@@ -10243,7 +10678,13 @@
       "required": false,
       "feature": "agent tool-call approval",
       "default_in": "server/utils/agents/aibitat/plugins/websocket.js:51",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "server/__tests__/utils/agents/aibitat/plugins/websocket.test.js:616",
+          "where": "test",
+          "how": "variable"
+        }
+      ],
       "what": "Time in milliseconds an agent waits for the approval of a tool call."
     },
     {
@@ -10269,6 +10710,11 @@
           "where": "template",
           "at": "docker/.env.example:393",
           "how": "empty"
+        },
+        {
+          "at": "server/utils/helpers/customModels.js:741",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Credential of the ElevenLabs text-to-speech."
@@ -10838,7 +11284,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:85",
           "how": "variable"
         },
@@ -11184,6 +11630,16 @@
           "where": "template",
           "at": "docker/.env.example:524",
           "how": "literal"
+        },
+        {
+          "at": "server/__tests__/utils/middleware/workspaceDeletionProtection.test.js:11",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "server/__tests__/utils/middleware/workspaceDeletionProtection.test.js:27",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "When present at all, the routes that delete a workspace answer 403."
@@ -11211,6 +11667,11 @@
           "where": "template",
           "at": "docker/.env.example:140",
           "how": "literal"
+        },
+        {
+          "at": "server/utils/helpers/customModels.js:887",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Credential of the xAI LLM provider."
@@ -11265,6 +11726,11 @@
           "where": "template",
           "at": "docker/.env.example:144",
           "how": "literal"
+        },
+        {
+          "at": "server/utils/helpers/customModels.js:1051",
+          "where": "code",
+          "how": "variable"
         }
       ],
       "what": "Credential of the Z.ai LLM provider."
@@ -11555,10 +12021,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": [
-        ".github/workflows/cleanup-qa-tag.yaml:34",
-        ".github/workflows/cleanup-qa-tag.yaml:69"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -11803,7 +12266,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker/Dockerfile:70",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -11818,7 +12281,7 @@
           "how": "literal"
         }
       ],
-      "what": "Asks Puppeteer to skip its own Chromium, for which there is no arm64 build; the arm64 image sets it."
+      "what": "Asks Puppeteer to skip its own Chromium, for which there is no arm64 build; the arm64 image sets it. Nothing reads it: the Puppeteer 21.5.2 that the project installs reads PUPPETEER_SKIP_DOWNLOAD, and skips the download also because PUPPETEER_EXECUTABLE_PATH is set."
     },
     {
       "name": "CHROME_PATH",
@@ -11830,7 +12293,7 @@
         "prepares",
         "starts"
       ],
-      "read_in": "docker/Dockerfile:71",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -11845,7 +12308,7 @@
           "how": "literal"
         }
       ],
-      "what": "Path of the Chromium that the arm64 image installs by itself."
+      "what": "Path of the Chromium that the arm64 image installs by itself. No line of the project reads it, and Puppeteer takes the path from PUPPETEER_EXECUTABLE_PATH."
     },
     {
       "name": "PUPPETEER_EXECUTABLE_PATH",
@@ -11857,7 +12320,7 @@
         "prepares",
         "starts"
       ],
-      "read_in": "docker/Dockerfile:72",
+      "read_in": "collector/utils/puppeteer/index.js:16",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -11872,7 +12335,7 @@
           "how": "literal"
         }
       ],
-      "what": "Path of the browser that Puppeteer opens in the arm64 image."
+      "what": "Path of the browser that Puppeteer opens in the arm64 image. The Puppeteer library reads it when the collector launches the browser."
     },
     {
       "name": "GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN",
@@ -11894,12 +12357,12 @@
       "secret": false,
       "units": [],
       "used_for": [],
-      "read_in": ".devcontainer/devcontainer.json:101",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": ".devcontainer/devcontainer.json:101",
           "how": "literal"
         }
@@ -11951,24 +12414,25 @@
         "starts"
       ],
       "read_in": [
-        "server/utils/telegramBot/index.js:3",
-        "server/jobs/handle-telegram-chat.js:3"
+        "server/utils/telegramBot/chat/agent.js:264",
+        "server/utils/telegramBot/chat/agent.js:417",
+        "server/utils/telegramBot/utils/media.js:142"
       ],
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "server/utils/telegramBot/index.js:3",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "server/jobs/handle-telegram-chat.js:3",
           "how": "literal"
         }
       ],
-      "what": "Switch of the node-telegram-bot-api library for the content type of the files it sends; the server sets it before it loads the library."
+      "what": "Switch of the node-telegram-bot-api library for the content type of the files it sends; the server sets it before it loads the library, which reads it when the bot sends a file."
     },
     {
       "name": "NODE_TLS_REJECT_UNAUTHORIZED",
@@ -11979,22 +12443,22 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "collector/utils/extensions/Confluence/ConfluenceLoader/index.js:67",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "collector/utils/extensions/Confluence/ConfluenceLoader/index.js:67",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "code",
           "at": "collector/utils/extensions/Confluence/ConfluenceLoader/index.js:79",
           "how": "literal"
         }
       ],
-      "what": "Node switch for the check of server certificates: the Confluence loader turns it off for the whole process while it reads a site with SSL bypass, then on again (line 79)."
+      "what": "Switch for the check of server certificates, read by Node itself: the Confluence loader turns the check off for the whole process while it reads a site with SSL bypass, then on again (line 79)."
     },
     {
       "name": "GITHUB_OUTPUT",

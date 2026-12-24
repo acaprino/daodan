@@ -3845,10 +3845,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/Linux-pack.yml:157",
-        ".github/workflows/Linux-pack.yml:244"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3863,7 +3860,7 @@
           "how": "variable"
         }
       ],
-      "what": "Distribution that packpack builds for (debian, ubuntu, fedora)."
+      "what": "Distribution that packpack builds for (debian, ubuntu, fedora). packpack, a tool of another repository, reads it."
     },
     {
       "name": "DIST",
@@ -3874,10 +3871,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/Linux-pack.yml:157",
-        ".github/workflows/Linux-pack.yml:244"
-      ],
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -3892,7 +3886,7 @@
           "how": "variable"
         }
       ],
-      "what": "Release of the distribution that packpack builds for."
+      "what": "Release of the distribution that packpack builds for. packpack, a tool of another repository, reads it."
     },
     {
       "name": "DOCKER_ARCH",
@@ -3927,7 +3921,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/Linux-pack.yml:157",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3947,7 +3941,7 @@
           "how": "reference"
         }
       ],
-      "what": "Architecture given to packpack: amd64, aarch64 or armhf."
+      "what": "Architecture given to packpack: amd64, aarch64 or armhf. packpack, a tool of another repository, reads it."
     },
     {
       "name": "PRESERVE_ENVVARS",
@@ -3958,10 +3952,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/Linux-pack.yml:157",
-        ".github/workflows/Linux-pack.yml:244"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3976,7 +3967,7 @@
           "how": "literal"
         }
       ],
-      "what": "Names the variables that packpack passes into its build container: GIT_HASH."
+      "what": "Names the variables that packpack passes into its build container: GIT_HASH. packpack, a tool of another repository, reads it."
     },
     {
       "name": "DOCKER_REPO",
@@ -3987,10 +3978,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": [
-        ".github/workflows/Linux-pack.yml:157",
-        ".github/workflows/Linux-pack.yml:244"
-      ],
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4000,7 +3988,7 @@
           "how": "literal"
         }
       ],
-      "what": "Repository of the build images, given to packpack through the environment. No line of this repository expands it."
+      "what": "Repository of the build images, given to packpack through the environment. No line of this repository expands it. packpack, a tool of another repository, reads it."
     },
     {
       "name": "PACKPACK_REPO",
@@ -4035,7 +4023,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/Linux-pack.yml:396",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4045,7 +4033,7 @@
           "how": "literal"
         }
       ],
-      "what": "Tells the Qt plugin of linuxdeploy to bundle the Wayland platform plugin."
+      "what": "Tells the Qt plugin of linuxdeploy to bundle the Wayland platform plugin. The Qt plugin of linuxdeploy reads it."
     },
     {
       "name": "EXTRA_QT_MODULES",
@@ -4056,7 +4044,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/Linux-pack.yml:396",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4066,7 +4054,7 @@
           "how": "literal"
         }
       ],
-      "what": "Tells the Qt plugin of linuxdeploy to bundle the Wayland compositor module."
+      "what": "Tells the Qt plugin of linuxdeploy to bundle the Wayland compositor module. The Qt plugin of linuxdeploy reads it."
     },
     {
       "name": "QMAKE",
@@ -4077,7 +4065,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/Linux-pack.yml:396",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4087,7 +4075,7 @@
           "how": "literal"
         }
       ],
-      "what": "Path of the Qt 6 qmake for the Qt plugin of linuxdeploy."
+      "what": "Path of the Qt 6 qmake for the Qt plugin of linuxdeploy. The Qt plugin of linuxdeploy reads it."
     },
     {
       "name": "VCPKG_VERSION",
@@ -4264,7 +4252,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "config",
           "at": "packaging/flatpak/org.flameshot.Flameshot.yml:16",
           "how": "literal"
         }
@@ -4341,6 +4329,286 @@
       "default_in": null,
       "set_in": [],
       "what": "The workflow shell reads the workflow working directory on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "QT_QPA_PLATFORM",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/UsageHyprlandSwayWlroots.md:51",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/UsageHyprlandSwayWlroots.md:64",
+          "how": "literal"
+        }
+      ],
+      "what": "Platform plugin of Qt; the guide for Sway and River sets it to Wayland. Qt reads it."
+    },
+    {
+      "name": "SDL_VIDEODRIVER",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/UsageHyprlandSwayWlroots.md:49",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/UsageHyprlandSwayWlroots.md:62",
+          "how": "literal"
+        }
+      ],
+      "what": "Video driver of SDL in the start script the guide gives for Sway and River. SDL programs of the session read it, not Flameshot."
+    },
+    {
+      "name": "_JAVA_AWT_WM_NONREPARENTING",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/UsageHyprlandSwayWlroots.md:50",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/UsageHyprlandSwayWlroots.md:63",
+          "how": "literal"
+        }
+      ],
+      "what": "Window setting of Java in the start script the guide gives for Sway and River. Java programs of the session read it, not Flameshot."
+    },
+    {
+      "name": "XDG_SESSION_DESKTOP",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/UsageHyprlandSwayWlroots.md:53",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/UsageHyprlandSwayWlroots.md:66",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the desktop session in the start script the guide gives for Sway and River. It is for the programs of the session; no line of the project reads it."
+    },
+    {
+      "name": "DISABLE_WAYLAND",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "config",
+          "at": "data/snap/snapcraft.yaml:28",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps the snap away from Wayland. It is meant for the start script that the desktop extension of snapcraft adds (data/snap/snapcraft.yaml:26); no line of the project reads it.",
+      "feature": "snap package"
+    },
+    {
+      "name": "QT_QPA_PLATFORMTHEME",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "config",
+          "at": "data/snap/snapcraft.yaml:30",
+          "how": "literal"
+        }
+      ],
+      "what": "Platform theme of Qt in the snap. Qt reads it.",
+      "feature": "snap package"
+    },
+    {
+      "name": "XDG_DATA_DIRS",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "data/snap/snapcraft.yaml:29",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "config",
+          "at": "data/snap/snapcraft.yaml:29",
+          "how": "reference"
+        }
+      ],
+      "what": "Folders of the shared data of the desktop. The snap puts its own folder before those it is given; Qt and the desktop libraries read the result.",
+      "feature": "snap package"
+    },
+    {
+      "name": "SNAP",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "data/snap/snapcraft.yaml:29",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder where the snap is mounted, given by snapd. The snap builds XDG_DATA_DIRS from it.",
+      "feature": "snap package"
+    },
+    {
+      "name": "CRAFT_PART_INSTALL",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "snapcraft.yaml:50",
+        "snapcraft.yaml:51"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder where snapcraft collects the files of the part, given by snapcraft. The build edits the desktop file there.",
+      "feature": "snap package"
+    },
+    {
+      "name": "SNAPCRAFT_PART_INSTALL",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "data/snap/snapcraft.yaml:66",
+        "data/snap/snapcraft.yaml:67",
+        "data/snap/snapcraft.yaml:68"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder where snapcraft collects the files of the part, given by snapcraft. The older snap file edits the desktop file there.",
+      "feature": "snap package"
+    },
+    {
+      "name": "SNAPCRAFT_PROJECT_VERSION",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "snapcraft.yaml:38",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Version of the snap, given by snapcraft. It chooses the Git tag of the source.",
+      "feature": "snap package"
+    },
+    {
+      "name": "LOCALAPPDATA",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/Windows-pack.yml:75",
+        ".github/workflows/build_cmake.yml:108"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the application data of the user, given by Windows. The workflows remove the Python shortcuts of the Microsoft Store from it."
+    },
+    {
+      "name": "APP_NAME",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": null,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/MacOS-pack.yml:41",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the app, set for the job that makes the dmg. Nothing reads it."
     }
   ],
   "logins": [
@@ -4474,14 +4742,14 @@
     {
       "class": "not_established",
       "unit": "flameshot",
-      "what": "the variables that only Qt, the desktop or a packaging tool read",
-      "why": "They have no entry because no line of the program or of its scripts reads them by name: QT_QPA_PLATFORM (docs/UsageHyprlandSwayWlroots.md:51), DISABLE_WAYLAND, XDG_DATA_DIRS and QT_QPA_PLATFORMTHEME (data/snap/snapcraft.yaml:28-30), the proxy variables behind QNetworkProxyFactory (src/main.cpp:226) and the session bus address. The variables that snapcraft, GitHub Actions and Windows give (CRAFT_PART_INSTALL, SNAPCRAFT_PROJECT_VERSION, GITHUB_WORKSPACE, LOCALAPPDATA) are left out too."
+      "what": "the proxy variables and the address of the session bus have no entry",
+      "why": "No file of the repository names them. Libraries could read them: Qt for the system proxy (QNetworkProxyFactory, src/main.cpp:226) and the D-Bus library for the session bus."
     },
     {
       "class": "not_established",
       "unit": "flameshot",
-      "what": "APP_NAME (.github/workflows/MacOS-pack.yml:41) and LINUXDEPLOY_BIN (.github/workflows/Linux-pack.yml:369), set and never read",
-      "why": "A search of the whole repository finds only the lines that set them. LINUXDEPLOY_BIN is not exported and ends with its step."
+      "what": "LINUXDEPLOY_BIN (.github/workflows/Linux-pack.yml:369), set and never read, has no entry",
+      "why": "It is a variable of the shell, not of the environment: it is not exported and ends with its step. A search of the whole repository finds only the line that sets it."
     }
   ]
 }

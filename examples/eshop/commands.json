@@ -2241,7 +2241,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "playwright.config.ts:2",
           "how": "reference"
         }
@@ -2267,7 +2267,7 @@
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "test",
           "at": "playwright.config.ts:2",
           "how": "reference"
         }
@@ -2430,47 +2430,47 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "config",
           "at": "src/eShop.AppHost/Properties/launchSettings.json:10",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Basket.API/Properties/launchSettings.json:9",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Catalog.API/Properties/launchSettings.json:8",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Identity.API/Properties/launchSettings.json:8",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Ordering.API/Properties/launchSettings.json:8",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/PaymentProcessor/Properties/launchSettings.json:8",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/WebApp/Properties/launchSettings.json:10",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/WebhookClient/Properties/launchSettings.json:18",
           "how": "literal"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Webhooks.API/Properties/launchSettings.json:8",
           "how": "literal"
         }
@@ -2496,22 +2496,22 @@
       "default_in": "src/Webhooks.API/appsettings.json:30",
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:35",
           "how": "reference"
         },
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:46",
           "how": "reference"
         },
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:59",
           "how": "reference"
         },
         {
-          "where": "script",
+          "where": "config",
           "at": "src/Basket.API/Properties/launchSettings.json:8",
           "how": "literal"
         }
@@ -2536,12 +2536,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:79",
           "how": "reference"
         },
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:69",
           "how": "reference"
         }
@@ -2566,12 +2566,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:95",
           "how": "reference"
         },
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:96",
           "how": "reference"
         }
@@ -2593,7 +2593,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:103",
           "how": "reference"
         }
@@ -2615,7 +2615,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:102",
           "how": "reference"
         }
@@ -2637,7 +2637,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:99",
           "how": "reference"
         }
@@ -2659,7 +2659,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:100",
           "how": "reference"
         }
@@ -2681,7 +2681,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:101",
           "how": "reference"
         }
@@ -2707,12 +2707,12 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/Extensions.cs:79",
           "how": "literal"
         },
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/Extensions.cs:82",
           "how": "literal"
         }
@@ -2733,7 +2733,7 @@
       "default_in": "src/Basket.API/appsettings.json:14",
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:33",
           "how": "reference"
         }
@@ -2760,37 +2760,37 @@
       "default_in": "src/Basket.API/appsettings.json:15",
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:34",
           "how": "reference"
         },
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:39",
           "how": "reference"
         },
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:43",
           "how": "reference"
         },
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:49",
           "how": "reference"
         },
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:54",
           "how": "reference"
         },
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:57",
           "how": "reference"
         },
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:77",
           "how": "reference"
         }
@@ -2811,7 +2811,7 @@
       "default_in": "src/Catalog.API/appsettings.Development.json:3",
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:40",
           "how": "reference"
         }
@@ -2832,7 +2832,7 @@
       "default_in": "src/Identity.API/appsettings.Development.json:3",
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:27",
           "how": "reference"
         }
@@ -2857,12 +2857,12 @@
       "default_in": "src/Ordering.API/appsettings.Development.json:3",
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:44",
           "how": "reference"
         },
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:50",
           "how": "reference"
         }
@@ -2883,7 +2883,7 @@
       "default_in": "src/Webhooks.API/appsettings.Development.json:10",
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/AppHost.cs:58",
           "how": "reference"
         }
@@ -2905,7 +2905,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/Extensions.cs:58",
           "how": "reference"
         }
@@ -2927,7 +2927,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/Extensions.cs:59",
           "how": "reference"
         }
@@ -2949,7 +2949,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/Extensions.cs:78",
           "how": "reference"
         }
@@ -2971,7 +2971,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "code",
           "at": "src/eShop.AppHost/Extensions.cs:81",
           "how": "reference"
         }

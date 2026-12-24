@@ -1517,10 +1517,7 @@
       "name": "DOTNET_SKIP_FIRST_TIME_EXPERIENCE",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/main.yml:23",
-        ".azure-pipelines.yml:23"
-      ],
+      "read_in": null,
       "default_in": null,
       "used_for": [
         "builds"
@@ -1537,16 +1534,14 @@
           "how": "literal"
         }
       ],
-      "what": "Switches off the first run message of the .NET command line. No step of the two pipelines calls dotnet by name.",
+      "what": "Switches off the first run message of the .NET command line, which itself reads it. No step of the two pipelines calls dotnet by name.",
       "units": []
     },
     {
       "name": "DOTNET_CLI_TELEMETRY_OPTOUT",
       "secret": false,
       "required": false,
-      "read_in": [
-        ".github/workflows/main.yml:24"
-      ],
+      "read_in": null,
       "default_in": null,
       "used_for": [
         "builds"
@@ -1558,7 +1553,7 @@
           "how": "literal"
         }
       ],
-      "what": "Switches off the telemetry of the .NET command line in the GitHub workflow. No step calls dotnet by name.",
+      "what": "Switches off the telemetry of the .NET command line in the GitHub workflow. The .NET command line itself reads it, and no step calls dotnet by name.",
       "units": []
     },
     {
@@ -1730,12 +1725,7 @@
       "name": "AZURE_TENANT_ID",
       "secret": true,
       "required": true,
-      "read_in": [
-        ".github/workflows/main.yml:308",
-        ".github/workflows/main.yml:357",
-        ".github/workflows/main.yml:375",
-        ".github/workflows/main.yml:389"
-      ],
+      "read_in": null,
       "default_in": null,
       "used_for": [
         "release"
@@ -1747,7 +1737,7 @@
           "how": "secret"
         }
       ],
-      "what": "Azure tenant of the code signing identity. The release job puts it in the environment for the Azure library signtool loads. No script line names it.",
+      "what": "Azure tenant of the code signing identity. The release job puts it in the environment for the Azure library signtool loads, which reads it. No script line names it.",
       "units": [
         "EarTrumpet",
         "EarTrumpet.Package"
@@ -1757,12 +1747,7 @@
       "name": "AZURE_CLIENT_ID",
       "secret": true,
       "required": true,
-      "read_in": [
-        ".github/workflows/main.yml:308",
-        ".github/workflows/main.yml:357",
-        ".github/workflows/main.yml:375",
-        ".github/workflows/main.yml:389"
-      ],
+      "read_in": null,
       "default_in": null,
       "used_for": [
         "release"
@@ -1774,7 +1759,7 @@
           "how": "secret"
         }
       ],
-      "what": "Azure application that signs the release, given to the signing library through the environment of the release job.",
+      "what": "Azure application that signs the release, given to the signing library through the environment of the release job. The Azure library signtool loads reads it.",
       "units": [
         "EarTrumpet",
         "EarTrumpet.Package"
@@ -1784,12 +1769,7 @@
       "name": "AZURE_CLIENT_SECRET",
       "secret": true,
       "required": true,
-      "read_in": [
-        ".github/workflows/main.yml:308",
-        ".github/workflows/main.yml:357",
-        ".github/workflows/main.yml:375",
-        ".github/workflows/main.yml:389"
-      ],
+      "read_in": null,
       "default_in": null,
       "used_for": [
         "release"
@@ -1801,7 +1781,7 @@
           "how": "secret"
         }
       ],
-      "what": "Credential of the Azure application that signs the release, given to the signing library through the environment of the release job.",
+      "what": "Credential of the Azure application that signs the release, given to the signing library through the environment of the release job. The Azure library signtool loads reads it.",
       "units": [
         "EarTrumpet",
         "EarTrumpet.Package"

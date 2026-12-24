@@ -2190,7 +2190,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker/docker-compose.yml:10",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2210,7 +2210,7 @@
         "starts",
         "prepares"
       ],
-      "read_in": "docker/docker-compose.yml:11",
+      "read_in": null,
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4076,7 +4076,7 @@
       "default_in": "manage.py:7",
       "set_in": [
         {
-          "where": "script",
+          "where": "code",
           "at": "hc/wsgi.py:16",
           "how": "literal"
         }
@@ -4187,7 +4187,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "docker/Dockerfile:27",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4197,7 +4197,7 @@
           "how": "literal"
         }
       ],
-      "what": "Python writes the logs of the container at once."
+      "what": "Python writes the logs of the container at once. The Python interpreter itself reads it."
     },
     {
       "name": "PGAUTO_ONESHOT",
@@ -4208,7 +4208,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docker/README.md:153",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -4278,7 +4278,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "README.md:105",
+      "read_in": null,
       "required": false,
       "feature": "compilation of pycurl on macOS",
       "default_in": null,
@@ -4300,7 +4300,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "README.md:106",
+      "read_in": null,
       "required": false,
       "feature": "compilation of pycurl on macOS",
       "default_in": null,
@@ -4311,7 +4311,7 @@
           "how": "literal"
         }
       ],
-      "what": "Where the linker finds OpenSSL."
+      "what": "Where the linker finds OpenSSL. The build of pycurl reads it."
     },
     {
       "name": "CPPFLAGS",
@@ -4322,7 +4322,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "README.md:107",
+      "read_in": null,
       "required": false,
       "feature": "compilation of pycurl on macOS",
       "default_in": null,
@@ -4333,7 +4333,7 @@
           "how": "literal"
         }
       ],
-      "what": "Where the compiler finds the headers of OpenSSL."
+      "what": "Where the compiler finds the headers of OpenSSL. The build of pycurl reads it."
     }
   ],
   "logins": [

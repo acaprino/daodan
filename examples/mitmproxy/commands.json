@@ -2764,7 +2764,13 @@
       "required": false,
       "feature": "case-sensitive regex flow filters",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "test/mitmproxy/test_flowfilter.py:289",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "When set to 1, compiles flowfilter regular expressions case-sensitively instead of IGNORECASE."
     },
     {
@@ -2857,7 +2863,13 @@
       "required": false,
       "feature": "pytest test isolation checks",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "test/mitmproxy/utils/test_asyncio_utils.py:17",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Set automatically by pytest to filter cross-test log records and annotate asyncio tasks."
     },
     {
@@ -3495,7 +3507,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/main.yml:277",
+      "read_in": null,
       "required": false,
       "feature": "image annotations",
       "default_in": null,
@@ -3564,6 +3576,16 @@
           "where": "script",
           "at": "release/docker/docker-entrypoint.sh:24",
           "how": "literal"
+        },
+        {
+          "at": "test/mitmproxy/addons/test_savehar.py:243",
+          "where": "test",
+          "how": "variable"
+        },
+        {
+          "at": "test/mitmproxy/test_types.py:86",
+          "where": "test",
+          "how": "literal"
         }
       ],
       "what": "Home folder in which the default configuration folder ~/.mitmproxy is found; the image sets it when it leaves root."
@@ -3600,7 +3622,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docs/scripts/clirecording/Dockerfile:5",
+      "read_in": null,
       "required": false,
       "feature": "console recordings",
       "default_in": null,
@@ -3611,7 +3633,7 @@
           "how": "literal"
         }
       ],
-      "what": "Language of the programs in the image that records the tutorials."
+      "what": "Language of the programs in the image that records the tutorials. Their C library's message translation reads it, no line of the project does."
     },
     {
       "name": "TERM",
@@ -3622,7 +3644,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "docs/scripts/clirecording/Dockerfile:6",
+      "read_in": null,
       "required": false,
       "feature": "console recordings",
       "default_in": null,
@@ -3633,7 +3655,7 @@
           "how": "literal"
         }
       ],
-      "what": "Terminal type in the image that records the tutorials."
+      "what": "Terminal type in the image that records the tutorials. Its terminal programs, such as tmux, read it; no line of the project does."
     },
     {
       "name": "MITMPROXY_OUTFILE",
@@ -3692,13 +3714,13 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "test/individual_coverage.py:66",
+      "read_in": null,
       "required": false,
       "feature": "per-file coverage check",
       "default_in": "test/individual_coverage.py:66",
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "test/individual_coverage.py:66",
           "how": "reference"
         }
@@ -3714,18 +3736,18 @@
       "used_for": [
         "tests"
       ],
-      "read_in": "web/setup-global-jest.js:2",
+      "read_in": null,
       "required": false,
       "feature": "web tests",
       "default_in": null,
       "set_in": [
         {
-          "where": "script",
+          "where": "test",
           "at": "web/setup-global-jest.js:2",
           "how": "literal"
         }
       ],
-      "what": "Time zone of the Jest tests, set to UTC for every run."
+      "what": "Time zone of the Jest tests, set to UTC for every run. Node reads it."
     }
   ],
   "logins": [

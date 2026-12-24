@@ -310,7 +310,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/gin.yml:56",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -331,7 +331,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/gin.yml:58",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -341,7 +341,7 @@
           "how": "literal"
         }
       ],
-      "what": "Module proxy the CI test jobs download dependencies from."
+      "what": "Module proxy from which the go command downloads the dependencies in the CI test jobs."
     },
     {
       "name": "GIN_MODE",
@@ -370,7 +370,18 @@
       "read_in": "utils.go:151",
       "required": false,
       "default_in": "utils.go:156",
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "gin_integration_test.go:68",
+          "where": "test",
+          "how": "empty"
+        },
+        {
+          "at": "gin_integration_test.go:212",
+          "where": "test",
+          "how": "literal"
+        }
+      ],
       "what": "Port of Engine.Run when no address is given; :8080 otherwise. The integration tests set and clear it."
     },
     {

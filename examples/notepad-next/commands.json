@@ -1677,7 +1677,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": ".github/workflows/build.yml:148",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1697,7 +1697,7 @@
           "how": "literal"
         }
       ],
-      "what": "Qt Wayland platform plugin name exported for the Linux build; no file of the repository reads it, so it can only reach the linuxdeploy Qt plugin through the environment."
+      "what": "Qt Wayland platform plugin name exported for the Linux build; no file of the repository reads it: the linuxdeploy Qt plugin, which the appimage target runs, takes it from the environment."
     },
     {
       "name": "QMAKE",
@@ -1730,7 +1730,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "cmake/PackagingLinux.cmake:13",
+      "read_in": null,
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1740,7 +1740,7 @@
           "how": "literal"
         }
       ],
-      "what": "AppImage file name NotepadNext-v<version>-x86_64.AppImage, passed to linuxdeploy by the appimage target."
+      "what": "AppImage file name NotepadNext-v<version>-x86_64.AppImage, passed to linuxdeploy by the appimage target; the AppImage plugin of linuxdeploy reads it."
     },
     {
       "name": "LDAI_UPDATE_INFORMATION",
@@ -1751,7 +1751,7 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "cmake/PackagingLinux.cmake:18",
+      "read_in": null,
       "required": false,
       "default_in": "cmake/PackagingLinux.cmake:9",
       "set_in": [
@@ -1761,7 +1761,7 @@
           "how": "variable"
         }
       ],
-      "what": "zsync update information (gh-releases-zsync of dail8859/NotepadNext) embedded by linuxdeploy in the AppImage, from the APPIMAGE_UPDATE_INFORMATION cache variable."
+      "what": "zsync update information (gh-releases-zsync of dail8859/NotepadNext) embedded by linuxdeploy in the AppImage, from the APPIMAGE_UPDATE_INFORMATION cache variable. linuxdeploy reads it."
     },
     {
       "name": "CPM_SOURCE_CACHE",
