@@ -150,9 +150,9 @@ when it has no terminal, and still belongs to the start; only its own `setsid` (
 | --- | --- | --- | --- |
 | Verified web module | The address answers HTTP twice, at least 1 s apart, each with any status but 502, 503 and 504 (RFC 9110: nothing serves behind the answer yet), and the process is still alive | `ready` | |
 | Other start with a port | A TCP connection to the port on loopback succeeds | `ready` | |
-| Desktop start | A window opens | `ready` | |
-| Desktop start, no window within the limit | | `not_launched` | `app_not_started` |
-| Desktop start, the display cannot be probed | | `display_failed` | `display_failed` |
+| Desktop or webview pilot start (Electron, Tauri) | A window opens | `ready` | |
+| Desktop or webview pilot start, no window within the limit | | `not_launched` | `app_not_started` |
+| Desktop or webview pilot start, the display cannot be probed | | `display_failed` | `display_failed` |
 | Declared port already answers before the start (verified web module) | The command is not started | `port_in_use` | `app_port_in_use` |
 | Untargeted command exits zero | The runner reports `completed` | `exited` | |
 | Other process ends first | | `exited` | `app_not_started` |
@@ -259,7 +259,15 @@ that a CI job sets only for its tests is offered to a start and never preselecte
 | `success` | `http_answer`, `port_open`, `window` or `listener_exit_or_live_process` | the rules of [start and readiness](#4-start-and-readiness) |
 
 The declaring file of the start and the source of the choice are beside the recipe. What is missing is in its reasons.
-An Electron or Tauri start that is explored succeeds with its window, like a desktop one, so it has no port to look for.
+An Electron or Tauri start succeeds with its window, like a desktop one, whether explored or verified directly, so it
+has no port to look for. Inside Kiri's root container, an Electron module exports `ELECTRON_DISABLE_SANDBOX=1` (the
+variable Electron's `electron_main_delegate.cc` reads before its root check) and installs `python3-xlib` so `app.cjs`
+can verify the window on `DISPLAY=:99`.
+
+**Example.** The [shop](../overview/what-is-daodan.md)'s desktop client is an Electron package started without browser
+exploration. Daodan sets `ELECTRON_DISABLE_SANDBOX=1`, launches it on `Xvfb :99`, and marks it `ready` as soon as
+`window_probe.py` sees its window, without waiting for a TCP port.
+
 A build context that is an address and not a folder is written `remote`: the address can hold credentials. A path outside
 the project is written `outside`.
 

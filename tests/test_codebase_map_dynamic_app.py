@@ -1102,6 +1102,35 @@ def test_a_window_with_no_exploration_still_installs_its_x_server_from_the_archi
     assert played.given["keep_root"] is False and not set(app.javascript.ARCHIVES) & set(played.given["registries"])
 
 
+def test_an_electron_start_without_exploration_disables_sandbox_and_waits_for_its_window(tmp_path):
+    """Without browser exploration, an Electron start still runs in Kiri's root container: it exports
+    ELECTRON_DISABLE_SANDBOX=1 (read before Electron's uid==0 fatal check), installs python3-xlib,
+    and waits for its window on DISPLAY=:99 via app.cjs instead of timing out looking for a TCP port."""
+    planned = app.plan({"starts": [ELECTRON, start("web", "start", port=3000)]}, explore=False)
+    prepare, execute = app.scripts(planned, ["RESTORE"])
+    assert "python3-xlib" in prepare and "xvfb" in prepare and "electron/install.js" in prepare
+    assert "export ELECTRON_DISABLE_SANDBOX=1" in execute
+    [desk, web] = [line for line in execute.splitlines() if "app.cjs" in line]
+    assert "DAODAN_READY_WINDOW=1 " in desk and "DAODAN_READY_WINDOW=1 " not in web
+    assert "explore.cjs" not in execute
+
+    tauri_execute = app.scripts(app.plan({"starts": [TAURI]}, explore=False), [])[1]
+    assert "ELECTRON_DISABLE_SANDBOX" not in tauri_execute and "DAODAN_READY_WINDOW=1 " in tauri_execute
+
+    explored_plan = app.plan({"starts": [ELECTRON]}, explore=True)
+    [explored_line] = [line for line in app.scripts(explored_plan, [])[1].splitlines() if "explore.cjs" in line]
+    assert "DAODAN_READY_WINDOW=1 " not in explored_line
+    assert "window-0.json" not in app._ordinary_outputs(explored_plan)
+    assert "window-0.json" in app._ordinary_outputs(app.plan({"starts": [ELECTRON]}, explore=False))
+
+    played = Played({"app-0.json": result(address=None, port=None, window={"id": "0x1", "title": "Caprine"})},
+                    {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    seen = observe(tmp_path, played, apps=[{**ELECTRON, "family": "node"}], explore=False)
+    assert f"{app.IN}/{app.runner.WINDOW_PROBE.name}" in played.inputs
+    assert seen["apps"][0]["state"] == "ready" and seen["apps"][0]["window"] == {"id": "0x1", "title": "Caprine"}
+    assert seen["gaps"] == []
+
+
 TAURI = {"root": "desk", "mode": "dev", "runner": "npm", "argv": ["npm", "run", "tauri", "--", "dev", "--no-watch"], "port": None,
          "needs_build": False, "declared_in": "desk/package.json#scripts.tauri", "surface": "webview", "pilot": "tauri"}
 

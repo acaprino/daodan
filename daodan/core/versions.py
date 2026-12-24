@@ -19,6 +19,7 @@ from semver import Version as SemVer
 from daodan.core import ecosystems
 
 NODE_TOOLS = {"node", "deno", "bun", "pnpm", "npm"}
+SEMVER_TOOLS = NODE_TOOLS | {"go", "dotnet"}
 MAX_LENGTH = 512
 
 
@@ -33,7 +34,7 @@ def parse_version(eco, value):
     text = _text(value)
     if eco in ("pypi", "python"):
         return PythonVersion(text)
-    if eco in NODE_TOOLS:
+    if eco in SEMVER_TOOLS:
         return SemVer.parse(text.removeprefix("v"))
     if eco == "crates":
         return SemVer.parse(text)
@@ -273,7 +274,7 @@ def requirement(eco: str, stated: str) -> Requirement:
     text = _text(stated)
     if eco in ("pypi", "python"):
         return Requirement(eco, tuple(SpecifierSet(s) for s in python_specs(text, tool=eco == "python")))
-    if eco in NODE_TOOLS or eco == "crates":
+    if eco in SEMVER_TOOLS or eco == "crates":
         # npm's native semver runs only in Kiri. The standalone host uses its Python port.
         from nodesemver import Range
         spec = _cargo(text) if eco == "crates" else text

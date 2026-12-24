@@ -962,7 +962,7 @@ def _ordinary_outputs(run_plan: dict) -> list[str]:
                 names.append(f"startup-{number}.json")
                 if _window_pressed(run_plan, one):
                     names.append(f"explore-{number}.json")
-            if runner.by_window(one):
+            if not _app_explore(run_plan, one) and runner.by_window(one):
                 names.append(f"window-{number}.json")
         if one.get("build") and not one.get("image"):
             names.append(f"build-{number}.log")

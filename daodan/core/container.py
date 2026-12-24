@@ -3560,9 +3560,15 @@ def _buildkit_failure(stderr_text: str, dockerfile: str, stages: list[dict] | No
     return line, tail[-600:]
 
 
+def remote_context(raw: str) -> bool:
+    """Whether `raw` names a remote build context URL (`https://...`, `git://...`, `git@...`)."""
+    text = str(raw or "").strip()
+    return "://" in text or text.startswith("git@")
+
+
 def outside(rel: str) -> bool:
-    """Whether a normalized path leaves the project: an image's build reads nothing there."""
-    return posixpath.isabs(rel) or rel == ".." or rel.startswith("../")
+    """Whether a normalized path or remote URL leaves the project: an image's build reads nothing there."""
+    return remote_context(rel) or posixpath.isabs(rel) or rel == ".." or rel.startswith("../")
 
 
 def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engine | str | None = None,
@@ -3575,8 +3581,14 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
     _check_out_dir(project, out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     record = out_dir / RECORD_NAME
-    df_posix = posixpath.normpath(str(spec.get("dockerfile") or "Dockerfile").replace("\\", "/"))
-    ctx_posix = posixpath.normpath(str(spec.get("context") or ".").replace("\\", "/"))
+    df_raw = str(spec.get("dockerfile") or "Dockerfile")
+    ctx_raw = str(spec.get("context") or ".")
+    for label, raw in (("dockerfile", df_raw), ("context", ctx_raw)):
+        if remote_context(raw):
+            return {"state": "failed", "dockerfile": df_raw, "line": None,
+                    "cause": f"{label} path escapes the project: {raw.strip()}", "gaps": []}
+    df_posix = posixpath.normpath(df_raw.replace("\\", "/"))
+    ctx_posix = posixpath.normpath(ctx_raw.replace("\\", "/"))
     build_row = {"phase": "image_build", "dockerfile": df_posix, "context": ctx_posix,
                  **{key: spec[key] for key in ("compose_file", "compose_service") if spec.get(key)}}
     for label, rel in (("dockerfile", df_posix), ("context", ctx_posix)):

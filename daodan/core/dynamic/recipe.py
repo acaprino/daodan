@@ -255,10 +255,11 @@ def recipes(record: dict, planned: dict, project: Path | str | None = None, pick
         for text, about in _undeliverable(start, beside, needs) if one else ():
             reasons.append({"kind": "private_settings_unavailable", "state": INCOMPLETE, "about": about})
             halts[text] = ("private_settings_unavailable", "preparation")
-        if one and any(container.outside(posixpath.normpath(path.replace("\\", "/"))) for path in _build_paths(start)):
+        if one and any(container.remote_context(path) or container.outside(posixpath.normpath(path.replace("\\", "/")))
+                       for path in _build_paths(start)):
             reasons.append({"kind": "image_outside_project", "state": INCOMPLETE})
-        # an Electron or Tauri start is ready with its window, where it is explored (`explore.cjs`, `launched`)
-        window = bool(one) and (runner.by_window(one) or bool(one.get("pilot")) and app._explore_asked(planned, one))
+        # A desktop start, or an Electron/Tauri pilot, succeeds with its window (under `explore.cjs` or `app.cjs`).
+        window = bool(one) and runner.by_window(one)
         if one and not one.get("port") and not window:
             reasons.append(_doubt("image_port" if one.get("image") else "process_port" if _served(one)
                                   else "served_address", "port"))

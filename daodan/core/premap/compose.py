@@ -754,16 +754,22 @@ def _tcp_port(ports) -> int | None:
 
 def _build_spec(compose_rel: str | None, folder: str, name: str, build: dict, root: str, files: dict) -> dict:
     """One BuildKit input for both an app and a dependency, relative to the project copy."""
+    from daodan.core import container
+
     ctx_raw = str(build.get("context") or ".")
-    inside = bool(root and (ctx_raw == root or ctx_raw.startswith(root.rstrip("/") + "/")))
-    ctx_rel = _relative(ctx_raw, root)
-    if not inside and not posixpath.isabs(ctx_rel) and folder:
-        ctx_rel = posixpath.normpath(posixpath.join(folder, ctx_rel))
-    else:
-        ctx_rel = posixpath.normpath(ctx_rel)
     df_raw = str(build.get("dockerfile") or "Dockerfile")
-    df_rel = posixpath.normpath(_relative(df_raw, root)) if posixpath.isabs(df_raw) else posixpath.normpath(
-        posixpath.join(ctx_rel, df_raw))
+    if container.remote_context(ctx_raw):
+        ctx_rel = ctx_raw.strip()
+        df_rel = df_raw
+    else:
+        inside = bool(root and (ctx_raw == root or ctx_raw.startswith(root.rstrip("/") + "/")))
+        ctx_rel = _relative(ctx_raw, root)
+        if not inside and not posixpath.isabs(ctx_rel) and folder:
+            ctx_rel = posixpath.normpath(posixpath.join(folder, ctx_rel))
+        else:
+            ctx_rel = posixpath.normpath(ctx_rel)
+        df_rel = posixpath.normpath(_relative(df_raw, root)) if posixpath.isabs(df_raw) else posixpath.normpath(
+            posixpath.join(ctx_rel, df_raw))
     return {"compose_service": name, **({"compose_file": compose_rel} if compose_rel else {}),
             "dockerfile": df_rel, "context": ctx_rel,
             "args": {key: str(val) for key, val in (build.get("args") or {}).items() if val is not None},
@@ -773,12 +779,13 @@ def _build_spec(compose_rel: str | None, folder: str, name: str, build: dict, ro
 
 def _build_start(compose_rel: str, folder: str, name: str, service: dict, all_services: dict, root: str) -> dict | None:
     """Compose's app and its transitive dependencies. Each service carries only its own build and direct edges."""
+    from daodan.core import container
+
     if not isinstance(service.get("build"), dict):
         return None
     app = _service(compose_rel, name, service, root, None)
     ctx_rel = app["build"]["context"]
-    start_root = ctx_rel if (ctx_rel and not posixpath.isabs(ctx_rel) and ctx_rel != ".."
-                             and not ctx_rel.startswith("../") and "${" not in ctx_rel) else (folder or ".")
+    start_root = ctx_rel if (ctx_rel and not container.outside(ctx_rel) and "${" not in ctx_rel) else (folder or ".")
     deps = graph_algorithms.breadth_first_search(app.get("after") or (), lambda other: (
         all_services.get(other, {}).get("depends_on") or ()) if other != name else ())
     siblings = []

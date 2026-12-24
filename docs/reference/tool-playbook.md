@@ -230,6 +230,8 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
 - **A library pkg-config lacks.** The gap `system_package_unavailable` names the Ubuntu package. Daodan does not install
   it by itself (rule 8, #80).
 - **Alacritty** needed `libXcursor.so.1`, which the program loads only when it starts.
+- **Go and .NET SemVer ranges** (`11.0.x`, `9.0.x`, `1.24.x`, `^1`) failed with `no resolver wired` until `go` and
+  `dotnet` joined `RESOLVERS` (`node.newest` over `mise ls-remote`), with `go.mod` minimums composing as `>=version`.
 
 **Example.** The shop's `inventory` server is a Cargo binary whose service file says `ExecStart=/usr/bin/inventory serve`.
 Daodan starts `cargo run --bin inventory -- serve`. Without the service file it would start the binary with no subcommand.
@@ -288,6 +290,9 @@ Cards: [BuildKit](build-tools/buildkit.md) · [Docker Compose](build-tools/docke
 - `gpg --recv-keys` in a Dockerfile fails over `hkp`. The remedy is in the project: `hkps`, or the key in the repository.
 - Never give a container the engine's socket, not even for Testcontainers. It would give the project's code the engine
   (#227).
+- A Compose `build.context` set to a remote URL (`https://...`, `git@...`) was mangled by `posixpath.normpath` and sent
+  to BuildKit as `/work/https:`. Remote contexts are now kept verbatim, predicted `incomplete` (`image_outside_project`)
+  and refused before build.
 
 **Example.** The shop has `deploy/Dockerfile` that copies `package.json`, which is in the root. No CI step or Compose file
 says which folder to build from. Daodan does not try the build, and the gap names the line and the missing source.
@@ -338,6 +343,10 @@ Page: [desktop windows](../architecture/services/desktop-windows.md)
   - A second window stops the presses, because the reader can no longer tell which window it holds.
   - customtkinter's own buttons, Kivy, Dear PyGui and Alacritty's canvas show no control. This is a limit, not a failure.
   - NormCap needs a desktop portal for screenshots that the container does not have.
+  - Starting Electron without browser exploration (`explore=False`) crashed as `root` in Kiri without `--no-sandbox` and
+    then had no port to wait for. Electron modules now export `ELECTRON_DISABLE_SANDBOX=1` (read in
+    `electron_main_delegate.cc` before the `getuid() == 0` check), install `python3-xlib` and confirm readiness on
+    `DISPLAY=:99` via `window_probe.py`.
 - **When it changes.** For Electron and Playwright, run the Electron visits first. For GTK or Qt, check the names of the
   roles: GTK 3 says `button` where others say `push button`.
 

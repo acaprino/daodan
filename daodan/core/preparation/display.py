@@ -113,6 +113,7 @@ def after_prepare(apps: Sequence[dict], own: dict | None = None) -> list[str]:
     apt = "apt-get -o Acquire::Languages=none"
     pkg_list = list(dict.fromkeys([
         "xvfb",
+        *(["python3-xlib"] if any(one.get("pilot") in SCREEN["packages"] for one in piloted) else ()),
         *(["python3-apt"] if interpreters else []),
         *(WINDOW if any(desktop(one) for one in piloted) else ()),
         *(name for one in piloted if desktop(one) for name in DESKTOP.get(one.get("family"), ())),
@@ -130,6 +131,15 @@ def after_prepare(apps: Sequence[dict], own: dict | None = None) -> list[str]:
         for one in piloted if one.get("pilot") == "electron"
     ] + (libraries.lines(SCANNED, f"DEBIAN_FRONTEND=noninteractive {apt} -q install -y --no-install-recommends",
                          f"{IN}/{libraries.TABLE.name}", interpreters) if any(desktop(one) for one in piloted) else [])
+
+
+def module_lines(one: dict) -> list[str]:
+    """Disable Electron's Chromium sandbox inside Kiri's root execution container.
+
+    Electron reads `ELECTRON_DISABLE_SANDBOX` before its `getuid() == 0` fatal check
+    (`shell/app/electron_main_delegate.cc`) and appends Chromium's `--no-sandbox` switch, matching `explore.cjs`.
+    """
+    return ["export ELECTRON_DISABLE_SANDBOX=1"] if one.get("pilot") == "electron" else []
 
 
 def execute_lines(apps: Sequence[dict]) -> list[str]:

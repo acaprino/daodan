@@ -54,9 +54,9 @@ The preparation reports `toolchain_unavailable` for `bun@latest`. The user can r
     (`preparation.node.NVM`, with nvm's README and mise's source cited beside it). An image's tag that holds no
     version (`alpine`, `lts-alpine`, in a Dockerfile, a Compose file or a dev container) names a variant, not a
     release: a `toolchain_unavailable` gap (`preparation._imaged`).
-  - A range (`>=20`, `^20.1`, `20.x`, `>=3.10,<3.13`) is installed as the newest release that satisfies it, found in
+  - A range (`>=20`, `^20.1`, `20.x`, `1.24.x`, `9.0.x`, `>=3.10,<3.13`) is installed as the newest release that satisfies it, found in
     the container by the ecosystem's own resolver (`preparation.RESOLVERS`), then installed by mise. For Node, npm,
-    Bun and Deno, npm's own `semver`, in the npm of Daodan's pinned Node (`preparation.node.NODE`, sha256-checked),
+    Bun, Deno, Go and .NET, npm's own `semver`, in the npm of Daodan's pinned Node (`preparation.node.NODE`, sha256-checked),
     judges the releases `mise ls-remote` lists (`preparation.node.newest`). For Python, the pinned uv judges the PEP
     440 specifier over the CPython downloads built into it, with no network, and the newest final release is taken
     (`preparation.python.newest`). When none satisfies it, the resolver writes `DAODAN-MISSING` with that cause: a
@@ -70,7 +70,7 @@ The preparation reports `toolchain_unavailable` for `bun@latest`. The user can r
     `toolchain_unavailable` gap. Several ranges of a tool with nothing beside them install the newest release that
     satisfies them all.
   - The `go` line of `go.mod` or `go.work` is a minimum: the highest one is installed, unless Daodan's own Go already
-    meets it.
+    meets it; beside a range such as `1.24.x` (and with no exact pin), the minimum enters the range set as `>=<min>`.
 - A tool with no installer in `preparation.PROJECT_HOSTS`, or a JDK vendor mise does not have, is a
   `toolchain_unavailable` gap that names the tool, the version and the declaring file.
 - mise's downloads go through the egress proxy like every other host. At `run_and_observe` mise tasks run with

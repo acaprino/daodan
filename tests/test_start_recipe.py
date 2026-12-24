@@ -482,9 +482,10 @@ def test_an_image_built_outside_the_project_is_incomplete_and_leaves_no_path_of_
         assert (row["recipe"]["command"]["context"], "shared" in json.dumps(row)) == ("outside", False)
 
 
+@pytest.mark.parametrize("explore", [True, False])
 @pytest.mark.parametrize("pilot", ["electron", "tauri"])
-def test_a_start_that_opens_a_window_has_no_port_to_find(pilot):
-    row = described({"starts": [{**start(".", "start"), "surface": "webview", "pilot": pilot}]}, explore=True)
+def test_a_start_that_opens_a_window_has_no_port_to_find(pilot, explore):
+    row = described({"starts": [{**start(".", "start"), "surface": "webview", "pilot": pilot}]}, explore=explore)
     assert (row["state"], row["recipe"]["success"]) == ("ready", "window")
 
 

@@ -285,8 +285,11 @@ PROJECT_HOSTS = {**MISE_HOSTS, **NATIVE_HOSTS}
 MISE_OWN = ("mise-versions.jdx.dev", *GITHUB)
 # The official resolver of a tool's ranges, run in the container: `(files, command)`, the command printing the newest
 # release that satisfies every range (`node.newest`: npm's semver over mise's list; `python.newest`: uv's PEP 440).
-RESOLVERS = {"node": node.newest, "bun": node.newest, "deno": node.newest,
-             "npm": node.newest, "python": python.newest}
+RESOLVERS = {
+    "node": node.newest, "bun": node.newest, "deno": node.newest,
+    "npm": node.newest, "go": node.newest, "dotnet": node.newest,
+    "python": python.newest,
+}
 MINIMUMS = {"go": go.MINIMUMS}
 
 RESTORES = {
@@ -400,6 +403,10 @@ def _requests(stated, bundled: dict[str, str] | None = None, required=()) -> tup
         elif row:
             hosts_of += row["hosts"]
     for tool, version in least.items():
+        if tool not in wanted and tool in ranges:
+            # A minimum (e.g. `go.mod` `go 1.23`) composes with a CI range (e.g. `1.24.x`) as `>=1.23`, not a 1.23.x pin.
+            ranges[tool].setdefault(f">={version.lstrip('v')}", {})
+            continue
         installed = (bundled or {}).get(tool)
         if tool not in wanted and installed and _release(installed) >= _release(version):
             continue

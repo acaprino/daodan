@@ -311,3 +311,65 @@ def test_nested_corepack_folder_under_different_parent_package_manager_disables_
     assert "COREPACK_ENABLE_STRICT=0" in yarn_restore and "corepack install -g yarn@1" in yarn_restore
     assert "COREPACK_ENABLE_STRICT=0" in yarn_rebuild and "corepack/yarn-1" in yarn_rebuild
     assert "COREPACK_ENABLE_STRICT=0" not in pnpm_restore
+
+
+def test_go_and_dotnet_ranges_resolve_via_mise_and_compose_with_go_mod_minimum():
+    from daodan.core import versions
+
+    assert versions.admits("dotnet", "11.0.x", "11.0.100") is True
+    assert versions.admits("dotnet", "11.0.x", "11.0.100-preview.1") is False
+    assert versions.admits("go", "1.24.x", "1.24.11") is True
+    assert versions.admits("go", "^1", "1.27.4") is True
+
+    dotnet_plan = preparation.toolchains([
+        {"tool": "dotnet", "version": "11.0.x", "declared_in": ".github/workflows/build.yml"},
+    ])
+    assert dotnet_plan["gaps"] == []
+    assert "ls-remote dotnet" in "\n".join(dotnet_plan["lines"])
+    assert "11.0.x" in "\n".join(dotnet_plan["lines"])
+
+    go_range = preparation.toolchains([
+        {"tool": "go", "version": "1.23", "declared_in": "go.mod"},
+        {"tool": "go", "version": "1.24.x", "declared_in": ".github/workflows/ci.yml"},
+    ])
+    go_script = "\n".join(go_range["lines"])
+    assert go_range["gaps"] == []
+    assert "ls-remote go" in go_script and ">=1.23" in go_script and "1.24.x" in go_script
+
+    go_conflict = preparation.toolchains([
+        {"tool": "go", "version": "1.23", "declared_in": "Dockerfile"},
+        {"tool": "go", "version": "1.24.x", "declared_in": ".github/workflows/ci.yml"},
+    ])
+    assert any(gap["kind"] == "toolchain_unavailable" and "incompatible with 1.24.x" in gap["detail"]
+               for gap in go_conflict["gaps"])
+
+
+def test_remote_url_build_context_is_preserved_in_compose_predicted_incomplete_and_rejected(tmp_path):
+    from daodan.core import container
+    from daodan.core.dynamic import recipe
+    from daodan.core.premap import compose
+
+    remote = "https://github.com/example/app.git"
+    assert container.remote_context(remote) is True
+    assert container.remote_context("git@github.com:example/app.git") is True
+    assert container.remote_context("services/api") is False
+    assert container.outside(remote) is True
+
+    spec = compose._build_spec("docker-compose.yml", "", "app", {"context": remote}, "/work", {})
+    assert spec["context"] == remote and spec["dockerfile"] == "Dockerfile"
+
+    svc = {"build": {"context": remote}, "ports": [{"published": "8080", "target": 8080}]}
+    start = compose._build_start("docker-compose.yml", "", "app", svc, {"app": svc}, "/work")
+    assert start is not None and start["root"] == "." and start["image"]["context"] == remote
+
+    project, out = tmp_path / "project", tmp_path / "out"
+    project.mkdir()
+    built = container._build_image_once(project, start["image"], out_dir=out)
+    assert built["state"] == "failed" and "escapes the project" in built["cause"] and remote in built["cause"]
+
+    from daodan.core.dynamic import app as dynamic_app
+    record = {"starts": [start], "units": [], "gaps": []}
+    planned = dynamic_app.plan(record, project=project)
+    [attempt] = recipe.recipes(record, planned, project=project)
+    assert attempt.row["state"] == recipe.INCOMPLETE
+    assert any(reason["kind"] == "image_outside_project" for reason in attempt.row["reasons"])
