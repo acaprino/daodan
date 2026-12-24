@@ -294,12 +294,11 @@ def python_locks(files, exists) -> list[str]:
     return sorted(lock for lock in locks - set(files) if exists(lock))
 
 
-def python_environments(files, exists=None) -> dict[str, str]:
+def python_environments(files) -> dict[str, str]:
     """`{folder: manager}` of the Python virtual environments restored across `files`."""
-    all_files = [*files, *(python_locks(files, exists) if exists else ())]
     return {
         env_folder: manager
-        for manager, folders in restores_for(RESTORES, requirements_only(all_files)).items()
+        for manager, folders in restores_for(RESTORES, requirements_only(files)).items()
         for env_folder in folders
     }
 
@@ -402,7 +401,7 @@ def install_steps(steps, interpreters: dict[str, str]) -> list[dict]:
 
     def bind(step):
         script = step.get("run")
-        root = posixpath.normpath(step.get("root") or step.get("cwd") or ".")
+        root = posixpath.normpath(step.get("cwd") or ".")
         if not script:
             return step
         commands = list(_installers(script))
