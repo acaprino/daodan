@@ -98,9 +98,10 @@ acknowledges the answers, and the proxy gives it up after five seconds.
   with the check of the real `wget` against the proxy, and
   [a build of the blind discovery](../../benchmarks/blind-discovery/results/linkding-mistral-5-nano.json)
 - [The pilot of 24 December 2026](../../benchmarks/minimum-product/pilot.md#pilot-on-24-december-2026): the build of the
-  first one with the fetch, where the proxy refuses nothing and the step ends at `gpg --recv-keys`
+  first one with the fetch, where the proxy refuses nothing and the step ends, by its exit code, at `gpg --recv-keys`
 - [BusyBox 1.37.0](https://busybox.net/downloads/busybox-1.37.0.tar.bz2), `networking/wget.c`: the request to a proxy,
-  the closed side, the interim answers it skips, the one variable it reads (`http_proxy`)
+  the closed side, the interim answers it skips, the one variable it reads for an `http` or
+  `https` address (`http_proxy`)
 - [Standalone egress proxy](../architecture/services/container-and-egress.md#standalone-egress-proxy-egress_proxypy)
 - [`tests/test_egress_proxy.py`](../../tests/test_egress_proxy.py)
 

@@ -1028,8 +1028,8 @@ the five-project totals.
 
 [Run](https://modal.com/apps/alfio-caprino/main/ap-5leZgqGC9GyK3cZ2LBizNE) · [Five public records](results/pilot-2026-12-24-base.jsonl)
 
-**Three of 15 test objectives passed, down from four. One launch of six is verified and four answer, as before.** The
-control without a model again, at
+**Three of 15 test objectives passed, down from four. One launch of six is verified and four are observed, as before:
+two windows and two HTTP responses.** The control without a model again, at
 [`6b2966fe0`](https://github.com/acaprino/daodan/commit/6b2966fe038f2eb3400cc6def22eb60a784f18ce), for two changes: the
 [start a systemd service declares](../../docs/adr/2026-12-24-start-a-cargo-binary-with-the-subcommand-its-systemd-service-gives.md)
 and the [proxy that downloads for `wget`](../../docs/adr/2026-12-24-use-daodans-own-egress-proxy-and-fetch-for-clients-that-open-no-tunnel.md).
@@ -1041,7 +1041,7 @@ stops later and asks for the password. The start still fails, for a cause a pers
 
 | Target | Result | Against `a0b26b36f` |
 | --- | --- | --- |
-| LLDAP | The server ran as `cargo run --bin lldap -- run`, the word `example_configs/lldap.service` gives, and exited 1 because no JWT secret is set. The image build failed at `gpg --recv-keys`. Cargo passed 170 tests and failed five | The server had printed its usage and exited 2. The proxy had refused the first `wget` of the image |
+| LLDAP | The server ran as `cargo run --bin lldap -- run`, the word `example_configs/lldap.service` gives, and exited 1 because no JWT secret is set. The image build failed later, by its exit code at `gpg --recv-keys`. Cargo passed 170 tests and failed five | The server had printed its usage and exited 2. The proxy had refused the first `wget` of the image |
 | Alacritty | Workspace passed 267 tests. The window opened, zero controls read | Lost suite 4, which is no longer in the plan |
 | Paperless UI | HTTP 200 on port 4200, `ready`. Each Angular invocation passed 1,785 tests. Playwright passed 31, one of them on its second attempt | Same |
 | Paperless backend | The suite did not start: `hiredis` does not build on Python 3.15.3 | It had run on the image's Python 3.12, with 3,995 passed and 142 failed |
@@ -1061,10 +1061,12 @@ has its [row in the register](../../docs/upstream-gaps.md#register-of-forks-and-
   [Windows and macOS](../../examples/alacritty/graph.json#L719). Since
   [`e7bbd476`](https://github.com/acaprino/daodan/commit/e7bbd476eb20bd7b3740c63fdd3fa2f327ac5bd4) such a job declares
   no test, although this suite passes on Ubuntu.
-- Paperless asks for Python `>=3.11`. Since
-  [`2987079d`](https://github.com/acaprino/daodan/commit/2987079d220bdb1188ca0daeb7e660f3c4105983) a range gets its
-  [newest release](../../docs/adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md). The
-  setup of the locked `hiredis` 3.3.0 calls `SourceFileLoader.load_module`, which Python 3.15 does not have.
+- Paperless states Python `>=3.11` and locks with uv. Since
+  [`2987079d`](https://github.com/acaprino/daodan/commit/2987079d220bdb1188ca0daeb7e660f3c4105983) the test recorder
+  installs a Python in every run, and where uv picks the interpreter it drops the range the project states (`_python` in
+  `daodan/core/dynamic/python.py`). It took the latest stable, 3.15.3. The setup of the locked `hiredis` 3.3.0 calls
+  `SourceFileLoader.load_module`, which that version does not have. The browser tests of the same project got 3.14.6,
+  and the same lock installs there. The recorder is still to be corrected.
 
 **Decision.** The rule of the first ADR, written before the run, asks for three things. The server got past its usage,
 and no ready start was lost. The third fails by its letter, since a suite that had passed is gone. The reader adds no

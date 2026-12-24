@@ -325,11 +325,12 @@ def test_a_server_gets_past_its_usage_with_the_word_of_its_service():
     """The starts a systemd service declares, against the bare ones of the same programs a day before."""
     old, old_ready, old_checks, old_suites = observations("2026-12-23-catalogue-base")
     apps, ready, checks, suites = observations("2026-12-24-base")
+    assert {row["daodan"][:9] for row in records("2026-12-24-base")} == {"6b2966fe0"}
     worded = {key: app for key, app in apps.items() if key[2].endswith(".service")}
     assert worded
     for (case, root, _), app in worded.items():
         assert [prior["exit"] for key, prior in old.items() if key[:2] == (case, root)] == [2]  # its usage
-        assert app["exit"] != 2
+        assert app["exit"] == 1  # it asks for its secret
     assert old_ready <= ready and old_checks <= checks
 
     # The suite that is gone belongs to a project with no start from a service.
@@ -343,8 +344,8 @@ def test_an_image_build_has_no_download_refused_any_more():
                      for name in ("2026-12-23-catalogue-base", "2026-12-24-base"))
     stopped = {case for case, row in before.items() if {"host_denied", "image_build_failed"} <= set(row["gaps"])}
     assert stopped
-    for case in stopped:  # the build goes on, to a later command
+    for case in stopped:  # the build still fails, and the proxy refused it nothing
         assert "host_denied" not in after[case]["gaps"] and "image_build_failed" in after[case]["gaps"]
-    # The backend's suite ran and failed. On a newer Python it no longer starts.
+    # The backend's suite ran and failed. On the Python the recorder now takes it no longer starts.
     assert [standalone(rows["paperless-ngx"]) for rows in (before, after)] == [
         [(".", "pytest", 1, None)], [(".", "pytest", 4, None)]]
