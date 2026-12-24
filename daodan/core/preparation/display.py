@@ -109,8 +109,10 @@ def after_prepare(apps: Sequence[dict], own: dict | None = None) -> list[str]:
     # Resolve selected environments only. A shell expression (e.g. a Poetry lookup) is never an input path.
     interpreters = sorted({python[one["root"]] for one in piloted if desktop(one) and one.get("family") == "python"
                            and python.get(one["root"], "").startswith(VENVS + "/")})
+    from . import system_packages
+
     apt = 'apt-get -o Acquire::http::Proxy="$HTTP_PROXY" -o Acquire::Languages=none'
-    pkgs = " ".join(dict.fromkeys([
+    pkg_list = list(dict.fromkeys([
         "xvfb",
         *(["python3-apt"] if interpreters else []),
         *(WINDOW if any(desktop(one) for one in piloted) else ()),
@@ -118,8 +120,8 @@ def after_prepare(apps: Sequence[dict], own: dict | None = None) -> list[str]:
         *(name for one in piloted for name in SCREEN["packages"].get(one.get("pilot"), ())),
     ]))
     lines = [
-        f"{{ export DEBIAN_FRONTEND=noninteractive && {apt} -qq update && {apt} -q install -y --no-install-recommends"
-        f" {pkgs} ; }} >&2"
+        f"{{ export DEBIAN_FRONTEND=noninteractive && {system_packages.UPDATE}"
+        f" && {system_packages.checked_install(pkg_list, recommends=False)} ; }} >&2"
         " || echo 'DAODAN-MISSING xvfb@ubuntu the X server or its libraries did not install (prepare.log)' >&2"
     ]
     find = "node -p \"require.resolve('electron/install.js', { paths: [process.cwd()] })\""

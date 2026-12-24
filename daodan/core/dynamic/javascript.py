@@ -277,9 +277,11 @@ def scripts(planned: dict, restores: list[str], *, open_inspector: bool = False,
                f"[ -e {CORE}/package.json ] || {{ echo 'DAODAN-MISSING @babel/core@{BABEL}' >&2; exit 70; }}",
                *chains["lines"],
                 "cd /work || exit 70", *restores]
-    # Only a Playwright run gets the fifth argument (its DOM preload).
+    # Only a Playwright run gets the extra argument (its DOM preload).
     preload = f"--require {IN}/{RECORDER.name}"
+    script_preload = preload
     browser_env = ""
+    script_browser_env = ""
     browser_runs = [{"index": i, "root": run["root"], "args": run.get("browser_args", []),
                      "projects": [value for flag, value in zip(run.get("browser_args", []),
                                                               run.get("browser_args", [])[1:]) if flag == "--project"]}
@@ -288,7 +290,9 @@ def scripts(planned: dict, restores: list[str], *, open_inspector: bool = False,
         # apt as the image's sources name it, plain HTTP: the proxy passes it to the archives (`ARCHIVES`)
         prepare.append(f"node {IN}/{PLAYWRIGHT_PREPARE.name} {shlex.quote(json.dumps(browser_runs))} >&2")
         preload += '${5:+ --require $5}'
+        script_preload += '${4:+ --require $4}'
         browser_env = f'DYN_CONTROLS_OUT="${{5:+{OUT}/controls-$1}}" '
+        script_browser_env = f'DYN_CONTROLS_OUT="${{4:+{OUT}/controls-$1}}" '
     # TURBO_ENV_MODE: Turborepo's strict env mode passes its tasks NODE_OPTIONS but not the DYN_ variables.
     # NX_*: disable Nx daemon, cloud, and replay cache so Nx/Lerna 6+ test runs execute live under the recorder.
 
@@ -302,13 +306,13 @@ def scripts(planned: dict, restores: list[str], *, open_inspector: bool = False,
     def invoke(number: int, run: dict) -> str:
         at = f"{number} {shlex.quote(run['root'])}"
         manager = module_runtime.package_manager(run.get("scope", {}))
+        controls = f" {IN}/{PLAYWRIGHT_CONTROLS.name}" if run["runner"] == "playwright" else ""
         if run["runner"] == "bun":
             argv = run["argv"] if run.get("script") else [manager, "run", _script(run)]
             return f"bun_run {at} {shlex.quote('exec ' + shlex.join(argv))}"
         if run.get("script"):
             prefix = "CI=true " if run["runner"] == "nx" else ""
-            return f"script {at} {shlex.quote(prefix + 'exec ' + shlex.join(run['argv']))}"
-        controls = f" {IN}/{PLAYWRIGHT_CONTROLS.name}" if run["runner"] == "playwright" else ""
+            return f"script {at} {shlex.quote(prefix + 'exec ' + shlex.join(run['argv']))}{controls}"
         return f"run {at} {manager} {shlex.quote(_script(run))}{controls}"
 
     execute = ["set -u", module_runtime.CPUS_LINE, f"mkdir -p {OUT}",
@@ -316,7 +320,7 @@ def scripts(planned: dict, restores: list[str], *, open_inspector: bool = False,
                f" NX_DAEMON=false NX_NO_CLOUD=true NX_SKIP_NX_CACHE=true DYN_TEST_INSPECTOR={int(open_inspector)}",
                *function("run", f'{browser_env}NODE_OPTIONS="{preload}"', '"$3" run "$4"'),
                # an arbitrary command, its words quoted as one line by Daodan
-               *(function("script", f'NODE_OPTIONS="--require {IN}/{RECORDER.name}"', 'sh -c "$3"')
+               *(function("script", f'{script_browser_env}NODE_OPTIONS="{script_preload}"', 'sh -c "$3"')
                   if any(run.get("script") and run["runner"] != "bun" for run in runs) else ()),
                 *(function("bun_run", "", f'sh {IN}/{BUN_LAUNCHER.name} sh -c "$3"') if bun_needed else ()),
                 *(line for number, run in enumerate(runs)

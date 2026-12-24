@@ -109,12 +109,14 @@ def load_address(entered: set[int], values: set[int]) -> int | None:
     (`values`): 0 among equals (the object is where it was linked), None where no address or more than one does."""
     if not entered or not values:
         return None
-    first = min(entered)
-    counted = collections.Counter()
-    for value in values:
-        base = first - value
-        if base >= 0 and base % PAGE == 0:
-            counted[base] = sum(1 for address in entered if address - base in values)
+    ordered = sorted(entered)
+    step = max(1, len(ordered) // 16)
+    anchors = ordered[::step][:16]
+    candidates = {anchor - value for anchor in anchors for value in values
+                  if anchor >= value and (anchor - value) % PAGE == 0}
+    if not candidates:
+        return None
+    counted = {base: sum(1 for address in entered if address - base in values) for base in candidates}
     most = max(counted.values(), default=0)
     best = [base for base, count in counted.items() if count == most]
     return 0 if 0 in best else best[0] if len(best) == 1 else None
@@ -131,10 +133,14 @@ def _inside(path: str, root: str) -> bool:
     return norm == root or norm.startswith(root.rstrip("/") + "/")
 
 
-def document(texts: list[str], root: str, objects) -> dict:
+def document(texts, root: str, objects) -> dict:
     """What `texts`, Callgrind's outputs, say of the copy under `root`; `objects(path)` gives an object's function
     symbol values and its line lookup (offsets -> {offset: (file, line, column)}), or None."""
-    calls = [call for text in texts for call in parse(text)]
+    processes = 0
+    calls = []
+    for text in texts:
+        processes += 1
+        calls.extend(parse(text))
     unread, kept = collections.Counter(), []
     for call in calls:
         if not _inside(call["file"], root):
@@ -173,7 +179,7 @@ def document(texts: list[str], root: str, objects) -> dict:
             unread[NO_LINE] += 1
         else:
             out[(*site, *callee, call["callee"], call["callee_object"])] += call["count"]
-    return {"processes": len(texts), "calls": [[*key, count] for key, count in sorted(out.items())],
+    return {"processes": processes, "calls": [[*key, count] for key, count in sorted(out.items())],
             "unread": dict(sorted(unread.items()))}
 
 
@@ -281,13 +287,15 @@ def _files(program, unit):
 def main(argv: list[str]) -> int:
     wheel, folder, root, out = argv
     sys.path.insert(0, wheel)  # pyelftools is pure Python: its wheel imports as it is
-    texts = []
-    for name in sorted(os.listdir(folder)):
-        if name.startswith("callgrind.out."):
-            with open(os.path.join(folder, name), encoding="utf-8", errors="replace") as stream:
-                texts.append(stream.read())
+
+    def stream_traces():
+        for name in sorted(os.listdir(folder)):
+            if name.startswith("callgrind.out."):
+                with open(os.path.join(folder, name), encoding="utf-8", errors="replace") as stream:
+                    yield stream.read()
+
     with open(out, "w", encoding="utf-8") as stream:
-        json.dump(document(texts, root, _elf), stream)
+        json.dump(document(stream_traces(), root, _elf), stream)
     return 0
 
 

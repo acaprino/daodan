@@ -209,6 +209,12 @@ def lines(folders: Sequence[str], install: str, at: str, interpreters: Sequence[
     if interpreters:
         wheels.append(f"timeout -k 5 30 /usr/bin/python3 -I {shlex.join([helper, at, *interpreters])} >> {PACKAGES}"
                       " || echo 'DAODAN-MISSING libraries@ubuntu Python library lookup failed (prepare.log)' >&2")
+    verify_dpkg = (
+        f' && for pkg in $(cat {PACKAGES}); do'
+        ' state=$(/usr/bin/dpkg-query -W -f=\'${db:Status-Status}\' -- "$pkg" 2>/dev/null)'
+        ' && [ "$state" = installed ] || { echo "Package not installed: $pkg" >&2; exit 1; }; done'
+        if "apt-get" in install else ""
+    )
     return [
         # ldd writes "<tab>NAME => not found" for a library the loader does not find (text with no grammar: its fields).
         # Drop root privileges when running in a root preparation phase so project ELF interpreters never execute as root.
@@ -226,7 +232,7 @@ def lines(folders: Sequence[str], install: str, at: str, interpreters: Sequence[
         f" {NEEDED} {shlex.quote(at)} > {PACKAGES}",
         *wheels,
         f"[ ! -s {PACKAGES} ] || {{ echo \"DAODAN-LIBRARIES install $(tr '\\n' ' ' < {PACKAGES})\""
-        f" && {install} $(cat {PACKAGES}) ; }} >&2"
+        f" && {install} $(cat {PACKAGES}){verify_dpkg} ; }} >&2"
         " || echo 'DAODAN-MISSING libraries@ubuntu the system libraries the environment needs did not install"
         " (prepare.log)' >&2",
     ]

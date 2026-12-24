@@ -161,6 +161,7 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
     runner = " ".join(["/usr/bin/env", "-u", RUNNER_VARIABLE, callgrind.VALGRIND_BIN, *callgrind.OPTIONS])
     execute = ["# dynamic-rust execute", "set -u", *(f"export {key}={value}" for key, value in ENV.items()),
                f"export {RUNNER_VARIABLE}={shlex.quote(runner)}", f"OUT={OUT}", "mkdir -p $OUT",
+               f'export DAODAN_PKG_CONFIG_MISSING="$OUT/{pkgconfig.RECORD}"',
                *callgrind.recorder("$OUT"), 'if [ "$(cat $OUT/recorder.code)" = 0 ]; then']
     for number, run in enumerate(planned["runs"]):
         folder = shlex.quote(posixpath.normpath(f"{WORK}/{run['root']}"))

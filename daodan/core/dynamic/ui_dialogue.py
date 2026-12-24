@@ -124,11 +124,12 @@ def show(project: str, png: bytes, caption: str) -> dict:
     """The exploration shows the screen it is on: a PNG of at most `PICTURE` bytes, with what it shows in words."""
     if not isinstance(png, bytes) or not png.startswith(PNG) or len(png) > PICTURE:
         raise ValueError("a PNG picture of at most 1 MiB is required")
+    text = _text(caption)
     name = f"{secrets.token_hex(8)}.png"
     folder = _folder(project)
     folder.mkdir(parents=True, exist_ok=True)
     (folder / name).write_bytes(png)
-    return _add(project, {"from": "explorer", "kind": "screenshot", "text": _text(caption), "picture": name})
+    return _add(project, {"from": "explorer", "kind": "screenshot", "text": text, "picture": name})
 
 
 def tell(project: str, text: str) -> dict:
@@ -189,9 +190,13 @@ def ask(project: str, need: dict, *, stop: threading.Event | None = None, second
                 if state == "answered" and isinstance(answer, str):
                     return {"state": "answered", "value": answer}
                 return {"state": state if state in ("declined", "expired") else "expired"}
-        if stop.is_set() or time.monotonic() >= deadline:
-            _patch(project, message["n"], state="expired")
-            return {"state": "stopped" if stop.is_set() else "expired"}
+            if stop.is_set() or time.monotonic() >= deadline:
+                if current is not None:
+                    current["state"] = "expired"
+                row["answers"].pop(ask_id, None)
+                shared[project] = row
+                egress._write(FILE, shared)
+                return {"state": "stopped" if stop.is_set() else "expired"}
         stop.wait(POLL)
 
 

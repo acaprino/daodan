@@ -53,7 +53,7 @@ READER = Path(__file__).with_name("callgrind_sites.py")
 IN, T, WORK = preparation.IN, preparation.T, "/work"
 VALGRIND_BIN = f"{T}/valgrind/usr/bin/valgrind"
 TRACES = "/tmp/daodan-callgrind"  # the traced processes' outputs: large, read in the container and left there
-OPTIONS = ["-q", "--tool=callgrind", "--vgdb=no", "--dump-instr=yes", "--compress-strings=no", "--compress-pos=no",
+OPTIONS = ["-q", "--tool=callgrind", "--vgdb=no", "--dump-instr=yes",
            "--trace-children=yes", f"--trace-children-skip=/usr/*,/bin/*,/sbin/*,{T}/*",  # the system's, Daodan's
            f"--callgrind-out-file={TRACES}/callgrind.out.%p", f"--log-file={TRACES}/valgrind.%p.log"]
 SETUP = (f"{{ mkdir -p {T}/valgrind && dpkg-deb -x {IN}/valgrind.deb {T}/valgrind ; }} >&2"
@@ -177,8 +177,10 @@ def stopped(entry: dict, given: str, limit: int, memory: int) -> dict | None:
     stop = dynamic.stopped(entry["exit_code"], entry["seconds"], limit)
     if stop == "timeout":
         entry["state"] = "timeout"
-        return {"kind": "tests_timeout", "path": entry["root"],
-                "detail": f"{command} did not end in {limit} s: what ran until then is observed"}
+        detail = (f"{command} did not end in {limit} s and was killed with SIGKILL: a killed process writes no trace"
+                  if entry["exit_code"] == 137 else
+                  f"{command} did not end in {limit} s: what ran until then is observed")
+        return {"kind": "tests_timeout", "path": entry["root"], "detail": detail}
     if stop == "killed":
         entry["state"] = "killed"
         return {"kind": "tests_killed", "path": entry["root"],

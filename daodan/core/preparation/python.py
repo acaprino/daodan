@@ -734,7 +734,7 @@ def plan(
         system = {"keep_root": True, "setup": [
             *(f"echo {shlex.quote(f'DAODAN-LIBRARIES {name} is in no single package of the table')} >&2"
               for name in unknown),
-            f"{{ export DEBIAN_FRONTEND=noninteractive && {system_packages.UPDATE} && {system_packages.install(names)}"
+            f"{{ export DEBIAN_FRONTEND=noninteractive && {system_packages.UPDATE} && {system_packages.checked_install(names)}"
             f" ; }} >&2 || echo 'DAODAN-MISSING {'+'.join(built)}@ubuntu the system packages of its source build did"
             " not install (prepare.log)' >&2"]}
         hosts = (*hosts, *system_packages.ARCHIVES)

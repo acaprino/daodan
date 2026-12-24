@@ -81,18 +81,19 @@ APT = '/usr/bin/apt-get -o Acquire::http::Proxy="$HTTP_PROXY" -o Acquire::Langua
 UPDATE = f"{APT} -qq update"
 
 
-def install(names: list[str]) -> str:
+def install(names: list[str], *, recommends: bool = True) -> str:
     """Only trusted fixed arguments and package identifiers reach the installer. It takes the recommended packages, as
-    APT does by default and as a CI's `apt-get install` does; one that writes `--no-install-recommends` gets more."""
+    APT does by default and as a CI's `apt-get install` does; pass `recommends=False` for minimal system installs."""
     if not names or not all(map(_package_name, names)):
         raise ValueError("Invalid APT package selection")
     words = shlex.join(list(dict.fromkeys(names)))
-    return f"{APT} -o APT::Cmd::Pattern-Only=true -q install -y --no-remove {words}"
+    extra = "" if recommends else " --no-install-recommends"
+    return f"{APT} -o APT::Cmd::Pattern-Only=true -q install -y{extra} --no-remove {words}"
 
 
-def checked_install(names: list[str]) -> str:
+def checked_install(names: list[str], *, recommends: bool = True) -> str:
     """APT can exit zero for a name with no exact match. Check dpkg's state inside this step's subshell."""
-    command, status = install(names), "/usr/bin/dpkg-query -W -f='${db:Status-Status}' --"
+    command, status = install(names, recommends=recommends), "/usr/bin/dpkg-query -W -f='${db:Status-Status}' --"
     # dpkg knows no `curl+`, APT's way to ask for `curl`; it knows `g++`, which is tried first.
     return (f"({command} && for pkg in {shlex.join(list(dict.fromkeys(names)))}; do "
             f"""state=$({status} "$pkg" 2>/dev/null || {status} "${{pkg%+}}") && """
