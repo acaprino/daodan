@@ -21,6 +21,7 @@ from urllib.parse import urlsplit
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from daodan.core import container  # noqa: E402
 from test_codebase_map_dynamic_app import closed, free_port  # noqa: E402
 from test_codebase_map_dynamic_javascript import write  # noqa: E402
 
@@ -86,6 +87,12 @@ def beside(driver: str) -> str:
     return driver
 
 
+def _keys(item) -> set:
+    """Every key of a record, at any depth."""
+    parts = item.values() if isinstance(item, dict) else item if isinstance(item, list) else ()
+    return set(item if isinstance(item, dict) else ()).union(*map(_keys, parts))
+
+
 def explore(tmp_path, browser: Path, files: dict, seeds=(), port: int | None = None, spoil: dict | None = None,
             env: dict | None = None) -> dict:
     """The driver on `files`; `spoil` replaces text of the driver (a limit) in a copy of it, for a test of that limit."""
@@ -106,7 +113,12 @@ def explore(tmp_path, browser: Path, files: dict, seeds=(), port: int | None = N
                           env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser), **(env or {})})
     assert done.returncode == 0, done.stderr[-1500:]
     assert closed(port)
-    return json.loads((out / "explore-0.json").read_text(encoding="utf-8"))
+    found = json.loads((out / "explore-0.json").read_text(encoding="utf-8"))
+    # the host's mask keeps whole only the keys it knows as the driver's: a short private value ruins any other
+    # (a failed request is counted under Chromium's name of its error)
+    unknown = {key for key in _keys(found) - container._driver_names("explore-0.json") if not key.startswith("net::")}
+    assert not unknown
+    return found
 
 
 def controls(found: dict, url_path: str) -> dict:

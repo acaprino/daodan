@@ -8,15 +8,16 @@ import { passwordErrors } from './password.ts';
 import type { PasswordErrors } from './password.ts';
 
 // `ask`: the password that opens a file, a new one, or none. `help` goes under a new one, which with `keeps` can be left empty.
-// `children`: the fields before it.
-export function PasswordForm({ id, ask, help, keeps = false, refused = '', children, onSend }: {
-  id: string; ask: 'current' | 'new' | null; help?: string; keeps?: boolean; refused?: string; children?: ReactNode;
+// `foreign`: the password is of who protected the file, so the field is not the one a browser fills with the password it saved for the
+// vault. `children`: the fields before it.
+export function PasswordForm({ id, ask, foreign = false, help, keeps = false, refused = '', children, onSend }: {
+  id: string; ask: 'current' | 'new' | null; foreign?: boolean; help?: string; keeps?: boolean; refused?: string; children?: ReactNode;
   onSend: (password: string) => void;
 }) {
   const [password, setPassword] = useState(''), [again, setAgain] = useState('');
   const [wrong, setWrong] = useState<PasswordErrors>({});
   const first = useRef<HTMLInputElement>(null), second = useRef<HTMLInputElement>(null);
-  const made = ask === 'new', kind = made ? 'new-password' : 'current-password';
+  const made = ask === 'new', kind = made || foreign ? 'new-password' : 'current-password';
   useEffect(() => { if (refused) { first.current?.focus(); first.current?.select(); } }, [refused]);
   const send = () => {
     const found = ask === null || (keeps && !password && !again) ? {} : passwordErrors(ask, password, again);

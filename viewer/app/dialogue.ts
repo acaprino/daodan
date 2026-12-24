@@ -56,7 +56,16 @@ export const shotsOf = (dialogue: Dialogue): Shot[] => dialogue.messages.filter(
 
 const inline = (message: DialogueMessage) => `![${message.text.replace(/[\[\]\n]/g, ' ')}](data:image/png;base64,${message.image})`;  // text with no grammar: a caption on one line
 
-// The turns of the chat, oldest first. What the exploration did between two requests is one turn, a step for each thing. A request is a turn of its own; a secret that waits is typed in its field, not here.
+// What the exploration says on several lines (what a program printed), as a block of code: the chat's Markdown would join the lines and
+// read marks in them. The fence is longer than any run of its mark in the text, so that no line of the text closes it.
+function written(text: string): string {
+  let fence = '```';
+  while (text.includes(fence)) fence += '`';
+  return `${fence}\n${text}\n${fence}`;
+}
+
+// The turns of the chat, oldest first. What the exploration did between two requests is one turn, a step for each thing: a step is one
+// line, so what it says on several is a turn of its own. A request is a turn of its own; a secret that waits is typed in its field, not here.
 // `pictures`: the screens are in the thread, where there is no room for them beside it.
 export function chatOf(dialogue: Dialogue, { pictures = true }: { pictures?: boolean } = {}): ChatMessage[] {
   const turns: ChatMessage[] = [];
@@ -74,8 +83,10 @@ export function chatOf(dialogue: Dialogue, { pictures = true }: { pictures?: boo
     run = [];
   };
   for (const message of dialogue.messages) {
-    if (message.from === 'explorer' && message.kind !== 'ask') { run.push(message); continue; }
+    const lines = message.from === 'explorer' && message.kind === 'update' && message.text.includes('\n');
+    if (message.from === 'explorer' && message.kind !== 'ask' && !lines) { run.push(message); continue; }
     close();
+    if (lines) { turns.push({ id: String(message.n), from: 'assistant', time: time(message.at), text: written(message.text) }); continue; }
     if (message.from === 'person') turns.push({ id: String(message.n), from: 'user', time: time(message.at), text: message.text });
     else if (message.ask && !(message.ask.kind === 'secret' && message.state === 'waiting')) {
       turns.push({ id: String(message.n), from: 'assistant', time: time(message.at), text: '', inquiries: [inquiry(message)] });

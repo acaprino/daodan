@@ -361,17 +361,38 @@ you trust the result.
 | `module_test_unresolved` | `runner.py` | the declared test command could not be resolved |
 | `module_test_failed` | `runner.py` | a required test failed or did not end; the start is tried all the same. Remedy: choose a test command that ends |
 | `module_verification_incomplete` | `runner.py` | the launch did not record every required test result |
-| `page_without_controls` | `explore.cjs` | a page shows no control to press |
+| `page_without_controls` | `explore.cjs` | a page shows no control to press; `shows` is the text it shows |
 | `explore_page_failed` | `explore.cjs` | a page did not load or the document returned HTTP 4xx or 5xx. Its launch has partial coverage |
 | `calls_unmapped` | `explore.cjs` | scripts of the app ran with no source map: their functions are named by script, not by file |
 | `explore_cap` | `explore.cjs` | the exploration stopped at a cap |
-| `login_not_passed` | `explore.cjs` | pages behind a login the exploration did not pass; with `signed_in`, the person's login passed another one |
+| `login_not_passed` | `explore.cjs` | pages behind a login the exploration did not pass; its [keys](#the-keys-of-login_not_passed) say what became of the person's user and password |
 | `call_tree_not_recorded` | `explore.cjs`, `app.py` | the app's recorder did not answer the exploration's signals: the server's call tree was not recorded; or a Python window opened and its recorder gave no call of the start (it did not answer in the time the window had, or the start ran no Python code of the project) |
 
 **Example.** The shop shows its orders only after a login. The exploration presses the controls of the pages it
 reaches and does not get past the login page. `login_not_passed` counts the pages that ask for a login. What stands
 behind them was never tried, which does not mean that it is broken. In the App Daodan then
 [asks for a test account](../adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md#the-login) and explores again.
+
+#### The keys of `login_not_passed`
+
+The App's conversation decides by these what to ask and what to say. Each is there only when it holds, except `typed`,
+which is also `false`.
+
+| Key | What it says |
+| --- | --- |
+| `answerable` | an HTTP login whose challenge a browser answers with a user and a password |
+| `user: false` | the login's forms have no field for a user |
+| `typed` | the pair was written whole and sent, by the page, a frame or a socket; `false` where a pair was given and no form took it, or its button could not be pressed |
+| `unanswered` | the press with the pair got no answer, or only failed requests |
+| `signed_in` | a page kept out by the login opened with the session. The pages counted are of another login, or stay closed to this user |
+| `unverified` | what followed the press was explored, and no page could say whether the pair got in |
+
+**Example.** The shop's `/orders` sends to `/login`. The person's account opens `/orders`, but `/admin` still sends to
+the login. The gap counts `/admin` with `signed_in` and `typed`, and Daodan asks nothing: the account is in and has no
+right to that page.
+
+Every gap of a start also has `root`, its folder, and the gap of a start that stopped can have `names`: the variables
+its output names, which the conversation asks for.
 
 The map uses `reason` for gaps in [saved passive evidence](../specs/project-file.md#technical_records).
 `passive_scan_not_finished` covers incomplete coverage or a rejected report.

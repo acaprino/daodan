@@ -209,7 +209,9 @@ instead, the report shows where it stopped and no evidence of tests running.
   output (`tail`) only for a start that failed; nothing reads it once the app is ready.
   The runner reads the record and `explore-<n>.json` only when they meet their JSON Schemas
   (`runner.RECORD`, `app.EXPLORATION`). The app's processes share that folder: a file that does not
-  is no record (`app_not_started`) or no exploration (`explore_failed`).
+  is no record (`app_not_started`) or no exploration (`explore_failed`). The detail of `explore_failed` ends with a
+  cause: the driver's own word or, where it said nothing, that `explore-<n>.json` is not a record the driver writes,
+  or that none came back.
 - For an explicit passive web request the shared execution copies individual files
   from `/daodan/out`. Use the original module numbers for driver logs,
   app records, `explore-<n>.json` for browser visits, local build logs and
@@ -360,9 +362,9 @@ got an answer (`start_dialogue.explore`):
 
 | When | What it asks |
 | --- | --- |
-| Before the first run | the variables that the recipe names with `value_missing`, and with `variable_not_selected` when Daodan leaves them to the person |
-| After a start that stopped | the variables that the end of its output names |
-| After an exploration that met a login | the user and the password |
+| Before the first run | the variables that the recipe names with `value_missing`, and of those with `variable_not_selected` only a secret of the manifests that has no offered value. A value only the cluster knows is never asked |
+| After a start that stopped | the variables that its output names: the lines kept and those read above them |
+| After an exploration that met a login | the user and the password, where a user and a password can open it |
 
 MCP and the command line ask nothing: the reason or the gap stays. The
 [ADR](../adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md) has the rules, the limits and the examples.

@@ -1,10 +1,11 @@
 """A copy that a password protects, in the App: «Salva una copia» writes it, «Apri un file» waits for the password, and
 nothing of the project it holds is written in the clear on the computer that opens it."""
+import os
 from contextlib import closing
 
 import pytest
 
-from daodan.core import app, project_file, project_rows, sealing
+from daodan.core import app, egress, project_file, project_rows, sealing
 
 PASSWORD = "correct horse"
 
@@ -43,10 +44,12 @@ def _files(work) -> list:
 
 def test_a_protected_file_waits_for_its_password_and_leaves_what_is_shown_as_it_is(work, shop, sent):
     with closing(app.App(work, {})) as one:
-        before = one.project_open({"path": str(shop)})["state"]["context"]
+        before_state = one.project_open({"path": str(shop)})["state"]
+        before = before_state["context"]
         assert before["protected"] is False
         state = one.project_upload(sent.read_bytes(), {"name": "sent.daodan"})["state"]
         assert state["locked_file"] == "sent.daodan" and state["context"] == before
+        assert before_state["locked_file_edited"] is False and state["locked_file_edited"] is False  # as it came
         with pytest.raises(ValueError, match="non apre"):
             one.project_unlock({"password": "another password"})
         state = one.project_unlock({"forget": True})
@@ -79,6 +82,23 @@ def test_a_protected_file_is_changed_and_saved_again_without_a_copy_in_the_clear
             assert project_file.read(db, project_file.find(db, "module:api"))["name"] == "Cassa"
 
 
+def test_an_edit_of_a_protected_file_waits_for_the_reading_that_holds_it_open(work, sent, monkeypatch):
+    with closing(app.App(work, {})) as one:
+        one.project_open({"path": str(sent)})
+        one.project_unlock({"password": PASSWORD})
+        refused, replace = [], os.replace
+
+        def moved(source, target):  # Windows, while a view of the page reads the file: refused twice, then done
+            if len(refused) < 2:
+                refused.append(target)
+                raise PermissionError(13, "The process cannot access the file because it is being used by another process")
+            replace(source, target)
+        monkeypatch.setattr(os, "replace", moved)
+        monkeypatch.setattr(egress, "REPLACE_WAIT", 0, raising=False)
+        one.project_edit({"ref": "module:api", "field": "name", "value": "Cassa"})
+        assert len(refused) == 2 and one.project_history({})["head"] == 2
+
+
 def test_a_password_is_asked_for_a_copy_to_protect(work, shop, tmp_path):
     with closing(app.App(work, {})) as one:
         one.project_open({"path": str(shop)})
@@ -96,6 +116,7 @@ def test_a_new_server_of_the_same_window_asks_the_password_again_and_finds_the_c
     with closing(app.App(work, {}, desktop_session="one")) as second:
         state = second.state({})
         assert state["context"] is None and state["locked_file"] == "shop.daodan"
+        assert state["locked_file_edited"] is True  # the copy that waits is the one the person changed
         assert second.project_unlock({"password": PASSWORD})["context"] == context
         assert second.project_history({})["head"] == 2
     with closing(app.App(work, {}, desktop_session="one")) as third:
@@ -119,3 +140,10 @@ def test_a_damaged_file_is_refused_and_a_repository_selected_leaves_the_one_that
         assert one._held()["locked_file"] is None and not _files(work / "opened")
         with pytest.raises(ValueError, match="Nessun file"):
             one.project_unlock({"password": PASSWORD})
+
+
+def test_leaving_a_protected_file_twice_is_no_error(work, sent):
+    with closing(app.App(work, {})) as one:
+        one.project_open({"path": str(sent)})
+        assert [one.project_unlock({"forget": True})["locked_file"] for _ in range(2)] == [None, None]
+        assert not _files(work / "opened")

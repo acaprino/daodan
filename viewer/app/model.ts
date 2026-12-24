@@ -12,7 +12,7 @@ import {
 } from './commands.ts';
 import type { Changes } from './changes.ts';
 import type { CommandDraft, EnvDraft } from './commands.ts';
-import { behind, joined, NO_DIALOGUE } from './dialogue.ts';
+import { behind, joined, NO_DIALOGUE, secretAsk } from './dialogue.ts';
 import { groupKey, repliedWords, replyBody } from './egress.ts';
 import type { Reply } from './egress.ts';
 import { engineDestination, isAsking, isLocalHarness, needsEndpoint, NEW_PROFILE, NO_ENGINE, selectedAnalysisProfile } from './engine.ts';
@@ -28,7 +28,7 @@ import { createServer } from './server.ts';
 import type { AppState, Checked, Command, CommandKind, Cursors, DialoguePage, Engine, EnvProfile, EventsFrame, Foreseen, HarnessCatalog, Host, HostGroup, ModelCatalog, RunEvent } from './server.ts';
 import { ctx, isOpenedFile, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
 import type { Asked, EngineDraft, EngineWork, Entry, PathPage, PathResult, PremapFound, Snapshot, Source, Symbols, Unlinked } from './snapshot.ts';
-import { readKept, STORAGE } from './storage.ts';
+import { OF_THE_RUN, readKept, STORAGE, VAULT_LATER } from './storage.ts';
 import type { CodeMode, Kept, Place, Stage } from './storage.ts';
 import { asksFirst, isShut } from './vault.ts';
 import type { VaultView } from './vault.ts';
@@ -75,7 +75,7 @@ export function createModel(host: Host) {
   let graphRun = '', graphAsked = 0, changesRun = '', changesAsked = 0;
   // The records asked and not answered yet: their run, head and kind; an answer for other ones is dropped (`loadRecords`).
   let recordsAsked = '';
-  let dialogueAsked = false;  // the conversation is being read: one reading at a time
+  let dialogueRead: Promise<void> | undefined;  // the conversation is being read: one reading at a time, which who asks meanwhile waits for
   let flowsRun = '', flowsAsked = 0, flowsFailed = '', flowDetailKey = '', flowDetailAsked = 0;
   let generation = 0, choosing = false, modelsAsked = 0;
   let eventsRun = '', cursors: Cursors = { after: 0, pipeline_after: 0, pulse_after: 0 };
@@ -85,7 +85,11 @@ export function createModel(host: Host) {
   let foreseeTimer: ReturnType<typeof setTimeout> | undefined, foreseeAsked = 0;
   let vaultWaited: ((open: boolean) => void) | undefined;  // what needs the vault goes on once its window closes
 
-  function save() { try { host.storage().setItem(STORAGE, JSON.stringify(now.kept)); } catch { storageAvailable = false; } }
+  // Nothing of a protected file is written in the clear: where the person was in it, and what asked in it, stay in the page's memory.
+  function save() {
+    const kept = ctx(now)?.protected ? { ...now.kept, ...OF_THE_RUN, requestsClosed: [] } : now.kept;
+    try { host.storage().setItem(STORAGE, JSON.stringify(kept)); } catch { storageAvailable = false; }
+  }
   function set(patch: Partial<Snapshot>) {
     // The same words said twice are two outcomes of the engine's form: the count tells them apart.
     now = { ...now, ...patch, ...(patch.engineSaid && { engineSaidAt: now.engineSaidAt + 1 }) };
@@ -161,8 +165,8 @@ export function createModel(host: Host) {
     const grown = before !== null && c !== null && ctx({ server: before })?.run_id === c.run_id && (found.run?.plan?.steps ?? []).some(step =>
       (step.state === 'done' || step.state === 'skipped') && was.get(step.id) !== step.state);
     const patch: { -readonly [K in keyof Snapshot]?: Snapshot[K] } = { server: found, serverError: '' };
-    // The window of the vault opens with the page, and follows a vault opened elsewhere: in the conversation, or with a copied file.
-    if (found.vault && (before === null ? asksFirst(found.vault) : now.vaultView !== null && now.vaultView !== 'restart' && !now.vaultBusy)) patch.vaultView = found.vault.state;
+    // The window of the vault opens with the page, unless the person put it off, and follows a vault opened elsewhere: in the conversation, or with a copied file.
+    if (found.vault && (before === null ? asksFirst(found.vault) && !vaultPutOff() : now.vaultView !== null && now.vaultView !== 'restart' && !now.vaultBusy)) patch.vaultView = found.vault.state;
     let kept = now.kept, ready = false;
     if (now.engineDraft === null) patch.engineDraft = { ...found.engine, api_key: '' };
     if (Array.isArray(found.engine?.profiles)) {
@@ -173,10 +177,11 @@ export function createModel(host: Host) {
     const first = firstStep({ server: found });  // the first step of the plan, once the state has one
     if (c && kept.runId !== c.run_id) {  // what the browser kept belongs to another run
       kept = { ...kept, analysisStage: kept.runId && kept.analysisStage !== REPOSITORY ? first ?? REPOSITORY : kept.analysisStage,
-        runId: c.run_id, treeSelected: '', treeOpen: {}, chosen: {}, graphSearch: '', graphRoot: '', graphOpen: [], graphProfile: null, codeFile: '', codeLine: 0,
-        graphAround: [], graphDepth: kept.graphDepth === 'near' ? 'all' : kept.graphDepth };  // no part of a graph nobody asked it of
+        runId: c.run_id, ...OF_THE_RUN, graphDepth: kept.graphDepth === 'near' ? 'all' : kept.graphDepth };  // no part of a graph nobody asked it of
     }
-    if (!c && kept.runId) kept = { ...kept, runId: '', codeFile: '', codeLine: 0 };
+    if (!c && kept.runId) kept = { ...kept, runId: '', ...OF_THE_RUN };
+    // What asked in a protected file names its hosts and its commands: once the file is no longer in view `save` writes what is kept.
+    if (before && ctx({ server: before })?.protected && ctx({ server: before })?.run_id !== c?.run_id) kept = { ...kept, requestsClosed: [] };
     if (now.selecting && !choosing && found.job?.state !== 'preparing') {  // until the choice is answered, a frame is of what was before it
       patch.selecting = false;
       if (c && found.job?.state === 'ready') {
@@ -284,7 +289,8 @@ export function createModel(host: Host) {
     return { premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '', graph: null, graphError: '',
       graphLoading: false, flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null,
       flowWanted: false, planGraph: false, symbols: null, source: null, findings: null, findingsError: '', security: null, securityError: '', problem: '',
-      changes: null, changesError: '', changesLoading: false, changeBase: '', changeFile: '', changeReviewed: [], asked: [], project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', commandPicks: {}, envDrafts: {}, unsentStarts: {}, memoryDraft: null };
+      changes: null, changesError: '', changesLoading: false, changeBase: '', changeFile: '', changeReviewed: [], asked: [], project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', commandPicks: {}, envDrafts: {}, unsentStarts: {}, memoryDraft: null,
+      dialogue: NO_DIALOGUE };
   }
 
   // What the page of a step reads of the run, once; read again when a step of it ends, and what is in sight stays meanwhile.
@@ -704,6 +710,7 @@ export function createModel(host: Host) {
     try {
       const server = await post<AppState>('/api/app/select', { url: now.checkedUrl, branch: now.branch, ...profileChoice(), ...dynamicOff() });
       set({ server, ...dropRun() });
+      void loadDialogue();
     } catch (error) {
       set({ selecting: false, selectError: causeOf(error) });
     }
@@ -1056,27 +1063,38 @@ export function createModel(host: Host) {
   // -- the conversation of the UI exploration ----------------------------------------------------------------------------
 
   // What the exploration said since the last reading, read when the state says there is more or a request changed; one reading at a
-  // time, and again if the state moved meanwhile. A refusal is said once and asked again with the next state.
-  async function loadDialogue(): Promise<void> {
-    const wanted = behind(now.dialogue, now.server?.dialogue);
-    if (!wanted || dialogueAsked) return;
-    dialogueAsked = true;
+  // time, which goes on while the state moves meanwhile. A refusal is said once and asked again with the next state.
+  const unread = () => behind(now.dialogue, now.server?.dialogue);
+  function loadDialogue(): Promise<void> {
+    if (!dialogueRead && unread()) dialogueRead = readDialogue();
+    return dialogueRead ?? Promise.resolve();
+  }
+  async function readDialogue(): Promise<void> {
     try {
-      set({ dialogue: joined(now.dialogue, await get<DialoguePage>(`/api/app/dialogue?after=${wanted.after}`)) });
+      for (let wanted = unread(); wanted; wanted = unread()) {
+        const run = ctx(now)?.run_id;
+        const page = await get<DialoguePage>(`/api/app/dialogue?after=${wanted.after}`);
+        // Asked for a conversation no longer in view, or no longer from there: dropped, as the answers for another run are.
+        // The run too: the conversation of the project that took its place is read from the same place, its start.
+        if (unread()?.after === wanted.after && ctx(now)?.run_id === run) set({ dialogue: joined(now.dialogue, page) });
+      }
     } catch (error) {
       say(causeOf(error), 'error');
-      return;
-    } finally {
-      dialogueAsked = false;
     }
-    return loadDialogue();
+    dialogueRead = undefined;
   }
   // The person's answer to a request of the exploration (`value` null: no answer), or what they write to it; one at a time.
+  // What they write is kept as written: while a secret is asked it is not sent, since the value belongs in the field that hides it.
   async function tellExplorer(body: { ask: string; value: string | null } | { say: string }): Promise<boolean> {
     if (now.dialogueBusy) return false;
+    if ('say' in body && secretAsk(now.dialogue)) {
+      say('Scrivi il valore nel campo che lo nasconde: qui resterebbe leggibile.', 'error');
+      return false;
+    }
     set({ dialogueBusy: 'ask' in body ? body.ask : 'say' });
     try {
       applyState(await post<AppState>('/api/app/dialogue', body));
+      await loadDialogue();  // until the conversation says the request is settled, its card is still there: busy, it sends nothing twice
       return true;
     } catch (error) {
       say(causeOf(error), 'error');
@@ -1222,8 +1240,11 @@ export function createModel(host: Host) {
   // -- the vault of what the person gives --------------------------------------------------------------------------------
 
   const showVault = (view: VaultView | null = now.server?.vault?.state ?? null) => set({ vaultView: view, vaultError: '' });
+  // «Più tardi» lasts as long as this run of the server: the page is loaded again at each return from the map, and does not ask by itself twice.
+  function vaultPutOff() { try { return host.session().getItem(VAULT_LATER) === host.token; } catch { return false; } }
   function hideVault() {
     if (now.vaultBusy) return;
+    if (isShut(now.server?.vault)) { try { host.session().setItem(VAULT_LATER, host.token); } catch { /* refused: the window opens with the page again */ } }
     showVault(null);
     vaultWaited?.(!isShut(now.server?.vault));
     vaultWaited = undefined;

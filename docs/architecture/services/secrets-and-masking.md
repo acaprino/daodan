@@ -165,19 +165,27 @@ service holds `PORT=8080`. The result says `http://localhost:8080/`, and `listen
    stay in a temporary directory. Progress listeners receive the phase name immediately and the checked text
    when the phase finishes. Stopping a phase cannot publish its unfinished log. A run with no private value
    keeps its log there too until it is checked, but gives the listeners its chunks as they come: their one
-   listener, `module_runtime.Progress`, keeps only Daodan's marks.
+   listener, `module_runtime.Progress`, keeps only Daodan's marks. A process that is killed (a shutdown, a crash,
+   a stopped analysis) removes nothing itself: its temporary folder is named on the run's registry entry, and the
+   next run's [`sweep`](container-and-egress.md) removes it. Until then the unchecked log is on disk, in a folder
+   that only the same user reads. A file the person supplied is never written there: the copy reads it from an
+   unnamed temporary file.
 2. **Replace known values.** `container.masker` substitutes each non-empty literal, longest first, including
    PINs, booleans and matches inside words. A file value becomes `[.env:DATABASE_URL]`, a typed one
    `[user:PIN]`, a line of a supplied file `[file:/keys/public.pem:2]`. If several keys share a value the label lists all of them. The labels are inert text.
+   Each value is replaced as given and also without the white space around it, under the same label: a value pasted
+   with a space at its end is masked also where a program trimmed the line. The program still receives it as given.
    A start's own address (`localhost`, `127.0.0.1` or `[::1]` with the port, and its scheme if any) keeps the port that
    the plan showed before the approval (`shown_ports`). A private value that goes past the end of that address is replaced as always.
-   The user of a login stays readable where the project's own files have the same word (`in_project`): masked, `admin`
-   would hide the `/admin` pages that the login is given for. The password never does.
+   The user of a login stays readable where the project's files or file names hold those letters, also inside a
+   longer word (`in_project`: `ada` in `metadata`). The mask replaces inside words, so masked, `admin` would hide the
+   `/admin` pages that the login is given for. The password never does.
    The command schema rejects model-supplied environment selections.
 3. **Check the remainder.** `secret_mask.tool_result` runs on the substituted text. This includes log and
    command streams, diagnostic fields, commands, image references, names supplied by the program and decoded
    JSON. A JSON number or boolean that matches a private value becomes a string. The reader decodes UTF-8,
-   UTF-16 and UTF-32 before substitution. It withholds malformed JSON. What every run and image build says is
+   UTF-16 and UTF-32 before substitution. It withholds malformed JSON. The records of Daodan's own driver are the
+   exception ([below](#the-records-of-daodans-own-driver)). What every run and image build says is
    checked as well, with private values or not, as a token can come from an `.npmrc`, a Dockerfile `ARG` or a URL
    in an error (`container.RunOutput`): its phase records (`mask_row`), its phase, build and service logs, its
    result and its gaps. A run with no private value brings its files back as printed, its commands' streams among
@@ -195,6 +203,23 @@ service holds `PORT=8080`. The result says `http://localhost:8080/`, and `listen
    18 December 2026). Checking a 64 MiB log alone (`mask_row`) raises the peak memory of Daodan's process by
    134 MiB when it finds nothing and by 454 MiB when it masks one token. The check runs in Daodan's process after
    the phase, so a real engine adds the same seconds to a longer run.
+<a id="the-records-of-daodans-own-driver"></a>
+   **The records of Daodan's own driver.** `explore-<n>.json` and `window-<n>.json` are written by Daodan's driver and
+   checked against a schema on the host. When Daodan asked for the file by that exact name, a number, a boolean and a
+   null in it stay as they are, and so does a key that is the driver's own: one the record's schema names, or one of
+   the driver's other words (`app.EXPLORATION_WORDS`). Every text in it, and any other key, is replaced as everywhere
+   (`container._driver_names`, `_redact`). A file of that name in a folder brought back whole is whatever a program
+   wrote, and keeps the rule of every output.
+
+   **Example.** The person answers `false` for `SHOP_DEBUG`. In the exploration's record the driver's `"login": false`
+   and `"press_id": 2` stay, and a button named `Paga false` becomes `Paga [user:SHOP_DEBUG]`. Before, `false` became a
+   string, the record no longer matched its schema and the whole exploration was dropped. A report the shop's own
+   program wrote still gets `"paid": "[user:SHOP_DEBUG]"`.
+
+   Limits. A response code the browser read is a number of the program's and stays in that record. A text the driver
+   itself wrote is replaced like any other: with the value `es`, a control's state `pressed` becomes
+   `pr[user:…]sed`. `startup-<n>.json` and `app-<n>.json` keep the rule of every output: the start's record is
+   repaired afterwards (`runner.checked_json`), and a short value can still break a key of it.
 4. **Publish only checked content.** Daodan can rewrite logs, text, printed streams and JSON. A private run
    withholds files it cannot edit safely, including binary files containing a known value. A failed check leaves
    `output_withheld` and suppresses the unchecked content, including scanner diagnostics. If a network

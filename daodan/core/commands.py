@@ -393,23 +393,28 @@ def set_memory_gb(project: str, value: int | None) -> int | None:
 
 
 def _vault_key(project: str) -> str:
-    """The project's place in the vault: the repository of a checkout of the app, the same for every commit and on every
-    computer, or the folder of any other project."""
+    """The project's place in the vault: the repository of a checkout of the app, the same for every commit, on every
+    computer and however its address was written (GitHub reads `Acme/Shop` and `acme/shop` as one), or the folder of any
+    other project."""
     folder = Path(project).resolve()
     if egress.project_file_of(str(folder)) is not None:
         owner, name = folder.parts[-4:-2]
-        return f"{owner}/{name}"
+        return f"{owner}/{name}".lower()
     return str(folder)
+
+
+def _slots(held) -> dict:
+    """`held` as the slots it has, each with what it holds by name; whatever has another shape is not there."""
+    return {slot: named for slot, named in held.items() if isinstance(named, dict)} if isinstance(held, dict) else {}
 
 
 def _given(section: str, project: str) -> dict:
     """What the person gave to the commands of `project`: `values` or `files`. The plain files that kept them before
-    the vault are read until it is opened (`into_vault`)."""
+    the vault are read until it is opened (`into_vault`), and what is kept lies over them name by name."""
     with egress.locked():
-        kept = vault.read().get(section, {}).get(_vault_key(project))
-        if kept is None:
-            kept = _read_store(PLAIN[section]).get(str(Path(project).resolve()))
-    return kept if isinstance(kept, dict) else {}
+        kept = _slots(vault.read().get(section, {}).get(_vault_key(project)))
+        plain = _slots(_read_store(PLAIN[section]).get(str(Path(project).resolve())))
+    return {slot: {**plain.get(slot, {}), **kept.get(slot, {})} for slot in {**plain, **kept}}
 
 
 @contextlib.contextmanager
@@ -427,10 +432,21 @@ def outside_vault() -> bool:
     return any((shared_cache_dir() / name).is_file() for name in PLAIN.values())
 
 
+def _written(path: Path) -> float:
+    """When the file or folder at `path` was last written; 0 where it is not there."""
+    try:
+        return path.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
 def into_vault() -> None:
-    """Move what the plain files hold into the vault just opened, and remove them. The vault's own values win. A file that
-    cannot be read now stays, for the next opening."""
+    """Move what the plain files hold into the vault just opened, and remove them. They kept the values by checkout and
+    without a date: of the checkouts of one repository the one made last wins, and the vault's own values win unless the
+    plain file was written after the vault, as an older Daodan used again does. A file that cannot be read now stays,
+    for the next opening."""
     with egress.locked():
+        kept_at = _written(vault.path())  # before the first section is moved: moving it writes the vault
         for section, name in PLAIN.items():
             path = shared_cache_dir() / name
             try:
@@ -439,11 +455,16 @@ def into_vault() -> None:
                 continue
             if not isinstance(projects, dict):
                 continue
+            moved: dict = {}
+            for project in sorted(projects, key=lambda checkout: _written(Path(checkout))):
+                for slot, given in _slots(projects[project]).items():
+                    moved.setdefault(_vault_key(project), {}).setdefault(slot, {}).update(given)
+            later = _written(path) > kept_at
             with vault.changed() as content:
-                for project, slots in projects.items():
-                    held = content.setdefault(section, {}).setdefault(_vault_key(project), {})
-                    for slot, given in slots.items() if isinstance(slots, dict) else ():
-                        held[slot] = {**given, **held.get(slot, {})}
+                for key, slots in moved.items():
+                    held = content.setdefault(section, {}).setdefault(key, {})
+                    for slot, given in slots.items():
+                        held[slot] = {**held.get(slot, {}), **given} if later else {**given, **held.get(slot, {})}
             path.unlink()
 
 

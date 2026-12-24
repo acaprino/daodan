@@ -1,4 +1,5 @@
 """The vault (`vault`): one file that a password opens, here and on another computer, and never a value in the clear."""
+import base64
 import json
 import os
 
@@ -20,8 +21,8 @@ def shared(tmp_path, monkeypatch):
     return folder
 
 
-def _give(project, value=VALUE):
-    commands.set_env_values(str(project), [{"kind": "starts", "root": ".", "values": {"TOKEN": value}}])
+def _give(project, value=VALUE, name="TOKEN"):
+    commands.set_env_values(str(project), [{"kind": "starts", "root": ".", "values": {name: value}}])
 
 
 def test_the_password_opens_the_file_on_another_computer_and_no_value_is_in_the_clear(shared, tmp_path, monkeypatch):
@@ -167,3 +168,105 @@ def test_what_the_engine_is_given_is_a_private_file_for_that_command_alone(tmp_p
 def _output(values):
     from types import SimpleNamespace
     return SimpleNamespace(values=values)
+
+
+def test_a_file_that_cannot_be_read_for_an_instant_is_never_written_over(shared, tmp_path, monkeypatch):
+    vault.unlock(PASSWORD)
+    _give(tmp_path)
+    real = vault._sealed
+    for refused in range(1, 4):
+        readings = iter(range(1, 9))
+
+        def reading():
+            if next(readings) == refused:
+                raise PermissionError(13, "another program has it")
+            return real()
+        with monkeypatch.context() as patched:
+            patched.setattr(vault, "_sealed", reading)
+            try:
+                commands.set_env_values(str(tmp_path), [{"kind": "starts", "root": ".", "values": {"NEW": "x"}}])
+            except OSError:
+                pass
+        assert commands.env_values(str(tmp_path))[commands.env_slot_key("starts", ".")]["TOKEN"] == VALUE, refused
+
+
+def _held_by_another(monkeypatch):
+    """`os.replace` as Windows has it while another process holds the target open: refused twice, then done. What was
+    called, in order."""
+    done, flush, replace = [], os.fsync, os.replace
+
+    def moved(source, target):
+        done.append("move")
+        if done.count("move") < 3:
+            raise PermissionError(13, "The process cannot access the file because it is being used by another process")
+        replace(source, target)
+    monkeypatch.setattr(os, "fsync", lambda descriptor: done.append("flush") or flush(descriptor))
+    monkeypatch.setattr(os, "replace", moved)
+    monkeypatch.setattr(egress, "REPLACE_WAIT", 0, raising=False)
+    return done
+
+
+def test_the_vault_is_on_the_disk_before_it_takes_its_place_and_waits_for_who_holds_the_file(shared, monkeypatch):
+    done = _held_by_another(monkeypatch)
+    vault.unlock(PASSWORD)
+    assert done == ["flush", "move", "move", "move"] and vault.state() == "open"
+    done.clear()
+    assert vault.restart().is_file() and done == ["move", "move", "move"] and vault.state() == "none"
+
+
+def _checkout(tmp_path, owner, name, commit):
+    """The folder of the App's checkout of one commit of `owner/name`."""
+    place = tmp_path / "app" / "repositories" / owner / name / (commit * 40) / "source"
+    place.mkdir(parents=True)
+    return str(place.resolve())
+
+
+def _in_the_clear(shared, projects):
+    """The file of an older Daodan, which kept the values by the folder of each checkout."""
+    shared.mkdir(exist_ok=True)
+    (shared / commands.PLAIN["values"]).write_text(json.dumps(projects, sort_keys=True))
+
+
+def test_of_two_commits_the_value_of_the_last_checkout_moves_into_the_vault(shared, tmp_path):
+    slot = commands.env_slot_key("starts", ".")
+    first, last = _checkout(tmp_path, "acme", "shop", "a"), _checkout(tmp_path, "acme", "shop", "b")
+    for old, new in ((first, last), (last, first)):  # whatever the order of their names
+        os.utime(old, (1, 1))
+        os.utime(new, (2, 2))
+        _in_the_clear(shared, {old: {slot: {"REGION": "typed first", "ONLY": "old"}}, new: {slot: {"REGION": "typed last"}}})
+        vault.unlock(PASSWORD)
+        commands.into_vault()
+        assert commands.env_values(new)[slot] == {"REGION": "typed last", "ONLY": "old"} and not commands.outside_vault()
+        vault.restart()
+
+
+@pytest.mark.parametrize("older, moved", [("plain", "in the vault"), ("vault", "typed later")])
+def test_the_vault_s_own_value_stays_unless_an_older_daodan_wrote_the_plain_file_after_it(shared, tmp_path, older, moved):
+    slot = commands.env_slot_key("starts", ".")
+    vault.unlock(PASSWORD)
+    _give(tmp_path, "in the vault", "REGION")
+    commands.set_start_file(str(tmp_path), ".", "/etc/app.conf", b"in the vault")
+    _in_the_clear(shared, {str(tmp_path.resolve()): {slot: {"REGION": "typed later", "OTHER": "kept"}}})
+    (shared / commands.PLAIN["files"]).write_text(json.dumps({str(tmp_path.resolve()): {slot: {
+        "/etc/app.conf": base64.b64encode(b"typed later").decode()}}}))
+    for path in [shared / name for name in commands.PLAIN.values()] if older == "plain" else [vault.path()]:
+        os.utime(path, (1, 1))
+    commands.into_vault()
+    assert commands.env_values(str(tmp_path)) == {slot: {"REGION": moved, "OTHER": "kept"}}
+    # the second file is compared with the vault as it was, not as the move of the first has just written it
+    assert commands.start_files(str(tmp_path)) == {slot: {"/etc/app.conf": moved.encode()}}
+
+
+def test_what_is_still_in_the_clear_stays_beside_what_is_kept_for_this_analysis(shared, tmp_path):
+    slot = commands.env_slot_key("starts", ".")
+    _in_the_clear(shared, {str(tmp_path.resolve()): {slot: {"OLD": "given last month"}, "starts:api:": "not a slot"}})
+    vault.only_here()
+    _give(tmp_path)
+    assert commands.env_values(str(tmp_path)) == {slot: {"OLD": "given last month", "TOKEN": VALUE}}
+    assert commands.outside_vault()
+
+
+def test_a_repository_has_its_values_however_its_address_is_written(shared, tmp_path):
+    vault.unlock(PASSWORD)
+    _give(_checkout(tmp_path / "office", "Acme", "Shop", "a"))
+    assert commands.env_values(_checkout(tmp_path / "home", "acme", "shop", "a")) == {commands.env_slot_key("starts", "."): {"TOKEN": VALUE}}

@@ -67,6 +67,31 @@ def outcome_of(tmp_path: Path, state: str) -> tuple[dict, list[dict]]:
     return runner.outcome(START, 0, None, "ended", tmp_path)
 
 
+@pytest.mark.parametrize("state", ["exited", "not_ready", "no_address"])
+def test_a_start_that_stopped_says_the_names_its_output_has_read_on_the_host(tmp_path, state):
+    """The lines kept of the output can be stack frames: the chat asks by the names (`start_dialogue.named`). They are
+    read after the host's mask, from the whole output where it came back and from the lines kept where it did not, and
+    never taken from the record: in the container a part of a private value has the form of a name."""
+    frames = {"state": state, "exit": 1, "port": 8080, "tail": "at node:internal/main/run_main_module:36:49"}
+
+    def names(record: dict, **more) -> list:
+        (tmp_path / "app-0.json").write_text(json.dumps(record), encoding="utf-8")
+        return [gap.get("names") for gap in runner.outcome(START, 0, None, "ended", tmp_path, **more)[1]]
+
+    assert names(frames) == [None]
+    assert names(frames, named=["SHOP_API_KEY"]) == [["SHOP_API_KEY"]]
+    assert names({**frames, "names": ["DB_ROOT_PW9"]}) == [None]  # what a record says of names is not read
+    assert names({**frames, "tail": "set SHOP_JWT_SECRET | at boot (server.js:4)"}) == [["SHOP_JWT_SECRET"]]
+    # a variable that has a value is in the text only as what stands in place of it: no name of the program's
+    assert names({**frames, "tail": "bad region que[user:SHOP_REGION] | [.env:DB_URL,user:DB_URL] refused"}) == [None]
+    (tmp_path / "app-0.log").write_text("\x1b[31mSHOP_JWT_SECRET\x1b[0m is not set (NODE_ENV)\n    at boot (server.js:4)\n" * 2
+                                        + " ".join(f"NAME_{n}" for n in range(60)), encoding="utf-8")
+    assert names(frames) == [[f"NAME_{n}" for n in range(10, 60)]]
+    (tmp_path / "app-0.log").write_text("\x1b[31mSHOP_JWT_SECRET\x1b[0m is not set (NODE_ENV)\n at x (y.js:1:2) lower_case Plain A1",
+                                        encoding="utf-8")
+    assert names(frames) == [["SHOP_JWT_SECRET", "NODE_ENV"]]
+
+
 def test_a_start_the_driver_did_not_launch_is_not_started(tmp_path):
     """A start the driver could not launch (`not_launched`): `not_started`, with `app_not_started`."""
     entry, gaps = outcome_of(tmp_path, "not_launched")

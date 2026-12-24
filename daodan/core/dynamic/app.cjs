@@ -90,7 +90,8 @@ async function readWindow(limit, ask = askReader) {
   const bus = await ask([String(limit)], limit, WINDOW_READERS.atspi);
   const has = Array.isArray(bus.controls);
   if (answered && !(has && bus.controls.length)) return tk;
-  return tk.failed && has ? { ...bus, tk_failed: String(tk.failed).slice(0, 400) } : bus;
+  // The host shortens it after its mask: here it only stays under the half of what `WINDOW_READING` accepts.
+  return tk.failed && has ? { ...bus, tk_failed: String(tk.failed).slice(0, 1024) } : bus;
 }
 
 // Keep the app's calls between two marks. Even an uncertain dispatch closes the interval.
@@ -173,7 +174,8 @@ async function pressWindow(reading, recorder, app, title, ask = askReader, guide
       entry.delivery = DELIVERIES.has(said.delivery) ? said.delivery : said.pressed === true ? 'delivered' : 'uncertain';
       if (said.pressed !== true) {
         if (guide && entry.delivery === 'not_delivered') proof.refused?.();
-        Object.assign(entry, { state: 'failed', reason: String(said.reason || said.failed || 'no answer').slice(0, 320) });
+        // whole: the host shortens it after its mask (`app._exploration`); the bound is above any message
+        Object.assign(entry, { state: 'failed', reason: String(said.reason || said.failed || 'no answer').slice(0, 20000) });
         return false;
       }
       if (EFFECTS[said.ended]) entry.effect = EFFECTS[said.ended];

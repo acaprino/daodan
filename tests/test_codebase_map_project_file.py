@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sqlite3
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -16,6 +17,7 @@ from pathlib import Path
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
+from daodan.core import egress
 from daodan.core import node_model
 from daodan.core import project_file
 from daodan.core import project_rows
@@ -1321,6 +1323,28 @@ def test_a_protected_copy_keeps_only_what_was_committed_and_survives_a_write_tha
     with closing(project_file.open_project(sent, write=True, key=key)) as db:  # the failed one holds nothing
         project_file.keep_answer(db, "b.test", "always", "ada")
         assert [row["host"] for row in project_file.answers(db)] == ["b.test"]
+
+
+def test_a_protected_copy_is_on_the_disk_before_it_takes_its_place_and_waits_for_who_holds_the_file(protected, tmp_path, monkeypatch):
+    path, sent, key = protected
+    done, flush, replace = [], os.fsync, os.replace
+
+    def moved(source, target):  # Windows, while another process holds the target open: refused twice, then done
+        done.append("move")
+        if done.count("move") < 3:
+            raise PermissionError(13, "The process cannot access the file because it is being used by another process")
+        replace(source, target)
+    monkeypatch.setattr(os, "fsync", lambda descriptor: done.append("flush") or flush(descriptor))
+    monkeypatch.setattr(os, "replace", moved)
+    monkeypatch.setattr(egress, "REPLACE_WAIT", 0, raising=False)
+    project_file.copy(path, sent, sealed_with=key)
+    assert done == ["flush", "move", "move", "move"]
+    done.clear()
+    with closing(project_file.open_project(sent, write=True, key=key)) as db:
+        project_file.keep_answer(db, "a.test", "always", "ada")
+    assert done == ["flush", "move", "move", "move"] and _names(sent) == ["demo.daodan"]
+    with closing(project_file.open_project(sent, key=key)) as db:
+        assert [row["host"] for row in project_file.answers(db)] == ["a.test"]
 
 
 def test_changes_made_together_in_a_protected_copy_are_all_kept(protected):

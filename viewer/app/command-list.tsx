@@ -10,6 +10,7 @@ import {
   commandList, ENV_NONE, ENV_USER, envNameError, FEW_PICKS, fileWork, MAX_START_FILE, memoryField, NONE, offerNote, pickedCount, PROFILES, runAsk, runOff,
 } from './commands.ts';
 import type { EnvDraft, Slot } from './commands.ts';
+import { HiddenValue } from './hidden-value.tsx';
 import { planSteps } from './plan.ts';
 import { startsLine } from './readiness.ts';
 import type { EnvProfile, StartFile } from './server.ts';
@@ -59,12 +60,10 @@ function SlotVariables({ slot, draft, adding, sending, onCloseAdd }: {
             value={slot.start?.undecided.includes(item.name) && item.pick === ENV_NONE && !item.leftOut ? '' : item.pick} placeholder="Da scegliere"
             onValueChange={value => model.pickEnvVar(slot.key, item.name, value)} options={item.options} />
         </FormField>
-        {item.pick === ENV_USER && <FormField label={`Valore per ${item.name}`} help={VAULTED}>
-          <Input type="password" autoComplete="off" disabled={sending} aria-label={`Valore personalizzato per ${item.name}`}
-            placeholder={item.hasValue ? 'Nella cassaforte (vuoto per tenerlo)' : 'Scrivi il valore'}
-            value={draft?.customValues?.[item.name] ?? ''}
-            onChange={event => model.editEnvValue(slot.key, item.name, event.target.value)} onBlur={() => model.leaveField(slot.key)} />
-        </FormField>}
+        {item.pick === ENV_USER && <HiddenValue label={`Valore per ${item.name}`} help={VAULTED} disabled={sending}
+          aria-label={`Valore personalizzato per ${item.name}`} placeholder={item.hasValue ? 'Nella cassaforte (vuoto per tenerlo)' : 'Scrivi il valore'}
+          value={draft?.customValues?.[item.name] ?? ''}
+          onValue={value => model.editEnvValue(slot.key, item.name, value)} onBlur={() => model.leaveField(slot.key)} />}
       </Column>)}
       {variables.ciSteps.length > 0 && <Column gap="xs">
         {variables.ciSteps.map(step => <SettingRow key={step.declared_in}
@@ -79,10 +78,8 @@ function SlotVariables({ slot, draft, adding, sending, onCloseAdd }: {
         <Input mono disabled={sending} aria-label={`Nome nuova variabile: ${slot.title}`} placeholder="ESEMPIO_URL"
           value={newName} onChange={event => setNewName(event.target.value)} />
       </FormField>
-      <FormField label="Valore" help={VAULTED}>
-        <Input type="password" autoComplete="off" disabled={sending} aria-label={`Valore nuova variabile: ${slot.title}`}
-          value={newValue} onChange={event => setNewValue(event.target.value)} />
-      </FormField>
+      <HiddenValue label="Valore" help={VAULTED} disabled={sending} aria-label={`Valore nuova variabile: ${slot.title}`}
+        value={newValue} onValue={setNewValue} />
       <Cluster>
         <Button variant="outline" size="sm" disabled={sending} onClick={submitNew}><Icon name="check" />Aggiungi</Button>
         <Button variant="ghost" size="sm" disabled={sending} onClick={() => { setTried(false); onCloseAdd(); }}>Annulla</Button>

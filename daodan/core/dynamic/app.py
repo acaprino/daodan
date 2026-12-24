@@ -771,6 +771,21 @@ def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tupl
 
 _TEXT, _TEXTS = {"type": "string"}, {"type": "array", "items": {"type": "string"}}
 _LINE = {"type": ["integer", "null"]}
+# The keys `explore.cjs`, `login_wall.cjs` and a window's presses (`app.cjs`) write beside those of `EXPLORATION`, which
+# no reader's check needs. The host's mask leaves them whole in the record, as it does the schema's
+# (`container._driver_names`): a short private value is a part of them (`us` of `status`, `it` of `limits`, `de` of
+# `detail`). The tests that run the driver fail for a key that neither they nor the schema name.
+EXPLORATION_WORDS = frozenset((
+    "visits", "origin", "limits", "click", "closed", "declared", "depth", "opened", "presses", "proofs", "render",
+    "revealedPresses", "seconds", "settle", "signIns", "workers", "passive", "digest", "reads",  # the run and its bounds
+    "pressed", "skipped", "failed", "recorded",  # totals
+    "status", "exchanges", "cache", "network", "other_origin", "worker", "count",  # pages, requests and calls
+    "reason", "ref", "message", "dialogs", "popups", "left_the_app", "filled", "invalid", "type",
+    "structure", "before", "after", "common", "redrawn", "renamed",  # controls
+    "asks", "marked", "challenge", "refused", "protocol", "host",  # a page's login
+    "detail", "examples", "files", "kinds", "of", "shows", "caps", "missed", "answered", "unmarked", "signed_in",
+    "unverified", "answerable", "user", "typed", "unanswered",  # gaps
+))
 # What `explore.cjs` writes, as far as the readers of the pages index or iterate it (`observed_entries.candidates`,
 # `_join_control_calls`, `flows`, `visual`). `joined` and `handler_id` are the host's own (`_join_control_calls`):
 # a driver file that carries them is no exploration.
@@ -824,8 +839,31 @@ def _exploration(back: Path, number: int) -> dict | None:
 
     explored = runner.checked_json(back / f"explore-{number}.json", EXPLORATION)
     if explored:
+        # The driver writes these texts whole and the run masks the file: only here are they shortened, so that a
+        # private value is never cut before the mask looks for it.
+        def short(holder, key, limit):
+            value = holder.get(key) if isinstance(holder, dict) else None
+            if isinstance(value, str):
+                holder[key] = value[:limit]
+            elif isinstance(value, list):
+                holder[key] = [one[:limit] if isinstance(one, str) else one for one in value]
+
+        for gap in explored.get("gaps", []):
+            if gap["kind"] == "page_without_controls" and isinstance(gap.get("detail"), str):
+                errors = gap.get("errors")
+                first = errors[0] if isinstance(errors, list) and errors else None
+                for part, limit in ((first, 200), (gap.get("shows"), 300)):  # the two texts the detail quotes
+                    if isinstance(part, str) and len(part) > limit:
+                        gap["detail"] = gap["detail"].replace(part, part[:limit])
+                short(gap, "errors", 200)
+                short(gap, "shows", 300)
         for page in explored["pages"]:
+            short(page, "errors", 200)
+            short(page.get("login"), "challenge", 80)
             for control in observed_entries._walk(page.get("controls", [])):
+                short(control, "reason", 320)
+                for field in control.get("filled") or ():
+                    short(field, "error", 160)
                 for request in control.get("requests", []):
                     status = request.get("status")
                     if "status" in request and status != "unanswered" and not (type(status) is int and 100 <= status <= 599):
@@ -877,12 +915,16 @@ def _explore_extra_outcome(one: dict, number: int, found: dict, back: Path) -> t
     command = f"{_command(one)} in {one['root']}"
     explored = _exploration(back, number)
     if explored is None or not isinstance(explored.get("totals"), dict):
+        record = f"explore-{number}.json"
+        # where the driver said nothing, what the host found of its record
+        # the host withholds a record it cannot check (`output_withheld`, beside this gap): not always the driver's doing
+        unread = f"{record} is not a record the driver writes" if (back / record).is_file() else f"no {record} came back"
         return {}, [{
             "kind": "explore_failed",
             "path": one["declared_in"],
             "detail": (
                 f"{command} is up and the exploration produced no usable result: "
-                f"{found.get('between_error') or _tail(_text(back / f'driver-{number}.log'))}"
+                f"{found.get('between_error') or _tail(_text(back / f'driver-{number}.log')) or unread}"
             ),
         }]
     gaps = [{"path": one["declared_in"], **item} for item in explored.get("gaps", [])]
@@ -1153,19 +1195,19 @@ def _passive_verdict(back: Path, number: int) -> dict:
         return {"passive_gap": passive_run.NOT_STARTED}
 
 
-def record(manifest: Path, planned: dict, out_dir: Path, digest: str, read: bool = True) -> int:
+def record(manifest: Path, planned: dict, out_dir: Path, digest: str, read: bool = True, again: bool = False) -> int:
     """Keep explored pages beside `manifest` (`observed_entries.write`), one app per folder with snapshot `digest`.
-    `read` is False for a run that failed (a refused copy): what it left in `out_dir` is not kept."""
+    `read` is False for a run that failed (a refused copy): what it left in `out_dir` is not kept. `again` is True for
+    a run that follows an answer of the person in the same analysis (`start_dialogue`): the pages of a start it planned
+    and did not explore stay as the run before left them."""
     from daodan.core import observed_entries
     file = Path(manifest).with_name(observed_entries.FILE)
     held = observed_entries.stored(manifest)
     started = {posixpath.normpath(one["root"] or ".") for one in planned["apps"]}
     roots = started | {posixpath.normpath(r or ".") for r in planned.get("no_ui") or ()}
     # Keep ordinary observations for unselected apps, never an old scan verdict (nor the empty row it came with).
-    apps = [
-        observed_entries.ordinary(one) for one in held
-        if one.get("digest") == digest and one.get("root") not in roots and one.get("pages")
-    ]
+    before = [observed_entries.ordinary(one) for one in held if one.get("digest") == digest and one.get("pages")]
+    apps = [one for one in before if one.get("root") not in roots]
     unavailable = {gap["root"]: gap for gap in planned.get("gaps", ())
                    if gap.get("kind") in ("passive_scan_not_started", "passive_scan_not_piloted")}
     # A requested start the plan could not start (a deferred surface, a missing build) keeps its decision too.
@@ -1199,6 +1241,9 @@ def record(manifest: Path, planned: dict, out_dir: Path, digest: str, read: bool
             **({"passive_gap": unavailable[root]["kind"]} if root in unavailable else {}),
             **(_passive_verdict(folder / Path(OUT).name, number) if read and one.get("passive") else {}),
         })
+    if again:
+        rows = {one["root"] for one in apps}
+        apps += [one for one in before if one.get("root") not in rows]
     apps.sort(key=lambda one: one["root"])
     if apps == held:
         return kept
@@ -1222,8 +1267,10 @@ def explore(
     report=None,
     graphs: dict | None = None,
     checks: list[dict] | None = None,
+    again: bool = False,
 ) -> AppResult:
-    """Plan UI exploration from `record_`, `technologies`, and cached `ui.json`, run in container, cache on `digest`."""
+    """Plan UI exploration from `record_`, `technologies`, and cached `ui.json`, run in container, cache on `digest`.
+    `again` is True for a run that follows an answer of the person in the same analysis (`record`)."""
     from daodan.core import (commands, edge_store, egress, egress_proxy, node_preparation,
                              observed_entries, technologies, ui_context)
     from daodan.core.dynamic import execution_cache
@@ -1299,7 +1346,7 @@ def explore(
         project, planned, folder, engine, **({"report": report} if report else {})))
     if isinstance(seen.get("sites"), dict):  # each start's calls replace only those it gave before
         seen["sites"] = startup(folder, digest, seen["sites"])
-    seen["kept"] = record(manifest, planned, folder, digest, read=seen["state"] != "failed")
+    seen["kept"] = record(manifest, planned, folder, digest, read=seen["state"] != "failed", again=again)
     if (choices is None and graph_key is not None and seen["state"] == "ran" and planned["apps"]
             and execution_cache.reusable(seen["gaps"], planned["gaps"])):
         Path(folder).mkdir(parents=True, exist_ok=True)

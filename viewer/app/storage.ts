@@ -5,6 +5,7 @@ import { normalizeProfile } from '../src/profiles.ts';
 import type { Host } from './server.ts';
 
 export const STORAGE = 'daodan-app-v3';  // v3: the step of the analysis is an id of the plan, which the stages of v2 are not
+export const VAULT_LATER = 'daodan-vault-later';  // in the session: the token of the server whose vault the person put off opening
 export type Place = 'overview' | 'analysis' | 'graph' | 'code' | 'exploration' | 'engine';
 // The step of the analysis in view: «repository», or the id of a step of the plan (`pipeline.IDS`).
 export type Stage = string;
@@ -38,6 +39,11 @@ export const DEFAULTS: Kept = {
   graphSearch: '', graphRoot: '', graphOpen: [], natures: [], natureMode: 'highlight', graphProfile: null, graphDirection: 'both', graphDepth: 'all', graphAround: [], graphKind: 'all',
   graphMinimap: true, codeMode: 'files', codeFile: '', codeLine: 0,
 };
+
+// What names things of the run in view, empty: what is kept when another run takes its place, and of a file that a password protects.
+export const OF_THE_RUN = {
+  treeSelected: '', treeOpen: {}, chosen: {}, graphSearch: '', graphRoot: '', graphOpen: [], graphAround: [], graphProfile: null, codeFile: '', codeLine: 0,
+} satisfies Partial<Kept>;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const isChosen = (value: unknown) => isRecord(value)

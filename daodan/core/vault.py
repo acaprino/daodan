@@ -71,7 +71,7 @@ def _write(salt: bytes, cost: dict, key: bytes, content: dict) -> None:
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(text)
-        os.replace(staging, target)
+        sealing.put(staging, target)
     finally:
         with contextlib.suppress(FileNotFoundError):
             os.unlink(staging)
@@ -113,14 +113,19 @@ def read() -> dict:
 
 @contextlib.contextmanager
 def changed():
-    """The content, written again when the block ends well. `Locked` where the vault is not open."""
+    """The content, written again when the block ends well. `Locked` where the vault is not open. The file is read once,
+    and one that cannot be read now is its error: what is written back is never an empty content in its place."""
     with egress.locked():
-        if (now := state()) not in ("open", "memory"):
-            raise Locked("the vault is locked" if now == "locked" else "the vault has no password yet")
-        content = read()
+        if "memory" in _held:
+            yield _held["memory"]
+            return
+        sealed = _sealed()
+        if sealed is None or sealed.salt != _held.get("salt"):
+            raise Locked("the vault has no password yet" if sealed is None else "the vault is locked")
+        key = sealing.Key(sealed.salt, sealed.cost, _held["key"])
+        content = json.loads(sealing.opened(sealed, key))
         yield content
-        if now == "open":
-            _write(_held["salt"], _sealed().cost, _held["key"], content)
+        _write(key.salt, key.cost, key.secret, content)
 
 
 def restart() -> Path | None:
@@ -130,7 +135,7 @@ def restart() -> Path | None:
         if not path().exists():
             return None
         aside = path().with_name(f"{FILE}.{datetime.now(timezone.utc):%Y%m%dT%H%M%S%f}.old")
-        os.replace(path(), aside)
+        egress.replace(path(), aside)
         return aside
 
 

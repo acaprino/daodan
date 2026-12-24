@@ -21,9 +21,11 @@ commands and the names of the variables. The values a person gave are
 - **A protected file waits for its password.** The App recognises it, asks in a window and leaves on the screen what was
   there until the file opens (`App.project_unlock`).
 - **Nothing of it is written in the clear.** Daodan keeps the file sealed in its work folder, opens it in memory and seals
-  each edit again.
+  each edit again. The sealed file is flushed to the disk before it replaces the old one, and the replacement waits for
+  a program that holds the file open. The page keeps in the browser's storage nothing that names things of the project.
 - **Daodan does not keep the password.** The key made from it stays in the memory of the App while the file is shown. The
-  next time the App opens, it asks for the password again.
+  next time the App opens, it asks for the password again. The window then says that the file may hold the changes made
+  since it was opened (`locked_file_edited`), and closes only with the password or with «Abbandona le modifiche».
 - **A copy of a protected file is protected too.** It keeps the same password, unless the person writes another or turns
   the switch off.
 

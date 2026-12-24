@@ -120,8 +120,8 @@ def test_a_failed_module_check_stops_no_start_and_the_module_is_not_verified(tmp
     [one] = seen["apps"]
     assert one["state"] == "not_verified" and one["address"] == "http://localhost:5173/"  # it started all the same
     assert [test["state"] for test in one["tests"]] == ["failed", "passed"]
-    assert seen["gaps"] == [{"kind": "module_test_failed", "path": "package.json#scripts.test",
-                             "detail": ".: the test exited with code 1; see verify-0-0.log"}]
+    assert seen["gaps"] == [{"kind": "module_test_failed", "path": "package.json#scripts.test", "root": ".",
+                             "detail": ".: the test exited with code 1; see verify-0-0.log"}]  # `root`: the start's folder
     execute = played.given["command"][2]  # a test's exit code is printed, and is no condition of the start
     assert 'echo "DAODAN-MODULE 0 test 0 $t"' in execute and "c=$t" not in execute
     # a start that fails after a failed test has its own gap after the test's
@@ -1276,7 +1276,7 @@ def test_a_python_window_starts_under_the_recorder_and_gives_the_calls_made_unti
              "window-0.json": json.dumps({"apps": 1, "nodes": 7, "controls": [save]})}
     for explored, fields, gaps in [
         ({"pages": [{"url": "window:/", "title": "Shop", "controls": [pressed]}], "totals": totals, "gaps": [closed]},
-         {"explored": totals}, [{"path": "main.py#L2", **closed}]),
+         {"explored": totals}, [{"path": "main.py#L2", "root": ".", **closed}]),
         ({"pages": [{"url": "window:/", "controls": []}], "totals": {**totals, "controls": 0, "pressed": 0}, "gaps": []},
          {"explored": {**totals, "controls": 0, "pressed": 0}}, "No control qualified for a press."),
         (None, {}, "The driver returned no result for the presses."),
@@ -2256,6 +2256,18 @@ def test_an_app_that_answered_and_stopped_is_ready_with_its_address(tmp_path):
     assert "blind" not in played.given and "block_network" not in played.given  # the default: no network
 
 
+def test_each_gap_of_a_start_carries_its_folder_which_two_starts_of_one_file_do_not_share(tmp_path):
+    typed = [{**start(root, "start"), "declared_in": "project.daodan"} for root in ("api", "api-gateway")]
+    played = Played({f"app-{number}.json": result(state="exited", address=None, port=None, exit=1, tail="boom")
+                     for number in (0, 1)}, {"execute.log": "DAODAN-APP 0 exit 0 2\nDAODAN-APP 1 exit 0 2\n"})
+    seen = observe(tmp_path, played, typed)
+    assert [(gap["kind"], gap["path"], gap["root"]) for gap in seen["gaps"]] == [
+        ("app_not_started", "project.daodan", "api"), ("app_not_started", "project.daodan", "api-gateway")]
+    apart = observe(tmp_path, played, typed, beside={"per_app": [{"unavailable": "no settings"}] * 2})  # each run stops whole
+    assert [(gap["kind"], gap["root"], gap["detail"]) for gap in apart["gaps"]] == [
+        ("app_not_started", "api", "api: no settings"), ("app_not_started", "api-gateway", "api-gateway: no settings")]
+
+
 def test_an_app_that_exits_before_its_port_answers_is_a_gap_with_the_log(tmp_path):
     played = Played({"app-0.json": result(state="exited", address=None, port=None, exit=1,
                                           tail="Error: Cannot find module 'vite'")},
@@ -2301,7 +2313,7 @@ def test_a_test_killed_at_the_memory_limit_is_said_as_such_with_the_remedy_and_a
                {"path": "package.json#scripts.check", "argv": ["npm", "run", "check"]}]
     seen = observe(tmp_path, played, apps=[{**start(".", "start"), "verify": checked}])
     memory, failed, _start = seen["gaps"]  # each test's gap, then the start's own
-    assert memory == {"kind": "memory_limit_reached", "path": "package.json#scripts.test",
+    assert memory == {"kind": "memory_limit_reached", "path": "package.json#scripts.test", "root": ".",
                       "detail": ".: the kernel killed a process of the test at the container's memory limit (16 GB); "
                                 "see verify-0-0.log",
                       "remedy": "give the project's containers more memory, or free some on this machine, then run the "
@@ -2497,6 +2509,51 @@ def test_an_exploration_that_wrote_nothing_is_a_gap_with_the_drivers_reason(tmp_
     assert "explored" not in seen["apps"][0]
 
 
+@pytest.mark.parametrize("given", ["false", "2", "en", "es", "us", "it", "de"])
+def test_a_short_private_value_leaves_the_driver_s_counters_and_words_in_its_record(tmp_path, given):
+    """The mask of what a run brings back (`container.scrubbed`) leaves the numbers, the booleans and the driver's own
+    keys (the schema's and `app.EXPLORATION_WORDS`) in its records: every text, and a key that came from elsewhere, is
+    still replaced."""
+    def explored(word: str) -> dict:
+        seen = {"role": "link", "name": f"Home {word}", "occurrence": 0}
+        control = {"role": "button", "name": f"Paga {word}", "state": "skipped", "occurrence": 2, "press_id": 2,
+                   "arrival": {"url": f"http://localhost:3000/{word}/paid", "login": False, "controls": [seen]},
+                   "requests": [{"method": "GET", "url": "http://localhost:3000/api", "status": 200, "failed": False}]}
+        return {"pages": [{"url": f"http://localhost:3000/{word}/cart", "title": f"Carrello {word}", "controls": [control]}],
+                "totals": {"pages": 1, "controls": 1, "pressed": 0}, f"said {word}": 2, "limits": {"depth": 2},
+                "gaps": [{"kind": "explore_cap", "caps": [], "detail": f"stopped at {word}"}]}
+
+    def window(word: str) -> dict:
+        return {"apps": 1, "nodes": 2, "cut": False, "complete": True, f"said {word}": 2,
+                "controls": [{"role": "button", "name": f"Paga {word}", "actions": ["click"], "path": [0, 2]}]}
+
+    values = {"user": {"SHOP_SETTING": given}}
+    written = {"explore-0.json": explored(given), "window-0.json": window(given), "report.json": explored(given)}
+    for name, record in written.items():
+        (tmp_path / name).write_text(json.dumps(record), encoding="utf-8")
+    # in a folder brought back whole a file of the driver's name is whatever a program wrote: the rule of every output
+    whole = tmp_path / "whole"
+    whole.mkdir()
+    (whole / "explore-0.json").write_text(json.dumps({"count": 2, "on": False, given: 1}), encoding="utf-8")
+    container.scrubbed([str(whole / "explore-0.json")], container.masker(values), values, tmp_path)
+    assert json.loads((whole / "explore-0.json").read_text(encoding="utf-8")) != {"count": 2, "on": False, given: 1}
+    _, gaps = container.scrubbed([str(tmp_path / name) for name in written], container.masker(values), values, tmp_path,
+                                 asked=True)
+    label = "[user:SHOP_SETTING]"
+    assert gaps == []
+    assert app._exploration(tmp_path, 0) == explored(label)
+    assert runner_module.checked_json(tmp_path / "window-0.json", app.WINDOW_READING) == window(label)
+    # an output that is no record of the driver's keeps the rule of every output
+    assert json.loads((tmp_path / "report.json").read_text(encoding="utf-8")) != explored(label)
+
+
+@pytest.mark.parametrize("written, why", [("[]", "explore-0.json is not"), (None, "no explore-0.json came back")])
+def test_an_exploration_dropped_with_no_word_of_the_driver_says_what_became_of_its_record(tmp_path, written, why):
+    files = {"app-0.json": result(), **({"explore-0.json": written} if written else {})}
+    seen = observe(tmp_path, Played(files, {"execute.log": "DAODAN-APP 0 exit 0 40\n"}), explore=True)
+    assert [gap["kind"] for gap in seen["gaps"]] == ["explore_failed"] and why in seen["gaps"][0]["detail"], seen["gaps"]
+
+
 def test_an_app_not_explored_carries_no_browser(tmp_path):
     played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
     observe(tmp_path, played)
@@ -2669,6 +2726,14 @@ def test_on_modal_an_app_that_exits_at_once_is_exited_with_its_code_and_its_last
 
 
 @MODAL
+def test_on_modal_an_app_that_throws_names_its_variable_above_the_stack_frames(tmp_path):
+    thrown = "const name = 'SHOP_JWT_SECRET';\nfunction read() { throw new Error(`${name} is not set`); }\nread();\n"
+    found = drive(tmp_path, {"server.js": thrown}, port=free_port())
+    assert found["state"] == "exited" and "names" not in found  # the host reads them, after its mask (`runner.outcome`)
+    assert "SHOP_JWT_SECRET" in container.names_in((tmp_path / "out/app-0.log").read_text(encoding="utf-8").splitlines())
+
+
+@MODAL
 def test_on_modal_a_port_nobody_opens_is_not_ready_after_the_limit(tmp_path):
     started = time.monotonic()
     found = drive(tmp_path, {"server.js": "console.log('compiling'); setInterval(() => {}, 1000);\n"},
@@ -2742,6 +2807,22 @@ def test_the_pages_the_exploration_saw_are_kept_beside_the_manifest_for_the_entr
     assert json.loads((tmp_path / observed_entries.FILE).read_text(encoding="utf-8"))["apps"] == [
         {"root": ".", "digest": "d", "declared_in": "package.json#scripts.dev", "pages": pages}]
     assert app.record(tmp_path / "none" / "manifest.sqlite", planned, tmp_path / "nowhere", "d") == 0
+
+
+def test_a_run_after_an_answer_keeps_the_pages_of_a_start_it_did_not_explore(tmp_path):
+    from daodan.core import observed_entries
+    manifest, planned = tmp_path / "manifest.sqlite", {"apps": [start(".", "dev")]}
+    seen = [{"root": ".", "digest": "d", "declared_in": "package.json#scripts.dev", "pages": [{"url": "/", "controls": []}]}]
+    observed_entries.write(manifest, seen)  # what the run as a visitor explored
+    nowhere = tmp_path / "nowhere"  # the run with the person's values left no exploration: it did not start
+    assert app.record(manifest, planned, nowhere, "d", again=True) == 0
+    assert app.record(manifest, planned, nowhere, "d", read=False, again=True) == 0
+    assert observed_entries.stored(manifest) == seen
+    assert app.record(manifest, planned, nowhere, "other", again=True) == 0  # another snapshot's pages are not this one's
+    assert observed_entries.stored(manifest) == []
+    observed_entries.write(manifest, seen)
+    assert app.record(manifest, planned, nowhere, "d") == 0  # a first run that explores nothing keeps none
+    assert observed_entries.stored(manifest) == []
 
 
 @pytest.mark.parametrize("surface,reason", [("web", "passive_scan_not_started"),
@@ -3439,7 +3520,7 @@ def test_image_app_emits_image_build_failed_image_port_missing_and_approval_requ
         out = app.observe(project, planned, tmp_path / "runs1", engine=fake_eng)
     assert out["state"] == "ran" and out["apps"][0]["state"] == "not_started"
     assert run_mock.call_count == 0
-    assert out["gaps"] == [{"kind": "image_build_failed", "path": "Dockerfile", "line": 4,
+    assert out["gaps"] == [{"kind": "image_build_failed", "path": "Dockerfile", "line": 4, "root": ".",
                             "detail": 'Dockerfile:4: image build failed: "/package-lock.json": not found'}]
 
     # 2. Built image with no Compose port and no EXPOSE -> `image_port_missing`, built image cleaned up

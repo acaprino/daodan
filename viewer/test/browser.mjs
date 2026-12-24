@@ -1002,7 +1002,7 @@ try {
     await stage('Repository').waitFor();
   }
   // The vault: its window opens with the page where it holds something, a wrong password stays on it with the focus, and a lost one makes an
-  // empty vault only after the question. Put off, it leaves the page free, and the palette opens it again.
+  // empty vault only after the question. Put off, it leaves the page free for this run of the server, and the palette opens it again.
   {
     const vault = state => ({ state, cause: null, path: '/home/ada/.cache/daodan/secrets.daodan-vault', plain: false }), sent = [];
     const phone = await opened(browser, { width: 390 });
@@ -1023,15 +1023,22 @@ try {
     await (await onField(shut, 'Password')).fill('sbagliata');
     await phone.keyboard.press('Enter');
     await shut.getByText('La password non apre la cassaforte.', { exact: true }).waitFor();
-    assert.equal(await (await onField(shut, 'Password')).getAttribute('type'), 'password');
+    const typed = async field => [await field.getAttribute('type'), await field.getAttribute('autocomplete')];
+    assert.deepEqual(await typed(await onField(shut, 'Password')), ['password', 'current-password']);  // the one password a browser may keep and fill in
     assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await button(shut, 'Più tardi').click();
     await shut.waitFor({ state: 'hidden' });
+    // Put off, it does not open by itself when the page is loaded again, as it is at each return from the map: the state is read, and
+    // no window is there.
+    await phone.reload();
+    await phone.getByText('demo/shop', { exact: true }).first().waitFor();
+    assert.equal(await shut.count(), 0);
     await palette();
     await button(shut, 'Password dimenticata').click();
     await button(sure, 'Annulla').click();
     await button(shut, 'Password dimenticata').click();
     await button(sure, 'Ricomincia da vuota').click();
+    assert.deepEqual(await typed(await onField(made, 'Password')), ['password', 'new-password']);
     await (await onField(made, 'Password')).fill('breve');
     await button(made, 'Crea la cassaforte').click();
     await made.getByText('Servono almeno 8 caratteri.', { exact: true }).waitFor();
@@ -1073,6 +1080,8 @@ try {
     assert.equal(await locked.count(), 0);
     await shut.getByRole('button', { name: 'Più tardi', exact: true }).click();
     await locked.getByText(/^Per aprire shop.daodan serve la password/).waitFor();
+    // Someone else chose it: a browser that keeps the vault's password must not fill it in here, where the right one would follow it.
+    assert.equal(await (await onField(locked, 'Password')).getAttribute('autocomplete'), 'new-password');
     await (await onField(locked, 'Password')).fill('sbagliata');
     await phone.keyboard.press('Enter');
     await locked.getByText('La password non apre questo file.', { exact: true }).waitFor();
@@ -1120,7 +1129,107 @@ try {
     await phone.locator('main:focus').waitFor();
     assert.deepEqual(sent, [{ password: 'sbagliata' }, { password: 'quella giusta' }, { path, protect: true, password: 'un’altra password' },
       { path, protect: true }, { path, protect: false }, { forget: true }]);
+    // After Daodan started again, the file that waits holds the changes made since it was opened: the window says so, Escape and a
+    // click outside leave it there, and the button that leaves names what goes with it.
+    await phone.evaluate(state => window.setServerState(state), { ...file, locked_file: 'shop.daodan', locked_file_edited: true });
+    await locked.getByText(/^Daodan è ripartito\. shop.daodan contiene le modifiche fatte da quando l’hai aperto/).waitFor();
+    await onField(locked, 'Password');
+    await phone.keyboard.press('Escape');
+    await phone.mouse.click(4, 700);  // outside the window, on what dims the page
+    // the click the window ignores leaves the focus on the page (Sigrid's Dialog does not take it back): the field is found by its label
+    const refused = ['sba', 'gliata'].join('');
+    await locked.getByLabel('Password', { exact: true }).fill(refused);
+    await phone.keyboard.press('Enter');
+    await locked.getByText('La password non apre questo file.', { exact: true }).waitFor();
+    assert.deepEqual([sent.slice(6).map(Object.values), await locked.getByRole('button', { name: 'Annulla', exact: true }).count()], [[[refused]], 0]);
+    await locked.getByRole('button', { name: 'Abbandona le modifiche', exact: true }).click();
+    await locked.waitFor({ state: 'hidden' });
+    assert.deepEqual(sent.slice(6).map(Object.entries), [[['password', refused]], [['forget', true]]]);
     await phone.context().close();
+  }
+  // The conversation of an exploration: what it asks waits in a card of its own, and a secret is typed in the field that hides it. What is
+  // written meanwhile in the field of the chat would stay readable: it is not sent, and the person is told where the value goes.
+  // A field that hides a value is never the one a browser fills with a saved password: it would put the vault's there. It takes one line:
+  // several, pasted, would enter with a space for each line break, so they are left out, and the field says where such a value goes.
+  // Secrets are given one after another by keyboard: the card that goes leaves the focus to the content and the next takes it from there,
+  // while a question that finds the person writing elsewhere moves no focus.
+  {
+    const at = '2026-12-18T07:30:00+00:00', sent = [];
+    const secret = (n, question) => ({ n, at, from: 'explorer', kind: 'ask', text: question, id: `t-${n}`, state: 'waiting', ask: { kind: 'secret', question } });
+    const talk = { token: 't', next: 3, messages: [{ n: 1, at, from: 'explorer', kind: 'update', text: 'L’avvio di api si è fermato.' }, secret(2, 'Valore di SHOP_JWT_SECRET per api')] };
+    const summary = () => ({ token: talk.token, next: talk.next, waiting: talk.messages.filter(one => one.state === 'waiting').map(one => one.id) });
+    const tab = await opened(browser, { width: 1280 });
+    await tab.addInitScript(stream, { ...fresh, dialogue: summary() });
+    await tab.route('**/api/app/dialogue*', route => {
+      if (route.request().method() !== 'POST') return route.fulfill({ json: { ...talk, asks: talk.messages.filter(one => one.id).map(({ id, state }) => ({ id, state })) } });
+      const body = route.request().postDataJSON();
+      sent.push(body);
+      for (const one of talk.messages) if (one.id === body.ask) one.state = body.value === null ? 'declined' : 'answered';
+      return route.fulfill({ json: { ...fresh, dialogue: summary() } });
+    });
+    await tab.goto('http://daodan.test/app/?token=test');
+    await tab.getByRole('navigation', { name: 'Viste', exact: true }).getByRole('button', { name: /^Esplorazione/ }).click();
+    const screen = tab.getByRole('main', { name: 'Esplorazione', exact: true });
+    const card = screen.getByRole('region', { name: 'Dato riservato chiesto dall’esplorazione', exact: true });
+    const message = screen.getByRole('textbox', { name: 'Messaggio', exact: true });
+    const hidden = async field => [await field.getAttribute('type'), await field.getAttribute('autocomplete')];
+    const value = card.getByLabel('Valore di SHOP_JWT_SECRET per api', { exact: true });
+    assert.deepEqual(await hidden(value), ['password', 'new-password']);
+    // A paste as the browser sends it to the page: whether the field took it is whether the page let it be.
+    const pasted = (field, text) => field.evaluate((input, clip) => {
+      const data = new DataTransfer();
+      data.setData('text/plain', clip);
+      return input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    }, text);
+    const MANY = 'Un valore di più righe non entra in questo campo: se i manifest indicano un file, sceglilo fra i file dell’avvio.';
+    assert.equal(await pasted(value, 'prima riga\nseconda riga\nterza riga\n'), false);
+    await card.getByRole('alert').filter({ hasText: MANY }).waitFor();
+    assert.equal(await pasted(value, 'una riga sola\n'), true);  // the break at the end of a copied line
+    await card.getByRole('alert').waitFor({ state: 'detached' });
+    assert.equal(await message.getAttribute('placeholder'), 'Scrivi all’esplorazione: un’indicazione');  // it asks for no value
+    await message.fill('scritto nel campo sbagliato');
+    await message.press('Enter');
+    await tab.getByRole('status', { name: 'Notifiche', exact: true }).getByText('Scrivi il valore nel campo che lo nasconde: qui resterebbe leggibile.', { exact: true }).waitFor();
+    assert.deepEqual([sent, await screen.getByText('scritto nel campo sbagliato', { exact: true }).count()], [[], 0]);
+    const asks = async question => {  // the next request comes with the stream, some time after the answer
+      talk.messages.push(secret(talk.next, question));
+      talk.next += 1;
+      await tab.evaluate(state => window.setServerState(state), { dialogue: summary() });
+      return card.getByLabel(question, { exact: true });
+    };
+    const onContent = () => tab.waitForFunction(() => document.activeElement?.tagName === 'MAIN');
+    await value.fill('un valore di prova');
+    await value.press('Enter');
+    await onContent();  // its card is gone, and the keys still work
+    const access = await asks('Utente per entrare in api');
+    await access.and(tab.locator(':focus')).waitFor();
+    await access.fill('ada');
+    await access.press('Enter');
+    await onContent();
+    assert.deepEqual(sent, [{ ask: 't-2', value: 'un valore di prova' }, { ask: 't-3', value: 'ada' }]);
+    await message.fill('Prova la pagina dei report');
+    const later = await asks('Valore di SHOP_REPORT_URL per api');
+    await later.waitFor();
+    assert.ok(await message.evaluate(field => field === document.activeElement));  // what they were writing keeps the focus
+    // The values of a start, in the list of the commands: one written for a variable it has, and one for a variable added.
+    await tab.getByRole('navigation', { name: 'Viste', exact: true }).getByRole('button', { name: /^Analisi/ }).click();
+    await tab.getByRole('list', { name: 'Percorso di analisi', exact: true }).getByRole('button', { name: /^Esecuzione/ }).click();
+    const web = tab.getByRole('region', { name: 'Comandi da eseguire', exact: true }).getByRole('region', { name: 'web', exact: true });
+    await web.getByRole('button', { name: 'Aggiungi variabile: Avvio dell’app in web', exact: true }).click();
+    const added = web.getByLabel('Valore nuova variabile: Avvio dell’app in web', { exact: true });
+    assert.deepEqual(await hidden(added), ['password', 'new-password']);
+    assert.equal(await pasted(added, 'a\nb'), false);
+    await web.getByRole('alert').filter({ hasText: MANY }).waitFor();
+    await web.getByRole('button', { name: 'Annulla', exact: true }).click();
+    await web.getByRole('combobox', { name: 'Variabile DATABASE_URL: Avvio dell’app in web', exact: true }).click();
+    await tab.getByRole('option', { name: 'Valore personalizzato…', exact: true }).click();
+    const own = web.getByLabel('Valore personalizzato per DATABASE_URL', { exact: true });
+    assert.deepEqual(await hidden(own), ['password', 'new-password']);
+    assert.equal(await pasted(own, 'a\nb'), false);
+    await web.getByRole('alert').filter({ hasText: MANY }).waitFor();
+    await own.fill('postgres://localhost/shop');  // written by hand, the field has nothing more to say
+    await web.getByRole('alert').waitFor({ state: 'detached' });
+    await tab.context().close();
   }
   // ticket 22: the graph
   {
@@ -1700,7 +1809,7 @@ try {
     await main.getByRole('combobox', { name: 'Protocollo', exact: true }).waitFor();
     await main.getByRole('combobox', { name: 'Effort', exact: true }).waitFor();
     await main.getByText('Chiave impostata: lasciare vuoto per tenerla.', { exact: true }).waitFor();
-    assert.equal(await field('Chiave').getAttribute('type'), 'password');
+    assert.deepEqual([await field('Chiave').getAttribute('type'), await field('Chiave').getAttribute('autocomplete')], ['password', 'new-password']);  // no saved password is filled in
     // The key's removal is confirmed, from «Annulla»: Escape and it leave the key, and the focus goes back.
     const forget = button('Rimuovi la chiave');
     const sure = page.getByRole('dialog', { name: 'Rimuovere la chiave?' });

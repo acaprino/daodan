@@ -97,7 +97,14 @@ Symbols are in `container.py` unless another module is named.
    [ADR](../../adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)). Less free memory than
    the limit, or no engine, is a gap row written by `declared`.
 3. **Registry and sweep.** `running` and `hold` put every name on the run's registry entry before creation. `sweep`
-   removes what the entries of ended processes name on this engine; a removal that fails stays on record.
+   removes what the entries of ended processes name on this engine; a removal that fails stays on record. The entry
+   also names the run's temporary folder, where the copy and the logs not yet checked are. `sweep` removes it for an
+   ended process whatever the engine, and only by a name with Daodan's prefix directly in the temporary folder, never
+   a path and never through a link.
+
+   **Example.** The person stops the shop's analysis while its tests print. The process is killed and its folder
+   `daodan-copy-…`, with the log not yet checked, stays in the temporary folder. The next analysis finds the entry,
+   sees that the process is gone and removes the folder before it starts.
 4. **Copy** (`copy_perimeter`, `carried`). A tar of the files the snapshot perimeter walks and the files Git tracks,
    with Git's executable bit. No file is left out for its name or content
    ([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)). What Git
@@ -440,7 +447,7 @@ Each case ends every container run in `container.Gap` with its cause and remedy,
 | No `create` passes a proxy variable, so nothing overrides one that a proxy configuration of the engine's own command line would add | low | `phase`, `start_pod`, `start_services` | Pass empty proxy variables to every `create` | No |
 | Gradle, Maven, uv, Poetry, pip and dotnet restores execute build logic; only Node restores turn scripts off | low | `preparation.RESTORES` | None | Yes ([ADR][perimeter]) |
 | The proxy's log is uncapped | low | `attached`, `start_proxy` | Cap the log | Yes ([ADR][perimeter]) |
-| A killed Daodan leaves its containers and proxy until the next run's `sweep`; a started service has no time limit | low | `sweep`, `start_services` | Run `sweep` at App start | No |
+| A killed Daodan leaves its containers, its proxy and its temporary folder until the next run's `sweep` (a run killed with another temporary folder set leaves the folder); a started service has no time limit | low | `sweep`, `start_services` | Run `sweep` at App start | No |
 | An open host that cannot be resolved or reached gives `502`, or over TLS a closed connection, without an event | low | `egress.requests`; `EgressProxy._open`, `fetch` | Record these failures separately from denials | No |
 | Client headers other than hop-by-hop ones and `Host` are forwarded to an `apt` archive | low | `EgressProxy.fetch` | Forward a fixed set of headers | Yes ([ADR][perimeter]) |
 | A run that fails with `OSError` or `RuntimeError` appends no row for the failure; `declared` writes its cause unmasked | low | `run_once`, `declared` | Append a row and mask the cause | No |

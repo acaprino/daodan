@@ -23,12 +23,19 @@ December 2026: always and only one file, with a password the user chooses.
   and refuses a file that was changed. Both are of the library `cryptography` (`daodan/core/sealing.py`, which also protects
   [a copy of a `.daodan`](2026-12-24-protect-a-saved-copy-of-the-project-file-with-a-password.md)).
 - **The same values on another computer.** The person copies the file and types the same password. The values of a
-  repository are found by its name (`owner/name`), so they serve its checkout there too.
+  repository are found by its name (`owner/name`, in lower case however the address was written), so they serve its
+  checkout there too.
 - **Nothing is written without the password.** A person who gives a value and chooses no password uses it for that analysis
   alone, in its memory. The App keeps no value and no file until the vault is open.
 - **A lost password.** The person starts again from an empty vault. The old file stays beside it, with a name that ends in
   `.old`, and opens again if the password is found and the file goes back to its place.
 - **The files in the clear go.** What they held moves into the vault the first time it opens, and they are deleted.
+  Of several checkouts of one repository the value of the checkout written last moves. A value the vault already has
+  stays, unless the plain file was written after the vault. The
+  [reference](../reference/configuration.md#the-vault) has an example.
+- **A write never loses the file.** Each write is flushed to the disk before it takes the file's place, and waits for a
+  program that holds the file open. A file that cannot be read at the moment of a write is an error, never an empty vault
+  written over it.
 
 The API key of a model engine stays where it was, in the
 [vault of the operating system](../reference/configuration.md#the-deposit-of-secrets).

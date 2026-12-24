@@ -278,6 +278,18 @@ def test_a_value_the_person_chose_to_supply_is_incomplete_until_it_is_written(tm
     assert row["recipe"]["variables"] == [{"name": "DB_PASSWORD", "source": "user", "has_value": True}]
 
 
+def test_a_login_the_vault_does_not_give_stops_no_start_and_one_it_gives_is_delivered(tmp_path):
+    project = write(tmp_path / "proj", {"package.json": "{}"})
+    record = {"starts": [start(".", "start", port=3000)]}
+    login = [{**private("")[0], "env": dict.fromkeys(recipe.LOGIN, "user")}]
+    assert "user_vars" not in recipe.Needs(record, project, login).of(record["starts"][0])
+    assert "value_missing" not in [kind for kind, _ in reasons(described(record, project, choices=login))]
+    seen = explored(tmp_path, record, done(state="ready"), project=project, choices=login)
+    assert [one["state"] for one in seen["apps"]] == ["ready"]  # explored as a visitor
+    commands.set_env_values(str(project), [{"kind": "starts", "root": ".", "values": dict.fromkeys(recipe.LOGIN, SECRET)}])
+    assert recipe.Needs(record, project, login).of(record["starts"][0])["user_vars"] == [(".", name) for name in sorted(recipe.LOGIN)]
+
+
 def test_private_settings_of_another_command_are_incomplete(tmp_path):
     project = write(tmp_path / "proj", {"package.json": "{}"})
     changed = [{**private("DB_PASSWORD")[0], "argv": ["npm", "run", "old"]}]
