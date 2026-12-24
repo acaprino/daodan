@@ -61,6 +61,7 @@ ANSWER_DIR = "/tmp/daodan-answers"
 ASK_ENV = "DAODAN_ASK"
 
 MARK_REFUSED = "@@daodan-refused "
+MARK_UNREACHED = "@@daodan-unreached "
 MARK_ASKED = "@@daodan-asked "
 MARK_GONE = "@@daodan-gone "
 MARK_FULL = "@@daodan-full"
@@ -398,7 +399,7 @@ def write_answer_tar(
 
 
 def parse_events(log: str, mark: str = MARK_REFUSED) -> list[dict[str, str]]:
-    """Extract deduplicated `{host, port}` events prefixed by `mark` (`MARK_REFUSED`, `MARK_ASKED`, `MARK_GONE`)."""
+    """Extract deduplicated `{host, port}` events prefixed by `mark` (`MARK_REFUSED`, `MARK_UNREACHED`, `MARK_ASKED`, `MARK_GONE`)."""
     found: list[dict[str, str]] = []
     seen: set[tuple[str, str]] = set()
     for line in log.splitlines():
@@ -684,9 +685,10 @@ class EgressProxy:
         except (OSError, ValueError):
             return ""
 
-    def hold(self, client: socket.socket, host: str, port: str) -> bool | None:
-        """Hold a connection to an unapproved host until answered (`True` allow, `False` deny, `None` client left).
-        Nothing has been sent on for it: its client waits for the first answer of its own protocol."""
+    def hold(self, client: socket.socket, host: str, port: str, refused: bytes = b"") -> bool | None:
+        """Hold a connection to an unapproved host until answered (`True` allow, `False` deny, `None` client left or
+        shed when half the gateway already waits). Nothing has been sent on for it: its client waits for the first
+        answer of its own protocol."""
         said = self.answer_for(host)
         if said not in ("allow", "deny"):
             self._emit_event(MARK_ASKED, host, port)
@@ -696,7 +698,12 @@ class EgressProxy:
         if not room:  # half the gateway waits already: the rest stays for the hosts that are open. Asked, not waited for
             if said not in ("allow", "deny"):
                 self._emit_event(MARK_GONE, host, port)
-                return False
+                try:
+                    client.sendall(refused)
+                except OSError:
+                    pass
+                client.close()
+                return None
             return said == "allow"
         try:
             return self._wait(client, host, port, said)
@@ -724,7 +731,7 @@ class EgressProxy:
             return None
         return said == "allow"
 
-    def admit(self, client: socket.socket, host: str, port: str) -> bool | None:
+    def admit(self, client: socket.socket, host: str, port: str, refused: bytes = b"") -> bool | None:
         """Whether `host` is open to `client` (`None`: the client left while a person decided). A host nobody allowed
         waits for the answer where one can come (`ask_dir`); the asking container's own name never does, since no
         answer could open it."""
@@ -732,14 +739,16 @@ class EgressProxy:
             return True
         if not self.ask_dir or is_loopback(host):
             return False
-        return self.hold(client, host, port)
+        return self.hold(client, host, port, refused)
 
-    def refuse(self, client: socket.socket, host: str, port: str, answer: bytes = HTTP.refused) -> None:
-        """Log a refused connection without resolving its host name, tell the client in its protocol, and close. The
-        log names a host and a port number or nothing: what a client wrote in their place can be a credential."""
+    def refuse(self, client: socket.socket, host: str, port: str, answer: bytes = HTTP.refused,
+               *, mark: str = MARK_REFUSED) -> None:
+        """Log a refused (or unreachable) connection without resolving its host name, tell the client in its protocol,
+        and close. The log names a host and a port number or nothing: what a client wrote in their place can be a
+        credential."""
         _, canonical, valid = _parse_host_entry(host) if len(host) <= 255 else (False, "", False)
         named = valid and (not port or (port.isascii() and port.isdecimal() and len(port) <= 5))
-        self._emit_event(MARK_REFUSED, canonical if named else "", port if named else "")
+        self._emit_event(mark, canonical if named else "", port if named else "")
         try:
             client.sendall(answer)
         except OSError:
@@ -776,8 +785,7 @@ class EgressProxy:
         try:
             upstream = connect_public(host, HTTP_PORT)
         except OSError:
-            client.sendall(b"HTTP/1.1 502 Bad Gateway\r\n\r\n")
-            client.close()
+            self.refuse(client, host, str(HTTP_PORT), HTTP.failed, mark=MARK_UNREACHED)
             return
         if upstream is None:
             self.refuse(client, host, str(HTTP_PORT))
@@ -810,13 +818,13 @@ class EgressProxy:
         """Relay `client` to `host`, with what it has `sent`, once the host is open to it (`admit`), and tell it the
         rest in its own protocol (`answers`)."""
         _, canonical, valid = _parse_host_entry(host) if len(host) <= 255 else (False, "", False)
-        opened = self.admit(client, canonical, str(port)) if valid else False
+        opened = self.admit(client, canonical, str(port), answers.refused) if valid else False
         if opened is None:
             return
         try:
             upstream = connect_public(canonical, port) if opened else None
-        except OSError:  # open, and not reached: said to the client and in the log, as a refusal is
-            self.refuse(client, host, str(port), answers.failed)
+        except OSError:  # open, and not reached: said to the client and in the log, distinct from a policy refusal
+            self.refuse(client, host, str(port), answers.failed, mark=MARK_UNREACHED)
             return
         if upstream is None:  # closed, or a name that leads to no public address
             self.refuse(client, host, str(port), answers.refused)

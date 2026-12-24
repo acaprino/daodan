@@ -1048,8 +1048,7 @@ def egress_state(record: dict) -> dict:
     """What `egress.decide` says now of each host the record's sources asked about (the hosts its `approval_required`
     and `host_denied` gaps name): "ask", "allow" or "deny". The record keeps it when written (`egress`, its fingerprint
     of the answers)."""
-    hosts = sorted({("http://" + row["host"] if str(row["port"]) == "80" else row["host"])
-                    for gap in _told(record) for row in _approval_requests(gap)})
+    hosts = sorted({row["host"] for gap in _told(record) for row in _approval_requests(gap)})
     root = (record.get("binding") or {}).get("root")
     if not hosts or not root:
         return {}
@@ -1092,8 +1091,7 @@ def ask_again(record: dict) -> None:
             continue
         by_tool: dict[str, list[dict]] = {}
         for row in _approval_requests(gap):
-            origin = "http://" + row["host"] if str(row["port"]) == "80" else row["host"]
-            if egress.decide(origin, project, state, said) == "ask":
+            if egress.decide(row["host"], project, state, said) == "ask":
                 tool = row.get("tool") or (tools.get(gap.get("source")) or [""])[0]
                 by_tool.setdefault(tool, []).append({"host": row["host"], "port": row["port"]})
         for tool, requests in by_tool.items():
