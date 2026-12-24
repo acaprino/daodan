@@ -1054,7 +1054,12 @@ try {
     const vault = { state: 'locked', cause: null, path: '/home/ada/.cache/daodan/secrets.daodan-vault', plain: false }, path = '/home/ada/shop.daodan', sent = [];
     const phone = await opened(browser, { width: 390 });
     await phone.addInitScript(stream, { ...fresh, vault, locked_file: 'shop.daodan' });
-    await phone.route('**/api/app/project/upload*', route => route.fulfill({ json: { project: null, repository: null, state: { ...file, locked_file: 'altro.daodan' } } }));
+    const chosen = { ...file, locked_file: 'altro.daodan' };
+    await phone.route('**/api/app/project/upload*', async route => {
+      await phone.evaluate(state => window.setServerState(state), chosen);  // the App's stream says it before the answer does
+      await phone.waitForTimeout(100);
+      return route.fulfill({ json: { project: null, repository: null, state: chosen } });
+    });
     await phone.route(/\/api\/app\/project\/(unlock|save)/, route => {
       const body = route.request().postDataJSON();
       sent.push(body);
@@ -1101,9 +1106,15 @@ try {
     await phone.keyboard.press('Control+k');
     await phone.getByRole('option', { name: 'Apri un file .daodan…' }).first().click();
     await dialog('Apri un file .daodan').locator('input[type="file"]').setInputFiles({ name: 'altro.daodan', mimeType: 'application/octet-stream', buffer: Buffer.from('chiuso') });
-    await locked.getByText(/^Per aprire altro.daodan serve la password/).waitFor();
+    await dialog('Apri un file .daodan').waitFor({ state: 'detached' });
     await onField(locked, 'Password');
+    await locked.getByText(/^Per aprire altro.daodan serve la password/).waitFor();
+    await phone.keyboard.press('Control+k');
+    await phone.getByRole('option', { name: 'Apri un file .daodan…' }).first().click();
+    await dialog('Apri un file .daodan').locator('button:focus').waitFor();
     assert.equal(await phone.getByRole('dialog').count(), 1);
+    await phone.keyboard.press('Escape');
+    await onField(locked, 'Password');  // no other file chosen: this one still waits
     await locked.getByRole('button', { name: 'Annulla', exact: true }).click();
     await locked.waitFor({ state: 'hidden' });
     await phone.locator('main:focus').waitFor();

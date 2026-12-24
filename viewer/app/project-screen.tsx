@@ -446,9 +446,10 @@ function UnlockForm() {
 }
 
 // A file received that a password protects: it stays closed until the password arrives, and what is on the screen stays as it is.
-// After the window of the vault, where both ask as the page opens.
+// One window at a time, since one opened over another closes with it: after the vault's, where both ask as the page opens, and after the one
+// the file was chosen in, which the App's stream can outrun.
 export function LockedFile() {
-  const file = useModelSlice(s => s.server?.locked_file ?? null), first = useModelSlice(s => s.vaultView !== null);
+  const file = useModelSlice(s => s.server?.locked_file ?? null), first = useModelSlice(s => s.vaultView !== null || s.projectDialog !== null);
   const busy = useModelSlice(s => s.projectBusy) === 'unlock';
   return <Dialog open={file !== null && !first} onOpenChange={open => { if (!open && !busy) model.leaveFile(); }} title="Il file è protetto da una password"
     onCloseAutoFocus={event => { if (!first) { event.preventDefault(); focusContent(); } }}
