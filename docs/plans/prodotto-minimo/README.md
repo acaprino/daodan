@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**24 dicembre 2026 · giro 111.** Sono chiuse 58 attività principali su 60. Le sette sotto-attività di D03.2 si contano a parte.
+**24 dicembre 2026 · giro 112.** Sono chiuse 58 attività principali su 60. Le sette sotto-attività di D03.2 si contano a parte.
 [W0 è chiusa](../../../benchmarks/minimum-product/w0.md) con quattro verifiche sulla 0.0.7.
 Nella finestra Windows un solo nuovo server recupera la mappa. Le sei viste si aprono prima e dopo il riavvio.
 Restano D28.3 (semplificazione) e D28.5 (rilascio del prodotto minimo) in W5.
@@ -106,6 +106,13 @@ distingue l’avvio di Healthchecks dalla preparazione della suite. Fuori dal pi
 recupera gli argomenti di build di Full Stack FastAPI e Pocket ID. I conteggi degli avvii restano invariati.
 Su [Flower](../../../benchmarks/minimum-product/pilot.md#a-ready-service-with-no-suite-in-the-plan)
 l’immagine risponde HTTP 200. Nel piano manca la suite dichiarata in CI e in tox.
+
+**W3 · 24 dicembre · pilota ripetuto, cancello ancora aperto.** Nella [nuova corsa](../../../benchmarks/minimum-product/pilot.md#pilot-on-24-december-2026)
+passano tre obiettivi di test su 15, uno in meno, e resta un avvio verificato su sei.
+Il server di LLDAP parte con il sottocomando del suo servizio systemd e si ferma perché manca il segreto JWT.
+La build della sua immagine supera i download con `wget` e si ferma dopo, dal codice di uscita alle chiavi di `gpg`.
+Per due modifiche precedenti la suite del terminale di Alacritty esce dal piano e quella del backend di Paperless non parte.
+Il registratore dei test ignora la versione di Python che Paperless dichiara e prende la 3.15.3: è da correggere.
 
 D10.2 è completata con le [prove su Windows](../../../benchmarks/minimum-product/isolation.md#d102-results-on-windows).
 D07.4 si chiude con un [avvio recuperato ma non verificato](../../../benchmarks/minimum-product/pilot.md#the-recovered-start), l’interfaccia di Paperless, per decisione del proprietario. Il [confronto delle quattro prove](../../../benchmarks/minimum-product/pilot.md#d074--independent-comparison-of-the-saved-starts)

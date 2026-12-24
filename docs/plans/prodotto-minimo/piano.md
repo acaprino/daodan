@@ -3289,6 +3289,14 @@ inclusi i riferimenti spostati e la lettura delle schede con risposte simulate.
 La [prova con Janura](https://modal.com/apps/alfio-caprino/main/ap-Va5jeeFzqh8TDmeRH4xzwG) conserva la suite
 di un progetto minimo. I conteggi dei cinque progetti restano quelli del giro 106.
 
+**Controllo del 24 dicembre, giro 112.** Nel [pilota automatico su `6b2966fe0`](../../../benchmarks/minimum-product/pilot.md#pilot-on-24-december-2026)
+passano tre obiettivi di test su 15, uno in meno del giro 106. Restano un avvio verificato e quattro osservati su sei.
+Il server di LLDAP supera il messaggio d’uso con il sottocomando del suo servizio systemd e si ferma perché manca il
+segreto JWT. Nella build della sua immagine il proxy non rifiuta più nulla. Si perdono due suite per modifiche precedenti.
+Quella del terminale di Alacritty esce dal piano, perché la CI la lancia solo su Windows e macOS. Quella del backend
+di Paperless non parte: dove uv sceglie l’interprete, il registratore dei test ignora la versione di Python dichiarata.
+W3 resta aperta.
+
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
 
 **File da avere davanti** (esistono su `develop`):

@@ -50,7 +50,7 @@ Files outside the 17 languages:
 - The [format register](../../daodan/formats/data/file-formats.json) also names Dart (`.dart`), Elixir (`.ex`, `.exs`),
   PHP (`.php`), Ruby (`.rb`), Swift (`.swift`) and Python window scripts (`.pyw`) for stack detection.
   An entry in `stack_sources` alone supplies no step 2 symbols.
-- The 47 `documents` extensions (configuration, build and text files) are recorded without symbols.
+- The 50 `documents` extensions (configuration, build and text files) are recorded without symbols.
 
 ### What step 2 extracts
 

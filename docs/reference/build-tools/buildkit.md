@@ -148,7 +148,10 @@ runs with Daodan's unprivileged flags.
   them, and the module is `not_verified`.
 - **`tests_failed`, `tests_not_started`** (stage a CI names). A `RUN` of the stage failed, at its line; or the
   build could not start. The stage runs with no recorder: it gives an outcome and no observed call.
-- **Egress.** Base image registries and the hosts a build reaches go through the run's proxy and its approvals.
+- **Egress.** Base image registries and the hosts a build reaches go through the run's proxy and its approvals. A
+  `RUN` that downloads an `https` address with the `wget` of Alpine works on the same approvals. One whose program
+  ignores the proxy variables, such as `gpg --recv-keys`, has no network and fails at its line
+  ([example](../../architecture/services/container-and-egress.md#forwarding-rules)).
 
 ### CPU and memory
 

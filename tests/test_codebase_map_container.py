@@ -30,9 +30,12 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
 from daodan.core import container  # noqa: E402
 from daodan.core import egress  # noqa: E402
+from daodan.core import egress_proxy  # noqa: E402
 from daodan.core import secret_mask  # noqa: E402
 
 RESOLVE = egress.resolve  # the real lookup: the tests replace it with none
+PROXY = egress_proxy.container_exec_command()[2]  # as its container gets it: Windows takes no command line as long as
+# the source
 
 FAKE_CLI = r'''
 import io, json, shutil, sys, tarfile, time
@@ -1439,7 +1442,7 @@ class FakeEngineTest(unittest.TestCase):
             self.assertNotIn(host, hosts)  # generic hosts and the azureedge ones ask (owner, 27 November 2026)
 
     def test_proxy_refuses_every_host_outside_the_registries(self):
-        server = subprocess.Popen([sys.executable, "-I", "-c", container.PROXY_SCRIPT, "0", "registry.npmjs.org",
+        server = subprocess.Popen([sys.executable, "-I", "-c", PROXY, "0", "registry.npmjs.org",
                                    "localhost"], stdout=subprocess.PIPE, text=True)
         self.addCleanup(server.wait)
         self.addCleanup(server.kill)
@@ -1473,19 +1476,20 @@ class FakeEngineTest(unittest.TestCase):
         self.assertTrue(ask(b"CONNECT [::1]:443 HTTP/1.1\r\n\r\n").startswith(b"HTTP/1.1 403"))
         self.assertTrue(ask(b"GET http://[::1:80/x HTTP/1.1\r\n\r\n").startswith(b"HTTP/1.1 403"))  # not a URL
         self.assertTrue(ask(b"BREW\r\n\r\n").startswith(b"HTTP/1.1 403"))
-        # each refusal is one line of the log, the host and port as asked and none resolved by the proxy
+        # each refusal is one line of the log, the host and port as asked and none resolved by the proxy; what is not a
+        # URL names no host, and the rest of it can hold a secret
         lines = [json.loads(server.stdout.readline().split(" ", 1)[1]) for _ in range(8)]
         self.assertEqual(lines, [
             {"host": "example.com", "port": "443"}, {"host": "registry.npmjs.org", "port": "80"},
             {"host": "registry.npmjs.org", "port": "80"}, {"host": "169.254.169.254", "port": "443"},
             {"host": "10.0.0.1", "port": "8080"}, {"host": "[::1]", "port": "443"},
-            {"host": "http://[::1:80/x", "port": ""}, {"host": "", "port": "80"}])
+            {"host": "", "port": ""}, {"host": "", "port": "80"}])
 
     def test_a_connection_the_proxy_has_no_thread_for_is_said(self):
         """Closed as before, and said: a build that opens more connections than the proxy holds sees them reset
         (Gradle then leaves the repository out for the whole build: `https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/gradle-restore`)."""
         none = "import threading\ndef start(self):\n    raise RuntimeError\nthreading.Thread.start = start\n"
-        server = subprocess.Popen([sys.executable, "-I", "-c", none + container.PROXY_SCRIPT, "0"],
+        server = subprocess.Popen([sys.executable, "-I", "-c", none + PROXY, "0"],
                                   stdout=subprocess.PIPE, text=True)
         self.addCleanup(server.wait)
         self.addCleanup(server.kill)
@@ -1524,7 +1528,7 @@ class FakeEngineTest(unittest.TestCase):
         folder = self.scratch / "answers"
         folder.mkdir()
         named = lambda host: folder / hashlib.sha256(host.encode("utf-8")).hexdigest()  # noqa: E731
-        server = subprocess.Popen([sys.executable, "-I", "-c", container.PROXY_SCRIPT, "0", "registry.npmjs.org"],
+        server = subprocess.Popen([sys.executable, "-I", "-c", PROXY, "0", "registry.npmjs.org"],
                                   stdout=subprocess.PIPE, text=True, env={**os.environ, "DAODAN_ASK": str(folder)})
         self.addCleanup(server.wait)
         self.addCleanup(server.kill)
@@ -1737,7 +1741,7 @@ class FakeEngineTest(unittest.TestCase):
         threading.Thread(target=archive.serve_forever, daemon=True).start()
         self.addCleanup(archive.server_close)
         self.addCleanup(archive.shutdown)
-        server = subprocess.Popen([sys.executable, "-I", "-c", container.PROXY_SCRIPT, "0", "registry.npmjs.org",
+        server = subprocess.Popen([sys.executable, "-I", "-c", PROXY, "0", "registry.npmjs.org",
                                    "http://127.0.0.1"], stdout=subprocess.PIPE, text=True)
         self.addCleanup(server.wait)
         self.addCleanup(server.kill)
@@ -2359,7 +2363,7 @@ def test_on_modal_the_proxy_opens_an_allowed_host_at_the_global_address_it_resol
     """`T3.A`: the proxy resolves an allowed host, checks the address and connects to it: a TLS handshake through
     the tunnel reaches the registry under its own name."""
     import ssl
-    server = subprocess.Popen([sys.executable, "-I", "-c", container.PROXY_SCRIPT, "0", "registry.npmjs.org"],
+    server = subprocess.Popen([sys.executable, "-I", "-c", PROXY, "0", "registry.npmjs.org"],
                               stdout=subprocess.PIPE, text=True)
     try:
         port = int(server.stdout.readline().split()[1])
@@ -2378,7 +2382,7 @@ def test_on_modal_the_proxy_opens_an_allowed_host_at_the_global_address_it_resol
 def test_on_modal_apt_updates_and_downloads_from_debian_s_plain_http_archive_through_the_proxy(tmp_path):
     """Debian's own apt, its sources plain HTTP as the image names them, through the proxy with deb.debian.org given
     as `http://deb.debian.org`: the signed indexes and a package come, and the proxy refuses nothing apt asks."""
-    server = subprocess.Popen([sys.executable, "-I", "-c", container.PROXY_SCRIPT, "0", "http://deb.debian.org"],
+    server = subprocess.Popen([sys.executable, "-I", "-c", PROXY, "0", "http://deb.debian.org"],
                               stdout=subprocess.PIPE, text=True)
     try:
         port = int(server.stdout.readline().split()[1])
@@ -2407,7 +2411,7 @@ def test_on_modal_the_git_recipe_installs_from_debian_s_archive_through_a_proxy_
     from daodan.core import preparation
     hosts = preparation.NEEDS["git"]["hosts"]
     assert all(egress.decide(host, "/work/p", egress.load("/work/p")) == "allow" for host in hosts)
-    server = subprocess.Popen([sys.executable, "-I", "-c", container.PROXY_SCRIPT, "0", *hosts],
+    server = subprocess.Popen([sys.executable, "-I", "-c", PROXY, "0", *hosts],
                               stdout=subprocess.PIPE, text=True)
     try:
         port = int(server.stdout.readline().split()[1])
@@ -2606,6 +2610,7 @@ class RealEngineSmokeTest(unittest.TestCase):
         digest = tree_digest(project)
         script = ("mkdir -p /out; "
                   "if wget -q -T 3 -O /dev/null http://example.com; then echo open; else echo refused; fi > /out/network.txt; "
+                  "wget -q -T 30 -O /out/page.html https://pypi.org/simple/pip/; "
                   "echo changed > /work/package.json && cat /work/package.json > /out/write.txt; "
                   "ls /work > /out/listing.txt")
         started = time.monotonic()
@@ -2614,6 +2619,7 @@ class RealEngineSmokeTest(unittest.TestCase):
         print(json.dumps({"engine": engine.name, "seconds": round(time.monotonic() - started, 1), **result}))
         self.assertEqual(result["state"], "done", result)
         self.assertEqual((scratch / "out" / "out" / "network.txt").read_text().strip(), "refused")
+        self.assertIn(".whl", (scratch / "out" / "out" / "page.html").read_text())  # BusyBox's wget opens no tunnel
         self.assertEqual((scratch / "out" / "out" / "write.txt").read_text().strip(), "changed")
         self.assertEqual((scratch / "out" / "out" / "listing.txt").read_text().split(), ["package.json", "src"])
         self.assertEqual(tree_digest(project), digest)

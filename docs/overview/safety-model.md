@@ -101,9 +101,11 @@ contacts advisory providers. An installed package does not establish that the pr
 ## Network
 
 Every phase that runs project code sits on an internal network whose only way out is Daodan's egress proxy
-([ADR](../adr/2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md)). The proxy opens TLS tunnels on port 443 to
-allowed hosts, and only when the host resolves to a public address, so a name cannot lead to the local network. A
-refused request gets `403 Forbidden` and its host name is not resolved.
+([ADR](../adr/2026-12-24-use-daodans-own-egress-proxy-and-fetch-for-clients-that-open-no-tunnel.md)). The proxy
+opens TLS tunnels on port 443 to allowed hosts, and only when the host resolves to a public address, so a name cannot
+lead to the local network. For a program that opens no tunnel, such as the `wget` of Alpine, it makes the download
+itself, from the same hosts: the file passes through it in clear, and it keeps none of it. A refused request gets
+`403 Forbidden` and its host name is not resolved.
 
 **Example.** A test calls `192.168.1.10`, a printer in your office. The proxy connects only to public addresses, so
 the test does not reach the printer. Even if you allow that address, it stays closed.

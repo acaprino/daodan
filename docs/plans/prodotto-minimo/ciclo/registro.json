@@ -3134,7 +3134,9 @@
     "daodan/core/premap/dockerfile_stages_test.go",
     "benchmarks/minimum-product/results/pilot-2026-12-23-flower.json",
     "examples/flower/commands.json",
-    "tests/test_ai_consolidation.py"
+    "tests/test_ai_consolidation.py",
+    "benchmarks/minimum-product/results/pilot-2026-12-24-base.jsonl",
+    "docs/adr/2026-12-24-start-a-cargo-binary-with-the-subcommand-its-systemd-service-gives.md"
    ],
    "madre": null,
    "storia": [
@@ -3329,6 +3331,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Fuori dal pilota, Flower risponde HTTP 200 senza test nel piano. Il riferimento dichiara la suite in CI e in tox. Manca una seconda conferma del limite di Healthchecks, che ha il test nel piano ma non riesce a eseguirlo con l’immagine. W3 resta aperta."
+    },
+    {
+     "giro": 112,
+     "data": "2026-12-24",
+     "stato": "fatta",
+     "riga": "Pilota automatico sui cinque progetti. Passano 3 obiettivi di test su 15, uno in meno. Resta un avvio verificato e quattro osservati su 6. Il server LLDAP supera il messaggio d’uso e chiede il segreto JWT. Le suite del terminale di Alacritty e del backend di Paperless si perdono per modifiche precedenti. Il registratore dei test ignora la versione di Python dichiarata dove la sceglie uv. W3 resta aperta."
     }
    ]
   },
@@ -7795,6 +7803,17 @@
     "D13.3",
     "D18.2",
     "D18.3"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 112,
+   "data": "2026-12-24",
+   "testa": "6b2966fe038f2eb3400cc6def22eb60a784f18ce",
+   "eseguite": [
+    "D07.4"
    ],
    "chiuse": [],
    "riparazione": false,

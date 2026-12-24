@@ -14,13 +14,16 @@ other one of a lock. A resolved workspace
 also yields Cargo's package graph, including development, build and target-specific edges. Each `bin` target of a
 member is a start, `cargo run --bin <name>` in the member's folder, declared by its source file (Cargo finds a binary by
 its file as often as by a `[[bin]]` table), with `cargo build` as the member's build first (`needs_build`: the start's
-wait for its port is no compile). A direct winit event-loop import in a bin with a matching Cargo dependency
-requests a private display. The window probe establishes whether the program actually displayed a window.
+wait for its port is no compile). Cargo knows no program's arguments: where the project's systemd services start that
+binary with a subcommand, a second start has it, declared by the service (`_service_words`). A direct winit event-loop
+import in a bin with a matching Cargo dependency requests a private display. The window probe establishes whether the
+program actually displayed a window.
 Each workspace's tests are `cargo test` in its root, declared by its manifest, with `--workspace` where it has more
 than one member: Cargo's own command for the tests of every member, the binaries' included.
 """
 from __future__ import annotations
 
+import configparser
 import json
 import posixpath
 from pathlib import PurePosixPath
@@ -30,11 +33,12 @@ from urllib.parse import urlsplit
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 from daodan.core.languages.semantic import rust_attributes, rust_bindings
 from daodan.core.manifest_syntax import tree
+from daodan.core.premap import shell
 from daodan.core.premap.origins import CRATES_INDEX, LOCAL, public, registries, source, stated, whole
 from daodan.core.test_runners import RUST_RUNNER
 
 NAME, VERSION, RANK = "cargo", "1.99.1", "model"  # the Rust release Daodan pins (`resolve_edges.RUST_VERSION`)
-CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v2", "cargo-workspace-roots-v1",
+CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v3", "cargo-workspace-roots-v1",
               "cargo-package-origins-v3")
 ENV = {"CARGO_TERM_COLOR": "never", "RUSTUP_TOOLCHAIN": VERSION, "RUSTUP_AUTO_INSTALL": "0"}
 MODES = (("--locked", "prepare"), ("--no-deps", "execute"))
@@ -113,6 +117,38 @@ def _display(inventory, path: str, dependency: dict | None, gaps: list) -> dict:
     return {"surface": "desktop", "reaches": event} if event else {}
 
 
+def _service_words(inventory) -> dict[str, tuple[str, str]]:
+    """The subcommand a program starts with and the file that gives it, by the program's name: the first word after it
+    in the project's systemd services that can be enabled (`[Install]`) and keep running, where they all give the same.
+    A service that ends (`oneshot`), or that only a timer or another unit starts, is a job. An option, a path, a number,
+    a variable, a specifier or a credential is no subcommand; any other value reads as one. The words after it stay out:
+    they belong to the installed system, and one can be a secret. `systemd-analyze verify` writes the command it parsed
+    only among its debug lines, whose form no page fixes: `configparser` reads the unit and `shell.argv` the two words."""
+    from daodan.core import secret_mask  # its container runner imports this source
+
+    said: dict[str, dict[str, str]] = {}
+    for rel in sorted(rel for rel in inventory.headers if rel.endswith(".service")):
+        unit = configparser.ConfigParser(allow_no_value=True, delimiters=("=",), interpolation=None, strict=False)
+        try:
+            # systemd ignores a line's indentation, and a comment even inside a command that a backslash continues
+            lines = [line.strip() for line in inventory.text(rel).splitlines()]
+            unit.read_string("\n".join(line for line in lines if line[:1] not in ("#", ";")).replace("\\\n", " "))
+            value = unit.get("Service", "ExecStart", fallback="")
+            if not value or unit.get("Service", "Type", fallback="") == "oneshot" or not unit.has_section("Install"):
+                continue
+            line = value.lstrip("@-:+!|")  # systemd's own prefixes
+            program, word, *_ = [*shell.argv(" ".join(line.split(maxsplit=2)[:2])), ""]
+        except configparser.Error:  # no section: the `.service` of another program
+            continue
+        except ValueError:  # not read: it can start any program of the project, with another word
+            return {}
+        # after `@` the next word is the name the program sees, no argument
+        named = "@" not in value.removesuffix(line) and word[:1].isalpha() and word.replace("-", "_").isidentifier()
+        said.setdefault(posixpath.basename(program), {}).setdefault(
+            word if named and not secret_mask.credential("", word) else "", rel)
+    return {program: one for program, words in said.items() if len(words) == 1 for one in words.items() if one[0]}
+
+
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     root = next((r["root"] for r in results if r.get("root")), "/")
 
@@ -130,6 +166,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             by_folder.setdefault(command["cwd"], {})[command["argv"][-1]] = result
     gaps, units, workspaces, toolchains = [], [], [], []
     starts, builds, tests, graphs, statements = [], [], [], [], []
+    service_words = _service_words(context.inventory)
 
     for folder, answers in sorted(by_folder.items(), key=lambda item: (len(PurePosixPath(item[0]).parts), item[0])):
         locked, plain = answers.get("--locked"), answers.get("--no-deps")
@@ -205,9 +242,15 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             bins = [t for t in targets if t["kind"] == "bin"]
             winit = next((dep for dep in package["dependencies"] if dep["name"] == "winit"
                           and not (dep.get("kind") or dep.get("optional") or dep.get("target") or dep.get("path"))), None)
-            starts += [{"root": unit_root, "mode": "run", "runner": "cargo", "argv": ["cargo", "run", "--bin", t["name"]],
-                        "declared_in": t["path"], "port": None, "needs_build": True,
-                        **_display(context.inventory, t["path"], winit, gaps)} for t in bins]
+            for t in bins:
+                start = {"root": unit_root, "mode": "run", "runner": "cargo",
+                         "argv": ["cargo", "run", "--bin", t["name"]],
+                         "declared_in": t["path"], "port": None, "needs_build": True,
+                         **_display(context.inventory, t["path"], winit, gaps)}
+                starts.append(start)
+                if t["name"] in service_words and "surface" not in start:  # a window opens without the service's word
+                    word, place = service_words[t["name"]]
+                    starts.append({**start, "mode": "start", "argv": [*start["argv"], "--", word], "declared_in": place})
             if bins:
                 builds.append({"root": unit_root, "runner": "cargo", "argv": ["cargo", "build"], "declared_in": manifest})
             declared = (tomllib.loads(context.inventory.text(manifest)).get("package", {})

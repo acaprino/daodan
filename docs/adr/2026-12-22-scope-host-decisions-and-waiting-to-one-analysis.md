@@ -40,7 +40,7 @@ A detached analysis must also finish its cleanup when the App closes.
   HTTPS host that the proxy refused. Its gap identifies the proxy. A declaration or a held request
   supplies no such evidence.
 - **Any other host**, declared by the project or assigned by Daodan to a tool included, asks.
-- **In the App** (`DAODAN_ANSWERS=app`, set by `app.main`; `egress.answerable`) the proxy holds the `CONNECT` before
+- **In the App** (`DAODAN_ANSWERS=app`, set by `app.main`; `egress.answerable`) the proxy holds the request before
   TLS (`DAODAN_ASK`, `container.Asked`), the request is pending at once, and the requests drawer
   (`viewer/app/requests-drawer.tsx`) opens without taking focus. Each host has ten minutes from its own first request, so a host
   asked near the end of another's wait has its whole time. When a request has expired and no answer has come for ten
@@ -136,7 +136,7 @@ A detached analysis must also finish its cleanup when the App closes.
 ## Related
 
 - [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
-- [Use Daodan's own zero-dependency egress proxy](2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md)
+- [Use Daodan's own egress proxy, and fetch for clients that open no tunnel](2026-12-24-use-daodans-own-egress-proxy-and-fetch-for-clients-that-open-no-tunnel.md)
 - [Keep network answers as a log in the project's `.daodan`, applied only where the person approved them](2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md)
 - [Open only package registries and toolchain hosts without asking](2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)
 - [Compute the plan on each call and share it across the App, MCP and the CLI](2026-11-25-compute-the-plan-on-each-call-and-share-it-across-surfaces.md)

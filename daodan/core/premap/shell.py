@@ -1,8 +1,9 @@
 """The simple commands of a shell text, read from its syntax tree (tree-sitter bash), never run.
 
 One reader for every shell text the pre-map reads: the scripts of a `package.json`, a GitHub step's `run`, a GitLab
-job's lines, a Makefile's recipe and the shell scripts they run. No official tool gives a shell text's commands
-without running it, and `shlex` splits words, not commands: it knows no `if`, `$(...)`, comment or redirection.
+job's lines, a Makefile's recipe, the shell scripts they run and the command line of a systemd service, whose quotes
+are a shell's. No official tool gives a shell text's commands without running it, and `shlex` splits words, not
+commands: it knows no `if`, `$(...)`, comment or redirection.
 
 `commands(script)` gives each simple command, in the order it is written, as `(assigned, words)`: the variables it
 sets for its program (`NAME=value` before it) and its words from the program on, each as the shell gives it once its
