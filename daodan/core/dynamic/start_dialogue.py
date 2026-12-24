@@ -30,8 +30,8 @@ import unicodedata
 from collections.abc import Callable, Iterable
 
 from daodan.core import commands, dynamic, egress, vault
-from daodan.core.container import LOGIN_PASSWORD, LOGIN_USER, NAMED
-from daodan.core.dynamic import deployment, module_runtime, ui_dialogue
+from daodan.core.container import LOGIN_PASSWORD, LOGIN_USER, NAMED, PLACED
+from daodan.core.dynamic import deployment, module_runtime, runner, ui_dialogue
 from daodan.core.dynamic.recipe import LOGIN, Needs
 from daodan.core.premap import profiles
 
@@ -118,16 +118,19 @@ def missing(needs: Needs, start: dict) -> dict[str, str]:
 def beside(needs: Needs, start: dict) -> list[str]:
     """The CI steps that run beside an image, by the names the list of commands shows. With them the run refuses the
     image's private values (`container.not_isolated`, as `recipe._undeliverable` predicts): nothing is asked of it."""
-    if not start.get("image"):
+    from daodan.core.dynamic import app
+    entry = next(iter(app._picked(needs.record, [{**start, "root": dynamic.slot(start)[0]}]).values()), start)
+    if not entry.get("image"):  # a pick has the words of the start alone: the record says whether it is an image
         return []
-    return [step.get("name") or step["declared_in"] for step in needs.of(start).get("steps") or ()]
+    return [step.get("name") or step["declared_in"] for step in needs.of(entry).get("steps") or ()]
 
 
 def named(text: str, known: Iterable[str], sources: Callable[[], Iterable[str]]) -> list[str]:
     """The variables `text`, a program's output or the names found in it, names: a `known` one, or a word with the
     form of a name (`container.NAMED`) that the project's `sources` hold too. In the order of the text."""
     known = set(known)
-    words = list(dict.fromkeys(re.findall(r"\w+", text)))  # a log line has no grammar
+    # a log line has no grammar; what stands in place of a private value (`container.PLACED`) is no word of the program
+    words = list(dict.fromkeys(re.findall(r"\w+", PLACED.sub(" ", text))))
     asked = {word for word in words if NAMED.fullmatch(word)} - known
     found = set()
     for source in sources() if asked else ():
@@ -275,7 +278,10 @@ def _said(seen: dict, start: dict, kinds: Iterable[str]) -> list[dict]:
 def _stop(needs: Needs, start: dict, seen: dict, settled: set[str], sources) -> tuple[str, list[str]] | None:
     """What a start that stopped printed and, of the names its output has, those not settled; None where there is none.
     The names are those of the lines kept and those the run found above them (`names`: a stack trace ends an output)."""
-    folder, gaps = dynamic.slot(start)[0], _said(seen, start, STOPPED)
+    folder = dynamic.slot(start)[0]
+    # not the gap of a run that stopped whole: its words are Daodan's cause, which names what the person already gave
+    gaps = [gap for gap in _said(seen, start, STOPPED)
+            if not ("root" in gap and str(gap.get("detail")).startswith(runner.stopped_whole(gap["root"])))]
     printed = "\n".join(str(gap.get("detail") or "") for gap in gaps)
     above = " ".join(name for gap in gaps for name in gap.get("names") or ())
     known = (item["name"] for item in needs.variables(folder)["items"])
@@ -285,10 +291,11 @@ def _stop(needs: Needs, start: dict, seen: dict, settled: set[str], sources) -> 
 
 def _of_stop(talk: Talk, start: dict, printed: str, left: list[str], settled: set[str]) -> dict[str, str]:
     """What the person gives a start that stopped, among the names `left` of its output. What the program printed is a
-    message of the conversation, a line each (the runs join its lines with " | ": `runner.tail`, `container.log_end`):
-    under the field of a secret there is room for one sentence."""
-    lines = printed[-1200:].replace(" | ", "\n")
-    talk.say(f"L’avvio di {_place(start)} si è fermato. Il programma ha scritto:\n{lines}")
+    message of the conversation of its own, a line each (the runs join its lines with " | ": `runner.tail`,
+    `container.log_end`): under the field of a secret there is room for one sentence, and the App draws a message of
+    several lines as the program's text, Daodan's sentence with it."""
+    talk.say(f"L’avvio di {_place(start)} si è fermato. Il programma ha scritto:")
+    talk.say(printed[-1200:].replace(" | ", "\n"))
     values = {}
     while left and not talk.silent:
         name = left[0]
@@ -420,16 +427,23 @@ def explore(run: Callable[..., dict], record: dict, picks: list[dict],
                 met = state in module_runtime.STARTED and logins[id(start)] < 2 and walls(seen, start)
                 if not (stop or met) or barred(start):
                     continue
+                folder = dynamic.slot(start)[0]
+                had = set(Needs(record, project, choices).values(folder))
                 if _state() == "locked":
                     opened(talk)  # what the start lacks can be there: its password comes before a value it may hold
-                if own and (held := _held(record, project, choices, [start])) is not choices:
-                    choices = held  # the vault had it: the start runs again without a question
-                    answered.append(start)
+                if own:
+                    choices = _held(record, project, choices, [start])
+                needs = Needs(record, project, choices)
+                if (set(needs.values(folder)) - had) & {name for name, source in (
+                        (needs.choice(folder) or {}).get("env") or {}).items() if source == dynamic.USER_ENV}:
+                    answered.append(start)  # the vault had it: the start runs again without a question
                     continue
                 if stop:
                     values = _of_stop(talk, start, *stop, settled[id(start)])
                 else:
-                    values = _of_login(talk, start, met[0], bool(logins[id(start)]))
+                    # the driver's marks say that the run had a pair, also the one an earlier analysis kept
+                    values = _of_login(talk, start, met[0], bool(logins[id(start)]) or "typed" in met[0]
+                                       or bool(met[0].get("unanswered")))
                     logins[id(start)] += 1 if values else 2  # a slip of the hand has a second try, a refusal none
                 if values:
                     opened(talk)

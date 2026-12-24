@@ -8,7 +8,7 @@ import pytest
 
 from daodan.core import commands, dynamic, egress, sealing, vault
 from daodan.core.container import LOGIN_PASSWORD, LOGIN_USER
-from daodan.core.dynamic import start_dialogue, ui_dialogue
+from daodan.core.dynamic import runner, start_dialogue, ui_dialogue
 
 START = {"kind": "starts", "root": "api", "runner": "npm", "source": "project", "declared_in": "api/package.json#scripts.start",
          "argv": ["npm", "run", "start"]}
@@ -104,8 +104,9 @@ def test_what_the_stopped_program_printed_is_a_message_of_the_chat_with_its_line
         play(person, [stopped("Error: boom | at start (server.js:3:9) | set LC_ALL=C or SHOP_JWT_SECRET"), READY])
     finally:
         SOURCES.pop()
-    assert said(person)[0] == ("L’avvio di api si è fermato. Il programma ha scritto:\nnpm run start in api ended: Error: boom\n"
-                               "at start (server.js:3:9)\nset LC_ALL=C or SHOP_JWT_SECRET")
+    # two messages: the App draws one of several lines as the program's text, and the first sentence is Daodan's
+    assert said(person)[:2] == ["L’avvio di api si è fermato. Il programma ha scritto:",
+                                "npm run start in api ended: Error: boom\nat start (server.js:3:9)\nset LC_ALL=C or SHOP_JWT_SECRET"]
     assert [(kind, context) for kind, _, _, context in person.asked] == [
         ("choice", ""), ("secret", start_dialogue.KEPT), ("choice", "")]
 
@@ -269,6 +270,66 @@ def test_what_the_vault_holds_is_not_given_to_an_image_that_would_be_refused_wit
     commands.set_env_values(person.project, [{"kind": "starts", "root": "api", "values": {"SHOP_REGION": "eu"}}])
     _, _, given = play(person, [READY], None, IMAGE, record)
     assert [names for names, _ in given] == [got] and said(person) == []
+
+
+def test_an_image_beside_a_ci_step_is_known_from_the_record_as_the_analysis_picks_it(person):
+    """The picks of an analysis have the words of the start alone (`dynamic.picked`), never its `image`: the record
+    says that it is one. Nothing is asked of it, and what the vault holds is not given to it, which the run would
+    refuse whole."""
+    record = {**BESIDE_CI, "starts": [IMAGE]}
+    picks = dynamic.picked(dynamic.offered(None, record), None)
+    assert "image" not in picks[0]
+    commands.set_env_values(person.project, [{"kind": "starts", "root": "api", "values": {"SHOP_REGION": "eu"}}])
+    of_image = {**wall(), "apps": [{**IMAGE, "state": "ready", "explored": {}}],
+                "gaps": [{**wall()["gaps"][0], "path": IMAGE["declared_in"], "root": "api"}]}
+    given = []
+
+    def run(picks, choices, again=False):
+        given.append({name for one in choices or () for name in one.get("env") or {}})
+        return of_image
+    start_dialogue.explore(run, record, picks, None, person.project, lambda: SOURCES)  # `play` gives the pick as the record's start
+    assert person.asked == [] and given == [set()]
+    assert ["Generate client" in text for text in said(person)] == [True]
+
+
+def test_a_login_kept_in_a_closed_vault_reaches_the_start_of_a_saved_choice_without_being_asked_again(person):
+    """The person pressed the button of the list, so the choice is saved and names the login. The next day the vault
+    is closed: its password is asked, and the start runs again with the pair it holds."""
+    vault.close()
+    commands.choose(person.project, [{**START}])
+    person.answers = [*PAIR.values(), "long enough", "long enough"]
+    play(person, [wall(), READY], commands.chosen(person.project))
+    vault.close()
+    person.asked, person.answers = [], ["long enough"]
+    _, _, given = play(person, [wall(), READY], commands.chosen(person.project))
+    assert [text for _, text, *_ in person.asked] == ["Password della cassaforte di Daodan"]
+    assert [values for _, values in given] == [{}, PAIR]
+
+
+@pytest.mark.parametrize("marks, sentence, asked", [({"typed": True}, start_dialogue.TYPED, 2),
+                                                    ({"typed": True, "unanswered": True}, start_dialogue.UNANSWERED, 0),
+                                                    ({"typed": False}, start_dialogue.NOT_TYPED, 0)])
+def test_the_marks_of_a_first_run_that_had_the_kept_pair_are_said_as_after_an_answer(person, marks, sentence, asked):
+    """The pair an earlier analysis kept reaches the first run: what the driver says of it counts as it does after an
+    answer of this analysis, so a login that does not answer is not asked again at every analysis."""
+    commands.set_env_values(person.project, [{"kind": "starts", "root": "api", "values": dict(PAIR)}])
+    person.answers = [None]
+    play(person, [wall(**marks)])
+    assert len(person.asked) == min(asked, 1) and sentence in said(person)[0]
+
+
+def test_what_daodan_says_of_a_run_that_stopped_whole_is_not_shown_as_the_program_s_words(person):
+    whole = {"state": "ran", "kept": 0, "apps": [{**START, "state": "not_started"}], "gaps": [
+        {"kind": "app_not_started", "path": START["declared_in"], "root": "api",
+         "detail": runner.stopped_whole("api", "missing selected value for SHOP_JWT_SECRET")}]}
+    _, _, given = play(person, [whole])
+    assert person.asked == [] and said(person) == [] and len(given) == 1
+
+
+def test_what_stands_in_place_of_a_private_value_names_no_variable_to_ask():
+    """`[user:SHOP_REGION]` is Daodan's text, of a variable that has a value: also inside a word of the program."""
+    printed = "bad region que[user:SHOP_REGION] | [.env:DB_URL,user:DB_URL] refused | set SHOP_JWT_SECRET"
+    assert start_dialogue.named(printed, ["DB_URL"], lambda: ["SHOP_REGION SHOP_JWT_SECRET"]) == ["SHOP_JWT_SECRET"]
 
 
 def test_nothing_is_asked_where_nobody_reads_the_chat(person, monkeypatch):

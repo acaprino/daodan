@@ -50,6 +50,7 @@ from daodan.core.analysis_services import Observation, ObservationFailure, Obser
 
 from daodan.core import dynamic
 from daodan.core import preparation, test_runners, versions
+from daodan.core.container import ANSI
 from daodan.core.versions import python_admits as admits
 from daodan.core.dynamic import python_record
 from daodan.core.indexers.python import IMAGE  # the image the Python analyzer runs in
@@ -85,7 +86,6 @@ SUMMARY = re.compile(r"^=*[ \t]*((?:\d{1,10} \w+, )*\d{1,10} \w+) in [\d.]+s\b",
 # Use the runner's complete summary, including skips in the total, never the name of the script.
 UNITTEST = re.compile(r"^Ran ([1-9]\d{0,9}) tests? in \d+\.\d+s\r?\n\r?\n"
                       r"(?:OK|FAILED)(?: \(([^()\r\n]+)\))?\r?$", re.M)
-ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")  # a terminal's colours: pytest's with --color=yes or FORCE_COLOR
 RAN = ("passed", "failed", "xfailed", "xpassed")
 # what the preparation could not install for a run: the project, or its tests' dependencies; then the install's tail
 NOT_INSTALLED = re.compile(r"DAODAN-DYNAMIC (\d+) (not-installed|deps-failed)\n((?:.*\n)*?)DAODAN-DYNAMIC-END")

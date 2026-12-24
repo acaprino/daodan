@@ -404,7 +404,6 @@ RECORD = {
     "type": "object", "required": ["state"],
     "properties": {
         "state": {"type": "string"}, "tail": {"type": "string"}, "detail": {"type": "string"},
-        "names": {"type": "array", "items": {"type": "string"}, "maxItems": 50},
         "address": {"type": ["string", "null"]}, "port": {"type": ["integer", "null"]},
         "port_source": {"type": "string"}, "exit": {"type": ["integer", "null"]}, "signal": {"type": ["string", "null"]},
         "seconds": {"type": "number"}, "stopped": {"type": "string"}, "window": {"type": "object"},
@@ -525,7 +524,9 @@ def outcome(
 ) -> tuple[dict, list[dict]]:
     """Build one process's outcome entry and gaps from its build mark and `app-<n>.json`. `printed` is the end of what
     the container of an image start printed, which its driver does not see, and `named` the names in all of it. The gap
-    of a start that stopped carries the names its whole output has (`names`): the lines kept can be stack frames."""
+    of a start that stopped carries the names its output has (`names`): the lines kept can be stack frames. They are
+    read here, after the host's mask, from the whole output where the run brought it back (`app-<n>.log`) and from the
+    lines kept where it stays in the VM, as it does in a run with the person's values (`app._ordinary_outputs`)."""
     entry = {key: one[key] for key in ("root", "mode", "declared_in")}
     command = f"{command_text(one)} in {one['root']}"
 
@@ -549,7 +550,8 @@ def outcome(
             f"{command}: the driver wrote nothing ({ended}): {tail(read_text(back / f'driver-{number}.log'))}",
         )
     state, log_tail = found.get("state"), found.get("tail") or printed
-    said = {"names": names} if (names := found.get("names") or list(named)) else {}
+    whole = read_text(back / f"app-{number}.log")
+    said = {"names": names} if (names := container.names_in((whole or log_tail).splitlines()) or list(named)) else {}
     if found.get("probe") and not found.get("unverified_listener"):
         entry["probe"] = found["probe"]
     if len(log_tail) > 1000:

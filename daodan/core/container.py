@@ -2436,12 +2436,19 @@ LOG_READ = 200  # the last lines of a container's log that are checked, whatever
 # A log line has no grammar. The usual form of a variable's name in it: capitals, with a low line at least.
 NAMED = re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b")
 NAMES = 50  # the most names kept of one output
+ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")  # a terminal's colours: pytest's with --color=yes or FORCE_COLOR, a log's
+# What `masker` puts in place of a private value, `[user:NAME]` or `[.env:NAME,user:OTHER]`: its names are Daodan's, of
+# variables that have a value. shortcut: a program's own `[word:NAME]` without a space is taken for one and its name
+# is not asked; give the placeholder a form no program prints if that is ever seen.
+PLACED = re.compile(r"\[[^\s\[\],:]+:\w+(?:,[^\s\[\],:]+:\w+)*\]")
 
 
 def names_in(lines: list[str]) -> list[str]:
     """The words of `lines` with the form of a variable's name, once each, the last `NAMES`. A program that stops can
-    name what it lacks above the lines kept of it (a stack trace): the chat asks by these (`start_dialogue.named`)."""
-    return list(dict.fromkeys(NAMED.findall("\n".join(lines))))[-NAMES:]
+    name what it lacks above the lines kept of it (a stack trace): the chat asks by these (`start_dialogue.named`).
+    The lines are read after the host's mask, never before: a part of a private value can have the form of a name.
+    A colour code ends in a letter, which would join the name after it."""
+    return list(dict.fromkeys(NAMED.findall(PLACED.sub(" ", ANSI.sub(" ", "\n".join(lines))))))[-NAMES:]
 
 
 def log_end(run: Callable, box: str, lines: int) -> tuple[str, list[str]]:

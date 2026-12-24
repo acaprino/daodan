@@ -447,10 +447,6 @@ async function stopApp(app, port) {
 // Keep complete lines for Kiri's output check. The reader shortens the checked diagnostic.
 const tail = text => text.replace(COLOR, '').trim().split('\n').slice(-8).map(line => line.trim()).join(' | ');
 
-// The words of the whole output with the form of a variable's name (`container.NAMED`), once each, the last 50: a program
-// that throws ends with stack frames, and the chat asks by what it named above them (`start_dialogue.named`).
-const names = text => [...new Set(text.replace(COLOR, '').match(/\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/g) || [])].slice(-50);
-
 function failureDetail(text) {
   const end = tail(text);
   // Stack frames at the end of a tool log can push its actual error out of the excerpt.
@@ -661,7 +657,7 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
     }
     record.seconds = Math.round((Date.now() - started) / 1000);
     Object.assign(record, external ? { stopped: 'external', left: [] } : await stopApp(app, ready.unverified_listener ? null : record.port),
-      ready.state === 'ready' ? {} : { tail: failureDetail(app.text), names: names(app.text) });
+      ready.state === 'ready' ? {} : { tail: failureDetail(app.text) });
     fs.writeFileSync(`${out}/app-${name}.log`, hide(app.text));
     fs.writeFileSync(`${out}/app-${name}.json`, JSON.stringify(record));
   } finally {
@@ -672,4 +668,4 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
 
 // The app's pipes may outlive its group: the driver ends by itself once it has written its record.
 if (require.main === module) (process.env.DAODAN_SERVE ? serve : run)(process.argv.slice(2)).then(() => process.exit(0), error => { console.error('DRIVER FAILED', error); process.exit(1); });
-module.exports = { startApp, waitReady, stopApp, canConnect, members, tail, names, run, appEnv, PRINTED, makeRecorder, interval, serve, pressWindow, readWindow, WINDOW_BUTTONS };
+module.exports = { startApp, waitReady, stopApp, canConnect, members, tail, run, appEnv, PRINTED, makeRecorder, interval, serve, pressWindow, readWindow, WINDOW_BUTTONS };
