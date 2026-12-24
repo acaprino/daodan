@@ -774,6 +774,21 @@ _LINE = {"type": ["integer", "null"]}
 # What `explore.cjs` writes, as far as the readers of the pages index or iterate it (`observed_entries.candidates`,
 # `_join_control_calls`, `flows`, `visual`). `joined` and `handler_id` are the host's own (`_join_control_calls`):
 # a driver file that carries them is no exploration.
+# The other keys `explore.cjs`, `login_wall.cjs` and a window's presses (`app.cjs`) write, which no reader's check
+# needs. The host's mask leaves them whole in the record, as it does the schema's (`container._driver_names`): a short
+# private value is a part of them (`us` of `status`, `it` of `limits`, `de` of `detail`). `tests/test_ui_arrival.py`
+# fails for a key of the driver that neither they nor the schema name.
+EXPLORATION_WORDS = frozenset((
+    "visits", "origin", "limits", "click", "closed", "declared", "depth", "opened", "presses", "proofs", "render",
+    "revealedPresses", "seconds", "settle", "signIns", "workers",  # the run and its bounds
+    "pressed", "skipped", "failed", "recorded",  # totals
+    "status", "exchanges", "cache", "network", "other_origin", "worker", "count",  # pages, requests and calls
+    "reason", "ref", "left_the_app", "filled", "invalid", "type", "structure", "before", "after", "common", "redrawn",
+    "renamed",  # controls
+    "asks", "marked", "challenge", "refused", "protocol", "host",  # a page's login
+    "detail", "examples", "files", "kinds", "of", "shows", "caps", "missed", "answered", "unmarked", "signed_in",
+    "unverified", "answerable", "user", "typed", "unanswered",  # gaps
+))
 EXPLORATION = {
     "type": "object", "required": ["pages"],
     "properties": {

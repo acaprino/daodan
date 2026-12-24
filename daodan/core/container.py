@@ -1300,8 +1300,8 @@ _DRIVER_RECORD = re.compile(r"(explore|window)-\d+\.json")
 
 
 def _driver_names(name: str) -> frozenset[str] | None:
-    """The key names that the schemas of the driver's record `name` state (`properties`, `required`), None for any
-    other file. They are Daodan's own words, which no program wrote: masked, a short private value (`en` inside
+    """The key names that the schemas of the driver's record `name` state (`properties`, `required`), with the
+    driver's other words (`app.EXPLORATION_WORDS`), None for any other file. They are Daodan's own words, which no program wrote: masked, a short private value (`en` inside
     `occurrence`) leaves no record. `jsonschema` checks a value against a schema and lists no name of one."""
     if not (kind := _DRIVER_RECORD.fullmatch(name)):
         return None
@@ -1318,7 +1318,7 @@ def _driver_names(name: str) -> frozenset[str] | None:
                 pending.extend(part.values())
             else:
                 pending.extend(sub for sub in (part if isinstance(part, list) else [part]) if isinstance(sub, dict))
-    return frozenset(names)
+    return frozenset(names) | (app.EXPLORATION_WORDS if kind[1] == "explore" else frozenset())
 
 
 def _redact(item, hide: Callable[[str], str], named: frozenset[str] | None = None):
