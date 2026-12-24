@@ -283,8 +283,19 @@ IPv4-mapped IPv6 and NAT64 `64:ff9b::/96`. A name that leads to no public addres
    and is given the proxy's address: the same hosts and answers as rule 2, with `200 Connection established` before
    the relay. Nothing of a project is told about it. In a run its one user is Daodan's passive-scan route
    ([ADR][zap]). A `CONNECT` to another port, and any other request there, gets `403`.
-6. **Failures.** A request head over 64 KiB (`HEAD_CAP`) gets `431`. An open host that cannot be reached gets `502`
-   over HTTP or a tunnel, and a closed connection over TLS.
+6. **Failures.** A request head over 64 KiB (`HEAD_CAP`) gets `431`, and a head or a TLS greeting has 30 seconds
+   in all (`HEAD_SECONDS`). An open host that cannot be reached gets `502` over HTTP or a tunnel and the TLS alert
+   `internal_error` over TLS, and the log says it. A proxy with no room answers `503` at ports 80 and 3128 and
+   closes the connection at port 443.
+7. **Waiting and the log.** At most half the proxy's connections wait for a person at once (`hold`): past that, a
+   host nobody decided is asked and refused at once, so the open hosts keep their room. Each event is one line of
+   the log, written once, and no more than `EVENTS` of them. A name with a sign no host name has is neither asked
+   about nor logged.
+
+**Example.** Many waits at once. A test suite of the shop opens 300 connections to `https://hooks.example.org`,
+which nobody decided, while its restore still downloads from `registry.npmjs.org`. The App shows one request for
+the host. The proxy keeps the first connections waiting and refuses the others with the TLS alert, so the restore
+goes on at the same speed.
 
 **Example.** A program that was told nothing. A lifecycle script of the shop's `web` downloads a binary from
 `registry.npmjs.org` with Node's own `fetch`, which reads no proxy setting. The name resolves to the proxy, which
