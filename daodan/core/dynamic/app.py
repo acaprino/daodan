@@ -824,8 +824,31 @@ def _exploration(back: Path, number: int) -> dict | None:
 
     explored = runner.checked_json(back / f"explore-{number}.json", EXPLORATION)
     if explored:
+        # The driver writes these texts whole and the run masks the file: only here are they shortened, so that a
+        # private value is never cut before the mask looks for it.
+        def short(holder, key, limit):
+            value = holder.get(key) if isinstance(holder, dict) else None
+            if isinstance(value, str):
+                holder[key] = value[:limit]
+            elif isinstance(value, list):
+                holder[key] = [one[:limit] if isinstance(one, str) else one for one in value]
+
+        for gap in explored.get("gaps", []):
+            if gap["kind"] == "page_without_controls" and isinstance(gap.get("detail"), str):
+                errors = gap.get("errors")
+                first = errors[0] if isinstance(errors, list) and errors else None
+                for part, limit in ((first, 200), (gap.get("shows"), 300)):  # the two texts the detail quotes
+                    if isinstance(part, str) and len(part) > limit:
+                        gap["detail"] = gap["detail"].replace(part, part[:limit])
+                short(gap, "errors", 200)
+                short(gap, "shows", 300)
         for page in explored["pages"]:
+            short(page, "errors", 200)
+            short(page.get("login"), "challenge", 80)
             for control in observed_entries._walk(page.get("controls", [])):
+                short(control, "reason", 320)
+                for field in control.get("filled") or ():
+                    short(field, "error", 160)
                 for request in control.get("requests", []):
                     status = request.get("status")
                     if "status" in request and status != "unanswered" and not (type(status) is int and 100 <= status <= 599):

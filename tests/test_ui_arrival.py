@@ -1,6 +1,8 @@
 """The active Playwright tab after form submission. Only synthetic pages on loopback."""
 import json
 import os
+import shutil
+import subprocess
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -187,3 +189,52 @@ def test_a_wrong_password_leaves_the_login_to_be_asked_again(tmp_path, mode, kin
     _, gaps = app._explore_extra_outcome(start, 0, {}, tmp_path / "out")  # as the app's outcome has them
     [wall] = start_dialogue.walls({"gaps": gaps}, start)
     assert wall["kinds"] == [kind] and wall["examples"] and "Refresh" not in seen
+
+
+def test_a_text_is_shortened_after_the_host_has_masked_it(tmp_path):
+    """A page's error holds a private value across the length the record keeps of it."""
+    from daodan.core import container
+
+    if not BROWSER.is_dir():
+        pytest.skip("requires Daodan's Playwright and Chromium")
+    value = "-".join(("zq7", "value", "0123456789", "abcdef"))
+    page = ("const http = require('node:http');\nhttp.createServer((req, res) => res.writeHead(200, {'content-type': 'text/html'})"
+            ".end('<button>Go</button><script>throw new Error(\"" + "x" * 180 + " " + value + "\")</script>')).listen(PORT, '127.0.0.1');")
+    explore(tmp_path, BROWSER, {"server.js": page})
+    kept = tmp_path / "out/explore-0.json"
+    kept.write_text(container.masker({".env": {"SHOP_VALUE": value}})(kept.read_text()))  # as a run's copy is masked
+    result = app._exploration(tmp_path / "out", 0)
+    [error] = result["pages"][0]["errors"]
+    assert len(error) <= 200 and error.endswith("SHOP_VALUE]")
+    assert not [size for size in range(4, len(value) + 1) if value[:size] in kept.read_text() + json.dumps(result)]
+
+
+WINDOW = """const { pressWindow, readWindow } = require(process.argv.at(-2)), said = process.argv.at(-1);
+const save = { role: 'push button', name: 'Save', actions: ['click'], path: [0, 0] };
+const recorder = { mark: async () => ({ ok: true, sites: [] }) };
+const ask = async (_args, _limit, reader) => reader === 'window_probe.py' ? { id: '0x1' } : { pressed: false, failed: said };
+const read = async (_args, _limit, reader) => reader === 'window_tk.py' ? { failed: said } : { apps: 1, nodes: 1, controls: [] };
+(async () => console.log(JSON.stringify({ reading: await readWindow(7, read),
+  ...await pressWindow({ controls: [save] }, recorder, { ended: null }, 'Shop', ask, undefined, '0x1') })))();
+"""
+
+
+def test_what_a_window_says_of_a_failure_is_shortened_after_the_host_has_masked_it(tmp_path):
+    """The driver of a window writes a reader's failure and a press's with a private value across the lengths kept."""
+    from daodan.core import container
+    from daodan.core.dynamic import runner
+
+    if not shutil.which("node"):
+        pytest.skip("needs node")
+    value = "-".join(("zq7", "value", "0123456789", "abcdef"))
+    said = "x" * 305 + " " + value + " " + "y" * 55 + " " + value  # the value across 320 and across 400
+    done = subprocess.run(["node", "-e", WINDOW, "--", str(app.DRIVER), said], capture_output=True, text=True, timeout=30,
+                          check=True)
+    mask, found = container.masker({".env": {"SHOP_VALUE": value}}), json.loads(done.stdout.strip().splitlines()[-1])
+    (tmp_path / "window-0.json").write_text(mask(json.dumps(found.pop("reading"))))
+    (tmp_path / "explore-0.json").write_text(mask(json.dumps(found)))
+    reason = app._exploration(tmp_path, 0)["pages"][0]["controls"][0]["reason"]
+    failed = runner.checked_json(tmp_path / "window-0.json", app.WINDOW_READING)["tk_failed"]
+    assert len(reason) == 320 and "[.env:" in reason and failed.count("SHOP_VALUE") == 2
+    kept = "".join(one.read_text() for one in tmp_path.iterdir()) + reason
+    assert not [size for size in range(4, len(value) + 1) if value[:size] in kept]

@@ -74,6 +74,9 @@ const DECLARED = ['a control a press reveals is read after the press and pressed
   'and its failed requests: Chromium can fetch without such an event (a worker updating its own script) and a cache hit ' +
   'inside a worker counts as network, so the counts never establish that every exchange was seen'];
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+// A text of the app or of Playwright is written whole: the host shortens it after its mask (`app._exploration`), and a value cut here
+// would no longer be the one the mask looks for. `FAR` only bounds the file: it is above any message.
+const FAR = 20000;
 
 // Where an app's pages are: its HTTP origin; a window that shows a file, or a scheme of the app's own, has none (`null`): the scheme
 // and the host.
@@ -189,7 +192,7 @@ async function fillForm(page, locator) {
       else if (field.type.startsWith('select')) await target.selectOption(field.options.find(value => value) || { index: 0 }, { timeout: LIMITS.click });
       else await target.fill(field.type === 'number' || field.type === 'range' ? (field.min || '1') : (given.get(field.i) ?? VALUES[field.type] ?? 'test'), { timeout: LIMITS.click });
       filled.push({ type: field.type, name: field.name });
-    } catch (error) { filled.push({ type: field.type, name: field.name, error: hide(String(error.message).split('\n')[0]).slice(0, 160) }); }
+    } catch (error) { filled.push({ type: field.type, name: field.name, error: hide(String(error.message).split('\n')[0]).slice(0, FAR) }); }
   }
   const { submit, invalid } = await locator.evaluate(button => ({
     submit: !!button.form && ['submit', 'image'].includes(button.type),
@@ -763,7 +766,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       (counted ? context : page).on('request', request => sent(request.url()));
       tab.press = watch(page, tab.wall);
       page.on('dialog', dialog => { state.dialogs.push(dialog.type()); dialog.dismiss().catch(() => {}); });
-      page.on('pageerror', error => state.errors.push(hide(error.message).slice(0, 200)));
+      page.on('pageerror', error => state.errors.push(hide(error.message).slice(0, FAR)));
       context.on('page', popup => { if (popup !== page) { state.popups.push(reported(popup.url())); popup.close().catch(() => {}); } });
     };
     tab.load = async url => {
@@ -831,8 +834,9 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       if (login) record.login = login;
       record.errors = main.state.errors.slice(0, 5);
       if (!controls.length) { // nothing to press: say why (its error, what it shows), not a silence
-        const shown = (await main.page.ariaSnapshot().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 300);
-        gaps.push({ kind: 'page_without_controls', path: record.url, errors: record.errors, detail: `${record.url} shows no control to press ` +
+        // `shows` and the first error are parts of the detail: the host shortens them there too
+        const shown = (await main.page.ariaSnapshot().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, FAR);
+        gaps.push({ kind: 'page_without_controls', path: record.url, errors: record.errors, shows: shown, detail: `${record.url} shows no control to press ` +
           `(title "${await main.page.title().catch(() => '')}"): ${record.errors.length ? `its first error: ${record.errors[0]}` : 'no page error'}; ` +
           `it shows: ${shown || 'nothing'}` });
       }
@@ -1009,7 +1013,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
           // Playwright's call log says why a click waited (`<div id=banner> intercepts pointer events`): keep that line too
           const lines = String(error.message).split('\n').map(line => line.trim()).filter(Boolean);
           const why = lines.find(line => /intercepts pointer events|is not visible|outside of the viewport|is not stable|not enabled/.test(line));
-          Object.assign(entry, { state: 'failed', reason: hide(lines[0] + (why ? ` — ${why}` : '')).slice(0, 320) });
+          Object.assign(entry, { state: 'failed', reason: hide(lines[0] + (why ? ` — ${why}` : '')).slice(0, FAR) });
         } finally { if (loaded) tab.count(entry); }
       };
       let active = 0;
@@ -1093,7 +1097,7 @@ async function launched([out, name, cwd, , limit, command], seeds, kind) {
       pilot = await PILOTS[kind](cwd, Number(limit), command);
       Object.assign(record, { state: 'ready', address: pilot.first });
       try { await explore({ address: pilot.first }, out, name, seeds, pilot); }
-      catch (error) { record.between_error = hide(String(error && error.stack || error)).slice(0, 800); }
+      catch (error) { record.between_error = hide(String(error && error.stack || error)).slice(0, FAR); }
     } catch (error) { text = hide(String(error && error.message || error)); }
     if (pilot) await pilot.close().catch(() => {}); // an exploration that threw did not
     Object.assign(record, { seconds: Math.round((Date.now() - started) / 1000), stopped: 'exited', left: pilot ? pilot.left() : [],

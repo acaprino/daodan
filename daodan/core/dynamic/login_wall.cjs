@@ -78,7 +78,7 @@ function observe(page, origin) {
     const request = response.request(), status = response.status();
     if (mainDocument(request)) {
       const challenge = response.headers()['www-authenticate'];
-      seen.document = { status, ...(challenge ? { challenge: challenge.slice(0, 80) } : {}) };
+      seen.document = { status, ...(challenge ? { challenge } : {}) }; // whole: the host shortens it after its mask (`app._exploration`)
     } else if (PAGE_REQUEST.has(request.resourceType()) && (status === 401 || status === 403)) seen.refused.add(asked(request));
   });
   page.on('requestfailed', request => { // a navigation aborts the requests of the page it leaves: not a missing answer
