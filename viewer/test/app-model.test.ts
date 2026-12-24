@@ -5,7 +5,7 @@ import type { Notify } from '@acaprino/sigrid/shell';
 import { commandList, NONE } from '../app/commands.ts';
 import { groupKey } from '../app/egress.ts';
 import { createModel } from '../app/model.ts';
-import type { Command } from '../app/server.ts';
+import type { Command, Host } from '../app/server.ts';
 import { ORPHAN_WRITES } from '../app/snapshot.ts';
 import { DEFAULTS, readKept, STORAGE } from '../app/storage.ts';
 
@@ -38,8 +38,12 @@ function stack() {
   return { notices, notify };
 }
 
-function setup(routes: Record<string, (call: Call) => unknown> = {}, kept?: unknown) {
-  const store: Record<string, string> = kept === undefined ? {} : { [STORAGE]: JSON.stringify(kept) };
+// A storage of the browser, over what it holds.
+const shelf = (store: Record<string, string> = {}) => ({ getItem: (key: string) => store[key] ?? null, setItem: (key: string, value: string) => { store[key] = value; } });
+
+// `browser`: what a test changes of where the page runs: a session it shares with another page, the token of another run of the server.
+function setup(routes: Record<string, (call: Call) => unknown> = {}, kept?: unknown, browser: Partial<Host> = {}) {
+  const store: Record<string, string> = kept === undefined ? {} : { [STORAGE]: JSON.stringify(kept) }, session = shelf();
   const calls: Call[] = [], sources: FakeSource[] = [];
   const { notices, notify } = stack();
   const made = createModel({
@@ -52,7 +56,9 @@ function setup(routes: Record<string, (call: Call) => unknown> = {}, kept?: unkn
       return (typeof found?.json === 'function' ? found : { status: 200, ok: true, json: async () => found }) as Response;
     },
     stream: address => { const source = new FakeSource(address); sources.push(source); return source as never; },
-    storage: () => ({ getItem: key => store[key] ?? null, setItem: (key, value) => { store[key] = value; } }),
+    storage: () => shelf(store),
+    session: () => session,
+    ...browser,
   });
   const model = { ...made, start: () => made.start(notify) };
   return {
@@ -155,7 +161,7 @@ test('what the person looks at is kept, and a storage that refuses it is said on
   model.navigate('engine');
   assert.equal(keptNow().screen, 'engine');
   const blocked = createModel({
-    token: '', fetch: async () => fails(404) as never, stream: () => new FakeSource('') as never, storage: () => { throw new Error('blocked'); },
+    token: '', fetch: async () => fails(404) as never, stream: () => new FakeSource('') as never, storage: () => { throw new Error('blocked'); }, session: () => { throw new Error('blocked'); },
   });
   const { notices, notify } = stack();
   blocked.start(notify);
@@ -1465,4 +1471,117 @@ test('graph refusal regex parses only the trailing quoted group id even when ear
   await turn();
   assert.deepEqual(now().kept.graphOpen, ['keep']);
   assert.equal(now().graphError, '');
+});
+
+// The conversation of an exploration, as the server gives it: where it arrived, and a page of it.
+const talk = (next: number, waiting: string[] = []) => ({ token: 't', next, waiting });
+const secret = { n: 1, at: '', from: 'explorer', kind: 'ask', text: 'Valore?', id: 't-1', state: 'waiting', ask: { kind: 'secret', question: 'Valore?' } };
+
+test('the conversation goes with the run it is of: a file opened after it shows none, even with a reading still to come', async () => {
+  const said = (n: number) => ({ n, at: '', from: 'explorer', kind: 'update', text: `Passo ${n}` });
+  const file = { ...ready, context: { ...context, opened_file: 'sent.daodan', run_id: 'file-1' }, run: null, dialogue: null };
+  let late: (page: unknown) => void = () => undefined;
+  const { model, sources, now } = setup({ '/api/app/dialogue': call => (call.query.get('after') === '0'
+    ? { token: 't', next: 2, messages: [said(1)], asks: [] } : new Promise(resolve => { late = resolve; })) });
+  const texts = () => now().dialogue.messages.map(message => message.text);
+  model.start();
+  sources[0].send('app', { ...ready, dialogue: talk(2) });
+  await turn();
+  assert.deepEqual(texts(), ['Passo 1']);
+  sources[0].send('app', file);
+  assert.deepEqual(texts(), []);
+  sources[0].send('app', { ...ready, dialogue: talk(2) });  // back on the project: read again, from the start
+  await turn();
+  assert.deepEqual(texts(), ['Passo 1']);
+  sources[0].send('app', { ...ready, dialogue: talk(3) });  // more of it is being read as the file opens
+  await turn();
+  sources[0].send('app', file);
+  late({ token: 't', next: 3, messages: [said(2)], asks: [] });
+  await turn();
+  assert.deepEqual(texts(), []);
+});
+
+test('of a file that a password protects, nothing that names its things is written in the storage of the browser', () => {
+  const looked = { graphRoot: 'module:billing', graphSearch: 'billing', graphOpen: ['module:billing'], graphAround: ['module:billing'], graphProfile: 'prod-eu',
+    treeSelected: 'billing', treeOpen: { billing: true }, chosen: { find_entry_points: { path: 'billing' } }, codeFile: 'billing/pay.ts', codeLine: 7,
+    requestsClosed: ['answers [["billing.example","always","ada@pc-of-ada"]]'] };
+  for (const locked of [true, false]) {
+    const { model, sources, now, keptNow } = setup();
+    model.start();
+    sources[0].send('app', { ...none, context: { ...context, opened_file: 'sent.daodan', run_id: 'file-1', protected: locked } });
+    model.keep(looked);
+    model.navigate('graph');  // what says nothing of the file is kept as before
+    assert.deepEqual([now().kept.graphRoot, now().kept.codeLine, keptNow().screen, keptNow().runId], ['module:billing', 7, 'graph', 'file-1']);
+    // A search on the stored text, which has no grammar to read here: every name above holds one of these words.
+    assert.equal(/billing|prod-eu|ada|"codeLine":7/.test(JSON.stringify(keptNow())), !locked);
+  }
+});
+
+test('a second Enter on a secret sends nothing until the conversation has been read again', async () => {
+  const state = (waiting: string[]) => ({ ...ready, dialogue: talk(2, waiting) });
+  let read: (page: unknown) => void = () => undefined;
+  const { model, sources, now, asked } = setup({ '/api/app/dialogue': call => (call.init?.method === 'POST' ? state([])
+    : call.query.get('after') === '0' ? { token: 't', next: 2, messages: [secret], asks: [{ id: 't-1', state: 'waiting' }] } : new Promise(resolve => { read = resolve; })) });
+  const sent = () => asked('/api/app/dialogue').filter(call => call.init?.method === 'POST').length;
+  model.start();
+  sources[0].send('app', state(['t-1']));
+  await turn();
+  const first = model.tellExplorer({ ask: 't-1', value: 'v' });
+  await turn();  // the server has answered, and the conversation is being read
+  assert.deepEqual([await Promise.race([model.tellExplorer({ ask: 't-1', value: 'v' }), turn()]), sent(), now().dialogueBusy], [false, 1, 't-1']);
+  read({ token: 't', next: 2, messages: [], asks: [{ id: 't-1', state: 'answered', answer: '••••' }] });
+  assert.equal(await first, true);
+  assert.deepEqual([now().dialogueBusy, now().dialogue.messages.map(message => message.state)], ['', ['answered']]);
+});
+
+test('while a secret is asked, what is written in the field of the chat is not sent: it would stay readable', async () => {
+  let waits = true;
+  const state = () => ({ ...ready, dialogue: talk(2, waits ? ['t-1'] : []) });
+  const { model, sources, asked, said } = setup({ '/api/app/dialogue': call => (call.init?.method === 'POST' ? state()
+    : { token: 't', next: 2, messages: [secret], asks: [{ id: 't-1', state: waits ? 'waiting' : 'answered' }] }) });
+  const sent = () => asked('/api/app/dialogue').filter(call => call.init?.method === 'POST').map(call => call.body);
+  model.start();
+  sources[0].send('app', state());
+  await turn();
+  assert.equal(await model.tellExplorer({ say: 'scritto nel campo sbagliato' }), false);
+  assert.deepEqual([sent(), said().at(-1)], [[], 'Scrivi il valore nel campo che lo nasconde: qui resterebbe leggibile.']);
+  waits = false;
+  sources[0].send('app', state());
+  await turn();
+  assert.equal(await model.tellExplorer({ say: 'Prova Report' }), true);  // an indication, once nothing hidden is asked
+  assert.deepEqual(sent(), [{ say: 'Prova Report' }]);
+});
+
+test('«Più tardi» lasts for this run of the server: the page loaded again does not ask by itself, and what needs the vault still asks', async () => {
+  const locked = { ...none, vault: vaultIn('locked') }, session = shelf(), sameWindow = { session: () => session };
+  const first = setup({}, undefined, sameWindow);
+  first.model.start();
+  first.sources[0].send('app', locked);
+  assert.equal(first.now().vaultView, 'locked');
+  first.model.hideVault();
+  const again = setup({}, undefined, sameWindow);  // back from the map, or the page read again
+  again.model.start();
+  again.sources[0].send('app', locked);
+  assert.equal(again.now().vaultView, null);
+  again.model.showVault();  // the palette
+  assert.equal(again.now().vaultView, 'locked');
+  const kept = again.model.setStartFile('web', '/keys/public.pem', new File(['x'], 'k.pem'));  // what needs the vault
+  assert.equal(again.now().vaultView, 'locked');
+  again.model.hideVault();
+  assert.equal(await kept, false);
+  const restarted = setup({}, undefined, { ...sameWindow, token: 'segreto'.toUpperCase() });  // another run of the server
+  restarted.model.start();
+  restarted.sources[0].send('app', locked);
+  assert.equal(restarted.now().vaultView, 'locked');
+  // A window that closes because the vault opened puts nothing off.
+  const other = shelf(), otherWindow = { session: () => other };
+  const opened = setup({ '/api/app/vault': () => ({ ...none, vault: vaultIn('open') }) }, undefined, otherWindow);
+  opened.model.start();
+  opened.sources[0].send('app', locked);
+  await opened.model.openVault('una password lunga');
+  assert.deepEqual([opened.now().vaultView, opened.now().server?.vault?.state], [null, 'open']);
+  const shutAgain = setup({}, undefined, otherWindow);
+  shutAgain.model.start();
+  shutAgain.sources[0].send('app', locked);
+  assert.equal(shutAgain.now().vaultView, 'locked');
 });

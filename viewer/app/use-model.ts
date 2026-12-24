@@ -9,6 +9,7 @@ export const model = createModel({
   fetch: (path, init) => window.fetch(path, init),
   stream: address => new window.EventSource(address),
   storage: () => window.localStorage,
+  session: () => window.sessionStorage,
 });
 
 // The whole of it: the component is drawn again at every event.

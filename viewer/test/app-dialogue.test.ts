@@ -55,3 +55,12 @@ test('a secret waits in a field of its own, never in the thread; answered, the t
   const done = chatOf({ token: 't', next: 2, messages: [{ ...ask(1, 'secret', 'answered'), answer: '••••' }] });
   assert.equal(done[0].inquiries?.[0].decision?.text, '••••');
 });
+
+test('what the exploration says on several lines is a turn of its own, with its lines as they are', () => {
+  const printed = 'Il programma ha scritto:\nError: SHOP_JWT_SECRET is not set\n    at boot (server.js:4)';
+  const chat = chatOf({ token: 't', next: 4, messages: [update(1, 'Avvio api'), update(2, printed), update(3, 'Proseguo')] });
+  assert.deepEqual(chat.map(turn => [turn.id, turn.trail?.map(step => step.title), turn.text]),
+    [['run 1', ['Avvio api'], ''], ['2', undefined, `\`\`\`\n${printed}\n\`\`\``], ['run 3', ['Proseguo'], '']]);
+  const marks = 'prima\n```\ndentro\n```';  // no line of the text closes the block it is in
+  assert.equal(chatOf({ token: 't', next: 2, messages: [update(1, marks)] })[0].text, `\`\`\`\`\n${marks}\n\`\`\`\``);
+});

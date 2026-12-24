@@ -442,20 +442,25 @@ function CopyForm({ path, onPath, onDone }: { path: string; onPath: (path: strin
 function UnlockForm() {
   const [refused, setRefused] = useState('');
   const open = async (password: string) => { setRefused(''); setRefused(await model.unlockFile(password)); };
-  return <PasswordForm id={UNLOCK} ask="current" refused={refused} onSend={password => { open(password); }} />;
+  return <PasswordForm id={UNLOCK} ask="current" foreign refused={refused} onSend={password => { open(password); }} />;
 }
 
 // A file received that a password protects: it stays closed until the password arrives, and what is on the screen stays as it is.
 // One window at a time, since one opened over another closes with it: after the vault's, where both ask as the page opens, and after the one
 // the file was chosen in, which the App's stream can outrun.
+// `edited`: Daodan started again with the file open, and the copy that waits is the only one with the changes made since: leaving it
+// deletes them, so only the button that says so does, never Escape or a click outside.
 export function LockedFile() {
   const file = useModelSlice(s => s.server?.locked_file ?? null), first = useModelSlice(s => s.vaultView !== null || s.projectDialog !== null);
+  const edited = useModelSlice(s => s.server?.locked_file_edited === true);
   const busy = useModelSlice(s => s.projectBusy) === 'unlock';
-  return <Dialog open={file !== null && !first} onOpenChange={open => { if (!open && !busy) model.leaveFile(); }} title="Il file è protetto da una password"
+  return <Dialog open={file !== null && !first} onOpenChange={open => { if (!open && !busy && !edited) model.leaveFile(); }} title="Il file è protetto da una password"
     onCloseAutoFocus={event => { if (!first) { event.preventDefault(); focusContent(); } }}
-    description={`Per aprire ${file} serve la password scelta da chi l’ha salvato. Daodan non la conserva.`}
+    description={edited
+      ? `Daodan è ripartito. ${file} contiene le modifiche fatte da quando l’hai aperto: per ritrovarle serve la password scelta da chi l’ha salvato, che Daodan non conserva.`
+      : `Per aprire ${file} serve la password scelta da chi l’ha salvato. Daodan non la conserva.`}
     footer={<>
-      <Button variant="ghost" disabled={busy} onClick={() => { model.leaveFile(); }}>Annulla</Button>
+      <Button variant={edited ? 'destructive' : 'ghost'} disabled={busy} onClick={() => { model.leaveFile(); }}>{edited ? 'Abbandona le modifiche' : 'Annulla'}</Button>
       <Button type="submit" form={UNLOCK} loading={busy}>Apri</Button>
     </>}>
     <UnlockForm key={file} />

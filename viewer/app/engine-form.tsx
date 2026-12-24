@@ -116,7 +116,7 @@ export function EngineForm() {
           </FormField>
         </>}
         {endpoint && !usingMukadeEndpoint && <FormField label="Chiave" help={keyHelp(engine)}>
-          <Input ref={key} type="password" autoComplete="off" value={draft?.api_key ?? ''}
+          <Input ref={key} type="password" autoComplete="new-password" value={draft?.api_key ?? ''}
             onChange={event => model.editEngine({ api_key: event.target.value })} />
         </FormField>}
         <Cluster>

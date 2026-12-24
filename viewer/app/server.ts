@@ -155,6 +155,7 @@ export type AppState = {
   dialogue?: DialogueSummary | null;  // the conversation of the selected checkout's UI exploration, null without a checkout
   vault?: Vault;
   locked_file?: string | null;  // the name of an opened file that waits for its password
+  locked_file_edited?: boolean;  // that file was open when Daodan started again: the copy that waits holds the changes made since
   commands?: Command[];  // the selected checkout's or the opened document's
   offer?: { state: 'idle' | 'running' | 'done' | 'skipped' | 'failed'; cause: string | null };  // the commands planned again after one is set
   project?: { state: string; rev?: number | null; cause?: string | null };  // the repository's project file, written at each analysis
@@ -203,6 +204,7 @@ export type Host = {
   fetch: Fetch;
   stream: (address: string) => EventSource;
   storage: () => Pick<Storage, 'getItem' | 'setItem'>;  // called inside a try: a browser may refuse it
+  session: () => Pick<Storage, 'getItem' | 'setItem'>;  // the same, kept as long as the window: what lasts one run of the server
 };
 
 export const createServer = ({ token, fetch, stream }: Host) => ({
