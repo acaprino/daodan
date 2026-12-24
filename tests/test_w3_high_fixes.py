@@ -149,11 +149,11 @@ def test_a2_js_drivers_signal_cleanup_and_tauri_port_reservation():
     app_js = (Path(runner.__file__).with_name("app.cjs")).read_text(encoding="utf-8")
     explore_js = (Path(runner.__file__).with_name("explore.cjs")).read_text(encoding="utf-8")
 
-    assert "process.on('SIGTERM'" in app_js and "process.on('SIGINT'" in app_js
+    assert "process.once('SIGTERM'" in app_js and "process.once('SIGINT'" in app_js
     assert "members(pid).length === 0" in app_js
     assert "activeVisits" in explore_js and "process.kill(-child.pid, 'SIGKILL')" in explore_js
     assert "portLock" in explore_js and "reserved.has(chosen)" in explore_js
-    assert "process.on('SIGTERM'" in explore_js and "process.on('SIGINT'" in explore_js
+    assert "process.once('SIGTERM'" in explore_js and "process.once('SIGINT'" in explore_js
 
 
 def test_a2_passive_run_logs_diagnostic_record_when_served_thread_stays_alive(tmp_path, monkeypatch):
