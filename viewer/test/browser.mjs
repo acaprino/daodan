@@ -1135,6 +1135,8 @@ try {
   // written meanwhile in the field of the chat would stay readable: it is not sent, and the person is told where the value goes.
   // A field that hides a value is never the one a browser fills with a saved password: it would put the vault's there. It takes one line:
   // several, pasted, would enter with a space for each line break, so they are left out, and the field says where such a value goes.
+  // Secrets are given one after another by keyboard: the card that goes leaves the focus to the content and the next takes it from there,
+  // while a question that finds the person writing elsewhere moves no focus.
   {
     const at = '2026-12-18T07:30:00+00:00', sent = [];
     const secret = (n, question) => ({ n, at, from: 'explorer', kind: 'ask', text: question, id: `t-${n}`, state: 'waiting', ask: { kind: 'secret', question } });
@@ -1173,6 +1175,26 @@ try {
     await message.press('Enter');
     await tab.getByRole('status', { name: 'Notifiche', exact: true }).getByText('Scrivi il valore nel campo che lo nasconde: qui resterebbe leggibile.', { exact: true }).waitFor();
     assert.deepEqual([sent, await screen.getByText('scritto nel campo sbagliato', { exact: true }).count()], [[], 0]);
+    const asks = async question => {  // the next request comes with the stream, some time after the answer
+      talk.messages.push(secret(talk.next, question));
+      talk.next += 1;
+      await tab.evaluate(state => window.setServerState(state), { dialogue: summary() });
+      return card.getByLabel(question, { exact: true });
+    };
+    const onContent = () => tab.waitForFunction(() => document.activeElement?.tagName === 'MAIN');
+    await value.fill('un valore di prova');
+    await value.press('Enter');
+    await onContent();  // its card is gone, and the keys still work
+    const access = await asks('Utente per entrare in api');
+    await access.and(tab.locator(':focus')).waitFor();
+    await access.fill('ada');
+    await access.press('Enter');
+    await onContent();
+    assert.deepEqual(sent, [{ ask: 't-2', value: 'un valore di prova' }, { ask: 't-3', value: 'ada' }]);
+    await message.fill('Prova la pagina dei report');
+    const later = await asks('Valore di SHOP_REPORT_URL per api');
+    await later.waitFor();
+    assert.ok(await message.evaluate(field => field === document.activeElement));  // what they were writing keeps the focus
     // The values of a start, in the list of the commands: one written for a variable it has, and one for a variable added.
     await tab.getByRole('navigation', { name: 'Viste', exact: true }).getByRole('button', { name: /^Analisi/ }).click();
     await tab.getByRole('list', { name: 'Percorso di analisi', exact: true }).getByRole('button', { name: /^Esecuzione/ }).click();
