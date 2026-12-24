@@ -53,7 +53,7 @@ def test_c1_scrubbed_masks_code_tsv_and_jsonl_in_place_without_unlinking(tmp_pat
 
     lines = jsonl_file.read_text(encoding="utf-8").splitlines()
     first = json.loads(lines[0])
-    assert first["call"] == [1, 0]
+    assert first["call"] == [1, "[.env:DEBUG]"]
     assert "secret123" not in first["path"]
     assert "secret123" not in lines[1]
 
@@ -218,7 +218,7 @@ def test_c3_run_processes_propagates_container_timeout(tmp_path, monkeypatch):
         "module_setup": {}, "checks": {}, "interpreters": {}, "env": {}, "gaps": [], "builds": [],
         "jvm": [], "jvm_files": [], "keep_root": False, "own": {},
     })
-    monkeypatch.setattr(runner, "chains", lambda _pl: {"lines": [], "files": [], "hosts": (), "gaps": []})
+    monkeypatch.setattr(runner, "chains", lambda *_args, **_kw: {"lines": [], "files": [], "hosts": (), "gaps": []})
     monkeypatch.setattr(container, "run_in_container", lambda *a, **kw: {
         "state": "timeout", "cause": "execute timed out", "gaps": [],
     })
@@ -249,13 +249,13 @@ def test_c6_lerna_does_not_overwrite_package_manager_owner_in_plan_runtime():
     runtime = node_prep.plan_runtime(
         ["."],
         {"pnpm": ["."], "lerna": ["."]},
-        {".": {}},
-        lambda rel: "lockfileVersion: '6.0'\n" if rel == "pnpm-lock.yaml" else "",
+        {".": {"engines": {"pnpm": "8.15.0"}}},
+        lambda _rel: "",
         [],
     )
     scope = runtime["scopes"]["."]
     assert scope["manager"] == "pnpm"
-    assert scope["pnpm"] == {"version": "8", "declared_in": "pnpm-lock.yaml"}
+    assert scope["pnpm"] == {"version": "8.15.0", "declared_in": "package.json#engines.pnpm"}
     assert scope["failure"] == preparation.base.failure_marker("pnpm", ".")
 
     lerna_only = node_prep.plan_runtime(["."], {"lerna": ["."]}, {".": {}}, lambda _rel: "", [])
@@ -263,18 +263,18 @@ def test_c6_lerna_does_not_overwrite_package_manager_owner_in_plan_runtime():
 
 
 def test_c6_mixed_pnpm_lockfile_versions_isolate_corepack_home():
-    """A repo mixing pnpm lockfile v6 and v9 isolates pnpm@8 in its own COREPACK_HOME without forcing v9 onto pnpm@8."""
+    """A repo mixing a pinned `engines.pnpm` and an unpinned pnpm folder isolates each in its own COREPACK_HOME."""
     files = ["legacy/package.json", "legacy/pnpm-lock.yaml", "modern/package.json", "modern/pnpm-lock.yaml"]
     contents = {
-        "legacy/package.json": '{"name":"legacy","dependencies":{"a":"1.0.0"}}',
+        "legacy/package.json": '{"name":"legacy","engines":{"pnpm":"8.15.0"},"dependencies":{"a":"1.0.0"}}',
         "legacy/pnpm-lock.yaml": "lockfileVersion: '6.0'\n",
         "modern/package.json": '{"name":"modern","dependencies":{"b":"1.0.0"}}',
         "modern/pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
     }
     planned = node_prep.node_prepare(files, lambda rel: contents.get(rel, ""))
     lines = planned["lines"]
-    assert any("COREPACK_HOME=" in line and "pnpm@8" in line and "legacy" in line for line in lines), lines
-    assert any("modern" in line and "pnpm@8" not in line for line in lines), lines
+    assert any("COREPACK_HOME=" in line and "pnpm@8.15.0" in line and "legacy" in line for line in lines), lines
+    assert any("modern" in line and "pnpm@8.15.0" not in line for line in lines), lines
 
 
 def test_c6_python_uv_locked_unsets_uv_frozen_and_plan_dedupes_extras_and_marks_test_setup(tmp_path):
