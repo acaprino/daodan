@@ -1306,15 +1306,15 @@ class App:
 
     def project_unlock(self, body: dict) -> dict:
         """`{"password": text}` shows the copy that waits for its password, which is not kept, and `{"forget": true}`
-        leaves it closed."""
+        leaves it closed: asked twice, as a double click does, it is so already."""
         with self._lock:
             waiting = self._awaiting
-        if waiting is None:
-            raise ValueError("Nessun file aspetta la password.")
         if body.get("forget") is True:
             with self._lock:
                 self._awaiting = None
                 self._remember_selection()
+        elif waiting is None:
+            raise ValueError("Nessun file aspetta la password.")
         else:
             target, display_name = waiting
             try:

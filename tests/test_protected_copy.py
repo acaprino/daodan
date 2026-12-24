@@ -137,3 +137,10 @@ def test_a_damaged_file_is_refused_and_a_repository_selected_leaves_the_one_that
         assert one._held()["locked_file"] is None and not _files(work / "opened")
         with pytest.raises(ValueError, match="Nessun file"):
             one.project_unlock({"password": PASSWORD})
+
+
+def test_leaving_a_protected_file_twice_is_no_error(work, sent):
+    with closing(app.App(work, {})) as one:
+        one.project_open({"path": str(sent)})
+        assert [one.project_unlock({"forget": True})["locked_file"] for _ in range(2)] == [None, None]
+        assert not _files(work / "opened")
