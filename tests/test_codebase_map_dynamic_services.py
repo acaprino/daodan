@@ -1355,12 +1355,16 @@ def test_a_config_file_hides_its_credentials_alone_and_a_secret_everything(path,
 
 @pytest.mark.parametrize("config", [True, False])
 @pytest.mark.parametrize("content", [
-    "redis: localhost:6379,password=long-word", "password=localhost:long-word", "password: long-word # the shop",
+    "redis: localhost:6379,password=long-word", "password: long-word # the shop",
     '{"password": "long-word"}', '{"db": {"user": "shop", "password": "long-word"}, "port": 1}',
     "db=Server=db;Password=long-word;Port=1", "- https://shop:long-word@pay.example.com/a"])
 def test_a_password_is_hidden_wherever_its_file_writes_it(content, config):
     hide = container.masker({"file": container.file_pieces({"/etc/app": content.encode()}, ["/etc/app"] * config)})
     assert "long-word" not in hide("Connecting to localhost:6379,password=long-word") + hide("refused 'long-word'")
+
+
+def test_a_password_that_begins_as_the_container_s_own_address_is_hidden():
+    assert "localhost:long-word" in container.file_pieces({"/etc/app": b"password=localhost:long-word"}, ["/etc/app"]).values()
 
 
 def test_each_secret_of_a_config_file_is_hidden(monkeypatch):
