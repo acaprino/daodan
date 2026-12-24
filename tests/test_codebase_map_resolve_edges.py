@@ -1137,11 +1137,11 @@ class ContractTests(unittest.TestCase):
         self.assertIn("Client.get", {row["qualified_name"] for row in contracts})
 
 
-class ToolMirrorTests(unittest.TestCase):
-    """A tool the pass runs on the host (`indexers/runtime.py`): its install, published whole, and its mirror."""
+class ToolInstallTests(unittest.TestCase):
+    """A tool the pass installs on the host (`indexers/runtime.py`): its install, published whole."""
 
     def test_two_first_installs_of_one_release_at_once_both_end_with_it_installed(self):
-        """The pass and a worker may install one pinned release at once (Node, scip-python): each fills its own
+        """The pass and a worker may install one pinned release at once: each fills its own
         folder, the first published wins, the other's is dropped and no install fails."""
         import contextlib
         import io
@@ -1162,44 +1162,6 @@ class ToolMirrorTests(unittest.TestCase):
             self.assertTrue((home / ".installed").is_file())
             self.assertEqual((home / "tool").read_text(encoding="utf-8"), "two")  # the first one published
             self.assertEqual(sorted(path.name for path in home.parent.iterdir()), ["1"])
-
-    def test_the_mirror_links_the_project_and_its_removal_leaves_every_target_intact(self):
-        from daodan.core.indexers import runtime
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp) / "proj"
-            (root / "src/deep").mkdir(parents=True)
-            (root / "src/deep/a.ts").write_text("export const a = 1;\n", encoding="utf-8")
-            (root / "package.json").write_text('{"name": "demo"}', encoding="utf-8")
-            modules = Path(temp) / "shared/node_modules/pkg"
-            modules.mkdir(parents=True)
-            (modules / "index.d.ts").write_text("export declare const p: number;\n", encoding="utf-8")
-            with runtime.mirrored(runtime.Tool(root, "tool", "1"), {"node_modules": modules.parent}) as mirror:
-                self.assertEqual((mirror / "src/deep/a.ts").read_text(encoding="utf-8"), "export const a = 1;\n")
-                self.assertTrue((mirror / "node_modules/pkg/index.d.ts").is_file())
-            self.assertFalse(mirror.exists())
-            self.assertTrue((root / "src/deep/a.ts").is_file())
-            self.assertTrue((modules / "index.d.ts").is_file())
-            self.assertEqual(sorted(path.name for path in root.iterdir()), ["package.json", "src"])
-
-    def test_a_link_below_the_root_makes_its_parents_real_directories_without_writing_into_the_project(self):
-        from daodan.core.indexers import runtime
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp).resolve() / "proj"
-            (root / "web/src").mkdir(parents=True)
-            (root / "web/src/a.ts").write_text("export const a = 1;\n", encoding="utf-8")
-            (root / "docs").mkdir()
-            (root / "docs/readme.md").write_text("# Docs\n", encoding="utf-8")
-            modules = Path(temp).resolve() / "shared/node_modules"
-            (modules / "left").mkdir(parents=True)
-            (modules / "left/index.d.ts").write_text("export declare const l: number;\n", encoding="utf-8")
-            with runtime.mirrored(runtime.Tool(root, "tool", "1"), {"web/node_modules": modules}) as mirror:
-                self.assertTrue((mirror / "web/node_modules/left/index.d.ts").is_file())
-                self.assertEqual((mirror / "web/src/a.ts").read_text(encoding="utf-8"), "export const a = 1;\n")
-                self.assertTrue((mirror / "docs/readme.md").is_file())
-                self.assertFalse((root / "web/node_modules").exists())
-            self.assertFalse(mirror.exists())
-            self.assertTrue((root / "web/src/a.ts").is_file())
-            self.assertTrue((modules / "left/index.d.ts").is_file())
 
 
 class MavenArtifactTests(unittest.TestCase):
@@ -1327,22 +1289,6 @@ class NativeToolchainTests(unittest.TestCase):
                 self.assertEqual(response.read(), b"jar")
         self.assertEqual(agents, [resolve_edges.USER_AGENT, resolve_edges.USER_AGENT])
         self.assertFalse(resolve_edges.USER_AGENT.startswith("Python-urllib"))
-
-    def test_a_mirror_keeps_what_the_tool_writes_out_of_the_project(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp) / "proj"
-            (root / "src").mkdir(parents=True)
-            (root / "src/lib.rs").write_bytes(b"pub fn a() {}\n")
-            (root / "Cargo.toml").write_text('[package]\nname = "demo"\n', encoding="utf-8")
-            (root / ".git").mkdir()
-            from daodan.core.indexers import runtime
-            with runtime.mirrored(runtime.Tool(root, "rust-analyzer", "1")) as mirror:
-                self.assertFalse((mirror / ".git").exists())
-                (mirror / "Cargo.lock").write_text("lock", encoding="utf-8")
-                self.assertEqual((mirror / "src/lib.rs").read_bytes(), b"pub fn a() {}\n")
-            self.assertFalse(mirror.exists())
-            self.assertEqual(sorted(path.name for path in root.iterdir()), [".git", "Cargo.toml", "src"])
-            self.assertTrue((root / "src/lib.rs").is_file())
 
 
 class PositionUnitTests(unittest.TestCase):

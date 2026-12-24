@@ -1,10 +1,9 @@
-"""What every indexer run shares: the engine pass's install and mirror, the downloads it allows, its outcome.
+"""What every indexer run shares: the engine pass's pinned Node install, the downloads it allows, its outcome.
 
-An indexer installs on first use into the shared directory (`resolve_edges.shared_engine_dir`), published
-whole, with one log line and no question. It runs in a mirror of the project (`Tool.build_mirror`),
-removed after the run, so nothing is written in the project (requirement 22 of the engine specification). It
-starts only with its `MIN_FREE` of memory free, the peak measured on a benchmark case rounded up to 256 MB, and
-downloads nothing with less than 1 GB free on the shared directory's drive.
+Pinned host Node installs on first use into the shared directory (`resolve_edges.shared_engine_dir`), published
+whole, with one log line and no question. Every indexer starts only with its `MIN_FREE` of memory free, the peak
+measured on a benchmark case rounded up to 256 MB, and Daodan downloads nothing with less than 1 GB free on the
+shared directory's drive.
 
 The outcome is the contract `code_graph` reads, `{"indexes", "indexer", "runs"}`. Without an index it also
 holds `state` and `reason`: `unavailable` with `install`, what to do (no download, not enough memory or disk),
@@ -14,19 +13,17 @@ from __future__ import annotations
 
 import contextlib
 import http.client
-import json
 import os
 import shutil
 import subprocess
-import tempfile
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 from daodan.core import code_graph
 from daodan.core import resolve_edges as rx
 from daodan.core.engine_tools import publish
 
 MIN_DISK = 2**30
-NODE_VERSION = "v22.23.4"  # nodejs.org; the host's Node, for scip-python and the stylesheet engines
+NODE_VERSION = "v22.23.4"  # nodejs.org; the host's Node, for stack-analyser
 NODE_PLATFORMS = {"win-x64": "win-x64", "win-arm64": "win-arm64", "linux-x64": "linux-x64",
                   "linux-arm64": "linux-arm64", "osx-x64": "darwin-x64", "osx-arm64": "darwin-arm64"}
 # Official SHA-256 digests from https://nodejs.org/dist/v22.23.4/SHASUMS256.txt (pinned offline, never fetched same-origin).
@@ -39,7 +36,6 @@ NODE_SHA256 = {
     "node-v22.23.4-darwin-arm64.tar.gz": "c9e1dbc748b33ed2d14f42445191ecaf14c56259c7a9a26d0042c49ec2b66428",
 }
 _NODE_ENV_STRIP = ("NODE_", "NPM_CONFIG_")
-REAL = ".daodan-real"
 
 
 class Unavailable(Exception):
@@ -51,19 +47,12 @@ class Unavailable(Exception):
 
 
 class Tool:
-    """An indexer at its pinned version: installed on first use (`_install`), run in a mirror of the project.
+    """A host tool at its pinned version, installed once on first use (`_install`)."""
 
-    A package manager asked to read the project's packages may write a lock file or a checksum file beside the
-    manifest. The mirror holds a link per top-level directory and a copy of each top-level file, so such a write
-    lands in the copy. Removing the mirror never enters a link.
-    """
-
-    def __init__(self, project_dir: Path, name: str, version: str, skip: tuple = (".git",)):
+    def __init__(self, project_dir: Path, name: str, version: str):
         self.project_root = Path(project_dir).resolve()
         self.name, self.version = name, version
         self.install_root = rx.shared_engine_dir(name)
-        self.mirror_skip = skip
-        self.mirror: Path | None = None
 
     def home(self) -> Path:
         return self.install_root / self.version
@@ -80,90 +69,6 @@ class Tool:
             return
         print(f"installing {self.name} {self.version} into {home} (first use)", flush=True)
         publish(home, fill, self.version)
-
-    def build_mirror(self, links: dict | None = None) -> Path:
-        temp_root = Path(tempfile.mkdtemp(prefix=f"daodan-{self.name}-"))
-        mirror = temp_root / self.project_root.name
-        try:
-            mirror.mkdir()
-            # A directory that receives a link is a real directory of the mirror, one link per child.
-            real = {parent.as_posix() for name in links or {} for parent in PurePosixPath(name).parents} - {"."}
-
-            def fill(source: Path, target: Path, relative: PurePosixPath) -> None:
-                for entry in source.iterdir():
-                    if entry.name in self.mirror_skip:
-                        continue
-                    if entry.is_dir():
-                        if (relative / entry.name).as_posix() in real:
-                            (target / entry.name).mkdir()
-                            fill(entry, target / entry.name, relative / entry.name)
-                        else:
-                            link_directory(target / entry.name, entry)
-                    elif entry.is_file():
-                        shutil.copyfile(entry, target / entry.name)
-
-            fill(self.project_root, mirror, PurePosixPath(""))
-            for name, target in (links or {}).items():
-                link_directory(mirror / name, target)
-            return mirror
-        except BaseException:
-            if mirror.exists():
-                remove_mirror(mirror)
-            try:
-                temp_root.rmdir()
-            except OSError:
-                pass
-            raise
-
-    def cleanup(self) -> None:
-        if self.mirror is not None:
-            remove_mirror(self.mirror)
-            self.mirror.parent.rmdir()
-            self.mirror = None
-
-
-def link_directory(link: Path, target: Path) -> None:
-    """A directory link: a junction on Windows, which needs no privilege, a symbolic link elsewhere."""
-    if os.name == "nt":
-        import _winapi
-        _winapi.CreateJunction(str(target), str(link))
-    else:
-        os.symlink(target, link, target_is_directory=True)
-
-
-def remove_mirror(root: Path) -> None:
-    """Remove a mirror's links and copies without ever entering a link, so no target file is touched."""
-    root = Path(root)
-    if not root.is_dir() or root.is_symlink() or os.path.isjunction(root):
-        return
-    for entry in root.iterdir():
-        if os.path.isjunction(entry):
-            os.rmdir(entry)
-        elif entry.is_symlink() or entry.is_file():
-            entry.unlink()
-        elif entry.is_dir():
-            remove_mirror(entry)
-    root.rmdir()
-
-
-@contextlib.contextmanager
-def mirrored(engine: Tool, links: dict | None = None):
-    """The engine's mirror of the project for the time of a run, removed after it whatever happens."""
-    engine.mirror = engine.build_mirror(links)
-    try:
-        yield engine.mirror
-    finally:
-        engine.cleanup()
-
-
-def real(directories, work_dir: Path) -> dict:
-    """Links that make each directory a real one in the mirror, with its files copied: `build_mirror` turns
-    every parent of a link into a directory of its own, and this link, to an empty directory, names nothing
-    the project has. A tool that writes beside a manifest (`go.sum`, `Cargo.lock`) writes into a copy there, and
-    one that never follows a link (`go list ./...`) walks it."""
-    empty = Path(work_dir) / "mirror-empty"
-    empty.mkdir(parents=True, exist_ok=True)
-    return {f"{directory}/{REAL}": empty for directory in sorted(set(directories)) if directory}
 
 
 def memory(name: str, min_free: int) -> None:
@@ -218,11 +123,6 @@ def node_directory(home: Path) -> Path:
     return top if os.name == "nt" else top / "bin"
 
 
-def _npm_cli(directory: Path) -> Path:
-    top = directory if os.name == "nt" else directory.parent
-    return top / ("node_modules" if os.name == "nt" else "lib/node_modules") / "npm/bin/npm-cli.js"
-
-
 def _release(asset: str, partial: Path) -> Path:
     """Node's `asset` at the pinned release, downloaded into `partial`, checked against `NODE_SHA256`."""
     expected = NODE_SHA256.get(asset)
@@ -247,69 +147,6 @@ def node(project_dir: Path) -> Path:
         with fetching(f"Node {NODE_VERSION}", "nodejs.org"):
             tool._install(tool.home(), fill)
     return node_directory(tool.home())
-
-
-def npm_install(directory: Path, prefix: Path, packages: list[str]) -> None:
-    """`packages`, each pinned, installed under `prefix` by the npm of the Node in `directory`, without their
-    install scripts (npm checks each tarball against the registry's integrity)."""
-    subprocess.run([str(directory / rx.executable_name("node")), str(_npm_cli(directory)), "install",
-                    "--prefix", str(prefix), "--ignore-scripts", "--no-audit", "--no-fund", "--loglevel=error",
-                    *packages], check=True, env=environment(directory), stdin=subprocess.DEVNULL,
-                   capture_output=True, text=True, timeout=1800)
-
-
-def npm_package(project_dir: Path, directory: Path, package: str, version: str) -> Path:
-    """An npm package at its pinned version, installed once (`npm_install`): the script its `bin` names, which
-    `node` runs."""
-    name = package.rsplit("/", 1)[-1]
-    tool = Tool(project_dir, name, version)
-
-    def fill(partial: Path) -> None:
-        npm_install(directory, partial, [f"{package}@{version}"])
-
-    def script() -> Path | None:
-        root = tool.home() / "node_modules" / package
-        try:
-            declared = json.loads((root / "package.json").read_text(encoding="utf-8")).get("bin")
-        except (OSError, ValueError):
-            return None
-        return root / (declared if isinstance(declared, str) else declared[name])
-
-    # An install whose mark is there and whose script is gone (a cleaner, a disk fault) is made anew, once.
-    if tool.installed() and not (script() and script().is_file()):
-        (tool.home() / ".installed").unlink()
-    if not tool.installed():
-        room()
-        with fetching(f"{name} {version}", "the npm registry"):
-            tool._install(tool.home(), fill)
-    found = script()
-    if found is None or not found.is_file():
-        raise Unavailable(f"{package} {version} is installed without {found.name if found else 'its package.json'}, "
-                          "the script it runs", "check the npm registry and the disk, then analyze again")
-    return found
-
-
-def npm_lockfile(project_dir: Path, directory: Path, name: str, folder: Path) -> Path:
-    """The packages that `folder`'s package.json and lockfile pin, installed once by `npm ci` without their install
-    scripts (npm checks each tarball against the lockfile's integrity): the folder that holds them, where a script
-    resolves its packages from `package.json`. The lockfile's digest is the version: a new pin installs again."""
-    import hashlib
-    folder = Path(folder)
-    tool = Tool(project_dir, name, hashlib.sha256((folder / "package-lock.json").read_bytes()).hexdigest()[:12])
-
-    def fill(partial: Path) -> None:
-        for item in ("package.json", "package-lock.json"):
-            shutil.copyfile(folder / item, partial / item)
-        subprocess.run([str(directory / rx.executable_name("node")), str(_npm_cli(directory)), "ci", "--ignore-scripts",
-                        "--no-audit", "--no-fund", "--loglevel=error"], cwd=str(partial), check=True,
-                       env=environment(directory), stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                       timeout=1800)
-
-    if not tool.installed():
-        room()
-        with fetching(name, "the npm registry"):
-            tool._install(tool.home(), fill)
-    return tool.home()
 
 
 def clear(work_dir: Path, name: str) -> None:
