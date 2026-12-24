@@ -66,6 +66,7 @@ import hashlib
 import io
 import json
 import lzma
+import mmap
 import os
 import posixpath
 import re
@@ -994,6 +995,16 @@ def copy_perimeter(project: Path, target: Path, inputs: dict[str, Path] | None =
                 "sha256": hashlib.file_digest(handle, "sha256").hexdigest(), "gaps": gaps,
                 **({"dotenv": dotenv_files, "published": published} if dotenv_files else {}),
                 **({"protected": protected} if protected else {})}
+
+
+def in_project(copy: Path, word: str) -> bool:
+    """Whether the project in the tar `copy` has `word`, in the name of a file or in what a file says."""
+    needle = word.encode("utf-8")
+    with tarfile.open(copy) as bundle, copy.open("rb") as handle, \
+            mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as text:  # searched where it is: a project can be large
+        return any(needle in item.name.removeprefix("work/").encode("utf-8")
+                   or text.find(needle, item.offset_data, item.offset_data + item.size) >= 0
+                   for item in bundle if item.name.startswith("work/"))
 
 
 def dotenv_args(files) -> list[str]:
@@ -2859,6 +2870,9 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             # what the person wrote or supplied may be a secret: masked in logs/outputs, never recorded
             hidden_values = {**hidden_values, **{kind: dict(found) for kind, found in given_values.items() if found}}
             hide = masker(hidden_values, shown_ports)
+            if login.get(LOGIN_USER) and in_project(copy, login[LOGIN_USER]):
+                # `admin` is a word of many projects: masked, it takes away the pages and the files the login is given for
+                hide = masker({**hidden_values, "user": {**hidden_values["user"], LOGIN_USER: ""}}, shown_ports)
             output_mark = RUN_OUTPUT.set(RunOutput(Path(scratch), hidden_values, hide, withheld, bool(private or hide)))
             exported_values = exported(dotenv_env, values)
             prepare_values = exported(prepare_dotenv, values)
