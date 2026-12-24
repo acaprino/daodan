@@ -120,9 +120,11 @@ def test_a_variable_the_person_said_they_would_write_is_asked_before_the_start(p
     assert given == [({"SHOP_TOKEN"}, {"SHOP_TOKEN": "early"})]
 
 
-def test_a_login_is_asked_as_two_secrets_and_a_slip_is_asked_once_more(person):
+@pytest.mark.parametrize("state", ["ready", "not_verified"])  # a test of its module that failed stops no start
+def test_a_login_is_asked_as_two_secrets_and_a_slip_is_asked_once_more(person, state):
     person.answers = ["ada", "wrong", "ada", "right"]
-    _, _, given = play(person, [wall(), wall(), wall()])
+    met = {**wall(), "apps": [{**READY["apps"][0], "state": state}]}
+    _, _, given = play(person, [met, met, met])
     assert [kind for kind, *_ in person.asked] == ["secret"] * 4 and len(given) == 3
     assert given[1][1] == {LOGIN_USER: "ada", LOGIN_PASSWORD: "wrong"}
     assert given[2][1] == {LOGIN_USER: "ada", LOGIN_PASSWORD: "right"}

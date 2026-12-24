@@ -27,7 +27,7 @@ from collections.abc import Callable, Iterable
 
 from daodan.core import commands, dynamic, egress, vault
 from daodan.core.container import LOGIN_PASSWORD, LOGIN_USER
-from daodan.core.dynamic import deployment, ui_dialogue
+from daodan.core.dynamic import deployment, module_runtime, ui_dialogue
 from daodan.core.dynamic.recipe import Needs
 
 logger = logging.getLogger(__name__)
@@ -278,7 +278,7 @@ def explore(run: Callable[[list[dict], list[dict] | None], dict], record: dict, 
                 state = states.get(dynamic.slot(start)[0])
                 if state == "not_started":
                     values = _of_stop(talk, Needs(record, project, choices), start, seen, settled[id(start)], sources)
-                elif state == "ready" and logins[id(start)] < 2 and (met := walls(seen, start)):
+                elif state in module_runtime.STARTED and logins[id(start)] < 2 and (met := walls(seen, start)):
                     values = _of_login(talk, start, met[0], bool(logins[id(start)]))
                     logins[id(start)] += 1 if values else 2  # a slip of the hand has a second try, a refusal none
                 else:
