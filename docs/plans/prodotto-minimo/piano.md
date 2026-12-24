@@ -8,7 +8,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 **Riepilogo storico del 21 dicembre 2026.** W0 era in attesa della pre-release, poi pubblicata lo stesso giorno. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. W2 ha completato 8 attività principali su 12. La [PR #155](https://github.com/acaprino/daodan/pull/155) documenta i [risultati sui moduli](../../../benchmarks/module-discovery/w2/README.md) e le [prove sui passi 4–6](../../../benchmarks/minimum-product/w2.md). La [PR #158](https://github.com/acaprino/daodan/pull/158) completa D04.6. La [PR #159](https://github.com/acaprino/daodan/pull/159) completa D05.2. Restano quattro verifiche sui moduli. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 applica la definizione di modulo del proprietario. In W6 resta da verificare la prova indipendente dei due casi di D17.1. D17.2 deve poi produrre e verificare i rapporti prima che partano D17.3 e D17.4.
 
-**Che cosa contiene.** Su 110 attività in dodici wave, 60 portano al prodotto minimo (W0–W5) e 50 vengono dopo (W6–W11). Ci sono 61 prompt pronti da incollare e 23 decisioni tue della deep review, di cui quattro ancora aperte. La [revisione del 24 dicembre](#15-revisione-del-24-dicembre-2026) ne propone altre sette, da DR-D24 a DR-D30, e quattro attività nuove con il numero a lettera (41a, 50a, 59a e 69a), che entrano nei conteggi quando rispondi. DR-D24 è decisa dal 24 dicembre: D07.9 (41a) è nel prodotto minimo, le attività sono 111 e quelle del prodotto minimo 61. La numerazione da 1 a 110 non cambia.
+**Che cosa contiene.** Su 110 attività in dodici wave, 60 portano al prodotto minimo (W0–W5) e 50 vengono dopo (W6–W11). Ci sono 61 prompt pronti da incollare e 23 decisioni tue della deep review, di cui quattro ancora aperte. La [revisione del 24 dicembre](#15-revisione-del-24-dicembre-2026) ne propone altre sette, da DR-D24 a DR-D30, e quattro attività nuove con il numero a lettera (41a, 50a, 59a e 69a), che entrano nei conteggi quando rispondi. DR-D24 è decisa dal 24 dicembre: D07.9 (41a) è nel prodotto minimo, le attività sono 111 e quelle del prodotto minimo 61. La numerazione da 1 a 110 non cambia. DR-D29 è decisa lo stesso giorno: D28.3 parte dopo D07.9, senza aspettare il cancello di W3.
 
 **Fonti.** Il foglio `Daodan-Jira.xlsx` (72 attività, 27 etichette, 65 legami), il rapporto della deep review del 13 dicembre, la [matrice di D03.1](../../../benchmarks/stack-coverage/matrix.json), il repository e il [piano a wave originale](https://claude.ai/artifact/F69TmSJyEkSNrt53bAcnk1). I riferimenti ai passi in Ethel descrivono il [carico iniziale](ethel/LEGGIMI.md). Oggi i criteri e le prove si aggiornano nel registro.
 
@@ -133,7 +133,7 @@ La revisione rilegge gli esiti di W0–W4 su `develop` al commit `9f2a6f36`, con
 Non ha eseguito test, build o corse: ogni numero viene da un file già nel repository.
 Ogni esito è stato letto da un lettore e ogni proposta è passata da un secondo lettore incaricato di smentirla: 54 proposte su 55 sono state corrette prima di entrare qui.
 
-**Che cosa cambia e che cosa no.** I fatti sono corretti nel piano e nel registro. Le scelte che sono tue sono scritte come proposte, con la mia raccomandazione, nelle decisioni da DR-D24 a DR-D30 della [sezione 2](#2-decisioni-tue). Finché non rispondi restano in vigore il perimetro della sezione 1.1, le promesse della 1.2 e i cancelli della 1.3 così come sono scritti. La prima risposta è arrivata il 24 dicembre: con DR-D24 il cancello di W3 si giudica su esiti, cause classificate e conservazione, e D07.9 è nel prodotto minimo. Le quattro attività nuove (D07.9, D16.4, D28.6 e D20.4) hanno un numero con la lettera e non entrano nei conteggi di 110 e 60 finché non le accetti. Le scelte che riguardano le wave dopo il prodotto minimo sono elencate nel blocco di ogni wave, nella sezione 12.
+**Che cosa cambia e che cosa no.** I fatti sono corretti nel piano e nel registro. Le scelte che sono tue sono scritte come proposte, con la mia raccomandazione, nelle decisioni da DR-D24 a DR-D30 della [sezione 2](#2-decisioni-tue). Finché non rispondi restano in vigore il perimetro della sezione 1.1, le promesse della 1.2 e i cancelli della 1.3 così come sono scritti. La prima risposta è arrivata il 24 dicembre: con DR-D24 il cancello di W3 si giudica su esiti, cause classificate e conservazione, e D07.9 è nel prodotto minimo. La seconda è DR-D29, lo stesso giorno: D28.3 parte dopo D07.9 e prima della corsa di candidatura. Le quattro attività nuove (D07.9, D16.4, D28.6 e D20.4) hanno un numero con la lettera e non entrano nei conteggi di 110 e 60 finché non le accetti. Le scelte che riguardano le wave dopo il prodotto minimo sono elencate nel blocco di ogni wave, nella sezione 12.
 
 **Esempio.** Il registro dà W2 «passato». La revisione apre la misura finale e trova 311 unità su 321 al commit `a6e1af6b8`.
 Poi conta che cosa è cambiato da allora in `daodan/` e nei riferimenti di `examples/`. Tu leggi nella tabella qui sotto
@@ -176,16 +176,16 @@ Gli obiettivi persi rispetto a una corsa precedente sono due e chiedono una deci
 
 È una proposta. Ogni passo nomina la decisione che lo apre.
 
-1. **Rispondi alle decisioni da DR-D25 a DR-D30.** DR-D24 è decisa dal 24 dicembre. Con DR-D11, DR-D13, DR-D19 e DR-D23 ne restano dieci aperte. Le prime sei fermano le attività che nominano; le altre quattro servono prima della release, perché il codice che riguardano è su `develop` dal 23 dicembre.
+1. **Rispondi alle decisioni DR-D25, DR-D26, DR-D27, DR-D28 e DR-D30.** DR-D24 e DR-D29 sono decise dal 24 dicembre. Con DR-D11, DR-D13, DR-D19 e DR-D23 ne restano nove aperte. Le prime cinque fermano le attività che nominano; le altre quattro servono prima della release, perché il codice che riguardano è su `develop` dal 23 dicembre.
 2. **[D07.9](#41a--d079--classificare-gli-obiettivi-aperti-del-pilota-e-chiudere-le-cause-comuni) chiude le cause del pilota.** È la prima attività libera di partire. Nessuna corsa intera: una correzione si misura con `--only` sul suo progetto, al massimo due volte, su tua richiesta.
-3. **[D28.3](#58--d283--semplificazione) toglie il codice inutile prima della candidata** (DR-D29), da un inventario rifatto.
+3. **[D28.3](#58--d283--semplificazione) toglie il codice inutile prima della candidata**, dopo D07.9 e da un inventario rifatto (DR-D29, decisa il 24 dicembre).
 4. **[D16.4](#50a--d164--i-valori-dati-nella-conversazione-nei-canali-protetti) segue un valore dato nella conversazione** fino ai canali nuovi (DR-D27).
 5. **[D28.6](#59a--d286--misurare-la-candidata-al-rilascio) misura la candidata con una sola corsa a pagamento** su un commit fermo con Verify verde (DR-D25, DR-D28). Giudica W3 e riconferma W2 e W4.
 6. **[D28.5](#60--d285--release-del-prodotto-minimo) pubblica** (DR-D26, DR-D30).
 
 **Cancello di W3, testo in vigore dal 24 dicembre (DR-D24).** «Sul profilo automatico del pilota ogni obiettivo di D07.1 ha un esito, una causa scritta e una classe: raggiunto, regressione, difetto di Daodan visto in più progetti, limite dell’ambiente o dell’osservatore, fuori dal perimetro della sezione 1.1, chiede la persona, conservato per il modello o per una scelta esplicita (decisione del 22 dicembre), solo questo progetto. Nessun obiettivo resta in regressione, in difetto comune o senza causa. Nessun obiettivo raggiunto in una corsa precedente alle stesse revisioni e con lo stesso profilo è perso senza una decisione scritta. Gli obiettivi nelle altre classi restano nel denominatore come lacune dichiarate e non fermano il cancello.» Il resto del cancello non cambia: test dei rilievi, file sentinella, 20 chiamate, traccia di ogni osservazione. Il costo di questa scelta è che la release dichiara numeri bassi, oggi 3 su 15 e 1 su 6.
 
-**Il registro oggi ferma questa strada.** La wave W5 aspetta nel registro i cancelli di W2, W3 e W4, e la frontiera tiene ferme le sue attività da fare finché non passano. D28.3, D16.4 e D28.6 sono di W5 e la corsa di D28.6 è quella che giudica W3. Con DR-D29 propongo di togliere W3 dalle attese di W5. Fino alla tua risposta il registro resta com’è e il direttore può nominare un’attività nel giro, come ha fatto per W4.
+**Il registro e questa strada.** Fino al 24 dicembre la wave W5 aspettava nel registro i cancelli di W2, W3 e W4, e la frontiera teneva ferme le sue attività da fare. D28.3, D16.4 e D28.6 sono di W5 e la corsa di D28.6 è quella che giudica W3: l’attesa si chiudeva su sé stessa. Con DR-D29, decisa il 24 dicembre, W3 esce dalle attese di W5. Restano W2 e W4, già passati. D28.3 aspetta ora solo D07.9; D16.4 aspetta DR-D27 e D28.6 aspetta DR-D25 e DR-D28.
 
 #### Come la release dichiara le promesse
 
@@ -261,7 +261,7 @@ Quattro cose valgono per tutte le wave dopo il prodotto minimo.
 
 Delle 23 decisioni della deep review ne restano aperte quattro: DR-D11, DR-D13, DR-D19 e DR-D23. Quattordici le ha prese la sessione di lavoro del 21 e 22 dicembre su tua delega: DR-D1–DR-D6, DR-D9, DR-D10, DR-D14–DR-D17, DR-D21 e DR-D22. Puoi ancora cambiarle, e il [registro](ciclo/registro.json) riporta la risposta di ciascuna. Le sigle DR-D sono le decisioni D1–D23 del rapporto, rinominate per non confonderle con i codici delle attività. Le domande sono copiate dal rapporto, parola per parola. Conviene rispondere a tutte quelle di una wave insieme, prima che la wave parta.
 
-**Revisione del 24 dicembre.** Le righe da DR-D24 a DR-D30 nascono dalla [revisione](#15-revisione-del-24-dicembre-2026), non dal rapporto della deep review: nella colonna «Rilievi» portano il rilievo del registro. Ognuna ha la mia raccomandazione e resta aperta finché non rispondi. Tre chiedono anche se un’attività nuova entra nel prodotto minimo: DR-D24 per D07.9, DR-D25 per D28.6 e DR-D27 per D16.4. Con queste sette le decisioni aperte erano undici; DR-D24 è decisa dal 24 dicembre e ne restano dieci. DR-D11, DR-D13 e DR-D23 non aspettano più W7: il codice che riguardano è su `develop` dal 23 dicembre ed esce con la release. Le scelte che riguardano le wave dopo il prodotto minimo stanno nel blocco di ogni wave, nella sezione 12, e diventano righe DR-D quando la wave si apre.
+**Revisione del 24 dicembre.** Le righe da DR-D24 a DR-D30 nascono dalla [revisione](#15-revisione-del-24-dicembre-2026), non dal rapporto della deep review: nella colonna «Rilievi» portano il rilievo del registro. Ognuna ha la mia raccomandazione e resta aperta finché non rispondi. Tre chiedono anche se un’attività nuova entra nel prodotto minimo: DR-D24 per D07.9, DR-D25 per D28.6 e DR-D27 per D16.4. Con queste sette le decisioni aperte erano undici; DR-D24 e DR-D29 sono decise dal 24 dicembre e ne restano nove. DR-D11, DR-D13 e DR-D23 non aspettano più W7: il codice che riguardano è su `develop` dal 23 dicembre ed esce con la release. Le scelte che riguardano le wave dopo il prodotto minimo stanno nel blocco di ogni wave, nella sezione 12, e diventano righe DR-D quando la wave si apre.
 
 | Sigla | Domanda | Rilievi | Wave | Attività che aspettano | Stato |
 | --- | --- | --- | --- | --- | --- |
@@ -293,7 +293,7 @@ Delle 23 decisioni della deep review ne restano aperte quattro: DR-D11, DR-D13, 
 | DR-D26 | Come dichiara la release la promessa 4, e con quale denominatore la riga «lacune spiegate»? | R-0004 | W5 | D28.5 | Aperta. Propongo: la promessa 4 resta una e si dichiara come prova guidata; ogni promessa porta numero assoluto e limite ([testo](#come-la-release-dichiara-le-promesse)); le lacune si contano sui record della corsa di candidatura. Alternative: due righe, 4a guidata e 4b analisi ordinaria oggi a zero; chiedere l’analisi ordinaria per il prodotto minimo, che sposta la release dopo W9 |
 | DR-D27 | Le funzioni entrate in `develop` il 23 e 24 dicembre restano nella release senza misura, entrano nel perimetro con una prova, o si spengono? D16.4 entra nel prodotto minimo? | R-0005 | W5 | D16.4, D28.5 | Aperta. Propongo: dichiarate nella release senza misura ([elenco](#su-develop-fuori-dalla-scheda)), più una sola prova sui canali nuovi dei valori privati (D16.4). Alternative: allargare il perimetro con una prova per funzione, che porta nel prodotto minimo lavoro di W7 e W8 e almeno due corse; spegnerle nella release, che disfa scelte prese con ADR accettati il 23 e 24 dicembre |
 | DR-D28 | Dal commit della candidata alla release che cosa entra in `develop`? La PR 221 entra prima o dopo? | R-0006 | W5 | D28.6 | Aperta, senza un testo già scelto. Raccomando: solo le correzioni che la corsa di candidatura chiede, e la PR 221 dopo la release. Così la candidata si misura sul proxy che le prove di isolamento conoscono e una perdita si attribuisce a una sola modifica. Se la PR 221 entra prima, servono la sua seconda corsa su Kiri e le prove di isolamento ripetute |
-| DR-D29 | D28.3 parte prima della corsa di candidatura, senza aspettare il cancello di W3? | R-0007 | W5 | D28.3 | Aperta. Propongo sì, dopo D07.9 e da un inventario rifatto, togliendo W3 dalle attese di W5 nel registro. Alternative: dopo la release, con F14 dichiarato aperto; dietro il cancello di W3, e la candidata si misura due volte |
+| DR-D29 | D28.3 parte prima della corsa di candidatura, senza aspettare il cancello di W3? | R-0007 | W5 | D28.3 | Decisa il 24 dicembre: sì, dopo D07.9 e da un inventario rifatto. W3 esce dalle attese di W5 nel registro e la candidata si misura una volta sola. Alternative scartate: dopo la release, con F14 dichiarato aperto; dietro il cancello di W3, con la candidata misurata due volte |
 | DR-D30 | Il driver della finestra torna nel flusso di release, o la prova resta manuale e tua? | R-0008 | W5 | D28.5 | Aperta. La riapertura nella finestra è l’unica prova di W0 che oggi non si ripete. Un passo di `release-desktop.yml` la rende ripetibile e costa minuti di runner Windows a ogni release. La prova manuale sullo zip della candidata costa zero e dipende da te. Propongo la prova manuale per questa release, scritta nella scheda: lo smoke della finestra è uscito dal flusso con la tua regola del 4 dicembre |
 
 Il 21 dicembre il proprietario ha scelto di mostrare i registri delle immagini tra i servizi di preparazione, assumendo un ambiente pulito. D03.2c distingue l’origine esplicita da quella predefinita. D24.1 confronterà le origini previste con i contatti osservati. L’ADR del 13 dicembre sugli indirizzi resta proposto.
@@ -306,7 +306,7 @@ D04.8 applica la [definizione di modulo](../../concepts/modules.md) alle cinque 
 
 Se porti avanti una sola sessione per volta, segui i numeri da 1 a 60. Ogni numero rispetta tutte le dipendenze: quando arrivi a una riga, ciò che le serve è già chiuso. Il prompt è nella scheda della wave, sotto il titolo con lo stesso codice.
 
-Le decisioni che la sequenza chiedeva prima del 30, del 44 e del 49 sono prese, in gran parte su tua delega (sezione 2). Delle quattro ancora aperte della deep review nessuna ferma un’attività. La revisione del 24 dicembre ne propone sette, da DR-D24 a DR-D30, che fermano le attività che nominano. DR-D24 è decisa lo stesso giorno. La PR [#154](https://github.com/acaprino/daodan/pull/154) copre la riga 4. La PR verso `main` per la riga 60 resta al proprietario. Le righe 36 e 41 prevedevano due corse a pagamento del pilota. I record di base dei cinque progetti sono 13, 12 su Modal e uno su WSL 2.
+Le decisioni che la sequenza chiedeva prima del 30, del 44 e del 49 sono prese, in gran parte su tua delega (sezione 2). Delle quattro ancora aperte della deep review nessuna ferma un’attività. La revisione del 24 dicembre ne propone sette, da DR-D24 a DR-D30, che fermano le attività che nominano. DR-D24 e DR-D29 sono decise lo stesso giorno. La PR [#154](https://github.com/acaprino/daodan/pull/154) copre la riga 4. La PR verso `main` per la riga 60 resta al proprietario. Le righe 36 e 41 prevedevano due corse a pagamento del pilota. I record di base dei cinque progetti sono 13, 12 su Modal e uno su WSL 2.
 
 I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine delle wave da W6 a W11. L’ordine intero è controllato da uno script: nessuna attività viene prima di una da cui dipende.
 
@@ -373,7 +373,7 @@ Le quattro righe con il numero a lettera (41a, 50a, 59a e 69a) sono le attività
 | 55 | D15.2 CLI, MCP e Codebase Map a confronto | W5 | verifica | D15.1 |  | Fatta |
 | 56 | D13.1 Limite di disposizione dei grafi densi | W5 | misura | Nessuna | Sì | Fatta · PR #162 |
 | 57 | D13.2 Recupero quando il grafo supera il limite | W5 | correzione | D13.1 |  | Fatta · PR #163 e #167 |
-| 58 | D28.3 Semplificazione | W5 | correzione | Cancelli W2 e W3, DR-D17, DR-D22 |  | Da fare · aspetta DR-D29 |
+| 58 | D28.3 Semplificazione | W5 | correzione | Cancello W2, D07.9, DR-D17, DR-D22 |  | Da fare · aspetta D07.9 |
 | 59 | D28.4 Governo e orchestrazione | W5 | correzione | D10.3, DR-D12, DR-D22 |  | Fatta |
 | 59a | D28.6 Misurare la candidata al rilascio (proposta) | W5 | misura | D07.9, D28.3, DR-D25, DR-D28 | Sì | Proposta il 24 dicembre · aspetta DR-D25 e DR-D28 |
 | 60 | D28.5 Release del prodotto minimo | W5 | rilascio | Tutte le attività W0–W5 |  | Da fare · aspetta DR-D26, DR-D27 e DR-D30 |
@@ -754,7 +754,7 @@ Stato dell'area nel foglio: Nuova. Attività: 5, di cui 5 nel prodotto minimo.
 | --- | --- | --- | --- | --- | --- |
 | 5 | D28.1 Scheda del prodotto minimo (nuova) | W1 | misura | Nessuna | Fatta |
 | 6 | D28.2 Inventario dei rilievi aperti (nuova) | W1 | misura | Nessuna | Fatta |
-| 58 | D28.3 Semplificazione (nuova) | W5 | correzione | Cancelli W2 e W3, DR-D17, DR-D22 | Da fare · aspetta DR-D29 |
+| 58 | D28.3 Semplificazione (nuova) | W5 | correzione | Cancello W2, D07.9, DR-D17, DR-D22 | Da fare · aspetta D07.9 |
 | 59 | D28.4 Governo e orchestrazione (nuova) | W5 | correzione | D10.3, DR-D12, DR-D22 | Fatta |
 | 59a | D28.6 Misurare la candidata al rilascio (proposta) | W5 | misura | D07.9, D28.3, DR-D25, DR-D28 | Proposta il 24 dicembre · aspetta DR-D25 e DR-D28 |
 | 60 | D28.5 Release del prodotto minimo (nuova) | W5 | rilascio | Tutte le attività W0–W5 | Da fare · aspetta DR-D26, DR-D27 e DR-D30 |
@@ -3510,7 +3510,7 @@ Chiudi con: modifiche, corse ed esiti, costo, ciò che non hai verificato, stato
 | Funzione | Verifica: prova un comportamento e corregge solo ciò che fallisce |
 | Etichette | `daodan-esecuzione-kiri`, `w3`, `verifica`, `perimetro-mvp`, `modal` |
 | Viene dopo | D07.4 Ripetere il pilota e chiudere i blocchi ricorrenti; DR-D24 (decisa il 24 dicembre) |
-| Sblocca | Cancello W3; D28.6. Anche D28.3, se rispondi sì a DR-D29 |
+| Sblocca | Cancello W3; D28.6; D28.3 (DR-D29, decisa il 24 dicembre) |
 | Corsa a pagamento | Su richiesta. Nessuna corsa completa: un obiettivo si rifà da solo con `--only`, al massimo due volte per correzione |
 | Stato | Da fare. Accettata il 24 dicembre 2026 con DR-D24 |
 | Origine | Rilievo R-0002 del registro, nato dalla [revisione del 24 dicembre](#i-17-obiettivi-aperti-del-pilota). Una scheda nata da un rilievo non ha un prompt |
@@ -3932,7 +3932,7 @@ W5 chiude il prodotto minimo: le superfici dicono la stessa cosa, nessun segreto
 
 **Cancello di uscita.** La scheda di D28.1 è tutta verde. App, CLI e MCP danno lo stesso esito sugli stessi dati. Nessun segreto di prova esce in chiaro da prompt, MCP, log, rapporti ed esportazioni. La release del prodotto minimo è pubblicata con wheel e zip della stessa versione.
 
-**Revisione del 24 dicembre.** Restano D28.3 e D28.5, più due attività proposte: D16.4 e D28.6. Corse a pagamento: una, la corsa di candidatura (D28.6), se rispondi sì a DR-D25; D13.1 ha misurato nella sessione cloud, senza corsa a pagamento. D28.3 passa dopo D07.9 e prima della corsa di candidatura, se rispondi sì a DR-D29: così la candidata si misura una volta sola, sul codice che esce. La release (D28.5) aspetta D28.6 e le decisioni da DR-D24 a DR-D30. La sequenza è nella [strada che resta](#la-strada-che-resta-fino-alla-release).
+**Revisione del 24 dicembre.** Restano D28.3 e D28.5, più due attività proposte: D16.4 e D28.6. Corse a pagamento: una, la corsa di candidatura (D28.6), se rispondi sì a DR-D25; D13.1 ha misurato nella sessione cloud, senza corsa a pagamento. D28.3 passa dopo D07.9 e prima della corsa di candidatura (DR-D29, decisa il 24 dicembre): così la candidata si misura una volta sola, sul codice che esce. La release (D28.5) aspetta D28.6 e le decisioni ancora aperte fra DR-D25 e DR-D30. La sequenza è nella [strada che resta](#la-strada-che-resta-fino-alla-release).
 
 **Prima di partire.** DR-D17 e DR-D22 sono decise su tua delega. DR-D12 è già presa con l’ADR del 14 dicembre. D28.3 riusa anche DR-D16 e DR-D18, già date in W4 e W2.
 
@@ -3948,12 +3948,12 @@ W5 chiude il prodotto minimo: le superfici dicono la stessa cosa, nessun segreto
 | D15.2 CLI, MCP e Codebase Map a confronto | `daodan-mcp-contesto` | D15.1 | D28.5, D15.3 (dopo) |
 | D13.1 Limite di disposizione dei grafi densi | `daodan-app-viewer` | Nessuna | D13.2 |
 | D13.2 Recupero quando il grafo supera il limite | `daodan-app-viewer` | D13.1 | D28.5 |
-| D28.3 Semplificazione | `daodan-mvp` | Cancelli W2 e W3, DR-D17, DR-D22 | D28.5 |
+| D28.3 Semplificazione | `daodan-mvp` | Cancello W2, D07.9, DR-D17, DR-D22 | D28.5 |
 | D28.4 Governo e orchestrazione | `daodan-mvp` | D10.3, DR-D12, DR-D22 | D28.5 |
 | D28.6 Misurare la candidata al rilascio (proposta) | `daodan-mvp` | D07.9, D28.3, DR-D25, DR-D28 | D28.5 |
 | D28.5 Release del prodotto minimo | `daodan-mvp` | Tutte le attività W0–W5 | Wave successive |
 
-D14, D15, D13 e D16 non dipendono tra loro: quattro sessioni possono lavorare in parallelo. D28.3 e D28.4 toccano molti file e partono solo dopo la chiusura di W3, una alla volta.
+D14, D15, D13 e D16 non dipendono tra loro: quattro sessioni possono lavorare in parallelo. D28.3 e D28.4 toccano molti file e partono una alla volta. D28.4 è fatta. Dal 24 dicembre D28.3 parte dopo D07.9, senza aspettare il cancello di W3 (DR-D29).
 
 Le schede seguono l'ordine della sequenza unica.
 
@@ -4519,7 +4519,7 @@ Le attività già concluse conservano il loro esito.
 | Area | 28 Prodotto minimo |
 | Funzione | Correzione: cambia il prodotto e lascia una prova |
 | Etichette | `daodan-mvp`, `w5`, `correzione`, `perimetro-mvp`, `decisione-tua`, `nuova`, `deep-review` |
-| Viene dopo | Cancelli W2 e W3; DR-D17 osv-scanner offline (decisa su tua delega); DR-D22 `docker_build.pinned` (decisa su tua delega) |
+| Viene dopo | Cancello W2; D07.9 (DR-D29, decisa il 24 dicembre: il cancello di W3 non si aspetta); DR-D17 osv-scanner offline (decisa su tua delega); DR-D22 `docker_build.pinned` (decisa su tua delega) |
 | Sblocca | D28.5 |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D17, DR-D22. |
@@ -4534,12 +4534,12 @@ Le attività già concluse conservano il loro esito.
 - `benchmarks/`
 - `docs/architecture/README.md`
 
-**Revisione del 24 dicembre.** Tre cose sono cambiate dal 13 dicembre. Proposta, con DR-D29: l’attività parte dopo D07.9 e prima della corsa di candidatura, senza aspettare il cancello di W3, così la candidata si misura una volta sola sul codice che esce. L’elenco delle circa 1.525 righe è del 13 dicembre: da allora `daodan/` è cambiato in 537 file, 305 dei quali dopo la 0.0.7 del 21 dicembre, e l’inventario va rifatto prima della prima rimozione. `module_commands` e `module_graph` restano dove sono: la pipeline li usa. Finché la PR 221 è aperta non toccare i file di rete e del container. I test dei rilievi che non chiedono Kiri girano nella sessione cloud o in Verify prima della prima rimozione e dopo l’ultima; Modal serve solo per i test in Kiri, su tua richiesta. La corsa a pagamento resta «No».
+**Revisione del 24 dicembre.** Tre cose sono cambiate dal 13 dicembre. Con DR-D29, decisa il 24 dicembre, l’attività parte dopo D07.9 e prima della corsa di candidatura, senza aspettare il cancello di W3, così la candidata si misura una volta sola sul codice che esce. L’elenco delle circa 1.525 righe è del 13 dicembre: da allora `daodan/` è cambiato in 537 file, 305 dei quali dopo la 0.0.7 del 21 dicembre, e l’inventario va rifatto prima della prima rimozione. `module_commands` e `module_graph` restano dove sono: la pipeline li usa. Finché la PR 221 è aperta non toccare i file di rete e del container. I test dei rilievi che non chiedono Kiri girano nella sessione cloud o in Verify prima della prima rimozione e dopo l’ultima; Modal serve solo per i test in Kiri, su tua richiesta. La corsa a pagamento resta «No».
 
 **Prompt** (da incollare in una sessione nuova, una attività per sessione):
 
 ```text
-Daodan (acaprino/daodan), attività D28.3, wave W5. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Nessuna corsa Modal: prepara il comando e fermati. Parti solo dopo la chiusura dei cancelli W2 e W3.
+Daodan (acaprino/daodan), attività D28.3, wave W5. AGENTS.md e CLAUDE.md prevalgono su questo testo. Niente build o test in locale: push sul ramo e leggi Verify. Nessuna corsa Modal: prepara il comando e fermati. Parti solo dopo la chiusura del cancello W2 e di D07.9; il cancello di W3 non si aspetta (DR-D29).
 
 Obiettivo: togliere il codice che la deep review ha indicato come certamente inutile, senza cambiare alcun comportamento.
 
@@ -4687,7 +4687,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - `docs/roadmap.md`
 - `tests/`
 
-**Revisione del 24 dicembre.** La release viene dopo D28.6 e dopo le tue risposte da DR-D24 a DR-D30. La scheda si compila dai numeri di D28.6, con numero assoluto e limite per ogni promessa ([testo proposto](#come-la-release-dichiara-le-promesse)). Il prompt qui sotto dice di avviare la pre-release: per le regole del ciclo l’attività prepara il comando `gh workflow run release.yml --ref develop` e si ferma, perché la pre-release la avvii tu. I `checks` di `.github/release.json` installano la wheel in un ambiente pulito e aprono una mappa salvata (`tests/test_daodan_desktop.py`); la riapertura nella finestra si prova con un passo di `release-desktop.yml` oppure con la tua prova manuale scritta in questa scheda (DR-D30). Dei tre `xfail` rimasti uno è di F10 e due sono attribuiti a F10 (C05.2): vanno assegnati a W7 con il nome di chi li possiede. La sezione 0.0.7 di `CHANGELOG.md` torna al testo pubblicato prima di aggiungere la sezione nuova. Criteri che propongo di aggiungere:
+**Revisione del 24 dicembre.** La release viene dopo D28.6 e dopo le tue risposte alle decisioni ancora aperte fra DR-D25 e DR-D30. La scheda si compila dai numeri di D28.6, con numero assoluto e limite per ogni promessa ([testo proposto](#come-la-release-dichiara-le-promesse)). Il prompt qui sotto dice di avviare la pre-release: per le regole del ciclo l’attività prepara il comando `gh workflow run release.yml --ref develop` e si ferma, perché la pre-release la avvii tu. I `checks` di `.github/release.json` installano la wheel in un ambiente pulito e aprono una mappa salvata (`tests/test_daodan_desktop.py`); la riapertura nella finestra si prova con un passo di `release-desktop.yml` oppure con la tua prova manuale scritta in questa scheda (DR-D30). Dei tre `xfail` rimasti uno è di F10 e due sono attribuiti a F10 (C05.2): vanno assegnati a W7 con il nome di chi li possiede. La sezione 0.0.7 di `CHANGELOG.md` torna al testo pubblicato prima di aggiungere la sezione nuova. Criteri che propongo di aggiungere:
 
 - La scheda porta per ogni promessa numero assoluto, denominatore, limite e commit della candidata
 - Dopo il merge: il tag, le note, i due file scaricati con il loro digest e lo zip stabile avviato una volta

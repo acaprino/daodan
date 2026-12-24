@@ -18,6 +18,7 @@ La [sezione 1.5 del piano](piano.md#15-revisione-del-24-dicembre-2026) dice che 
 e aggiorna le attività dopo il prodotto minimo. Le scelte che cambiano un cancello, il perimetro o l’ordine sono
 [decisioni tue](piano.md#2-decisioni-tue), da DR-D24 a DR-D30.
 **DR-D24 è decisa dal 24 dicembre:** il cancello di W3 si giudica su esiti, cause classificate e conservazione, e D07.9 è nel prodotto minimo ed è la prima attività libera di partire.
+**DR-D29 è decisa lo stesso giorno:** D28.3 parte dopo D07.9 e prima della corsa di candidatura, senza aspettare il cancello di W3.
 Quattro attività sono proposte, con il numero a lettera, e restano ferme finché non rispondi: D07.9 classifica gli obiettivi aperti del pilota,
 D16.4 prova i valori dati nella conversazione nei canali protetti, D28.6 misura la candidata al rilascio una volta sola, D20.4 rifà le due mappe con una regola scritta prima.
 Il registro le porta dal giro 113, che non ha eseguito attività.
@@ -230,7 +231,7 @@ Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo s
 
 ## Limiti
 
-- Restano al proprietario l'ordine delle wave e dieci decisioni aperte: quattro della deep review (DR-D11, DR-D13, DR-D19 e DR-D23) e sei della revisione del 24 dicembre (da DR-D25 a DR-D30). Quattordici sono state prese su sua delega il 21 e 22 dicembre.
+- Restano al proprietario l'ordine delle wave e nove decisioni aperte: quattro della deep review (DR-D11, DR-D13, DR-D19 e DR-D23) e cinque della revisione del 24 dicembre (DR-D25, DR-D26, DR-D27, DR-D28 e DR-D30). Quattordici sono state prese su sua delega il 21 e 22 dicembre.
 - Le 23 attività aggiunte il 20 dicembre (sicurezza, esploratori UI e intake degli strumenti, metagrafo e mappa del
   flusso, guida finale, analisi white-hat) hanno lavoro e criteri proposti, senza una specifica. D04.7 e D04.8 sono proposte nate dalla misura del
   passo 4 in `benchmarks/module-discovery/`.
