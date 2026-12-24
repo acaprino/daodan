@@ -1054,6 +1054,7 @@ try {
     const vault = { state: 'locked', cause: null, path: '/home/ada/.cache/daodan/secrets.daodan-vault', plain: false }, path = '/home/ada/shop.daodan', sent = [];
     const phone = await opened(browser, { width: 390 });
     await phone.addInitScript(stream, { ...fresh, vault, locked_file: 'shop.daodan' });
+    await phone.route('**/api/app/project/upload*', route => route.fulfill({ json: { project: null, repository: null, state: { ...file, locked_file: 'altro.daodan' } } }));
     await phone.route(/\/api\/app\/project\/(unlock|save)/, route => {
       const body = route.request().postDataJSON();
       sent.push(body);
@@ -1092,12 +1093,22 @@ try {
     await phone.keyboard.press('Enter');
     await copy.waitFor({ state: 'hidden' });
     await copying();
-    await protect.click();
+    await protect.press('Space');
     await password.waitFor({ state: 'detached' });
     await copy.getByRole('button', { name: 'Salva la copia', exact: true }).click();
     await copy.waitFor({ state: 'hidden' });
+    // Another file, chosen from the disk: its window takes the place of the one it was chosen in, and closed leaves what was open.
+    await phone.keyboard.press('Control+k');
+    await phone.getByRole('option', { name: 'Apri un file .daodan…' }).first().click();
+    await phone.locator('input[type="file"]').setInputFiles({ name: 'altro.daodan', mimeType: 'application/octet-stream', buffer: Buffer.from('chiuso') });
+    await locked.getByText(/^Per aprire altro.daodan serve la password/).waitFor();
+    await onField(locked, 'Password');
+    assert.equal(await phone.getByRole('dialog').count(), 1);
+    await locked.getByRole('button', { name: 'Annulla', exact: true }).click();
+    await locked.waitFor({ state: 'hidden' });
+    await phone.locator('main:focus').waitFor();
     assert.deepEqual(sent, [{ password: 'sbagliata' }, { password: 'quella giusta' }, { path, protect: true, password: 'un’altra password' },
-      { path, protect: true }, { path, protect: false }]);
+      { path, protect: true }, { path, protect: false }, { forget: true }]);
     await phone.context().close();
   }
   // ticket 22: the graph

@@ -6,6 +6,7 @@ import { Badge, Button, Cluster, Column, Icon, Input, Section, Select, Switch, T
 import { ChipStrip, DescriptionList, Dialog, FileDrop, FormField, Note, SearchField, SettingRow } from '@acaprino/sigrid/components';
 import type { FileDropReason } from '@acaprino/sigrid/components';
 import { useCommand } from '@acaprino/sigrid/assemblies';
+import { focusContent } from '@acaprino/sigrid/shell';
 import { causeOf } from '../src/http.ts';
 import { Fold, List, Listed } from '../src/listed.tsx';
 import { plural } from '../src/words.ts';
@@ -450,6 +451,7 @@ export function LockedFile() {
   const file = useModelSlice(s => s.server?.locked_file ?? null), first = useModelSlice(s => s.vaultView !== null);
   const busy = useModelSlice(s => s.projectBusy) === 'unlock';
   return <Dialog open={file !== null && !first} onOpenChange={open => { if (!open && !busy) model.leaveFile(); }} title="Il file è protetto da una password"
+    onCloseAutoFocus={event => { if (!first) { event.preventDefault(); focusContent(); } }}
     description={`Per aprire ${file} serve la password scelta da chi l’ha salvato. Daodan non la conserva.`}
     footer={<>
       <Button variant="ghost" disabled={busy} onClick={() => { model.leaveFile(); }}>Annulla</Button>
