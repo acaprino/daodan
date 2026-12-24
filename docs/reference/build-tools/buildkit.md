@@ -156,8 +156,8 @@ runs with Daodan's unprivileged flags.
   ([example](../../architecture/services/container-and-egress.md#forwarding-rules)). A `RUN` that downloads over
   plain HTTP anything but an apt archive's file is refused (`403`), also from an allowed host. One that asks for
   another port than 443 and 80, or rewrites `/etc/resolv.conf`, fails at its line
-  ([what does not pass](../../architecture/services/container-and-egress.md#what-does-not-pass)). BuildKit's steps
-  through the proxy have not run on a real Kiri yet
+  ([what does not pass](../../architecture/services/container-and-egress.md#what-does-not-pass)). A base-image
+  pull and a `RUN` that installs with apt and pip have run through the proxy on a real Kiri
   ([ADR](../../adr/2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md#evidence)).
 
 ### CPU and memory
