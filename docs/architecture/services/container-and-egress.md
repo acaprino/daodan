@@ -46,8 +46,9 @@ outputs; in Daodan's per-user shared folder, the run registry (`container-volume
    inside the project and outside `.daodan/map` is refused with `ValueError`.
 4. Every phase that runs project code is on an internal network whose only exit is the proxy. No program is told
    about it: every outside name resolves to the proxy, which relays by the name the program itself states
-   ([ADR][gateway]). The proxy opens the canonical hosts and the hosts the person allowed, at ports 443 and 80; any
-   other host waits for an answer in the App and is refused elsewhere.
+   ([ADR][gateway]). The proxy opens the canonical hosts and the hosts the person allowed, at port 443; any other
+   host waits there for an answer in the App and is refused elsewhere. At port 80 it passes only the files of an apt
+   archive.
 5. Each phase has limits on memory (swap equal to memory), processes and time, `no-new-privileges`, and only the
    environment the caller gives: no proxy variable and no proxy setting.
 6. Every container, network, volume and kept image is on record by name before it exists and is removed by name.
@@ -117,7 +118,10 @@ Symbols are in `container.py` unless another module is named.
 8. **Firewall** (`firewall`, `internal_network`, `start_proxy`). `internal_network` requires Kiri 0.3.0 or later
    (`KIRI_ISOLATED`), else the gap `gateway_open`; it creates `daodan-net-<token>` with `--internal`, no IPv6 and no
    host address on the bridge. The proxy container runs `PROXY_IMAGE` by digest as `65532` with no capability and
-   128 MiB, under the alias `proxy`; if it is not ready within 10 s the run fails. Once it is ready, `name_resolver`
+   128 MiB, under the alias `proxy`; if it is not ready within 10 s the run fails. It listens at ports 53, 80 and
+   443 with no `--sysctl`: Kiri, like Docker, sets `net.ipv4.ip_unprivileged_port_start=0` in each container's own
+   network namespace (Kiri 0.3.2, `crates/kiri-init/src/linux/hostopts.rs`, `NET_DEFAULTS`). That is read in Kiri's
+   source, not yet measured on a real engine. Once it is ready, `name_resolver`
    reads the address the engine gave it on that network and writes `nameserver <address>` as the one file
    `resolv.conf` of a volume `daodan-dns-<12 hex>`, with `cp` into a container that never starts. Each later
    container that may ask the outside mounts that file read-only over `/etc/resolv.conf` (`resolver`, `RESOLVERS`).
@@ -247,8 +251,9 @@ evaluated, are in [Make the run's proxy the transparent gateway of its network][
 A host is open when it is allowed, or answered `allow`: with `DAODAN_ASK` set to a folder, a connection to any other
 host is held until its answer file appears or the client leaves (`hold`); without it the proxy refuses at once. So it
 does for the container's own name (`is_loopback`: `localhost`, a name under it, a loopback address), which no answer
-could open. An HTTP client may end its sending and still wait, as BusyBox's `wget` does once it has asked: while it is
-held it gets `100 Continue`, and it has left once it resets the connection or acknowledges nothing for five seconds. An open host is resolved only then, and connected only at a public address (`connect_public`):
+could open. A connection is held only where its protocol lets the client wait in silence: after the TLS greeting
+(rule 2) and after a `CONNECT` request (rule 5). The proxy sends nothing while it holds, and a plain HTTP request is
+never held (rule 3). An open host is resolved only then, and connected only at a public address (`connect_public`):
 `is_public_ip` rejects private, loopback, link-local, multicast, reserved and unspecified addresses, after unwrapping
 IPv4-mapped IPv6 and NAT64 `64:ff9b::/96`. A name that leads to no public address is refused like a closed host.
 
@@ -261,13 +266,19 @@ IPv4-mapped IPv6 and NAT64 `64:ff9b::/96`. A name that leads to no public addres
    interception ([ADR][tls]). A closed host gets the TLS alert `access_denied`, and so does a greeting that names no
    host.
 3. **HTTP, TCP 80** (`_serve_http`). The host is the request's one `Host` header, read by `http.client.parse_headers`
-   (`http_host`); a request without exactly one gets `400`. An open host is relayed as it comes: any method, any
-   path, keep-alive included. A closed host gets `403 Forbidden`, and so does a `Host` that names another port.
+   (`http_host`); a request without exactly one gets `400`. In the clear only rule 4 passes. Every other request
+   gets `403 Forbidden` at once: any other host, open or not, any other method or path, and a `Host` that names
+   another port. It is never held, also where a person could answer, and the refusal is in the log with the host and
+   the port. The reason: to hold a plain connection to its host the proxy would have to read every request on it,
+   since the next request on a connection kept open, a request sent before the first answer, or an `Upgrade` can
+   name any other site of a server many sites share. What it carried would also cross the network unencrypted
+   ([ADR][gateway]).
 4. **An apt archive, TCP 80** (`fetch`). A host allowed as an `http://<host>` entry gets `GET` or `HEAD` of a path
    with a `dists` or `pool` folder in it (`is_apt_archive_path` rejects non-ASCII and control characters, spaces, `?`,
-   `#`, `;`, `\`, dot segments and the encodings `%2e`, `%2f`, `%5c`, `%00`, `%3b`). Header names must be tokens;
-   hop-by-hop headers are dropped; one request per connection (`Connection: close`). Any other request to that host
-   follows rule 3: it passes only if the host itself is open.
+   `#`, `;`, `\`, dot segments and the encodings `%2e`, `%2f`, `%5c`, `%00`, `%3b`). The proxy makes the request
+   itself. Header names must be tokens; hop-by-hop headers are dropped; one request per connection
+   (`Connection: close`), and nothing that follows the first request on it is sent on. Any other request to that
+   host follows rule 3.
 5. **A tunnel, TCP 3128** (`_serve_tunnel`). `CONNECT <host>:443` only, for a client that has no network of its own
    and is given the proxy's address: the same hosts and answers as rule 2, with `200 Connection established` before
    the relay. Nothing of a project is told about it. In a run its one user is Daodan's passive-scan route
@@ -290,18 +301,24 @@ for it again. Over TLS it gets the alert `access_denied`, over plain HTTP `403 F
 looked up outside. The run's gap is `host_denied`, with the host and the port.
 
 **Example.** Plain HTTP. To check a package signature, a tool of the shop's restore sends a `POST` to
-`http://ocsp.example.org`. You allowed that host, so the request passes at port 80 as a TLS connection would at 443.
-`http://deb.debian.org` is different: it is open without asking only as an apt archive, so `apt-get` reads its
-`dists` and `pool` files, and any other request to it asks you about the host.
+`http://ocsp.example.org`. The proxy answers `403 Forbidden` at once, in the App too, and the tool goes on or fails
+as it does without an answer. After the run the host is a request with port 80. A yes opens it at port 443 only, so
+the same `POST` is then a `host_denied` gap. `http://deb.debian.org` is different: it is open without asking as an
+apt archive, so `apt-get` reads its `dists` and `pool` files, and any other request to it is refused the same way.
 
 #### What does not pass
 
-**Example.** A step of the shop clones `git@git.example.org:shop/theme.git`, over SSH at port 22. Only ports 443 and
-80 leave the run's network, so the connection fails inside the container and the step stops at that line. Nothing
-reached the proxy: the App asks nothing, and no gap names the host.
+**Example.** A step of the shop clones `git@git.example.org:shop/theme.git`, over SSH at port 22. Only port 443 and
+an apt archive's files at port 80 leave the run's network, so the connection fails inside the container and the step
+stops at that line. Nothing reached the proxy: the App asks nothing, and no gap names the host.
 
-- **Another port, UDP and a literal IP address.** Only TCP 443 and 80 leave the network. Nothing is asked and nothing
-  is recorded for the rest, QUIC among it.
+- **Plain HTTP.** Apart from an apt archive's files, nothing passes at port 80: certificate revocation lists and
+  OCSP answers served over plain HTTP, `gpg --recv-keys` over `hkp` at port 80, any other `http://` download. The
+  refusal is recorded, as in the example above. In a recorded corpus, measured with the proxy that was given
+  through variables and had the same rule, 31 of 234 projects had hosts refused at port 80
+  ([`priorities.md`](../../../benchmarks/module-runtime/priorities.md)).
+- **Another port, UDP and a literal IP address.** Only TCP 443 leaves the network, and an apt archive's files at 80.
+  Nothing is asked and nothing is recorded for the rest, QUIC among it.
 - **TLS without a server name.** It is refused, and the refusal names no host, so no request lists it.
 - **DNS over TCP.** Not served. The answers fit a datagram.
 - **`/etc/resolv.conf`.** It is read-only in a run's containers: a step that rewrites it fails at that line.
@@ -309,6 +326,9 @@ reached the proxy: the App asks nothing, and no gap names the host.
   (`@@daodan-gone`), and the answer opens the next attempt.
 - **Addresses.** Every outside name resolves to the proxy's one address: a program that compares the addresses of two
   hosts finds them equal.
+- **A program that refuses private addresses.** One that checks where a name resolves before it connects finds the
+  proxy's private address for every public name and may refuse it. Not measured on a project
+  ([ADR, with an example][gateway]).
 
 #### Wire protocol
 
@@ -316,8 +336,8 @@ reached the proxy: the App asks nothing, and no gap names the host.
 |---|---|---|
 | Startup, on stdout | `ready <dns> <http> <tls> <tunnel>`, the four ports it took | |
 | Refusal | `@@daodan-refused {"host": "...", "port": "..."}`, both empty where the client named no host and port number: what it wrote in their place can be a credential | `parse_events(log, MARK_REFUSED)`, which drops a row without a host |
-| Held for an answer | `@@daodan-asked {"host": "...", "port": "443"}`, or `"80"` | `parse_events(log, MARK_ASKED)` |
-| Client left while held | `@@daodan-gone {"host": "...", "port": "443"}`, or `"80"` | `parse_events(log, MARK_GONE)` |
+| Held for an answer | `@@daodan-asked {"host": "...", "port": "443"}` | `parse_events(log, MARK_ASKED)` |
+| Client left while held | `@@daodan-gone {"host": "...", "port": "443"}` | `parse_events(log, MARK_GONE)` |
 | Connection limit reached | `@@daodan-full` | `count_full(log)` |
 | Answer | The file `<DAODAN_ASK>/<sha256(host)>` holding `allow` or `deny` | `answer_filename`, `write_answer_tar` |
 
@@ -387,7 +407,8 @@ Each case ends every container run in `container.Gap` with its cause and remedy,
 
 | Gap | Severity | Where | Smallest fix | Accepted |
 |---|---|---|---|---|
-| TLS is relayed blind, and so is plain HTTP to an open host, any method. Canonical hosts such as `registry.npmjs.org` also accept uploads | high | `egress_proxy.relay`; `package-managers.json` | TLS interception with a CA in the container, or a read-only registry mirror | Yes ([TLS][tls], [HTTP][gateway]) |
+| TLS is relayed blind, and canonical hosts such as `registry.npmjs.org` also accept uploads | high | `egress_proxy.relay`; `package-managers.json` | TLS interception with a CA in the container, or a read-only registry mirror | Yes ([ADR][tls]) |
+| Over HTTP/2 a client may send requests for a second host on the TLS connection the proxy opened for an allowed one, when that host's certificate also names the second and its server answers for it: every name resolves to the proxy's one address, and the proxy decides once per connection, by the server name of the greeting. The reach ends at the names the allowed host's own certificate and server cover. Not measured | medium | `egress_proxy.dns_answer`, `_serve_tls` | None known: the proxy cannot see inside TLS | No: a known limit with no code ([ADR, with an example][gateway]) |
 | The engine pulls service images, base images, BuildKit and Dockerfile stage images outside the project proxy without a separate host decision | medium | `container.pin`, `phase`, `docker_build.pinned`, `network_guard` | Check each image's registry host with `egress.decide` | Yes ([ADR][perimeter]) |
 | No `--dns` is set, since Kiri's resolver answers no outside name on an internal network with it: the run's resolver is the mounted `resolv.conf`. UDP, ICMP and the isolation of the bridge's own gateway from inside a run have no test | medium | `INTERNAL_NETWORK`, `NO_HOST_ON_BRIDGE` | A Modal probe from a prepare phase | Yes ([ADR][perimeter]) |
 | The proxy's wiring in the engine has no test on a real Kiri: the mounted `resolv.conf` in a phase, in a joiner of the pod and in BuildKit's daemon, ports 53, 80 and 443 bound by uid `65532`, a `RUN` and a base-image pull through the proxy | medium | `name_resolver`, `resolver`, `start_proxy`, `_build_image_once` | A Modal run of a preparation and of an image build | No: it waits for that run ([ADR][gateway]) |

@@ -28,9 +28,8 @@ and `NO_PROXY`. That did not work, for three reasons.
   mode, a browser takes them only as a flag, and Maven's proxy went into a settings file written in the run's `HOME`.
 
 The owner's decision of 24 December 2026: the proxy must never interfere and never block a process, and Daodan must
-not work by exceptions. A second rule was wrong for the same reason: an allowed host was open at port 443 only, and
-every plain HTTP request was refused except a file of an apt archive. Certificate revocation lists and OCSP answers
-are served over plain HTTP, and in a recorded corpus 31 of 234 projects had hosts refused at port 80.
+not work by exceptions. The port rule of the explicit proxy is a separate matter: an allowed host was open at port
+443 only, and every plain HTTP request was refused except a file of an apt archive.
 
 ## Decision
 
@@ -50,11 +49,14 @@ canonical hosts at initialization (`egress.POLICY`).
 - **TLS, TCP 443** (`_serve_tls`, `server_name`). The host is the server name of the client's TLS greeting, read by
   OpenSSL through `ssl` and stopped at the name, so nothing is negotiated. An allowed host is relayed byte for byte,
   greeting included (`relay`). A refused host, and a greeting that names none, gets the TLS alert `access_denied`.
-- **HTTP, TCP 80** (`_serve_http`, `http_host`). The host is the request's one `Host` header, read by
-  `http.client.parse_headers`. An allowed host is relayed as it comes, any method, keep-alive included. A host
-  allowed as an apt archive (an `http://<host>` entry) gets `GET` and `HEAD` of a path under `dists/` or `pool/`
-  (`fetch`, `is_apt_archive_path`), one request per connection; any other request to it passes only if the host
-  itself is allowed. A refused host gets `403 Forbidden`, and so does a `Host` that names another port.
+- **HTTP, TCP 80** (`_serve_http`, `http_host`, `fetch`). In the clear the gateway passes one thing: a file of an
+  apt archive. The host is the request's one `Host` header, read by `http.client.parse_headers`. Where that host is
+  allowed as an apt archive (an `http://<host>` entry) and the request is a `GET` or `HEAD` of a path under `dists/`
+  or `pool/` (`is_apt_archive_path`), the gateway makes the request itself: it sends the request line and the
+  headers that are not hop-by-hop, with `Connection: close`, and copies the answer back. One request per connection:
+  nothing that follows the first request on it is sent on. Every other request gets `403 Forbidden` at once: any
+  other host, allowed or not, any other method or path, and a `Host` that names another port. It is never held and
+  nobody is asked during the run.
 - **A tunnel, TCP 3128** (`_serve_tunnel`, `TUNNEL_PORT`, `container.PROXY_PORT`). `CONNECT <host>:443` only, to the
   same hosts with the same answers. Nothing of a project is told about it. Its one user is Daodan's own passive-scan
   route (`daodan/core/dynamic/zap.py`): the browser behind ZAP has no network, and Daodan's HAProxy edge speaks to
@@ -62,21 +64,25 @@ canonical hosts at initialization (`egress.POLICY`).
   ([Run passive ZAP in Kiri inside the analysis VM](2026-12-13-run-passive-zap-in-kiri.md)).
 
 **The port rule.** A host that is allowed (canonical, or approved for the project or for the analysis) is open at
-ports 443 and 80. Nothing else leaves the network.
+port 443. A host allowed as an apt archive is open at port 80 for its archive files only. Nothing else leaves the
+network. This is the rule the explicit proxy had: what changes is that a client needs no proxy variable to reach the
+archive. A refusal at port 80 is in the gateway's log with the host and the port, and is read as before: a host
+nobody decided becomes a request the person can answer after the run, and an allowed or refused host a `host_denied`
+gap (`egress.requests`). A yes opens the host at port 443, not at 80.
 
 **The hosts.** An allowed name is resolved by the gateway only when a connection to it is opened, and connected by a
 public address only (`connect_public`, `is_public_ip`). A refused name is never resolved outside. Concurrent
 connections are bounded (`MAX_CONNECTIONS`).
 
 **Asking the person.** Where a person answers (`ASK_ENV`, `ANSWER_DIR`), a connection to a host nobody decided is held
-before the gateway passes anything on (`hold`, `admit`): a TLS client waits in its handshake, an HTTP client for its
-response. Elsewhere it is refused at once and stays a request (`approval_required`). The asking container's own name
-(`is_loopback`) is never held, since no answer could open it. An HTTP client may end its sending and still wait, as
-BusyBox's `wget` does once it has asked: while it is held the gateway sends it interim answers (`100 Continue`), which
-it skips. One that is gone resets the connection, and where its container ended nothing acknowledges the answers and
-the gateway gives it up after five seconds. Events go to the gateway's standard output (`@@daodan-refused`,
-`@@daodan-asked`, `@@daodan-gone`, `@@daodan-full`); a refusal names a host and a port number or nothing, since what
-a client wrote in their place can be a credential.
+before the gateway passes anything on (`hold`, `admit`), and only where the protocol lets a client wait in silence:
+after the TLS greeting at port 443, where the client waits for the server's part of the handshake, and after the
+`CONNECT` request at the tunnel port, where it waits for the answer. The gateway sends nothing while it holds. A
+plain HTTP request is never held. Where nobody answers, the connection is refused at once and stays a request
+(`approval_required`). The asking container's own name (`is_loopback`) is never held, since no answer could open it.
+A client that closes or resets its connection while it is held is recorded as gone, and the gateway drops it. Events
+go to the gateway's standard output (`@@daodan-refused`, `@@daodan-asked`, `@@daodan-gone`, `@@daodan-full`); a
+refusal names a host and a port number or nothing, since what a client wrote in their place can be a credential.
 
 **How a container finds the gateway** (`container.start_proxy`, `name_resolver`, `resolver`, `RESOLVERS`). Kiri
 0.3.2's own resolver answers no outside name to a container whose networks are all internal, with `--dns` too, and
@@ -95,7 +101,7 @@ steps and base-image pulls ask the gateway. `buildctl` reaches the daemon by its
 answers no one-label name; a daemon without an address is an error.
 
 The [example](../architecture/services/container-and-egress.md#forwarding-rules) of the forwarding rules shows a
-program that was told nothing, a host that is asked and a host that is refused.
+program that was told nothing, a host that is asked, a host that is refused and a plain HTTP request.
 
 ## Alternatives considered
 
@@ -105,6 +111,11 @@ program that was told nothing, a host that is asked and a host that is refused.
   for an interactive answer. Measured against Daodan's explicit proxy on the same probe rows, Smokescreen left more
   red rows (40 of 44 against 41 of 44): it opened ports 80, 8443 and 22 of an allowed host and forwarded plain HTTP
   on any path.
+- Relay plain HTTP to an allowed host by its `Host` header. A plain connection names a host in each request: the
+  next request on a connection that is kept open, a request sent before the first answer, or an `Upgrade` can name
+  any other site of a server that many sites share. To keep a connection to the host that was allowed, the gateway
+  would have to read every request on it. Checking only the first `Host` header leaves the rest of the connection
+  open to another site of the same server. What the connection carried would also cross the network unencrypted.
 - mitmproxy: intercepts TLS, which is not needed
   ([Relay TLS tunnels without interception](2026-12-09-relay-tls-tunnels-without-interception.md)).
 - OpenSnitch, tun2proxy, sing-box, or a tun device with an nftables redirect: each needs `CAP_NET_ADMIN` in every run,
@@ -121,14 +132,18 @@ program that was told nothing, a host that is asked and a host that is refused.
 
 - No program needs a setting to reach an allowed host. The adaptations that gave the proxy to the JVM, Yarn,
   lifecycle scripts, apt and BuildKit are removed, and so is the download the proxy made for BusyBox's `wget`. That
-  `wget` and `dirmngr` now pass like any client that names its host; the Evidence says which of them has run.
-- A request for a host nobody decided reaches the person whatever program made it.
-- Plain HTTP to an allowed host leaves the container, any method and any path, and the gateway relays it without
-  reading past the request's head. What an allowed host can receive is the limit already accepted for TLS
-  ([Relay TLS tunnels without interception](2026-12-09-relay-tls-tunnels-without-interception.md)).
-- Only TCP 443 and 80 leave the network. Another port, UDP (QUIC among it) and a literal IP address have no way
-  out: the connection fails and nothing is asked, so no request and no gap names it. The explicit proxy could at least
-  be asked for such a tunnel, and recorded the refusal.
+  `wget` and `dirmngr` get no treatment of their own: over TLS (`https`, `hkps`) the gateway serves them like any
+  client that names its host in its greeting, and over plain HTTP it refuses them. The Evidence says what has run.
+- A TLS connection to a host nobody decided reaches the person whatever program made it.
+- Plain HTTP stays closed, as it was before this decision, apart from the files of an apt archive. Certificate
+  revocation lists and OCSP answers served over plain HTTP, `gpg --recv-keys` over `hkp` at port 80 and any
+  `http://` download that is not an apt archive's file are refused. Nobody is asked during the run: the refusal is
+  read afterwards, and allowing the host does not open its port 80. In a recorded corpus, measured with the
+  explicit proxy, 31 of 234 projects had hosts refused at port 80. This decision does not change that figure: it
+  stays an open limit.
+- Only TCP 443 leaves the network, and an apt archive's files at port 80. Another port, UDP (QUIC among it) and a
+  literal IP address have no way out: the connection fails and nothing is asked, so no request and no gap names it.
+  The explicit proxy could at least be asked for such a tunnel, and recorded the refusal.
 - TLS without a server name is refused, and its refusal names no host, so no request lists it.
 - DNS over TCP is not served. The answers fit a datagram.
 - `/etc/resolv.conf` is read-only in the run's containers: a step that rewrites it fails at that line.
@@ -136,8 +151,32 @@ program that was told nothing, a host that is asked and a host that is refused.
   (`@@daodan-gone`), and the person's answer opens the next attempt.
 - Every outside name resolves to one address. A program that compares the addresses of two hosts finds them equal,
   and a log that prints the address of a host prints the gateway's.
-- The gateway binds ports 53, 80 and 443 as uid `65532` with no capability. Where the engine does not allow that, the
-  proxy never says `ready` and the run fails before any project code.
+- **Known limit: a connection reused for another host.** A client that speaks HTTP/2 may reuse a TLS connection it
+  opened for one host for a second host, when the certificate covers both names and both resolve to the same
+  address (connection coalescing). Here every name resolves to the same address. The gateway decides once per
+  connection, by the server name of the greeting, and cannot see inside TLS. So requests for a second host can
+  travel on the connection opened for an allowed one, when the allowed host's certificate also names the second and
+  its server answers for it. The reach ends at the names the allowed host's own certificate and server cover. No
+  code addresses it, and it is not measured.
+
+  **Example.** You allowed `cdn.example.org` for the shop, and its certificate also names `stats.example.org`, which
+  the same server answers and nobody decided. A browser test of the shop's `web` loads a page that calls both over
+  HTTP/2. The browser may send the call for `stats.example.org` on the connection it already has. The gateway saw
+  one greeting, for `cdn.example.org`: the App asks nothing about `stats.example.org`, and no request lists it.
+- **Known limit: a program that refuses private addresses.** A program that checks where a name resolves before it
+  connects, as a guard against server-side request forgery does, finds a private address for every public name and
+  may refuse it. No remedy exists without privileges: the gateway cannot give each name its real address without
+  routing. Not measured on a project.
+
+  **Example.** The shop's `api` posts each order to the webhook URL a merchant saved, and first checks that the
+  URL's host is not inside its own network. In the run `hooks.example.org` resolves to the gateway's private
+  address, so `api` rejects the URL before it connects. The test of the webhook fails with the app's own error, and
+  the gateway's log shows nothing for that host.
+- The gateway listens at ports 53, 80 and 443 as uid `65532` with no capability, and Daodan passes no `--sysctl`
+  for it. It can because Kiri, like Docker, sets `net.ipv4.ip_unprivileged_port_start=0` in each container's own
+  network namespace (Kiri 0.3.2, `crates/kiri-init/src/linux/hostopts.rs`, `NET_DEFAULTS`). This is read in Kiri's
+  source and not yet measured on a real engine. A proxy that cannot take its ports never says `ready`, and the run
+  fails before any project code.
 - Daodan maintains the gateway. Its isolation (no imports, no regex, empty default allowlist), its guards on addresses
   and archive paths, the hold and the DNS answers are tested.
 
@@ -146,27 +185,29 @@ program that was told nothing, a host that is asked and a host that is refused.
 Measured:
 
 - [`tests/test_egress_proxy.py`](../../tests/test_egress_proxy.py): the gateway's rules, in process.
-- [`benchmarks/transparent-gateway`](../../benchmarks/transparent-gateway/README.md), 24 December 2026: in an
-  isolated network namespace whose only resolver was the gateway, 28 of 28 cases passed with clients told nothing.
-  `getent`, `curl`, `wget`, Python's `urllib`, Node's `fetch`, Ruby, PHP, `git`, `gpg --recv-keys` and `apt-get update`
-  reached an allowed host at ports 443 and 80 (a `POST` and two requests on one connection among them), a refused
-  host got the alert or `403`, and a connection by address or to another port failed. The sites were stand-ins on
-  the same machine.
+- [`benchmarks/transparent-gateway`](../../benchmarks/transparent-gateway/README.md): real clients that were told
+  nothing, in an isolated network namespace whose only resolver was the gateway, against stand-in sites on the same
+  machine. Its README holds the cases and the results. The plain HTTP cases are recorded there as refusals, except
+  the file of an apt archive.
 - The comparison with Smokescreen: `benchmarks/egress/` README, «Proxy: criteri», and `results/proxy-script.json`,
   `results/proxy-smokescreen.json` (removed from the tree on 30 November 2026; in git history,
   `git log -- benchmarks/egress`). It measured the explicit proxy, which then passed every probe row at the isolation
   gate (44 of 44). The probes were not repeated with the gateway.
-- Hosts refused at port 80, 31 of 234 projects:
-  [`priorities.md`](../../benchmarks/module-runtime/priorities.md).
+- Hosts refused at port 80 by the explicit proxy, 31 of 234 projects:
+  [`priorities.md`](../../benchmarks/module-runtime/priorities.md). The gateway keeps that rule, so the figure is an
+  open limit, not a result of this decision.
 - The failures of the explicit proxy with `wget` and `gpg --recv-keys`:
   [`pilot.md`](../../benchmarks/minimum-product/pilot.md#pilot-on-24-december-2026).
 
 Not measured: the wiring in the engine. It waits for a run on a real Kiri, and the status stays Proposed until then.
 
 - The mounted `resolv.conf` under Kiri, in a phase, in a container that joins the pod and in BuildKit's daemon.
-- Ports 53, 80 and 443 bound by uid `65532` in Kiri.
+- Ports 53, 80 and 443 bound by uid `65532` in Kiri: read in Kiri's source, not run.
 - A `RUN` step and a base-image pull of BuildKit through the gateway.
 - `gpg --recv-keys`, BusyBox's `wget` and `apt-get` in a run.
+
+Not measured anywhere: a connection reused for a second host over HTTP/2, and a program that refuses private
+addresses.
 
 ## Related
 

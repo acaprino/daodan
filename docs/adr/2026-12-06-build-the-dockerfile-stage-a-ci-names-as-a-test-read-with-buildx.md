@@ -37,11 +37,10 @@ day.
 
 - The stage's `RUN` runs the tests without a recorder: it gives an outcome, no observed call. Calls stay with the
   observer of the module's language.
-- Measured on Modal on 2026-12-06, two stages failed. `oetiker/znapzend`'s `test` stage downloads from CPAN over
-  HTTP on port 80, and the measure has it refused (`host_denied` `www.cpan.org`). A host at port 80 asks like any
-  other ([Make the run's proxy the transparent gateway of its network](2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md)), and the stage was not measured with
-  the host allowed. `baloise/gitopscli` mounts `.git` in a `RUN`, which Daodan's copy does not carry
-  (`"/.git": not found`): that stays a gap.
+- Measured on Modal on 2026-12-06, two stages fail for reasons that stay gaps: `oetiker/znapzend`'s `test` stage
+  downloads from CPAN over HTTP on port 80, which the proxy opens only to apt archives (`host_denied`
+  `www.cpan.org`; [Make the run's proxy the transparent gateway of its network](2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md));
+  `baloise/gitopscli` mounts `.git` in a `RUN`, which Daodan's copy does not carry (`"/.git": not found`).
 - The base-image registries a stage asks for go through the normal network approval.
 
 ## Evidence

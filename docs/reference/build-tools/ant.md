@@ -60,7 +60,8 @@ The command of a node, a build or a start is `ant <target>`.
 - One `tests` entry per folder. A `junit` task nested in another task, a macro or an `antcall` is not seen: `no_tests`.
 - No restore, and the preparation compiles nothing: the target's own dependencies compile in the execution. Ant
   gets no offline option, so a build that fetches its libraries there (Ivy, `<get>`) asks the run's proxy like any
-  program: an allowed host answers, any other host asks. No run on a real Kiri has shown it yet.
+  program: over `https` an allowed host answers and any other host asks, and a plain `http` address is refused. No
+  run on a real Kiri has shown it yet.
 - A `<junit>` that sets `newenvironment` starts its forks without the agent: `not_observed`.
 
 ## Tests

@@ -423,7 +423,7 @@ did not see them. Run the tests again to refresh them.
 | `link_outside` | container | `daodan/core/container.py` | a path traverses a symbolic link or junction: left out of the copy | |
 | `execution_not_repeated` | container | `daodan/core/container.py` | network approval arrived after a request stopped waiting and the execution had already begun. The first result was kept | |
 | `approval_required` | egress | `daodan/core/egress.py` | hosts nobody has decided about, where no person can answer | answer in the App, then analyze again |
-| `host_denied` | egress | `daodan/core/egress.py` | a denied host or a connection the proxy refused, including an allowed host at port 443 or 80 | |
+| `host_denied` | egress | `daodan/core/egress.py` | a denied host or a connection the proxy refused, including an allowed host: at port 443 where its name leads to no public address, at port 80 for a plain HTTP request that is not an apt archive's file | |
 | `proxy_connections_full` | egress | `daodan/core/egress.py` | the proxy closed connections beyond its limit | |
 | `download_size_unknown` | plan | `daodan/core/pipeline/plan.py` | no source gives a run's download size in advance | |
 | `no-analyzer`, `no-observer` | plan | `daodan/core/pipeline/plan.py` | a language with files and no analyzer, or no observer | |
@@ -431,7 +431,8 @@ did not see them. Run the tests again to refresh them.
 
 **Example.** You allowed `files.example.org`, and its name leads to `10.0.0.5`, an address of your office network.
 The proxy connects a name only to public addresses, so it refuses the connection and the gap is `host_denied` although
-you said yes. It gives the host and the port. A connection to another port than 443 and 80 is different: it
+you said yes. It gives the host and the port. A request for `http://files.example.org` is the same gap, with port
+80: a yes opens a host at port 443 only. A connection to another port than 443 and 80 is different: it
 [never reaches the proxy](../architecture/services/container-and-egress.md#what-does-not-pass) and leaves no gap.
 [Gaps](../concepts/gaps.md#network-refusals) follows a host nobody has decided about.
 

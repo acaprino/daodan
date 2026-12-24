@@ -134,9 +134,9 @@ one, marked by the edge's *Generator*, are in the [safety model](../overview/saf
 
 **Egress proxy.** Daodan's own transparent proxy, the gateway of a run's network and the container's only way out
 (`daodan/core/egress_proxy.py`). No program is told about it: every outside name resolves to it, and it relays a
-connection by the host that connection names, over TLS at port 443 or HTTP at port 80, without looking inside. It
-opens the package registries and toolchain hosts without asking. Any other host
-needs a person's answer (`always`, `once`, `no`, `block`), given in the App; the command line's
+TLS connection at port 443 by the host that connection names, without looking inside. Plain HTTP at port 80 is
+refused, apart from the files of an apt archive. It opens the package registries and toolchain hosts without asking.
+Any other host needs a person's answer (`always`, `once`, `no`, `block`), given in the App; the command line's
 `--dangerously-allow-all-hosts` answers `once` for every public host of one analysis. See
 [Container and egress](../architecture/services/container-and-egress.md).
 

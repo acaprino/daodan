@@ -153,8 +153,9 @@ runs with Daodan's unprivileged flags.
   build could not start. The stage runs with no recorder: it gives an outcome and no observed call.
 - **Egress.** Base image registries and the hosts a build reaches go through the run's proxy and its approvals,
   whatever program of a `RUN` asks: none needs a proxy setting
-  ([example](../../architecture/services/container-and-egress.md#forwarding-rules)). A `RUN` that asks for another
-  port than 443 and 80, or rewrites `/etc/resolv.conf`, fails at its line
+  ([example](../../architecture/services/container-and-egress.md#forwarding-rules)). A `RUN` that downloads over
+  plain HTTP anything but an apt archive's file is refused (`403`), also from an allowed host. One that asks for
+  another port than 443 and 80, or rewrites `/etc/resolv.conf`, fails at its line
   ([what does not pass](../../architecture/services/container-and-egress.md#what-does-not-pass)). BuildKit's steps
   through the proxy have not run on a real Kiri yet
   ([ADR](../../adr/2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md#evidence)).

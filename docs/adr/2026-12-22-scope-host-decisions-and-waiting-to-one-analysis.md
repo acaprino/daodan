@@ -68,7 +68,7 @@ A detached analysis must also finish its cleanup when the App closes.
     `egress.respond`): `once` for a public host, `no` for a literal private, loopback, link-local or cloud-metadata
     address and for a `localhost` name (`host_denied`). The proxy holds the connection for the answer as in the App
     (`egress.answerable`). A name the flag allowed is connected only to a publicly routable address
-    (`egress_proxy.connect_public`, `is_public_ip`), at ports 443 and 80 only; a host the project
+    (`egress_proxy.connect_public`, `is_public_ip`), at port 443 only (an apt archive at 80); a host the project
     blocked stays blocked.
   - The answers are the analysis's (`SESSION_FILE`) and end with it (`egress.end`). Nothing is written to the
     project's lists in `.daodan`, to the canonical hosts or to a benchmark's list; the next analysis asks again.
