@@ -3,15 +3,23 @@
 [Roadmap](../../roadmap.md) · [Piano di refactoring](../refactoring.md) · [Backlog differito](../../backlog.md)
 
 **Riprendi da [ciclo/registro.json](ciclo/registro.json).** Il registro tiene traccia dell’avanzamento delle
-110 attività, delle 7 sotto-attività e delle 23 decisioni. Per ogni avanzamento, anche fuori dal ciclo, aggiorna
+110 attività, delle 7 sotto-attività e delle 23 decisioni della deep review. Dal giro 113 contiene anche le quattro attività proposte e le sette decisioni aperte della revisione del 24 dicembre. Per ogni avanzamento, anche fuori dal ciclo, aggiorna
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
 **24 dicembre 2026 · giro 112.** Sono chiuse 58 attività principali su 60. Le sette sotto-attività di D03.2 si contano a parte.
-[W0 è chiusa](../../../benchmarks/minimum-product/w0.md) con quattro verifiche sulla 0.0.7.
-Nella finestra Windows un solo nuovo server recupera la mappa. Le sei viste si aprono prima e dopo il riavvio.
+[W0 è chiusa](../../../benchmarks/minimum-product/w0.md) con quattro verifiche sulla 0.0.7, che è il commit `791769c78` del 21 dicembre e contiene i giri 1–11.
+Nella finestra Windows un solo nuovo server recupera la mappa. Le sei viste si aprono prima e dopo il riavvio. La prova usa lo zip della pre-release: i controlli di W0 si ripetono sulla release del prodotto minimo.
 Restano D28.3 (semplificazione) e D28.5 (rilascio del prodotto minimo) in W5.
-Prima di D28.3 occorre superare la [verifica di esecuzione di W3](../../../benchmarks/minimum-product/w3.md#exit-check-on-23-december-2026).
+Il cancello di W3 è aperto: il 24 dicembre passano [3 suite su 15 e 1 avvio verificato su 6](../../../benchmarks/minimum-product/pilot.md#pilot-on-24-december-2026), e nessuna attività aperta possiede il lavoro che manca.
+
+**Revisione del 24 dicembre.** Ogni esito di W0–W4 è stato riletto contro codice, test e misure, senza nuove corse.
+La [sezione 1.5 del piano](piano.md#15-revisione-del-24-dicembre-2026) dice che cosa regge, propone la strada fino al rilascio
+e aggiorna le attività dopo il prodotto minimo. Le scelte che cambiano un cancello, il perimetro o l’ordine sono
+[decisioni tue aperte](piano.md#2-decisioni-tue), da DR-D24 a DR-D30.
+Quattro attività sono proposte, con il numero a lettera, e restano ferme finché non rispondi: D07.9 classifica gli obiettivi aperti del pilota,
+D16.4 prova i valori dati nella conversazione nei canali protetti, D28.6 misura la candidata al rilascio una volta sola, D20.4 rifà le due mappe con una regola scritta prima.
+Il registro le porta dal giro 113, che non ha eseguito attività.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
 [D03.2b](../../../benchmarks/stack-coverage/ownership.md) confronta quattro modelli Kiri e corregge due difetti nella [PR #145](https://github.com/acaprino/daodan/pull/145).
@@ -29,8 +37,8 @@ Per le altre sette la scansione rapida mostra la radice e manca il sottomodulo p
 D04.2 ([#137](https://github.com/acaprino/daodan/pull/137)) è chiusa. Solo il passo 4 scrive il modello preliminare.
 La [verifica della ripresa](https://github.com/acaprino/daodan/actions/runs/50865311471/job/156997800792) è verde.
 D06.2 conserva nel passo 6 anche gli avvii dichiarati. Le cinque rotte del campione restano distinte.
-In W6 restano da rivedere le prove indipendenti di D17.1 ([#138](https://github.com/acaprino/daodan/pull/138)).
-Dopo D17.1 tocca a D17.2 produrre i rapporti necessari a D17.3 e D17.4.
+In W6 D17.1 aspetta la tua risposta sulla prova indipendente dei difetti: la [PR #138](https://github.com/acaprino/daodan/pull/138) è unita dal 20 dicembre.
+Dopo D17.1 tocca a D17.2 produrre i rapporti necessari a D17.3. D17.4 non dipende da D17.2.
 
 **W0 e W1 · 21 dicembre 2026.** Alla sospensione iniziale di W0 è seguita la [pre-release dev-791769c](https://github.com/acaprino/daodan/actions/runs/50874371929).
 [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12. La scheda fissa le
@@ -59,7 +67,9 @@ misuriamo separatamente copertura e attendibilità. Ogni fase richiede zero fals
 L’[elenco operativo di W2](piano.md#difetti-e-verifiche-di-w2) distingue le tre correzioni già motivate
 dalle verifiche su CI, moduli, chiamate e ingressi.
 
-**W2 · [PR #155](https://github.com/acaprino/daodan/pull/155).** D04.8 e D06.2 completate.
+**W2 · misura finale del 22 dicembre.** Alla revisione `a6e1af6b8` la [misura dei moduli](../../../benchmarks/module-discovery/w2/README.md#full-comparison-after-the-fixes) trova 311 unità attese su 321 e 587 legami su 763, con 44 corse complete su 45. Nessuna unità e nessun legame già corretti sono persi. Le perdite su Hono e Polar descritte qui sotto sono chiuse.
+
+**W2 · [PR #155](https://github.com/acaprino/daodan/pull/155), 21 dicembre.** D04.8 e D06.2 completate.
 La [misura dei moduli](../../../benchmarks/module-discovery/w2/README.md) trova 304 unità attese su 321 e 542 legami su 763.
 Il miglioramento complessivo lascia aperta la verifica di sette perdite su Hono e Polar.
 Le [tre scansioni complete](../../../benchmarks/module-discovery/w2/README.md#three-full-scans-before-the-scope-change) confermano il recupero di quattro dichiarazioni e 44 legami. Su Polar mancano ancora tre moduli presenti in W1. Il [confronto dei comandi pnpm](../../../benchmarks/module-discovery/w2/README.md#local-and-recursive-pnpm-queries) distingue il singolo progetto dal workspace dichiarato.
@@ -219,7 +229,7 @@ Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo s
 
 ## Limiti
 
-- Restano al proprietario l'ordine delle wave e quattro decisioni aperte (DR-D11, DR-D13, DR-D19 e DR-D23). Quattordici sono state prese su sua delega il 21 e 22 dicembre.
+- Restano al proprietario l'ordine delle wave e undici decisioni aperte: quattro della deep review (DR-D11, DR-D13, DR-D19 e DR-D23) e sette della revisione del 24 dicembre (da DR-D24 a DR-D30). Quattordici sono state prese su sua delega il 21 e 22 dicembre.
 - Le 23 attività aggiunte il 20 dicembre (sicurezza, esploratori UI e intake degli strumenti, metagrafo e mappa del
   flusso, guida finale, analisi white-hat) hanno lavoro e criteri proposti, senza una specifica. D04.7 e D04.8 sono proposte nate dalla misura del
   passo 4 in `benchmarks/module-discovery/`.

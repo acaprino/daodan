@@ -126,7 +126,7 @@ Le soglie di costo sono proposte per il confronto successivo. Restano da misurar
   lasciare invariata l'esplorazione e segnalare il limite senza installare certificati.
   `passive_route.admitted` legge solo le specifiche dei servizi della corsa e le righe di Kiri, pronte e con
   le porte verificate ([prova](../../tests/test_passive_route.py)). Manca la prova in Kiri con il percorso acceso.
-  La rete isolata sta nel motore, non ancora collegata al launcher (`daodan/core/dynamic/zap.py`,
+  La rete isolata sta nel motore ed è collegata al launcher dal passo di Z2 più sotto (`daodan/core/dynamic/zap.py`,
   [prova](../../tests/test_codebase_map_zap.py)): configurazioni e chiave come file copiati, ricontrollo dei
   servizi subito prima della visita, pulizia verificata con ricevuta propria. Il benchmark la usa.
   Decisione del proprietario del 2026-12-13: il percorso copre ogni app, anche quelle avviate come processo,
