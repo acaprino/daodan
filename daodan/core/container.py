@@ -302,6 +302,7 @@ INSTALL_PASTA = ("/sbin/apk", "add", "--no-cache", "passt")
 PASTA_RECORD = "pasta-version"  # in the distribution's folder: the version apk installed, written once it has
 DISTRO = "daodan-kiri"
 SOCKET = "unix:///run/kiri/docker.sock"
+DOCKER = "/usr/bin/docker"  # Kiri's command line, in the engine's own system
 # No Windows drives and no Windows programs inside Daodan's distribution.
 WSL_CONF = ("[boot]\nsystemd=false\n[automount]\nenabled=false\nmountFsTab=false\n"
             "[interop]\nenabled=false\nappendWindowsPath=false\n[user]\ndefault=root\n")
@@ -342,22 +343,33 @@ class Engine(NamedTuple):
     check: Callable[[], None] = lambda: None
 
 
+# Runs `$@` with the standard input in the file `$0`, removed when it ends. Docker's command line cannot open
+# `/dev/stdin` itself: a program that enters Kiri's namespaces on Linux has no `/proc/self` there.
+GIVEN = 'umask 077; cat > "$0" && "$@"; code=$?; rm -f "$0"; exit $code'
+
+
 def cli(engine: Engine, *args: str, stdin=None, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        timeout: float | None = 300, given: bytes | None = None) -> subprocess.CompletedProcess:
-    """Run the engine's command line; `given` is what it reads on its standard input, in place of the file `stdin`."""
+        timeout: float | None = 300, given: tuple[str, bytes] | None = None) -> subprocess.CompletedProcess:
+    """Run the engine's command line. `given` is a file that `args` name, its path in the engine's system and its
+    content: it goes in through the standard input and is there for this command alone (`GIVEN`)."""
     engine.check()
-    return subprocess.run([*engine.argv, *args], stdout=stdout, stderr=stderr, timeout=timeout,
-                          **({"stdin": stdin or subprocess.DEVNULL} if given is None else {"input": given}))
+    argv = [*engine.argv, *args]
+    if given is None:
+        return subprocess.run(argv, stdin=stdin or subprocess.DEVNULL, stdout=stdout, stderr=stderr, timeout=timeout)
+    if DOCKER in engine.argv:  # the engine of a test has no system of its own: it reads the content from its input
+        at = argv.index(DOCKER)
+        argv[at:at] = ["/bin/sh", "-c", GIVEN, given[0]]
+    return subprocess.run(argv, input=given[1], stdout=stdout, stderr=stderr, timeout=timeout)
 
 
 ENV_LINE = 64 * 1024 - 2  # bytes: `bufio.MaxScanTokenSize` of Go, with which Docker's command line reads the file
 
 
-def environment_args(env: dict[str, str]) -> tuple[list[str], dict[str, bytes]]:
+def environment_args(env: dict[str, str]) -> tuple[list[str], dict[str, tuple[str, bytes]]]:
     """The words that give a new container `env`, and the `given` of `cli` that goes with them. The private values of
-    the run (`RUN_OUTPUT`) go through the standard input, as an environment file: the words of a process are read by
-    every program of the computer. A value of several lines has no form in that file, nor has a line past the length
-    Docker's reader takes (`ENV_LINE`): they stay words."""
+    the run (`RUN_OUTPUT`) go in an environment file, in the memory of the engine's `/run`: the words of a process are
+    read by every program of the computer. A value of several lines has no form in that file, nor has a line past the
+    length Docker's reader takes (`ENV_LINE`): they stay words."""
     active = RUN_OUTPUT.get()
     private = {value for found in (active.values if active else {}).values() for value in found.values()}
     hidden = {key: value for key, value in env.items() if value in private and "\n" not in value and "\r" not in value
@@ -365,8 +377,8 @@ def environment_args(env: dict[str, str]) -> tuple[list[str], dict[str, bytes]]:
     words = [word for key, value in env.items() if key not in hidden for word in ("-e", f"{key}={value}")]
     if not hidden:
         return words, {}
-    lines = "".join(f"{key}={value}\n" for key, value in hidden.items())
-    return [*words, "--env-file", "/dev/stdin"], {"given": lines.encode("utf-8")}
+    path, lines = f"/run/daodan-env-{uuid.uuid4().hex}", "".join(f"{key}={value}\n" for key, value in hidden.items())
+    return [*words, "--env-file", path], {"given": (path, lines.encode("utf-8"))}
 
 
 def checked(completed: subprocess.CompletedProcess, what: str) -> subprocess.CompletedProcess:
@@ -646,7 +658,7 @@ def own_engine() -> Engine:
             remove_distro()
         lock.close()
 
-    engine = Engine(f"daodan-kiri@{KIRI_VERSION}+pasta@{pasta}", (*distro_argv(), "/usr/bin/docker", "-H", SOCKET),
+    engine = Engine(f"daodan-kiri@{KIRI_VERSION}+pasta@{pasta}", (*distro_argv(), DOCKER, "-H", SOCKET),
                     stop)
     try:
         for _ in range(60):

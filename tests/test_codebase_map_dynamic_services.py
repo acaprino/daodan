@@ -1745,7 +1745,7 @@ from pathlib import Path as _Path
 _state, _args = _Path(_sys.argv[1]), _sys.argv[2:]
 if _args[:1] == ["create"] and "--env-file" in _args:  # logged as the variables it gives, after those of `-e`
     _at = _args.index("--env-file")
-    assert _args[_at + 1] == "/dev/stdin"
+    assert _args[_at + 1].startswith("/run/daodan-env-")
     _args[_at:_at + 2] = [_word for _line in _sys.stdin.read().splitlines() for _word in ("-e", _line)]
     _sys.argv[2:] = _args
 

@@ -397,7 +397,7 @@ def ensure_root(home: Path, unshare: str, *, resolv_source: Path = Path("/etc/re
 def entry_argv(nsenter: str, pid: int) -> tuple[str, ...]:
     """Fixed `nsenter` prefix into the pivoted Kiri engine's mount namespace and root."""
     return (nsenter, "--target", str(pid), "--mount", "--root",
-            "/usr/bin/env", "-i", "HOME=/root", "/usr/bin/docker", "-H", container.SOCKET)
+            "/usr/bin/env", "-i", "HOME=/root", container.DOCKER, "-H", container.SOCKET)
 
 
 def verify_daemon(pid: int, start_time: str, argv: list[str], child: int, child_start: str,

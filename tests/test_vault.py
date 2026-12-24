@@ -132,20 +132,36 @@ def test_only_here_writes_no_file(shared, tmp_path):
     assert commands.env_values(str(tmp_path)) and not vault.path().exists() and vault.handed() == {}
 
 
-def test_a_private_value_goes_to_the_container_through_its_input_and_not_its_words():
+def test_a_private_value_goes_to_the_container_in_a_file_and_not_in_its_words():
     held = container.RUN_OUTPUT.set(None)
     try:
         env = {"MODE": "production", "TOKEN": VALUE, "PEM": "a\nb"}
         assert container.environment_args(env) == (["-e", "MODE=production", "-e", f"TOKEN={VALUE}", "-e", "PEM=a\nb"], {})
         container.RUN_OUTPUT.set(_output({"user": {"TOKEN": VALUE, "PEM": "a\nb"}}))
         words, given = container.environment_args(env)
-        assert words == ["-e", "MODE=production", "-e", "PEM=a\nb", "--env-file", "/dev/stdin"]
-        assert given == {"given": f"TOKEN={VALUE}\n".encode()}
+        path, content = given["given"]
+        assert words == ["-e", "MODE=production", "-e", "PEM=a\nb", "--env-file", path]
+        assert path.startswith("/run/") and content == f"TOKEN={VALUE}\n".encode()
+        assert container.environment_args(env)[1]["given"][0] != path  # two starts at once have a file each
         long = "x" * container.ENV_LINE  # more than Docker's reader takes
         container.RUN_OUTPUT.set(_output({"user": {"LONG": long}}))
         assert container.environment_args({"LONG": long}) == (["-e", f"LONG={long}"], {})
     finally:
         container.RUN_OUTPUT.reset(held)
+
+
+@pytest.mark.skipif(os.name == "nt", reason="the engine's own system is a Linux")
+def test_what_the_engine_is_given_is_a_private_file_for_that_command_alone(tmp_path, monkeypatch):
+    docker, path = tmp_path / "docker", tmp_path / "given"
+    docker.write_text('#!/bin/sh\nls -l "$3" | cut -c1-10\ncat "$3"\nexit 3\n')
+    docker.chmod(0o755)
+    monkeypatch.setattr(container, "DOCKER", str(docker))
+    engine = container.Engine("kiri", (str(docker), "-H"))
+    answer = container.cli(engine, "socket", str(path), given=(str(path), f"TOKEN={VALUE}\n".encode()))
+    assert (answer.returncode, answer.stdout) == (3, f"-rw-------\nTOKEN={VALUE}\n".encode())
+    assert VALUE not in " ".join(answer.args) and not path.exists()
+    unwritable = container.cli(engine, "socket", given=(str(tmp_path / "absent" / "given"), b"TOKEN=x\n"))
+    assert unwritable.returncode not in (0, 3) and b"absent" in unwritable.stderr  # Docker is not run without it
 
 
 def _output(values):
