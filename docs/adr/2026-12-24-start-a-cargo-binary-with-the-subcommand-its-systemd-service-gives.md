@@ -46,6 +46,11 @@ Decision rule, written before the measure. The five projects of the
 [W3 pilot](../../benchmarks/minimum-product/pilot.md) run without a model. The reader stays if the server that printed
 its usage gets past it, and if no project loses a start that was ready or a suite that passed. Otherwise it goes.
 
+In the [run](../../benchmarks/minimum-product/pilot.md#pilot-on-24-december-2026) the server got past its usage and
+stopped on a secret nobody had given. No ready start was lost. One suite that had passed left the plan, and by its
+letter the rule would drop the reader for it. An earlier change removed that suite, in a project where the reader adds
+no start. The reader stays.
+
 ## Alternatives considered
 
 - Leave the word to the model: Daodan runs without one by default. In the pilots with a model the word was found in
@@ -85,8 +90,8 @@ its usage gets past it, and if no project loses a start that was ready or a suit
 
 - [`tests/test_codebase_map_premap.py`](../../tests/test_codebase_map_premap.py)
   (`test_a_binary_also_starts_with_the_subcommand_the_projects_own_systemd_service_gives_it`)
-- [`benchmarks/minimum-product/pilot.md`](../../benchmarks/minimum-product/pilot.md): a server started without its
-  subcommand prints its usage
+- [The pilot of 24 December 2026](../../benchmarks/minimum-product/pilot.md#pilot-on-24-december-2026) and its replay
+  (`test_a_server_gets_past_its_usage_with_the_word_of_its_service`): the same server without the word and with it
 - [`benchmarks/start-recipe/README.md`](../../benchmarks/start-recipe/README.md): starts that end for their arguments
 
 ## Related

@@ -319,3 +319,32 @@ def test_catalogue_replay_distinguishes_suite_gains_from_the_change_of_ready_ser
             assert [a["state"] for a in turn["apps"] if a["root"] == "server"] == ["not_started"]
         meters = [r["planner"]["usage"] for r in rows.values()] + [first["usage"], second["usage"]]
         assert (sum(m["answered"] for m in meters), sum(m["calls"] for m in meters)) == (12, 23)
+
+
+def test_a_server_gets_past_its_usage_with_the_word_of_its_service():
+    """The starts a systemd service declares, against the bare ones of the same programs a day before."""
+    old, old_ready, old_checks, old_suites = observations("2026-12-23-catalogue-base")
+    apps, ready, checks, suites = observations("2026-12-24-base")
+    worded = {key: app for key, app in apps.items() if key[2].endswith(".service")}
+    assert worded
+    for (case, root, _), app in worded.items():
+        assert [prior["exit"] for key, prior in old.items() if key[:2] == (case, root)] == [2]  # its usage
+        assert app["exit"] != 2
+    assert old_ready <= ready and old_checks <= checks
+
+    # The suite that is gone belongs to a project with no start from a service.
+    lost = old_suites - suites
+    assert lost == {("alacritty", ".", "cargo test", 132)}
+    assert not {key[0] for key in lost} & {key[0] for key in worded}
+
+
+def test_an_image_build_has_no_download_refused_any_more():
+    before, after = ({row["case"]: row for row in records(name)}
+                     for name in ("2026-12-23-catalogue-base", "2026-12-24-base"))
+    stopped = {case for case, row in before.items() if {"host_denied", "image_build_failed"} <= set(row["gaps"])}
+    assert stopped
+    for case in stopped:  # the build goes on, to a later command
+        assert "host_denied" not in after[case]["gaps"] and "image_build_failed" in after[case]["gaps"]
+    # The backend's suite ran and failed. On a newer Python it no longer starts.
+    assert [standalone(rows["paperless-ngx"]) for rows in (before, after)] == [
+        [(".", "pytest", 1, None)], [(".", "pytest", 4, None)]]

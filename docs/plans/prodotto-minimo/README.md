@@ -107,6 +107,13 @@ recupera gli argomenti di build di Full Stack FastAPI e Pocket ID. I conteggi de
 Su [Flower](../../../benchmarks/minimum-product/pilot.md#a-ready-service-with-no-suite-in-the-plan)
 l’immagine risponde HTTP 200. Nel piano manca la suite dichiarata in CI e in tox.
 
+**W3 · 24 dicembre · pilota ripetuto, cancello ancora aperto.** Nella [nuova corsa](../../../benchmarks/minimum-product/pilot.md#pilot-on-24-december-2026)
+passano tre obiettivi di test su 15, uno in meno, e resta un avvio verificato su sei.
+Il server di LLDAP parte con il sottocomando del suo servizio systemd e si ferma perché manca il segreto JWT.
+La build della sua immagine supera i download con `wget` e si ferma alle chiavi di `gpg`.
+Per due modifiche precedenti la suite del terminale di Alacritty esce dal piano
+e quella del backend di Paperless non parte su Python 3.15.3.
+
 D10.2 è completata con le [prove su Windows](../../../benchmarks/minimum-product/isolation.md#d102-results-on-windows).
 D07.4 si chiude con un [avvio recuperato ma non verificato](../../../benchmarks/minimum-product/pilot.md#the-recovered-start), l’interfaccia di Paperless, per decisione del proprietario. Il [confronto delle quattro prove](../../../benchmarks/minimum-product/pilot.md#d074--independent-comparison-of-the-saved-starts)
 conserva le suite e i moduli pronti. Il 22 dicembre Paperless rispondeva con HTTP 200 su Modal e WSL 2,

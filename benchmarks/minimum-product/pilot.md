@@ -426,14 +426,10 @@ makes such a request itself, and tunnels stay blind
 
 The same `wget`, with the proxy in the image Daodan pins for it, now downloads the file. It waits for a person's answer,
 follows a redirect to a second host, gets 403 on a no and 502 where the certificate names another host. That trial was
-by hand. [`tests/test_egress_proxy.py`](../../tests/test_egress_proxy.py) repeats each case with a client that behaves
-like `wget`, and the smoke test `test_one_container_on_this_machine` has the real one, for the next run on Modal.
-
-The image was not built again. The step that stopped it also runs `gpg --recv-keys`, whose `dirmngr` ignores the proxy
-variables ([register](../../docs/upstream-gaps.md#register-of-forks-and-gaps)), so the build is expected to stop there.
-The server that printed its usage now starts with the subcommand of the project's systemd service
-([ADR](../../docs/adr/2026-12-24-start-a-cargo-binary-with-the-subcommand-its-systemd-service-gives.md)). No start was
-run with it either.
+by hand, against a TLS site on the same machine. [`tests/test_egress_proxy.py`](../../tests/test_egress_proxy.py)
+repeats each case but the redirect, which `wget` follows by itself, with a client that behaves like it. The smoke test
+`test_one_container_on_this_machine` has the real one. The [next pilot](#pilot-on-24-december-2026) built the image again
+and started the server with its subcommand.
 
 **Timing.** `seconds` is the driver's own time and has no `kiri_seconds`. It does not compare with the Modal records.
 
@@ -1027,3 +1023,51 @@ The service reached `ready` with an empty test list. Healthchecks has a required
 test marked `not_run`, so Flower does not reproduce the image runner gap.
 Track command discovery separately from the launch response. Flower stays outside
 the five-project totals.
+
+## Pilot on 24 December 2026
+
+[Run](https://modal.com/apps/alfio-caprino/main/ap-5leZgqGC9GyK3cZ2LBizNE) · [Five public records](results/pilot-2026-12-24-base.jsonl)
+
+**Three of 15 test objectives passed, down from four. One launch of six is verified and four answer, as before.** The
+control without a model again, at
+[`6b2966fe0`](https://github.com/acaprino/daodan/commit/6b2966fe038f2eb3400cc6def22eb60a784f18ce), for two changes: the
+[start a systemd service declares](../../docs/adr/2026-12-24-start-a-cargo-binary-with-the-subcommand-its-systemd-service-gives.md)
+and the [proxy that downloads for `wget`](../../docs/adr/2026-12-24-use-daodans-own-egress-proxy-and-fetch-for-clients-that-open-no-tunnel.md).
+Same five revisions and settings as at [`a0b26b36f`](#pilot-after-the-catalogue-review). The commits between the two
+hold other work as well.
+
+**Example.** A server needs a subcommand and a password. Once it has the subcommand it no longer prints its usage: it
+stops later and asks for the password. The start still fails, for a cause a person can settle.
+
+| Target | Result | Against `a0b26b36f` |
+| --- | --- | --- |
+| LLDAP | The server ran as `cargo run --bin lldap -- run`, the word `example_configs/lldap.service` gives, and exited 1 because no JWT secret is set. The image build failed at `gpg --recv-keys`. Cargo passed 170 tests and failed five | The server had printed its usage and exited 2. The proxy had refused the first `wget` of the image |
+| Alacritty | Workspace passed 267 tests. The window opened, zero controls read | Lost suite 4, which is no longer in the plan |
+| Paperless UI | HTTP 200 on port 4200, `ready`. Each Angular invocation passed 1,785 tests. Playwright passed 31, one of them on its second attempt | Same |
+| Paperless backend | The suite did not start: `hiredis` does not build on Python 3.15.3 | It had run on the image's Python 3.12, with 3,995 passed and 142 failed |
+| Healthchecks | HTTP 400 on port 8000, `not_verified`. `coverage` is still missing | Same |
+| NormCap | Window opened, two controls read. 398 tests passed, three failed and 13 skipped | Same, now on Python 3.14.6 |
+
+**The two changes.** The server asks for its secret, which a person gives with «Aggiungi variabile». In the image the
+proxy refused nothing (`host_denied` is gone). The driver keeps only the two ends of a log, without the line of the
+command that failed, so the step is read from its exit code. It is 2, as `gpg --recv-keys` gives when it cannot reach
+its key server, where BusyBox's `wget` gives 1. That gap has its
+[row in the register](../../docs/upstream-gaps.md#register-of-forks-and-gaps).
+
+**The two losses.** Neither comes from the two changes. Both commits were already on `develop`.
+
+- `cargo test -p alacritty_terminal --no-default-features` stands only in a CI job that runs on
+  [Windows and macOS](../../examples/alacritty/graph.json#L719). Since
+  [`e7bbd476`](https://github.com/acaprino/daodan/commit/e7bbd476eb20bd7b3740c63fdd3fa2f327ac5bd4) such a job declares
+  no test, although this suite passes on Ubuntu.
+- Paperless asks for Python `>=3.11`. Since
+  [`2987079d`](https://github.com/acaprino/daodan/commit/2987079d220bdb1188ca0daeb7e660f3c4105983) a range gets its
+  [newest release](../../docs/adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md). The
+  setup of the locked `hiredis` 3.3.0 calls `SourceFileLoader.load_module`, which Python 3.15 does not have.
+
+**Decision.** The rule of the first ADR, written before the run, asks for three things. The server got past its usage,
+and no ready start was lost. The third fails by its letter, since a suite that had passed is gone. The reader adds no
+start in that project and an earlier commit removed the suite, so the reader stays.
+
+**Cost.** 2,747.2 VM seconds, 43.40 Kiri minutes and 36 one-time public host approvals. The backend suite that did not
+start had taken 487 seconds. The [replay](test_pilot_comparison.py) compares the two records.
