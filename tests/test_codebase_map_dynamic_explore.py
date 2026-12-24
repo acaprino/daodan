@@ -1250,8 +1250,8 @@ def test_late_answer_to_the_same_path_stays_out_of_the_next_press(browser):
       await press(null, a, () => page.emit('request', first));
       await press(null, b, () => {
         page.emit('request', second);
-        page.emit('response', { request: () => second, status: () => 201 });
-        page.emit('response', { request: () => first, status: () => 409 });
+        page.emit('response', { request: () => second, status: () => 201, url: () => 'http://localhost/add' });
+        page.emit('response', { request: () => first, status: () => 409, url: () => 'http://localhost/add' });
         return true;
       });
       console.log(JSON.stringify([a, b]));
