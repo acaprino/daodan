@@ -126,6 +126,23 @@ def test_a_login_is_asked_as_two_secrets_and_a_slip_is_asked_once_more(person):
     assert given[2][1] == {LOGIN_USER: "ada", LOGIN_PASSWORD: "right"}
 
 
+def test_a_login_refused_is_not_asked_again_when_another_start_runs_again(person):
+    web = {**START, "root": "web", "declared_in": "web/package.json#scripts.start"}
+    first = stopped("SHOP_JWT_SECRET")
+    first = {**first, "apps": [*first["apps"], {**web, "state": "ready", "explored": {}}],
+             "gaps": [*first["gaps"], {**wall()["gaps"][0], "path": web["declared_in"]}]}
+    outcomes, ran = [first, READY], []
+
+    def run(picks, choices):
+        ran.append([one["root"] for one in picks])
+        return outcomes.pop(0)
+    person.answers = ["jwt-value", None]
+    seen, _ = start_dialogue.explore(run, {"starts": [START, web], "units": [{"path": "api"}, {"path": "web"}]}, [START, web],
+                                     None, person.project, lambda: SOURCES)
+    assert [text for _, text, *_ in person.asked] == ["Valore di SHOP_JWT_SECRET per api", "Utente per entrare in web"]
+    assert ran == [["api", "web"], ["api"]] and [gap["kind"] for gap in seen["gaps"]] == ["login_not_passed"]
+
+
 @pytest.mark.parametrize("met", [wall(signed_in=True), wall(kinds=["external"])])
 def test_a_login_already_passed_or_of_another_site_is_not_asked(person, met):
     play(person, [met])

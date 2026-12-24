@@ -204,12 +204,9 @@ def walls(seen: dict, start: dict) -> list[dict]:
             if not gap.get("signed_in") and {"form", "http"} & set(gap.get("kinds") or ())]
 
 
-def _of_login(talk: Talk, start: dict, seen: dict, tried: bool) -> dict[str, str]:
-    """The user and the password of the login the exploration met."""
-    met = walls(seen, start)
-    if not met:
-        return {}
-    pages = ", ".join(met[0].get("examples") or ())
+def _of_login(talk: Talk, start: dict, wall: dict, tried: bool) -> dict[str, str]:
+    """The user and the password of the login `wall` says."""
+    pages = ", ".join(wall.get("examples") or ())
     talk.say(f"{_place(start)} chiede un accesso" + (f": {pages}" if pages else "") + (
         ". Con i dati che hai dato non sono entrato." if tried else "."))
     user = talk.secret(f"Utente per entrare in {_place(start)}",
@@ -268,9 +265,9 @@ def explore(run: Callable[[list[dict], list[dict] | None], dict], record: dict, 
                 state = states.get(dynamic.slot(start)[0])
                 if state == "not_started":
                     values = _of_stop(talk, Needs(record, project, choices), start, seen, settled[id(start)], sources)
-                elif state == "ready" and logins[id(start)] < 2:  # a second try, for a slip of the hand
-                    values = _of_login(talk, start, seen, bool(logins[id(start)]))
-                    logins[id(start)] += 1
+                elif state == "ready" and logins[id(start)] < 2 and (met := walls(seen, start)):
+                    values = _of_login(talk, start, met[0], bool(logins[id(start)]))
+                    logins[id(start)] += 1 if values else 2  # a slip of the hand has a second try, a refusal none
                 else:
                     values = {}
                 if values:
