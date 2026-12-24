@@ -341,8 +341,8 @@ port in the built image. The person types 8080 in «Porta», the badge becomes �
 the API's own start. The App shows «Da scegliere» beside the name. If the person runs it anyway, the start goes without
 the variable and the doubt stays. If the person chooses «Non impostata», the doubt goes and the choice is kept.
 
-**The files of a start.** `alternatives[].files` lists each file its manifests mount from a Secret or a ConfigMap, `{path,
-saved}`, with `saved` true once the person has supplied it. `POST /api/app/start-file?root=…&path=…` keeps the bytes on
+**The files of a start.** `alternatives[].files` lists each file its manifests mount from a Secret, a ConfigMap or a projected
+volume, `{path, saved}`, with `saved` true once the person has supplied it. `POST /api/app/start-file?root=…&path=…` keeps the bytes on
 this computer and `POST /api/app/start-file/remove` (`{root, path}`) forgets them. The first refuses a path that no start
 of the folder has, and neither answers while an analysis runs. The [ADR](../adr/2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md)
 has the rules of delivery and masking.
@@ -426,8 +426,8 @@ When it prints the URL, the published log shows `database=[.env:DATABASE_URL]`.
 5. **Protect what leaves the run.** Replace known private values, including short PINs and booleans. Check
    the remaining text with the secret check before publishing a log, diagnostic or file. Withhold unchecked
    content and report `output_withheld`. If an approval would reveal a destination containing a private
-   value, keep the connection closed and omit the prompt. A host that a supplied file only names is
-   [no private value](../adr/2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md#delivery). A hidden port must not turn a successful start
+   value, keep the connection closed and omit the prompt. Of a file that takes a ConfigMap's place only the
+   credentials are [private](../adr/2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md#delivery). A hidden port must not turn a successful start
    into a failure. Model input, App and MCP results, the graph, `.daodan` and exports
    inherit the checked output. Keep the reverse mapping private. See the [limits of literal matching](../architecture/services/secrets-and-masking.md#how-daodan-checks-a-runs-output).
 

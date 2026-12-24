@@ -154,11 +154,10 @@ def _project_objects(files: list[str], read_text) -> tuple[dict[str, dict[str, s
     return _configmaps(docs), _held_keys(docs)
 
 
-def _container_env(container: dict[str, Any], own: dict[str, dict[str, str | None]], elsewhere,
-                   secrets: dict[str, set[str]]) -> dict[str, Any]:
+def _container_env(container: dict[str, Any], own: dict[str, dict[str, str | None]], elsewhere, keys) -> dict[str, Any]:
     """`{env, manual, unread}`: the literal values a container gets, the names whose value the person has to write with
     the reason (`SECRET`, `CLUSTER`), and what `envFrom` names that the project does not hold. Kubernetes' order:
-    `envFrom` first, the last of two with one name, then `env`."""
+    `envFrom` first, the last of two with one name, then `env`. `keys(kind, name)`: `_file_names`."""
     from daodan.core import secret_mask  # its container runner imports this source
     from daodan.core.premap.compose import PLACEHOLDER
     env: dict[str, str | None] = {}
@@ -183,7 +182,7 @@ def _container_env(container: dict[str, Any], own: dict[str, dict[str, str | Non
         prefix = _text(source.get("prefix"))
         config, secret = _mapping(source.get("configMapRef")), _mapping(source.get("secretRef"))
         name = _text(config.get("name")) or _text(secret.get("name"))
-        held = data(name) if config else dict.fromkeys(secrets[name]) if name in secrets else None
+        held = data(name) if config else None if (names := keys("Secret", name)) is None else dict.fromkeys(names)
         if held is not None:
             for key, value in held.items():
                 give(prefix + key, value, CLUSTER if config else SECRET)
@@ -196,7 +195,7 @@ def _container_env(container: dict[str, Any], own: dict[str, dict[str, str | Non
         config, secret = _mapping(source.get("configMapKeyRef")), _mapping(source.get("secretKeyRef"))
         if asked := config or secret:
             of, key = _text(asked.get("name")), _text(asked.get("key"))
-            held = (data(of) if config else secrets.get(of)) or {}
+            held = (data(of) if config else keys("Secret", of)) or {}
             if key not in held and _text(asked.get("optional")) == "true":
                 continue
             give(name, held.get(key) if config else None, CLUSTER if config else SECRET)
@@ -212,9 +211,9 @@ def _opened(container: dict[str, Any]) -> list[tuple[str, int]]:
             if _text(port.get("protocol")) in ("", "TCP") and (number := _ascii_int(port.get("containerPort"))) is not None]
 
 
-def _file_names(volume: dict[str, Any], keys) -> set[str] | None:
+def _file_names(volume: dict[str, Any], keys) -> dict[str, bool] | None:
     """The names of the files a volume takes from a Secret, a ConfigMap or the sources of a projected one, '' for those
-    nobody names; None for a volume of another kind. `keys(kind, name)` are the keys of one, None where the project does
+    nobody names, each with whether its content is private; None for a volume of another kind. `keys(kind, name)` are the keys of one, None where the project does
     not hold it: an optional one is then left out, as Kubernetes does."""
     projected = _mapping(volume.get("projected"))
     if not projected:
@@ -225,37 +224,41 @@ def _file_names(volume: dict[str, Any], keys) -> set[str] | None:
         held = (keys("Secret", _text(secret.get("secretName")) or _text(secret.get("name"))) if secret
                 else keys("ConfigMap", _text(config.get("name"))))
         if held is None and _text((secret or config).get("optional")) == "true":
-            return set()
-        return {_text(item.get("path")) for item in _items((secret or config).get("items"))} or held or {""}
-    names = set()
+            return {}
+        named = [_text(item.get("path")) for item in _items((secret or config).get("items"))]
+        return dict.fromkeys(named or held or [""], bool(secret))
+    names: dict[str, bool] = {}
     for source in _items(projected.get("sources")):
         if token := _mapping(source.get("serviceAccountToken")):
-            names.add(_text(token.get("path")))
+            found = {_text(token.get("path")): True}
         elif items := _items(_mapping(source.get("downwardAPI")).get("items")):
-            names |= {_text(item.get("path")) for item in items}
-        else:
-            names |= {""} if (held := _file_names(source, keys)) is None else held
+            found = {_text(item.get("path")): False for item in items}
+        elif (found := _file_names(source, keys)) is None:
+            found = {"": True}
+        names |= {name: private or names.get(name, False) for name, private in found.items()}
     return names
 
 
-def _mounted(mount: dict[str, Any], names: set[str]) -> set[str]:
-    """The paths in the container of the files `names` of a volume, over one of its mounts. A folder whose files nobody
+def _mounted(mount: dict[str, Any], names: dict[str, bool]) -> dict[str, bool]:
+    """The paths in the container of the files `names` of a volume, over one of its mounts, each as private as its file. A folder whose files nobody
     names ends with `/`. With `subPath` the mount is one file of the volume, or one folder of it; only the cluster
     expands a `subPathExpr`."""
     at, part = _text(mount.get("mountPath")).strip("/"), _text(mount.get("subPath")).strip("/")
     if not at or not names:
-        return set()
+        return {}
     at = posixpath.normpath(f"/{at}")
     if _text(mount.get("subPathExpr")):
-        return {f"{at}/"}
-    held = {name for name in names if not part or name == part or name.startswith(part + "/")} or {part}
-    paths = {f"{at}/" if not name else at if name == part else posixpath.normpath(f"{at}/{name[len(part):]}") for name in held}
-    return {path for path in paths if inside(path, at)}
+        return {f"{at}/": True}
+    held = {name: private for name, private in names.items() if not part or name == part or name.startswith(part + "/")}
+    paths = {f"{at}/" if not name else at if name == part else posixpath.normpath(f"{at}/{name[len(part):]}"): private
+             for name, private in (held or {part: any(names.values())}).items()}
+    return {path: private for path, private in paths.items() if inside(path, at)}
 
 
 def _containers(held: list[tuple[str, dict[str, Any]]], elsewhere, where: dict[str, str]) -> list[dict[str, Any]]:
     """Each container of the workloads in `held`, `(declared_in, document)` each, with the ports it answers on, its
-    variables and the files mounted from a Secret or a ConfigMap (`workload_containers`), at `where` (`profile`,
+    variables and the files mounted from a Secret or a ConfigMap (`workload_containers`; `config_files` are those with
+    nothing from a Secret), at `where` (`profile`,
     `tool`). A Service's `targetPort` is the port that counts; `containerPort` is only informative in Kubernetes, and
     used where no Service selects the workload or its target is another container's."""
     docs = [doc for _, doc in held]
@@ -294,12 +297,13 @@ def _containers(held: list[tuple[str, dict[str, Any]]], elsewhere, where: dict[s
             declared = {number for _, number in _opened(container)}
             reached = {number for target in targets if (number := opened.get(target) or _ascii_int(target)) is not None
                        and (alone or number in declared)}
-            files = sorted({path for mount in _items(container.get("volumeMounts"))
-                            for path in _mounted(mount, mounted.get(_text(mount.get("name")), set()))})
+            files = {path: private for mount in _items(container.get("volumeMounts"))
+                     for path, private in _mounted(mount, mounted.get(_text(mount.get("name")), {})).items()}
             found.append({**where, "declared_in": declared_in, "kind": doc["kind"], "workload": workload,
                           **({"namespace": namespace} if namespace else {}), "container": _text(container.get("name")),
-                          "image": container["image"], "ports": sorted(reached or (() if lost else declared)), "files": files,
-                          **_container_env(container, own, elsewhere, held_keys["Secret"])})
+                          "image": container["image"], "ports": sorted(reached or (() if lost else declared)), "files": sorted(files),
+                          "config_files": sorted(path for path, private in files.items() if not private),
+                          **_container_env(container, own, elsewhere, keys)})
     return found
 
 

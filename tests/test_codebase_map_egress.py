@@ -743,11 +743,11 @@ def test_each_held_host_has_the_whole_time_from_its_own_request(held):
     assert [row["host"] for row in egress.pending(PROJECT)] == [second]  # refused here, still the person's to decide
 
 
-@pytest.mark.parametrize("line, asked", [
-    ('"host": "smtp.example.org",', True), ("smtp.example.org", True), ("url=https://smtp.example.org:443/", True),
-    ("password: smtp.example.org", False), ("hook: https://smtp.example.org/T0/key", True)])
-def test_a_host_a_supplied_file_names_is_asked_unless_it_is_the_value_of_a_credential(held, tmp_path, line, asked):
-    values = {"file": container.file_pieces({"/etc/app.conf": f"# shop\n{line}\n".encode()})}
+@pytest.mark.parametrize("line, config, asked", [
+    ('"host": "smtp.example.org",', True, True), ("region: example", True, True), ("password: smtp.example.org", True, False),
+    ("host: smtp.example.org", False, False)])
+def test_a_host_a_configuration_file_names_is_asked_and_one_a_secret_holds_is_not(held, tmp_path, line, config, asked):
+    values = {"file": container.file_pieces({"/etc/app.conf": f"# shop\n{line}\n".encode()}, ["/etc/app.conf"] if config else ())}
     token = container.RUN_OUTPUT.set(container.RunOutput(tmp_path, values, container.masker(values), []))
     try:
         run = held(0, "smtp.example.org")

@@ -64,7 +64,6 @@ from functools import lru_cache
 import graphlib
 import hashlib
 import io
-import ipaddress
 import json
 import lzma
 import os
@@ -743,46 +742,50 @@ def supplied_tar(files: dict[str, bytes]):
     return out
 
 
-def _server(text: str, name: str = "") -> bool:
-    """Whether `text`, the value of the setting `name`, is only the address of a server, a name, an IP or an origin, or a
-    page of this container's own host: the person has to see a host to allow it, and Daodan reads the address of the
-    pages it visited."""
-    from daodan.core import secret_mask
+def _own_origin(text: str) -> bool:
+    """Whether `text` is only the container's own host, or an origin on it: the pages Daodan visits have that address."""
     try:
         url = urlsplit(text if "//" in text else f"//{text}")
-        host, _ = url.hostname or "", url.port
     except ValueError:
         return False
-    if url.query or url.fragment or "@" in url.netloc or url.netloc != url.netloc.lower():
-        return False
-    try:
-        own = (address := ipaddress.ip_address(host)).is_loopback or address.is_unspecified
-    except ValueError:
-        labels, own = host.split("."), host == "localhost"
-        if not own and not (len(labels) > 1 and labels[-1].isalpha() and all(
-                0 < len(label) < 64 and label.replace("-", "").isalnum() for label in labels)):
-            return False
-    return (own or not url.path.strip("/")) and not secret_mask.credential(name, text)
+    return url.netloc.rpartition("@")[0] == "" and url.hostname in ("localhost", "127.0.0.1", "0.0.0.0", "::1") \
+        and not (url.path.strip("/") or url.query or url.fragment)
 
 
-def file_pieces(files: dict[str, bytes]) -> dict[str, str]:
-    """What the masks hide of the files a person supplied, each with its name, `path` or `path:<line>`: the whole text,
-    each line and what follows the first `:` or `=` of it, from 8 characters up, but for the address of a server
-    (`_server`). A file that is not UTF-8 text has none."""
+def file_pieces(files: dict[str, bytes], config: Collection[str] = ()) -> dict[str, str]:
+    """What the masks hide of the files a person supplied, from 8 characters up, each with its name, `path` or
+    `path:<line>`. Of a file that takes a Secret's place: the whole text, each line and what follows the first `:` or `=`
+    of it, but for the container's own address. Of one of `config`, which takes a ConfigMap's: only the credentials
+    (`secret_mask`), as of the variables a ConfigMap gives. A file that is not UTF-8 text has none."""
+    from daodan.core import secret_mask
     found: dict[str, str] = {}  # piece -> the first place that has it
+
+    def add(piece: str, name: str) -> None:
+        if len(piece) >= 8 and not _own_origin(piece):
+            found.setdefault(piece, name)
+
     for path, data in files.items():
         try:
             text = data.decode("utf-8-sig")
         except UnicodeDecodeError:
             continue
-        if not _server(text.strip()):
-            found.setdefault(text.strip(), path)
+        named, private = set(), path not in config
+        if not private:
+            try:
+                secret_mask.masked(text, path, secrets=named)
+            except secret_mask.Gap:  # it could not be checked
+                private = True
+        for piece in sorted(named):
+            add(piece.strip(), path)
+        if private or secret_mask.named_credential(posixpath.basename(path), text.strip()):
+            add(text.strip(), path)
         for number, line in enumerate(text.splitlines(), 1):
             key, value = parts if len(parts := re.split("[:=]", line, maxsplit=1)) == 2 else ("", line)
-            for piece, name in ((line.strip(), f"{path}:{number}"),
-                                (value.strip(" \t\"',;"), f"{path}:{number}:value")):
-                if len(piece) >= 8 and not _server(piece, key.strip(" \t\"',")):
-                    found.setdefault(piece, name)
+            value = value.strip(" \t\"',;")
+            if private:
+                add(line.strip(), f"{path}:{number}")
+            if private or secret_mask.named_credential(key.strip(" \t\"',"), value):
+                add(value, f"{path}:{number}:value")
     return {name: piece for piece, name in found.items()}
 
 
@@ -2548,7 +2551,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
              real_env: bool = False, helper_values: bool = False, node_restore: dict | None = None, tools: dict | None = None,
              generate: str | None = None, entrypoint: str | None = None,
              keep_engine: bool = False, secret_env: dict[str, str] | None = None,
-             secret_files: dict[str, bytes] | None = None, prepare_steps: Callable[[list[dict]], list[dict]] | None = None,
+             secret_files: dict[str, bytes] | None = None, config_files: Collection[str] = (),
+             prepare_steps: Callable[[list[dict]], list[dict]] | None = None,
              replay_execution: bool = True, after_execute: Callable[[dict], dict] | None = None,
              in_pod: bool = False, exchange: Interaction | None = None) -> dict:
     """Run `command` in a container over a copy of `project`; `prepare` first. Both, and every phase between them that
@@ -2575,7 +2579,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     (`steps_script`), with the services beside them; `ci_steps` gives each one's `{declared_in, name, outcome, exit_code,
     duration_seconds, cause}` (`stepped`). `dotenv_env` and `secret_env` are process inputs, `file_env` names
     the assignments to preserve in their files, `secret_files` holds the files the person supplied, by their path in the
-    container (with a preparation or an `app_service`). They reach only execution (or the selected `app_service`),
+    container (with a preparation or an `app_service`), and `config_files` the paths of those that take a ConfigMap's
+    place (`file_pieces`). They reach only execution (or the selected `app_service`),
     after the build and verification in `before_start`. A Dockerfile stage grants its ARG separately to the
     preparation with `prepare_dotenv`. With `keep_root`, execution starts from
     everything the preparation wrote
@@ -2627,7 +2632,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     dotenv_env = [*beside_dotenv, *dotenv_env]
     file_env = {**beside_files, **(file_env or {})}
     merged_secrets = {**beside_secret, **(secret_env or {})}
-    given_values = {"user": merged_secrets, "file": file_pieces(secret_files or {})}
+    given_values = {"user": merged_secrets, "file": file_pieces(secret_files or {}, config_files)}
     hide = masker(given_values)
     env = {**variables, **(env or {})}
     try:

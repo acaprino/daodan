@@ -115,15 +115,24 @@ def _project(source: str | None, files: set[str], folder: str) -> str | None:
     return None
 
 
+def _split(url: str):
+    try:
+        return urlsplit(url)
+    except ValueError:  # a mask stands in its address
+        return None
+
+
 def _path(url: str) -> str:
     # Older saved explorations can still contain login queries.
-    return urlsplit(url).path
+    parts = _split(url)
+    return parts.path if parts else url
 
 
 def _asked(url: str) -> str:
     """A request's address as a row names it: the path of one over HTTP, the whole of any other scheme's (the command of a
     window, `ipc://localhost/greet`)."""
-    return _path(url) if urlsplit(url).scheme in ("", "http", "https") else url
+    parts = _split(url)
+    return parts.path if parts and parts.scheme in ("", "http", "https") else url
 
 
 def _walk(controls: list[dict]):

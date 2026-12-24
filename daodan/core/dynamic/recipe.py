@@ -114,14 +114,15 @@ class Needs:
         from daodan.core import commands
         return self._values.get(commands.env_slot_key("starts", folder)) or {}
 
-    def files(self, one: dict) -> list[str]:
-        """The paths, of those the manifests of this start name, for which the person supplied a file. No other path is
-        ever delivered."""
+    def files(self, one: dict) -> list[tuple[str, bool]]:
+        """The paths, of those the manifests of this start name, for which the person supplied a file, each with whether
+        it takes a Secret's place. No other path is ever delivered."""
         from daodan.core import commands, dynamic
         from daodan.core.dynamic import deployment
         kept = self._read("start_files", lambda project: commands.start_files(str(project)))
         saved = kept.get(commands.env_slot_key("starts", dynamic.slot(one)[0])) or {}
-        return [path for path in deployment.manual(self.record, one)["files"] if path in saved] if saved else []
+        named = deployment.manual(self.record, one) if saved else {"files": ()}
+        return [(path, path not in named["config_files"]) for path in named["files"] if path in saved]
 
     def choice(self, folder: str) -> dict | None:
         from daodan.core import dynamic
@@ -198,7 +199,7 @@ class Needs:
             "dotenv_env": resolved["dotenv_env"],
             **({"file_env": resolved["file_env"]} if resolved.get("file_env") else {}),
             **({"user_vars": written} if written else {}),
-            **({"user_files": [(folder, path) for path in supplied]} if (supplied := self.files(one)) else {}),
+            **({"user_files": [(folder, path, private) for path, private in supplied]} if (supplied := self.files(one)) else {}),
         }
 
     def together(self, apps: list[dict]) -> dict:
@@ -261,7 +262,7 @@ def recipes(record: dict, planned: dict, project: Path | str | None = None, pick
         variables, doubts = _variables(start, needs.variables(folder), choice, of_tests, facts, beside)
         reasons += doubts
         # what the project's manifests put beside the program and the run does not
-        left, supplied = deployment.manual(record, start), [path for _, path in beside.get("user_files") or ()]
+        left, supplied = deployment.manual(record, start), [path for _, path, _ in beside.get("user_files") or ()]
         reasons += [*(_doubt("deployment_file_missing", path) for path in left["files"] if path not in supplied),
                     *(_doubt("deployment_config_missing", name) for name in left["unread"])]
         reasons += [_doubt("companion_unresolved", "ci_steps" if gap["kind"] == "chosen_step_gone"  # its path is the saved text

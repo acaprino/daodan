@@ -46,19 +46,24 @@ earlier.
   them.
 - A start with a supplied file is a run with private inputs, with the rules those already have: one module to a
   copy of the project, and no image beside the CI's steps.
-- What the run keeps is masked: the whole content, each line of eight characters or more, and what follows the first `:`
-  or `=` of a line when it has that length. A shorter or reworked piece is not recognised, and neither is a file that is
-  not UTF-8 text. Daodan's secret check still reads the output after the mask.
-- The address of a server alone is not masked, unless its name says it is a credential: a host, an IP or an origin such
-  as `https://api.example.com`. The person has to see a host to allow it, and Daodan reads the address of the pages it
-  visits.
+- What the run keeps is masked according to what the manifests say of the file. One that takes a **Secret**'s place is
+  private in full: the whole content, each line of eight characters or more, and what follows the first `:` or `=` of a
+  line when it has that length. Only the container's own address (`localhost`) stays, because the pages Daodan visits
+  have it. A request to a host such a file holds is refused without showing it, as for every private value.
+- One that takes a **ConfigMap**'s place is configuration. Only its credentials are masked, by the classification that
+  already decides which variables of a ConfigMap Daodan leaves to the person. Its hosts, paths and names stay readable, so
+  the person sees the host to allow. Kubernetes itself keeps no secret in a ConfigMap. A file that both name at one path
+  counts as a Secret's.
+- A piece shorter than eight characters or reworked by the program is not recognised, and neither is a file that is not
+  UTF-8 text. Daodan's secret check still reads the output after the mask.
 
 **Example.** The person chooses `public.pem` for `/keys/public.pem`. The API starts with it. If the API prints the whole
 key while failing, the log shows `[file:/keys/public.pem]`. If it prints only the second line, the log shows
 `[file:/keys/public.pem:2]`.
 
-**Example.** The shop's API gets `/etc/app.yaml`, with `mail: smtp.example.com` and `pass: long-word`. The App asks whether
-the API can reach `smtp.example.com`. The log never shows `long-word`.
+**Example.** The shop's API gets `/etc/app.yaml` from a ConfigMap, with `payments: https://pay.example.com` and
+`password: long-word`. The App asks whether the API can reach `pay.example.com`. The log never shows `long-word`. Had the
+file come from a Secret, Daodan would refuse the request and say that a private setting was protected.
 
 ### The recipe
 
@@ -68,6 +73,9 @@ variable that holds the path of the file keeps its own doubt.
 
 ## Alternatives considered
 
+- **Mask every line of every file.** A `region: eu-west-1` made each request to a host with that name refused unseen, and a
+  `context-path=/petclinic` broke the address of the visited pages.
+- **Leave out what looks like the address of a server.** A password such as `correct.horse` looks like one.
 - **Take the content from a manifest of the project.** For a Secret it contradicts the rule that secrets are manual. For a
   ConfigMap it is possible, and enters only by a decision of its own.
 - **A path on the person's disk, read at each run.** The page of the App does not know the path of a chosen file, and a

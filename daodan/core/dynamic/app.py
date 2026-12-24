@@ -1250,7 +1250,7 @@ def explore(
     for beside in (planned["beside"], *(planned["beside"].get("per_app") or ())):
         if beside.get("user_files"):
             supplied = commands.start_files(str(Path(project).resolve()))
-            for root, path in beside["user_files"]:
+            for root, path, _ in beside["user_files"]:
                 if data := (supplied.get(commands.env_slot_key("starts", root)) or {}).get(path):
                     secret_hashes[f"{root}:{path}"] = hashlib.sha256(data).hexdigest()
     if planned["beside"].get("user_vars"):

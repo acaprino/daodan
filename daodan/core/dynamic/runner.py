@@ -925,14 +925,16 @@ def run_processes(
                             "remedy": "supply the value or change the selection", "apps": [], "gaps": unrun}
                 secret_env[var_name] = val
         secret_files: dict[str, bytes] = {}
+        config_files: list[str] = []
         if beside_cfg.get("user_files"):
             from daodan.core import commands
             held = commands.start_files(str(project))
-            for root, path in beside_cfg["user_files"]:
+            for root, path, private_file in beside_cfg["user_files"]:
                 if (data := (held.get(commands.env_slot_key("starts", root)) or {}).get(path)) is None:
                     return {"state": "gap", "cause": missing_file(root, path),
                             "remedy": "supply the file again", "apps": [], "gaps": unrun}
                 secret_files[path] = data
+                config_files += [] if private_file else [path]
 
         node_roots: dict[str, set[str]] = {}
         for one in runnable_apps:
@@ -1050,7 +1052,7 @@ def run_processes(
                     **({"app_service": runnable_apps[0]["_service"]} if private and has_images else {}),
                     **({"keep_engine": True} if has_images else {}),
                     **({"secret_env": secret_env} if secret_env else {}),
-                    **({"secret_files": secret_files} if secret_files else {}),
+                    **({"secret_files": secret_files, "config_files": tuple(config_files)} if secret_files else {}),
                     **shared,
                     **({"pids": preparation.JVM_PIDS} if others["jvm"] else {}),
                     registries=tuple(dict.fromkeys([

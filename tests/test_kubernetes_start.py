@@ -407,11 +407,24 @@ def test_the_volume_names_the_files_of_a_mount(tmp_path, volume, mount, paths):
     assert deployment.manual(record, WEB)["files"] == paths
 
 
-def test_the_keys_of_a_secret_the_project_holds_elsewhere_name_the_files_and_give_no_value(tmp_path):
-    record = read(tmp_path, deployment_of(pod="volumes: [{name: v, secret: {secretName: jwt}}]",
-                                          container="volumeMounts: [{name: v, mountPath: /keys}]") + SERVICE,
+@pytest.mark.parametrize("volume, plain", [
+    ("configMap: {name: page}", ["/srv/index.html"]), ("secret: {secretName: page, items: [{key: i, path: index.html}]}", []),
+    ("projected: {sources: [{serviceAccountToken: {path: token}}, {configMap: {name: page}}]}", ["/srv/index.html"]),
+    ("projected: {sources: [{secret: {name: a, items: [{key: i, path: index.html}]}}, {configMap: {name: page}}]}", [])])
+def test_the_plan_says_which_files_take_a_config_map_s_place(tmp_path, volume, plain):
+    record = read(tmp_path, deployment_of(pod=f"volumes: [{{name: v, {volume}}}]", container="volumeMounts: [{name: v, mountPath: /srv}]")
+                  + config("page", **{"index.html": "x"}) + SERVICE)
+    assert deployment.manual(record, WEB)["config_files"] == plain
+    commands.set_start_file(str(tmp_path), "web", "/srv/index.html", b"x")
+    assert app.plan(record, project=tmp_path)["beside"]["user_files"] == [("web", "/srv/index.html", not plain)]
+
+
+def test_the_keys_of_a_secret_the_project_holds_elsewhere_name_the_files_and_the_variables_and_give_no_value(tmp_path):
+    record = read(tmp_path, deployment_of(pod="volumes: [{name: v, secret: {secretName: jwt}}]", container=(
+        "volumeMounts: [{name: v, mountPath: /keys}]\n          envFrom: [{secretRef: {name: jwt}}]")) + SERVICE,
                   files={"extras/jwt.yaml": "apiVersion: v1\nkind: Secret\nmetadata: {name: jwt}\ndata: {public.pem: c2VudGluZWw=}\n"})
-    assert deployment.manual(record, WEB)["files"] == ["/keys/public.pem"]
+    assert deployment.manual(record, WEB) == {"variables": {"public.pem": "secret"}, "files": ["/keys/public.pem"],
+                                              "config_files": [], "unread": []}
     assert "c2VudGluZWw" not in json.dumps(record)
 
 
@@ -431,7 +444,7 @@ def test_a_supplied_file_settles_the_doubt_and_only_its_name_is_kept(tmp_path):
     commands.set_start_file(str(tmp_path), "web", "/keys/public.pem", KEY)
     commands.set_start_file(str(tmp_path), "web", "/elsewhere", KEY)  # no manifest names it
     planned = app.plan(record, project=tmp_path)
-    assert planned["beside"]["user_files"] == [("web", "/keys/public.pem")]
+    assert planned["beside"]["user_files"] == [("web", "/keys/public.pem", True)]
     [attempt] = recipe.recipes(record, planned, tmp_path)
     assert attempt.row["state"] == recipe.READY and attempt.row["reasons"] == []
     assert attempt.row["recipe"]["files"] == [{"path": "/keys/public.pem", "source": "user"}]
@@ -472,9 +485,9 @@ def test_the_run_gives_the_file_to_the_container_of_the_app(tmp_path, monkeypatc
     record = read(tmp_path, deployment_of("ledger", **KEYS) + SERVICE, starts=[module])
     commands.set_start_file(str(tmp_path), "src/ledger", "/keys/public.pem", KEY)
     planned = app.plan(record, project=tmp_path)
-    assert planned["beside"]["user_files"] == [("src/ledger", "/keys/public.pem")]
+    assert planned["beside"]["user_files"] == [("src/ledger", "/keys/public.pem", True)]
     app.observe(tmp_path, planned, tmp_path / "runs")
-    assert played.given["secret_files"] == {"/keys/public.pem": KEY}
+    assert (played.given["secret_files"], played.given["config_files"]) == ({"/keys/public.pem": KEY}, ())
     commands.set_start_file(str(tmp_path), "src/ledger", "/keys/public.pem", None)
     seen = app.observe(tmp_path, planned, tmp_path / "runs")
     assert (seen["state"], seen["cause"]) == ("gap", runner.missing_file("src/ledger", "/keys/public.pem"))

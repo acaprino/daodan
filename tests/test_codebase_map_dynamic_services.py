@@ -1343,14 +1343,36 @@ def test_a_masker_takes_the_longest_of_its_values_at_each_place():
         lambda match: f"[x:{labels[match.group()]}]", text)
 
 
-@pytest.mark.parametrize("line", ["host: localhost", "url: http://localhost:8080", "base=http://127.0.0.1:8080/Shop"])
-def test_a_page_keeps_its_address_when_a_supplied_file_names_it(tmp_path, line):
+@pytest.mark.parametrize("path, content, hidden", [
+    ("/run/secrets/db", "correct.horse\n", True), ("/etc/password", "correct.horse\n", True), ("/etc/motd", "correct.horse\n", False),
+    ("/etc/app.yaml", "region: x\ndb.password: 'correct.horse'\n", True), ("/etc/app.yaml", "name: correct.horse\n", False),
+    ("/etc/app.yaml", "url: postgres://shop:correct.horse@db/shop\n", True)])
+def test_a_config_file_hides_its_credentials_alone_and_a_secret_everything(path, content, hidden):
+    config = [path] if path.startswith("/etc") else ()
+    hide = container.masker({"file": container.file_pieces({path: content.encode()}, config)}) or str
+    assert ("correct.horse" not in hide(content)) is hidden
+
+
+def test_a_secret_the_engine_knows_is_hidden_in_a_config_file(secretlint_token):
+    pieces = container.file_pieces({"/etc/app.txt": f"we use {secretlint_token} here\n".encode()}, ["/etc/app.txt"])
+    assert secretlint_token not in container.masker({"file": pieces})(f"said {secretlint_token}")
+
+
+def test_an_address_with_a_mask_in_it_is_still_read():
     from daodan.core import observed_entries
-    page = "http://localhost:8080/Shop/cart" if "localhost" in line else "http://127.0.0.1:8080/Shop/cart"
+    masked = "http://localhost:8080[file:/etc/app.conf:1:value]/cart"
+    assert observed_entries._path(masked) == observed_entries._asked(masked) == masked
+
+
+@pytest.mark.parametrize("line, config", [
+    ("host: localhost", False), ("url: http://localhost:8080", False), ("context-path=/Shop/cart", True), ("host: localhost", True)])
+def test_a_page_keeps_its_address_when_a_supplied_file_names_it(tmp_path, line, config):
+    from daodan.core import observed_entries
+    page = "http://localhost:8080/Shop/cart"
     (tmp_path / "explore-0.json").write_text(json.dumps({"pages": [{"url": page}], "note": "key-of-the-shop"}))
-    values = {"file": container.file_pieces({"/etc/app.conf": f"{line}\nkey-of-the-shop\n".encode()})}
+    values = {"file": container.file_pieces({"/etc/app.conf": f"{line}\nkey=key-of-the-shop\n".encode()}, ["/etc/app.conf"] * config)}
     container.scrubbed([str(tmp_path / "explore-0.json")], container.masker(values), values, tmp_path)
-    assert json.loads((tmp_path / "explore-0.json").read_text()) == {"pages": [{"url": page}], "note": "[file:/etc/app.conf:2]"}
+    assert json.loads((tmp_path / "explore-0.json").read_text()) == {"pages": [{"url": page}], "note": "[file:/etc/app.conf:2:value]"}
     assert observed_entries._path(page) == "/Shop/cart"
 
 

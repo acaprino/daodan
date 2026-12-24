@@ -54,8 +54,9 @@ Beside the profiles, the two sources state facts that the starts read and the ma
 ([ADR](../../../adr/2026-12-24-give-a-start-what-its-kubernetes-manifests-declare-only-over-an-exact-image-link.md)):
 
 - `workload_containers`: each container of a workload with its `image`, the `ports` it answers on, its literal `env`,
-  the names left to the person (`manual`, `secret` or `cluster`), the paths of the `files` mounted from a Secret or a ConfigMap
-  (a folder, with a final `/`, where nobody names its files) and the `unread` configurations that the project does not
+  the names left to the person (`manual`, `secret` or `cluster`), the paths of the `files` mounted from a Secret, a ConfigMap
+  or a projected volume (a folder, with a final `/`, where nobody names its files), the `config_files` among them with
+  nothing from a Secret, and the `unread` configurations that the project does not
   hold.
 - `image_builds`: the name a project file gives to an image it builds, with its `context`, `dockerfile` and `target` or,
   for Jib, its `module`. Skaffold's artifacts and the Compose services with both `build` and `image` state them.
