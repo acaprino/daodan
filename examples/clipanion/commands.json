@@ -1,0 +1,342 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "clipanion",
+  "commit": "434b5a6e0063c58b5e2f0a62498a7de0b308308f",
+  "made": "2026-12-25",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "clipanion",
+      "root": ".",
+      "argv": [
+        "yarn"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nodejs.yml:26",
+      "has": "- run: yarn",
+      "configured_in": ".yarnrc.yml",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 18.x/20.x/22.x",
+            "at": ".github/workflows/nodejs.yml:16"
+          },
+          {
+            "name": "Yarn 4.4.1",
+            "at": "package.json:98"
+          }
+        ]
+      },
+      "what": "Installs Clipanion dependencies with bundled Yarn 4.4.1 Plug'n'Play (.yarn/releases/yarn-4.4.1.cjs) from yarn.lock.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "clipanion",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "add",
+        "clipanion"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:10",
+      "has": "yarn add clipanion",
+      "also_in": [
+        "website/docs/getting-started.md:11"
+      ],
+      "what": "Installs the published clipanion package into a separate consuming project (not run in this repository).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "clipanion",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "tsc"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nodejs.yml:27",
+      "has": "- run: yarn tsc",
+      "configured_in": "tsconfig.json",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/nodejs.yml:26"
+        }
+      ],
+      "what": "Type-checks sources, demos, and tests (including compile-time inference assertions in tests/specs/inference.ts) with noEmit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "clipanion",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "test"
+      ],
+      "runner": "jest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nodejs.yml:28",
+      "has": "- run: yarn test",
+      "also_in": [
+        "package.json:64"
+      ],
+      "configured_in": "jest.config.js",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/nodejs.yml:26"
+        }
+      ],
+      "what": "Runs the Jest + ts-jest test suite (core, advanced, and run unit tests plus yarn-pack Rollup bundling and CJS/ESM/Node16 E2E tests).",
+      "note": "package.json:64 declares \"test\": \"jest\". bundling.test.ts and e2e.test.ts invoke yarn pack and yarn add in temporary directories.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "clipanion",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "lint"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nodejs.yml:29",
+      "has": "- run: yarn lint",
+      "also_in": [
+        "package.json:63"
+      ],
+      "configured_in": ".eslintrc.js",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/nodejs.yml:26"
+        }
+      ],
+      "what": "Runs eslint --max-warnings 0 . across the repository (ignoring /website/build and tests/__snapshots__).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "clipanion",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "prepack"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:61",
+      "has": "\"prepack\": \"rm -rf lib && rollup -c\",",
+      "configured_in": "rollup.config.js",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/nodejs.yml:26"
+        }
+      ],
+      "what": "Cleans lib/ and compiles sources/**/*.ts with Rollup and tsconfig.dist.json into dual ESM (.mjs), CommonJS (.js), and .d.ts files.",
+      "note": "No standalone build script is declared; Rollup runs via Yarn's prepack hook (also invoked by yarn pack in bundling.test.ts and e2e.test.ts).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "clipanion",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "postpack"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:62",
+      "has": "\"postpack\": \"rm -rf lib\",",
+      "what": "Removes the generated lib/ output directory after packing completes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "clipanion",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "demo"
+      ],
+      "interface": "Demo CLI",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:65",
+      "has": "\"demo\": \"node --require ts-node/register demos/advanced.ts\"",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/nodejs.yml:26"
+        }
+      ],
+      "what": "Runs the interactive Yarn-like Clipanion demo CLI (demos/advanced.ts) with ts-node.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "clipanion",
+      "root": "website",
+      "argv": [
+        "bash",
+        "-c",
+        "curl https://raw.githubusercontent.com/arcanis/mael.dev-docs/main/install.sh | tee /dev/stderr | bash"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "cd website && curl https://raw.githubusercontent.com/arcanis/mael.dev-docs/main/install.sh | tee /dev/stderr | bash",
+        "job": "build",
+        "step": 2
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pages.yml:15",
+      "has": "run: cd website && curl https://raw.githubusercontent.com/arcanis/mael.dev-docs/main/install.sh | tee /dev/stderr | bash",
+      "configured_in": "website/config.js",
+      "what": "Downloads and runs the external arcanis/mael.dev-docs installer inside website/ to build static documentation into website/build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "clipanion",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-pages-artifact@v3",
+        "job": "build",
+        "step": 3
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pages.yml:18",
+      "has": "uses: actions/upload-pages-artifact@v3",
+      "what": "Packages ./website/build as a GitHub Pages artifact for deployment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "clipanion",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@v4",
+        "job": "deploy",
+        "step": 1
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pages.yml:37",
+      "has": "uses: actions/deploy-pages@v4",
+      "needs": {
+        "services": [
+          {
+            "name": "Github Pages",
+            "at": ".github/workflows/pages.yml:31"
+          }
+        ]
+      },
+      "what": "Deploys the uploaded website/build Pages artifact to GitHub Pages using OIDC id-token permission.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "DEBUG_CLI",
+      "secret": false,
+      "required": false,
+      "feature": "state-machine debug logging",
+      "units": [
+        "clipanion"
+      ],
+      "used_for": [
+        "debug",
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "sources/constants.ts:21"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "When set to '1', enables console debug logging of compiled state-machine nodes and token transitions in sources/core.ts."
+    },
+    {
+      "name": "FORCE_COLOR",
+      "secret": false,
+      "required": false,
+      "feature": "ANSI color depth fallback override",
+      "units": [
+        "clipanion"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "sources/platform/node.ts:10",
+        "sources/platform/node.ts:12"
+      ],
+      "default_in": "sources/platform/node.ts:18",
+      "set_in": [],
+      "what": "Fallback override for terminal color depth ('0' disables colors, '1' forces 8-bit colors) when tty.WriteStream.prototype.getColorDepth is unavailable."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "Clipanion has no user login or authentication flow.",
+      "why": "Clipanion is a stateless TypeScript CLI framework library with no user accounts, sessions, or interactive authentication interface."
+    },
+    {
+      "class": "no_debug",
+      "unit": "clipanion",
+      "what": "No debugger launch configuration or --inspect script is declared for clipanion.",
+      "why": "The repository declares no .vscode/launch.json or node --inspect script; only the DEBUG_CLI=1 logging flag in sources/constants.ts:21 is provided."
+    },
+    {
+      "class": "not_established",
+      "unit": "clipanion",
+      "what": "No npm publish command or package release workflow is declared.",
+      "why": "package.json declares publishConfig, prepack, and postpack for publishing lib/, and .github/workflows/pages.yml deploys only the documentation website; no npm publish script or release workflow is committed."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "clipanion",
+      "what": "Documentation website generator and dependencies live outside this repository.",
+      "why": ".github/workflows/pages.yml:15 downloads and runs arcanis/mael.dev-docs/main/install.sh inside website/ to build website/build; no website/package.json or local docs server script is committed."
+    }
+  ]
+}

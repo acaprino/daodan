@@ -1,0 +1,3408 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "microservices-demo",
+  "modules": [
+    {
+      "name": "microservices-demo",
+      "root": ".",
+      "tool": "skaffold",
+      "manifest": "skaffold.yaml",
+      "lockfile": null,
+      "languages": [
+        "yaml",
+        "protobuf",
+        "shell",
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "skaffold",
+          "version": "v2.26.0",
+          "declared_in": ".github/workflows/ci-main.yaml:40"
+        }
+      ],
+      "technologies": [
+        "skaffold",
+        "kubernetes",
+        "kustomize",
+        "docker",
+        "istio",
+        "protobuf",
+        "grpc",
+        "helm",
+        "terraform",
+        "github.actions",
+        "gcp.cloudbuild",
+        "kubevious",
+        "bash"
+      ],
+      "runnable": false,
+      "description": "Repository root and Skaffold workspace orchestrating 12 polyglot microservice container builds, Kubernetes/Kustomize/Istio manifests, shared protobuf definitions, CI/CD workflows, and release scripts.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
+    },
+    {
+      "name": "adservice:hipstershop",
+      "root": "src/adservice",
+      "tool": "gradle",
+      "manifest": "src/adservice/build.gradle",
+      "lockfile": null,
+      "languages": [
+        "java",
+        "groovy"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "21 (JDK/JRE 25.0.5.1_2 in Dockerfile)",
+          "declared_in": "src/adservice/build.gradle:23"
+        },
+        {
+          "tool": "gradle",
+          "version": "9.9.4",
+          "declared_in": "src/adservice/gradle/wrapper/gradle-wrapper.properties:3"
+        },
+        {
+          "tool": "protoc",
+          "version": "4.37.1",
+          "declared_in": "src/adservice/build.gradle:20"
+        }
+      ],
+      "technologies": [
+        "java",
+        "gradle",
+        "grpc",
+        "protobuf",
+        "netty",
+        "guava",
+        "log4j2",
+        "opentelemetry",
+        "docker",
+        "kubernetes",
+        "skaffold"
+      ],
+      "runnable": true,
+      "description": "Java/Gradle gRPC microservice returning contextual product advertisements by category or random fallback ads from an in-memory Guava multimap.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
+    },
+    {
+      "name": "cartservice-sln",
+      "root": "src/cartservice",
+      "tool": "dotnet",
+      "manifest": "src/cartservice/cartservice.sln",
+      "lockfile": null,
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0",
+          "declared_in": ".github/workflows/ci-pr.yaml:94"
+        }
+      ],
+      "technologies": [
+        "dotnet",
+        "csharp"
+      ],
+      "runnable": false,
+      "description": ".NET solution aggregating the ASP.NET Core cartservice project and its xUnit test project.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
+    },
+    {
+      "name": "cartservice",
+      "root": "src/cartservice/src",
+      "tool": "dotnet",
+      "manifest": "src/cartservice/src/cartservice.csproj",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "protobuf"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "net11.0 (SDK 11.0.101 in Dockerfile)",
+          "declared_in": "src/cartservice/src/cartservice.csproj:4"
+        }
+      ],
+      "technologies": [
+        "dotnet",
+        "csharp",
+        "aspnetcore",
+        "grpc",
+        "protobuf",
+        "redis",
+        "gcp.spanner",
+        "gcp.secretmanager",
+        "npgsql",
+        "docker",
+        "kubernetes",
+        "skaffold"
+      ],
+      "runnable": true,
+      "description": "C# ASP.NET Core gRPC microservice persisting per-session shopping carts in Redis (in-cluster or Memorystore), Cloud Spanner, AlloyDB, or an in-memory fallback cache.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
+    },
+    {
+      "name": "cartservice.tests",
+      "root": "src/cartservice/tests",
+      "tool": "dotnet",
+      "manifest": "src/cartservice/tests/cartservice.tests.csproj",
+      "lockfile": null,
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "src/cartservice/tests/cartservice.tests.csproj:4"
+        }
+      ],
+      "technologies": [
+        "dotnet",
+        "csharp",
+        "xunit",
+        "aspnetcore",
+        "grpc"
+      ],
+      "runnable": false,
+      "description": "xUnit v3 unit and in-memory TestServer gRPC test suite verifying CartService AddItem and GetCart behavior.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
+    },
+    {
+      "name": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "root": "src/checkoutservice",
+      "tool": "go",
+      "manifest": "src/checkoutservice/go.mod",
+      "lockfile": "src/checkoutservice/go.sum",
+      "languages": [
+        "go",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.26.0 (toolchain 1.27.1; 1.27.5 in Dockerfile)",
+          "declared_in": "src/checkoutservice/go.mod:3"
+        }
+      ],
+      "technologies": [
+        "golang",
+        "grpc",
+        "protobuf",
+        "opentelemetry",
+        "google-stackdriver",
+        "logrus",
+        "docker",
+        "kubernetes",
+        "skaffold"
+      ],
+      "runnable": true,
+      "description": "Go gRPC checkout orchestrator retrieving carts, pricing items, quoting shipping, converting currency, charging payment, shipping orders, emptying carts, and triggering confirmation email.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
+    },
+    {
+      "name": "grpc-currency-service",
+      "root": "src/currencyservice",
+      "tool": "npm",
+      "manifest": "src/currencyservice/package.json",
+      "lockfile": "src/currencyservice/package-lock.json",
+      "languages": [
+        "javascript"
+      ],
+      "toolchains": [
+        {
+          "tool": "nodejs",
+          "version": "26.15.1",
+          "declared_in": "src/currencyservice/Dockerfile:15"
+        }
+      ],
+      "technologies": [
+        "nodejs",
+        "npm",
+        "grpc",
+        "protobuf",
+        "opentelemetry",
+        "google-stackdriver",
+        "pino",
+        "docker",
+        "kubernetes",
+        "skaffold"
+      ],
+      "runnable": true,
+      "description": "Node.js gRPC microservice listing supported ISO 4217 currencies and converting Money amounts using static EUR-based rates in data/currency_conversion.json.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
+    },
+    {
+      "name": "emailservice",
+      "root": "src/emailservice",
+      "tool": "pip",
+      "manifest": "src/emailservice/requirements.in",
+      "lockfile": "src/emailservice/requirements.txt",
+      "languages": [
+        "python",
+        "markup",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.15.3",
+          "declared_in": "src/emailservice/Dockerfile:15"
+        }
+      ],
+      "technologies": [
+        "python",
+        "pip",
+        "grpc",
+        "protobuf",
+        "jinja",
+        "opentelemetry",
+        "docker",
+        "kubernetes",
+        "skaffold"
+      ],
+      "runnable": true,
+      "description": "Python gRPC microservice handling SendOrderConfirmation in dummy logging mode (with a Jinja2 confirmation.html template present for an unimplemented mail client).",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
+    },
+    {
+      "name": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "root": "src/frontend",
+      "tool": "go",
+      "manifest": "src/frontend/go.mod",
+      "lockfile": "src/frontend/go.sum",
+      "languages": [
+        "go",
+        "markup",
+        "css",
+        "javascript",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.26.0 (toolchain 1.27.1; 1.27.5 in Dockerfile)",
+          "declared_in": "src/frontend/go.mod:3"
+        }
+      ],
+      "technologies": [
+        "golang",
+        "gorilla-mux",
+        "grpc",
+        "protobuf",
+        "opentelemetry",
+        "google-stackdriver",
+        "gcp.gce",
+        "logrus",
+        "bootstrap",
+        "docker",
+        "kubernetes",
+        "skaffold"
+      ],
+      "runnable": true,
+      "description": "Go HTTP web storefront rendering HTML templates, managing session and currency cookies, proxying the AI shopping assistant, and calling backend gRPC microservices.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
+    },
+    {
+      "name": "loadgenerator",
+      "root": "src/loadgenerator",
+      "tool": "pip",
+      "manifest": "src/loadgenerator/requirements.in",
+      "lockfile": "src/loadgenerator/requirements.txt",
+      "languages": [
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.15.3",
+          "declared_in": "src/loadgenerator/Dockerfile:15"
+        }
+      ],
+      "technologies": [
+        "python",
+        "pip",
+        "locust",
+        "faker",
+        "docker",
+        "kubernetes",
+        "skaffold"
+      ],
+      "runnable": true,
+      "description": "Headless Python Locust worker continuously driving simulated user browsing, cart, currency, and checkout HTTP traffic against the web frontend.",
+      "category": "module",
+      "kind": "worker",
+      "surfaces": []
+    },
+    {
+      "name": "paymentservice",
+      "root": "src/paymentservice",
+      "tool": "npm",
+      "manifest": "src/paymentservice/package.json",
+      "lockfile": "src/paymentservice/package-lock.json",
+      "languages": [
+        "javascript"
+      ],
+      "toolchains": [
+        {
+          "tool": "nodejs",
+          "version": "26.15.1",
+          "declared_in": "src/paymentservice/Dockerfile:15"
+        }
+      ],
+      "technologies": [
+        "nodejs",
+        "npm",
+        "grpc",
+        "protobuf",
+        "opentelemetry",
+        "google-stackdriver",
+        "pino",
+        "simple-card-validator",
+        "docker",
+        "kubernetes",
+        "skaffold"
+      ],
+      "runnable": true,
+      "description": "Node.js gRPC microservice validating Visa/MasterCard numbers and expiry dates and returning a mock UUID transaction identifier.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
+    },
+    {
+      "name": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+      "root": "src/productcatalogservice",
+      "tool": "go",
+      "manifest": "src/productcatalogservice/go.mod",
+      "lockfile": "src/productcatalogservice/go.sum",
+      "languages": [
+        "go",
+        "json",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.26.0 (toolchain 1.27.1; 1.27.5 in Dockerfile)",
+          "declared_in": "src/productcatalogservice/go.mod:3"
+        }
+      ],
+      "technologies": [
+        "golang",
+        "grpc",
+        "protobuf",
+        "opentelemetry",
+        "google-stackdriver",
+        "gcp.secretmanager",
+        "alloydbconn",
+        "pgx",
+        "logrus",
+        "docker",
+        "kubernetes",
+        "skaffold"
+      ],
+      "runnable": true,
+      "description": "Go gRPC microservice serving product catalog listings, lookups, and substring search from products.json or optionally AlloyDB, supporting SIGUSR1/SIGUSR2 reload and EXTRA_LATENCY.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
+    },
+    {
+      "name": "recommendationservice",
+      "root": "src/recommendationservice",
+      "tool": "pip",
+      "manifest": "src/recommendationservice/requirements.in",
+      "lockfile": "src/recommendationservice/requirements.txt",
+      "languages": [
+        "python",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.15.3",
+          "declared_in": "src/recommendationservice/Dockerfile:15"
+        }
+      ],
+      "technologies": [
+        "python",
+        "pip",
+        "grpc",
+        "protobuf",
+        "opentelemetry",
+        "docker",
+        "kubernetes",
+        "skaffold"
+      ],
+      "runnable": true,
+      "description": "Python gRPC microservice calling productcatalogservice.ListProducts and sampling up to five non-duplicate product recommendations.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
+    },
+    {
+      "name": "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice",
+      "root": "src/shippingservice",
+      "tool": "go",
+      "manifest": "src/shippingservice/go.mod",
+      "lockfile": "src/shippingservice/go.sum",
+      "languages": [
+        "go",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.26.0 (toolchain 1.27.1; 1.27.5 in Dockerfile)",
+          "declared_in": "src/shippingservice/go.mod:3"
+        }
+      ],
+      "technologies": [
+        "golang",
+        "grpc",
+        "protobuf",
+        "google-stackdriver",
+        "logrus",
+        "docker",
+        "kubernetes",
+        "skaffold"
+      ],
+      "runnable": true,
+      "description": "Go gRPC microservice computing flat USD shipping quotes ($0.00 empty / $8.99 non-empty) and generating mock shipment tracking IDs.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
+    },
+    {
+      "name": "shoppingassistantservice",
+      "root": "src/shoppingassistantservice",
+      "tool": "pip",
+      "manifest": "src/shoppingassistantservice/requirements.in",
+      "lockfile": "src/shoppingassistantservice/requirements.txt",
+      "languages": [
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.15.3",
+          "declared_in": "src/shoppingassistantservice/Dockerfile:15"
+        }
+      ],
+      "technologies": [
+        "python",
+        "pip",
+        "flask",
+        "langchain",
+        "geminiai",
+        "gcp.secretmanager",
+        "pillow",
+        "docker",
+        "kubernetes",
+        "skaffold"
+      ],
+      "runnable": true,
+      "description": "Optional Python Flask + LangChain RAG microservice using Gemini vision/embeddings and AlloyDB pgvector similarity search to recommend products for a room photo.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
+    },
+    {
+      "name": "onlineboutique",
+      "root": "helm-chart",
+      "tool": "helm",
+      "manifest": "helm-chart/Chart.yaml",
+      "lockfile": null,
+      "languages": [
+        "yaml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "helm",
+        "kubernetes",
+        "istio",
+        "gcp.artifactregistry"
+      ],
+      "runnable": false,
+      "description": "Helm v2 application chart packaging Online Boutique deployments, services, network policies, Istio sidecars/authorization/TLS origination, Spanner/Redis options, and OpenTelemetry Collector.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
+    },
+    {
+      "name": null,
+      "root": "terraform",
+      "tool": "terraform",
+      "manifest": "terraform/main.tf",
+      "lockfile": null,
+      "languages": [
+        "hcl"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "terraform",
+        "gcp.gke",
+        "gcp.memorystore",
+        "kubernetes",
+        "kustomize",
+        "bash"
+      ],
+      "runnable": false,
+      "description": "Terraform root module provisioning a GKE Autopilot cluster, optional Cloud Memorystore Redis instance, and applying Kustomize manifests via local-exec.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
+    },
+    {
+      "name": null,
+      "root": ".github/terraform",
+      "tool": "terraform",
+      "manifest": ".github/terraform/main.tf",
+      "lockfile": null,
+      "languages": [
+        "hcl"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "terraform",
+        "gcp.gke",
+        "gcp.gcs"
+      ],
+      "runnable": false,
+      "description": "Terraform root module managing the CI/CD PR staging GKE Autopilot cluster, least-privilege IAM service account, and GCS Terraform state bucket.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "microservices-demo",
+      "to": "emailservice",
+      "kind": "workspace-member",
+      "at": "skaffold.yaml:26",
+      "via": "skaffold artifact"
+    },
+    {
+      "from": "microservices-demo",
+      "to": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+      "kind": "workspace-member",
+      "at": "skaffold.yaml:28",
+      "via": "skaffold artifact"
+    },
+    {
+      "from": "microservices-demo",
+      "to": "recommendationservice",
+      "kind": "workspace-member",
+      "at": "skaffold.yaml:30",
+      "via": "skaffold artifact"
+    },
+    {
+      "from": "microservices-demo",
+      "to": "shoppingassistantservice",
+      "kind": "workspace-member",
+      "at": "skaffold.yaml:32",
+      "via": "skaffold artifact"
+    },
+    {
+      "from": "microservices-demo",
+      "to": "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice",
+      "kind": "workspace-member",
+      "at": "skaffold.yaml:34",
+      "via": "skaffold artifact"
+    },
+    {
+      "from": "microservices-demo",
+      "to": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "kind": "workspace-member",
+      "at": "skaffold.yaml:36",
+      "via": "skaffold artifact"
+    },
+    {
+      "from": "microservices-demo",
+      "to": "paymentservice",
+      "kind": "workspace-member",
+      "at": "skaffold.yaml:38",
+      "via": "skaffold artifact"
+    },
+    {
+      "from": "microservices-demo",
+      "to": "grpc-currency-service",
+      "kind": "workspace-member",
+      "at": "skaffold.yaml:40",
+      "via": "skaffold artifact"
+    },
+    {
+      "from": "microservices-demo",
+      "to": "cartservice",
+      "kind": "workspace-member",
+      "at": "skaffold.yaml:42",
+      "via": "skaffold artifact"
+    },
+    {
+      "from": "microservices-demo",
+      "to": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "kind": "workspace-member",
+      "at": "skaffold.yaml:46",
+      "via": "skaffold artifact"
+    },
+    {
+      "from": "microservices-demo",
+      "to": "adservice:hipstershop",
+      "kind": "workspace-member",
+      "at": "skaffold.yaml:48",
+      "via": "skaffold artifact"
+    },
+    {
+      "from": "microservices-demo",
+      "to": "loadgenerator",
+      "kind": "workspace-member",
+      "at": "skaffold.yaml:108",
+      "via": "skaffold loadgenerator module artifact"
+    },
+    {
+      "from": "cartservice-sln",
+      "to": "cartservice",
+      "kind": "workspace-member",
+      "at": "src/cartservice/cartservice.sln:6",
+      "via": "dotnet solution member"
+    },
+    {
+      "from": "cartservice-sln",
+      "to": "cartservice.tests",
+      "kind": "workspace-member",
+      "at": "src/cartservice/cartservice.sln:8",
+      "via": "dotnet solution member"
+    },
+    {
+      "from": "cartservice.tests",
+      "to": "cartservice",
+      "kind": "project-reference",
+      "at": "src/cartservice/tests/cartservice.tests.csproj:20",
+      "via": "ProjectReference"
+    },
+    {
+      "from": "cartservice.tests",
+      "to": "cartservice",
+      "kind": "tests",
+      "at": "src/cartservice/tests/CartServiceTests.cs:42",
+      "via": "xUnit tests against ASP.NET Core TestServer hosting CartService"
+    },
+    {
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "to": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+      "kind": "rpc",
+      "at": "src/frontend/rpc.go:47",
+      "via": "gRPC via PRODUCT_CATALOG_SERVICE_ADDR"
+    },
+    {
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "to": "grpc-currency-service",
+      "kind": "rpc",
+      "at": "src/frontend/rpc.go:32",
+      "via": "gRPC via CURRENCY_SERVICE_ADDR"
+    },
+    {
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "to": "cartservice",
+      "kind": "rpc",
+      "at": "src/frontend/rpc.go:58",
+      "via": "gRPC via CART_SERVICE_ADDR"
+    },
+    {
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "to": "recommendationservice",
+      "kind": "rpc",
+      "at": "src/frontend/rpc.go:100",
+      "via": "gRPC via RECOMMENDATION_SERVICE_ADDR"
+    },
+    {
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "to": "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice",
+      "kind": "rpc",
+      "at": "src/frontend/rpc.go:88",
+      "via": "gRPC via SHIPPING_SERVICE_ADDR"
+    },
+    {
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "to": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "kind": "rpc",
+      "at": "src/frontend/handlers.go:355",
+      "via": "gRPC via CHECKOUT_SERVICE_ADDR"
+    },
+    {
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "to": "adservice:hipstershop",
+      "kind": "rpc",
+      "at": "src/frontend/rpc.go:123",
+      "via": "gRPC via AD_SERVICE_ADDR"
+    },
+    {
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "to": "shoppingassistantservice",
+      "kind": "http",
+      "at": "src/frontend/handlers.go:472",
+      "via": "HTTP POST via SHOPPING_ASSISTANT_SERVICE_ADDR"
+    },
+    {
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "to": "cartservice",
+      "kind": "rpc",
+      "at": "src/checkoutservice/main.go:332",
+      "via": "gRPC via CART_SERVICE_ADDR"
+    },
+    {
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "to": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+      "kind": "rpc",
+      "at": "src/checkoutservice/main.go:351",
+      "via": "gRPC via PRODUCT_CATALOG_SERVICE_ADDR"
+    },
+    {
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "to": "grpc-currency-service",
+      "kind": "rpc",
+      "at": "src/checkoutservice/main.go:367",
+      "via": "gRPC via CURRENCY_SERVICE_ADDR"
+    },
+    {
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "to": "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice",
+      "kind": "rpc",
+      "at": "src/checkoutservice/main.go:322",
+      "via": "gRPC via SHIPPING_SERVICE_ADDR"
+    },
+    {
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "to": "paymentservice",
+      "kind": "rpc",
+      "at": "src/checkoutservice/main.go:377",
+      "via": "gRPC via PAYMENT_SERVICE_ADDR"
+    },
+    {
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "to": "emailservice",
+      "kind": "rpc",
+      "at": "src/checkoutservice/main.go:387",
+      "via": "gRPC via EMAIL_SERVICE_ADDR"
+    },
+    {
+      "from": "recommendationservice",
+      "to": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+      "kind": "rpc",
+      "at": "src/recommendationservice/recommendation_server.py:73",
+      "via": "gRPC via PRODUCT_CATALOG_SERVICE_ADDR"
+    },
+    {
+      "from": "loadgenerator",
+      "to": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "kind": "http",
+      "at": "src/loadgenerator/locustfile.py:35",
+      "via": "Locust HTTP requests via FRONTEND_ADDR"
+    },
+    {
+      "from": "microservices-demo",
+      "to": "onlineboutique",
+      "kind": "config",
+      "at": "docs/releasing/make-helm-chart.sh:41",
+      "via": "release pipeline packages and pushes helm-chart"
+    },
+    {
+      "from": "microservices-demo",
+      "to": "terraform",
+      "kind": "tests",
+      "at": ".github/workflows/terraform-validate-ci.yaml:42",
+      "via": "CI terraform validate and DeployStack test"
+    },
+    {
+      "from": "terraform",
+      "to": "microservices-demo",
+      "kind": "config",
+      "at": "terraform/main.tf:79",
+      "via": "local-exec kubectl apply -k ../kustomize/"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "gcp.gke",
+      "name": "Google Kubernetes",
+      "type": "altro",
+      "declared_in": [
+        "terraform/main.tf:40",
+        ".github/terraform/main.tf:98",
+        "kubernetes-manifests/frontend.yaml:16"
+      ],
+      "used_by": [
+        "skaffold.yaml",
+        "helm-chart/Chart.yaml",
+        "terraform/main.tf",
+        ".github/terraform/main.tf",
+        ".github/workflows/ci-main.yaml",
+        ".github/workflows/deploy-pr.yaml",
+        ".github/workflows/cleanup.yaml",
+        "cloudbuild.yaml"
+      ]
+    },
+    {
+      "registry": "gcp.gce",
+      "name": "Google Compute",
+      "type": "altro",
+      "url": "http://metadata.google.internal/computeMetadata/v1/",
+      "declared_in": [
+        "src/frontend/deployment_details.go:38",
+        "src/frontend/handlers.go:100",
+        "kustomize/components/google-cloud-operations/otel-collector.yaml:52"
+      ],
+      "used_by": [
+        "src/frontend/deployment_details.go::loadDeploymentDetails",
+        "src/frontend/handlers.go::homeHandler",
+        "kustomize/components/google-cloud-operations/otel-collector.yaml:52",
+        "helm-chart/templates/opentelemetry-collector.yaml:62"
+      ]
+    },
+    {
+      "registry": "redis",
+      "name": "Redis",
+      "type": "database",
+      "declared_in": [
+        "kubernetes-manifests/cartservice.yaml:118",
+        "src/cartservice/src/cartservice.csproj:10"
+      ],
+      "used_by": [
+        "src/cartservice/src/Startup.cs:36",
+        "src/cartservice/src/cartstore/RedisCartStore.cs::RedisCartStore"
+      ]
+    },
+    {
+      "registry": "gcp.memorystore",
+      "name": "Cloud Memorystore",
+      "type": "database",
+      "declared_in": [
+        "terraform/memorystore.tf:16",
+        "kustomize/components/memorystore/kustomization.yaml:31"
+      ],
+      "used_by": [
+        "terraform/memorystore.tf",
+        "kustomize/components/memorystore/kustomization.yaml",
+        "src/cartservice/src/Startup.cs:36",
+        "helm-chart/templates/cartservice.yaml:362"
+      ]
+    },
+    {
+      "registry": "gcp.spanner",
+      "name": "Cloud Spanner",
+      "type": "database",
+      "declared_in": [
+        "src/cartservice/src/cartservice.csproj:11",
+        "kustomize/components/spanner/kustomization.yaml:32"
+      ],
+      "used_by": [
+        "src/cartservice/src/cartstore/SpannerCartStore.cs::SpannerCartStore",
+        "kustomize/components/spanner/kustomization.yaml",
+        "helm-chart/templates/cartservice.yaml"
+      ]
+    },
+    {
+      "name": "Google Cloud AlloyDB",
+      "type": "database",
+      "declared_in": [
+        "src/cartservice/src/cartstore/AlloyDBCartStore.cs:25",
+        "src/productcatalogservice/catalog_loader.go:101",
+        "src/shoppingassistantservice/shoppingassistantservice.py:41",
+        "kustomize/components/alloydb/kustomization.yaml:34"
+      ],
+      "used_by": [
+        "src/cartservice/src/cartstore/AlloyDBCartStore.cs::AlloyDBCartStore",
+        "src/productcatalogservice/catalog_loader.go::loadCatalogFromAlloyDB",
+        "src/shoppingassistantservice/shoppingassistantservice.py",
+        "kustomize/components/shopping-assistant/scripts/1_deploy_alloydb_infra.sh",
+        "kustomize/components/shopping-assistant/scripts/2_create_populate_alloydb_tables.sh"
+      ]
+    },
+    {
+      "registry": "gcp.secretmanager",
+      "name": "Cloud Secret Manager",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/cartservice/src/cartservice.csproj:13",
+        "src/productcatalogservice/go.mod:10",
+        "src/shoppingassistantservice/requirements.in:6",
+        ".deploystack/test.yaml:31"
+      ],
+      "used_by": [
+        "src/cartservice/src/cartstore/AlloyDBCartStore.cs:38",
+        "src/productcatalogservice/catalog_loader.go::getSecretPayload",
+        "src/shoppingassistantservice/shoppingassistantservice.py:38",
+        "kustomize/components/shopping-assistant/scripts/1_deploy_alloydb_infra.sh:48",
+        ".deploystack/test.yaml:31"
+      ]
+    },
+    {
+      "registry": "geminiai",
+      "name": "Gemini AI",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/shoppingassistantservice/requirements.in:2",
+        "src/shoppingassistantservice/shoppingassistantservice.py:72"
+      ],
+      "used_by": [
+        "src/shoppingassistantservice/shoppingassistantservice.py::talkToGemini",
+        "src/shoppingassistantservice/shoppingassistantservice.py:55"
+      ]
+    },
+    {
+      "registry": "gcp.vertex",
+      "name": "Vertex AI",
+      "type": "servizio o API",
+      "declared_in": [
+        "kustomize/components/shopping-assistant/scripts/1_deploy_alloydb_infra.sh:44",
+        "kustomize/components/shopping-assistant/scripts/2_create_populate_alloydb_tables.sh:49"
+      ],
+      "used_by": [
+        "kustomize/components/shopping-assistant/scripts/2_create_populate_alloydb_tables.sh:49"
+      ]
+    },
+    {
+      "registry": "otel-collector",
+      "name": "OpenTelemetry Collector",
+      "type": "servizio o API",
+      "declared_in": [
+        "kustomize/components/google-cloud-operations/otel-collector.yaml:78",
+        "helm-chart/templates/opentelemetry-collector.yaml:91"
+      ],
+      "used_by": [
+        "src/frontend/main.go::initTracing",
+        "src/checkoutservice/main.go::initTracing",
+        "src/productcatalogservice/server.go::initTracing",
+        "src/currencyservice/server.js:62",
+        "src/paymentservice/index.js:48",
+        "src/emailservice/email_server.py:186",
+        "src/recommendationservice/recommendation_server.py:119"
+      ]
+    },
+    {
+      "registry": "google-stackdriver",
+      "name": "Google Stackdriver",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/frontend/go.mod:9",
+        "src/checkoutservice/go.mod:8",
+        "src/productcatalogservice/go.mod:9",
+        "src/shippingservice/go.mod:8",
+        "src/currencyservice/package.json:12",
+        "src/paymentservice/package.json:13",
+        "kustomize/components/google-cloud-operations/otel-collector.yaml:122"
+      ],
+      "used_by": [
+        "src/frontend/main.go:199",
+        "src/checkoutservice/main.go::initProfiling",
+        "src/productcatalogservice/server.go::initProfiling",
+        "src/shippingservice/main.go::initProfiling",
+        "src/currencyservice/server.js:33",
+        "src/paymentservice/index.js:25",
+        "kustomize/components/google-cloud-operations/otel-collector.yaml:122",
+        "helm-chart/templates/opentelemetry-collector.yaml:143"
+      ]
+    },
+    {
+      "registry": "istio",
+      "name": "Istio",
+      "type": "gateway",
+      "declared_in": [
+        "istio-manifests/frontend-gateway.yaml:15",
+        "kustomize/components/service-mesh-istio/frontend-gateway.yaml:15",
+        "helm-chart/templates/cartservice.yaml:373"
+      ],
+      "used_by": [
+        "istio-manifests/frontend-gateway.yaml",
+        "istio-manifests/allow-egress-googleapis.yaml",
+        "kustomize/components/service-mesh-istio/kustomization.yaml",
+        "helm-chart/templates/frontend.yaml",
+        "helm-chart/templates/cartservice.yaml"
+      ]
+    },
+    {
+      "registry": "gcp.artifactregistry",
+      "name": "Cloud Artifact Registry",
+      "type": "servizio o API",
+      "declared_in": [
+        "helm-chart/values.yaml:20",
+        "docs/releasing/make-helm-chart.sh:33",
+        ".github/workflows/ci-main.yaml:155"
+      ],
+      "used_by": [
+        "docs/releasing/make-docker-images.sh",
+        "docs/releasing/make-helm-chart.sh",
+        ".github/workflows/ci-main.yaml",
+        ".github/workflows/deploy-pr.yaml",
+        ".github/workflows/make-release.yaml"
+      ]
+    },
+    {
+      "registry": "gcp.cloudbuild",
+      "name": "Cloud Build",
+      "type": "servizio o API",
+      "declared_in": [
+        "cloudbuild.yaml:30",
+        "skaffold.yaml:72",
+        "docs/releasing/make-docker-images.sh:50",
+        ".deploystack/test.yaml:18"
+      ],
+      "used_by": [
+        "cloudbuild.yaml",
+        "skaffold.yaml",
+        "docs/releasing/make-docker-images.sh",
+        ".deploystack/test.yaml"
+      ]
+    },
+    {
+      "registry": "gcp.gcs",
+      "name": "Cloud Storage",
+      "type": "database",
+      "declared_in": [
+        ".github/terraform/main.tf:26",
+        ".github/workflows/ci-main.yaml:125"
+      ],
+      "used_by": [
+        ".github/terraform/main.tf",
+        ".github/workflows/ci-main.yaml",
+        ".github/workflows/deploy-pr.yaml"
+      ]
+    },
+    {
+      "registry": "github",
+      "name": "GitHub",
+      "type": "servizio o API",
+      "url": "https://github.com",
+      "declared_in": [
+        ".github/workflows/deploy-pr.yaml:276",
+        ".github/workflows/make-release.yaml:126",
+        ".github/workflows/tag-release.yaml:55"
+      ],
+      "used_by": [
+        ".github/workflows/ci-pr.yaml",
+        ".github/workflows/deploy-pr.yaml",
+        ".github/workflows/cleanup.yaml",
+        ".github/workflows/make-release.yaml",
+        ".github/workflows/tag-release.yaml",
+        "docs/releasing/make-release.sh"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci-pr.yaml:15",
+        ".github/workflows/ci-main.yaml:15",
+        ".github/workflows/make-release.yaml:15"
+      ],
+      "used_by": [
+        ".github/workflows/ci-pr.yaml",
+        ".github/workflows/ci-main.yaml",
+        ".github/workflows/deploy-pr.yaml",
+        ".github/workflows/cleanup.yaml",
+        ".github/workflows/helm-chart-ci.yaml",
+        ".github/workflows/kustomize-build-ci.yaml",
+        ".github/workflows/kubevious-manifests-ci.yaml",
+        ".github/workflows/terraform-validate-ci.yaml",
+        ".github/workflows/make-release.yaml",
+        ".github/workflows/tag-release.yaml"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "name": "Docker Hub",
+      "type": "servizio o API",
+      "declared_in": [
+        "kubernetes-manifests/cartservice.yaml:118",
+        "kubernetes-manifests/loadgenerator.yaml:67",
+        "kustomize/components/google-cloud-operations/otel-collector.yaml:78",
+        "src/frontend/Dockerfile:18",
+        "src/adservice/Dockerfile:18",
+        "src/currencyservice/Dockerfile:15",
+        "src/emailservice/Dockerfile:15"
+      ],
+      "used_by": [
+        "src/frontend/Dockerfile",
+        "src/checkoutservice/Dockerfile",
+        "src/productcatalogservice/Dockerfile",
+        "src/shippingservice/Dockerfile",
+        "src/adservice/Dockerfile",
+        "src/currencyservice/Dockerfile",
+        "src/paymentservice/Dockerfile",
+        "src/emailservice/Dockerfile",
+        "src/recommendationservice/Dockerfile",
+        "src/loadgenerator/Dockerfile",
+        "src/shoppingassistantservice/Dockerfile",
+        "kubernetes-manifests/cartservice.yaml",
+        "kubernetes-manifests/loadgenerator.yaml",
+        "kustomize/components/google-cloud-operations/otel-collector.yaml"
+      ]
+    },
+    {
+      "registry": "gcp.containerregistry",
+      "name": "Cloud Container Registry",
+      "type": "servizio o API",
+      "url": "https://gcr.io",
+      "declared_in": [
+        "src/frontend/Dockerfile:32",
+        "cloudbuild.yaml:30",
+        ".deploystack/test.yaml:23"
+      ],
+      "used_by": [
+        "src/frontend/Dockerfile",
+        "src/checkoutservice/Dockerfile",
+        "src/productcatalogservice/Dockerfile",
+        "src/shippingservice/Dockerfile",
+        "cloudbuild.yaml",
+        ".deploystack/test.yaml"
+      ]
+    },
+    {
+      "name": "Microsoft Container Registry",
+      "type": "servizio o API",
+      "url": "https://mcr.microsoft.com",
+      "declared_in": [
+        "src/cartservice/src/Dockerfile:21",
+        "src/cartservice/src/Dockerfile.debug:15"
+      ],
+      "used_by": [
+        "src/cartservice/src/Dockerfile",
+        "src/cartservice/src/Dockerfile.debug"
+      ]
+    },
+    {
+      "registry": "googlefonts",
+      "name": "Google Fonts",
+      "type": "servizio o API",
+      "url": "https://fonts.googleapis.com",
+      "declared_in": [
+        "src/frontend/templates/header.html:36",
+        "src/emailservice/templates/confirmation.html:21"
+      ],
+      "used_by": [
+        "src/frontend/templates/header.html",
+        "src/emailservice/templates/confirmation.html"
+      ]
+    },
+    {
+      "name": "BootstrapCDN",
+      "type": "servizio o API",
+      "url": "https://stackpath.bootstrapcdn.com",
+      "declared_in": [
+        "src/frontend/templates/header.html:32",
+        "src/frontend/templates/footer.html:50"
+      ],
+      "used_by": [
+        "src/frontend/templates/header.html",
+        "src/frontend/templates/footer.html"
+      ]
+    },
+    {
+      "name": "External packaging service",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/frontend/packaging_info.go:43",
+        "src/frontend/packaging_info.go:54"
+      ],
+      "used_by": [
+        "src/frontend/packaging_info.go::httpGetPackagingInfo",
+        "src/frontend/handlers.go::productHandler"
+      ]
+    },
+    {
+      "name": "Terraform Registry",
+      "type": "servizio o API",
+      "url": "https://registry.terraform.io",
+      "declared_in": [
+        "terraform/providers.tf:18",
+        "terraform/main.tf:29",
+        ".github/terraform/main.tf:34"
+      ],
+      "used_by": [
+        "terraform/main.tf",
+        "terraform/providers.tf",
+        ".github/terraform/main.tf"
+      ]
+    },
+    {
+      "registry": "maven-central",
+      "name": "Maven Central",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/adservice/build.gradle:11"
+      ],
+      "used_by": [
+        "src/adservice/build.gradle"
+      ]
+    },
+    {
+      "registry": "pypi",
+      "name": "PyPI",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/emailservice/Dockerfile:28",
+        "src/recommendationservice/Dockerfile:28",
+        "src/loadgenerator/Dockerfile:28",
+        "src/shoppingassistantservice/Dockerfile:25"
+      ],
+      "used_by": [
+        "src/emailservice/Dockerfile",
+        "src/recommendationservice/Dockerfile",
+        "src/loadgenerator/Dockerfile",
+        "src/shoppingassistantservice/Dockerfile"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "method": "GET",
+        "path": "/",
+        "handler": "src/frontend/handlers.go::homeHandler",
+        "at": "src/frontend/main.go:150"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "method": "HEAD",
+        "path": "/",
+        "handler": "src/frontend/handlers.go::homeHandler",
+        "at": "src/frontend/main.go:150"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "method": "GET",
+        "path": "/product/{id}",
+        "handler": "src/frontend/handlers.go::productHandler",
+        "at": "src/frontend/main.go:151"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "method": "HEAD",
+        "path": "/product/{id}",
+        "handler": "src/frontend/handlers.go::productHandler",
+        "at": "src/frontend/main.go:151"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "method": "GET",
+        "path": "/cart",
+        "handler": "src/frontend/handlers.go::viewCartHandler",
+        "at": "src/frontend/main.go:152"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "method": "HEAD",
+        "path": "/cart",
+        "handler": "src/frontend/handlers.go::viewCartHandler",
+        "at": "src/frontend/main.go:152"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "method": "POST",
+        "path": "/cart",
+        "handler": "src/frontend/handlers.go::addToCartHandler",
+        "at": "src/frontend/main.go:153"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "method": "POST",
+        "path": "/cart/empty",
+        "handler": "src/frontend/handlers.go::emptyCartHandler",
+        "at": "src/frontend/main.go:154"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "method": "POST",
+        "path": "/setCurrency",
+        "handler": "src/frontend/handlers.go::setCurrencyHandler",
+        "at": "src/frontend/main.go:155"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "method": "GET",
+        "path": "/logout",
+        "handler": "src/frontend/handlers.go::logoutHandler",
+        "at": "src/frontend/main.go:156"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "method": "POST",
+        "path": "/cart/checkout",
+        "handler": "src/frontend/handlers.go::placeOrderHandler",
+        "at": "src/frontend/main.go:157"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "method": "GET",
+        "path": "/assistant",
+        "handler": "src/frontend/handlers.go::assistantHandler",
+        "at": "src/frontend/main.go:158"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "method": "GET",
+        "path": "/static/*",
+        "kind": "static files served by http.FileServer",
+        "at": "src/frontend/main.go:159"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "method": "GET",
+        "path": "/robots.txt",
+        "handler": "src/frontend/main.go:160",
+        "at": "src/frontend/main.go:160"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "method": "GET",
+        "path": "/_healthz",
+        "handler": "src/frontend/main.go:161",
+        "at": "src/frontend/main.go:161"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "method": "GET",
+        "path": "/product-meta/{ids}",
+        "handler": "src/frontend/handlers.go::getProductByID",
+        "at": "src/frontend/main.go:162"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "method": "POST",
+        "path": "/bot",
+        "handler": "src/frontend/handlers.go::chatBotHandler",
+        "at": "src/frontend/main.go:163"
+      },
+      {
+        "module": "shoppingassistantservice",
+        "method": "POST",
+        "path": "/",
+        "handler": "src/shoppingassistantservice/shoppingassistantservice.py::talkToGemini",
+        "at": "src/shoppingassistantservice/shoppingassistantservice.py:65"
+      },
+      {
+        "module": "cartservice",
+        "method": "GET",
+        "path": "/",
+        "kind": "plain text notice that the service speaks gRPC",
+        "handler": "src/cartservice/src/Startup.cs:77",
+        "at": "src/cartservice/src/Startup.cs:77"
+      },
+      {
+        "module": "cartservice",
+        "method": "RPC",
+        "path": "/hipstershop.CartService/AddItem",
+        "literal": "AddItem",
+        "kind": "grpc",
+        "handler": "src/cartservice/src/services/CartService.cs::CartService.AddItem",
+        "at": "src/cartservice/src/services/CartService.cs:34"
+      },
+      {
+        "module": "cartservice",
+        "method": "RPC",
+        "path": "/hipstershop.CartService/GetCart",
+        "literal": "GetCart",
+        "kind": "grpc",
+        "handler": "src/cartservice/src/services/CartService.cs::CartService.GetCart",
+        "at": "src/cartservice/src/services/CartService.cs:40"
+      },
+      {
+        "module": "cartservice",
+        "method": "RPC",
+        "path": "/hipstershop.CartService/EmptyCart",
+        "literal": "EmptyCart",
+        "kind": "grpc",
+        "handler": "src/cartservice/src/services/CartService.cs::CartService.EmptyCart",
+        "at": "src/cartservice/src/services/CartService.cs:45"
+      },
+      {
+        "module": "cartservice",
+        "method": "RPC",
+        "path": "/grpc.health.v1.Health/Check",
+        "literal": "Check",
+        "kind": "grpc",
+        "handler": "src/cartservice/src/services/HealthCheckService.cs::HealthCheckService.Check",
+        "at": "src/cartservice/src/services/HealthCheckService.cs:33"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+        "method": "RPC",
+        "path": "/hipstershop.CheckoutService/PlaceOrder",
+        "literal": "PlaceOrder",
+        "kind": "grpc",
+        "handler": "src/checkoutservice/main.go::PlaceOrder",
+        "at": "src/checkoutservice/main.go:230"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+        "method": "RPC",
+        "path": "/grpc.health.v1.Health/Check",
+        "literal": "RegisterHealthServer",
+        "kind": "grpc",
+        "handler": "src/checkoutservice/main.go:144",
+        "at": "src/checkoutservice/main.go:144"
+      },
+      {
+        "module": "grpc-currency-service",
+        "method": "RPC",
+        "path": "/hipstershop.CurrencyService/GetSupportedCurrencies",
+        "literal": "getSupportedCurrencies",
+        "kind": "grpc",
+        "handler": "src/currencyservice/server.js::getSupportedCurrencies",
+        "at": "src/currencyservice/server.js:128"
+      },
+      {
+        "module": "grpc-currency-service",
+        "method": "RPC",
+        "path": "/hipstershop.CurrencyService/Convert",
+        "literal": "convert",
+        "kind": "grpc",
+        "handler": "src/currencyservice/server.js::convert",
+        "at": "src/currencyservice/server.js:138"
+      },
+      {
+        "module": "grpc-currency-service",
+        "method": "RPC",
+        "path": "/grpc.health.v1.Health/Check",
+        "literal": "check",
+        "kind": "grpc",
+        "handler": "src/currencyservice/server.js::check",
+        "at": "src/currencyservice/server.js:174"
+      },
+      {
+        "module": "emailservice",
+        "method": "RPC",
+        "path": "/hipstershop.EmailService/SendOrderConfirmation",
+        "literal": "SendOrderConfirmation",
+        "kind": "grpc",
+        "handler": "src/emailservice/email_server.py::DummyEmailService.SendOrderConfirmation",
+        "at": "src/emailservice/email_server.py:109"
+      },
+      {
+        "module": "emailservice",
+        "method": "RPC",
+        "path": "/grpc.health.v1.Health/Check",
+        "literal": "Check",
+        "kind": "grpc",
+        "handler": "src/emailservice/email_server.py::BaseEmailService.Check",
+        "at": "src/emailservice/email_server.py:53"
+      },
+      {
+        "module": "paymentservice",
+        "method": "RPC",
+        "path": "/hipstershop.PaymentService/Charge",
+        "literal": "ChargeServiceHandler",
+        "kind": "grpc",
+        "handler": "src/paymentservice/server.js::ChargeServiceHandler",
+        "at": "src/paymentservice/server.js:41"
+      },
+      {
+        "module": "paymentservice",
+        "method": "RPC",
+        "path": "/grpc.health.v1.Health/Check",
+        "literal": "CheckHandler",
+        "kind": "grpc",
+        "handler": "src/paymentservice/server.js::CheckHandler",
+        "at": "src/paymentservice/server.js:52"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+        "method": "RPC",
+        "path": "/hipstershop.ProductCatalogService/ListProducts",
+        "literal": "ListProducts",
+        "kind": "grpc",
+        "handler": "src/productcatalogservice/product_catalog.go::ListProducts",
+        "at": "src/productcatalogservice/product_catalog.go:41"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+        "method": "RPC",
+        "path": "/hipstershop.ProductCatalogService/GetProduct",
+        "literal": "GetProduct",
+        "kind": "grpc",
+        "handler": "src/productcatalogservice/product_catalog.go::GetProduct",
+        "at": "src/productcatalogservice/product_catalog.go:47"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+        "method": "RPC",
+        "path": "/hipstershop.ProductCatalogService/SearchProducts",
+        "literal": "SearchProducts",
+        "kind": "grpc",
+        "handler": "src/productcatalogservice/product_catalog.go::SearchProducts",
+        "at": "src/productcatalogservice/product_catalog.go:60"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+        "method": "RPC",
+        "path": "/grpc.health.v1.Health/Check",
+        "literal": "RegisterHealthServer",
+        "kind": "grpc",
+        "handler": "src/productcatalogservice/server.go:145",
+        "at": "src/productcatalogservice/server.go:145"
+      },
+      {
+        "module": "recommendationservice",
+        "method": "RPC",
+        "path": "/hipstershop.RecommendationService/ListRecommendations",
+        "literal": "ListRecommendations",
+        "kind": "grpc",
+        "handler": "src/recommendationservice/recommendation_server.py::RecommendationService.ListRecommendations",
+        "at": "src/recommendationservice/recommendation_server.py:70"
+      },
+      {
+        "module": "recommendationservice",
+        "method": "RPC",
+        "path": "/grpc.health.v1.Health/Check",
+        "literal": "add_HealthServicer_to_server",
+        "kind": "grpc",
+        "handler": "src/recommendationservice/recommendation_server.py:144",
+        "at": "src/recommendationservice/recommendation_server.py:144"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice",
+        "method": "RPC",
+        "path": "/hipstershop.ShippingService/GetQuote",
+        "literal": "GetQuote",
+        "kind": "grpc",
+        "handler": "src/shippingservice/main.go::GetQuote",
+        "at": "src/shippingservice/main.go:119"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice",
+        "method": "RPC",
+        "path": "/hipstershop.ShippingService/ShipOrder",
+        "literal": "ShipOrder",
+        "kind": "grpc",
+        "handler": "src/shippingservice/main.go::ShipOrder",
+        "at": "src/shippingservice/main.go:142"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice",
+        "method": "RPC",
+        "path": "/grpc.health.v1.Health/Check",
+        "literal": "RegisterHealthServer",
+        "kind": "grpc",
+        "handler": "src/shippingservice/main.go:94",
+        "at": "src/shippingservice/main.go:94"
+      },
+      {
+        "module": "adservice:hipstershop",
+        "method": "RPC",
+        "path": "/hipstershop.AdService/GetAds",
+        "literal": "getAds",
+        "kind": "grpc",
+        "handler": "src/adservice/src/main/java/hipstershop/AdService.java::AdServiceImpl.getAds",
+        "at": "src/adservice/src/main/java/hipstershop/AdService.java:90"
+      },
+      {
+        "module": "adservice:hipstershop",
+        "method": "RPC",
+        "path": "/grpc.health.v1.Health/Check",
+        "literal": "getHealthService",
+        "kind": "grpc",
+        "handler": "src/adservice/src/main/java/hipstershop/AdService.java:58",
+        "at": "src/adservice/src/main/java/hipstershop/AdService.java:58"
+      }
+    ],
+    "page": [
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "template": "src/frontend/templates/home.html",
+        "title": "Online Boutique / Cymbal Shops - Home",
+        "rendered_by": "src/frontend/handlers.go::homeHandler",
+        "route": "/"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "template": "src/frontend/templates/product.html",
+        "title": "Product Detail",
+        "rendered_by": "src/frontend/handlers.go::productHandler",
+        "route": "/product/{id}"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "template": "src/frontend/templates/cart.html",
+        "title": "Shopping Cart & Checkout",
+        "rendered_by": "src/frontend/handlers.go::viewCartHandler",
+        "route": "/cart"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "template": "src/frontend/templates/order.html",
+        "title": "Order Confirmation",
+        "rendered_by": "src/frontend/handlers.go::placeOrderHandler",
+        "route": "/cart/checkout"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "template": "src/frontend/templates/assistant.html",
+        "title": "Shopping Assistant",
+        "rendered_by": "src/frontend/handlers.go::assistantHandler",
+        "route": "/assistant"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "template": "src/frontend/templates/error.html",
+        "title": "Error",
+        "rendered_by": "src/frontend/handlers.go::renderHTTPError",
+        "route": "*"
+      }
+    ],
+    "action": [
+      {
+        "label": "Header brand link",
+        "in": "src/frontend/templates/header.html",
+        "at": "src/frontend/templates/header.html:60",
+        "does": "GET /"
+      },
+      {
+        "label": "Currency selector",
+        "in": "src/frontend/templates/header.html",
+        "at": "src/frontend/templates/header.html:73",
+        "does": "POST /setCurrency with currency_code",
+        "handler": "src/frontend/handlers.go::setCurrencyHandler"
+      },
+      {
+        "label": "Shopping assistant link",
+        "in": "src/frontend/templates/header.html",
+        "at": "src/frontend/templates/header.html:86",
+        "does": "GET /assistant (when ENABLE_ASSISTANT=true)"
+      },
+      {
+        "label": "Cart link",
+        "in": "src/frontend/templates/header.html",
+        "at": "src/frontend/templates/header.html:91",
+        "does": "GET /cart"
+      },
+      {
+        "label": "Product card",
+        "in": "src/frontend/templates/home.html",
+        "at": "src/frontend/templates/home.html:48",
+        "does": "GET /product/{id}"
+      },
+      {
+        "label": "Add To Cart",
+        "in": "src/frontend/templates/product.html",
+        "at": "src/frontend/templates/product.html:69",
+        "does": "POST /cart with product_id and quantity",
+        "handler": "src/frontend/handlers.go::addToCartHandler"
+      },
+      {
+        "label": "Recommendation product link",
+        "in": "src/frontend/templates/recommendations.html",
+        "at": "src/frontend/templates/recommendations.html:27",
+        "does": "GET /product/{id}"
+      },
+      {
+        "label": "Ad link",
+        "in": "src/frontend/templates/ad.html",
+        "at": "src/frontend/templates/ad.html:21",
+        "does": "GET ad RedirectUrl"
+      },
+      {
+        "label": "Empty Cart",
+        "in": "src/frontend/templates/cart.html",
+        "at": "src/frontend/templates/cart.html:45",
+        "does": "POST /cart/empty",
+        "handler": "src/frontend/handlers.go::emptyCartHandler"
+      },
+      {
+        "label": "Place Order",
+        "in": "src/frontend/templates/cart.html",
+        "at": "src/frontend/templates/cart.html:213",
+        "does": "POST /cart/checkout with address and payment card form fields",
+        "handler": "src/frontend/handlers.go::placeOrderHandler"
+      },
+      {
+        "label": "Send chat prompt",
+        "in": "src/frontend/templates/assistant.html",
+        "at": "src/frontend/templates/assistant.html:42",
+        "does": "POST /bot with prompt text and optional base64 room image, then GET /product-meta/{ids}",
+        "handler": "src/frontend/handlers.go::chatBotHandler"
+      }
+    ],
+    "main": [
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "symbol": "src/frontend/main.go::main",
+        "how": "Go HTTP server listening on LISTEN_ADDR:PORT (default 8080)"
+      },
+      {
+        "module": "cartservice",
+        "symbol": "src/cartservice/src/Program.cs",
+        "how": "ASP.NET Core gRPC host listening on ASPNETCORE_HTTP_PORTS (7070)"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+        "symbol": "src/checkoutservice/main.go::main",
+        "how": "Go gRPC server listening on PORT (default 5050)"
+      },
+      {
+        "module": "grpc-currency-service",
+        "symbol": "src/currencyservice/server.js::main",
+        "how": "Node.js gRPC server listening on PORT (7000)"
+      },
+      {
+        "module": "emailservice",
+        "symbol": "src/emailservice/email_server.py::start",
+        "how": "Python gRPC server listening on PORT (default 8080; K8s service port 5000)"
+      },
+      {
+        "module": "paymentservice",
+        "symbol": "src/paymentservice/index.js",
+        "how": "Node.js gRPC server listening on PORT (50051)"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+        "symbol": "src/productcatalogservice/server.go::main",
+        "how": "Go gRPC server listening on PORT (default 3550)"
+      },
+      {
+        "module": "recommendationservice",
+        "symbol": "src/recommendationservice/recommendation_server.py",
+        "how": "Python gRPC server listening on PORT (default 8080)"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice",
+        "symbol": "src/shippingservice/main.go::main",
+        "how": "Go gRPC server listening on PORT (default 50051)"
+      },
+      {
+        "module": "adservice:hipstershop",
+        "symbol": "src/adservice/src/main/java/hipstershop/AdService.java::AdService.main",
+        "how": "Java gRPC server listening on PORT (default 9555)"
+      },
+      {
+        "module": "shoppingassistantservice",
+        "symbol": "src/shoppingassistantservice/shoppingassistantservice.py::create_app",
+        "how": "Python Flask HTTP server listening on 0.0.0.0:8080"
+      },
+      {
+        "module": "loadgenerator",
+        "symbol": "src/loadgenerator/locustfile.py::WebsiteUser",
+        "how": "Headless Locust runner targeting http://${FRONTEND_ADDR}"
+      }
+    ],
+    "cli": [
+      {
+        "module": "adservice:hipstershop",
+        "symbol": "src/adservice/src/main/java/hipstershop/AdServiceClient.java::AdServiceClient.main",
+        "how": "Manual gRPC test client generated as build/install/hipstershop/bin/AdServiceClient"
+      },
+      {
+        "module": "grpc-currency-service",
+        "symbol": "src/currencyservice/client.js",
+        "how": "Manual gRPC client converting 300 EUR to CAD against localhost:7000"
+      },
+      {
+        "module": "emailservice",
+        "symbol": "src/emailservice/email_client.py::send_confirmation_email",
+        "how": "Manual gRPC client sending a test SendOrderConfirmation call"
+      },
+      {
+        "module": "recommendationservice",
+        "symbol": "src/recommendationservice/client.py",
+        "how": "Manual gRPC client invoking ListRecommendations"
+      },
+      {
+        "module": "microservices-demo",
+        "symbol": "docs/releasing/make-release.sh",
+        "how": "Release automation CLI building images, manifests, Helm chart, and release branch"
+      },
+      {
+        "module": "microservices-demo",
+        "symbol": "kustomize/components/shopping-assistant/scripts/generate_sql_from_products.py",
+        "how": "Python CLI converting products.json into AlloyDB catalog_items SQL INSERT statements"
+      }
+    ],
+    "job": [
+      {
+        "kind": "task",
+        "module": "loadgenerator",
+        "what": "GET /",
+        "symbol": "src/loadgenerator/locustfile.py::index",
+        "at": "src/loadgenerator/locustfile.py:34",
+        "weight": 1
+      },
+      {
+        "kind": "task",
+        "module": "loadgenerator",
+        "what": "POST /setCurrency",
+        "symbol": "src/loadgenerator/locustfile.py::setCurrency",
+        "at": "src/loadgenerator/locustfile.py:37",
+        "weight": 2
+      },
+      {
+        "kind": "task",
+        "module": "loadgenerator",
+        "what": "GET /product/{id}",
+        "symbol": "src/loadgenerator/locustfile.py::browseProduct",
+        "at": "src/loadgenerator/locustfile.py:42",
+        "weight": 10
+      },
+      {
+        "kind": "task",
+        "module": "loadgenerator",
+        "what": "GET /cart",
+        "symbol": "src/loadgenerator/locustfile.py::viewCart",
+        "at": "src/loadgenerator/locustfile.py:45",
+        "weight": 3
+      },
+      {
+        "kind": "task",
+        "module": "loadgenerator",
+        "what": "GET /product/{id} and POST /cart",
+        "symbol": "src/loadgenerator/locustfile.py::addToCart",
+        "at": "src/loadgenerator/locustfile.py:48",
+        "weight": 2
+      },
+      {
+        "kind": "task",
+        "module": "loadgenerator",
+        "what": "addToCart and POST /cart/checkout",
+        "symbol": "src/loadgenerator/locustfile.py::checkout",
+        "at": "src/loadgenerator/locustfile.py:58",
+        "weight": 1
+      }
+    ],
+    "test": [
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "at": "src/frontend/money/money_test.go:28",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+        "at": "src/frontend/validator/validator_test.go:22",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+        "at": "src/checkoutservice/money/money_test.go:28",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+        "at": "src/productcatalogservice/product_catalog_test.go:31",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice",
+        "at": "src/shippingservice/shippingservice_test.go:27",
+        "runner": "go test"
+      },
+      {
+        "module": "cartservice.tests",
+        "at": "src/cartservice/tests/CartServiceTests.cs:42",
+        "runner": "dotnet test"
+      }
+    ],
+    "event": [
+      {
+        "what": "Continuous Integration - Pull Request: Go and C# unit tests and PR number artifact upload",
+        "at": ".github/workflows/ci-pr.yaml:15",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Continuous Integration - Main/Release: Go and C# unit tests plus GKE Skaffold deployment and loadgenerator smoke test",
+        "at": ".github/workflows/ci-main.yaml:15",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Deploy Staging - Pull Request: triggered via workflow_run after ci-pr; builds/deploys PR namespace to GKE, runs smoke test, comments EXTERNAL_IP, updates commit status",
+        "at": ".github/workflows/deploy-pr.yaml:15",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Clean up deployment: hourly cron deleting GKE namespaces for closed pull requests",
+        "at": ".github/workflows/cleanup.yaml:15",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "helm-chart-ci: helm lint --strict and helm template + kustomize build matrix",
+        "at": ".github/workflows/helm-chart-ci.yaml:15",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "kustomize-build-ci: kubectl kustomize base and kustomize build tests matrix",
+        "at": ".github/workflows/kustomize-build-ci.yaml:15",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "kubevious-manifests-ci: Kubevious validation of kubernetes-manifests, helm-chart, and kustomize",
+        "at": ".github/workflows/kubevious-manifests-ci.yaml:15",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "terraform-validate-ci: terraform init -backend=false and terraform validate on terraform/",
+        "at": ".github/workflows/terraform-validate-ci.yaml:15",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Manual Release Builder: workflow_dispatch executing make-release.sh and creating release PR",
+        "at": ".github/workflows/make-release.yaml:15",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Tag Release on Merge: push on main touching helm-chart/Chart.yaml creates vX.Y.Z and floating major tag",
+        "at": ".github/workflows/tag-release.yaml:15",
+        "runs_in": "Github Actions"
+      },
+      {
+        "module": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+        "what": "Unix signal handler toggling per-RPC catalog reload on SIGUSR1/SIGUSR2",
+        "symbol": "src/productcatalogservice/server.go::main",
+        "at": "src/productcatalogservice/server.go:100"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "src/frontend/templates/header.html:60",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/frontend/handlers.go::homeHandler"
+    },
+    {
+      "caller": "src/loadgenerator/locustfile.py:35",
+      "from": "loadgenerator",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/frontend/handlers.go::homeHandler",
+      "address": "http://${FRONTEND_ADDR}/"
+    },
+    {
+      "caller": "src/frontend/templates/home.html:48",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "method": "GET",
+      "path": "/product/{id}",
+      "handler": "src/frontend/handlers.go::productHandler"
+    },
+    {
+      "caller": "src/frontend/templates/recommendations.html:27",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "method": "GET",
+      "path": "/product/{id}",
+      "handler": "src/frontend/handlers.go::productHandler"
+    },
+    {
+      "caller": "src/loadgenerator/locustfile.py:43",
+      "from": "loadgenerator",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "method": "GET",
+      "path": "/product/{id}",
+      "handler": "src/frontend/handlers.go::productHandler",
+      "address": "http://${FRONTEND_ADDR}/product/{id}"
+    },
+    {
+      "caller": "src/frontend/templates/header.html:91",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "method": "GET",
+      "path": "/cart",
+      "handler": "src/frontend/handlers.go::viewCartHandler"
+    },
+    {
+      "caller": "src/loadgenerator/locustfile.py:46",
+      "from": "loadgenerator",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "method": "GET",
+      "path": "/cart",
+      "handler": "src/frontend/handlers.go::viewCartHandler",
+      "address": "http://${FRONTEND_ADDR}/cart"
+    },
+    {
+      "caller": "src/frontend/templates/product.html:56",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "method": "POST",
+      "path": "/cart",
+      "handler": "src/frontend/handlers.go::addToCartHandler"
+    },
+    {
+      "caller": "src/loadgenerator/locustfile.py:51",
+      "from": "loadgenerator",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "method": "POST",
+      "path": "/cart",
+      "handler": "src/frontend/handlers.go::addToCartHandler",
+      "address": "http://${FRONTEND_ADDR}/cart"
+    },
+    {
+      "caller": "src/frontend/templates/cart.html:45",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "method": "POST",
+      "path": "/cart/empty",
+      "handler": "src/frontend/handlers.go::emptyCartHandler"
+    },
+    {
+      "caller": "src/frontend/templates/header.html:73",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "method": "POST",
+      "path": "/setCurrency",
+      "handler": "src/frontend/handlers.go::setCurrencyHandler"
+    },
+    {
+      "caller": "src/loadgenerator/locustfile.py:39",
+      "from": "loadgenerator",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "method": "POST",
+      "path": "/setCurrency",
+      "handler": "src/frontend/handlers.go::setCurrencyHandler",
+      "address": "http://${FRONTEND_ADDR}/setCurrency"
+    },
+    {
+      "caller": "src/frontend/templates/cart.html:102",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "method": "POST",
+      "path": "/cart/checkout",
+      "handler": "src/frontend/handlers.go::placeOrderHandler"
+    },
+    {
+      "caller": "src/loadgenerator/locustfile.py:61",
+      "from": "loadgenerator",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "method": "POST",
+      "path": "/cart/checkout",
+      "handler": "src/frontend/handlers.go::placeOrderHandler",
+      "address": "http://${FRONTEND_ADDR}/cart/checkout"
+    },
+    {
+      "caller": "src/frontend/templates/header.html:86",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "method": "GET",
+      "path": "/assistant",
+      "handler": "src/frontend/handlers.go::assistantHandler"
+    },
+    {
+      "caller": "src/frontend/templates/assistant.html:134",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "method": "POST",
+      "path": "/bot",
+      "handler": "src/frontend/handlers.go::chatBotHandler"
+    },
+    {
+      "caller": "src/frontend/templates/assistant.html:165",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "method": "GET",
+      "path": "/product-meta/{ids}",
+      "handler": "src/frontend/handlers.go::getProductByID"
+    },
+    {
+      "caller": "kubernetes-manifests/frontend.yaml:53",
+      "from": "microservices-demo",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "method": "GET",
+      "path": "/_healthz",
+      "handler": "src/frontend/main.go:161"
+    },
+    {
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "method": "GET",
+      "path": "/logout",
+      "handler": "src/frontend/handlers.go::logoutHandler",
+      "note": "defined in loadgenerator/locustfile.py:74 as helper function logout(l) but not in UserBehavior.tasks"
+    },
+    {
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "method": "GET",
+      "path": "/robots.txt",
+      "handler": "src/frontend/main.go:160"
+    },
+    {
+      "caller": "src/frontend/templates/header.html:38",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "method": "GET",
+      "path": "/static/*",
+      "static": "src/frontend/static"
+    },
+    {
+      "caller": "src/frontend/handlers.go:472",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "shoppingassistantservice",
+      "method": "POST",
+      "path": "/",
+      "handler": "src/shoppingassistantservice/shoppingassistantservice.py::talkToGemini",
+      "address": "http://${SHOPPING_ASSISTANT_SERVICE_ADDR}"
+    },
+    {
+      "caller": "src/frontend/rpc.go:47",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+      "method": "RPC",
+      "path": "/hipstershop.ProductCatalogService/ListProducts",
+      "handler": "src/productcatalogservice/product_catalog.go::ListProducts",
+      "address": "PRODUCT_CATALOG_SERVICE_ADDR"
+    },
+    {
+      "caller": "src/recommendationservice/recommendation_server.py:73",
+      "from": "recommendationservice",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+      "method": "RPC",
+      "path": "/hipstershop.ProductCatalogService/ListProducts",
+      "handler": "src/productcatalogservice/product_catalog.go::ListProducts",
+      "address": "PRODUCT_CATALOG_SERVICE_ADDR"
+    },
+    {
+      "caller": "src/frontend/rpc.go:53",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+      "method": "RPC",
+      "path": "/hipstershop.ProductCatalogService/GetProduct",
+      "handler": "src/productcatalogservice/product_catalog.go::GetProduct",
+      "address": "PRODUCT_CATALOG_SERVICE_ADDR"
+    },
+    {
+      "caller": "src/checkoutservice/main.go:351",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+      "method": "RPC",
+      "path": "/hipstershop.ProductCatalogService/GetProduct",
+      "handler": "src/productcatalogservice/product_catalog.go::GetProduct",
+      "address": "PRODUCT_CATALOG_SERVICE_ADDR"
+    },
+    {
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+      "method": "RPC",
+      "path": "/hipstershop.ProductCatalogService/SearchProducts",
+      "handler": "src/productcatalogservice/product_catalog.go::SearchProducts",
+      "note": "tested in product_catalog_test.go:91; no runtime service caller in repo"
+    },
+    {
+      "caller": "src/frontend/rpc.go:32",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "grpc-currency-service",
+      "method": "RPC",
+      "path": "/hipstershop.CurrencyService/GetSupportedCurrencies",
+      "handler": "src/currencyservice/server.js::getSupportedCurrencies",
+      "address": "CURRENCY_SERVICE_ADDR"
+    },
+    {
+      "caller": "src/frontend/rpc.go:82",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "grpc-currency-service",
+      "method": "RPC",
+      "path": "/hipstershop.CurrencyService/Convert",
+      "handler": "src/currencyservice/server.js::convert",
+      "address": "CURRENCY_SERVICE_ADDR"
+    },
+    {
+      "caller": "src/checkoutservice/main.go:367",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "module": "grpc-currency-service",
+      "method": "RPC",
+      "path": "/hipstershop.CurrencyService/Convert",
+      "handler": "src/currencyservice/server.js::convert",
+      "address": "CURRENCY_SERVICE_ADDR"
+    },
+    {
+      "caller": "src/frontend/rpc.go:58",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "cartservice",
+      "method": "RPC",
+      "path": "/hipstershop.CartService/GetCart",
+      "handler": "src/cartservice/src/services/CartService.cs::CartService.GetCart",
+      "address": "CART_SERVICE_ADDR"
+    },
+    {
+      "caller": "src/checkoutservice/main.go:332",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "module": "cartservice",
+      "method": "RPC",
+      "path": "/hipstershop.CartService/GetCart",
+      "handler": "src/cartservice/src/services/CartService.cs::CartService.GetCart",
+      "address": "CART_SERVICE_ADDR"
+    },
+    {
+      "caller": "src/frontend/rpc.go:68",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "cartservice",
+      "method": "RPC",
+      "path": "/hipstershop.CartService/AddItem",
+      "handler": "src/cartservice/src/services/CartService.cs::CartService.AddItem",
+      "address": "CART_SERVICE_ADDR"
+    },
+    {
+      "caller": "src/frontend/rpc.go:63",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "cartservice",
+      "method": "RPC",
+      "path": "/hipstershop.CartService/EmptyCart",
+      "handler": "src/cartservice/src/services/CartService.cs::CartService.EmptyCart",
+      "address": "CART_SERVICE_ADDR"
+    },
+    {
+      "caller": "src/checkoutservice/main.go:340",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "module": "cartservice",
+      "method": "RPC",
+      "path": "/hipstershop.CartService/EmptyCart",
+      "handler": "src/cartservice/src/services/CartService.cs::CartService.EmptyCart",
+      "address": "CART_SERVICE_ADDR"
+    },
+    {
+      "caller": "src/frontend/rpc.go:100",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "recommendationservice",
+      "method": "RPC",
+      "path": "/hipstershop.RecommendationService/ListRecommendations",
+      "handler": "src/recommendationservice/recommendation_server.py::RecommendationService.ListRecommendations",
+      "address": "RECOMMENDATION_SERVICE_ADDR"
+    },
+    {
+      "caller": "src/frontend/rpc.go:88",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice",
+      "method": "RPC",
+      "path": "/hipstershop.ShippingService/GetQuote",
+      "handler": "src/shippingservice/main.go::GetQuote",
+      "address": "SHIPPING_SERVICE_ADDR"
+    },
+    {
+      "caller": "src/checkoutservice/main.go:322",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice",
+      "method": "RPC",
+      "path": "/hipstershop.ShippingService/GetQuote",
+      "handler": "src/shippingservice/main.go::GetQuote",
+      "address": "SHIPPING_SERVICE_ADDR"
+    },
+    {
+      "caller": "src/checkoutservice/main.go:394",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice",
+      "method": "RPC",
+      "path": "/hipstershop.ShippingService/ShipOrder",
+      "handler": "src/shippingservice/main.go::ShipOrder",
+      "address": "SHIPPING_SERVICE_ADDR"
+    },
+    {
+      "caller": "src/frontend/handlers.go:355",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "method": "RPC",
+      "path": "/hipstershop.CheckoutService/PlaceOrder",
+      "handler": "src/checkoutservice/main.go::PlaceOrder",
+      "address": "CHECKOUT_SERVICE_ADDR"
+    },
+    {
+      "caller": "src/frontend/rpc.go:123",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/frontend",
+      "module": "adservice:hipstershop",
+      "method": "RPC",
+      "path": "/hipstershop.AdService/GetAds",
+      "handler": "src/adservice/src/main/java/hipstershop/AdService.java::AdServiceImpl.getAds",
+      "address": "AD_SERVICE_ADDR"
+    },
+    {
+      "caller": "src/checkoutservice/main.go:377",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "module": "paymentservice",
+      "method": "RPC",
+      "path": "/hipstershop.PaymentService/Charge",
+      "handler": "src/paymentservice/server.js::ChargeServiceHandler",
+      "address": "PAYMENT_SERVICE_ADDR"
+    },
+    {
+      "caller": "src/checkoutservice/main.go:387",
+      "from": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "module": "emailservice",
+      "method": "RPC",
+      "path": "/hipstershop.EmailService/SendOrderConfirmation",
+      "handler": "src/emailservice/email_server.py::DummyEmailService.SendOrderConfirmation",
+      "address": "EMAIL_SERVICE_ADDR"
+    },
+    {
+      "caller": "kubernetes-manifests/cartservice.yaml:61",
+      "from": "microservices-demo",
+      "module": "cartservice",
+      "method": "RPC",
+      "path": "/grpc.health.v1.Health/Check",
+      "handler": "src/cartservice/src/services/HealthCheckService.cs::HealthCheckService.Check"
+    },
+    {
+      "caller": "kubernetes-manifests/checkoutservice.yaml:49",
+      "from": "microservices-demo",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/checkoutservice",
+      "method": "RPC",
+      "path": "/grpc.health.v1.Health/Check",
+      "handler": "src/checkoutservice/main.go:144"
+    },
+    {
+      "caller": "kubernetes-manifests/currencyservice.yaml:56",
+      "from": "microservices-demo",
+      "module": "grpc-currency-service",
+      "method": "RPC",
+      "path": "/grpc.health.v1.Health/Check",
+      "handler": "src/currencyservice/server.js::check"
+    },
+    {
+      "caller": "kubernetes-manifests/emailservice.yaml:56",
+      "from": "microservices-demo",
+      "module": "emailservice",
+      "method": "RPC",
+      "path": "/grpc.health.v1.Health/Check",
+      "handler": "src/emailservice/email_server.py::BaseEmailService.Check"
+    },
+    {
+      "caller": "kubernetes-manifests/paymentservice.yaml:55",
+      "from": "microservices-demo",
+      "module": "paymentservice",
+      "method": "RPC",
+      "path": "/grpc.health.v1.Health/Check",
+      "handler": "src/paymentservice/server.js::CheckHandler"
+    },
+    {
+      "caller": "kubernetes-manifests/productcatalogservice.yaml:55",
+      "from": "microservices-demo",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/productcatalogservice",
+      "method": "RPC",
+      "path": "/grpc.health.v1.Health/Check",
+      "handler": "src/productcatalogservice/server.go:145"
+    },
+    {
+      "caller": "kubernetes-manifests/recommendationservice.yaml:51",
+      "from": "microservices-demo",
+      "module": "recommendationservice",
+      "method": "RPC",
+      "path": "/grpc.health.v1.Health/Check",
+      "handler": "src/recommendationservice/recommendation_server.py:144"
+    },
+    {
+      "caller": "kubernetes-manifests/shippingservice.yaml:55",
+      "from": "microservices-demo",
+      "module": "github.com/GoogleCloudPlatform/microservices-demo/src/shippingservice",
+      "method": "RPC",
+      "path": "/grpc.health.v1.Health/Check",
+      "handler": "src/shippingservice/main.go:94"
+    },
+    {
+      "caller": "kubernetes-manifests/adservice.yaml:62",
+      "from": "microservices-demo",
+      "module": "adservice:hipstershop",
+      "method": "RPC",
+      "path": "/grpc.health.v1.Health/Check",
+      "handler": "src/adservice/src/main/java/hipstershop/AdService.java:58"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "src/frontend/deployment_details.go:38",
+      "to": "gcp.gce",
+      "what": "Queries GCE metadata server for cluster name and zone to render in storefront footer"
+    },
+    {
+      "caller": "src/frontend/handlers.go:100",
+      "to": "gcp.gce",
+      "what": "Resolves metadata.google.internal DNS to auto-detect GCP platform badge"
+    },
+    {
+      "caller": "kustomize/components/google-cloud-operations/otel-collector.yaml:52",
+      "to": "gcp.gce",
+      "what": "Init container fetches GCP project ID from GCE metadata server for OpenTelemetry Collector config"
+    },
+    {
+      "caller": "src/frontend/packaging_info.go:54",
+      "to": "External packaging service",
+      "what": "Optional HTTP GET to PACKAGING_SERVICE_URL/{productId} for product weight and dimensions"
+    },
+    {
+      "caller": "src/frontend/templates/header.html:36",
+      "to": "googlefonts",
+      "what": "Browser loads DM Sans and Google Symbols CSS stylesheets"
+    },
+    {
+      "caller": "src/emailservice/templates/confirmation.html:21",
+      "to": "googlefonts",
+      "what": "Confirmation email template links DM Sans stylesheet"
+    },
+    {
+      "caller": "src/frontend/templates/header.html:32",
+      "to": "BootstrapCDN",
+      "what": "Browser loads Bootstrap 4.1.1 CSS bundle with SRI integrity hash"
+    },
+    {
+      "caller": "src/frontend/templates/footer.html:50",
+      "to": "BootstrapCDN",
+      "what": "Browser loads Bootstrap 4.1.1 JS bundle with SRI integrity hash"
+    },
+    {
+      "caller": "src/cartservice/src/cartstore/RedisCartStore.cs:40",
+      "to": "redis",
+      "what": "Reads and writes serialized protobuf shopping carts via StackExchange.Redis (in-cluster redis-cart or Cloud Memorystore)"
+    },
+    {
+      "caller": "src/cartservice/src/Startup.cs:36",
+      "to": "gcp.memorystore",
+      "what": "Connects StackExchange.Redis to Cloud Memorystore when REDIS_ADDR targets a managed Redis instance"
+    },
+    {
+      "caller": "src/cartservice/src/cartstore/SpannerCartStore.cs:59",
+      "to": "gcp.spanner",
+      "what": "Reads, upserts, and deletes CartItems rows in Cloud Spanner"
+    },
+    {
+      "caller": "src/cartservice/src/cartstore/AlloyDBCartStore.cs:38",
+      "to": "gcp.secretmanager",
+      "what": "Reads AlloyDB postgres password from Google Cloud Secret Manager at startup"
+    },
+    {
+      "caller": "src/cartservice/src/cartstore/AlloyDBCartStore.cs:67",
+      "to": "Google Cloud AlloyDB",
+      "what": "Executes Npgsql queries against carts.cart_items on AlloyDB primary IP"
+    },
+    {
+      "caller": "src/productcatalogservice/catalog_loader.go:76",
+      "to": "gcp.secretmanager",
+      "what": "Reads AlloyDB password from Google Cloud Secret Manager when ALLOYDB_CLUSTER_NAME is set"
+    },
+    {
+      "caller": "src/productcatalogservice/catalog_loader.go:133",
+      "to": "Google Cloud AlloyDB",
+      "what": "Queries product rows via alloydbconn and pgxpool when ALLOYDB_CLUSTER_NAME is set"
+    },
+    {
+      "caller": "src/shoppingassistantservice/shoppingassistantservice.py:38",
+      "to": "gcp.secretmanager",
+      "what": "Reads AlloyDB password from Google Cloud Secret Manager at startup"
+    },
+    {
+      "caller": "src/shoppingassistantservice/shoppingassistantservice.py:52",
+      "to": "Google Cloud AlloyDB",
+      "what": "Runs pgvector similarity search on AlloyDB catalog_items via AlloyDBVectorStore"
+    },
+    {
+      "caller": "src/shoppingassistantservice/shoppingassistantservice.py:72",
+      "to": "geminiai",
+      "what": "Invokes Gemini gemini-1.5-flash vision/text and models/embedding-001 via LangChain"
+    },
+    {
+      "caller": "kustomize/components/shopping-assistant/scripts/2_create_populate_alloydb_tables.sh:49",
+      "to": "gcp.vertex",
+      "what": "Computes 768-dim product_embedding vectors via AlloyDB embedding('textembedding-gecko@003', description)"
+    },
+    {
+      "caller": "src/frontend/main.go:180",
+      "to": "otel-collector",
+      "what": "Exports OTLP gRPC traces when ENABLE_TRACING=1"
+    },
+    {
+      "caller": "src/checkoutservice/main.go:165",
+      "to": "otel-collector",
+      "what": "Exports OTLP gRPC traces when ENABLE_TRACING=1"
+    },
+    {
+      "caller": "src/productcatalogservice/server.go:167",
+      "to": "otel-collector",
+      "what": "Exports OTLP gRPC traces when ENABLE_TRACING=1"
+    },
+    {
+      "caller": "src/currencyservice/server.js:62",
+      "to": "otel-collector",
+      "what": "Exports OTLP gRPC traces when ENABLE_TRACING=1"
+    },
+    {
+      "caller": "src/paymentservice/index.js:48",
+      "to": "otel-collector",
+      "what": "Exports OTLP gRPC traces when ENABLE_TRACING=1"
+    },
+    {
+      "caller": "src/emailservice/email_server.py:186",
+      "to": "otel-collector",
+      "what": "Exports OTLP gRPC traces when ENABLE_TRACING=1"
+    },
+    {
+      "caller": "src/recommendationservice/recommendation_server.py:119",
+      "to": "otel-collector",
+      "what": "Exports OTLP gRPC traces when ENABLE_TRACING=1"
+    },
+    {
+      "caller": "kustomize/components/google-cloud-operations/otel-collector.yaml:122",
+      "to": "google-stackdriver",
+      "what": "Exports OTLP traces and metrics to Google Cloud Trace and Monitoring"
+    },
+    {
+      "caller": "src/frontend/main.go:199",
+      "to": "google-stackdriver",
+      "what": "Starts Cloud Profiler agent when ENABLE_PROFILER=1"
+    },
+    {
+      "caller": "src/checkoutservice/main.go:184",
+      "to": "google-stackdriver",
+      "what": "Starts Cloud Profiler agent when ENABLE_PROFILER=1"
+    },
+    {
+      "caller": "src/productcatalogservice/server.go:181",
+      "to": "google-stackdriver",
+      "what": "Starts Cloud Profiler agent unless DISABLE_PROFILER is set"
+    },
+    {
+      "caller": "src/shippingservice/main.go:167",
+      "to": "google-stackdriver",
+      "what": "Starts Cloud Profiler agent unless DISABLE_PROFILER is set"
+    },
+    {
+      "caller": "src/currencyservice/server.js:33",
+      "to": "google-stackdriver",
+      "what": "Starts Cloud Profiler agent unless DISABLE_PROFILER is set"
+    },
+    {
+      "caller": "src/paymentservice/index.js:25",
+      "to": "google-stackdriver",
+      "what": "Starts Cloud Profiler agent unless DISABLE_PROFILER is set"
+    },
+    {
+      "caller": "docs/releasing/make-docker-images.sh:50",
+      "to": "gcp.cloudbuild",
+      "what": "Submits parallel Cloud Build image build jobs for all 12 services"
+    },
+    {
+      "caller": "docs/releasing/make-helm-chart.sh:42",
+      "to": "gcp.artifactregistry",
+      "what": "Pushes packaged OCI Helm chart to Artifact Registry"
+    },
+    {
+      "caller": ".github/workflows/deploy-pr.yaml:276",
+      "to": "github",
+      "what": "Comments staging EXTERNAL_IP URL on pull request and posts commit status"
+    },
+    {
+      "caller": ".github/workflows/ci-main.yaml:125",
+      "to": "gcp.gcs",
+      "what": "Downloads Skaffold release binary from storage.googleapis.com"
+    },
+    {
+      "caller": ".github/terraform/main.tf:27",
+      "to": "gcp.gcs",
+      "what": "Stores CI/CD Terraform remote state in cicd-terraform-state bucket"
+    },
+    {
+      "caller": "terraform/main.tf:40",
+      "to": "gcp.gke",
+      "what": "Provisions GKE Autopilot cluster online-boutique"
+    },
+    {
+      "caller": ".deploystack/test.yaml:32",
+      "to": "gcp.secretmanager",
+      "what": "Retrieves DeployStack test credentials and billing account secret versions"
+    }
+  ],
+  "stores": {
+    "cookies/shop_session-id": {
+      "node_type": "entità",
+      "kind": "HTTP browser cookie storing anonymous shopper UUID (or fixed shared ID when ENABLE_SINGLE_SHARED_SESSION=true)",
+      "declared_in": [
+        "src/frontend/main.go:44"
+      ],
+      "writes": [
+        "src/frontend/middleware.go:97",
+        "src/frontend/handlers.go:424"
+      ],
+      "reads": [
+        "src/frontend/middleware.go:88",
+        "src/frontend/handlers.go:581"
+      ]
+    },
+    "cookies/shop_currency": {
+      "node_type": "entità",
+      "kind": "HTTP browser cookie storing selected ISO 4217 currency code (default USD)",
+      "declared_in": [
+        "src/frontend/main.go:45"
+      ],
+      "writes": [
+        "src/frontend/handlers.go:511",
+        "src/frontend/handlers.go:424"
+      ],
+      "reads": [
+        "src/frontend/handlers.go:574"
+      ]
+    },
+    "redis-cart/cart": {
+      "node_type": "database",
+      "kind": "Redis key-value entries mapping userId to protobuf-serialized hipstershop.Cart bytes (in-cluster redis-cart or Cloud Memorystore, or in-memory fallback when no store env var is set)",
+      "declared_in": [
+        "kubernetes-manifests/cartservice.yaml:90",
+        "src/cartservice/src/cartstore/RedisCartStore.cs:24"
+      ],
+      "writes": [
+        "src/cartservice/src/cartstore/RedisCartStore.cs:60",
+        "src/cartservice/src/cartstore/RedisCartStore.cs:75"
+      ],
+      "reads": [
+        "src/cartservice/src/cartstore/RedisCartStore.cs:40",
+        "src/cartservice/src/cartstore/RedisCartStore.cs:90"
+      ]
+    },
+    "spanner/CartItems": {
+      "node_type": "database",
+      "kind": "Optional Cloud Spanner table CartItems(userId, productId, quantity)",
+      "declared_in": [
+        "src/cartservice/src/cartstore/SpannerCartStore.cs:25",
+        "kustomize/components/spanner/kustomization.yaml:32"
+      ],
+      "writes": [
+        "src/cartservice/src/cartstore/SpannerCartStore.cs:80",
+        "src/cartservice/src/cartstore/SpannerCartStore.cs:155"
+      ],
+      "reads": [
+        "src/cartservice/src/cartstore/SpannerCartStore.cs:64",
+        "src/cartservice/src/cartstore/SpannerCartStore.cs:113"
+      ]
+    },
+    "alloydb/cart_items": {
+      "node_type": "database",
+      "kind": "Optional AlloyDB PostgreSQL table carts.cart_items(userId, productId, quantity)",
+      "declared_in": [
+        "kustomize/components/shopping-assistant/scripts/2_create_populate_alloydb_tables.sh:33",
+        "kustomize/components/alloydb/kustomization.yaml:38"
+      ],
+      "writes": [
+        "src/cartservice/src/cartstore/AlloyDBCartStore.cs:81",
+        "src/cartservice/src/cartstore/AlloyDBCartStore.cs:148"
+      ],
+      "reads": [
+        "src/cartservice/src/cartstore/AlloyDBCartStore.cs:69",
+        "src/cartservice/src/cartstore/AlloyDBCartStore.cs:113"
+      ]
+    },
+    "alloydb/catalog_items": {
+      "node_type": "database",
+      "kind": "Optional AlloyDB PostgreSQL table products.catalog_items storing product metadata and 768-dim pgvector embeddings",
+      "declared_in": [
+        "kustomize/components/shopping-assistant/scripts/2_create_populate_alloydb_tables.sh:41",
+        "kustomize/components/alloydb/kustomization.yaml:70"
+      ],
+      "writes": [
+        "kustomize/components/shopping-assistant/scripts/2_create_populate_alloydb_tables.sh:45",
+        "kustomize/components/shopping-assistant/scripts/2_create_populate_alloydb_tables.sh:49"
+      ],
+      "reads": [
+        "src/productcatalogservice/catalog_loader.go:133",
+        "src/shoppingassistantservice/shoppingassistantservice.py:91"
+      ]
+    },
+    "productcatalogservice/products.json": {
+      "node_type": "filesystem",
+      "kind": "Static JSON catalog of 9 Online Boutique products bundled in productcatalogservice image and also parsed by generate_sql_from_products.py",
+      "declared_in": [
+        "src/productcatalogservice/products.json"
+      ],
+      "writes": [],
+      "reads": [
+        "src/productcatalogservice/catalog_loader.go:47",
+        "kustomize/components/shopping-assistant/scripts/generate_sql_from_products.py:25"
+      ]
+    },
+    "currencyservice/currency_conversion.json": {
+      "node_type": "filesystem",
+      "kind": "Static JSON table of EUR exchange rates loaded by currencyservice",
+      "declared_in": [
+        "src/currencyservice/data/currency_conversion.json"
+      ],
+      "writes": [],
+      "reads": [
+        "src/currencyservice/server.js:110"
+      ]
+    },
+    "adservice/adsMap": {
+      "node_type": "entità",
+      "kind": "In-memory Guava ImmutableListMultimap mapping product categories to Ad protobuf records",
+      "declared_in": [
+        "src/adservice/src/main/java/hipstershop/AdService.java:117"
+      ],
+      "writes": [
+        "src/adservice/src/main/java/hipstershop/AdService.java::createAdsMap"
+      ],
+      "reads": [
+        "src/adservice/src/main/java/hipstershop/AdService.java::getAdsByCategory",
+        "src/adservice/src/main/java/hipstershop/AdService.java::getRandomAds"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        "kubernetes-manifests/frontend.yaml:67",
+        "kubernetes-manifests/checkoutservice.yaml:55",
+        "kubernetes-manifests/productcatalogservice.yaml:50",
+        "kubernetes-manifests/shippingservice.yaml:49",
+        "kubernetes-manifests/currencyservice.yaml:51",
+        "kubernetes-manifests/paymentservice.yaml:50",
+        "kubernetes-manifests/emailservice.yaml:50",
+        "kubernetes-manifests/recommendationservice.yaml:58",
+        "kubernetes-manifests/adservice.yaml:50",
+        "src/shoppingassistantservice/Dockerfile:41"
+      ],
+      "reads": [
+        "src/frontend/main.go:128",
+        "src/checkoutservice/main.go:106",
+        "src/productcatalogservice/server.go:115",
+        "src/shippingservice/main.go:73",
+        "src/currencyservice/server.js:83",
+        "src/paymentservice/index.js:70",
+        "src/emailservice/email_server.py:129",
+        "src/recommendationservice/recommendation_server.py:130",
+        "src/adservice/src/main/java/hipstershop/AdService.java:52"
+      ]
+    },
+    {
+      "key": "ASPNETCORE_HTTP_PORTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/cartservice/src/Dockerfile:44",
+        "src/cartservice/src/Dockerfile.debug:31"
+      ],
+      "reads": []
+    },
+    {
+      "key": "LISTEN_ADDR",
+      "kind": "environment variable",
+      "declared_in": [],
+      "reads": [
+        "src/frontend/main.go:131"
+      ]
+    },
+    {
+      "key": "BASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "kustomize/components/custom-base-url/kustomization.yaml:25"
+      ],
+      "reads": [
+        "src/frontend/main.go:111"
+      ]
+    },
+    {
+      "key": "PRODUCT_CATALOG_SERVICE_ADDR",
+      "kind": "environment variable",
+      "declared_in": [
+        "kubernetes-manifests/frontend.yaml:69",
+        "kubernetes-manifests/checkoutservice.yaml:57",
+        "kubernetes-manifests/recommendationservice.yaml:60"
+      ],
+      "reads": [
+        "src/frontend/main.go:132",
+        "src/checkoutservice/main.go:112",
+        "src/recommendationservice/recommendation_server.py:131"
+      ]
+    },
+    {
+      "key": "CURRENCY_SERVICE_ADDR",
+      "kind": "environment variable",
+      "declared_in": [
+        "kubernetes-manifests/frontend.yaml:71",
+        "kubernetes-manifests/checkoutservice.yaml:65"
+      ],
+      "reads": [
+        "src/frontend/main.go:133",
+        "src/checkoutservice/main.go:114"
+      ]
+    },
+    {
+      "key": "CART_SERVICE_ADDR",
+      "kind": "environment variable",
+      "declared_in": [
+        "kubernetes-manifests/frontend.yaml:73",
+        "kubernetes-manifests/checkoutservice.yaml:67"
+      ],
+      "reads": [
+        "src/frontend/main.go:134",
+        "src/checkoutservice/main.go:113"
+      ]
+    },
+    {
+      "key": "RECOMMENDATION_SERVICE_ADDR",
+      "kind": "environment variable",
+      "declared_in": [
+        "kubernetes-manifests/frontend.yaml:75"
+      ],
+      "reads": [
+        "src/frontend/main.go:135"
+      ]
+    },
+    {
+      "key": "CHECKOUT_SERVICE_ADDR",
+      "kind": "environment variable",
+      "declared_in": [
+        "kubernetes-manifests/frontend.yaml:79"
+      ],
+      "reads": [
+        "src/frontend/main.go:136"
+      ]
+    },
+    {
+      "key": "SHIPPING_SERVICE_ADDR",
+      "kind": "environment variable",
+      "declared_in": [
+        "kubernetes-manifests/frontend.yaml:77",
+        "kubernetes-manifests/checkoutservice.yaml:59"
+      ],
+      "reads": [
+        "src/frontend/main.go:137",
+        "src/checkoutservice/main.go:111"
+      ]
+    },
+    {
+      "key": "AD_SERVICE_ADDR",
+      "kind": "environment variable",
+      "declared_in": [
+        "kubernetes-manifests/frontend.yaml:81"
+      ],
+      "reads": [
+        "src/frontend/main.go:138"
+      ]
+    },
+    {
+      "key": "SHOPPING_ASSISTANT_SERVICE_ADDR",
+      "kind": "environment variable",
+      "declared_in": [
+        "kubernetes-manifests/frontend.yaml:83"
+      ],
+      "reads": [
+        "src/frontend/main.go:139"
+      ]
+    },
+    {
+      "key": "PAYMENT_SERVICE_ADDR",
+      "kind": "environment variable",
+      "declared_in": [
+        "kubernetes-manifests/checkoutservice.yaml:61"
+      ],
+      "reads": [
+        "src/checkoutservice/main.go:116"
+      ]
+    },
+    {
+      "key": "EMAIL_SERVICE_ADDR",
+      "kind": "environment variable",
+      "declared_in": [
+        "kubernetes-manifests/checkoutservice.yaml:63"
+      ],
+      "reads": [
+        "src/checkoutservice/main.go:115"
+      ]
+    },
+    {
+      "key": "FRONTEND_ADDR",
+      "kind": "environment variable",
+      "declared_in": [
+        "kubernetes-manifests/loadgenerator.yaml:69",
+        "kubernetes-manifests/loadgenerator.yaml:89"
+      ],
+      "reads": [
+        "src/loadgenerator/Dockerfile:49"
+      ]
+    },
+    {
+      "key": "USERS",
+      "kind": "environment variable",
+      "declared_in": [
+        "kubernetes-manifests/loadgenerator.yaml:91"
+      ],
+      "reads": [
+        "src/loadgenerator/Dockerfile:49"
+      ]
+    },
+    {
+      "key": "RATE",
+      "kind": "environment variable",
+      "declared_in": [
+        "kubernetes-manifests/loadgenerator.yaml:93"
+      ],
+      "reads": [
+        "src/loadgenerator/Dockerfile:49"
+      ]
+    },
+    {
+      "key": "REDIS_ADDR",
+      "kind": "environment variable",
+      "declared_in": [
+        "kubernetes-manifests/cartservice.yaml:50",
+        "kustomize/components/memorystore/kustomization.yaml:30"
+      ],
+      "reads": [
+        "src/cartservice/src/Startup.cs:29"
+      ]
+    },
+    {
+      "key": "SPANNER_CONNECTION_STRING",
+      "kind": "environment variable",
+      "declared_in": [
+        "kustomize/components/spanner/kustomization.yaml:32"
+      ],
+      "reads": [
+        "src/cartservice/src/Startup.cs:31",
+        "src/cartservice/src/cartstore/SpannerCartStore.cs:35"
+      ]
+    },
+    {
+      "key": "SPANNER_PROJECT",
+      "kind": "environment variable",
+      "declared_in": [
+        "kustomize/components/spanner/README.md:100"
+      ],
+      "reads": [
+        "src/cartservice/src/Startup.cs:30",
+        "src/cartservice/src/cartstore/SpannerCartStore.cs:32"
+      ]
+    },
+    {
+      "key": "SPANNER_INSTANCE",
+      "kind": "environment variable",
+      "declared_in": [
+        "kustomize/components/spanner/README.md:98"
+      ],
+      "reads": [
+        "src/cartservice/src/cartstore/SpannerCartStore.cs:33"
+      ]
+    },
+    {
+      "key": "SPANNER_DATABASE",
+      "kind": "environment variable",
+      "declared_in": [
+        "kustomize/components/spanner/README.md:99"
+      ],
+      "reads": [
+        "src/cartservice/src/cartstore/SpannerCartStore.cs:34"
+      ]
+    },
+    {
+      "key": "ALLOYDB_PRIMARY_IP",
+      "kind": "environment variable",
+      "declared_in": [
+        "kustomize/components/alloydb/kustomization.yaml:34"
+      ],
+      "reads": [
+        "src/cartservice/src/Startup.cs:32",
+        "src/cartservice/src/cartstore/AlloyDBCartStore.cs:48"
+      ]
+    },
+    {
+      "key": "ALLOYDB_CLUSTER_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "kustomize/components/alloydb/kustomization.yaml:64",
+        "kustomize/components/shopping-assistant/shoppingassistantservice.yaml:53"
+      ],
+      "reads": [
+        "src/productcatalogservice/catalog_loader.go:37",
+        "src/productcatalogservice/catalog_loader.go:90",
+        "src/shoppingassistantservice/shoppingassistantservice.py:31"
+      ]
+    },
+    {
+      "key": "ALLOYDB_INSTANCE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "kustomize/components/alloydb/kustomization.yaml:66",
+        "kustomize/components/shopping-assistant/shoppingassistantservice.yaml:55"
+      ],
+      "reads": [
+        "src/productcatalogservice/catalog_loader.go:91",
+        "src/shoppingassistantservice/shoppingassistantservice.py:32"
+      ]
+    },
+    {
+      "key": "ALLOYDB_DATABASE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "kustomize/components/alloydb/kustomization.yaml:36",
+        "kustomize/components/alloydb/kustomization.yaml:68",
+        "kustomize/components/shopping-assistant/shoppingassistantservice.yaml:57"
+      ],
+      "reads": [
+        "src/cartservice/src/cartstore/AlloyDBCartStore.cs:45",
+        "src/productcatalogservice/catalog_loader.go:92",
+        "src/shoppingassistantservice/shoppingassistantservice.py:29"
+      ]
+    },
+    {
+      "key": "ALLOYDB_TABLE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "kustomize/components/alloydb/kustomization.yaml:38",
+        "kustomize/components/alloydb/kustomization.yaml:70",
+        "kustomize/components/shopping-assistant/shoppingassistantservice.yaml:59"
+      ],
+      "reads": [
+        "src/cartservice/src/cartstore/AlloyDBCartStore.cs:58",
+        "src/productcatalogservice/catalog_loader.go:93",
+        "src/shoppingassistantservice/shoppingassistantservice.py:30"
+      ]
+    },
+    {
+      "key": "ALLOYDB_SECRET_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "kustomize/components/alloydb/kustomization.yaml:40",
+        "kustomize/components/alloydb/kustomization.yaml:72",
+        "kustomize/components/shopping-assistant/shoppingassistantservice.yaml:61"
+      ],
+      "reads": [
+        "src/cartservice/src/cartstore/AlloyDBCartStore.cs:35",
+        "src/productcatalogservice/catalog_loader.go:94",
+        "src/shoppingassistantservice/shoppingassistantservice.py:33"
+      ]
+    },
+    {
+      "key": "PROJECT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "kustomize/components/alloydb/kustomization.yaml:42",
+        "kustomize/components/shopping-assistant/shoppingassistantservice.yaml:63",
+        ".github/workflows/ci-main.yaml:37"
+      ],
+      "reads": [
+        "src/cartservice/src/cartstore/AlloyDBCartStore.cs:34",
+        "src/productcatalogservice/catalog_loader.go:88",
+        "src/shoppingassistantservice/shoppingassistantservice.py:27",
+        "docs/releasing/make-release.sh:33"
+      ]
+    },
+    {
+      "key": "REGION",
+      "kind": "environment variable",
+      "declared_in": [
+        "kustomize/components/alloydb/kustomization.yaml:76",
+        "kustomize/components/shopping-assistant/shoppingassistantservice.yaml:65",
+        ".github/workflows/ci-main.yaml:39"
+      ],
+      "reads": [
+        "src/productcatalogservice/catalog_loader.go:89",
+        "src/shoppingassistantservice/shoppingassistantservice.py:28"
+      ]
+    },
+    {
+      "key": "GOOGLE_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "kustomize/components/shopping-assistant/shoppingassistantservice.yaml:51"
+      ],
+      "reads": []
+    },
+    {
+      "key": "PGPASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "kustomize/components/shopping-assistant/README.md:13",
+        "kustomize/components/alloydb/README.md:39"
+      ],
+      "reads": [
+        "kustomize/components/shopping-assistant/scripts/1_deploy_alloydb_infra.sh:23"
+      ]
+    },
+    {
+      "key": "ENABLE_ASSISTANT",
+      "kind": "environment variable",
+      "declared_in": [
+        "kustomize/components/shopping-assistant/kustomization.yaml:31"
+      ],
+      "reads": [
+        "src/frontend/handlers.go:48"
+      ]
+    },
+    {
+      "key": "CYMBAL_BRANDING",
+      "kind": "environment variable",
+      "declared_in": [
+        "kustomize/components/cymbal-branding/kustomization.yaml:29"
+      ],
+      "reads": [
+        "src/frontend/handlers.go:47"
+      ]
+    },
+    {
+      "key": "ENABLE_SINGLE_SHARED_SESSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "kustomize/components/single-shared-session/kustomization.yaml:30"
+      ],
+      "reads": [
+        "src/frontend/middleware.go:90"
+      ]
+    },
+    {
+      "key": "ENV_PLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        "helm-chart/values.yaml:131"
+      ],
+      "reads": [
+        "src/frontend/handlers.go:93"
+      ]
+    },
+    {
+      "key": "FRONTEND_MESSAGE",
+      "kind": "environment variable",
+      "declared_in": [],
+      "reads": [
+        "src/frontend/handlers.go:46"
+      ]
+    },
+    {
+      "key": "BANNER_COLOR",
+      "kind": "environment variable",
+      "declared_in": [],
+      "reads": [
+        "src/frontend/handlers.go:115"
+      ]
+    },
+    {
+      "key": "PACKAGING_SERVICE_URL",
+      "kind": "environment variable",
+      "declared_in": [],
+      "reads": [
+        "src/frontend/packaging_info.go:43"
+      ]
+    },
+    {
+      "key": "EXTRA_LATENCY",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/productcatalogservice/README.md:35"
+      ],
+      "reads": [
+        "src/productcatalogservice/server.go:88"
+      ]
+    },
+    {
+      "key": "ENABLE_TRACING",
+      "kind": "environment variable",
+      "declared_in": [
+        "kustomize/components/google-cloud-operations/kustomization.yaml:37",
+        "kustomize/components/google-cloud-operations/kustomization.yaml:57",
+        "kustomize/components/google-cloud-operations/kustomization.yaml:77",
+        "kustomize/components/google-cloud-operations/kustomization.yaml:93",
+        "kustomize/components/google-cloud-operations/kustomization.yaml:117",
+        "kustomize/components/google-cloud-operations/kustomization.yaml:137",
+        "kustomize/components/google-cloud-operations/kustomization.yaml:157"
+      ],
+      "reads": [
+        "src/frontend/main.go:113",
+        "src/checkoutservice/main.go:90",
+        "src/productcatalogservice/server.go:69",
+        "src/currencyservice/server.js:50",
+        "src/paymentservice/index.js:34",
+        "src/emailservice/email_server.py:181",
+        "src/recommendationservice/recommendation_server.py:114"
+      ]
+    },
+    {
+      "key": "COLLECTOR_SERVICE_ADDR",
+      "kind": "environment variable",
+      "declared_in": [
+        "kustomize/components/google-cloud-operations/kustomization.yaml:33",
+        "kustomize/components/google-cloud-operations/kustomization.yaml:53",
+        "kustomize/components/google-cloud-operations/kustomization.yaml:73",
+        "kustomize/components/google-cloud-operations/kustomization.yaml:95",
+        "kustomize/components/google-cloud-operations/kustomization.yaml:113",
+        "kustomize/components/google-cloud-operations/kustomization.yaml:133",
+        "kustomize/components/google-cloud-operations/kustomization.yaml:153"
+      ],
+      "reads": [
+        "src/frontend/main.go:178",
+        "src/checkoutservice/main.go:164",
+        "src/productcatalogservice/server.go:163",
+        "src/currencyservice/server.js:61",
+        "src/paymentservice/index.js:47",
+        "src/emailservice/email_server.py:182",
+        "src/recommendationservice/recommendation_server.py:116"
+      ]
+    },
+    {
+      "key": "OTEL_SERVICE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "kustomize/components/google-cloud-operations/kustomization.yaml:35",
+        "kustomize/components/google-cloud-operations/kustomization.yaml:55",
+        "kustomize/components/google-cloud-operations/kustomization.yaml:75",
+        "kustomize/components/google-cloud-operations/kustomization.yaml:97",
+        "kustomize/components/google-cloud-operations/kustomization.yaml:115",
+        "kustomize/components/google-cloud-operations/kustomization.yaml:135",
+        "kustomize/components/google-cloud-operations/kustomization.yaml:155"
+      ],
+      "reads": [
+        "src/currencyservice/server.js:65",
+        "src/paymentservice/index.js:52"
+      ]
+    },
+    {
+      "key": "ENABLE_PROFILER",
+      "kind": "environment variable",
+      "declared_in": [
+        "kubernetes-manifests/frontend.yaml:89",
+        "kustomize/components/google-cloud-operations/kustomization.yaml:39",
+        "kustomize/components/google-cloud-operations/kustomization.yaml:99",
+        "src/emailservice/Dockerfile:36"
+      ],
+      "reads": [
+        "src/frontend/main.go:120",
+        "src/checkoutservice/main.go:98"
+      ]
+    },
+    {
+      "key": "DISABLE_PROFILER",
+      "kind": "environment variable",
+      "declared_in": [
+        "kubernetes-manifests/currencyservice.yaml:53",
+        "kubernetes-manifests/emailservice.yaml:52",
+        "kubernetes-manifests/paymentservice.yaml:52",
+        "kubernetes-manifests/productcatalogservice.yaml:52",
+        "kubernetes-manifests/recommendationservice.yaml:62",
+        "kubernetes-manifests/shippingservice.yaml:51"
+      ],
+      "reads": [
+        "src/productcatalogservice/server.go:78",
+        "src/shippingservice/main.go:65",
+        "src/currencyservice/server.js:28",
+        "src/paymentservice/index.js:21",
+        "src/emailservice/email_server.py:171",
+        "src/recommendationservice/recommendation_server.py:101"
+      ]
+    },
+    {
+      "key": "DISABLE_TRACING",
+      "kind": "environment variable",
+      "declared_in": [],
+      "reads": [
+        "src/shippingservice/main.go:57",
+        "src/adservice/src/main/java/hipstershop/AdService.java:206"
+      ]
+    },
+    {
+      "key": "DISABLE_STATS",
+      "kind": "environment variable",
+      "declared_in": [],
+      "reads": [
+        "src/shippingservice/main.go:84",
+        "src/adservice/src/main/java/hipstershop/AdService.java:192"
+      ]
+    },
+    {
+      "key": "GCP_PROJECT_ID",
+      "kind": "environment variable",
+      "declared_in": [],
+      "reads": [
+        "src/emailservice/email_server.py:142",
+        "src/recommendationservice/recommendation_server.py:46"
+      ]
+    },
+    {
+      "key": "TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/make-release.yaml:98"
+      ],
+      "reads": [
+        "docs/releasing/make-release.sh:31",
+        "docs/releasing/make-docker-images.sh:26",
+        "docs/releasing/make-release-artifacts.sh:27",
+        "docs/releasing/make-helm-chart.sh:32"
+      ]
+    },
+    {
+      "key": "REPO_PREFIX",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/make-release.yaml:99"
+      ],
+      "reads": [
+        "docs/releasing/make-release.sh:32",
+        "docs/releasing/make-docker-images.sh:27",
+        "docs/releasing/make-release-artifacts.sh:28"
+      ]
+    },
+    {
+      "key": "HELM_CHART_REPO",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/releasing/make-helm-chart.sh:33"
+      ],
+      "reads": [
+        "docs/releasing/make-helm-chart.sh:33"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "All inter-service gRPC and HTTP calls resolve target endpoints from Kubernetes Service DNS environment variables (*_SERVICE_ADDR and FRONTEND_ADDR) rather than static hostnames.",
+      "class": "address_from_environment"
+    },
+    {
+      "what": "skaffold.yaml debug profile (skaffold.yaml:87) patches /build/artifacts/7/docker/dockerfile to Dockerfile.debug intending to target cartservice, but after shoppingassistantservice was added at index 3, index 7 is currencyservice (which has no Dockerfile.debug) while cartservice is at index 8.",
+      "class": "note"
+    },
+    {
+      "what": "src/shippingservice/Dockerfile:36 sets ENV APP_PORT=50051 while src/shippingservice/main.go:73 reads PORT (defaulting to 50051); src/shoppingassistantservice/Dockerfile:41 sets ENV PORT=8080 while shoppingassistantservice.py:120 hardcodes port=8080.",
+      "class": "note"
+    },
+    {
+      "what": "src/emailservice/email_server.py:200 unconditionally starts DummyEmailService; EmailService.__init__ raises 'cloud mail client not implemented' (line 63), so confirmation.html is never delivered externally at runtime.",
+      "class": "note"
+    },
+    {
+      "what": "Python Stackdriver profiling in emailservice (email_server.py:40) and recommendationservice (recommendation_server.py:24), plus Java profiler download in adservice/Dockerfile:35 and tracing/stats in shippingservice/main.go:58 and adservice/AdService.java:192-215, are disabled or commented out.",
+      "class": "note"
+    },
+    {
+      "what": "ProductCatalogService.SearchProducts, GET /robots.txt, GET /logout (helper defined in locustfile.py:74 but omitted from UserBehavior.tasks), and POST /cart/empty in locustfile.py:55 have no active runtime callers in the repository.",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "src/frontend/packaging_info.go:54 calls an optional External packaging service at PACKAGING_SERVICE_URL whose implementation lives outside this repository.",
+      "class": "dynamic_url"
+    },
+    {
+      "what": "src/cartservice/src/cartstore/AlloyDBCartStore.cs (lines 69, 82, 113, 148) interpolates userId and productId directly into SQL strings, and src/productcatalogservice/catalog_loader.go:132 concatenates ALLOYDB_TABLE_NAME into the SELECT query.",
+      "class": "note"
+    },
+    {
+      "what": "shoppingassistantservice reads GOOGLE_API_KEY implicitly inside langchain-google-genai without a direct os.environ['GOOGLE_API_KEY'] lookup in shoppingassistantservice.py.",
+      "class": "framework_callback"
+    },
+    {
+      "what": "Cloud backends (GKE, Memorystore, Spanner, AlloyDB, Secret Manager, Gemini AI, Vertex AI, Cloud Operations, Artifact Registry, Cloud Build) and Helm/Terraform/DeployStack deployments are documented from source without live cloud execution.",
+      "class": "needs_live_service"
+    }
+  ]
+}

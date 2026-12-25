@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/arcanis/clipanion",
+  "commit": "434b5a6e0063c58b5e2f0a62498a7de0b308308f",
+  "licence": "MIT",
+  "why": "TypeScript CLI framework and state-machine argument parser built with Yarn 4 Berry Plug'n'Play (.yarnrc.yml with bundled .yarn/releases/yarn-4.4.1.cjs, default PnP without node_modules, committed .yarn/sdks/ editor wrappers, and a git workspace dependency), dual ESM/CJS Rollup builds via prepack, Jest/ts-jest unit and yarn-pack E2E tests, a ts-node demo script, and a nested docs website/ listed in workspaces without a package.json."
+}

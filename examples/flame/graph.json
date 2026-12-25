@@ -1,0 +1,1551 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "flame",
+  "modules": [
+    {
+      "name": "flame",
+      "root": ".",
+      "tool": "npm",
+      "manifest": "package.json",
+      "lockfile": "package-lock.json",
+      "source_roots": [
+        "controllers",
+        "db",
+        "middleware",
+        "models",
+        "routes",
+        "utils",
+        ".dev"
+      ],
+      "languages": [
+        "javascript",
+        "python",
+        "shell",
+        "yaml",
+        "dockerfile",
+        "json"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "20-alpine",
+          "declared_in": ".docker/Dockerfile:1"
+        },
+        {
+          "tool": "node",
+          "version": "lts-alpine",
+          "declared_in": ".docker/Dockerfile.dev:1"
+        },
+        {
+          "tool": "python",
+          "version": "3",
+          "declared_in": ".docker/Dockerfile:7"
+        }
+      ],
+      "technologies": [
+        "nodejs",
+        "npm",
+        "javascript",
+        "express",
+        "sequelize",
+        "sqlite",
+        "axios",
+        "dotenv",
+        "docker",
+        "docker-compose",
+        "kubernetes",
+        "skaffold",
+        "kaniko",
+        "nginx",
+        "cert-manager",
+        "traefik",
+        "python",
+        "pillow"
+      ],
+      "libraries": [
+        "@kubernetes/client-node",
+        "concurrently",
+        "docker-secret",
+        "jsonwebtoken",
+        "multer",
+        "node-schedule",
+        "nodemon",
+        "sqlite3",
+        "umzug",
+        "ws",
+        "kustomize",
+        "beautifulsoup4",
+        "lxml"
+      ],
+      "start": {
+        "command": "npm start",
+        "declared_in": "package.json:7",
+        "port": 5005
+      },
+      "test": null,
+      "runnable": true,
+      "description": "Self-hosted startpage Express server, Sequelize/SQLite API, WebSocket weather broadcaster, Docker/Kubernetes app discovery, static SPA host, and deployment manifests.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
+    },
+    {
+      "name": "client",
+      "root": "client",
+      "tool": "npm",
+      "manifest": "client/package.json",
+      "lockfile": "client/package-lock.json",
+      "source_roots": [
+        "client/src",
+        "client/public"
+      ],
+      "languages": [
+        "typescript",
+        "tsx",
+        "javascript",
+        "css",
+        "html",
+        "json"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "20-alpine",
+          "declared_in": ".docker/Dockerfile:1"
+        },
+        {
+          "tool": "node",
+          "version": "lts-alpine",
+          "declared_in": ".docker/Dockerfile.dev:1"
+        }
+      ],
+      "technologies": [
+        "nodejs",
+        "npm",
+        "typescript",
+        "javascript",
+        "react",
+        "react-dom",
+        "create-react-app",
+        "redux",
+        "axios",
+        "jest",
+        "prettier",
+        "eslint"
+      ],
+      "libraries": [
+        "@mdi/js",
+        "@mdi/react",
+        "@testing-library/jest-dom",
+        "@testing-library/react",
+        "@testing-library/user-event",
+        "external-svg-loader",
+        "http-proxy-middleware",
+        "jwt-decode",
+        "react-beautiful-dnd",
+        "react-redux",
+        "react-router-dom",
+        "react-scripts",
+        "redux-devtools-extension",
+        "redux-thunk",
+        "skycons-ts",
+        "web-vitals"
+      ],
+      "start": {
+        "command": "npm start",
+        "declared_in": "client/package.json:33",
+        "port": 3000
+      },
+      "test": {
+        "command": "npm test",
+        "declared_in": "client/package.json:35",
+        "runner": "jest",
+        "source": "project"
+      },
+      "runnable": true,
+      "description": "React 17, Redux, and TypeScript single-page startpage application built with Create React App and proxying /api, /uploads, and /socket to the Express server.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "client",
+      "to": "flame",
+      "kind": "http",
+      "at": "client/src/setupProxy.js:4",
+      "via": "Axios REST calls to /api/*, icon fetches to /uploads/*, and WebSocket connections to /socket proxied to http://localhost:5005 in dev and served same-origin by Express in production",
+      "declared_in": [
+        "client/src/setupProxy.js:4",
+        "client/src/setupProxy.js:8",
+        "client/src/setupProxy.js:12",
+        "api.js:18"
+      ]
+    },
+    {
+      "from": "client",
+      "to": "flame",
+      "kind": "assets",
+      "at": ".docker/Dockerfile:17",
+      "via": "react-scripts build writes client/build/, which the Dockerfiles move into ./public for api.js express.static and SPA fallback",
+      "declared_in": [
+        ".docker/Dockerfile:15",
+        ".docker/Dockerfile:17",
+        ".docker/Dockerfile.dev:18",
+        "api.js:8",
+        "api.js:11"
+      ]
+    },
+    {
+      "from": "flame",
+      "to": "client",
+      "kind": "launches",
+      "at": "package.json:13",
+      "via": "Root npm scripts init-client, dev-client, dev, and skaffold install dependencies in client/ and start the CRA dev server",
+      "declared_in": [
+        "package.json:9",
+        "package.json:13",
+        "package.json:14",
+        "package.json:15"
+      ]
+    }
+  ],
+  "externals": [
+    {
+      "registry": "sqlite",
+      "name": "SQLite",
+      "type": "database",
+      "declared_in": [
+        "package.json:31",
+        "db/index.js:11",
+        "db/index.js:12"
+      ],
+      "used_by": [
+        "db/index.js::sequelize",
+        "models/App.js",
+        "models/Bookmark.js",
+        "models/Category.js",
+        "models/Weather.js",
+        "models/Config.js",
+        ".dev/bookmarks_importer.py::AddFlameCategory",
+        ".dev/bookmarks_importer.py::AddFlameBookmark"
+      ]
+    },
+    {
+      "name": "WeatherAPI",
+      "type": "servizio o API",
+      "declared_in": [
+        "utils/getExternalWeather.js:11",
+        "README.md:162"
+      ],
+      "used_by": [
+        "utils/getExternalWeather.js::getExternalWeather"
+      ]
+    },
+    {
+      "registry": "docker",
+      "name": "Docker Engine",
+      "type": "servizio o API",
+      "declared_in": [
+        "controllers/apps/docker/useDocker.js:21",
+        "controllers/apps/docker/useDocker.js:23",
+        ".docker/docker-compose.yml:9"
+      ],
+      "used_by": [
+        "controllers/apps/docker/useDocker.js::useDocker"
+      ]
+    },
+    {
+      "registry": "kubernetes",
+      "name": "Kubernetes API",
+      "type": "servizio o API",
+      "declared_in": [
+        "package.json:20",
+        "controllers/apps/docker/useKubernetes.js:14",
+        "k8s/base/rbac.yaml:12"
+      ],
+      "used_by": [
+        "controllers/apps/docker/useKubernetes.js::useKubernetes"
+      ]
+    },
+    {
+      "registry": "github",
+      "name": "GitHub",
+      "type": "servizio o API",
+      "declared_in": [
+        "client/src/utility/checkVersion.ts:8"
+      ],
+      "used_by": [
+        "client/src/utility/checkVersion.ts::checkVersion"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "name": "Docker Hub",
+      "type": "servizio o API",
+      "declared_in": [
+        ".dev/build_latest.sh:2",
+        ".dev/build_multiarch.sh:6",
+        "skaffold.yaml:7"
+      ],
+      "used_by": [
+        ".dev/build_latest.sh",
+        ".dev/build_multiarch.sh",
+        "skaffold.yaml"
+      ]
+    },
+    {
+      "name": "Search providers",
+      "type": "servizio o API",
+      "declared_in": [
+        "client/src/utility/searchQueries.json:4",
+        "client/src/components/SearchBar/SearchBar.tsx:113"
+      ],
+      "used_by": [
+        "client/src/components/SearchBar/SearchBar.tsx::SearchBar"
+      ]
+    }
+  ],
+  "entry_points": {
+    "server": [
+      {
+        "module": "flame",
+        "at": "server.js:36",
+        "what": "Node.js HTTP server hosting Express API, static SPA files, uploaded icons, and attached ws WebSocket server on PORT (default 5005)"
+      },
+      {
+        "module": "flame",
+        "at": "Socket.js:7",
+        "what": "WebSocket.Server attached to the HTTP server and registered as 'weather' in Sockets.js"
+      }
+    ],
+    "web": [
+      {
+        "module": "client",
+        "at": "client/src/index.tsx:10",
+        "what": "ReactDOM root mount rendering Redux Provider and BrowserRouter SPA into #root"
+      },
+      {
+        "module": "client",
+        "at": "client/public/index.html:1",
+        "what": "HTML document shell loading custom flame.css and mounting the React application"
+      }
+    ],
+    "cron": [
+      {
+        "module": "flame",
+        "at": "utils/jobs.js:14",
+        "schedule": "0 */15 * * * *",
+        "what": "updateWeather job fetching current weather from WeatherAPI, writing SQLite, and broadcasting via WebSocket"
+      },
+      {
+        "module": "flame",
+        "at": "utils/jobs.js:31",
+        "schedule": "0 5 */4 * * *",
+        "what": "clearWeather job deleting all weather rows older than the latest record"
+      }
+    ],
+    "cli": [
+      {
+        "module": "flame",
+        "at": ".dev/bookmarks_importer.py:165",
+        "what": "Experimental HTML bookmarks importer CLI writing categories/bookmarks into data/db.sqlite and favicons into data/uploads/"
+      }
+    ],
+    "route": [
+      {
+        "module": "flame",
+        "method": "GET",
+        "path": "/",
+        "at": "api.js:8",
+        "literal": "public"
+      },
+      {
+        "module": "flame",
+        "method": "GET",
+        "path": "/uploads/*",
+        "at": "api.js:9",
+        "literal": "/uploads"
+      },
+      {
+        "module": "flame",
+        "method": "GET",
+        "path": "/*",
+        "at": "api.js:10",
+        "literal": "/^\\/(?!api)/"
+      },
+      {
+        "module": "flame",
+        "method": "POST",
+        "path": "/api/apps",
+        "at": "routes/apps.js:17",
+        "literal": "/"
+      },
+      {
+        "module": "flame",
+        "method": "GET",
+        "path": "/api/apps",
+        "at": "routes/apps.js:17",
+        "literal": "/"
+      },
+      {
+        "module": "flame",
+        "method": "GET",
+        "path": "/api/apps/:id",
+        "at": "routes/apps.js:22",
+        "literal": "/:id"
+      },
+      {
+        "module": "flame",
+        "method": "PUT",
+        "path": "/api/apps/:id",
+        "at": "routes/apps.js:22",
+        "literal": "/:id"
+      },
+      {
+        "module": "flame",
+        "method": "DELETE",
+        "path": "/api/apps/:id",
+        "at": "routes/apps.js:22",
+        "literal": "/:id"
+      },
+      {
+        "module": "flame",
+        "method": "PUT",
+        "path": "/api/apps/0/reorder",
+        "at": "routes/apps.js:27",
+        "literal": "/0/reorder"
+      },
+      {
+        "module": "flame",
+        "method": "GET",
+        "path": "/api/config",
+        "at": "routes/config.js:14",
+        "literal": "/"
+      },
+      {
+        "module": "flame",
+        "method": "PUT",
+        "path": "/api/config",
+        "at": "routes/config.js:14",
+        "literal": "/"
+      },
+      {
+        "module": "flame",
+        "method": "GET",
+        "path": "/api/config/0/css",
+        "at": "routes/config.js:16",
+        "literal": "/0/css"
+      },
+      {
+        "module": "flame",
+        "method": "PUT",
+        "path": "/api/config/0/css",
+        "at": "routes/config.js:16",
+        "literal": "/0/css"
+      },
+      {
+        "module": "flame",
+        "method": "GET",
+        "path": "/api/weather",
+        "at": "routes/weather.js:9",
+        "literal": "/"
+      },
+      {
+        "module": "flame",
+        "method": "GET",
+        "path": "/api/weather/update",
+        "at": "routes/weather.js:13",
+        "literal": "/update"
+      },
+      {
+        "module": "flame",
+        "method": "POST",
+        "path": "/api/categories",
+        "at": "routes/category.js:17",
+        "literal": "/"
+      },
+      {
+        "module": "flame",
+        "method": "GET",
+        "path": "/api/categories",
+        "at": "routes/category.js:17",
+        "literal": "/"
+      },
+      {
+        "module": "flame",
+        "method": "GET",
+        "path": "/api/categories/:id",
+        "at": "routes/category.js:22",
+        "literal": "/:id"
+      },
+      {
+        "module": "flame",
+        "method": "PUT",
+        "path": "/api/categories/:id",
+        "at": "routes/category.js:22",
+        "literal": "/:id"
+      },
+      {
+        "module": "flame",
+        "method": "DELETE",
+        "path": "/api/categories/:id",
+        "at": "routes/category.js:22",
+        "literal": "/:id"
+      },
+      {
+        "module": "flame",
+        "method": "PUT",
+        "path": "/api/categories/0/reorder",
+        "at": "routes/category.js:27",
+        "literal": "/0/reorder"
+      },
+      {
+        "module": "flame",
+        "method": "POST",
+        "path": "/api/bookmarks",
+        "at": "routes/bookmark.js:17",
+        "literal": "/"
+      },
+      {
+        "module": "flame",
+        "method": "GET",
+        "path": "/api/bookmarks",
+        "at": "routes/bookmark.js:17",
+        "literal": "/"
+      },
+      {
+        "module": "flame",
+        "method": "GET",
+        "path": "/api/bookmarks/:id",
+        "at": "routes/bookmark.js:22",
+        "literal": "/:id"
+      },
+      {
+        "module": "flame",
+        "method": "PUT",
+        "path": "/api/bookmarks/:id",
+        "at": "routes/bookmark.js:22",
+        "literal": "/:id"
+      },
+      {
+        "module": "flame",
+        "method": "DELETE",
+        "path": "/api/bookmarks/:id",
+        "at": "routes/bookmark.js:22",
+        "literal": "/:id"
+      },
+      {
+        "module": "flame",
+        "method": "PUT",
+        "path": "/api/bookmarks/0/reorder",
+        "at": "routes/bookmark.js:27",
+        "literal": "/0/reorder"
+      },
+      {
+        "module": "flame",
+        "method": "POST",
+        "path": "/api/queries",
+        "at": "routes/queries.js:15",
+        "literal": "/"
+      },
+      {
+        "module": "flame",
+        "method": "GET",
+        "path": "/api/queries",
+        "at": "routes/queries.js:15",
+        "literal": "/"
+      },
+      {
+        "module": "flame",
+        "method": "DELETE",
+        "path": "/api/queries/:prefix",
+        "at": "routes/queries.js:25",
+        "literal": "/:prefix"
+      },
+      {
+        "module": "flame",
+        "method": "PUT",
+        "path": "/api/queries/:prefix",
+        "at": "routes/queries.js:25",
+        "literal": "/:prefix"
+      },
+      {
+        "module": "flame",
+        "method": "POST",
+        "path": "/api/auth",
+        "at": "routes/auth.js:7",
+        "literal": "/"
+      },
+      {
+        "module": "flame",
+        "method": "POST",
+        "path": "/api/auth/validate",
+        "at": "routes/auth.js:9",
+        "literal": "/validate"
+      },
+      {
+        "module": "flame",
+        "method": "GET",
+        "path": "/api/themes",
+        "at": "routes/themes.js:15",
+        "literal": "/"
+      },
+      {
+        "module": "flame",
+        "method": "POST",
+        "path": "/api/themes",
+        "at": "routes/themes.js:15",
+        "literal": "/"
+      },
+      {
+        "module": "flame",
+        "method": "DELETE",
+        "path": "/api/themes/:name",
+        "at": "routes/themes.js:25",
+        "literal": "/:name"
+      },
+      {
+        "module": "flame",
+        "method": "PUT",
+        "path": "/api/themes/:name",
+        "at": "routes/themes.js:25",
+        "literal": "/:name"
+      },
+      {
+        "module": "client",
+        "method": "GET",
+        "path": "/",
+        "at": "client/src/App.tsx:82",
+        "literal": "path=\"/\""
+      },
+      {
+        "module": "client",
+        "method": "GET",
+        "path": "/settings",
+        "at": "client/src/App.tsx:83",
+        "literal": "path=\"/settings\""
+      },
+      {
+        "module": "client",
+        "method": "GET",
+        "path": "/applications",
+        "at": "client/src/App.tsx:84",
+        "literal": "path=\"/applications\""
+      },
+      {
+        "module": "client",
+        "method": "GET",
+        "path": "/bookmarks",
+        "at": "client/src/App.tsx:85",
+        "literal": "path=\"/bookmarks\""
+      }
+    ]
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "static": "api.js:8",
+      "at": "api.js:8",
+      "module": "flame",
+      "what": "Serves built SPA static assets and custom flame.css from public/"
+    },
+    {
+      "method": "GET",
+      "path": "/uploads/*",
+      "static": "api.js:9",
+      "at": "api.js:9",
+      "module": "flame",
+      "caller": [
+        "client/src/components/Apps/AppCard/AppCard.tsx:22",
+        "client/src/components/Bookmarks/BookmarkCard/BookmarkCard.tsx:58"
+      ],
+      "what": "Serves uploaded custom app and bookmark icons from data/uploads/"
+    },
+    {
+      "method": "GET",
+      "path": "/*",
+      "handler": "api.js:10",
+      "at": "api.js:10",
+      "module": "flame",
+      "what": "SPA fallback sending public/index.html for any non-/api route"
+    },
+    {
+      "method": "WS",
+      "path": "/socket",
+      "handler": "Socket.js::Socket",
+      "at": "Socket.js:7",
+      "module": "flame",
+      "caller": [
+        "client/src/components/Widgets/WeatherWidget/WeatherWidget.tsx:45"
+      ],
+      "what": "WebSocket channel pushing serialized weather updates to connected clients"
+    },
+    {
+      "method": "POST",
+      "path": "/api/apps",
+      "handler": "controllers/apps/createApp.js::createApp",
+      "middleware": [
+        "middleware/auth.js::auth",
+        "middleware/requireAuth.js::requireAuth",
+        "middleware/multer.js"
+      ],
+      "at": "routes/apps.js:18",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/app.ts:76"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/apps",
+      "handler": "controllers/apps/getAllApps.js::getAllApps",
+      "middleware": [
+        "middleware/auth.js::auth"
+      ],
+      "at": "routes/apps.js:19",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/app.ts:25"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/apps/:id",
+      "handler": "controllers/apps/getSingleApp.js::getSingleApp",
+      "middleware": [
+        "middleware/auth.js::auth"
+      ],
+      "at": "routes/apps.js:23",
+      "module": "flame"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/apps/:id",
+      "handler": "controllers/apps/updateApp.js::updateApp",
+      "middleware": [
+        "middleware/auth.js::auth",
+        "middleware/requireAuth.js::requireAuth",
+        "middleware/multer.js"
+      ],
+      "at": "routes/apps.js:24",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/app.ts:42",
+        "client/src/store/action-creators/app.ts:128"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/apps/:id",
+      "handler": "controllers/apps/deleteApp.js::deleteApp",
+      "middleware": [
+        "middleware/auth.js::auth",
+        "middleware/requireAuth.js::requireAuth"
+      ],
+      "at": "routes/apps.js:25",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/app.ts:103"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/apps/0/reorder",
+      "handler": "controllers/apps/reorderApps.js::reorderApps",
+      "middleware": [
+        "middleware/auth.js::auth",
+        "middleware/requireAuth.js::requireAuth"
+      ],
+      "at": "routes/apps.js:27",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/app.ts:175"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/config",
+      "handler": "controllers/config/getConfig.js::getConfig",
+      "at": "routes/config.js:14",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/config.ts:27",
+        "client/src/store/action-creators/app.ts:190",
+        "client/src/store/action-creators/bookmark.ts:287",
+        "client/src/store/action-creators/bookmark.ts:389"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/config",
+      "handler": "controllers/config/updateConfig.js::updateConfig",
+      "middleware": [
+        "middleware/auth.js::auth",
+        "middleware/requireAuth.js::requireAuth"
+      ],
+      "at": "routes/config.js:14",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/config.ts:50"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/config/0/css",
+      "handler": "controllers/config/getCSS.js::getCSS",
+      "at": "routes/config.js:16",
+      "module": "flame",
+      "caller": [
+        "client/src/components/Settings/StyleSettings/StyleSettings.tsx:24"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/config/0/css",
+      "handler": "controllers/config/updateCSS.js::updateCSS",
+      "middleware": [
+        "middleware/auth.js::auth",
+        "middleware/requireAuth.js::requireAuth"
+      ],
+      "at": "routes/config.js:16",
+      "module": "flame",
+      "caller": [
+        "client/src/components/Settings/StyleSettings/StyleSettings.tsx:37"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/weather",
+      "handler": "controllers/weather/getWather.js::getWeather",
+      "at": "routes/weather.js:10",
+      "module": "flame",
+      "caller": [
+        "client/src/components/Widgets/WeatherWidget/WeatherWidget.tsx:29"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/weather/update",
+      "handler": "controllers/weather/updateWeather.js::updateWeather",
+      "at": "routes/weather.js:14",
+      "module": "flame",
+      "caller": [
+        "client/src/components/Settings/WeatherSettings/WeatherSettings.tsx:57"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/categories",
+      "handler": "controllers/categories/createCategory.js::createCategory",
+      "middleware": [
+        "middleware/auth.js::auth",
+        "middleware/requireAuth.js::requireAuth"
+      ],
+      "at": "routes/category.js:18",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/bookmark.ts:57"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/categories",
+      "handler": "controllers/categories/getAllCategories.js::getAllCategories",
+      "middleware": [
+        "middleware/auth.js::auth"
+      ],
+      "at": "routes/category.js:19",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/bookmark.ts:41"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/categories/:id",
+      "handler": "controllers/categories/getSingleCategory.js::getSingleCategory",
+      "middleware": [
+        "middleware/auth.js::auth"
+      ],
+      "at": "routes/category.js:23",
+      "module": "flame"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/categories/:id",
+      "handler": "controllers/categories/updateCategory.js::updateCategory",
+      "middleware": [
+        "middleware/auth.js::auth",
+        "middleware/requireAuth.js::requireAuth"
+      ],
+      "at": "routes/category.js:24",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/bookmark.ts:115",
+        "client/src/store/action-creators/bookmark.ts:170"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/categories/:id",
+      "handler": "controllers/categories/deleteCategory.js::deleteCategory",
+      "middleware": [
+        "middleware/auth.js::auth",
+        "middleware/requireAuth.js::requireAuth"
+      ],
+      "at": "routes/category.js:25",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/bookmark.ts:145"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/categories/0/reorder",
+      "handler": "controllers/categories/reorderCategories.js::reorderCategories",
+      "middleware": [
+        "middleware/auth.js::auth",
+        "middleware/requireAuth.js::requireAuth"
+      ],
+      "at": "routes/category.js:27",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/bookmark.ts:318"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/bookmarks",
+      "handler": "controllers/bookmarks/createBookmark.js::createBookmark",
+      "middleware": [
+        "middleware/auth.js::auth",
+        "middleware/requireAuth.js::requireAuth",
+        "middleware/multer.js"
+      ],
+      "at": "routes/bookmark.js:18",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/bookmark.ts:86"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookmarks",
+      "handler": "controllers/bookmarks/getAllBookmarks.js::getAllBookmarks",
+      "middleware": [
+        "middleware/auth.js::auth"
+      ],
+      "at": "routes/bookmark.js:19",
+      "module": "flame"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bookmarks/:id",
+      "handler": "controllers/bookmarks/getSingleBookmark.js::getSingleBookmark",
+      "middleware": [
+        "middleware/auth.js::auth"
+      ],
+      "at": "routes/bookmark.js:23",
+      "module": "flame"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/bookmarks/:id",
+      "handler": "controllers/bookmarks/updateBookmark.js::updateBookmark",
+      "middleware": [
+        "middleware/auth.js::auth",
+        "middleware/requireAuth.js::requireAuth",
+        "middleware/multer.js"
+      ],
+      "at": "routes/bookmark.js:24",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/bookmark.ts:238"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/bookmarks/:id",
+      "handler": "controllers/bookmarks/deleteBookmark.js::deleteBookmark",
+      "middleware": [
+        "middleware/auth.js::auth",
+        "middleware/requireAuth.js::requireAuth"
+      ],
+      "at": "routes/bookmark.js:25",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/bookmark.ts:199"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/bookmarks/0/reorder",
+      "handler": "controllers/bookmarks/reorderBookmarks.js::reorderBookmarks",
+      "middleware": [
+        "middleware/auth.js::auth",
+        "middleware/requireAuth.js::requireAuth"
+      ],
+      "at": "routes/bookmark.js:27",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/bookmark.ts:371"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/queries",
+      "handler": "controllers/queries/addQuery.js::addQuery",
+      "middleware": [
+        "middleware/auth.js::auth",
+        "middleware/requireAuth.js::requireAuth",
+        "middleware/requireBody.js::requireBody"
+      ],
+      "at": "routes/queries.js:16",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/config.ts:97"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/queries",
+      "handler": "controllers/queries/getQueries.js::getQueries",
+      "at": "routes/queries.js:22",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/config.ts:83"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/queries/:prefix",
+      "handler": "controllers/queries/deleteQuery.js::deleteQuery",
+      "middleware": [
+        "middleware/auth.js::auth",
+        "middleware/requireAuth.js::requireAuth"
+      ],
+      "at": "routes/queries.js:26",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/config.ts:121"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/queries/:prefix",
+      "handler": "controllers/queries/updateQuery.js::updateQuery",
+      "middleware": [
+        "middleware/auth.js::auth",
+        "middleware/requireAuth.js::requireAuth"
+      ],
+      "at": "routes/queries.js:27",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/config.ts:141"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth",
+      "handler": "controllers/auth/login.js::login",
+      "middleware": [
+        "middleware/requireBody.js::requireBody"
+      ],
+      "at": "routes/auth.js:7",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/auth.ts:17"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/validate",
+      "handler": "controllers/auth/validate.js::validate",
+      "middleware": [
+        "middleware/requireBody.js::requireBody"
+      ],
+      "at": "routes/auth.js:9",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/auth.ts:51"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/themes",
+      "handler": "controllers/themes/getThemes.js::getThemes",
+      "at": "routes/themes.js:16",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/theme.ts:35"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/themes",
+      "handler": "controllers/themes/addTheme.js::addTheme",
+      "middleware": [
+        "middleware/auth.js::auth",
+        "middleware/requireAuth.js::requireAuth",
+        "middleware/requireBody.js::requireBody"
+      ],
+      "at": "routes/themes.js:17",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/theme.ts:49"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/themes/:name",
+      "handler": "controllers/themes/deleteTheme.js::deleteTheme",
+      "middleware": [
+        "middleware/auth.js::auth",
+        "middleware/requireAuth.js::requireAuth"
+      ],
+      "at": "routes/themes.js:26",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/theme.ts:81"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/themes/:name",
+      "handler": "controllers/themes/updateTheme.js::updateTheme",
+      "middleware": [
+        "middleware/auth.js::auth",
+        "middleware/requireAuth.js::requireAuth"
+      ],
+      "at": "routes/themes.js:27",
+      "module": "flame",
+      "caller": [
+        "client/src/store/action-creators/theme.ts:115"
+      ]
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "utils/getExternalWeather.js:10",
+      "to": "WeatherAPI",
+      "protocol": "http",
+      "what": "GET http://api.weatherapi.com/v1/current.json with WEATHER_API_KEY, lat, and long"
+    },
+    {
+      "caller": "controllers/apps/docker/useDocker.js:20",
+      "to": "Docker Engine",
+      "protocol": "http-unix-socket",
+      "what": "GET /containers/json for running containers over /var/run/docker.sock when dockerHost includes localhost"
+    },
+    {
+      "caller": "controllers/apps/docker/useDocker.js:30",
+      "to": "Docker Engine",
+      "protocol": "http",
+      "what": "GET http://<dockerHost>/containers/json for running containers on a remote TCP Docker daemon"
+    },
+    {
+      "caller": "controllers/apps/docker/useKubernetes.js:16",
+      "to": "Kubernetes API",
+      "protocol": "https",
+      "what": "NetworkingV1Api.listIngressForAllNamespaces() via @kubernetes/client-node in-cluster config"
+    },
+    {
+      "caller": "client/src/utility/checkVersion.ts:7",
+      "to": "GitHub",
+      "protocol": "https",
+      "what": "GET https://raw.githubusercontent.com/pawelmalak/flame/master/client/.env to compare installed REACT_APP_VERSION"
+    },
+    {
+      "caller": "client/src/components/SearchBar/SearchBar.tsx:114",
+      "to": "Search providers",
+      "protocol": "https",
+      "what": "Browser navigation to external search engine query URL built from built-in or custom provider template"
+    },
+    {
+      "caller": ".dev/build_latest.sh:2",
+      "to": "Docker Hub",
+      "protocol": "https",
+      "what": "docker push pawelmalak/flame and versioned tag"
+    },
+    {
+      "caller": ".dev/build_multiarch.sh:1",
+      "to": "Docker Hub",
+      "protocol": "https",
+      "what": "docker buildx build --push pawelmalak/flame:multiarch for arm/v7, arm64, and amd64"
+    }
+  ],
+  "stores": {
+    "database/apps": {
+      "kind": "sqlite-table",
+      "declared_in": [
+        "models/App.js:4",
+        "db/migrations/00_initial.js:143"
+      ],
+      "reads": [
+        "controllers/apps/getAllApps.js:36",
+        "controllers/apps/getSingleApp.js:11",
+        "controllers/apps/updateApp.js:8",
+        "controllers/apps/docker/useDocker.js:41",
+        "controllers/apps/docker/useKubernetes.js:24"
+      ],
+      "writes": [
+        "controllers/apps/createApp.js:21",
+        "controllers/apps/updateApp.js:31",
+        "controllers/apps/deleteApp.js:9",
+        "controllers/apps/reorderApps.js:10",
+        "controllers/apps/docker/useDocker.js:111",
+        "controllers/apps/docker/useDocker.js:127",
+        "controllers/apps/docker/useDocker.js:132",
+        "controllers/apps/docker/useDocker.js:139",
+        "controllers/apps/docker/useKubernetes.js:52",
+        "controllers/apps/docker/useKubernetes.js:59",
+        "controllers/apps/docker/useKubernetes.js:61"
+      ]
+    },
+    "database/categories": {
+      "kind": "sqlite-table",
+      "declared_in": [
+        "models/Category.js:4",
+        "db/migrations/00_initial.js:77"
+      ],
+      "reads": [
+        "controllers/categories/getAllCategories.js:30",
+        "controllers/categories/getSingleCategory.js:21",
+        "controllers/categories/updateCategory.js:9",
+        "controllers/categories/deleteCategory.js:10",
+        ".dev/bookmarks_importer.py:123"
+      ],
+      "writes": [
+        "controllers/categories/createCategory.js:11",
+        "controllers/categories/updateCategory.js:22",
+        "controllers/categories/deleteCategory.js:35",
+        "controllers/categories/reorderCategories.js:10",
+        ".dev/bookmarks_importer.py:134"
+      ]
+    },
+    "database/bookmarks": {
+      "kind": "sqlite-table",
+      "declared_in": [
+        "models/Bookmark.js:4",
+        "db/migrations/00_initial.js:108"
+      ],
+      "reads": [
+        "controllers/bookmarks/getAllBookmarks.js:20",
+        "controllers/bookmarks/getSingleBookmark.js:11",
+        "controllers/bookmarks/updateBookmark.js:9",
+        "controllers/categories/getAllCategories.js:33",
+        "controllers/categories/getSingleCategory.js:25",
+        "controllers/categories/deleteCategory.js:14"
+      ],
+      "writes": [
+        "controllers/bookmarks/createBookmark.js:23",
+        "controllers/bookmarks/updateBookmark.js:35",
+        "controllers/bookmarks/deleteBookmark.js:9",
+        "controllers/bookmarks/reorderBookmarks.js:10",
+        "controllers/categories/deleteCategory.js:30",
+        ".dev/bookmarks_importer.py:150",
+        ".dev/bookmarks_importer.py:154"
+      ]
+    },
+    "database/weather": {
+      "kind": "sqlite-table",
+      "declared_in": [
+        "models/Weather.js:4",
+        "db/migrations/00_initial.js:42"
+      ],
+      "reads": [
+        "controllers/weather/getWather.js:8",
+        "utils/clearWeatherData.js:5"
+      ],
+      "writes": [
+        "utils/getExternalWeather.js:16",
+        "utils/clearWeatherData.js:10"
+      ]
+    },
+    "database/SequelizeMeta": {
+      "kind": "sqlite-table",
+      "declared_in": [
+        "db/index.js:21"
+      ],
+      "reads": [
+        "db/index.js:34"
+      ],
+      "writes": [
+        "db/index.js:38"
+      ]
+    },
+    "files/config": {
+      "kind": "json-file",
+      "declared_in": [
+        "utils/init/initConfig.js:6",
+        "utils/init/initialConfig.json:1"
+      ],
+      "reads": [
+        "utils/loadConfig.js:12",
+        "utils/init/initConfig.js:12",
+        "utils/init/normalizeTheme.js:5"
+      ],
+      "writes": [
+        "utils/init/initConfig.js:9",
+        "utils/init/initConfig.js:22",
+        "utils/init/normalizeTheme.js:21",
+        "controllers/config/updateConfig.js:16",
+        "db/migrations/01_new-config.js:27"
+      ]
+    },
+    "files/themes": {
+      "kind": "json-file",
+      "declared_in": [
+        "utils/init/initialFiles.json:31"
+      ],
+      "reads": [
+        "controllers/themes/getThemes.js:8",
+        "controllers/themes/addTheme.js:9",
+        "controllers/themes/updateTheme.js:8",
+        "controllers/themes/deleteTheme.js:8"
+      ],
+      "writes": [
+        "utils/init/createFile.js:25",
+        "controllers/themes/addTheme.js:20",
+        "controllers/themes/updateTheme.js:22",
+        "controllers/themes/deleteTheme.js:12"
+      ]
+    },
+    "files/custom-queries": {
+      "kind": "json-file",
+      "declared_in": [
+        "utils/init/initialFiles.json:16"
+      ],
+      "reads": [
+        "controllers/queries/getQueries.js:8",
+        "controllers/queries/addQuery.js:9",
+        "controllers/queries/updateQuery.js:8",
+        "controllers/queries/deleteQuery.js:8"
+      ],
+      "writes": [
+        "utils/init/createFile.js:25",
+        "controllers/queries/addQuery.js:20",
+        "controllers/queries/updateQuery.js:24",
+        "controllers/queries/deleteQuery.js:14"
+      ]
+    },
+    "files/custom-css": {
+      "kind": "text-file",
+      "declared_in": [
+        "utils/init/initialFiles.json:4",
+        "client/public/index.html:56"
+      ],
+      "reads": [
+        "controllers/config/getCSS.js:10",
+        "utils/init/createFile.js:14"
+      ],
+      "writes": [
+        "utils/init/createFile.js:15",
+        "utils/init/createFile.js:25",
+        "controllers/config/updateCSS.js:11",
+        "controllers/config/updateCSS.js:14"
+      ]
+    },
+    "files/uploads": {
+      "kind": "directory",
+      "declared_in": [
+        "middleware/multer.js:10",
+        "api.js:9"
+      ],
+      "reads": [
+        "api.js:9"
+      ],
+      "writes": [
+        "middleware/multer.js:10",
+        ".dev/bookmarks_importer.py:61"
+      ]
+    },
+    "files/jwt-secret": {
+      "kind": "text-file",
+      "declared_in": [
+        "utils/init/initSecret.js:8"
+      ],
+      "reads": [
+        "utils/init/initSecret.js:17"
+      ],
+      "writes": [
+        "utils/init/initSecret.js:36"
+      ]
+    },
+    "files/db-backups": {
+      "kind": "directory",
+      "declared_in": [
+        "db/utils/backupDb.js:12"
+      ],
+      "reads": [
+        "db/utils/backupDb.js:15"
+      ],
+      "writes": [
+        "db/utils/backupDb.js:16"
+      ]
+    },
+    "localstorage/token": {
+      "kind": "localStorage",
+      "declared_in": [
+        "client/src/store/action-creators/auth.ts:22"
+      ],
+      "reads": [
+        "client/src/App.tsx:26",
+        "client/src/App.tsx:40",
+        "client/src/store/action-creators/auth.ts:48",
+        "client/src/utility/applyAuth.ts:2"
+      ],
+      "writes": [
+        "client/src/store/action-creators/auth.ts:22",
+        "client/src/store/action-creators/auth.ts:37"
+      ]
+    },
+    "localstorage/theme": {
+      "kind": "localStorage",
+      "declared_in": [
+        "client/src/store/action-creators/theme.ts:19"
+      ],
+      "reads": [
+        "client/src/App.tsx:58",
+        "client/src/store/reducers/theme.ts:13"
+      ],
+      "writes": [
+        "client/src/store/action-creators/theme.ts:19"
+      ]
+    },
+    "localstorage/ui-config": {
+      "kind": "localStorage",
+      "declared_in": [
+        "client/src/utility/storeUIConfig.ts:7"
+      ],
+      "reads": [
+        "client/src/components/Home/Header/functions/getDateTime.ts:4",
+        "client/src/components/Home/Header/functions/getDateTime.ts:14",
+        "client/src/components/Home/Header/functions/getDateTime.ts:31",
+        "client/src/components/Home/Header/functions/greeter.ts:6",
+        "client/src/utility/decodeToken.ts:15"
+      ],
+      "writes": [
+        "client/src/utility/storeUIConfig.ts:7"
+      ]
+    }
+  },
+  "config": [
+    {
+      "at": "package.json",
+      "kind": "manifest",
+      "what": "Root Node.js/Express dependencies and development/skaffold orchestration scripts"
+    },
+    {
+      "at": "client/package.json",
+      "kind": "manifest",
+      "what": "Create React App frontend dependencies, scripts, ESLint config, and browserslist"
+    },
+    {
+      "at": "client/tsconfig.json",
+      "kind": "typescript",
+      "what": "TypeScript strict compiler configuration for client/src"
+    },
+    {
+      "at": "client/src/setupProxy.js",
+      "kind": "proxy",
+      "what": "Development proxy routing /api, /uploads, and /socket to http://localhost:5005"
+    },
+    {
+      "at": ".prettierrc",
+      "kind": "formatter",
+      "what": "Prettier formatting rules"
+    },
+    {
+      "at": "skaffold.yaml",
+      "kind": "deployment",
+      "what": "Skaffold v2beta20 build/sync/deploy configuration with default, dev, shokohsc (Kaniko), and prod profiles"
+    },
+    {
+      "at": "k8s/base/kustomization.yaml",
+      "kind": "deployment",
+      "what": "Base Kustomize manifest bundling Namespace, Deployment, Service, Ingress, and RBAC for Ingress discovery"
+    },
+    {
+      "at": "k8s/overlays/shokohsc/kustomization.yaml",
+      "kind": "deployment",
+      "what": "Standalone development Kubernetes manifest set for flame-dev namespace with Nginx/cert-manager Ingress annotations"
+    },
+    {
+      "at": ".docker/Dockerfile",
+      "kind": "container",
+      "what": "Multi-stage Node 20 Alpine production container build compiling sqlite3 and React client bundle into ./public"
+    },
+    {
+      "at": ".docker/Dockerfile.dev",
+      "kind": "container",
+      "what": "Multi-stage Node LTS Alpine development container image running npm run skaffold"
+    },
+    {
+      "at": ".docker/Dockerfile.multiarch",
+      "kind": "container",
+      "what": "Multi-architecture Node 20 Alpine Dockerfile used with docker buildx for arm/v7, arm64, and amd64"
+    },
+    {
+      "at": ".docker/docker-compose.yml",
+      "kind": "container",
+      "what": "Docker Compose service template mounting /app/data, optional Docker socket, and optional Docker secrets"
+    },
+    {
+      "at": "utils/init/initialConfig.json",
+      "kind": "defaults",
+      "what": "Default runtime settings copied and merged into data/config.json on startup"
+    },
+    {
+      "at": "utils/init/initialFiles.json",
+      "kind": "defaults",
+      "what": "Seed definitions for flame.css, customQueries.json, and 16 built-in themes in themes.json"
+    },
+    {
+      "at": "utils/init/themes.json",
+      "kind": "defaults",
+      "what": "Built-in theme palette lookup used by normalizeTheme.js"
+    },
+    {
+      "at": "client/src/utility/searchQueries.json",
+      "kind": "defaults",
+      "what": "Built-in search provider definitions and prefixes"
+    },
+    {
+      "at": "client/src/components/Settings/settings.json",
+      "kind": "routing",
+      "what": "Settings tabs and authRequired flags"
+    },
+    {
+      "at": ".env",
+      "kind": "env",
+      "what": "Tracked root environment file providing PORT, NODE_ENV, VERSION, and default PASSWORD"
+    },
+    {
+      "at": "client/.env",
+      "kind": "env",
+      "what": "Tracked client environment file providing REACT_APP_VERSION"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "skaffold.yaml cites Dockerfile.dev and Dockerfile without the .docker/ directory prefix",
+      "why": "skaffold.yaml:14, 31, 41, and 58 refer to root-level Dockerfiles while the tracked Dockerfiles live in .docker/Dockerfile and .docker/Dockerfile.dev."
+    },
+    {
+      "what": "Four backend GET endpoints have no caller in the React SPA",
+      "why": "GET /api/apps/:id, GET /api/categories/:id, GET /api/bookmarks, and GET /api/bookmarks/:id are exposed by Express but the client fetches collection endpoints GET /api/apps and GET /api/categories instead."
+    },
+    {
+      "what": "models/Config.js is unused at normal runtime",
+      "why": "db/migrations/01_new-config.js reads legacy config rows once to migrate them into data/config.json and drops the SQLite config table."
+    }
+  ]
+}

@@ -1,0 +1,431 @@
+{
+  "languages": [
+    {
+      "path": "sources/core.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "sources/advanced/Cli.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "sources/advanced/Command.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "sources/platform/node.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "demos/advanced.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "rollup.config.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "jest.config.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "website/config.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "package.json",
+      "language": "JSON"
+    },
+    {
+      "path": ".yarnrc.yml",
+      "language": "YAML"
+    },
+    {
+      "path": ".github/workflows/nodejs.yml",
+      "language": "YAML"
+    },
+    {
+      "path": ".github/workflows/pages.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "website/docs/overview.md",
+      "why": "documentation"
+    },
+    {
+      "path": "website/docs/getting-started.md",
+      "why": "documentation"
+    },
+    {
+      "path": "website/docs/api/cli.md",
+      "why": "documentation"
+    },
+    {
+      "path": "website/docs/api/option.md",
+      "why": "documentation"
+    },
+    {
+      "path": "assets/example-command-help.png",
+      "why": "binary"
+    },
+    {
+      "path": "assets/example-general-help.png",
+      "why": "binary"
+    },
+    {
+      "path": "logo.svg",
+      "why": "asset"
+    },
+    {
+      "path": ".yarn/releases/yarn-4.4.1.cjs",
+      "why": "vendored"
+    },
+    {
+      "path": ".yarn/sdks/eslint/package.json",
+      "why": "generated"
+    },
+    {
+      "path": ".yarn/sdks/typescript/package.json",
+      "why": "generated"
+    }
+  ],
+  "units": [
+    {
+      "name": "clipanion",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [
+        "sources",
+        "demos",
+        "tests"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "tsconfig.json",
+          "tsconfig.dist.json"
+        ],
+        "entry_files": [
+          "sources/advanced/index.ts",
+          "sources/platform/node.ts",
+          "sources/platform/browser.ts",
+          "demos/advanced.ts"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "yarn",
+      "version": "4.4.1",
+      "declared_in": "package.json#packageManager"
+    },
+    {
+      "tool": "yarn",
+      "version": "4.4.1",
+      "declared_in": ".yarnrc.yml#yarnPath"
+    },
+    {
+      "tool": "node",
+      "version": "18.x",
+      "declared_in": ".github/workflows/nodejs.yml#jobs.build.strategy.matrix"
+    },
+    {
+      "tool": "node",
+      "version": "20.x",
+      "declared_in": ".github/workflows/nodejs.yml#jobs.build.strategy.matrix"
+    },
+    {
+      "tool": "node",
+      "version": "22.x",
+      "declared_in": ".github/workflows/nodejs.yml#jobs.build.strategy.matrix"
+    },
+    {
+      "tool": "typescript",
+      "version": "^5.3.3",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "tool": "rollup",
+      "version": "^2.78.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "tool": "jest",
+      "version": "^29.7.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "tool": "eslint",
+      "version": "^8.56.0",
+      "declared_in": "package.json#devDependencies"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "clipanion",
+      "name": "typanion",
+      "declared": "^3.8.0",
+      "resolved": "3.8.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "typanion",
+      "declared": "*",
+      "resolved": "3.8.0",
+      "scope": "peer",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "@rollup/plugin-node-resolve",
+      "declared": "^15.2.3",
+      "resolved": "15.2.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "@rollup/plugin-typescript",
+      "declared": "^11.1.6",
+      "resolved": "11.1.6",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "@types/jest",
+      "declared": "^29.5.9",
+      "resolved": "29.5.9",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "@types/lodash",
+      "declared": "^4.14.179",
+      "resolved": "4.14.179",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "@types/node",
+      "declared": "^14.0.13",
+      "resolved": "14.14.10",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "@types/rollup",
+      "declared": "^0.54.0",
+      "resolved": "0.54.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "@typescript-eslint/eslint-plugin",
+      "declared": "^6.19.1",
+      "resolved": "6.19.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "@typescript-eslint/parser",
+      "declared": "^6.19.1",
+      "resolved": "6.19.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "@yarnpkg/core",
+      "declared": "^2.3.1",
+      "resolved": "2.3.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "@yarnpkg/eslint-config",
+      "declared": "yarnpkg/berry#workspace=@yarnpkg/eslint-config",
+      "resolved": "0.2.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "@yarnpkg/fslib",
+      "declared": "^3.0.1",
+      "resolved": "3.0.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "eslint",
+      "declared": "^8.56.0",
+      "resolved": "8.56.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "eslint-plugin-arca",
+      "declared": "^0.16.0",
+      "resolved": "0.16.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "eslint-plugin-react",
+      "declared": "^7.33.0",
+      "resolved": "7.33.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "get-stream",
+      "declared": "^5.1.0",
+      "resolved": "5.2.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "jest",
+      "declared": "^29.7.0",
+      "resolved": "29.7.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "lodash",
+      "declared": "^4.17.21",
+      "resolved": "4.17.21",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "rollup",
+      "declared": "^2.78.0",
+      "resolved": "2.79.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "rollup-plugin-multi-input",
+      "declared": "^1.3.1",
+      "resolved": "1.3.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "ts-jest",
+      "declared": "^29.1.1",
+      "resolved": "29.1.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "ts-node",
+      "declared": "^8.10.2",
+      "resolved": "8.10.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "clipanion",
+      "name": "typescript",
+      "declared": "^5.3.3",
+      "resolved": "5.3.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Jest",
+      "unit": "clipanion",
+      "evidence": "jest.config.js:2"
+    },
+    {
+      "name": "Rollup",
+      "unit": "clipanion",
+      "evidence": "rollup.config.js:10"
+    }
+  ],
+  "services": [
+    {
+      "name": "Github Actions",
+      "unit": "clipanion",
+      "evidence": ".github/workflows/nodejs.yml:1"
+    },
+    {
+      "name": "Github Pages",
+      "unit": "clipanion",
+      "evidence": ".github/workflows/pages.yml:31"
+    },
+    {
+      "name": "Algolia",
+      "unit": "clipanion",
+      "evidence": "website/config.js:7"
+    },
+    {
+      "name": "arcanis/mael.dev-docs",
+      "unit": "clipanion",
+      "evidence": ".github/workflows/pages.yml:15"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": "Runs natively with Node.js and the committed Yarn 4.4.1 Plug'n'Play release (.yarn/releases/yarn-4.4.1.cjs); no databases or containers are required."
+  },
+  "traps": [
+    "Yarn 4 Berry Plug'n'Play is active by default: .yarnrc.yml sets yarnPath to the committed .yarn/releases/yarn-4.4.1.cjs without nodeLinker, so yarn installs into Yarn PnP (.pnp.cjs / .pnp.loader.mjs, gitignored) rather than node_modules.",
+    ".yarn/sdks/eslint/package.json and .yarn/sdks/typescript/package.json are generated Yarn Editor SDK shims for VS Code (marked linguist-vendored in .gitattributes), not project modules.",
+    "package.json declares \"workspaces\": [\"website\"], yet website/ contains no package.json (only website/config.js and website/docs/**/*.md) and yarn.lock lists only clipanion@workspace:.; the docs site is built externally by downloading arcanis/mael.dev-docs/main/install.sh in .github/workflows/pages.yml.",
+    "package.json description and README claim \"no runtime dependencies\", but package.json lists typanion in both dependencies (^3.8.0) and peerDependencies (*); Command.validateAndExecute lazily imports typanion at runtime only when static schema is defined.",
+    "No standalone build script exists in package.json: Rollup (rollup -c) runs only inside prepack and postpack immediately deletes lib/, while package.json main/exports point directly to sources/*.ts and publishConfig remaps them to lib/*.",
+    "devDependencies includes a Yarn Berry git+workspace dependency (\"@yarnpkg/eslint-config\": \"yarnpkg/berry#workspace=@yarnpkg/eslint-config\") as well as lodash, @types/lodash, and eslint-plugin-react which are not imported by sources/ or tests/.",
+    "Jest tests in tests/specs/bundling.test.ts and tests/specs/e2e.test.ts shell out to yarn pack, yarn add, node, and yarn tsc in temporary directories; e2e.test.ts runs yarn add -D typescript which requires package cache or network access, while tests/specs/inference.ts has no .test.ts suffix and is checked only by yarn tsc.",
+    "sources/advanced/Cli.ts imports from the self-referential package export 'clipanion/platform', mapped to sources/platform/node.ts in development and conditionally to lib/platform/node.* or lib/platform/browser.* in publishConfig."
+  ],
+  "cases": [
+    "locked-versions",
+    "git-dependency",
+    "vendored-code",
+    "dot-folder-facts",
+    "documentation-tree",
+    "binary-file",
+    "version-matrix",
+    "build-variants",
+    "service-from-config",
+    "test-only-framework",
+    "generated-file"
+  ]
+}

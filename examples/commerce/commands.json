@@ -1,0 +1,635 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "commerce",
+  "commit": "f7521d57d29f0eb3d23c1399cf9bb299d61fcd21",
+  "made": "2026-12-25",
+  "commands": [
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Storefront web app",
+      "root": ".",
+      "argv": [
+        "next",
+        "dev",
+        "--turbopack"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:4",
+      "has": "next dev --turbopack",
+      "also_in": [
+        "README.md:56",
+        "README.md:68"
+      ],
+      "port": 3000,
+      "port_in": "lib/utils.ts:5",
+      "surface": "web",
+      "needs": {
+        "services": [
+          {
+            "name": "Shopify",
+            "at": "lib/shopify/index.ts:85"
+          }
+        ],
+        "env": [
+          {
+            "name": "SHOPIFY_STORE_DOMAIN",
+            "at": "lib/shopify/index.ts:61"
+          },
+          {
+            "name": "SHOPIFY_STOREFRONT_ACCESS_TOKEN",
+            "at": "lib/shopify/index.ts:65"
+          }
+        ],
+        "commands": [
+          {
+            "name": "pnpm install",
+            "at": "README.md:55"
+          }
+        ],
+        "files": [
+          {
+            "name": ".env, populated from .env.example or pulled via vercel env pull",
+            "at": "README.md:46"
+          }
+        ]
+      },
+      "what": "Starts the Next.js 15.6 development server with Turbopack for all storefront pages, Server Actions, metadata routes, and the /api/revalidate Route Handler.",
+      "note": "Invoked via pnpm dev (README.md:56). Port 3000 is the default fallback in lib/utils.ts:5, README.md:59, and .vscode/launch.json:14; the script itself passes no --port flag."
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Storefront web app",
+      "root": ".",
+      "argv": [
+        "next",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:6",
+      "has": "next start",
+      "port": 3000,
+      "port_in": "lib/utils.ts:5",
+      "surface": "web",
+      "needs": {
+        "services": [
+          {
+            "name": "Shopify",
+            "at": "lib/shopify/index.ts:85"
+          }
+        ],
+        "env": [
+          {
+            "name": "SHOPIFY_STORE_DOMAIN",
+            "at": "lib/shopify/index.ts:61"
+          },
+          {
+            "name": "SHOPIFY_STOREFRONT_ACCESS_TOKEN",
+            "at": "lib/shopify/index.ts:65"
+          }
+        ],
+        "commands": [
+          {
+            "name": "next build",
+            "at": "package.json:5"
+          }
+        ]
+      },
+      "what": "Serves the production build of the Next.js storefront.",
+      "note": "Passes no port flag; Next.js defaults to 3000, matching lib/utils.ts:5."
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "interface": "Storefront web app",
+      "root": ".",
+      "argv": [
+        "next",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:5",
+      "has": "next build",
+      "needs": {
+        "env": [
+          {
+            "name": "SHOPIFY_STORE_DOMAIN",
+            "at": "lib/shopify/index.ts:61"
+          },
+          {
+            "name": "SHOPIFY_STOREFRONT_ACCESS_TOKEN",
+            "at": "lib/shopify/index.ts:65"
+          }
+        ],
+        "commands": [
+          {
+            "name": "pnpm install",
+            "at": "README.md:55"
+          }
+        ]
+      },
+      "what": "Compiles, type-checks, and builds the Next.js storefront for production, generating .next/types.",
+      "note": "getCollectionProducts, getCollections, getMenu, and getProduct fall back to empty data if SHOPIFY_STORE_DOMAIN is unset, while sitemap.ts enforces SHOPIFY_STORE_DOMAIN and SHOPIFY_STOREFRONT_ACCESS_TOKEN at request time (dynamic = 'force-dynamic')."
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "README.md:55",
+      "has": "pnpm install",
+      "from_docs": true,
+      "configured_in": "pnpm-lock.yaml:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "README.md:55"
+          }
+        ]
+      },
+      "what": "Installs all runtime and development dependencies pinned in pnpm-lock.yaml."
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "npm",
+        "i",
+        "-g",
+        "vercel"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "README.md:50",
+      "has": "npm i -g vercel",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "README.md:50"
+          }
+        ]
+      },
+      "what": "Installs the Vercel CLI globally so local development can link a Vercel project and pull environment variables."
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "vercel",
+        "link"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "README.md:51",
+      "has": "vercel link",
+      "also_in": [
+        "README.md:64"
+      ],
+      "from_docs": true,
+      "interactive": true,
+      "needs": {
+        "commands": [
+          {
+            "name": "npm i -g vercel",
+            "at": "README.md:50"
+          }
+        ],
+        "services": [
+          {
+            "name": "Vercel",
+            "at": "README.md:51"
+          }
+        ]
+      },
+      "what": "Links the local checkout to a Vercel project, creating the gitignored .vercel directory.",
+      "note": "README.md:64 documents the short alias vc link for Vercel contributors."
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "vercel",
+        "env",
+        "pull"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "README.md:52",
+      "has": "vercel env pull",
+      "also_in": [
+        "README.md:67"
+      ],
+      "from_docs": true,
+      "needs": {
+        "commands": [
+          {
+            "name": "vercel link",
+            "at": "README.md:51"
+          }
+        ],
+        "services": [
+          {
+            "name": "Vercel",
+            "at": "README.md:52"
+          }
+        ]
+      },
+      "what": "Downloads the linked Vercel project's environment variables into a local .env file.",
+      "note": "README.md:67 documents the short alias vc env pull; alternatively a developer may copy .env.example to .env manually (README.md:46)."
+    },
+    {
+      "kind": "debug",
+      "unit": ".",
+      "interface": "Storefront web app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "dev"
+      ],
+      "launcher": {
+        "tool": "vscode",
+        "type": "node-terminal",
+        "request": "launch",
+        "name": "Next.js: debug server-side",
+        "command": "pnpm dev"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": ".vscode/launch.json:5",
+      "has": "\"name\": \"Next.js: debug server-side\"",
+      "surface": "web",
+      "port": 3000,
+      "port_in": ".vscode/launch.json:14",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm install",
+            "at": "README.md:55"
+          }
+        ]
+      },
+      "what": "VS Code launch profile that runs pnpm dev in a Node debug terminal to attach to Next.js server-side code."
+    },
+    {
+      "kind": "debug",
+      "unit": ".",
+      "interface": "Storefront web app",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "vscode",
+        "type": "chrome",
+        "request": "launch",
+        "name": "Next.js: debug client-side",
+        "url": "http://localhost:3000"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": ".vscode/launch.json:11",
+      "has": "\"name\": \"Next.js: debug client-side\"",
+      "surface": "web",
+      "port": 3000,
+      "port_in": ".vscode/launch.json:14",
+      "needs": {
+        "commands": [
+          {
+            "name": "next dev --turbopack",
+            "at": "package.json:4"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Chrome",
+            "at": ".vscode/launch.json:12"
+          }
+        ]
+      },
+      "what": "VS Code launch profile that opens Chrome against http://localhost:3000 with the browser debugger attached."
+    },
+    {
+      "kind": "debug",
+      "unit": ".",
+      "interface": "Storefront web app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "dev"
+      ],
+      "launcher": {
+        "tool": "vscode",
+        "type": "node-terminal",
+        "request": "launch",
+        "name": "Next.js: debug full stack",
+        "command": "pnpm dev",
+        "serverReadyAction": {
+          "pattern": "started server on .+, url: (https?://.+)",
+          "uriFormat": "%s",
+          "action": "debugWithChrome"
+        }
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": ".vscode/launch.json:17",
+      "has": "\"name\": \"Next.js: debug full stack\"",
+      "surface": "web",
+      "port": 3000,
+      "port_in": ".vscode/launch.json:14",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm install",
+            "at": "README.md:55"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Chrome",
+            "at": ".vscode/launch.json:24"
+          }
+        ]
+      },
+      "what": "VS Code launch profile that runs pnpm dev under the Node debugger and launches Chrome debugging once the server prints its listening URL."
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--write",
+        "--ignore-unknown",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:7",
+      "has": "prettier --write --ignore-unknown .",
+      "what": "Rewrites supported files in the repository with Prettier and prettier-plugin-tailwindcss."
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "prettier",
+        "--check",
+        "--ignore-unknown",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:8",
+      "has": "prettier --check --ignore-unknown .",
+      "what": "Checks whether tracked files match Prettier formatting without modifying them."
+    },
+    {
+      "kind": "checks",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "prettier:check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:9",
+      "has": "pnpm prettier:check",
+      "what": "Runs prettier:check through the package.json test script; verifies formatting only and executes no automated tests.",
+      "note": "Although named \"test\" in package.json:9, this script only invokes pnpm prettier:check."
+    }
+  ],
+  "environment": [
+    {
+      "name": "COMPANY_NAME",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": "components/layout/footer.tsx:8",
+      "required": false,
+      "feature": "footer copyright holder name (falls back to SITE_NAME or empty string)",
+      "default_in": "components/layout/footer.tsx:16",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:1",
+          "how": "literal"
+        }
+      ],
+      "what": "Company name rendered in the footer copyright notice."
+    },
+    {
+      "name": "SITE_NAME",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "app/layout.tsx:11",
+        "components/icons/logo.tsx:7",
+        "components/layout/footer.tsx:8",
+        "components/layout/navbar/index.tsx:10",
+        "components/opengraph-image.tsx:15"
+      ],
+      "required": false,
+      "feature": "document title metadata, navbar/footer brand label, logo aria-label, and default OpenGraph image title",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:2",
+          "how": "literal"
+        }
+      ],
+      "what": "Storefront site name displayed across metadata, navigation bar, footer, SVG logo aria-label, and OpenGraph cards."
+    },
+    {
+      "name": "SHOPIFY_REVALIDATION_SECRET",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "lib/shopify/index.ts:524",
+      "required": false,
+      "feature": "on-demand cache revalidation via POST /api/revalidate (returns JSON { status: 401 } without matching ?secret=)",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:3",
+          "how": "empty"
+        }
+      ],
+      "what": "Shared secret compared against the ?secret= query parameter on inbound Shopify catalog webhook requests."
+    },
+    {
+      "name": "SHOPIFY_STOREFRONT_ACCESS_TOKEN",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "lib/shopify/index.ts:65",
+        "lib/utils.ts:30"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:4",
+          "how": "empty"
+        }
+      ],
+      "what": "Shopify Storefront API token sent in the X-Shopify-Storefront-Access-Token header on GraphQL calls and checked by validateEnvironmentVariables()."
+    },
+    {
+      "name": "SHOPIFY_STORE_DOMAIN",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "lib/shopify/index.ts:61",
+        "lib/shopify/index.ts:62",
+        "lib/utils.ts:30",
+        "lib/utils.ts:44",
+        "lib/utils.ts:45"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:5",
+          "how": "literal"
+        }
+      ],
+      "what": "Shopify store domain (must replace the template brackets) prefixed with https:// and joined with /api/2023-01/graphql.json."
+    },
+    {
+      "name": "VERCEL_PROJECT_PRODUCTION_URL",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "lib/utils.ts:3",
+        "lib/utils.ts:4"
+      ],
+      "required": false,
+      "feature": "canonical HTTPS origin for metadataBase, robots.txt, and sitemap.xml on Vercel production deployments",
+      "default_in": "lib/utils.ts:5",
+      "set_in": [],
+      "what": "Production deployment hostname supplied automatically by Vercel; baseUrl falls back to http://localhost:3000 when absent."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": ".",
+      "what": "The module has no automated tests of any kind.",
+      "why": "package.json:9 aliases \"test\" to \"pnpm prettier:check\" (formatting check only), no test runner is in package.json, and no test files exist."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": ".",
+      "what": "The Storefront web app has no browser or UI tests.",
+      "why": "Although .gitignore:9 lists .playwright, no Playwright or other UI test runner or test suite is present."
+    },
+    {
+      "class": "no_login",
+      "unit": ".",
+      "what": "The storefront has no user accounts or sign-in flow.",
+      "why": "Shoppers browse anonymously with a cartId cookie and check out on Shopify's hosted checkoutUrl."
+    },
+    {
+      "class": "external_account_required",
+      "unit": ".",
+      "what": "Live catalog, cart, checkout, and webhook revalidation require a Shopify store and Storefront API credentials.",
+      "why": "lib/shopify/index.ts sends GraphQL requests to SHOPIFY_STORE_DOMAIN with SHOPIFY_STOREFRONT_ACCESS_TOKEN and nothing in the repository mocks Shopify."
+    },
+    {
+      "class": "environment_file",
+      "unit": ".",
+      "what": "Local startup requires a gitignored .env file with Shopify credentials.",
+      "why": "README.md:46-52 directs developers to populate .env from .env.example or vercel env pull, and .gitignore:29 excludes .env*."
+    },
+    {
+      "class": "outside_repository",
+      "unit": ".",
+      "what": "Vercel deployment settings, hosted environment variables, Shopify webhook registrations, and CI pipelines are outside the repository.",
+      "why": "No vercel.json or .github/workflows/ directory is tracked."
+    },
+    {
+      "class": "other_kind",
+      "unit": ".",
+      "what": "TypeScript checking and next typegen have no standalone script in package.json.",
+      "why": "typescript 5.8.2 (package.json:32) and tsconfig.json are configured, and next 15.6.0-canary.60 supports next typegen, but no npm script runs tsc --noEmit or next typegen directly (next build runs type checking during build)."
+    },
+    {
+      "class": "not_established",
+      "unit": ".",
+      "what": "The required Node.js and pnpm versions are not declared.",
+      "why": "package.json has no engines or packageManager field, there is no .nvmrc or CI workflow, and pnpm-lock.yaml:1 records only lockfileVersion \"9.0\"."
+    },
+    {
+      "class": "not_established",
+      "unit": ".",
+      "what": "POST /api/revalidate authenticates Shopify webhook callers by query-string shared secret rather than a login method.",
+      "why": "lib/shopify/index.ts:520-524 compares req.nextUrl.searchParams.get(\"secret\") to SHOPIFY_REVALIDATION_SECRET, which is webhook authorization rather than an interactive login."
+    }
+  ]
+}

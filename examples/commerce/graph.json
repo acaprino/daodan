@@ -1,0 +1,1139 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "commerce",
+  "modules": [
+    {
+      "name": null,
+      "root": ".",
+      "tool": "pnpm",
+      "manifest": "package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "javascript",
+        "css"
+      ],
+      "toolchains": [
+        {
+          "tool": "typescript",
+          "version": "5.8.2",
+          "declared_in": "package.json"
+        },
+        {
+          "tool": "pnpm",
+          "version": "lockfile 9.0",
+          "declared_in": "pnpm-lock.yaml"
+        }
+      ],
+      "technologies": [
+        "nextjs",
+        "react",
+        "react-dom",
+        "typescript",
+        "tailwind",
+        "postcss",
+        "prettier",
+        "pnpm",
+        "headlessui",
+        "heroicons",
+        "shopify",
+        "vercel"
+      ],
+      "libraries": [
+        "clsx",
+        "geist",
+        "sonner",
+        "@tailwindcss/container-queries",
+        "@tailwindcss/postcss",
+        "@tailwindcss/typography",
+        "prettier-plugin-tailwindcss"
+      ],
+      "start": {
+        "command": "next dev --turbopack",
+        "declared_in": "package.json",
+        "port": 3000
+      },
+      "build": {
+        "command": "next build",
+        "declared_in": "package.json"
+      },
+      "lint": {
+        "command": "prettier --check --ignore-unknown .",
+        "declared_in": "package.json"
+      },
+      "test": null,
+      "runnable": true,
+      "description": "Next.js 15.6 App Router headless e-commerce storefront backed by the Shopify Storefront GraphQL API, with React 19 Server Actions for shopping cart operations, Tailwind CSS v4 styling, and an on-demand webhook cache revalidation endpoint.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "Shopify",
+      "registry": "shopify",
+      "type": "servizio o API",
+      "declared_in": [
+        "lib/shopify/index.ts:61",
+        "lib/constants.ts:51",
+        "next.config.ts:12",
+        ".env.example:5"
+      ],
+      "used_by": [
+        "lib/shopify/index.ts::shopifyFetch",
+        "lib/shopify/index.ts::createCart",
+        "lib/shopify/index.ts::addToCart",
+        "lib/shopify/index.ts::removeFromCart",
+        "lib/shopify/index.ts::updateCart",
+        "lib/shopify/index.ts::getCart",
+        "lib/shopify/index.ts::getCollection",
+        "lib/shopify/index.ts::getCollectionProducts",
+        "lib/shopify/index.ts::getCollections",
+        "lib/shopify/index.ts::getMenu",
+        "lib/shopify/index.ts::getPage",
+        "lib/shopify/index.ts::getPages",
+        "lib/shopify/index.ts::getProduct",
+        "lib/shopify/index.ts::getProductRecommendations",
+        "lib/shopify/index.ts::getProducts",
+        "lib/shopify/index.ts::revalidate",
+        "components/cart/actions.ts::redirectToCheckout"
+      ],
+      "note": "Headless commerce backend reached over HTTPS GraphQL POSTs to /api/2023-01/graphql.json, product image fetches from cdn.shopify.com/s/files/**, hosted checkout redirects via cart.checkoutUrl, and inbound catalog webhooks to POST /api/revalidate."
+    },
+    {
+      "name": "Vercel",
+      "registry": "vercel",
+      "type": "servizio o API",
+      "declared_in": [
+        "lib/utils.ts:3",
+        "README.md:50"
+      ],
+      "used_by": [
+        "lib/utils.ts::baseUrl"
+      ],
+      "note": "Hosting platform providing VERCEL_PROJECT_PRODUCTION_URL at runtime and Vercel CLI env pulling during local setup."
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/",
+        "kind": "page",
+        "handler": "app/page.tsx::HomePage",
+        "at": "app/page.tsx:13",
+        "literal": "HomePage"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/search",
+        "kind": "page",
+        "handler": "app/search/page.tsx::SearchPage",
+        "at": "app/search/page.tsx:11",
+        "literal": "SearchPage"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/search/[collection]",
+        "kind": "page",
+        "handler": "app/search/[collection]/page.tsx::CategoryPage",
+        "at": "app/search/[collection]/page.tsx:26",
+        "literal": "CategoryPage"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/product/[handle]",
+        "kind": "page",
+        "handler": "app/product/[handle]/page.tsx::ProductPage",
+        "at": "app/product/[handle]/page.tsx:50",
+        "literal": "ProductPage"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/[page]",
+        "kind": "page",
+        "handler": "app/[page]/page.tsx::Page",
+        "at": "app/[page]/page.tsx:26",
+        "literal": "Page"
+      },
+      {
+        "module": ".",
+        "method": "POST",
+        "path": "/api/revalidate",
+        "kind": "route handler",
+        "handler": "app/api/revalidate/route.ts::POST",
+        "at": "app/api/revalidate/route.ts:4",
+        "literal": "POST"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/robots.txt",
+        "kind": "metadata route",
+        "handler": "app/robots.ts::robots",
+        "at": "app/robots.ts:3",
+        "literal": "robots"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/sitemap.xml",
+        "kind": "metadata route",
+        "handler": "app/sitemap.ts::sitemap",
+        "at": "app/sitemap.ts:12",
+        "literal": "sitemap"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/opengraph-image",
+        "kind": "metadata route",
+        "handler": "app/opengraph-image.tsx::Image",
+        "at": "app/opengraph-image.tsx:3",
+        "literal": "Image"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/[page]/opengraph-image",
+        "kind": "metadata route",
+        "handler": "app/[page]/opengraph-image.tsx::Image",
+        "at": "app/[page]/opengraph-image.tsx:4",
+        "literal": "Image"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/search/[collection]/opengraph-image",
+        "kind": "metadata route",
+        "handler": "app/search/[collection]/opengraph-image.tsx::Image",
+        "at": "app/search/[collection]/opengraph-image.tsx:4",
+        "literal": "Image"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/favicon.ico",
+        "kind": "metadata file",
+        "handler": null,
+        "static": "app/favicon.ico",
+        "at": "app/favicon.ico"
+      }
+    ],
+    "page": [
+      {
+        "module": ".",
+        "template": "app/page.tsx",
+        "route": "/",
+        "title": "SITE_NAME (root layout default)",
+        "layout": "RootLayout",
+        "components": [
+          "ThreeItemGrid",
+          "Carousel",
+          "Footer"
+        ],
+        "rendered_by": "app/page.tsx::HomePage"
+      },
+      {
+        "module": ".",
+        "template": "app/search/page.tsx",
+        "route": "/search",
+        "title": "Search",
+        "layout": "SearchLayout",
+        "components": [
+          "Grid",
+          "ProductGridItems"
+        ],
+        "rendered_by": "app/search/page.tsx::SearchPage"
+      },
+      {
+        "module": ".",
+        "template": "app/search/[collection]/page.tsx",
+        "route": "/search/[collection]",
+        "title": "Dynamic collection title from Shopify",
+        "layout": "SearchLayout",
+        "components": [
+          "Grid",
+          "ProductGridItems"
+        ],
+        "rendered_by": "app/search/[collection]/page.tsx::CategoryPage"
+      },
+      {
+        "module": ".",
+        "template": "app/product/[handle]/page.tsx",
+        "route": "/product/[handle]",
+        "title": "Dynamic product title from Shopify",
+        "layout": "RootLayout",
+        "components": [
+          "Gallery",
+          "ProductDescription",
+          "RelatedProducts",
+          "Footer"
+        ],
+        "rendered_by": "app/product/[handle]/page.tsx::ProductPage"
+      },
+      {
+        "module": ".",
+        "template": "app/[page]/page.tsx",
+        "route": "/[page]",
+        "title": "Dynamic CMS page title from Shopify",
+        "layout": "Layout",
+        "components": [
+          "Prose"
+        ],
+        "rendered_by": "app/[page]/page.tsx::Page"
+      }
+    ],
+    "layout": [
+      {
+        "module": ".",
+        "template": "app/layout.tsx",
+        "symbol": "app/layout.tsx::RootLayout",
+        "at": "app/layout.tsx:25",
+        "components": [
+          "CartProvider",
+          "Navbar",
+          "Toaster",
+          "WelcomeToast"
+        ],
+        "title": "SITE_NAME"
+      },
+      {
+        "module": ".",
+        "template": "app/search/layout.tsx",
+        "symbol": "app/search/layout.tsx::SearchLayout",
+        "at": "app/search/layout.tsx:8",
+        "components": [
+          "Collections",
+          "ChildrenWrapper",
+          "FilterList",
+          "Footer"
+        ]
+      },
+      {
+        "module": ".",
+        "template": "app/[page]/layout.tsx",
+        "symbol": "app/[page]/layout.tsx::Layout",
+        "at": "app/[page]/layout.tsx:3",
+        "components": [
+          "Footer"
+        ]
+      }
+    ],
+    "server_action": [
+      {
+        "module": ".",
+        "symbol": "components/cart/actions.ts::addItem",
+        "at": "components/cart/actions.ts:15",
+        "used_by": [
+          "components/cart/add-to-cart.tsx:64"
+        ]
+      },
+      {
+        "module": ".",
+        "symbol": "components/cart/actions.ts::removeItem",
+        "at": "components/cart/actions.ts:31",
+        "used_by": [
+          "components/cart/delete-item-button.tsx:15"
+        ]
+      },
+      {
+        "module": ".",
+        "symbol": "components/cart/actions.ts::updateItemQuantity",
+        "at": "components/cart/actions.ts:54",
+        "used_by": [
+          "components/cart/edit-item-quantity-button.tsx:41"
+        ]
+      },
+      {
+        "module": ".",
+        "symbol": "components/cart/actions.ts::redirectToCheckout",
+        "at": "components/cart/actions.ts:98",
+        "used_by": [
+          "components/cart/modal.tsx:218"
+        ]
+      },
+      {
+        "module": ".",
+        "symbol": "components/cart/actions.ts::createCartAndSetCookie",
+        "at": "components/cart/actions.ts:103",
+        "used_by": [
+          "components/cart/modal.tsx:33"
+        ]
+      }
+    ],
+    "action": [
+      {
+        "label": "Brand logo (navbar)",
+        "in": "components/layout/navbar/index.tsx",
+        "at": "components/layout/navbar/index.tsx:25",
+        "does": "GET /"
+      },
+      {
+        "label": "Header menu item",
+        "in": "components/layout/navbar/index.tsx",
+        "at": "components/layout/navbar/index.tsx:39",
+        "does": "GET /search/[collection] or GET /[page] from Shopify next-js-frontend-header-menu"
+      },
+      {
+        "label": "Open mobile menu",
+        "in": "components/layout/navbar/mobile-menu.tsx",
+        "at": "components/layout/navbar/mobile-menu.tsx:36",
+        "does": "opens the mobile navigation drawer"
+      },
+      {
+        "label": "Close mobile menu",
+        "in": "components/layout/navbar/mobile-menu.tsx",
+        "at": "components/layout/navbar/mobile-menu.tsx:68",
+        "does": "closes the mobile navigation drawer"
+      },
+      {
+        "label": "Mobile menu item",
+        "in": "components/layout/navbar/mobile-menu.tsx",
+        "at": "components/layout/navbar/mobile-menu.tsx:87",
+        "does": "GET /search/[collection] or GET /[page] and closes the mobile drawer"
+      },
+      {
+        "label": "Search for products",
+        "in": "components/layout/navbar/search.tsx",
+        "at": "components/layout/navbar/search.tsx:12",
+        "does": "GET /search?q=<query> via next/form"
+      },
+      {
+        "label": "Open cart",
+        "in": "components/cart/modal.tsx",
+        "at": "components/cart/modal.tsx:52",
+        "does": "opens the shopping cart drawer"
+      },
+      {
+        "label": "Close cart",
+        "in": "components/cart/modal.tsx",
+        "at": "components/cart/modal.tsx:80",
+        "does": "closes the shopping cart drawer"
+      },
+      {
+        "label": "Cart item link",
+        "in": "components/cart/modal.tsx",
+        "at": "components/cart/modal.tsx:148",
+        "does": "GET /product/[handle] with selected variant query parameters and closes the drawer"
+      },
+      {
+        "label": "Remove cart item",
+        "in": "components/cart/delete-item-button.tsx",
+        "at": "components/cart/delete-item-button.tsx:21",
+        "does": "optimistic delete and server action removeItem",
+        "handler": "components/cart/actions.ts::removeItem"
+      },
+      {
+        "label": "Increase or reduce item quantity",
+        "in": "components/cart/edit-item-quantity-button.tsx",
+        "at": "components/cart/edit-item-quantity-button.tsx:50",
+        "does": "optimistic quantity update and server action updateItemQuantity",
+        "handler": "components/cart/actions.ts::updateItemQuantity"
+      },
+      {
+        "label": "Proceed to Checkout",
+        "in": "components/cart/modal.tsx",
+        "at": "components/cart/modal.tsx:218",
+        "does": "server action redirectToCheckout, redirecting browser to Shopify cart.checkoutUrl",
+        "handler": "components/cart/actions.ts::redirectToCheckout"
+      },
+      {
+        "label": "Featured product tile",
+        "in": "components/grid/three-items.tsx",
+        "at": "components/grid/three-items.tsx:25",
+        "does": "GET /product/[handle]"
+      },
+      {
+        "label": "Carousel product tile",
+        "in": "components/carousel.tsx",
+        "at": "components/carousel.tsx:25",
+        "does": "GET /product/[handle]"
+      },
+      {
+        "label": "Search result product tile",
+        "in": "components/layout/product-grid-items.tsx",
+        "at": "components/layout/product-grid-items.tsx:17",
+        "does": "GET /product/[handle]"
+      },
+      {
+        "label": "Related product tile",
+        "in": "app/product/[handle]/page.tsx",
+        "at": "app/product/[handle]/page.tsx:129",
+        "does": "GET /product/[handle]"
+      },
+      {
+        "label": "Collection filter link",
+        "in": "components/layout/search/filter/item.tsx",
+        "at": "components/layout/search/filter/item.tsx:22",
+        "does": "GET /search or GET /search/[collection] preserving sort parameter while clearing q"
+      },
+      {
+        "label": "Sort order link",
+        "in": "components/layout/search/filter/item.tsx",
+        "at": "components/layout/search/filter/item.tsx:57",
+        "does": "navigates to current search/collection path with ?sort=<slug> preserving q"
+      },
+      {
+        "label": "Mobile filter dropdown toggle",
+        "in": "components/layout/search/filter/dropdown.tsx",
+        "at": "components/layout/search/filter/dropdown.tsx:42",
+        "does": "toggles mobile collection or sort dropdown menu"
+      },
+      {
+        "label": "Previous product image",
+        "in": "components/product/gallery.tsx",
+        "at": "components/product/gallery.tsx:50",
+        "does": "updates ?image=<index> query parameter via router.replace"
+      },
+      {
+        "label": "Next product image",
+        "in": "components/product/gallery.tsx",
+        "at": "components/product/gallery.tsx:58",
+        "does": "updates ?image=<index> query parameter via router.replace"
+      },
+      {
+        "label": "Select product image thumbnail",
+        "in": "components/product/gallery.tsx",
+        "at": "components/product/gallery.tsx:77",
+        "does": "updates ?image=<index> query parameter via router.replace"
+      },
+      {
+        "label": "Select product variant option",
+        "in": "components/product/variant-selector.tsx",
+        "at": "components/product/variant-selector.tsx:82",
+        "does": "updates ?<option>=<value> query parameter via router.replace"
+      },
+      {
+        "label": "Add To Cart",
+        "in": "components/cart/add-to-cart.tsx",
+        "at": "components/cart/add-to-cart.tsx:80",
+        "does": "optimistic addCartItem and server action addItem",
+        "handler": "components/cart/actions.ts::addItem"
+      },
+      {
+        "label": "Brand logo (footer)",
+        "in": "components/layout/footer.tsx",
+        "at": "components/layout/footer.tsx:24",
+        "does": "GET /"
+      },
+      {
+        "label": "Footer menu item",
+        "in": "components/layout/footer-menu.tsx",
+        "at": "components/layout/footer-menu.tsx:20",
+        "does": "GET /search/[collection] or GET /[page] from Shopify next-js-frontend-footer-menu"
+      },
+      {
+        "label": "Deploy on Vercel",
+        "in": "components/layout/footer.tsx",
+        "at": "components/layout/footer.tsx:48",
+        "does": "opens https://vercel.com/templates/next.js/nextjs-commerce"
+      },
+      {
+        "label": "View the source",
+        "in": "components/layout/footer.tsx",
+        "at": "components/layout/footer.tsx:66",
+        "does": "opens https://github.com/vercel/commerce"
+      },
+      {
+        "label": "Created by Vercel",
+        "in": "components/layout/footer.tsx",
+        "at": "components/layout/footer.tsx:69",
+        "does": "opens https://vercel.com"
+      },
+      {
+        "label": "Deploy your own (welcome toast)",
+        "in": "components/welcome-toast.tsx",
+        "at": "components/welcome-toast.tsx:22",
+        "does": "opens https://vercel.com/templates/next.js/nextjs-commerce"
+      },
+      {
+        "label": "Try Again (error boundary)",
+        "in": "app/error.tsx",
+        "at": "app/error.tsx:13",
+        "does": "calls Next.js error boundary reset()"
+      }
+    ],
+    "hook": [
+      {
+        "module": ".",
+        "symbol": "components/cart/modal.tsx::CartModal",
+        "at": "components/cart/modal.tsx:31",
+        "runs": "in the browser on mount or when cart is undefined: calls createCartAndSetCookie()"
+      },
+      {
+        "module": ".",
+        "symbol": "components/cart/modal.tsx::CartModal",
+        "at": "components/cart/modal.tsx:37",
+        "runs": "in the browser whenever cart.totalQuantity changes to a new positive count: opens the cart drawer"
+      },
+      {
+        "module": ".",
+        "symbol": "components/welcome-toast.tsx::WelcomeToast",
+        "at": "components/welcome-toast.tsx:7",
+        "runs": "in the browser on mount: displays the Sonner welcome toast when viewport height >= 650 and welcome-toast=2 cookie is absent"
+      },
+      {
+        "module": ".",
+        "symbol": "components/layout/navbar/mobile-menu.tsx::MobileMenu",
+        "at": "components/layout/navbar/mobile-menu.tsx:19",
+        "runs": "in the browser on window resize (> 768px) and route/query change: closes the mobile drawer"
+      },
+      {
+        "module": ".",
+        "symbol": "components/layout/search/filter/dropdown.tsx::FilterItemDropdown",
+        "at": "components/layout/search/filter/dropdown.tsx:17",
+        "runs": "in the browser on outside click and pathname/searchParams change: closes dropdown and updates active label"
+      }
+    ],
+    "event": [
+      {
+        "module": ".",
+        "what": "collections/create",
+        "from": "Shopify",
+        "at": "lib/shopify/index.ts:510",
+        "handler": "lib/shopify/index.ts::revalidate"
+      },
+      {
+        "module": ".",
+        "what": "collections/delete",
+        "from": "Shopify",
+        "at": "lib/shopify/index.ts:511",
+        "handler": "lib/shopify/index.ts::revalidate"
+      },
+      {
+        "module": ".",
+        "what": "collections/update",
+        "from": "Shopify",
+        "at": "lib/shopify/index.ts:512",
+        "handler": "lib/shopify/index.ts::revalidate"
+      },
+      {
+        "module": ".",
+        "what": "products/create",
+        "from": "Shopify",
+        "at": "lib/shopify/index.ts:515",
+        "handler": "lib/shopify/index.ts::revalidate"
+      },
+      {
+        "module": ".",
+        "what": "products/delete",
+        "from": "Shopify",
+        "at": "lib/shopify/index.ts:516",
+        "handler": "lib/shopify/index.ts::revalidate"
+      },
+      {
+        "module": ".",
+        "what": "products/update",
+        "from": "Shopify",
+        "at": "lib/shopify/index.ts:517",
+        "handler": "lib/shopify/index.ts::revalidate"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "handler": "app/page.tsx::HomePage",
+      "caller": [
+        "components/layout/navbar/index.tsx:25",
+        "components/layout/footer.tsx:24",
+        "app/sitemap.ts:16"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/search",
+      "handler": "app/search/page.tsx::SearchPage",
+      "caller": [
+        "components/layout/navbar/search.tsx:12",
+        "lib/shopify/index.ts:365",
+        "components/layout/search/filter/item.tsx:22",
+        "components/layout/search/filter/item.tsx:57"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/search/[collection]",
+      "handler": "app/search/[collection]/page.tsx::CategoryPage",
+      "caller": [
+        "lib/shopify/index.ts:152",
+        "lib/shopify/index.ts:420",
+        "components/layout/search/filter/item.tsx:22",
+        "app/sitemap.ts:22"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/product/[handle]",
+      "handler": "app/product/[handle]/page.tsx::ProductPage",
+      "caller": [
+        "components/grid/three-items.tsx:25",
+        "components/carousel.tsx:25",
+        "components/layout/product-grid-items.tsx:17",
+        "app/product/[handle]/page.tsx:129",
+        "components/cart/modal.tsx:116",
+        "app/sitemap.ts:29"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/[page]",
+      "handler": "app/[page]/page.tsx::Page",
+      "caller": [
+        "lib/shopify/index.ts:421",
+        "components/layout/navbar/index.tsx:39",
+        "components/layout/navbar/mobile-menu.tsx:87",
+        "components/layout/footer-menu.tsx:20",
+        "app/sitemap.ts:36"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/revalidate",
+      "handler": "app/api/revalidate/route.ts::POST",
+      "note": "Called externally by Shopify webhooks configured outside the repository."
+    },
+    {
+      "method": "GET",
+      "path": "/robots.txt",
+      "handler": "app/robots.ts::robots"
+    },
+    {
+      "method": "GET",
+      "path": "/sitemap.xml",
+      "handler": "app/sitemap.ts::sitemap",
+      "caller": [
+        "app/robots.ts:10"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/opengraph-image",
+      "handler": "app/opengraph-image.tsx::Image"
+    },
+    {
+      "method": "GET",
+      "path": "/[page]/opengraph-image",
+      "handler": "app/[page]/opengraph-image.tsx::Image"
+    },
+    {
+      "method": "GET",
+      "path": "/search/[collection]/opengraph-image",
+      "handler": "app/search/[collection]/opengraph-image.tsx::Image"
+    },
+    {
+      "method": "GET",
+      "path": "/favicon.ico",
+      "static": "app/favicon.ico"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "lib/shopify/index.ts:85",
+      "to": "shopify",
+      "what": "POST ${SHOPIFY_STORE_DOMAIN}/api/2023-01/graphql.json with X-Shopify-Storefront-Access-Token header (shared GraphQL transport)"
+    },
+    {
+      "caller": "lib/shopify/index.ts:221",
+      "to": "shopify",
+      "what": "GraphQL mutation createCartMutation (cartCreate)"
+    },
+    {
+      "caller": "lib/shopify/index.ts:232",
+      "to": "shopify",
+      "what": "GraphQL mutation addToCartMutation (cartLinesAdd)"
+    },
+    {
+      "caller": "lib/shopify/index.ts:244",
+      "to": "shopify",
+      "what": "GraphQL mutation removeFromCartMutation (cartLinesRemove)"
+    },
+    {
+      "caller": "lib/shopify/index.ts:259",
+      "to": "shopify",
+      "what": "GraphQL mutation editCartItemsMutation (cartLinesUpdate)"
+    },
+    {
+      "caller": "lib/shopify/index.ts:281",
+      "to": "shopify",
+      "what": "GraphQL query getCartQuery (cart)"
+    },
+    {
+      "caller": "lib/shopify/index.ts:301",
+      "to": "shopify",
+      "what": "GraphQL query getCollectionQuery (collection)"
+    },
+    {
+      "caller": "lib/shopify/index.ts:331",
+      "to": "shopify",
+      "what": "GraphQL query getCollectionProductsQuery (collection.products)"
+    },
+    {
+      "caller": "lib/shopify/index.ts:372",
+      "to": "shopify",
+      "what": "GraphQL query getCollectionsQuery (collections)"
+    },
+    {
+      "caller": "lib/shopify/index.ts:408",
+      "to": "shopify",
+      "what": "GraphQL query getMenuQuery (menu)"
+    },
+    {
+      "caller": "lib/shopify/index.ts:427",
+      "to": "shopify",
+      "what": "GraphQL query getPageQuery (pageByHandle)"
+    },
+    {
+      "caller": "lib/shopify/index.ts:436",
+      "to": "shopify",
+      "what": "GraphQL query getPagesQuery (pages)"
+    },
+    {
+      "caller": "lib/shopify/index.ts:453",
+      "to": "shopify",
+      "what": "GraphQL query getProductQuery (product)"
+    },
+    {
+      "caller": "lib/shopify/index.ts:470",
+      "to": "shopify",
+      "what": "GraphQL query getProductRecommendationsQuery (productRecommendations)"
+    },
+    {
+      "caller": "lib/shopify/index.ts:493",
+      "to": "shopify",
+      "what": "GraphQL query getProductsQuery (products)"
+    },
+    {
+      "caller": "components/cart/actions.ts:100",
+      "to": "shopify",
+      "what": "redirect(cart!.checkoutUrl) sending the browser to Shopify hosted checkout"
+    },
+    {
+      "caller": "next.config.ts:12",
+      "to": "shopify",
+      "what": "remote image optimization fetches from https://cdn.shopify.com/s/files/** via next/image"
+    }
+  ],
+  "stores": {
+    "cookies/cartId": {
+      "node_type": "entità",
+      "kind": "browser cookie",
+      "declared_in": [
+        "components/cart/actions.ts:105"
+      ],
+      "holds": "Shopify Cart ID for the shopper's active cart",
+      "writes": [
+        "components/cart/actions.ts::createCartAndSetCookie"
+      ],
+      "reads": [
+        "lib/shopify/index.ts::addToCart",
+        "lib/shopify/index.ts::removeFromCart",
+        "lib/shopify/index.ts::updateCart",
+        "lib/shopify/index.ts::getCart"
+      ]
+    },
+    "cookies/welcome-toast": {
+      "node_type": "entità",
+      "kind": "browser cookie",
+      "declared_in": [
+        "components/welcome-toast.tsx:15"
+      ],
+      "holds": "welcome-toast=2 dismissal flag (max-age=31536000; path=/)",
+      "writes": [
+        "components/welcome-toast.tsx::WelcomeToast"
+      ],
+      "reads": [
+        "components/welcome-toast.tsx::WelcomeToast"
+      ]
+    },
+    "cache/nextjs-tags": {
+      "node_type": "entità",
+      "kind": "Next.js experimental 'use cache' tag cache (collections, products, cart)",
+      "declared_in": [
+        "lib/constants.ts:43",
+        "next.config.ts:5"
+      ],
+      "holds": "cached Shopify Storefront responses tagged by collections, products, and private cart",
+      "writes": [
+        "lib/shopify/index.ts::getCart",
+        "lib/shopify/index.ts::getCollection",
+        "lib/shopify/index.ts::getCollectionProducts",
+        "lib/shopify/index.ts::getCollections",
+        "lib/shopify/index.ts::getMenu",
+        "lib/shopify/index.ts::getProduct",
+        "lib/shopify/index.ts::getProductRecommendations",
+        "lib/shopify/index.ts::getProducts",
+        "lib/shopify/index.ts::revalidate",
+        "components/cart/actions.ts::addItem",
+        "components/cart/actions.ts::removeItem",
+        "components/cart/actions.ts::updateItemQuantity"
+      ],
+      "reads": [
+        "lib/shopify/index.ts::getCart",
+        "lib/shopify/index.ts::getCollection",
+        "lib/shopify/index.ts::getCollectionProducts",
+        "lib/shopify/index.ts::getCollections",
+        "lib/shopify/index.ts::getMenu",
+        "lib/shopify/index.ts::getProduct",
+        "lib/shopify/index.ts::getProductRecommendations",
+        "lib/shopify/index.ts::getProducts"
+      ]
+    },
+    "memory/cart-context": {
+      "node_type": "entità",
+      "kind": "React context and useOptimistic browser state",
+      "declared_in": [
+        "components/cart/cart-context.tsx:33",
+        "components/cart/cart-context.tsx:214"
+      ],
+      "holds": "optimistic shopping cart items, quantities, and totals synchronized with cartPromise",
+      "writes": [
+        "components/cart/cart-context.tsx::CartProvider",
+        "components/cart/cart-context.tsx::useCart"
+      ],
+      "reads": [
+        "components/cart/add-to-cart.tsx::AddToCart",
+        "components/cart/modal.tsx::CartModal"
+      ]
+    },
+    "url/query-params": {
+      "node_type": "entità",
+      "kind": "URL query parameters (q, sort, image, and product option names)",
+      "declared_in": [
+        "components/layout/navbar/search.tsx:16",
+        "components/product/gallery.tsx:14",
+        "components/product/variant-selector.tsx:43"
+      ],
+      "holds": "search term, sort slug, active gallery image index, and selected product variant options",
+      "writes": [
+        "components/layout/navbar/search.tsx::Search",
+        "components/layout/search/filter/item.tsx::FilterItem",
+        "components/product/gallery.tsx::Gallery",
+        "components/product/variant-selector.tsx::VariantSelector"
+      ],
+      "reads": [
+        "app/search/page.tsx::SearchPage",
+        "app/search/[collection]/page.tsx::CategoryPage",
+        "app/search/children-wrapper.tsx::ChildrenWrapper",
+        "components/layout/navbar/search.tsx::Search",
+        "components/layout/navbar/mobile-menu.tsx::MobileMenu",
+        "components/layout/search/filter/dropdown.tsx::FilterItemDropdown",
+        "components/layout/search/filter/item.tsx::FilterItem",
+        "components/product/gallery.tsx::Gallery",
+        "components/product/variant-selector.tsx::VariantSelector",
+        "components/cart/add-to-cart.tsx::AddToCart"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "COMPANY_NAME",
+      "declared_in": [
+        ".env.example:1"
+      ],
+      "reads": [
+        "components/layout/footer.tsx:8"
+      ]
+    },
+    {
+      "key": "SITE_NAME",
+      "declared_in": [
+        ".env.example:2"
+      ],
+      "reads": [
+        "app/layout.tsx:11",
+        "components/icons/logo.tsx:7",
+        "components/layout/footer.tsx:8",
+        "components/layout/navbar/index.tsx:10",
+        "components/opengraph-image.tsx:15"
+      ]
+    },
+    {
+      "key": "SHOPIFY_REVALIDATION_SECRET",
+      "declared_in": [
+        ".env.example:3"
+      ],
+      "reads": [
+        "lib/shopify/index.ts:524"
+      ]
+    },
+    {
+      "key": "SHOPIFY_STOREFRONT_ACCESS_TOKEN",
+      "declared_in": [
+        ".env.example:4"
+      ],
+      "reads": [
+        "lib/shopify/index.ts:65",
+        "lib/utils.ts:30"
+      ]
+    },
+    {
+      "key": "SHOPIFY_STORE_DOMAIN",
+      "declared_in": [
+        ".env.example:5"
+      ],
+      "reads": [
+        "lib/shopify/index.ts:61",
+        "lib/shopify/index.ts:62",
+        "lib/utils.ts:30",
+        "lib/utils.ts:44",
+        "lib/utils.ts:45"
+      ]
+    },
+    {
+      "key": "VERCEL_PROJECT_PRODUCTION_URL",
+      "declared_in": [],
+      "reads": [
+        "lib/utils.ts:3",
+        "lib/utils.ts:4"
+      ],
+      "default": "http://localhost:3000"
+    },
+    {
+      "key": "SHOPIFY_GRAPHQL_API_ENDPOINT",
+      "kind": "literal constant",
+      "value": "/api/2023-01/graphql.json",
+      "declared_in": [
+        "lib/constants.ts:51"
+      ],
+      "reads": [
+        "lib/shopify/index.ts:64"
+      ]
+    },
+    {
+      "key": "HIDDEN_PRODUCT_TAG",
+      "kind": "literal constant",
+      "value": "nextjs-frontend-hidden",
+      "declared_in": [
+        "lib/constants.ts:49"
+      ],
+      "reads": [
+        "lib/shopify/index.ts:186",
+        "app/product/[handle]/page.tsx:22"
+      ]
+    },
+    {
+      "key": "DEFAULT_OPTION",
+      "kind": "literal constant",
+      "value": "Default Title",
+      "declared_in": [
+        "lib/constants.ts:50"
+      ],
+      "reads": [
+        "components/cart/modal.tsx:107",
+        "components/cart/modal.tsx:157"
+      ]
+    },
+    {
+      "key": "TAGS",
+      "kind": "literal constant, Next.js cache tags (collections, products, cart)",
+      "declared_in": [
+        "lib/constants.ts:43"
+      ],
+      "reads": [
+        "lib/shopify/index.ts:272",
+        "lib/shopify/index.ts:298",
+        "lib/shopify/index.ts:321",
+        "lib/shopify/index.ts:352",
+        "lib/shopify/index.ts:400",
+        "lib/shopify/index.ts:445",
+        "lib/shopify/index.ts:467",
+        "lib/shopify/index.ts:490",
+        "lib/shopify/index.ts:535",
+        "lib/shopify/index.ts:539",
+        "components/cart/actions.ts:25",
+        "components/cart/actions.ts:45",
+        "components/cart/actions.ts:91"
+      ]
+    },
+    {
+      "key": "experimental.ppr",
+      "kind": "Next.js experimental configuration",
+      "value": true,
+      "declared_in": [
+        "next.config.ts:3"
+      ],
+      "reads": []
+    },
+    {
+      "key": "experimental.inlineCss",
+      "kind": "Next.js experimental configuration",
+      "value": true,
+      "declared_in": [
+        "next.config.ts:4"
+      ],
+      "reads": []
+    },
+    {
+      "key": "experimental.useCache",
+      "kind": "Next.js experimental configuration",
+      "value": true,
+      "declared_in": [
+        "next.config.ts:5"
+      ],
+      "reads": []
+    },
+    {
+      "key": "images.remotePatterns",
+      "kind": "Next.js Image remote domain allowlist",
+      "value": "https://cdn.shopify.com/s/files/**",
+      "declared_in": [
+        "next.config.ts:9"
+      ],
+      "reads": []
+    }
+  ],
+  "gaps": [
+    {
+      "what": "All pages, layouts, metadata routes (robots.ts, sitemap.ts, opengraph-image.tsx), and the /api/revalidate route handler use Next.js App Router file-system routing rather than explicit path registration calls.",
+      "class": "file_based_routing"
+    },
+    {
+      "what": "Server Actions in components/cart/actions.ts have no explicit URL path: client components import and invoke them via useActionState, form action, or direct async call in useEffect, so callers join by imported symbol.",
+      "class": "server_action"
+    },
+    {
+      "what": "Shopify webhook delivery to POST /api/revalidate is configured externally in the Shopify Admin dashboard (outside the repository); no file in the repository invokes /api/revalidate.",
+      "class": "outside_repository"
+    },
+    {
+      "what": "Shopify Storefront API endpoint URL is assembled dynamically at module load from process.env.SHOPIFY_STORE_DOMAIN and SHOPIFY_GRAPHQL_API_ENDPOINT; no third-party GraphQL client library is installed.",
+      "class": "address_from_value"
+    },
+    {
+      "what": "No Node.js or pnpm version is declared anywhere in the repository (no engines, packageManager, .nvmrc, or CI workflow).",
+      "class": "toolchain_missing"
+    },
+    {
+      "what": "package.json declares \"test\": \"pnpm prettier:check\", which runs a formatting check rather than automated tests; Prettier also has no committed .prettierrc* or .prettierignore file.",
+      "class": "configuration_missing"
+    },
+    {
+      "what": "lib/shopify/index.ts:526 returns NextResponse.json({ status: 401 }) on an invalid revalidation secret, which responds with HTTP 200 and a JSON body field status: 401 because Shopify retries non-200 webhook responses.",
+      "class": "behaviour"
+    },
+    {
+      "what": "getPage and getPages in lib/shopify/index.ts:426-441 omit the \"use cache\" directive and cache tags, unlike the product, collection, menu, and cart readers; similarly app/[page]/opengraph-image.tsx and app/search/[collection]/opengraph-image.tsx declare synchronous params instead of Promise<...>.",
+      "class": "behaviour"
+    },
+    {
+      "what": "Components reference Tailwind utility classes animate-carousel, animate-blink, animate-fadeIn, and animation-delay-[200ms] (components/carousel.tsx:18, components/loading-dots.tsx:3, components/layout/product-grid-items.tsx:14) that have no corresponding @keyframes definitions in app/globals.css after migrating to Tailwind CSS v4.",
+      "class": "configuration_missing"
+    },
+    {
+      "what": "README.md links twelve alternative commerce provider forks and two optional integrations (Orama, React Bricks) that are neither installed nor referenced in code, so they are excluded from externals.",
+      "class": "documentation_only"
+    }
+  ]
+}

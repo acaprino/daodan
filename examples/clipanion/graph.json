@@ -1,0 +1,386 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "clipanion",
+  "modules": [
+    {
+      "name": "clipanion",
+      "root": ".",
+      "tool": "yarn",
+      "manifest": "package.json",
+      "lockfile": "yarn.lock",
+      "languages": [
+        "typescript",
+        "javascript"
+      ],
+      "toolchains": [
+        {
+          "tool": "yarn",
+          "version": "4.4.1",
+          "declared_in": "package.json:98"
+        },
+        {
+          "tool": "node (CI)",
+          "version": "18.x, 20.x, 22.x",
+          "declared_in": ".github/workflows/nodejs.yml:16"
+        },
+        {
+          "tool": "typescript",
+          "version": "^5.3.3",
+          "declared_in": "package.json:58"
+        },
+        {
+          "tool": "rollup",
+          "version": "^2.78.0",
+          "declared_in": "package.json:54"
+        },
+        {
+          "tool": "jest",
+          "version": "^29.7.0",
+          "declared_in": "package.json:52"
+        },
+        {
+          "tool": "eslint",
+          "version": "^8.56.0",
+          "declared_in": "package.json:48"
+        },
+        {
+          "tool": "ts-node",
+          "version": "^8.10.2",
+          "declared_in": "package.json:57"
+        }
+      ],
+      "technologies": [
+        "typescript",
+        "javascript",
+        "nodejs",
+        "yarn",
+        "rollup",
+        "jest",
+        "eslint",
+        "tsnode"
+      ],
+      "libraries": [
+        "typanion",
+        "ts-jest",
+        "@rollup/plugin-typescript",
+        "@rollup/plugin-node-resolve",
+        "rollup-plugin-multi-input",
+        "@yarnpkg/core",
+        "@yarnpkg/fslib",
+        "get-stream"
+      ],
+      "runnable": false,
+      "description": "Type-safe TypeScript CLI framework and state-machine argument parser with optional Typanion validation, managed with Yarn 4 Berry Plug'n'Play and bundled via Rollup into dual ESM/CJS outputs for Node.js and browsers.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/nodejs.yml:1",
+        ".github/workflows/pages.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/nodejs.yml:10",
+        ".github/workflows/pages.yml:8"
+      ]
+    },
+    {
+      "name": "Github Pages",
+      "registry": "github.pages",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/pages.yml:31"
+      ],
+      "used_by": [
+        ".github/workflows/pages.yml:37"
+      ]
+    },
+    {
+      "name": "Algolia",
+      "registry": "algolia",
+      "type": "servizio o API",
+      "declared_in": [
+        "website/config.js:7"
+      ],
+      "used_by": [
+        "website/config.js:7"
+      ]
+    },
+    {
+      "name": "arcanis/mael.dev-docs",
+      "type": "servizio o API",
+      "url": "https://raw.githubusercontent.com/arcanis/mael.dev-docs/main/install.sh",
+      "declared_in": [
+        ".github/workflows/pages.yml:15"
+      ],
+      "used_by": [
+        ".github/workflows/pages.yml:15"
+      ]
+    }
+  ],
+  "entry_points": {
+    "library": [
+      {
+        "module": "clipanion",
+        "export": ".",
+        "symbol": "sources/advanced/index.ts",
+        "at": "sources/advanced/index.ts:1"
+      },
+      {
+        "module": "clipanion",
+        "export": ".",
+        "symbol": "sources/advanced/Cli.ts::Cli",
+        "at": "sources/advanced/Cli.ts:337"
+      },
+      {
+        "module": "clipanion",
+        "export": ".",
+        "symbol": "sources/advanced/Command.ts::Command",
+        "at": "sources/advanced/Command.ts:81"
+      },
+      {
+        "module": "clipanion",
+        "export": ".",
+        "symbol": "sources/advanced/Cli.ts::run",
+        "at": "sources/advanced/Cli.ts:259"
+      },
+      {
+        "module": "clipanion",
+        "export": ".",
+        "symbol": "sources/advanced/Cli.ts::runExit",
+        "at": "sources/advanced/Cli.ts:226"
+      },
+      {
+        "module": "clipanion",
+        "export": "./platform",
+        "symbol": "sources/platform/node.ts::getDefaultColorDepth",
+        "at": "sources/platform/node.ts:6"
+      },
+      {
+        "module": "clipanion",
+        "export": "./platform",
+        "symbol": "sources/platform/node.ts::getCaptureActivator",
+        "at": "sources/platform/node.ts:23"
+      },
+      {
+        "module": "clipanion",
+        "export": "./platform (browser)",
+        "symbol": "sources/platform/browser.ts::getDefaultColorDepth",
+        "at": "sources/platform/browser.ts:1"
+      },
+      {
+        "module": "clipanion",
+        "export": "./platform (browser)",
+        "symbol": "sources/platform/browser.ts::getCaptureActivator",
+        "at": "sources/platform/browser.ts:5"
+      }
+    ],
+    "demo": [
+      {
+        "module": "clipanion",
+        "symbol": "demos/advanced.ts::YarnAdd",
+        "at": "demos/advanced.ts:159"
+      }
+    ],
+    "test": [
+      {
+        "module": "clipanion",
+        "at": "tests/specs/core.test.ts:13",
+        "kind": "unit"
+      },
+      {
+        "module": "clipanion",
+        "at": "tests/specs/advanced.test.ts:9",
+        "kind": "unit"
+      },
+      {
+        "module": "clipanion",
+        "at": "tests/specs/run.test.ts:14",
+        "kind": "unit"
+      },
+      {
+        "module": "clipanion",
+        "at": "tests/specs/bundling.test.ts:17",
+        "kind": "integration"
+      },
+      {
+        "module": "clipanion",
+        "at": "tests/specs/e2e.test.ts:4",
+        "kind": "integration"
+      },
+      {
+        "module": "clipanion",
+        "at": "tests/specs/inference.ts:13",
+        "kind": "typecheck"
+      }
+    ],
+    "workflow": [
+      {
+        "module": "clipanion",
+        "at": ".github/workflows/nodejs.yml:3",
+        "name": "Node.js CI across Node 18.x, 20.x, and 22.x"
+      },
+      {
+        "module": "clipanion",
+        "at": ".github/workflows/pages.yml:3",
+        "name": "Build and deploy documentation site to GitHub Pages"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "at": ".github/workflows/pages.yml:15",
+      "method": "GET",
+      "url": "https://raw.githubusercontent.com/arcanis/mael.dev-docs/main/install.sh",
+      "what": "Downloads and pipes the mael.dev-docs installer script to bash inside website/ to generate website/build",
+      "to": "arcanis/mael.dev-docs",
+      "caller": ".github/workflows/pages.yml:15"
+    },
+    {
+      "at": ".github/workflows/pages.yml:37",
+      "what": "Deploys the uploaded website/build Pages artifact via actions/deploy-pages@v4",
+      "to": "Github Pages",
+      "caller": ".github/workflows/pages.yml:37"
+    }
+  ],
+  "stores": {
+    "memory/cli-registrations": {
+      "node_type": "entità",
+      "kind": "In-memory Map of registered CommandClass entries, indices, CommandBuilders, and CommandOption specs on a Cli instance",
+      "declared_in": [
+        "sources/advanced/Cli.ts:353"
+      ],
+      "writes": [
+        "sources/advanced/Cli.ts:421"
+      ],
+      "reads": [
+        "sources/advanced/Cli.ts:400",
+        "sources/advanced/Cli.ts:459",
+        "sources/advanced/Cli.ts:583",
+        "sources/advanced/Cli.ts:597",
+        "sources/advanced/Cli.ts:798"
+      ]
+    },
+    "memory/builder-commands": {
+      "node_type": "entità",
+      "kind": "In-memory array of CommandBuilder instances accumulated by CliBuilder before compiling the unified NFA state machine",
+      "declared_in": [
+        "sources/core.ts:1034"
+      ],
+      "writes": [
+        "sources/core.ts:1060"
+      ],
+      "reads": [
+        "sources/core.ts:1048",
+        "sources/core.ts:1069"
+      ]
+    },
+    "memory/capture-storage": {
+      "node_type": "entità",
+      "kind": "Module-scoped AsyncLocalStorage<BaseContext> singleton lazily instantiated to redirect process.stdout and process.stderr writes per command context",
+      "declared_in": [
+        "sources/platform/node.ts:21"
+      ],
+      "writes": [
+        "sources/platform/node.ts:30"
+      ],
+      "reads": [
+        "sources/platform/node.ts:24",
+        "sources/platform/node.ts:34",
+        "sources/platform/node.ts:43",
+        "sources/platform/node.ts:52"
+      ]
+    },
+    "lib_dist": {
+      "node_type": "filesystem",
+      "kind": "Gitignored lib/ build directory containing Rollup-emitted ESM (.mjs), CommonJS (.js), and TypeScript declaration (.d.ts) files during prepack",
+      "declared_in": [
+        "rollup.config.js:14",
+        "package.json:95"
+      ],
+      "writes": [
+        "rollup.config.js:14",
+        "rollup.config.js:19",
+        "package.json:61"
+      ],
+      "reads": [
+        "package.json:68",
+        "package.json:69",
+        "tests/specs/bundling.test.ts:9",
+        "tests/specs/e2e.test.ts:9"
+      ]
+    }
+  },
+  "config": [
+    {
+      "name": "Yarn 4 Berry release path and default Plug'n'Play configuration",
+      "at": ".yarnrc.yml:1"
+    },
+    {
+      "name": "Base TypeScript strict configuration (bundler resolution, noEmit)",
+      "at": "tsconfig.json:1"
+    },
+    {
+      "name": "Distribution TypeScript build configuration (sources -> lib)",
+      "at": "tsconfig.dist.json:1"
+    },
+    {
+      "name": "Rollup dual ESM/CJS multi-input module build",
+      "at": "rollup.config.js:10"
+    },
+    {
+      "name": "Jest ts-jest Node test runner configuration",
+      "at": "jest.config.js:2"
+    },
+    {
+      "name": "ESLint configuration extending @yarnpkg",
+      "at": ".eslintrc.js:1"
+    },
+    {
+      "name": "Documentation website metadata, sidebar, and public Algolia DocSearch key",
+      "at": "website/config.js:3"
+    },
+    {
+      "key": "DEBUG_CLI",
+      "declared_in": [
+        "sources/constants.ts:21"
+      ],
+      "reads": [
+        "sources/constants.ts:21"
+      ]
+    },
+    {
+      "key": "FORCE_COLOR",
+      "declared_in": [
+        "sources/platform/node.ts:10",
+        "sources/platform/node.ts:12"
+      ],
+      "reads": [
+        "sources/platform/node.ts:10",
+        "sources/platform/node.ts:12"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_http_routes",
+      "what": "routes is empty because Clipanion is a TypeScript CLI framework library with no HTTP server or web routes."
+    },
+    {
+      "class": "workspaces_without_member_manifest",
+      "what": "package.json:27 declares \"workspaces\": [\"website\"], but website/ contains no package.json (only website/config.js and website/docs/**/*.md) and yarn.lock contains only clipanion@workspace:."
+    },
+    {
+      "class": "gitignored_build_outputs",
+      "what": "package.json publishConfig points to lib/advanced/index* and lib/platform/* artifacts generated only during prepack (rollup -c) and removed by postpack (rm -rf lib), with /lib ignored in .gitignore:1."
+    }
+  ]
+}

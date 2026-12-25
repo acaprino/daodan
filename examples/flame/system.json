@@ -1,0 +1,1465 @@
+{
+  "case": "flame",
+  "root": "flame-3e03c251-git",
+  "scope": "sistema",
+  "commit": "3e03c25138df4321143c4fbd1a99468ff375ebb2",
+  "made": "2026-12-25",
+  "nodes": [
+    {
+      "name": "Flame",
+      "type": "altro",
+      "members": [
+        "."
+      ],
+      "what": "Self-hosted startpage system comprising an Express/SQLite backend API with WebSocket weather streaming and Docker/Kubernetes app discovery, a React/Redux/TypeScript SPA frontend, an HTML bookmarks importer script, and Docker/Skaffold/Kubernetes deployment configuration.",
+      "proof": [
+        {
+          "at": "package.json:2",
+          "has": "\"name\": \"flame\""
+        },
+        {
+          "at": "server.js:29",
+          "has": "const server = http.createServer();"
+        }
+      ]
+    },
+    {
+      "name": "Web app",
+      "type": "applicazione",
+      "inside": "Flame",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "client/src",
+        "client/public",
+        "client/tsconfig.json",
+        "client/package.json",
+        "store:localstorage/token",
+        "store:localstorage/theme",
+        "store:localstorage/ui-config"
+      ],
+      "what": "React 17, Redux, and TypeScript single-page application built with Create React App providing the startpage grid, integrated search bar, live weather widget, apps/bookmarks CRUD tables with drag-and-drop reordering, and authenticated settings panels.",
+      "proof": [
+        {
+          "at": "client/src/index.tsx:10",
+          "has": "ReactDOM.render("
+        },
+        {
+          "at": "client/src/App.tsx:80",
+          "has": "<BrowserRouter>"
+        }
+      ]
+    },
+    {
+      "name": "Backend API",
+      "type": "servizio o API",
+      "inside": "Flame",
+      "members": [
+        "server.js",
+        "api.js",
+        "routes",
+        "controllers",
+        "middleware",
+        "utils/ErrorResponse.js",
+        "utils/File.js",
+        "utils/Logger.js",
+        "utils/checkFileExists.js",
+        "utils/loadConfig.js",
+        "utils/signToken.js",
+        "utils/init"
+      ],
+      "what": "Express HTTP server listening on PORT (default 5005) exposing REST endpoints under /api/* with password-based JWT authentication (Authorization-Flame), Multer icon uploads, static SPA hosting, startup initialization, and Docker/Kubernetes container app discovery.",
+      "proof": [
+        {
+          "at": "api.js:5",
+          "has": "const api = express();"
+        },
+        {
+          "at": "server.js:36",
+          "has": "server.listen(PORT, () => {"
+        }
+      ]
+    },
+    {
+      "name": "Weather scheduler",
+      "type": "lavoro a orario",
+      "inside": "Flame",
+      "members": [
+        "utils/jobs.js",
+        "utils/getExternalWeather.js",
+        "utils/clearWeatherData.js"
+      ],
+      "what": "node-schedule background jobs polling WeatherAPI every 15 minutes when WEATHER_API_KEY is configured, saving readings to SQLite, pushing updates to the WebSocket broadcaster, and pruning stale weather rows every 4 hours.",
+      "proof": [
+        {
+          "at": "utils/jobs.js:14",
+          "has": "const weatherJob = schedule.scheduleJob("
+        },
+        {
+          "at": "utils/jobs.js:31",
+          "has": "const weatherCleanerJob = schedule.scheduleJob("
+        }
+      ]
+    },
+    {
+      "name": "Weather WebSocket",
+      "type": "servizio o API",
+      "inside": "Flame",
+      "members": [
+        "Socket.js",
+        "Sockets.js"
+      ],
+      "what": "ws WebSocket server attached to the main HTTP server and registered as 'weather' in the Sockets registry to broadcast fresh weather JSON snapshots to connected browser widgets.",
+      "proof": [
+        {
+          "at": "Socket.js:7",
+          "has": "this.webSocketServer = new WebSocket.Server({ server })"
+        },
+        {
+          "at": "server.js:34",
+          "has": "Sockets.registerSocket('weather', weatherSocket);"
+        }
+      ]
+    },
+    {
+      "name": "SQLite database",
+      "type": "database",
+      "inside": "Flame",
+      "on": [
+        "SQLite"
+      ],
+      "members": [
+        "db",
+        "models",
+        "store:database/apps",
+        "store:database/categories",
+        "store:database/bookmarks",
+        "store:database/weather",
+        "store:database/SequelizeMeta"
+      ],
+      "what": "Sequelize ORM data layer backed by ./data/db.sqlite with automatic startup backups, Umzug schema migrations, and relational tables for apps, categories, bookmarks, weather, and migration metadata.",
+      "proof": [
+        {
+          "at": "db/index.js:10",
+          "has": "const sequelize = new Sequelize({"
+        },
+        {
+          "at": "db/index.js:16",
+          "has": "const umzug = new Umzug({"
+        }
+      ]
+    },
+    {
+      "name": "Data files store",
+      "type": "filesystem",
+      "inside": "Flame",
+      "members": [
+        "store:files/config",
+        "store:files/themes",
+        "store:files/custom-queries",
+        "store:files/custom-css",
+        "store:files/uploads",
+        "store:files/jwt-secret",
+        "store:files/db-backups"
+      ],
+      "what": "Persistent runtime directory (data/ and public/) holding config.json, themes.json, customQueries.json, custom flame.css, uploaded icons (data/uploads/), auto-generated JWT secret (data/.secret), and SQLite version backups (data/db_backups/).",
+      "proof": [
+        {
+          "at": "utils/loadConfig.js:6",
+          "has": "const configExists = await checkFileExists('data/config.json');"
+        },
+        {
+          "at": "utils/init/initSecret.js:8",
+          "has": "const secretLocation = 'data/.secret';"
+        }
+      ]
+    },
+    {
+      "name": "HTML bookmarks importer",
+      "type": "altro",
+      "inside": "Flame",
+      "members": [
+        ".dev/bookmarks_importer.py"
+      ],
+      "what": "Standalone experimental Python 3 CLI script that parses exported Firefox/Chrome HTML bookmarks with BeautifulSoup, decodes base64 favicons to PNG files in data/uploads/, and inserts categories and bookmarks directly into data/db.sqlite.",
+      "proof": [
+        {
+          "at": ".dev/bookmarks_importer.py:21",
+          "has": "parser = argparse.ArgumentParser()"
+        },
+        {
+          "at": ".dev/bookmarks_importer.py:121",
+          "has": "con       = sqlite3.connect(data_path + 'db.sqlite')"
+        }
+      ]
+    },
+    {
+      "name": "Container and Kubernetes config",
+      "type": "altro",
+      "inside": "Flame",
+      "members": [
+        ".docker",
+        "skaffold.yaml",
+        "k8s",
+        ".dockerignore",
+        ".dev/build_dev.sh",
+        ".dev/build_latest.sh",
+        ".dev/build_multiarch.sh"
+      ],
+      "what": "Multi-stage amd64/multiarch and dev Dockerfiles, Docker Compose definition, release image build/push shell scripts, Skaffold pipeline (dev, shokohsc, prod profiles with Kaniko), and Kustomize Kubernetes base and shokohsc overlay manifests.",
+      "proof": [
+        {
+          "at": ".docker/Dockerfile:1",
+          "has": "FROM node:20-alpine as builder"
+        },
+        {
+          "at": "skaffold.yaml:1",
+          "has": "apiVersion: skaffold/v2beta20"
+        },
+        {
+          "at": "k8s/base/kustomization.yaml:1",
+          "has": "apiVersion: kustomize.config.k8s.io/v1beta1"
+        }
+      ]
+    },
+    {
+      "name": "User",
+      "type": "attore",
+      "position": "external",
+      "what": "Self-hosted startpage visitor or authenticated administrator browsing pinned apps/bookmarks, searching, editing content and settings, or running the bookmarks importer.",
+      "evidence": [
+        "client/src/App.tsx:80",
+        "client/src/components/Settings/AppDetails/AuthForm/AuthForm.tsx:52"
+      ],
+      "proof": [
+        {
+          "at": "client/src/components/Home/Home.tsx:110",
+          "has": "Welcome to Flame! Go to <Link to=\"/settings/app\">/settings</Link>,"
+        }
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "what": "Web browser hosting the React single-page application, localStorage persistence, WebSocket client connection, and external search redirects.",
+      "evidence": [
+        "client/public/index.html:1",
+        "client/src/index.tsx:16"
+      ],
+      "proof": [
+        {
+          "at": "client/public/index.html:60",
+          "has": "<div id=\"root\"></div>"
+        }
+      ]
+    },
+    {
+      "name": "SQLite",
+      "type": "database",
+      "position": "external",
+      "registry": "sqlite",
+      "what": "Embedded SQLite relational database engine storing apps, categories, bookmarks, weather snapshots, and migration metadata in data/db.sqlite.",
+      "family": "provider",
+      "role": "Embedded SQL database engine storing Flame tables and migration state in ./data/db.sqlite.",
+      "mode": "local file via sequelize and sqlite3 driver (and Python sqlite3 in bookmarks_importer.py)",
+      "evidence": [
+        "db/index.js:11",
+        "package.json:31"
+      ],
+      "proof": [
+        {
+          "at": "db/index.js:11",
+          "has": "dialect: 'sqlite',"
+        },
+        {
+          "at": "db/index.js:12",
+          "has": "storage: './data/db.sqlite',"
+        }
+      ]
+    },
+    {
+      "name": "WeatherAPI",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "External WeatherAPI HTTP service supplying current weather conditions, temperature, cloud coverage, humidity, and wind metrics.",
+      "family": "provider",
+      "role": "External HTTP weather API queried for current temperature, cloud coverage, humidity, wind, and condition codes.",
+      "mode": "HTTP GET via axios to api.weatherapi.com/v1/current.json authenticated by WEATHER_API_KEY query parameter",
+      "evidence": [
+        "utils/getExternalWeather.js:11",
+        "README.md:162"
+      ],
+      "proof": [
+        {
+          "at": "utils/getExternalWeather.js:11",
+          "has": "`http://api.weatherapi.com/v1/current.json?key=${secret}&q=${lat},${long}`"
+        }
+      ]
+    },
+    {
+      "name": "Docker Engine",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "docker",
+      "what": "Local or remote Docker daemon inspected over /var/run/docker.sock or TCP to auto-discover labeled containers as Flame apps.",
+      "family": "piattaforma di integrazione",
+      "role": "Host or remote Docker daemon queried for running containers carrying flame.* or Traefik labels to auto-register and pin applications.",
+      "mode": "HTTP GET /containers/json via axios over /var/run/docker.sock or configured TCP dockerHost",
+      "evidence": [
+        "controllers/apps/docker/useDocker.js:21",
+        "controllers/apps/docker/useDocker.js:23"
+      ],
+      "proof": [
+        {
+          "at": "controllers/apps/docker/useDocker.js:21",
+          "has": "`http://${host}/containers/json?{\"status\":[\"running\"]}`,"
+        },
+        {
+          "at": "controllers/apps/docker/useDocker.js:23",
+          "has": "socketPath: '/var/run/docker.sock',"
+        }
+      ]
+    },
+    {
+      "name": "Kubernetes API",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "kubernetes",
+      "what": "In-cluster Kubernetes NetworkingV1 API queried across namespaces for Ingress resources annotated with flame.pawelmalak/*.",
+      "family": "piattaforma di integrazione",
+      "role": "In-cluster Kubernetes NetworkingV1 API queried for Ingress resources annotated with flame.pawelmalak/* to auto-register applications.",
+      "mode": "HTTPS REST via @kubernetes/client-node loadFromCluster() and listIngressForAllNamespaces()",
+      "evidence": [
+        "controllers/apps/docker/useKubernetes.js:14",
+        "k8s/base/rbac.yaml:12"
+      ],
+      "proof": [
+        {
+          "at": "controllers/apps/docker/useKubernetes.js:14",
+          "has": "kc.loadFromCluster();"
+        },
+        {
+          "at": "controllers/apps/docker/useKubernetes.js:16",
+          "has": "await k8sNetworkingV1Api.listIngressForAllNamespaces().then((res) => {"
+        }
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "what": "GitHub raw content endpoint polled by the React SPA to check whether a newer Flame release is available.",
+      "family": "provider",
+      "role": "Remote source repository polled from the browser SPA to compare REACT_APP_VERSION against master/client/.env for update notifications.",
+      "mode": "HTTPS GET via axios to raw.githubusercontent.com/pawelmalak/flame/master/client/.env",
+      "evidence": [
+        "client/src/utility/checkVersion.ts:8"
+      ],
+      "proof": [
+        {
+          "at": "client/src/utility/checkVersion.ts:8",
+          "has": "'https://raw.githubusercontent.com/pawelmalak/flame/master/client/.env'"
+        }
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "docker-hub",
+      "what": "Public Docker Hub container registry hosting published pawelmalak/flame release images and Skaffold/Kaniko dev builds.",
+      "family": "provider",
+      "role": "Container image registry storing published pawelmalak/flame release images and Skaffold/Kaniko shokohsc/flame development builds.",
+      "mode": "docker push, docker buildx --push, and Skaffold Kaniko remote cache/push",
+      "evidence": [
+        ".dev/build_latest.sh:2",
+        ".dev/build_multiarch.sh:6",
+        "skaffold.yaml:7"
+      ],
+      "proof": [
+        {
+          "at": ".dev/build_latest.sh:2",
+          "has": "&& docker push pawelmalak/flame && docker push \"pawelmalak/flame:$1\""
+        },
+        {
+          "at": "skaffold.yaml:7",
+          "has": "- image: shokohsc/flame"
+        }
+      ]
+    },
+    {
+      "name": "Search providers",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Built-in and custom external web search engines opened in the browser from the Flame search bar.",
+      "family": "piattaforma di integrazione",
+      "role": "Built-in web search engines (Google, DuckDuckGo, Wikipedia, YouTube, Reddit, IMDb, TMDB, Spotify, Deezer, Tidal, Disroot) and user-configured templates opened when submitting prefixed or fallback queries.",
+      "mode": "Browser redirect via redirectUrl() using search query template prefixes",
+      "evidence": [
+        "client/src/utility/searchQueries.json:4",
+        "client/src/components/SearchBar/SearchBar.tsx:113"
+      ],
+      "proof": [
+        {
+          "at": "client/src/components/SearchBar/SearchBar.tsx:113",
+          "has": "const url = `${primarySearch.template}${encodedURL}`;"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Password login and JWT session",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "User",
+        "Web app",
+        "Backend API",
+        "Data files store"
+      ],
+      "entries": [
+        {
+          "node": "User",
+          "kind": "controllo dell'interfaccia",
+          "what": "Submits password and session duration in AuthForm on /settings/app"
+        },
+        {
+          "node": "Web app",
+          "kind": "avvio di un processo",
+          "what": "Revalidates stored localStorage.token on app startup via autoLogin()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Web app",
+          "what": "Stores signed JWT in localStorage.token, enables protected settings tabs, and reloads apps and categories with Authorization-Flame header"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "submit-password",
+          "from": "User",
+          "to": "Web app",
+          "data": "Password and session duration (1h–1y)",
+          "kind": "attiva",
+          "cite": "client/src/components/Settings/AppDetails/AuthForm/AuthForm.tsx:52",
+          "has": "<form onSubmit={formHandler}>",
+          "next": [
+            {
+              "to": "post-login",
+              "cite": "client/src/components/Settings/AppDetails/AuthForm/AuthForm.tsx:42",
+              "has": "login(formData);"
+            }
+          ]
+        },
+        {
+          "id": "post-login",
+          "from": "Web app",
+          "to": "Backend API",
+          "data": "POST /api/auth with password and duration",
+          "kind": "chiama",
+          "cite": "client/src/store/action-creators/auth.ts:17",
+          "has": "const res = await axios.post<ApiResponse<{ token: string }>>(",
+          "next": [
+            {
+              "to": "sign-jwt",
+              "when": "password matches process.env.PASSWORD",
+              "cite": "controllers/auth/login.js:11",
+              "has": "const isMatch = process.env.PASSWORD == password;"
+            }
+          ]
+        },
+        {
+          "id": "load-jwt-secret",
+          "from": "Data files store",
+          "to": "Backend API",
+          "data": "Persisted JWT HMAC signing secret (data/.secret) loaded into process.env.SECRET at startup",
+          "kind": "legge",
+          "cite": "utils/init/initSecret.js:17",
+          "has": "const storedSecret = fs.readFileSync(secretFullPath, 'utf-8').trim();",
+          "next": [
+            {
+              "to": "sign-jwt",
+              "cite": "utils/signToken.js:4",
+              "has": "const token = jwt.sign({ app: 'flame' }, process.env.SECRET, { expiresIn });"
+            }
+          ]
+        },
+        {
+          "id": "sign-jwt",
+          "from": "Backend API",
+          "to": "Web app",
+          "data": "Signed JWT token in JSON response",
+          "kind": "trasferisce",
+          "cite": "controllers/auth/login.js:19",
+          "has": "res.status(200).json({",
+          "next": [
+            {
+              "to": "store-token",
+              "cite": "client/src/store/action-creators/auth.ts:22",
+              "has": "localStorage.setItem('token', res.data.data.token);"
+            }
+          ]
+        },
+        {
+          "id": "store-token",
+          "from": "Web app",
+          "to": "Web app",
+          "data": "Persists JWT in localStorage.token and sets Redux auth state",
+          "kind": "trasforma",
+          "cite": "client/src/store/action-creators/auth.ts:22",
+          "has": "localStorage.setItem('token', res.data.data.token);",
+          "next": []
+        },
+        {
+          "id": "validate-token",
+          "from": "Web app",
+          "to": "Backend API",
+          "data": "POST /api/auth/validate with stored localStorage.token",
+          "kind": "chiama",
+          "cite": "client/src/store/action-creators/auth.ts:51",
+          "has": "await axios.post<ApiResponse<{ token: { isValid: boolean } }>>(",
+          "next": [
+            {
+              "to": "confirm-session",
+              "when": "jwt.verify succeeds with process.env.SECRET",
+              "cite": "controllers/auth/validate.js:10",
+              "has": "jwt.verify(req.body.token, process.env.SECRET);"
+            }
+          ]
+        },
+        {
+          "id": "confirm-session",
+          "from": "Backend API",
+          "to": "Web app",
+          "data": "Token validity confirmation (isValid: true)",
+          "kind": "trasferisce",
+          "cite": "controllers/auth/validate.js:12",
+          "has": "res.status(200).json({",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Browse startpage, search, and manage apps and bookmarks",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati",
+        "ui_ux"
+      ],
+      "nodes": [
+        "User",
+        "Web app",
+        "Backend API",
+        "SQLite database",
+        "Data files store",
+        "Search providers"
+      ],
+      "entries": [
+        {
+          "node": "User",
+          "kind": "controllo dell'interfaccia",
+          "what": "Opens the startpage, edits apps or bookmarks, or enters a query in the search bar"
+        }
+      ],
+      "effects": [
+        {
+          "node": "SQLite database",
+          "what": "Reads or persists apps, categories, bookmarks, and display order"
+        },
+        {
+          "node": "Data files store",
+          "what": "Stores uploaded custom icon files in data/uploads/"
+        },
+        {
+          "node": "Search providers",
+          "what": "Redirects the browser to the selected external search engine"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "open-home",
+          "from": "User",
+          "to": "Web app",
+          "data": "Navigates to startpage, /applications, or /bookmarks, or submits search bar",
+          "kind": "attiva",
+          "cite": "client/src/components/Home/Home.tsx:50",
+          "has": "getApps();",
+          "next": [
+            {
+              "to": "fetch-catalog",
+              "cite": "client/src/components/Home/Home.tsx:50",
+              "has": "getApps();"
+            },
+            {
+              "to": "mutate-item",
+              "when": "authenticated user creates, updates, reorders, or deletes an app, category, or bookmark",
+              "cite": "client/src/components/Apps/AppForm/AppForm.tsx:86",
+              "has": "addApp(data);"
+            },
+            {
+              "to": "redirect-search",
+              "when": "user submits a non-local or fallback web search query",
+              "cite": "client/src/components/SearchBar/SearchBar.tsx:114",
+              "has": "redirectUrl(url, sameTab);"
+            }
+          ]
+        },
+        {
+          "id": "fetch-catalog",
+          "from": "Web app",
+          "to": "Backend API",
+          "data": "GET /api/apps and GET /api/categories with optional Authorization-Flame header",
+          "kind": "chiama",
+          "cite": "client/src/store/action-creators/app.ts:25",
+          "has": "const res = await axios.get<ApiResponse<App[]>>('/api/apps', {",
+          "next": [
+            {
+              "to": "read-order-config",
+              "cite": "controllers/apps/getAllApps.js:16",
+              "has": "} = await loadConfig();"
+            },
+            {
+              "to": "query-items",
+              "cite": "controllers/apps/getAllApps.js:36",
+              "has": "apps = await App.findAll({"
+            }
+          ]
+        },
+        {
+          "id": "read-order-config",
+          "from": "Data files store",
+          "to": "Backend API",
+          "data": "Ordering and pin preferences from data/config.json",
+          "kind": "legge",
+          "cite": "utils/loadConfig.js:12",
+          "has": "const config = await readFile('data/config.json', 'utf-8');",
+          "next": [
+            {
+              "to": "query-items",
+              "cite": "controllers/apps/getAllApps.js:36",
+              "has": "apps = await App.findAll({"
+            }
+          ]
+        },
+        {
+          "id": "query-items",
+          "from": "SQLite database",
+          "to": "Backend API",
+          "data": "Apps, categories, and bookmarks filtered by isPublic when unauthenticated",
+          "kind": "legge",
+          "cite": "controllers/apps/getAllApps.js:36",
+          "has": "apps = await App.findAll({",
+          "next": [
+            {
+              "to": "return-catalog",
+              "cite": "controllers/apps/getAllApps.js:49",
+              "has": "res.status(200).json({"
+            }
+          ]
+        },
+        {
+          "id": "return-catalog",
+          "from": "Backend API",
+          "to": "Web app",
+          "data": "JSON list of apps, categories, and bookmarks",
+          "kind": "trasferisce",
+          "cite": "controllers/apps/getAllApps.js:49",
+          "has": "res.status(200).json({",
+          "next": []
+        },
+        {
+          "id": "mutate-item",
+          "from": "Web app",
+          "to": "Backend API",
+          "data": "Authenticated POST/PUT/DELETE to /api/apps, /api/categories, or /api/bookmarks with optional multipart icon",
+          "kind": "chiama",
+          "cite": "client/src/store/action-creators/app.ts:76",
+          "has": "const res = await axios.post<ApiResponse<App>>('/api/apps', formData, {",
+          "next": [
+            {
+              "to": "save-upload",
+              "when": "request includes a custom icon file",
+              "cite": "controllers/apps/createApp.js:17",
+              "has": "if (req.file) {"
+            },
+            {
+              "to": "write-item",
+              "cite": "controllers/apps/createApp.js:21",
+              "has": "const app = await App.create({"
+            }
+          ]
+        },
+        {
+          "id": "save-upload",
+          "from": "Backend API",
+          "to": "Data files store",
+          "data": "Uploaded icon image written by Multer to data/uploads/",
+          "kind": "scrive",
+          "cite": "middleware/multer.js:10",
+          "has": "cb(null, './data/uploads');",
+          "next": [
+            {
+              "to": "write-item",
+              "cite": "controllers/apps/createApp.js:21",
+              "has": "const app = await App.create({"
+            }
+          ]
+        },
+        {
+          "id": "write-item",
+          "from": "Backend API",
+          "to": "SQLite database",
+          "data": "Creates, updates, reorders, or deletes rows in apps, categories, or bookmarks",
+          "kind": "scrive",
+          "cite": "controllers/apps/createApp.js:21",
+          "has": "const app = await App.create({",
+          "next": []
+        },
+        {
+          "id": "redirect-search",
+          "from": "Web app",
+          "to": "Search providers",
+          "data": "Encoded search query URL opened in browser tab",
+          "kind": "chiama",
+          "cite": "client/src/components/SearchBar/SearchBar.tsx:114",
+          "has": "redirectUrl(url, sameTab);",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Customize settings, themes, CSS, and search queries",
+      "area": "amministrazione",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "User",
+        "Web app",
+        "Backend API",
+        "Data files store"
+      ],
+      "entries": [
+        {
+          "node": "User",
+          "kind": "controllo dell'interfaccia",
+          "what": "Submits configuration, custom CSS, theme, or custom search query changes under /settings/*"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Data files store",
+          "what": "Persists updated config.json, flame.css, themes.json, and customQueries.json"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "edit-settings",
+          "from": "User",
+          "to": "Web app",
+          "data": "Settings form values, custom CSS text, theme colors, or query prefix template",
+          "kind": "attiva",
+          "cite": "client/src/components/Settings/GeneralSettings/GeneralSettings.tsx:53",
+          "has": "await updateConfig(formData);",
+          "next": [
+            {
+              "to": "put-config",
+              "when": "updating general, interface, weather, or Docker/Kubernetes settings",
+              "cite": "client/src/components/Settings/GeneralSettings/GeneralSettings.tsx:53",
+              "has": "await updateConfig(formData);"
+            },
+            {
+              "to": "put-css",
+              "when": "saving custom stylesheet",
+              "cite": "client/src/components/Settings/StyleSettings/StyleSettings.tsx:38",
+              "has": "'/api/config/0/css',"
+            },
+            {
+              "to": "mutate-themes-queries",
+              "when": "adding, updating, or deleting custom themes or search providers",
+              "cite": "client/src/store/action-creators/theme.ts:49",
+              "has": "const res = await axios.post<ApiResponse<Theme>>('/api/themes', theme, {"
+            }
+          ]
+        },
+        {
+          "id": "put-config",
+          "from": "Web app",
+          "to": "Backend API",
+          "data": "PUT /api/config with updated settings payload",
+          "kind": "chiama",
+          "cite": "client/src/store/action-creators/config.ts:50",
+          "has": "const res = await axios.put<ApiResponse<Config>>(",
+          "next": [
+            {
+              "to": "write-config",
+              "cite": "controllers/config/updateConfig.js:16",
+              "has": "await writeFile('data/config.json', JSON.stringify(newConfig));"
+            }
+          ]
+        },
+        {
+          "id": "write-config",
+          "from": "Backend API",
+          "to": "Data files store",
+          "data": "Merged JSON settings written to data/config.json",
+          "kind": "scrive",
+          "cite": "controllers/config/updateConfig.js:16",
+          "has": "await writeFile('data/config.json', JSON.stringify(newConfig));",
+          "next": []
+        },
+        {
+          "id": "put-css",
+          "from": "Web app",
+          "to": "Backend API",
+          "data": "PUT /api/config/0/css with custom CSS string",
+          "kind": "chiama",
+          "cite": "client/src/components/Settings/StyleSettings/StyleSettings.tsx:37",
+          "has": ".put<ApiResponse<{}>>(",
+          "next": [
+            {
+              "to": "write-css",
+              "cite": "controllers/config/updateCSS.js:11",
+              "has": "file.write(req.body.styles, false);"
+            }
+          ]
+        },
+        {
+          "id": "write-css",
+          "from": "Backend API",
+          "to": "Data files store",
+          "data": "Custom CSS written to public/flame.css and copied to data/flame.css",
+          "kind": "scrive",
+          "cite": "controllers/config/updateCSS.js:14",
+          "has": "fs.copyFileSync(",
+          "next": []
+        },
+        {
+          "id": "mutate-themes-queries",
+          "from": "Web app",
+          "to": "Backend API",
+          "data": "POST/PUT/DELETE /api/themes or /api/queries with Authorization-Flame header",
+          "kind": "chiama",
+          "cite": "client/src/store/action-creators/config.ts:97",
+          "has": "const res = await axios.post<ApiResponse<Query>>('/api/queries', query, {",
+          "next": [
+            {
+              "to": "write-themes-queries",
+              "cite": "controllers/themes/addTheme.js:20",
+              "has": "file.write(content, true);"
+            }
+          ]
+        },
+        {
+          "id": "write-themes-queries",
+          "from": "Backend API",
+          "to": "Data files store",
+          "data": "Updated data/themes.json or data/customQueries.json",
+          "kind": "scrive",
+          "cite": "controllers/queries/addQuery.js:20",
+          "has": "file.write(content, true);",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Import HTML bookmarks into SQLite",
+      "area": "dati dell'utente",
+      "types": [
+        "operativo",
+        "dati"
+      ],
+      "nodes": [
+        "User",
+        "HTML bookmarks importer",
+        "Data files store",
+        "SQLite database"
+      ],
+      "entries": [
+        {
+          "node": "User",
+          "kind": "comando",
+          "what": "Runs python3 .dev/bookmarks_importer.py --bookmarks <file> --data <data-dir>"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Data files store",
+          "what": "Writes decoded PNG bookmark favicons into data/uploads/"
+        },
+        {
+          "node": "SQLite database",
+          "what": "Inserts imported categories and bookmarks directly into data/db.sqlite"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "run-importer",
+          "from": "User",
+          "to": "HTML bookmarks importer",
+          "data": "CLI paths to exported bookmarks.html and Flame data folder",
+          "kind": "attiva",
+          "cite": ".dev/bookmarks_importer.py:24",
+          "has": "args = parser.parse_args()",
+          "next": [
+            {
+              "to": "save-favicon",
+              "when": "bookmark link includes a base64 icon attribute",
+              "cite": ".dev/bookmarks_importer.py:98",
+              "has": "if icon != None:"
+            },
+            {
+              "to": "insert-bookmarks",
+              "cite": ".dev/bookmarks_importer.py:100",
+              "has": "cat_id = AddFlameCategory(folder_name)"
+            }
+          ]
+        },
+        {
+          "id": "save-favicon",
+          "from": "HTML bookmarks importer",
+          "to": "Data files store",
+          "data": "Decoded base64 icon image saved as PNG in data/uploads/",
+          "kind": "scrive",
+          "cite": ".dev/bookmarks_importer.py:61",
+          "has": "img.save(image_path, \"PNG\")",
+          "next": [
+            {
+              "to": "insert-bookmarks",
+              "cite": ".dev/bookmarks_importer.py:101",
+              "has": "AddFlameBookmark(website_name, url, cat_id, icon_name)"
+            }
+          ]
+        },
+        {
+          "id": "insert-bookmarks",
+          "from": "HTML bookmarks importer",
+          "to": "SQLite database",
+          "data": "INSERT OR IGNORE rows into categories and bookmarks tables",
+          "kind": "scrive",
+          "cite": ".dev/bookmarks_importer.py:134",
+          "has": "insert_sql = \"INSERT OR IGNORE INTO categories(name, isPinned, createdAt, updatedAt) VALUES (?, ?, ?, ?);\"",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Discover apps from Docker and Kubernetes",
+      "area": "integrazioni esterne",
+      "types": [
+        "tecnico",
+        "operativo"
+      ],
+      "nodes": [
+        "Web app",
+        "Backend API",
+        "Data files store",
+        "Docker Engine",
+        "Kubernetes API",
+        "SQLite database"
+      ],
+      "entries": [
+        {
+          "node": "Web app",
+          "kind": "rotta",
+          "what": "Requests GET /api/apps, triggering container/ingress sync when enabled in config"
+        }
+      ],
+      "effects": [
+        {
+          "node": "SQLite database",
+          "what": "Creates, updates, pins, or unpins discovered applications in the apps table"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "request-apps",
+          "from": "Web app",
+          "to": "Backend API",
+          "data": "GET /api/apps request",
+          "kind": "chiama",
+          "cite": "client/src/store/action-creators/app.ts:25",
+          "has": "const res = await axios.get<ApiResponse<App[]>>('/api/apps', {",
+          "next": [
+            {
+              "to": "read-discovery-flags",
+              "cite": "controllers/apps/getAllApps.js:16",
+              "has": "} = await loadConfig();"
+            }
+          ]
+        },
+        {
+          "id": "read-discovery-flags",
+          "from": "Data files store",
+          "to": "Backend API",
+          "data": "dockerApps, dockerHost, kubernetesApps, and unpinStoppedApps flags from data/config.json",
+          "kind": "legge",
+          "cite": "controllers/apps/getAllApps.js:16",
+          "has": "} = await loadConfig();",
+          "next": [
+            {
+              "to": "query-docker",
+              "when": "dockerApps is enabled",
+              "cite": "controllers/apps/getAllApps.js:20",
+              "has": "if (useDockerAPI) {"
+            },
+            {
+              "to": "query-k8s",
+              "when": "kubernetesApps is enabled",
+              "cite": "controllers/apps/getAllApps.js:24",
+              "has": "if (useKubernetesAPI) {"
+            }
+          ]
+        },
+        {
+          "id": "query-docker",
+          "from": "Backend API",
+          "to": "Docker Engine",
+          "data": "GET /containers/json?{\"status\":[\"running\"]} via /var/run/docker.sock or configured TCP dockerHost",
+          "kind": "chiama",
+          "cite": "controllers/apps/docker/useDocker.js:20",
+          "has": "let { data } = await axios.get(",
+          "next": [
+            {
+              "to": "upsert-discovered-apps",
+              "when": "running containers with flame.* or Traefik labels are returned",
+              "cite": "controllers/apps/docker/useDocker.js:40",
+              "has": "if (containers) {"
+            }
+          ]
+        },
+        {
+          "id": "query-k8s",
+          "from": "Backend API",
+          "to": "Kubernetes API",
+          "data": "NetworkingV1Api listIngressForAllNamespaces() using in-cluster service account",
+          "kind": "chiama",
+          "cite": "controllers/apps/docker/useKubernetes.js:16",
+          "has": "await k8sNetworkingV1Api.listIngressForAllNamespaces().then((res) => {",
+          "next": [
+            {
+              "to": "upsert-discovered-apps",
+              "when": "Ingress resources with flame.pawelmalak/* annotations are returned",
+              "cite": "controllers/apps/docker/useKubernetes.js:23",
+              "has": "if (ingresses) {"
+            }
+          ]
+        },
+        {
+          "id": "upsert-discovered-apps",
+          "from": "Backend API",
+          "to": "SQLite database",
+          "data": "Upserts and pins/unpins discovered container and Ingress apps in apps table",
+          "kind": "scrive",
+          "cite": "controllers/apps/docker/useDocker.js:139",
+          "has": "await App.create({",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Check for newer Flame releases on GitHub",
+      "area": "integrazioni esterne",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Web app",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Web app",
+          "kind": "avvio di un processo",
+          "what": "Runs checkVersion() on SPA mount and when clicking Check for updates on /settings/app"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Web app",
+          "what": "Dispatches an update-available toast linking to CHANGELOG.md when remote version differs from REACT_APP_VERSION"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "fetch-remote-version",
+          "from": "Web app",
+          "to": "GitHub",
+          "data": "GET raw.githubusercontent.com/pawelmalak/flame/master/client/.env",
+          "kind": "chiama",
+          "cite": "client/src/utility/checkVersion.ts:7",
+          "has": "const res = await axios.get<string>(",
+          "next": [
+            {
+              "to": "notify-version",
+              "when": "remote version differs from process.env.REACT_APP_VERSION or manual check requested",
+              "cite": "client/src/utility/checkVersion.ts:15",
+              "has": "if (githubVersion !== process.env.REACT_APP_VERSION) {"
+            }
+          ]
+        },
+        {
+          "id": "notify-version",
+          "from": "Web app",
+          "to": "Web app",
+          "data": "Dispatches Redux notification with update status and changelog link",
+          "kind": "trasforma",
+          "cite": "client/src/utility/checkVersion.ts:17",
+          "has": "createNotification({",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Fetch, store, broadcast, and prune weather data",
+      "area": "integrazioni esterne",
+      "types": [
+        "operativo",
+        "dati"
+      ],
+      "nodes": [
+        "Weather scheduler",
+        "Data files store",
+        "WeatherAPI",
+        "SQLite database",
+        "Weather WebSocket",
+        "Web app",
+        "Backend API"
+      ],
+      "entries": [
+        {
+          "node": "Weather scheduler",
+          "kind": "orario",
+          "what": "node-schedule runs updateWeather every 15 minutes and clearWeather every 4 hours when WEATHER_API_KEY is set"
+        },
+        {
+          "node": "Web app",
+          "kind": "rotta",
+          "what": "WeatherWidget fetches GET /api/weather on load and WeatherSettings triggers GET /api/weather/update on save"
+        }
+      ],
+      "effects": [
+        {
+          "node": "SQLite database",
+          "what": "Stores new weather snapshots and deletes outdated rows"
+        },
+        {
+          "node": "Web app",
+          "what": "Updates WeatherWidget display over HTTP and live WebSocket messages"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "read-weather-config",
+          "from": "Data files store",
+          "to": "Weather scheduler",
+          "data": "WEATHER_API_KEY, lat, and long from data/config.json",
+          "kind": "legge",
+          "cite": "utils/getExternalWeather.js:6",
+          "has": "const { WEATHER_API_KEY: secret, lat, long } = await loadConfig();",
+          "next": [
+            {
+              "to": "poll-weatherapi",
+              "cite": "utils/getExternalWeather.js:10",
+              "has": "const res = await axios.get("
+            }
+          ]
+        },
+        {
+          "id": "poll-weatherapi",
+          "from": "Weather scheduler",
+          "to": "WeatherAPI",
+          "data": "HTTP GET /v1/current.json with API key and coordinates",
+          "kind": "chiama",
+          "cite": "utils/getExternalWeather.js:10",
+          "has": "const res = await axios.get(",
+          "next": [
+            {
+              "to": "save-weather",
+              "cite": "utils/getExternalWeather.js:16",
+              "has": "const weatherData = await Weather.create({"
+            }
+          ]
+        },
+        {
+          "id": "save-weather",
+          "from": "Weather scheduler",
+          "to": "SQLite database",
+          "data": "Inserts current weather snapshot row into weather table",
+          "kind": "scrive",
+          "cite": "utils/getExternalWeather.js:16",
+          "has": "const weatherData = await Weather.create({",
+          "next": [
+            {
+              "to": "push-to-socket",
+              "when": "triggered by the 15-minute scheduled weatherJob",
+              "cite": "utils/jobs.js:21",
+              "has": "Sockets.getSocket('weather').socket.send(JSON.stringify(weatherData));"
+            }
+          ]
+        },
+        {
+          "id": "push-to-socket",
+          "from": "Weather scheduler",
+          "to": "Weather WebSocket",
+          "data": "Serialized weather snapshot JSON",
+          "kind": "invia",
+          "cite": "utils/jobs.js:21",
+          "has": "Sockets.getSocket('weather').socket.send(JSON.stringify(weatherData));",
+          "next": [
+            {
+              "to": "broadcast-weather",
+              "cite": "Socket.js:19",
+              "has": "this.webSocketServer.clients.forEach(client => client.send(msg));"
+            }
+          ]
+        },
+        {
+          "id": "broadcast-weather",
+          "from": "Weather WebSocket",
+          "to": "Web app",
+          "data": "WebSocket text frame with updated weather reading on /socket",
+          "kind": "invia",
+          "cite": "client/src/components/Widgets/WeatherWidget/WeatherWidget.tsx:47",
+          "has": "webSocketClient.onmessage = (e) => {",
+          "next": []
+        },
+        {
+          "id": "prune-weather",
+          "from": "Weather scheduler",
+          "to": "SQLite database",
+          "data": "Deletes all weather rows older than the latest record every 4 hours",
+          "kind": "scrive",
+          "cite": "utils/clearWeatherData.js:10",
+          "has": "await Weather.destroy({",
+          "next": []
+        },
+        {
+          "id": "request-weather",
+          "from": "Web app",
+          "to": "Backend API",
+          "data": "GET /api/weather (initial load) or GET /api/weather/update (settings save)",
+          "kind": "chiama",
+          "cite": "client/src/components/Widgets/WeatherWidget/WeatherWidget.tsx:29",
+          "has": ".get<ApiResponse<Weather[]>>('/api/weather')",
+          "next": [
+            {
+              "to": "read-latest-weather",
+              "when": "request hits GET /api/weather",
+              "cite": "controllers/weather/getWather.js:8",
+              "has": "const weather = await Weather.findAll({"
+            },
+            {
+              "to": "trigger-manual-weather",
+              "when": "request hits GET /api/weather/update",
+              "cite": "controllers/weather/updateWeather.js:8",
+              "has": "const weather = await getExternalWeather();"
+            }
+          ]
+        },
+        {
+          "id": "read-latest-weather",
+          "from": "SQLite database",
+          "to": "Backend API",
+          "data": "Latest weather row ordered by createdAt DESC",
+          "kind": "legge",
+          "cite": "controllers/weather/getWather.js:8",
+          "has": "const weather = await Weather.findAll({",
+          "next": []
+        },
+        {
+          "id": "trigger-manual-weather",
+          "from": "Backend API",
+          "to": "Weather scheduler",
+          "data": "Invokes getExternalWeather() on demand",
+          "kind": "chiama",
+          "cite": "controllers/weather/updateWeather.js:8",
+          "has": "const weather = await getExternalWeather();",
+          "next": [
+            {
+              "to": "read-weather-config",
+              "cite": "utils/getExternalWeather.js:6",
+              "has": "const { WEATHER_API_KEY: secret, lat, long } = await loadConfig();"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Initialize runtime data and migrate SQLite",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "tecnico"
+      ],
+      "nodes": [
+        "Backend API",
+        "Data files store",
+        "SQLite database"
+      ],
+      "entries": [
+        {
+          "node": "Backend API",
+          "kind": "avvio di un processo",
+          "what": "server.js startup sequence calls initApp(), connectDB(), associateModels(), and jobs() before listening"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Data files store",
+          "what": "Seeds data/.secret, data/config.json, data/themes.json, data/customQueries.json, public/flame.css, and data/db_backups/"
+        },
+        {
+          "node": "SQLite database",
+          "what": "Executes pending Umzug schema migrations on data/db.sqlite"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "seed-runtime-files",
+          "from": "Backend API",
+          "to": "Data files store",
+          "data": "Loads Docker secrets, ensures data/.secret, seeds flame.css, customQueries.json, themes.json, config.json, and normalizes defaultTheme",
+          "kind": "scrive",
+          "cite": "server.js:23",
+          "has": "await initApp();",
+          "next": [
+            {
+              "to": "backup-db",
+              "cite": "db/index.js:29",
+              "has": "backupDB();"
+            }
+          ]
+        },
+        {
+          "id": "backup-db",
+          "from": "Backend API",
+          "to": "Data files store",
+          "data": "Copies data/db.sqlite to data/db_backups/db-<VERSION>-backup.sqlite if absent",
+          "kind": "scrive",
+          "cite": "db/utils/backupDb.js:16",
+          "has": "fs.copyFileSync(srcPath, destPath);",
+          "next": [
+            {
+              "to": "run-migrations",
+              "cite": "db/index.js:34",
+              "has": "const pendingMigrations = await umzug.pending();"
+            }
+          ]
+        },
+        {
+          "id": "run-migrations",
+          "from": "Backend API",
+          "to": "SQLite database",
+          "data": "Applies pending Umzug migrations (00_initial through 05_app-description) and records SequelizeMeta",
+          "kind": "scrive",
+          "cite": "db/index.js:38",
+          "has": "await umzug.up();",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Build and publish Flame container images",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Container and Kubernetes config",
+        "Docker Hub"
+      ],
+      "entries": [
+        {
+          "node": "Container and Kubernetes config",
+          "kind": "comando",
+          "what": "Operator runs .dev/build_latest.sh, .dev/build_multiarch.sh, or skaffold dev/run"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker Hub",
+          "what": "Publishes amd64 and multi-architecture container images to Docker Hub"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "push-images",
+          "from": "Container and Kubernetes config",
+          "to": "Docker Hub",
+          "data": "Multi-stage Node 20 Alpine images (pawelmalak/flame and shokohsc/flame) built with Docker, Buildx, or Skaffold/Kaniko",
+          "kind": "invia",
+          "cite": ".dev/build_latest.sh:2",
+          "has": "&& docker push pawelmalak/flame && docker push \"pawelmalak/flame:$1\"",
+          "next": []
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": true
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": true
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "package.json",
+      "what": "Root Express backend, Sequelize/SQLite data layer, WebSocket weather server, Docker/Kubernetes discovery, and dev orchestration scripts."
+    },
+    {
+      "path": "client",
+      "manifest": "client/package.json",
+      "what": "React 17, Redux, and TypeScript single-page application built with Create React App (react-scripts)."
+    }
+  ],
+  "gaps": [
+    {
+      "what": "skaffold.yaml references Dockerfile.dev and Dockerfile at repository root while actual files live under .docker/",
+      "why": "skaffold.yaml lines 14, 31, 41, and 58 omit the .docker/ prefix, so Skaffold Docker/Kaniko builds require those paths to be resolved or copied at runtime."
+    },
+    {
+      "what": "No automated tests exist for either backend or frontend",
+      "why": "Root package.json has no test script or runner, and client/src/ contains zero test files despite client/package.json declaring react-scripts test."
+    }
+  ]
+}
