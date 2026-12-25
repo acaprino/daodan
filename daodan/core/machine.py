@@ -26,7 +26,6 @@ from daodan.core.engine_tools import _meminfo
 
 ANSWER = 20  # seconds a reading waits
 FRESH = 3  # seconds a reading is good for whoever asks next
-RELEASED = 5  # seconds an analysis that was just stopped has to leave the engine
 MARK = "@@daodan-part"  # between the parts of a reading
 CLI = f"{container.DOCKER} -H {container.SOCKET}"
 NO_ENGINE = "@@daodan-no-engine"  # in the place of the containers: the distribution runs, Kiri's daemon does not
@@ -34,7 +33,6 @@ READ = (f"cat /proc/meminfo; echo {MARK}; {CLI} ps -a --no-trunc --format '{{{{j
         f"echo {MARK}; {CLI} stats --no-stream --format '{{{{json .}}}}'")
 NOT_HERE = ("Daodan's Linux machine is a WSL 2 distribution of Windows: on this system the engine runs only while an "
             "analysis does", "open the page while an analysis runs commands to follow its steps")
-BUSY = "the machine works for an analysis: stop the analysis first"
 
 
 def _on() -> bool:
@@ -232,30 +230,30 @@ class Machine:
             finally:
                 self._turning = self._last = None
 
-    def stop(self, wait: float = 0) -> None:
-        """Turn the machine off, unless an operation still holds it after `wait` seconds (`BUSY`)."""
+    def stop(self, only_free: bool = False) -> None:
+        """Turn the machine off with whatever works in it: the person's word (25 December 2026), so an operation that
+        holds it loses its containers. `only_free`: nothing is done while one does."""
         with self._turned("stopping"):
             home = container.engine_home()
             if os.name != "nt" or not home.is_dir():
                 return
-            until = time.monotonic() + wait
-            while (lock := container.engine_lock(home)) is None:
-                if time.monotonic() >= until:
-                    raise ValueError(BUSY)
-                time.sleep(0.25)
+            lock = container.engine_lock(home)
+            if lock is None and only_free:
+                return
             try:
                 self._by_hand = False
                 container.wsl("--terminate", container.DISTRO)
                 # As after an analysis: the user's own `wsl` never opens Daodan's distribution (`ensure_distro`).
-                if container.registered_distros()[0] == container.DISTRO:
+                if lock is not None and container.registered_distros()[0] == container.DISTRO:
                     container.remove_distro()
             finally:
-                lock.close()
+                if lock is not None:
+                    lock.close()
 
     def close(self) -> None:
         """The App ends: a machine it turned on by hand goes with it, one an analysis took over stays the analysis's."""
         if self._by_hand:
             try:
-                self.stop()
-            except (ValueError, OSError, container.Gap, subprocess.TimeoutExpired):
+                self.stop(only_free=True)
+            except (OSError, container.Gap, subprocess.TimeoutExpired):
                 pass

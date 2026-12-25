@@ -205,8 +205,6 @@ def test_the_person_turns_it_on_and_off_and_closing_the_app_turns_off_only_that(
     one.start()
     assert kept == [{"kept": True}] and one.read()["state"] == "on"
     lock.held = True  # an analysis took it over
-    with pytest.raises(ValueError, match="works for an analysis"):
-        one.stop()
     one.close()
     assert wsl.running == [container.DISTRO] and one.read()["state"] == "on"  # it stays the analysis's
     lock.held = False
@@ -215,6 +213,15 @@ def test_the_person_turns_it_on_and_off_and_closing_the_app_turns_off_only_that(
     one.start()
     one.close()
     assert wsl.running == [] and lock.closed == 2
+
+
+def test_the_person_turns_it_off_with_whatever_works_in_it(wsl, lock, monkeypatch):
+    """Another operation of Daodan holds it: it goes off all the same, and the distribution stays registered, since
+    removing it is for who holds the lock."""
+    monkeypatch.setattr(container, "registered_distros", lambda: (container.DISTRO, {}))
+    lock.held = True
+    machine.Machine().stop()
+    assert wsl.running == [] and wsl.given == [("--terminate", container.DISTRO)] and lock.closed == 0
 
 
 def test_while_it_is_turned_on_whoever_reads_is_told_so_at_once(wsl, lock, monkeypatch):
@@ -292,7 +299,7 @@ def test_the_run_says_the_phase_of_its_container_until_it_is_removed(tmp_path):
 
 # -- the app's routes ---------------------------------------------------------------------------------------------------
 
-def test_stopping_the_machine_ends_the_analysis_only_when_the_person_said_so(tmp_path, monkeypatch, wsl, lock):
+def test_turning_the_machine_off_ends_the_analysis_that_works_in_it(tmp_path, monkeypatch, wsl, lock):
     one = app.App(tmp_path / "work", {})
     monkeypatch.setattr(one, "_notify", lambda: None)
     run = tmp_path / "runs" / "r1"
@@ -309,10 +316,7 @@ def test_stopping_the_machine_ends_the_analysis_only_when_the_person_said_so(tmp
     monkeypatch.setattr(engine_pass, "pass_state", lambda manifest: state)
     monkeypatch.setattr(engine_pass, "stop_pass", stop_pass)
     assert one.machine_state({})["analysis"] is True
-    with pytest.raises(ValueError, match="stop the analysis first"):
-        one.machine_stop({})
-    assert stopped == [] and wsl.running == [container.DISTRO]
-    answer = one.machine_stop({"analysis": True})
+    answer = one.machine_stop({})
     assert stopped == [("snapshot.sqlite", app.STOPPED)] and (answer["state"], answer["analysis"]) == ("off", False)
 
 

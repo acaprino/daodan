@@ -1092,12 +1092,12 @@ export function createModel(host: Host) {
     void turn();
     return () => { clearTimeout(timer); if (mine === machineWatched) machineWatched += 1; };
   }
-  // `analysis`: the person agreed to stop the analysis that works in it.
-  async function turnMachine(on: boolean, analysis = false): Promise<void> {
+  // Off, it takes with it the analysis that works in it.
+  async function turnMachine(on: boolean): Promise<void> {
     if (now.machineTurning) return;
     set({ machineTurning: on ? 'start' : 'stop' });
     try {
-      const machine = await post<Machine>(`/api/app/machine/${on ? 'start' : 'stop'}`, on ? {} : { analysis });
+      const machine = await post<Machine>(`/api/app/machine/${on ? 'start' : 'stop'}`, {});
       machineAsked += 1;
       set({ machine, machineError: '' });
     } catch (error) { say(causeOf(error), 'error'); } finally { set({ machineTurning: '' }); }

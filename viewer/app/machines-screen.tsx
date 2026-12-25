@@ -1,8 +1,8 @@
 // The Linux machine of Daodan on this PC: on or off, what it uses, its containers with what they print, and the button that turns it on
 // and off. It is read again and again only while this page is in view.
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Badge, Button, Column, Icon, Progress, ScrollArea, Section, Text } from '@acaprino/sigrid/primitives';
-import { ConfirmDialog, DescriptionList, Empty, ItemList, ItemRow, Note } from '@acaprino/sigrid/components';
+import { DescriptionList, Empty, ItemList, ItemRow, Note } from '@acaprino/sigrid/components';
 import { Failed, Loading } from '../src/states.tsx';
 import { plural } from '../src/words.ts';
 import { ScreenPanel, useFrame } from './frame.tsx';
@@ -12,20 +12,12 @@ import { model, useModelSlice } from './use-model.ts';
 
 const BOX = 'machine.box';
 
-// One button in one place: what it does is what the machine is not. With an analysis at work it asks first.
+// One button in one place: what it does is what the machine is not. The line under the title says what ends with it.
 function Power() {
   const machine = useModelSlice(s => s.machine), turning = useModelSlice(s => s.machineTurning);
-  const [asking, setAsking] = useState(false);
   const power = machinePower(machine), on = turning ? turning === 'start' : power.on;
-  const stop = () => { void model.turnMachine(false, true).then(() => setAsking(false)); };
-  return <>
-    <Button variant={on ? 'default' : 'outline'} loading={turning !== ''} disabled={!turning && power.off !== ''} disabledReason={power.off || undefined}
-      onClick={() => { if (power.asks) setAsking(true); else void model.turnMachine(power.on); }}>
-      <Icon name={on ? 'play' : 'stop'} />{on ? 'Avvia' : 'Ferma'}</Button>
-    <ConfirmDialog open={asking} onOpenChange={setAsking} title="Fermare l’analisi e spegnere la macchina?"
-      description="L’analisi in corso si interrompe e resta incompleta. Per rifarla premi «Rianalizza»: quello che è già pronto si riusa."
-      confirmLabel="Ferma l’analisi" busy={turning === 'stop'} onConfirm={stop} />
-  </>;
+  return <Button variant={on ? 'default' : 'outline'} loading={turning !== ''} disabled={!turning && power.off !== ''} disabledReason={power.off || undefined}
+    onClick={() => { void model.turnMachine(power.on); }}><Icon name={on ? 'play' : 'stop'} />{on ? 'Avvia' : 'Spegni'}</Button>;
 }
 
 // What a container prints, its last lines: read with the machine while the details are open.
@@ -67,13 +59,13 @@ function Found({ machine }: { machine: Machine }) {
   const facts = machineFacts(machine), { memory } = machine, live = machine.state === 'on';
   return <>
     {machine.state === 'unavailable' && <Note tone="warning" title="La macchina Linux non è disponibile."><Text pre data-selectable="">{[machine.cause, machine.remedy].filter(Boolean).join('\n')}</Text></Note>}
-    {machine.state === 'no_answer' && <Note tone="warning" announce={false} title="La macchina non risponde.">Daodan ci riprova da solo. Se continua così, premi «Ferma» e avviala di nuovo.</Note>}
+    {machine.state === 'no_answer' && <Note tone="warning" announce={false} title="La macchina non risponde.">Daodan ci riprova da solo. Se continua così, premi «Spegni» e avviala di nuovo.</Note>}
     {facts.length > 0 && <Section title="Consumi" level={3} icon={<Icon name="cpu" />}>
       {live && memory && <Progress aria-label="Memoria della macchina" size="sm" value={memory.used} max={memory.total} valueText={facts[0].value} />}
       <DescriptionList aria-label="Consumi della macchina" items={facts} />
     </Section>}
     {live && <Section title="Container" level={3} icon={<Icon name="package" />}><Boxes machine={machine} /></Section>}
-    {machine.state === 'off' && <Text as="p" variant="muted">Se la avvii da qui resta accesa finché la fermi, chiudi Daodan o parte un’analisi, che la usa e alla fine la spegne.</Text>}
+    {machine.state === 'off' && <Text as="p" variant="muted">Se la avvii da qui resta accesa finché la spegni, chiudi Daodan o parte un’analisi, che la usa e alla fine la spegne.</Text>}
   </>;
 }
 
