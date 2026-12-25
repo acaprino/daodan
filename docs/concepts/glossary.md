@@ -227,10 +227,6 @@ and that can serve as an engine. See *Vago* and [AI touchpoints](../architecture
 goes nowhere". See [Gap and hole](gaps.md#gap-and-hole) and
 [05 · Call resolution](../architecture/steps/05-link-calls.md).
 
-**Imago.** The application shell the App's pages run in, the package `@acaprino/imago` at a pinned release. The app
-is defined once with Imago's `defineApp` (`viewer/src/page.ts`) and each page fills the shell's regions with Sigrid
-components. See [Surfaces](../overview/surfaces.md#the-app).
-
 **Inventory (file inventory).** The list of the files of the perimeter that step 1 writes into the snapshot: for
 each file its size, hash and language, and in its header the files left out. See
 [01 · File inventory](../architecture/steps/01-list-files.md).
@@ -418,7 +414,9 @@ memory a run gets (`container.shape`); see the
 [03 · Recognize stack](../architecture/steps/03-recognize-stack.md).
 
 **Sigrid.** The design system whose components the App's screens are composed of, the package `@acaprino/sigrid`
-at a pinned release (`viewer/package.json`). See the [ADR](../adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md).
+at a pinned release (`viewer/package.json`). Its desktop shell (`@acaprino/sigrid/shell`) is the frame the App's pages
+run in: the app is defined once with `defineApp` (`viewer/src/page.ts`) and each page fills the shell's regions. See
+[Surfaces](../overview/surfaces.md#the-app) and the [ADR](../adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md).
 
 **Slot, alternative.** In step 7, a slot is a folder with a runner, and its alternatives are the commands offered for
 it. See [07 · Run and observe](../architecture/steps/07-run-and-observe.md).

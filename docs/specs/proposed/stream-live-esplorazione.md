@@ -1,8 +1,8 @@
 # Stream live dell’esplorazione: specifica
 
 Proposta del **18 dicembre 2026** · stato: **da approvare**, nessun codice scritto ·
-[Conversazione con l’esplorazione](../architecture/services/ui-agent/conversazione.md) ·
-[Esplorazione guidata dall’AI](esplorazione-ui-guidata-dall-ai.md) · [Passo 7](../architecture/steps/07-run-and-observe.md)
+[Conversazione con l’esplorazione](../../architecture/services/ui-agent/conversazione.md) ·
+[Esplorazione guidata dall’AI](../../plans/esplorazione-ui-guidata-dall-ai.md) · [Passo 7](../../architecture/steps/07-run-and-observe.md)
 
 ## In breve
 
@@ -11,9 +11,9 @@ esplorata**, al posto della «Schermata corrente» fatta di ritagli. La persona 
 dell’esplorazione. Il video non esce dal computer, non va al modello e non resta dopo la fine.
 
 Tutto ciò che segue è **proposta**. Oggi esistono: lo schermo virtuale `Xvfb` del container
-([`display.py`](../../daodan/core/preparation/display.py)), la cartella di uscita `/daodan/out`, il flusso di eventi
-dell’App ([`app.py`](../../daodan/core/app.py), `stream`) e la vista con chat e ritagli
-([`exploration-screen.tsx`](../../viewer/app/exploration-screen.tsx)).
+([`display.py`](../../../daodan/core/preparation/display.py)), la cartella di uscita `/daodan/out`, il flusso di eventi
+dell’App ([`app.py`](../../../daodan/core/app.py), `stream`) e la vista con chat e ritagli
+([`exploration-screen.tsx`](../../../viewer/app/exploration-screen.tsx)).
 
 ## Obiettivi e non obiettivi
 
@@ -40,7 +40,7 @@ container Kiri                                   host                         Ap
 ```
 
 1. **Schermo.** Ogni app esplorata disegna su `Xvfb`. Desktop, Electron e Tauri lo fanno già. Il web oggi usa
-   Chromium `headless` ([`explore.cjs`](../../daodan/core/dynamic/explore.cjs)): con lo stream attivo si avvia con
+   Chromium `headless` ([`explore.cjs`](../../../daodan/core/dynamic/explore.cjs)): con lo stream attivo si avvia con
    finestra su quello schermo (`headless: false`, opzione di Playwright), a tutto schermo.
 2. **Cattura.** `ffmpeg` nel container legge lo schermo con `x11grab` (il suo ingresso per X11) e scrive il video a
    pezzi brevi in `/daodan/out/live/`, tenendo solo gli ultimi (finestra mobile di circa 10 secondi).

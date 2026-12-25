@@ -9,12 +9,12 @@ Static parsers, official build tools, SCIP indexers, route scanners and runtime 
 AI counterpart can classify module roles and ambiguous syntax entry shapes, inspect unparsed operational launchers and
 task files, deduce cross-layer link rules, synthesize the whole-system map and write grounded documentation cards.
 
-Previously, only one global engine setting was stored in `settings.sqlite`, `runnable` waited for Step 7, `stack_review`
-capped module calls at four per snapshot, `module_commands` omitted unparsed operational scripts and editor/container
-configs from its readable file index, and link rules, the system map and documentation cards ran only through App
-post-pass hooks or manual MCP commands—leaving CLI, MCP and headless runs without in-pipeline consolidation. At the
-same time, mechanical steps (`list_files`, `read_code`, `recognize_stack`, `link_calls` and `check_dependencies`) and
-human execution approval must remain strictly deterministic and free of model guesses.
+Previously, only one global engine setting was stored in `settings.sqlite`, `runnable` waited for the dynamic
+observation, `stack_review` capped module calls at four per snapshot, `module_commands` omitted unparsed operational
+scripts and editor/container configs from its readable file index, and link rules, the system map and documentation
+cards ran only through App post-pass hooks or manual MCP commands—leaving CLI, MCP and headless runs without in-pipeline
+consolidation. At the same time, mechanical steps (`list_files`, `read_code`, `recognize_stack`, `link_calls` and
+`check_dependencies`) and human execution approval must remain strictly deterministic and free of model guesses.
 
 ## Decision
 

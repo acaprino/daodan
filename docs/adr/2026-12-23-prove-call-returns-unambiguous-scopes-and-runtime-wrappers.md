@@ -29,8 +29,7 @@ Python functions.
 - `daodan/data/entry-queries.json` (`strings`) and `entries._string` reconstruct interpolated string holes (`${}`) for
   Python f-strings and C# `interpolated_string_expression` nodes using the shared `@hole`/`@fragment` mechanism,
   rejecting escape sequences under `exact=True`.
-- `flow_paths._write_coverage` ignores edges originating in `semantic_store._is_test_path` files (`entries.residual`
-  was later removed in `D28.3` as unused in production);
+- `flow_paths._write_coverage` ignores edges originating in `semantic_store._is_test_path` files;
   `dynamic.join` suppresses `conflict: True` when a non-test call site with a statically proven target reaches only
   test-file callables during a recorded run; and `dynamic/python_record.py` (`key_of`) unwraps PEP 362 `__wrapped__`
   callable objects and external closures or callable instances that delegate to a single project callable, excluding

@@ -14,10 +14,10 @@ syntax-only resolution of `read_code` is cheaper but weaker ([Resolve references
 
 - Tree-sitter finds the call sites: the references the snapshot lists (`sem_references`, from `read_code`). SCIP,
   produced in Daodan's container by each language's official indexer, is the first resolver behind a small internal
-  evidence model: site, candidates, source, and a state `risolto`, `ambiguo` or `ignoto`.
+  evidence model: site, candidates, source, and a state: resolved, ambiguous or unknown.
 - The model needs no new field. The site is the snapshot's reference, the candidates are the `uncertain` rows, the
-  source is the `resolver` field, and `ignoto` is a typed hole (`code_graph.HOLES` or the adapter's own cause), all in
-  `engine-edges.sqlite` (`daodan/core/code_graph.py`, `daodan/core/edge_store.py`).
+  source is the `resolver` field, and the unknown state is a typed hole (`code_graph.HOLES` or the adapter's own cause),
+  all in `engine-edges.sqlite` (`daodan/core/code_graph.py`, `daodan/core/edge_store.py`).
 - One traversal serves every language (`code_graph.Traversal`): definitions, adapter `hops()` and implementation links,
   with cycle protection, to a project callable, an external symbol, a value, a namespace or a hole.
 - Each language keeps the invariant `sites = answered + holes`; a stage that breaks it writes nothing.

@@ -37,8 +37,10 @@ The rule, written before the measurement: adopt OpenTelemetry only if, on **both
 
 ## Consequences
 
-- A frontier the static links cannot read (a key computed at run time) stays a gap with its cause, and an explored
-  app beside non-HTTP services carries `frontiers_not_observed`; nothing guesses a target.
+- A frontier that neither the static links nor the recorders'
+  [protocol observations](2026-12-23-observe-standard-runtime-protocol-frontiers-in-existing-recorders.md) read (a
+  cache or queue key computed at run time) stays a gap with its cause, and an explored app beside non-HTTP services
+  carries `frontiers_not_observed`; nothing guesses a target.
 - A new runtime source for frontiers must place each one on a snapshot site and leave the recorders intact.
 
 ## Evidence

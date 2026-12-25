@@ -5,7 +5,6 @@ Z0 verificata. Z1 e Z2 hanno controlli sintetici e protezioni nel motore.
 Z3 è verificata con dati sintetici. Z4 è parziale.
 La [specifica](../specs/proposed/zap-passive-scan.md) descrive il comportamento atteso e
 l'[ADR](../adr/2026-12-13-run-passive-zap-in-kiri.md) motiva la scelta.
-Il [piano attivo di refactoring](refactoring.md) resta invariato.
 
 **Cosa si può usare oggi.** La visita ordinaria in Kiri resta disponibile.
 Aprendo un progetto `.daodan` con evidenze salvate si possono leggere gli avvisi nella mappa.

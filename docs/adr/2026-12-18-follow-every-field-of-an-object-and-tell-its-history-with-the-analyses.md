@@ -29,8 +29,7 @@ gaps remained:
 - **A version names who brought the value it holds.** A field that keeps a choice over another incoming value keeps the
   producer it had (`_merge`); a value taken from a conflict takes the producer that brought it (`resolve`). A
   confirmed value of the analysis then reads its producer from the version at the revision read, so a newer producer
-  shows under the same confirmation. This replaces «its producer is the one `version_fields` gives the field at the
-  revision of the confirmation» of the earlier ADR.
+  shows under the same confirmation.
 
 ## Alternatives considered
 
@@ -61,4 +60,4 @@ gaps remained:
 
 - [Record a confirmation as its own edit that holds, and never let it replace who wrote the value](2026-12-12-record-a-confirmation-as-its-own-edit-that-holds-and-never-replaces-who-wrote-the-value.md)
 - [Name the producer of each field once, and keep an object's origin under manual edits](2026-12-12-name-the-producer-of-each-field-once-and-keep-an-objects-origin-under-manual-edits.md)
-- [Let code gather the facts, the model judge, and only a person confirm](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
+- [Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)

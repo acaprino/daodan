@@ -119,7 +119,7 @@ reports that nobody checks whose order it is.
 The eight roles below stay outside `security-auditor`. Their own paths can require
 them, including in the single light job. The examples illustrate the path rules.
 The coordinator can also choose any of them by mandate when names give no clue.
-See the [selection decision](../../adr/2026-11-28-import-security-attack-classes-as-standalone-review-roles.md).
+See the [selection decision](../../adr/2026-12-19-bring-security-classes-in-by-mechanism.md).
 
 | Role | Owns | Included in | Own trigger |
 |---|---|---|---|

@@ -71,6 +71,6 @@ says how it works, the [plan](../plans/ricetta-avvio.md) what comes next.
 ## Related
 
 - [Separate process outcomes from observation coverage](2026-12-22-separate-process-outcomes-from-observation-coverage.md)
-- [Let the model plan each module's environment and start](2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md)
+- [Plan module commands with the model and resolve tool versions in preparation](2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md)
 - [Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
-- [Leave no project file out for its name; mask secrets and environment values](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)
+- [Leave no project file out for its name; mask secrets with Daodan's engine, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)

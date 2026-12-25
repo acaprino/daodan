@@ -28,7 +28,7 @@ using it for the build. A separate Maven service with no wrapper or version requ
 - In the container, the wrapper script in the copy is replaced by a shim that runs the verified tool
   (`preparation/jvm.PREPARE`), so no build downloads a distribution.
 - Gradle's toolchain auto-download is off (`org.gradle.java.installations.auto-download=false`). JDKs come only from
-  the preparation, through mise ([Install the most specific version of each declared toolchain, with mise, in the container](2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
+  the preparation, through mise ([Resolve project toolchains in Kiri and use the latest stable release by default](2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
 - The pre-map uses the detected toolchain declarations. The build's verified wrapper applies from the index on.
 
 ## Alternatives considered
@@ -50,6 +50,6 @@ using it for the build. A separate Maven service with no wrapper or version requ
 ## Related
 
 - [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
-- [Install the most specific version of each declared toolchain, with mise, in the container](2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)
+- [Resolve project toolchains in Kiri and use the latest stable release by default](2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)
 - [Collect dependencies during module discovery and indexing](2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md)
 - [Resolve calls through one evidence model over SCIP indexes from the official compilers](2026-11-27-resolve-calls-through-one-evidence-model-over-scip-indexes.md)

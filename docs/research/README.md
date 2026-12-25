@@ -48,8 +48,7 @@ The ADRs behind each row: [service registry](../adr/2026-12-12-keep-the-service-
 [flows as references](../adr/2026-12-12-carry-flows-as-references-to-map-entities-one-per-entry-point.md),
 [lexical search](../adr/2026-10-27-search-lexically-by-default-and-keep-embeddings-and-the-static-packet-optional.md),
 [index round of the commands task](../adr/2026-12-04-let-the-commands-model-choose-from-an-index-what-it-reads.md),
-[security roles](../adr/2026-11-28-import-security-attack-classes-as-standalone-review-roles.md),
-[security classes by mechanism](../adr/2026-12-19-bring-security-classes-in-by-mechanism.md),
+[security classes and their roles](../adr/2026-12-19-bring-security-classes-in-by-mechanism.md),
 [review findings](../adr/2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md),
 [reviewer model routing](../adr/2026-11-07-route-reviewer-models-deterministically-over-qualified-configurations.md)
 (proposed), [codebase explorer](../adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md).

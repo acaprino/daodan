@@ -47,7 +47,7 @@ is a preview, preparation stops and reports the missing tool.
 `preparation.toolchains` installs each toolchain the pre-map states at the most specific release its declaration
 allows: what the project states is kept, and each level it does not state takes the newest release. It wraps every
 program of it in `/daodan/state/tools/bin`
-([Install the most specific version of each declared toolchain, with mise, in the container](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
+([Resolve project toolchains in Kiri and use the latest stable release by default](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
 
 - Tools with an installer: `node`, `go`, `python`, `java`, `ruby`, `rust`, `dotnet`, `swift`, `zig`, `bun`, `deno`,
   `cmake`, `bazel`, `uv`, `maven`, `gradle`, `ant`, `clojure`, `sbt`, `just`, `task`, `meson`, `tox`, `poetry`,

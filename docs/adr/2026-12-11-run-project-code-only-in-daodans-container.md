@@ -36,9 +36,8 @@ the step is a gap with its cause, never a run on the host.
 
 - Where Daodan's container does not run ([Use only Daodan's own pinned Kiri as the container engine](2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)), every step that runs project code ends in a gap; static reading still
   works, and the facts only execution gives (build models, SCIP indexes, runtime observation) are missing.
-- Daodan's own host helpers stay outside the project: every indexer and npm restore runs inside Kiri (`D28.3` removed
-  the former host `indexers/runtime.npm_install` helper), and host tools run in isolated directories without reading
-  project configuration.
+- Daodan's own host helpers stay outside the project: every indexer and npm restore runs inside Kiri, and host tools run
+  in isolated directories without reading project configuration.
 - Hardening inside the container is a separate, accepted trade-off ([Accept hardening gaps inside the container perimeter, never at the host boundary](2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md)); the host boundary itself is never relaxed.
 
 ## Evidence
@@ -53,5 +52,5 @@ the step is a gap with its cause, never a run on the host.
 - [Use only Daodan's own pinned Kiri as the container engine](2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)
 - [Start Kiri on Linux as root with `pivot_root` and a `daemon` cgroup leaf](2026-12-08-start-kiri-on-linux-as-root-with-pivot-root-and-a-cgroup-leaf.md)
 - [Accept hardening gaps inside the container perimeter, never at the host boundary](2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md)
-- [Leave no project file out for its name; mask secrets with Secretlint, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)
+- [Leave no project file out for its name; mask secrets with Daodan's engine, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)
 - [Keep Git and host programs from running code the checkout names](2026-12-11-keep-git-and-host-programs-from-running-code-the-checkout-names.md)

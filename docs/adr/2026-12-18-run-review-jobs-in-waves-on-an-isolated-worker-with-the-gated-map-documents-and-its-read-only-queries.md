@@ -49,9 +49,10 @@ tool at all. The `context-retrieval` benchmark had shown that more graph neighbo
     (`plugins/senior-review/roles/isolated-worker-map.md`): the same worker and the same four tools, plus
     `codebase_map_graph` and `codebase_map_trace` of the `codebase-map` plugin's server. No other job, no verifier
     and no critic runs on it.
-  - `codebase_map_trace` (`MapService.trace`, `daodan/core/mcp_server.py`) is annotated read-only and has no
-    parameter that records: it answers one flow from a node, and with `uncertain` the investigation of
-    `flows.investigate`. Its answer passes the secret mask every tool answer passes (`mcp_server._invoke`).
+  - `codebase_map_trace` (`MapService.trace` in `daodan/core/mcp_service.py`, the tool in `daodan/core/mcp_server.py`)
+    is annotated read-only and has no parameter that records: it answers one flow from a node, and with `uncertain` the
+    investigation of `flows.investigate`. Its answer passes the secret mask every tool answer passes
+    (`mcp_server._invoke`).
   - The worker asks only when a check on its `paths` depends on code the job did not give. An answer is a lead: the
     worker reads the source it names and cites that, with `premise_provenance` `shared-context` or `mixed`
     (`daodan/review/reviewer-common.md`).
@@ -94,9 +95,9 @@ tool at all. The `context-retrieval` benchmark had shown that more graph neighbo
 - One worker per coordinator turn: rejected. It needs dozens of turns.
 - The map left to an optional step of the coordinator: rejected. In two trials out of two no worker opened it.
 - Each job's lines of the documents copied into the prepared review: rejected. The prepared review names files by path
-  and digest and holds no text, and the copy would bring Secretlint into `bind`.
+  and digest and holds no text, and the copy would bring the secret check into `bind`.
 - Line ranges for each job to read: rejected. They need many partial reads, and the guard scans the whole file with
-  Secretlint on each read outside the review's root.
+  the secret check on each read outside the review's root.
 - The document paths alone, without the freshness gate: rejected. A stale map, or one of another tree, would bind.
 - `05-risks.md` alone: rejected. It loses the interfaces and their contracts.
 - The four documents of the coordinator's former step (`01`, `03`, `04`, `05`): rejected. A lite map has no `03` and
@@ -117,8 +118,7 @@ tool at all. The `context-retrieval` benchmark had shown that more graph neighbo
   front lowered the result in `context-retrieval`.
 - One worker that always has the two queries: rejected. `--no-map-tools` would withhold nothing, and the three configurations
   of `review-recall` that run without the queries could not be measured.
-- The queries only on request until measured: the first version of this decision, replaced by the owner's on
-  18 December 2026.
+- The queries only on request until measured: rejected by the owner.
 - The coordinator answering the workers' questions: rejected. The jobs run in one blind wave, and a question would
   need a second round for each.
 
@@ -148,7 +148,7 @@ tool at all. The `context-retrieval` benchmark had shown that more graph neighbo
   `map` there, and nothing mechanical gives its jobs the documents.
 - The worker with the queries starts with two more tool descriptions than the 20,000 tokens measured, and
   `estimate_tokens` does not count them or its calls: the cost of a review with the queries is what `review-recall`
-  measures. Since the default changed, the estimate of every review with a map is low by that much.
+  measures. The estimate of every review with a map is low by that much.
 - An answer of `codebase_map_graph` on several files can exceed what the harness returns to a worker in one result:
   in the first trial one of six calls did (294,000 characters) and reached the worker as a file to read.
 - No guard sees a map call. What keeps the worker from writing is its list of tools: a test holds every map tool of
@@ -180,6 +180,6 @@ tool at all. The `context-retrieval` benchmark had shown that more graph neighbo
 - [Compute a review's flow units in the bind and give each job its cut links, by default with a bound map](2026-12-19-compute-a-reviews-flow-units-in-the-bind-and-give-each-job-its-cut-links.md)
 
 - [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
-- [Leave no project file out for its name; mask secrets with Secretlint, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)
+- [Leave no project file out for its name; mask secrets with Daodan's engine, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)
 - [Anchor review findings to file and line and verify them in isolation](2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md)
 - [Verify each review finding with one adversarial verifier under a dynamic budget](2026-12-11-verify-each-review-finding-with-one-adversarial-verifier-under-a-dynamic-budget.md)

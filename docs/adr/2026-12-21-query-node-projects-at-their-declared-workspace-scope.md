@@ -57,4 +57,4 @@ measurement still require a new map for end-to-end confirmation.
 ## Related
 
 - [Preserve technical module identity across nested builds](2026-12-21-preserve-technical-module-identity-across-nested-builds.md)
-- [Choose a folder's pnpm version](2026-12-23-use-pnpm-declarations-and-keep-lockfile-formats-separate.md)
+- [Use pnpm declarations and keep lockfile formats separate](2026-12-23-use-pnpm-declarations-and-keep-lockfile-formats-separate.md)

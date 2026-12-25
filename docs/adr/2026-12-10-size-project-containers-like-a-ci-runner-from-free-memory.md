@@ -19,14 +19,14 @@ on those projects with its threshold written before the measurement.
    scripts, CI steps, builds, tests and starts in Daodan's own images. Five of the eight were no longer killed and none
    lost a ready module or a passed test (threshold: at least four, no loss).
 2. **Memory from the host.** Without the person's setting (`commands.memory_gb`), a container takes the shape of the
-   host's free memory as it starts (`container.shape`, `container.granted`). It gets four CPUs and 16 GB where that much is
-   free, else as many CPUs as fit at 2.5 GB each (`container.WORKER`), never less than its tool starts with
+   host's free memory as it starts (`container.shape`, `container.granted`). It gets four CPUs and 16 GB where that much
+   is free, else as many CPUs as fit at 2.5 GB each (`container.WORKER`), never less than its tool starts with
    (`container.granted`). With `memory_gb`, it gets up to four CPUs and that memory. A change to this setting
-   invalidates cached test results. Where not even one worker fits, the run is the
-   gap that says the free memory. On Windows the free memory is what Windows reports plus what the WSL 2 machine of
-   the analysis's running engine holds and does not use (`engine_tools.free_memory`, 22 December 2026). Kept: in a 16 GB machine (shape: four CPUs, 10 GB) two of the three builds still
-   killed at 4 GB were no longer killed and no project lost a ready module or a passed test (threshold: two of three,
-   no loss).
+   invalidates cached test results. Where not even one worker fits, the run is the gap that says the free memory. On
+   Windows the free memory is what Windows reports plus what the WSL 2 machine of the analysis's running engine holds
+   and does not use (`engine_tools.free_memory`). Kept: in a 16 GB machine (shape: four CPUs, 10 GB) two of the three
+   builds still killed at 4 GB were no longer killed and no project lost a ready module or a passed test (threshold: two
+   of three, no loss).
 3. **Each specialist owns its tool's parallelism.** `preparation.resources` takes one reading of CPU and
    memory for the run. Each specialist checks how its runtime, compiler, build tool and test runner count workers
    inside Kiri. Use affinity where the tool follows it. Otherwise supply the tool's own setting at the point

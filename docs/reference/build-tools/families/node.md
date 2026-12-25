@@ -11,6 +11,9 @@ Every command of the project named here runs in Daodan's container, never on the
 ([Container and egress](../../../architecture/services/container-and-egress.md)). Gap identifiers are explained in
 [Gap kinds](../../gap-kinds.md).
 
+The problems met with these tools, the rule that holds today and the tests to run when one changes are in the
+[tool playbook](../../tool-playbook.md#node-and-its-package-managers).
+
 ## Recognition (step 3)
 
 [Step 3](../../../architecture/steps/03-recognize-stack.md) names the build tools of the project. The file

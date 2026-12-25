@@ -21,14 +21,14 @@ Proposed, not implemented:
   form rejected by domain validation, a multi-step flow, an unmarked two-step login). Never on CAPTCHA, SMS, hardware
   WebAuthn or a denied host.
 - The channel (`ui_spider`, new) is closed-schema: input is the compact accessibility tree, the gaps of pass 1 and the
-  current screen, masked by Secretlint fail-closed, never raw HTML; output is one action (`fill`, `select`, `press`,
+  current screen, masked by the secret check, fail-closed, never raw HTML; output is one action (`fill`, `select`, `press`,
   `back`, `done`, `give_up`) on a `ref` of the current tree, validated against a JSON Schema; anything else is dropped.
   No JavaScript, selector or off-origin navigation comes from the model.
 - The action runs in the container under the same recorders as pass 1, so a resulting edge is `observed` because the
   runtime saw it: the model guides the hand, the evidence stays the runtime's.
 - Hard budget: 8 turns per gap, 40 actions per app, 12,000 characters of accessibility tree; stop when two turns change
   neither URL nor tree.
-- Every model call uses the one engine contract (`daodan/core/engines.py`, Mukade CLI, Secretlint fail-closed).
+- Every model call uses the one engine contract (`daodan/core/engines.py`, Mukade CLI, the secret check fail-closed).
   Closed-schema channels exist only where a punctual answer is needed (`commands` for scripts, the spider); validating
   UI flows and ambiguous accesses goes through the existing `llm_orchestrator.py` and `codebase_map_flows`. The machine
   (`flows.py`, `system_map.py`) refuses any step citing an unknown `ref`, any arrow kind outside `ARROW_KINDS`, any
@@ -56,5 +56,5 @@ Proposed, not implemented:
 
 - [Model UI navigation as `attiva` edges between existing species, inside `run_and_observe`](2026-12-09-model-ui-navigation-as-attiva-edges-between-existing-species.md)
 - [Call every model through Mukade CLI and discover harnesses with Vago CLI](2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md)
-- [Let code gather the facts, the model judge, and only a person confirm](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
-- [Leave no project file out for its name; mask secrets with Secretlint, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)
+- [Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
+- [Leave no project file out for its name; mask secrets with Daodan's engine, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)

@@ -40,8 +40,10 @@ A detached analysis must also finish its cleanup when the App closes.
   HTTPS host that the proxy refused. Its gap identifies the proxy. A declaration or a held request
   supplies no such evidence.
 - **Any other host**, declared by the project or assigned by Daodan to a tool included, asks.
-- **In the App** (`DAODAN_ANSWERS=app`, set by `app.main`; `egress.answerable`) the proxy holds the request before
-  TLS (`DAODAN_ASK`, `container.Asked`), the request is pending at once, and the requests drawer
+- **In the App** (`DAODAN_ANSWERS=app`, set by `app.main`; `egress.answerable`) the gateway holds the
+  connection after the client's TLS greeting, before anything is passed on (`DAODAN_ASK`, `container.Asked`,
+  [Make the run's proxy the transparent gateway of its network](2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md)),
+  the request is pending at once, and the requests drawer
   (`viewer/app/requests-drawer.tsx`) opens without taking focus. Each host has ten minutes from its own first request, so a host
   asked near the end of another's wait has its whole time. When a request has expired and no answer has come for ten
   minutes nobody is at the App: a host asked then does not wait, or a project that asks one new host after another would

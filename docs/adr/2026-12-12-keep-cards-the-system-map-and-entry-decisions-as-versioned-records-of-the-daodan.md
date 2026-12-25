@@ -19,14 +19,13 @@ date of each change or a history, and none travelled with the project file.
   (`<kind>:<id>`) by which it is recognised from one analysis to the next, as a node is by its own.
 - No table and no mechanism of its own: a record has the versions, revisions, producers, evidence, manual edits,
   confirmations, conflicts and field history every object has.
-- The stores of the run stay where the analysis and MCP read and write them. The App reads them as they are when it
-  records an analysis (`project_records.rows`) and adds their rows to the rows of the map.
+- The stores of the run stay where the analysis and MCP read and write them: a single tool call updates only its own
+  store. The recording of an analysis, or of a completed publication from MCP or the command line
+  (`project_recording.record`), reads them as they are (`project_records.rows`) and adds their rows to the rows of
+  the map. The [project file specification](../specs/project-file.md#recording-a-published-run) describes the
+  boundary, the local destination and how the recording preserves the dates of the cards.
 - The producer is who writes the store: an assistant over MCP, recorded as origin `model` with the tool's name. The
   assistant's model is not told to Daodan, so none is recorded.
-
-**Update of 2026-12-18.** The same writer now records a completed publication from MCP or the command line.
-Individual tool calls still update only their own store. The [project file specification](../specs/project-file.md#recording-a-published-run)
-describes the boundary, the local destination and how the analysis preserves the dates of the cards.
 
 ## Alternatives considered
 
@@ -43,7 +42,7 @@ describes the boundary, the local destination and how the analysis preserves the
 - A store that cannot be read ends its records in that revision, with a gap that says why; they take their ids back
   when the store is read again.
 - A card written again by the assistant under a value a person confirmed raises a conflict.
-- The App and the map do not show the records of an opened `.daodan` yet.
+- The App shows the records of an opened `.daodan` (`/api/app/project/records`); the map does not.
 
 ## Evidence
 

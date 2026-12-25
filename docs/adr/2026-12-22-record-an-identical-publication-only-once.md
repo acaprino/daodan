@@ -13,7 +13,8 @@ identity and timing are evidence.
 
 ## Decision
 
-After reconciliation, under the existing write transaction, reuse the
+After reconciliation, under the existing write transaction
+(`project_file.commit`, `_same_run`), reuse the
 current analysis revision only when no version, edit or conflict changes
 and the same author repeats a fully identified run. Match the complete
 source snapshot including its inventory digest, Daodan version, recorded

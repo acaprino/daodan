@@ -1,6 +1,6 @@
 # Piano verso il prodotto minimo
 
-[Roadmap](../../roadmap.md) · [Piano di refactoring](../refactoring.md) · [Backlog differito](../../backlog.md)
+[Roadmap](../../roadmap.md) · [Backlog differito](../../backlog.md)
 
 **Riprendi da [ciclo/registro.json](ciclo/registro.json).** Il registro tiene traccia dell’avanzamento delle
 110 attività, delle 7 sotto-attività e delle 23 decisioni della deep review. Dal giro 113 contiene anche le quattro attività proposte e le sette decisioni aperte della revisione del 24 dicembre. Per ogni avanzamento, anche fuori dal ciclo, aggiorna
@@ -218,7 +218,6 @@ Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo s
 | File | Che cosa contiene |
 | --- | --- |
 | [piano.md](piano.md) | Sequenza da 1 a 110, wave con il loro cancello, attività per area, una scheda per attività con contesto, dipendenze, prompt e criteri, le decisioni aperte del proprietario |
-| [stato-2026-12-20.md](stato-2026-12-20.md) | Stato per modulo e cifre controllate la mattina del 20 dicembre, prima del piano |
 | [ciclo/registro.json](ciclo/registro.json) | Stato corrente, dipendenze, criteri, prove, decisioni e storia dei giri |
 | [ethel/](ethel/) | Archivio del carico iniziale delle 140 voci. Il ciclo ordinario lascia Ethel disattivato |
 | [fonti/rapporto-deep-review-daodan.md](fonti/rapporto-deep-review-daodan.md) | Rapporto della deep review del 13 dicembre: rilievi F1–F18, interventi I0–I12 e decisioni D1–D23, che il piano cita come DR-D |

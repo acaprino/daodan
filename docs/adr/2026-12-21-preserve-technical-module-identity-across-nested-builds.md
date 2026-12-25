@@ -58,8 +58,8 @@ another build unit. This decision does not imply automatic discovery of every wo
 
 `daodan/core/module_taxonomy.py` owns `unit_key`. A unique name suffices. Disambiguate
 by `name@root`, then `name@root@tool`. An unnamed unit uses `root` or `root@tool`.
-`commands.unit` uses those keys. `duplicate_unit_identities` reports collisions and
-`real_references._lookup_ref` accepts only unambiguous references.
+`delegated_tasks.commands.unit` uses those keys. `duplicate_unit_identities` reports collisions and
+`_lookup_ref` of `tests/references/real_references.py` accepts only unambiguous references.
 
 The delegated task in `daodan/core/delegated_tasks/runnable.py` (version 10) sends a
 single row per physical unit through `_rows`. The model classifies it on four axes,
@@ -116,7 +116,7 @@ The module graph uses `contains`, `declares`, `imports`, `calls` and `uses`.
 
 - [Take modules from the build, and use PageRank only as a reading order](2026-12-09-take-modules-from-the-build-and-pagerank-only-as-a-reading-order.md)
 - [Collect dependencies during module discovery and indexing](2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md)
-- [Let code gather the facts, the model judge, and only a person confirm](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
+- [Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
 - [Classify modules with `runnable` v10 on the canonical module taxonomy](2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md)
 - [Plan module commands with the model and resolve tool versions in preparation](2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md)
 - [Query Node projects at their declared workspace scope](2026-12-21-query-node-projects-at-their-declared-workspace-scope.md)

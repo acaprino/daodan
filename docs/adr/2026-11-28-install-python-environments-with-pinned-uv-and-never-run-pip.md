@@ -13,12 +13,15 @@ tools also need a Python environment: Poetry, tox and Conan.
 
 ## Decision
 
-- uv, pinned and checked by sha256 (`preparation.base.UV`, version 0.11.28), installs the Python environments in the
-  container. The one exception is a Poetry project's own environment, below. uv handles:
+- uv installs the Python environments in the container. Daodan's own uv is pinned and checked by sha256
+  (`preparation.base.UV`, version 0.11.28). A project whose lock names its manager (`uv.lock`, `poetry.lock`)
+  restores with that manager (`python.PROJECT_MANAGERS`), at the release
+  [Resolve project toolchains in Kiri and use the latest stable release by default](2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)
+  resolves; Daodan's own uv prepares everything else. uv handles:
   - `uv sync --locked` for `uv.lock`.
   - `uv venv` plus `uv pip install` for requirements files, or for a `pyproject.toml` without a lock
     (`preparation/python.py` `RESTORES`).
-  - The environments of Daodan's Python tools: `POETRY_NEED`, `tox.NEED`, `cmake.CONAN_NEED`.
+  - The environments of Daodan's Python tools: `POETRY_NEED`, `tox.NEED`.
   - The requirements graph, with `uv pip compile --universal` (`premap/uv_pip.py`).
 - Daodan never runs pip's command line:
   - Requirement files are read with `pip-requirements-parser` (`premap/requirements.py`).
@@ -41,8 +44,8 @@ tools also need a Python environment: Poetry, tox and Conan.
 
 ## Consequences
 
-- One pinned installer builds every Python environment and every Python tool. The exception is a Poetry project's
-  own environment, which Poetry installs.
+- Daodan's pinned uv builds every Python environment and every Python tool, except a project's own environment
+  where its lock names the manager.
 - A Poetry project whose VCS dependency cannot be installed has no environment, where a uv or pip project would
   have one without that package.
 

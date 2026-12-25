@@ -38,7 +38,7 @@ Podman or Kiri, nor any other engine. `container.find_engine` (`daodan/core/cont
 
 - On macOS and rootless Linux an analysis is static only until Kiri runs there; the gap names cause and remedy.
 - Linux hosts with AppArmor enabled or SELinux enforcing are a gap until measured (`kiri_linux.check_lsm`).
-- The pin moves only with Daodan: on 9 December 2026 it went from 0.3.0, withdrawn upstream, to 0.3.2.
+- The pin moves only with Daodan (`container.KIRI_VERSION`, 0.3.2; upstream withdrew 0.3.0).
 - Image pulls go through the engine, outside the proxy: an open isolation gap.
 - Kiri's licence for redistribution is still to be verified.
 
@@ -52,4 +52,4 @@ Podman or Kiri, nor any other engine. `container.find_engine` (`daodan/core/cont
 
 - [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
 - [Start Kiri on Linux as root with `pivot_root` and a `daemon` cgroup leaf](2026-12-08-start-kiri-on-linux-as-root-with-pivot-root-and-a-cgroup-leaf.md)
-- [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)
+- [Scope host decisions and waiting to one analysis](2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)

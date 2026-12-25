@@ -9,6 +9,9 @@ Tools: [Helm](../helm.md), [Kustomize](../kustomize.md), [Skaffold](../skaffold.
 listed with this family and differ from it: [Docker Compose](../docker-compose.md) and
 [BuildKit](../buildkit.md); see [Docker Compose and BuildKit](#docker-compose-and-buildkit).
 
+The problems met with these tools, the rule that holds today and the tests to run when one changes are in the
+[tool playbook](../../tool-playbook.md#images-compose-and-kubernetes).
+
 ## How the family is recognised
 
 `recognize_stack` does not gate these tools. `daodan/data/build-tools.json` names no source of this family, and a

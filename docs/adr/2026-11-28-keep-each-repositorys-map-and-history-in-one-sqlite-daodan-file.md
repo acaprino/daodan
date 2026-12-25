@@ -44,8 +44,10 @@ people, so a copy must be consistent and a received one must not act on the rece
 - Older SQLite builds refuse the DDL's JSON `CHECK`s with `trusted_schema=OFF`: the schema is read and compared first,
   and `trusted_schema=OFF` is set only where SQLite marks the JSON functions innocuous
   (`project_file.untrusted_schema_allowed`).
-- Only the App writes the file. MCP and the command line read the analysis, not the file's map; they read the network
-  answers and commands of the repository's file when there is one, and write none.
+- The App writes the file. A completed publication from the command line or MCP (`daodan snapshot publish`,
+  `codebase_map_publish`) records one revision through the same writer (`project_recording.published`); a single MCP
+  tool call writes none. MCP and the command line read the analysis, not the file's map; they read the network answers
+  and commands of the repository's file when there is one, and write none of them.
 
 ## Evidence
 

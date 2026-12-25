@@ -76,7 +76,7 @@ ones. The name ends in `PASSWORD`, so Daodan asks the person for it and puts the
 showing the ConfigMap by the rule of [10 December](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md):
 a weak value goes there as the project wrote it.
 
-## Why a rule on names
+### Why a rule on names
 
 The detector recognises the shape of a credential. The benchmark that keeps it precise makes it leave out short words,
 which are common in ConfigMaps. In the reference corpus (`environment` of `examples/*/commands.json`, 14,474 entries,
@@ -91,7 +91,7 @@ which are common in ConfigMaps. In the reference corpus (`environment` of `examp
 A value withheld by mistake costs the person one field. The last word is the better trade: `TOKEN_EXPIRY_SECONDS` and
 `PUB_KEY_PATH` stay readable. The field `secret` of the references judged the rule and is read by no product code.
 
-## The measure, and what each outcome decides
+### The measure, and what each outcome decides
 
 Written on 24 December 2026, before any run. The projects of `examples/` with Kubernetes manifests are read by the
 pre-map in Daodan's container, and each figure counts distinct projects.
@@ -120,8 +120,15 @@ pre-map in Daodan's container, and each figure counts distinct projects.
 - A project whose names do not match exactly gains nothing. The port stays to verify, as before.
 - The recorded facts now hold the literal values of the manifests that pass the check, as they hold those of the CI.
 
+## Evidence
+
+- [`daodan/core/dynamic/deployment.py`](../../daodan/core/dynamic/deployment.py) (`containers`, `port`, `manual`),
+  [`daodan/core/premap/profiles.py`](../../daodan/core/premap/profiles.py)
+- [`tests/test_kubernetes_start.py`](../../tests/test_kubernetes_start.py)
+- [`benchmarks/start-recipe`](../../benchmarks/start-recipe/README.md#result)
+
 ## Related
 
 - [Build a start recipe before every start](2026-12-23-build-a-start-recipe-before-every-start-and-record-its-prediction.md)
 - [Read deployment profiles offline with their official tools](2026-11-28-read-deployment-profiles-offline-with-their-official-tools.md)
-- [Leave no project file out for its name; mask secrets and environment values](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)
+- [Leave no project file out for its name; mask secrets with Daodan's engine, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)

@@ -7,6 +7,9 @@ way for the three. Everything about Node itself (restoring `node_modules`, Corep
 
 Cards: [Nx](../nx.md), [Turborepo](../turborepo.md), [Lerna](../lerna.md).
 
+The problems met with these tools, the rule that holds today and the tests to run when one changes are in the
+[tool playbook](../../tool-playbook.md#node-and-its-package-managers).
+
 ## How the family is recognised
 
 - None of the three is gated by step 3: `daodan/data/build-tools.json` names no source of theirs, so the pre-map

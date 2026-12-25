@@ -5,7 +5,7 @@
 
 ## Context
 
-`trailofbits/skills` has a plugin, `dimensional-analysis` (read at `c8b8821`), that gives every quantity a
+`trailofbits/skills` has a plugin, `dimensional-analysis`, that gives every quantity a
 unit and a scale and looks for twelve ways arithmetic breaks them. Its patterns were compared with what the
 roles of the senior reviewer already check:
 

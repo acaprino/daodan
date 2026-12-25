@@ -8,6 +8,9 @@ One rule shapes the family: every Python environment is installed by Daodan's pi
 never run. The reason is in the ADR
 [Install Python environments with pinned uv and never run pip](../../../adr/2026-11-28-install-python-environments-with-pinned-uv-and-never-run-pip.md).
 
+The problems met with these tools, the rule that holds today and the tests to run when one changes are in the
+[tool playbook](../../tool-playbook.md#python).
+
 ## The pinned uv
 
 uv is pinned at `0.11.28` in three places that name each other:

@@ -3,6 +3,9 @@
 Go's toolchain is also its build system and module manager (`go.mod`, `go.work`). It belongs to no family page: this
 card is complete by itself ([index of the cards](README.md)).
 
+The problems met with it, the rule that holds today and the tests to run when it changes are in the
+[tool playbook](../tool-playbook.md#rust-go-net-and-zig).
+
 ## At a glance
 
 | Field | Value |
@@ -34,7 +37,7 @@ The execution runs with `GOPROXY=off`.
 
 With no declaration mise installs the current stable Go release. A version in `go.mod` or `go.work` is a minimum.
 A bundled Go that satisfies the minimum can run these commands. A separate exact request takes precedence
-([Install the most specific version of each declared toolchain, with mise, in the container](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
+([Resolve project toolchains in Kiri and use the latest stable release by default](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
 Every command has `GOTOOLCHAIN=local`, so a `toolchain` line downloads no Go by itself, and `GOTELEMETRY=off`.
 
 ## Commands Daodan runs

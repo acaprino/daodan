@@ -4,7 +4,7 @@ This note founds eight security roles of senior-review: `http-framing-auditor`, 
 `client-context-auditor`, `build-release-auditor`, `deployment-boundary-auditor`, `message-authority-auditor`,
 `local-ipc-auditor` and `memory-safety-auditor` in `daodan/review/roles/`, listed in `daodan/review/catalog.toml`, and
 three checks added to existing roles. The decision is in the ADR
-[Import security attack classes as standalone review roles](../adr/2026-11-28-import-security-attack-classes-as-standalone-review-roles.md);
+[Bring security classes in by mechanism, as standalone roles required by boundary paths](../adr/2026-12-19-bring-security-classes-in-by-mechanism.md);
 the catalogue of roles is in [senior-review catalog](../reference/plugins/senior-review-catalog.md).
 
 Source: [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill), MIT licence, commit
@@ -87,7 +87,7 @@ No measure: the eight roles and the three added checks have no benchmark with se
 
 ## The reading of 19 December 2026
 
-Decision: [Bring security classes in by mechanism, with lens roles outside the rosters](../adr/2026-12-19-bring-security-classes-in-by-mechanism.md).
+Decision: [Bring security classes in by mechanism, as standalone roles required by boundary paths](../adr/2026-12-19-bring-security-classes-in-by-mechanism.md).
 
 | Source | Licence | Commit read | What entered |
 |---|---|---|---|

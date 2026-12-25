@@ -57,6 +57,11 @@ capture four universal protocol boundaries without naming or special-casing any 
      existing link to `grades: ["confirmed", "observed"]` instead of duplicating it; otherwise it emits an edge with
      `origin: "osservato"` and `confidence: "observed"`.
 
+## Alternatives considered
+
+- OpenTelemetry auto-instrumentation: rejected in [Reject OpenTelemetry auto-instrumentation for runtime
+  frontiers](2026-12-01-reject-opentelemetry-for-runtime-frontiers.md), for the measures in Context.
+
 ## Consequences
 
 - ORM queries, persistent data file reads/writes, server `Set-Cookie` responses and browser storage touches exercised by
@@ -66,6 +71,15 @@ capture four universal protocol boundaries without naming or special-casing any 
   memory inside the container and never reach disk or `flow-links.json`.
 - Code paths not executed during `run_and_observe` remain governed by static analysis and explicit gaps; absence of a
   runtime event never refutes a static link.
+
+## Evidence
+
+- [`daodan/core/dynamic/python_record.py`](../../daodan/core/dynamic/python_record.py),
+  [`daodan/core/dynamic/jvm_record/Recorder.java`](../../daodan/core/dynamic/jvm_record/Recorder.java),
+  [`daodan/core/protocol_stores.py`](../../daodan/core/protocol_stores.py)
+- [`tests/test_codebase_map_dynamic_protocol_stores.py`](../../tests/test_codebase_map_dynamic_protocol_stores.py)
+- [`docs/concepts/flows-and-links.md`](../concepts/flows-and-links.md#how-a-link-is-assembled-from-two-ends), «How a
+  link is assembled from two ends»
 
 ## Related
 

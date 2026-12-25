@@ -4,6 +4,9 @@ The .NET SDK brings the `dotnet` command, the MSBuild build engine and the NuGet
 Basic projects (`.sln`, `.slnx`, `.csproj`). It belongs to no family page: this card is complete by itself
 ([index of the cards](README.md)).
 
+The problems met with it, the rule that holds today and the tests to run when it changes are in the
+[tool playbook](../tool-playbook.md#rust-go-net-and-zig).
+
 ## At a glance
 
 | Field | Value |
@@ -34,7 +37,7 @@ MSBuild. A missing listing leaves a gap.
 The restore is `dotnet restore`, in the preparation
 ([Restore dependencies in the preparation](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
 The SDK follows `global.json`. Without a project constraint mise installs the latest stable SDK
-([Install the most specific version of each declared toolchain, with mise, in the container](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
+([Resolve project toolchains in Kiri and use the latest stable release by default](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
 The reasons for the fork and for the recorder are in
 [Build scip-dotnet from the owner's fork at a pinned commit](../../adr/2026-12-10-build-scip-dotnet-from-the-owners-fork-at-a-pinned-commit.md)
 and

@@ -14,7 +14,7 @@ such a script does.
 
 - Every observer is an exact recorder: every call, with its caller, its callee and the call site's position
   (`{file, line, column, name, role, callees}`), in the processes the command starts. No observer has a second,
-  sampled source; the sampled join is removed. `dynamic.join` places each call on the snapshot's reference by exact
+  sampled source. `dynamic.join` places each call on the snapshot's reference by exact
   position, and `code_graph.write_observed` saves it with the resolver `NAME@VERSION`.
 - The recorder enters from the command's environment and follows the processes it starts, without changing the
   project: `NODE_OPTIONS` for JavaScript, `JAVA_TOOL_OPTIONS` for the JVM, an environment hook for Python
@@ -43,7 +43,7 @@ such a script does.
 - A script keeps its own runner and slot, so a folder's convention may run beside it; the person picks «None» on the
   one they do not want.
 - .NET is not covered for arbitrary scripts: the script rebuilds and undoes the rewritten assemblies ([Record .NET calls with Daodan's own IL rewriter and a startup hook](2026-12-11-record-dotnet-calls-with-daodans-own-il-rewriter-and-startup-hook.md)).
-- The grade `sampled` is gone from writers, readers and the viewer: a store written with it is not read, and the
+- No writer, reader or viewer knows a grade `sampled`: a store written with it is not read, and the
   analysis is run again.
 
 ## Evidence

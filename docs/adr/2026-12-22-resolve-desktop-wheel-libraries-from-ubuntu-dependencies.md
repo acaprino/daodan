@@ -26,6 +26,12 @@ Only direct `Depends` entries present as native library providers in
 the existing Ubuntu index may join the install list. A selected
 desktop command remains subject to the usual execution controls.
 
+## Alternatives considered
+
+- A table of bindings for individual Python projects: rejected; it is maintenance for each project.
+- Importing the wheel, running its site hooks or fetching its homepage to find the library: rejected; the reader runs
+  none of the project's code and asks no outside host.
+
 ## Consequences
 
 This avoids maintaining bindings for individual Python projects.
@@ -35,4 +41,9 @@ dependency or vulnerable version. Leave unmatched distributions
 unresolved. Log the inferred libraries and lookup failures in
 preparation. Keep the normal startup check as the outcome.
 
-See the [comparison and Kiri checks](../../benchmarks/minimum-product/w3.md#native-libraries-for-desktop-wheels).
+## Evidence
+
+- [Comparison and Kiri checks](../../benchmarks/minimum-product/w3.md#native-libraries-for-desktop-wheels)
+- [`daodan/core/preparation/desktop_wheels.py`](../../daodan/core/preparation/desktop_wheels.py),
+  [`daodan/core/preparation/libraries.py`](../../daodan/core/preparation/libraries.py)
+- [`tests/test_preparation_libraries.py`](../../tests/test_preparation_libraries.py)

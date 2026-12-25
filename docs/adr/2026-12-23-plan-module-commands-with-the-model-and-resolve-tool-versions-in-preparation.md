@@ -199,7 +199,7 @@ Three invariants hold over every part below (the owner, 13 December 2026):
    December 2026: three automatic retries, then the person confirms and three more, and so on until the module works
    or the person stops.
    - On a failed item the planner receives the plan revision and the report, and answers a new revision. The report
-     gives a capped tail of the item's log, masked by `container.masker` first, then by Secretlint, fail-closed. The
+     gives a capped tail of the item's log, masked by `container.masker` first, then by the secret check, fail-closed. The
      tail of a phase that did not return is never sent, and the item carries `log_withheld`.
    - A revision runs without a new approval only if it stays inside the perimeter approved with the plan. Anything else
      waits for the person, whatever the count: a constructed or new command, an evidence entry not approved, a version
@@ -300,7 +300,7 @@ Three invariants hold over every part below (the owner, 13 December 2026):
 - The phases replace these clauses when they land, and until then they hold. The benchmark's correction changes none of
   them: it runs only in `benchmarks/module-runtime`, behind a flag that stands for the person.
   - F3 and F4, since revisions run inside the perimeter of an approved plan: rule 3 of
-    [Let code gather the facts, the model judge, and only a person confirm](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md),
+    [Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md),
     the re-selection clauses of
     [Verify only selected suites before application starts](2026-12-21-verify-only-selected-suites-before-application-starts.md)
     and [Keep each stated command as a log](2026-12-12-keep-each-stated-command-as-a-log-with-its-source-and-author-and-trust-only-what-the-person-approved.md).
@@ -332,14 +332,14 @@ Three invariants hold over every part below (the owner, 13 December 2026):
 
 ## Related
 
-- [Let code gather the facts, the model judge, and only a person confirm](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
+- [Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
 - [Explore programmatically first, and let a model act only on the gaps through a closed-schema channel](2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md)
 - [Classify modules with `runnable` v10 on the canonical module taxonomy](2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md)
 - [Run a selected Codex in a read-only sandbox](2026-12-14-run-a-selected-codex-in-a-read-only-sandbox.md)
 - [Keep a person's approvals on their computer, and never rewrite an author in the `.daodan`](2026-12-12-keep-a-persons-approvals-on-their-computer-and-never-rewrite-an-author-in-the-daodan.md)
-- [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)
+- [Scope host decisions and waiting to one analysis](2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)
 - [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
-- [Leave no project file out for its name; mask secrets with Secretlint, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)
+- [Leave no project file out for its name; mask secrets with Daodan's engine, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)
 - [Take programmatic commands from four sources, and give launch files to the model as command nodes](2026-12-18-take-programmatic-commands-from-four-sources.md)
 - [Do not use Alizer to choose the modules to start and observe](2026-12-05-do-not-use-alizer-to-choose-modules.md)
 - [Preserve technical module identity across nested builds](2026-12-21-preserve-technical-module-identity-across-nested-builds.md)

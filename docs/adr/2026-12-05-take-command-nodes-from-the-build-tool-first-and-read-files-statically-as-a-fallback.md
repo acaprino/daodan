@@ -29,7 +29,7 @@ The owner's rules, written before the task changed:
   choose them.
 - **Which formats get a reader.** Only a format the corpus reference commands cite in more than one project. On 238
   cases: `package.json` 107, Compose 70, `Makefile` 59, `pyproject.toml` 27, Taskfile 6, `mise.toml` 5, `justfile` 3,
-  `tox.ini` 3; `deps.edn` and `build.zig`, one project each, stay gaps.
+  `tox.ini` 3; `deps.edn` and `build.zig`, one project each, get no static reader.
 
 Decision rule, written before the measure: the nodes pass if at least 40 of the 54 groups have their command in a
 node, each shown with its lines, every needed build is shown, the longest module text is at most 12,000 characters and
@@ -47,7 +47,7 @@ the sum at most 500,000. Measured without model or container: 522 static nodes, 
 - Static nodes resolve nothing; `just --dump` flattens imports, so a recipe's origin line can be missing.
 - Tool listings run only in the container ([Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)); listed nodes reach the pipeline's `commands` task as `CALL` lines,
   and static nodes fill absent or partial listings for `module_commands` and `runnable` (`module_commands._nodes`).
-- Zig (`zig build --list-steps`) and Clojure (tools.deps aliases) later got tool listings, measured in
+- Zig (`zig build --list-steps`) and Clojure (tools.deps aliases) have tool listings, measured in
   `benchmarks/tool-coverage`; neither has a static reader.
 
 ## Evidence

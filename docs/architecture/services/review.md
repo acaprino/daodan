@@ -54,8 +54,7 @@ Decisions: [light review as one job](../../adr/2026-10-19-run-the-light-review-a
 [waves on an isolated worker without a shell, with the gated map documents and its read-only queries](../../adr/2026-12-18-run-review-jobs-in-waves-on-an-isolated-worker-with-the-gated-map-documents-and-its-read-only-queries.md),
 [findings anchored to file and line](../../adr/2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md),
 [one adversarial verifier under a dynamic budget](../../adr/2026-12-11-verify-each-review-finding-with-one-adversarial-verifier-under-a-dynamic-budget.md),
-[attack classes as standalone roles](../../adr/2026-11-28-import-security-attack-classes-as-standalone-review-roles.md),
-[security classes by mechanism](../../adr/2026-12-19-bring-security-classes-in-by-mechanism.md),
+[security classes as standalone roles, by mechanism](../../adr/2026-12-19-bring-security-classes-in-by-mechanism.md),
 [one reviewer for layers, placement and redraw](../../adr/2026-12-22-give-layers-placement-and-redraw-one-reviewer.md).
 
 ### Contract departures

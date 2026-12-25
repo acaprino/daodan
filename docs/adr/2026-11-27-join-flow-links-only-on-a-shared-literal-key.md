@@ -35,8 +35,8 @@ Adapters per framework would be the shape rules the golden rule forbids.
 - Same key is not same moment: a link says two points touch the same information, not that one reaches the other at a
   given time.
 - A single side is legitimate (an event nobody listens to) and is explained, not corrected.
-- Boundary kinds other than REST and stores have no link type until a benchmark case justifies one. Tauri's IPC
-  commands and events are joined outside `link_types`, by name, in `flows.link_facts` (`tauri_event`, resolver
+- Boundary kinds other than REST and stores have no link type until a benchmark case justifies one. Tauri's IPC commands
+  and events are joined outside `link_types`, by name, in `link_strategies.IpcEventAdapter` (`tauri_event`, resolver
   `tauri-event`) and `link_strategies.IpcCommandAdapter` (resolver `tauri-invoke`): the test matches whole names only
   and does not read `link_strategies.py`, so it does not see them.
 

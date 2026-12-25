@@ -10,9 +10,9 @@ refutes it. The finding then survives as `contested`, with the reviewer's severi
 was contested and not why: the author could not tell whether a test, a deployment value or a file outside the
 scope would settle it.
 
-The six-phase audit of `cloudflare/security-audit-skill` (`HUNTING.md`, `VALIDATION-AND-REPORTING.md`, read at
-`ff8913c`) keeps such a candidate in a state of its own with its exact blockers named, and forbids raising the
-impact of a result beyond what was observed. Both rules are about verification, not about a class of defect.
+The six-phase audit of `cloudflare/security-audit-skill` (`HUNTING.md`, `VALIDATION-AND-REPORTING.md`) keeps such a
+candidate in a state of its own with its exact blockers named, and forbids raising the impact of a result beyond what
+was observed. Both rules are about verification, not about a class of defect.
 
 ## Decision
 

@@ -23,8 +23,7 @@ page's `login` record or null. The evidence is only what a standard names:
 
 The record is `login` (`kind` `form`, `http` or `external`, `asks`, `marked`). `marked` is false where one password
 field alone cannot be told from another secret. `explore.cjs` counts the pages, redirected routes and controls in the
-gap `login_not_passed`. A route that redirects is not pressed: the explorer visits its landing page once. No credential is
-given.
+gap `login_not_passed`. A route that redirects is not pressed: the explorer visits its landing page once.
 
 ## Alternatives considered
 
@@ -48,7 +47,8 @@ given.
 - [`daodan/core/dynamic/login_wall.cjs`](../../daodan/core/dynamic/login_wall.cjs) header
 - [`tests/login_wall.test.cjs`](../../tests/login_wall.test.cjs),
   [`tests/test_codebase_map_dynamic_explore.py`](../../tests/test_codebase_map_dynamic_explore.py)
-- [Refactoring plan](../plans/refactoring.md), the login-wall step, «Esito (30 novembre 2026)»
+- `docs/plans/refactoring.md` (removed from the tree; `git show d83d58e78:docs/plans/refactoring.md`), the login-wall
+  step, «Esito (30 novembre 2026)»
 - [Access and credentials](../specs/proposed/access-and-credentials.md)
 - [AI touchpoints](../architecture/services/ai-touchpoints.md), «Inventory»
 
