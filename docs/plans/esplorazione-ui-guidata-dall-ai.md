@@ -325,7 +325,7 @@ Il modello indica un nome. Daodan risolve il valore soltanto per un campo verifi
 - Usare solo account e dati di prova. Mascherare prima di esporre testo, URL, errori, diagnostica, log e registri, comprese le forme codificate note. Rimuovere query sensibili e credenziali dagli indirizzi. [`secret_mask.tool_result`](../../daodan/core/secret_mask.py) può trattenere una risposta ambigua. Si restituisce una causa sicura, senza ripescare il contenuto originale.
 - L’opzione `--secrets` di Playwright aiuta a sostituire i valori. La CLI carica il dotenv alla configurazione. Il percorso in processo con mappa in memoria aggiornabile è da provare. La sicurezza richiede comunque controlli della sessione e del driver.
 - Tenere credenziali e storage di sessione fuori dalle directory caricabili. Un upload accetta solo un ID risolto da Daodan in un file di prova consentito. Lo storage resta confinato alla corsa e viene eliminato alla fine.
-- Le maschere testuali non proteggono i pixel. Se la cattura è incerta, si scarta prima di inviarla. La traccia, il file `.daodan` e i log non conservano immagini o valori.
+- Le maschere testuali non proteggono i pixel. Se la cattura è incerta, si scarta prima di inviarla. La traccia, il file `.daodan` e i log non conservano immagini o valori. Fa eccezione la foto delle schermate nella mappa del flusso, decisa il 25 dicembre: le sue regole le scrive [D29.2](prodotto-minimo/piano.md#100--d292--costruire-la-mappa-del-flusso-dalle-esplorazioni).
 
 ## Validazione, registro, replay, copertura
 

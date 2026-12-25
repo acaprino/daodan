@@ -8,7 +8,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 **Riepilogo storico del 21 dicembre 2026.** W0 era in attesa della pre-release, poi pubblicata lo stesso giorno. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. W2 ha completato 8 attività principali su 12. La [PR #155](https://github.com/acaprino/daodan/pull/155) documenta i [risultati sui moduli](../../../benchmarks/module-discovery/w2/README.md) e le [prove sui passi 4–6](../../../benchmarks/minimum-product/w2.md). La [PR #158](https://github.com/acaprino/daodan/pull/158) completa D04.6. La [PR #159](https://github.com/acaprino/daodan/pull/159) completa D05.2. Restano quattro verifiche sui moduli. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 applica la definizione di modulo del proprietario. In W6 resta da verificare la prova indipendente dei due casi di D17.1. D17.2 deve poi produrre e verificare i rapporti prima che partano D17.3 e D17.4.
 
-**Che cosa contiene.** Su 110 attività in dodici wave, 60 portano al prodotto minimo (W0–W5) e 50 vengono dopo (W6–W11). Ci sono 61 prompt pronti da incollare e 23 decisioni tue della deep review, di cui quattro ancora aperte. La [revisione del 24 dicembre](#15-revisione-del-24-dicembre-2026) ne aggiunge sette, da DR-D24 a DR-D30, tutte decise il 24 dicembre, e quattro attività nuove con il numero a lettera (41a, 50a, 59a e 69a): D07.9 (41a), D16.4 (50a) e D28.6 (59a) sono nel prodotto minimo (le attività sono 113 e quelle del prodotto minimo 63; D20.4 resta proposta in W7). La numerazione da 1 a 110 non cambia. D28.3 parte dopo D07.9, senza aspettare il cancello di W3 (DR-D29).
+**Che cosa contiene.** Su 110 attività in dodici wave, 60 portano al prodotto minimo (W0–W5) e 50 vengono dopo (W6–W11). Ci sono 61 prompt pronti da incollare e 23 decisioni tue della deep review, di cui quattro ancora aperte. La [revisione del 24 dicembre](#15-revisione-del-24-dicembre-2026) ne aggiunge sette, da DR-D24 a DR-D30, tutte decise il 24 dicembre, e quattro attività nuove con il numero a lettera (41a, 50a, 59a e 69a): D07.9 (41a), D16.4 (50a) e D28.6 (59a) sono nel prodotto minimo e D20.4 (69a) è accettata in W7 dal 25 dicembre. Le attività sono 114, di cui 63 del prodotto minimo; D29.4, in W10, è parcheggiata. La numerazione da 1 a 110 non cambia. D28.3 parte dopo D07.9, senza aspettare il cancello di W3 (DR-D29).
 
 **Fonti.** Il foglio `Daodan-Jira.xlsx` (72 attività, 27 etichette, 65 legami), il rapporto della deep review del 13 dicembre, la [matrice di D03.1](../../../benchmarks/stack-coverage/matrix.json), il repository e il [piano a wave originale](https://claude.ai/artifact/F69TmSJyEkSNrt53bAcnk1). I riferimenti ai passi in Ethel descrivono il [carico iniziale](ethel/LEGGIMI.md). Oggi i criteri e le prove si aggiornano nel registro.
 
@@ -133,7 +133,7 @@ La revisione rilegge gli esiti di W0–W4 su `develop` al commit `9f2a6f36`, con
 Non ha eseguito test, build o corse: ogni numero viene da un file già nel repository.
 Ogni esito è stato letto da un lettore e ogni proposta è passata da un secondo lettore incaricato di smentirla: 54 proposte su 55 sono state corrette prima di entrare qui.
 
-**Che cosa cambia e che cosa no.** I fatti sono corretti nel piano e nel registro. Tutte e sette le decisioni da DR-D24 a DR-D30 della [sezione 2](#2-decisioni-tue) sono decise il 24 dicembre: il cancello di W3 si giudica su esiti, cause classificate e conservazione e D07.9 è nel prodotto minimo (DR-D24); D28.3 parte dopo D07.9 e prima della corsa di candidatura (DR-D29); una sola corsa di candidatura D28.6 misura la candidata sui riferimenti di oggi e congela `develop` alle sole correzioni chieste dalla corsa (DR-D25, DR-D28); le funzioni del 23–24 dicembre restano dichiarate senza misura con D16.4 nel prodotto minimo (DR-D27); la release dichiara numero assoluto e limite con la promessa 4 come prova guidata (DR-D26); il driver automatico della finestra Windows torna nel flusso di release (DR-D30). Resta proposta in W7 solo D20.4. Le scelte che riguardano le wave dopo il prodotto minimo sono elencate nel blocco di ogni wave, nella sezione 12.
+**Che cosa cambia e che cosa no.** I fatti sono corretti nel piano e nel registro. Tutte e sette le decisioni da DR-D24 a DR-D30 della [sezione 2](#2-decisioni-tue) sono decise il 24 dicembre: il cancello di W3 si giudica su esiti, cause classificate e conservazione e D07.9 è nel prodotto minimo (DR-D24); D28.3 parte dopo D07.9 e prima della corsa di candidatura (DR-D29); una sola corsa di candidatura D28.6 misura la candidata sui riferimenti di oggi e congela `develop` alle sole correzioni chieste dalla corsa (DR-D25, DR-D28); le funzioni del 23–24 dicembre restano dichiarate senza misura con D16.4 nel prodotto minimo (DR-D27); la release dichiara numero assoluto e limite con la promessa 4 come prova guidata (DR-D26); il driver automatico della finestra Windows torna nel flusso di release (DR-D30). D20.4, in W7, è accettata il 25 dicembre con le scelte del [blocco di W10](#w10--metagrafo-e-mappa-del-flusso). Le altre scelte che riguardano le wave dopo il prodotto minimo sono elencate nel blocco di ogni wave, nella sezione 12.
 
 **Esempio.** Il registro dà W2 «passato». La revisione apre la misura finale e trova 311 unità su 321 al commit `a6e1af6b8`.
 Poi conta che cosa è cambiato da allora in `daodan/` e nei riferimenti di `examples/`. Tu leggi nella tabella qui sotto
@@ -243,7 +243,7 @@ Ogni residuo senza proprietario di W0, W1, W2 e W4 ha una destinazione. Le righe
 | Lua in sei progetti: D03.2e rimanda a D01.2, che è chiusa | W2 | Più progetti: Lua è fuori dalla sezione 1.1. Propongo il backlog, con la riga nella release |
 | cJSON, `cJSON.c:200`: una chiamata per puntatore a funzione senza risposta dell’analizzatore, e una traccia che può chiudersi completa sopra un collegamento che manca ([w4.md](../../../benchmarks/minimum-product/w4.md)) | W4 | Lacuna di un solo progetto, parcheggiata |
 | nowinandroid, 135 legami (C11); Maven `<parent>` (C09, 21 legami); Gradle senza `.git` (C12, 9 legami) | W2 | Lacune di un solo progetto, parcheggiate. D09.3 parte da questi numeri |
-| Avvio ordinario di Robot Shop e Linkding | W4 | Non ha un’attività: è scritto nel blocco di W10 e nella scheda di D29.2, che lo chiede |
+| Avvio ordinario di Robot Shop e Linkding | W4 | Non ha un’attività. Dal 25 dicembre D29.2 non lo aspetta: usa un avvio guidato e lo dichiara |
 | 53 assegnazioni «proposte» di `findings.md` mai confermate | W1 | Tolto: ne restano due, entrambi di F10, dichiarati con i tre `xfail` |
 
 #### Dopo il prodotto minimo
@@ -284,7 +284,7 @@ Delle 23 decisioni della deep review ne restano aperte quattro: DR-D11, DR-D13, 
 | DR-D12 | Il fork è uno strumento proprio con ADR, o si torna a differenze puntuali con PR a monte? | F17 | W5 | D28.4 | Già presa: l'ADR del 14 dicembre, «Accepted», tiene il riconoscitore come pacchetto di Daodan in `stack-analyzer/`. |
 | DR-D17 | Valutazione scritta di osv-scanner offline contro `daodan/security`. | F14 | W5 | D09.2, D28.3 | [Conservare il catalogo verificato e il confronto centralizzato](../../../benchmarks/minimum-product/README.md#dr-d17--offline-comparison). Valutazione documentale, senza prova di velocità o precisione. |
 | DR-D22 | `docker_build.pinned` resta (doppione di `container.pin`, contatto dall'host con il registry)? | F14, F17 | W5 | D28.3, D28.4 | Togliere da `docker_build` la seconda implementazione HTTP e delegare il digest a `container.pin` con l’istanza di Kiri. Un fallimento resta una lacuna, senza ripiego sull’host. [Container e rete](../../architecture/services/container-and-egress.md) |
-| DR-D11 | Le regole di link del modello possono valere `confirmed`? | F17 | W7 | Nessuna attività | Aperta. Serve prima della release. Oggi vale l’[ADR del 12 dicembre](../../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md): un arco dato da una regola del modello è `confirmed`, con origine `dedotto` e generatore `model`, e la mappa lo scrive come «regola proposta da IA». Dal 23 dicembre le regole si scrivono anche nelle analisi da CLI e MCP con un profilo, non solo nell’App. La precisione degli archi creati da regole non è misurata ([punti di contatto](../../architecture/services/ai-touchpoints.md#where-model-output-decides-an-edge)). Tre strade: tenere l’ADR com’è, senza lavoro; `inferred` finché una misura su due progetti dà la precisione, che cambia l’ADR e il contratto del grafo; `confirmed` solo dopo la conferma di una persona. La misura di D20.4, se entra, serve a questa decisione e non la aspetta |
+| DR-D11 | Le regole di link del modello possono valere `confirmed`? | F17 | W7 | Nessuna attività | Aperta. Serve prima della release. Oggi vale l’[ADR del 12 dicembre](../../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md): un arco dato da una regola del modello è `confirmed`, con origine `dedotto` e generatore `model`, e la mappa lo scrive come «regola proposta da IA». Dal 23 dicembre le regole si scrivono anche nelle analisi da CLI e MCP con un profilo, non solo nell’App. La precisione degli archi creati da regole non è misurata ([punti di contatto](../../architecture/services/ai-touchpoints.md#where-model-output-decides-an-edge)). Tre strade: tenere l’ADR com’è, senza lavoro; `inferred` finché una misura su due progetti dà la precisione, che cambia l’ADR e il contratto del grafo; `confirmed` solo dopo la conferma di una persona. La misura di D20.4, accettata il 25 dicembre, serve a questa decisione, che non la aspetta |
 | DR-D13 | Il task `hosts` resta nel passo 4 prima di una misura? `runnable` entra nella pipeline? | F10, F16 | W7 | Nessuna attività | Aperta. Serve prima della release. Il codice ha già scelto: con l’[ADR del 23 dicembre](../../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) il passo 4 esegue `hosts` e `runnable` quando un profilo è configurato. Propongo di registrarla come già presa, come DR-D12: confermala tu oppure riportala indietro. `runnable` ha una misura che passa, 68 unità su 72 con Sonnet ([box-context](../../../benchmarks/box-context/README.md)); `hosts` non ne ha nessuna, e i tre `xfail` rimasti riguardano questi compiti |
 | DR-D20 | Rendere `llm.janura.com:443` raggiungibile da Modal (o dare un endpoint alternativo) per misurare L1-L3 e il costo in token. | F10 | W7 | Nessuna attività del prodotto minimo | Decisa il 21 dicembre. Modal raggiunge il gateway. Janura è attivo dal lunedì al venerdì, dalle 8:30 alle 19:00; il 21 dicembre alle 10:22 `tests/modal_live_llm.py` su Modal ha passato 8 test live su 8. I quattro tentativi falliti del rapporto non hanno un orario: probabilmente cadevano fuori fascia. Misurare L1-L3 e il costo in token resta lavoro di W7. |
 | DR-D23 | Chi possiede «qui c'è un'interfaccia»? Il modello può decidere `no_ui` senza conferma? | F10 | W7 | Nessuna attività | Aperta. Serve prima della release. Con un profilo configurato decide già il modello: quando `ui.json` è `ran`, il passo 7 salta ogni cartella senza bersaglio e senza superficie dichiarata ([`app.py`](../../../daodan/core/dynamic/app.py)). Una risposta senza bersagli validi e senza errore del modello è salvata come `ran` e spegne l’esplorazione di tutte quelle cartelle senza una lacuna: l’[ADR dell’11 dicembre](../../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md) lo elenca fra le lacune note. Nessuna misura dice quante interfacce vere si perdono. Proposta: una risposta senza bersagli non decide nulla e lascia una lacuna. La misura della rilevazione è un’attività di verifica nuova in W7 oppure una lacuna dichiarata, a tua scelta |
@@ -310,7 +310,7 @@ Le decisioni che la sequenza chiedeva prima del 30, del 44 e del 49 sono prese, 
 
 I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine delle wave da W6 a W11. L’ordine intero è controllato da uno script: nessuna attività viene prima di una da cui dipende.
 
-Le quattro righe con il numero a lettera (41a, 50a, 59a e 69a) sono le attività proposte dalla revisione del 24 dicembre. Non spostano i numeri esistenti e non entrano nei conteggi finché non rispondi alle decisioni che nominano. Nella colonna «Corsa a pagamento» la revisione ha scritto «Su richiesta» dove il lavoro chiede Kiri su Modal o un modello a pagamento e la riga era vuota.
+Le quattro righe con il numero a lettera (41a, 50a, 59a e 69a) sono le attività nate dalla revisione del 24 dicembre, tutte accettate: 69a il 25 dicembre, le altre il 24. Non spostano i numeri esistenti; con loro le attività sono 114. Nella colonna «Corsa a pagamento» la revisione ha scritto «Su richiesta» dove il lavoro chiede Kiri su Modal o un modello a pagamento e la riga era vuota.
 
 | N. | Attività | Wave | Funzione | Viene dopo | Corsa a pagamento | Stato |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -386,7 +386,7 @@ Le quattro righe con il numero a lettera (41a, 50a, 59a e 69a) sono le attività
 | 67 | D19.2 Piano nativo, piano IA e correzioni a confronto | W7 | misura | D19.1, D07.3, D07.2 |  | Fatta · tre piani incompleti |
 | 68 | D19.3 Decidere se estendere la prova del piano IA | W7 | decisione | D19.2 |  | Fatta · prova estesa rinviata |
 | 69 | D20.3 Mappa generata contro due riferimenti indipendenti | W7 | misura | D20.2, D08.2 | Sì | Fatta · 11/47 e 0/55 nodi, su riferimenti poi rivisti |
-| 69a | D20.4 Rifare le due mappe con una regola di decisione (proposta) | W7 | misura | D20.3 | Su richiesta | Proposta il 24 dicembre |
+| 69a | D20.4 Rifare le due mappe con una regola di decisione (nuova) | W7 | misura | D20.3 | Su richiesta | Da fare · accettata il 25 dicembre |
 | 70 | D21.1 Quali errori arrivano al modello | W7 | misura | Nessuna |  | Fatta · PR #162 |
 | 71 | D21.2 Varianti di revisione dello stack | W7 | misura | D21.1 | Su richiesta | Da fare |
 | 72 | D22.1 Condizioni di un gesto autorizzato | W7 | misura | Nessuna |  | Fatta · PR #163 |
@@ -418,11 +418,11 @@ Le quattro righe con il numero a lettera (41a, 50a, 59a e 69a) sono le attività
 | 98 | D31.1 Modello del metagrafo: prospettive, livelli e incroci | W10 | decisione | D08.3, D20.2 |  |  |
 | 99 | D29.1 Modello della mappa del flusso applicativo | W10 | decisione | D31.1, D11.3, D12.2 |  |  |
 | 100 | D29.2 Mappa costruita dalle esplorazioni | W10 | estensione | D29.1, D08.3 | Su richiesta |  |
-| 101 | D31.2 Livelli logico e dati nello stesso grafo | W10 | estensione | D31.1, D20.3 |  |  |
+| 101 | D31.2 Livelli logico e dati nello stesso grafo | W10 | estensione | D31.1, D20.4 |  |  |
 | 102 | D31.3 Filtro per tipo di flusso, incrocio tecnico e funzionale | W10 | estensione | D31.2 |  |  |
 | 103 | D31.4 Schede sui nodi, sintetiche e dettagliate | W10 | estensione | D31.2, D14.2 |  |  |
-| 104 | D29.3 Mappa del flusso aperta in una tela nell'App | W10 | estensione | D29.2, D31.2, D13.2 |  |  |
-| 105 | D29.4 Mappa del flusso modificabile e annotata | W10 | estensione | D29.3, D14.2 |  |  |
+| 104 | D29.3 Mappa del flusso aperta in una tela nell'App | W10 | estensione | D29.2, D13.2 |  |  |
+| 105 | D29.4 Mappa del flusso modificabile e annotata | W10 | estensione | D29.3, D14.2 |  | Parcheggiata il 25 dicembre |
 | 106 | D26.1 Lettura locale di un flusso salvato | W11 | estensione | Nessuna |  |  |
 | 107 | D26.2 Ripresa della stesura della guida | W11 | estensione | D26.1, D14.2 |  |  |
 | 108 | D26.3 Spiegare un singolo rilievo con Mxplain | W11 | estensione | D26.2 |  |  |
@@ -664,14 +664,14 @@ Stato dell'area nel foglio: In prova. Attività: 3, di cui 0 nel prodotto minimo
 
 ### 20 Mappa automatica con IA · `daodan-mappa-ia`
 
-Stato dell'area nel foglio: In prova. Attività: 3, di cui 2 nel prodotto minimo.
+Stato dell'area nel foglio: In prova. Attività: 4, di cui 2 nel prodotto minimo.
 
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 47 | D20.1 Riprodurre le risposte rifiutate dalla mappa | W4 | misura | Nessuna | Fatta · PR #160 |
 | 48 | D20.2 Recuperare una risposta non valida | W4 | correzione | D20.1 | Fatta · PR #160 |
 | 69 | D20.3 Mappa generata contro due riferimenti indipendenti | W7 | misura | D20.2, D08.2 | Fatta · 11/47 e 0/55 nodi, su riferimenti poi rivisti |
-| 69a | D20.4 Rifare le due mappe con una regola di decisione (proposta) | W7 | misura | D20.3 | Proposta il 24 dicembre |
+| 69a | D20.4 Rifare le due mappe con una regola di decisione (nuova) | W7 | misura | D20.3 | Da fare · accettata il 25 dicembre |
 
 ### 21 Revisione dello stack con IA · `daodan-verifica-stack-ia`
 
@@ -767,8 +767,8 @@ Stato dell'area nel foglio: Nuova. Attività: 4, di cui 0 nel prodotto minimo.
 | --- | --- | --- | --- | --- | --- |
 | 99 | D29.1 Modello della mappa del flusso applicativo (nuova) | W10 | decisione | D31.1, D11.3, D12.2 | Da fare |
 | 100 | D29.2 Mappa costruita dalle esplorazioni (nuova) | W10 | estensione | D29.1, D08.3 | Da fare |
-| 104 | D29.3 Mappa del flusso aperta in una tela nell'App (nuova) | W10 | estensione | D29.2, D31.2, D13.2 | Da fare |
-| 105 | D29.4 Mappa del flusso modificabile e annotata (nuova) | W10 | estensione | D29.3, D14.2 | Da fare |
+| 104 | D29.3 Mappa del flusso aperta in una tela nell'App (nuova) | W10 | estensione | D29.2, D13.2 | Da fare |
+| 105 | D29.4 Mappa del flusso modificabile e annotata (nuova) | W10 | estensione | D29.3, D14.2 | Parcheggiata il 25 dicembre |
 
 ### 30 Analisi white-hat · `daodan-whitehat`
 
@@ -787,7 +787,7 @@ Stato dell'area nel foglio: Nuova. Attività: 4, di cui 0 nel prodotto minimo.
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 98 | D31.1 Modello del metagrafo: prospettive, livelli e incroci (nuova) | W10 | decisione | D08.3, D20.2 | Da fare |
-| 101 | D31.2 Livelli logico e dati nello stesso grafo (nuova) | W10 | estensione | D31.1, D20.3 | Da fare |
+| 101 | D31.2 Livelli logico e dati nello stesso grafo (nuova) | W10 | estensione | D31.1, D20.4 | Da fare |
 | 102 | D31.3 Filtro per tipo di flusso, incrocio tecnico e funzionale (nuova) | W10 | estensione | D31.2 | Da fare |
 | 103 | D31.4 Schede sui nodi, sintetiche e dettagliate (nuova) | W10 | estensione | D31.2, D14.2 | Da fare |
 
@@ -4732,7 +4732,7 @@ Chiudi con: scheda, link alla corsa, ciò che non hai verificato, stato (complet
 
 ## 12. Roadmap dopo il prodotto minimo
 
-Dopo il prodotto minimo ci sono 50 attività in sei wave. 27 vengono dal foglio Jira e 23 le ho aggiunte il 20 dicembre, per le voci che hai chiesto di avere in roadmap. Hanno ordine, dipendenze e cancello. I prompt si scrivono quando la wave si apre, con i numeri misurati in W1–W5: scriverli oggi vorrebbe dire inventare il contesto.
+Dopo il prodotto minimo ci sono 51 attività in sei wave, di cui una parcheggiata (D29.4). 27 vengono dal foglio Jira, 23 le ho aggiunte il 20 dicembre, per le voci che hai chiesto di avere in roadmap, e una, D20.4, nasce dalla revisione del 24 dicembre. Hanno ordine, dipendenze e cancello. I prompt si scrivono quando la wave si apre, con i numeri misurati in W1–W5: scriverli oggi vorrebbe dire inventare il contesto.
 
 ### Le tue richieste del 20 dicembre e dove stanno
 
@@ -4742,7 +4742,7 @@ Dopo il prodotto minimo ci sono 50 attività in sei wave. 27 vengono dal foglio 
 | Analisi di sicurezza con ZAP | D25.1, D25.2, D25.3 | D25.4 | W8 |
 | Analisi white-hat, con Decepticon da valutare (dal 24 dicembre anche ARTEX) | Nessuna | D30.1, D30.2, D30.3 | W8 |
 | Finire gli esploratori UI | D11.1–D11.3, D12.1–D12.2 (prodotto minimo), D22.1–D22.3, D27.1–D27.2 | D12.3, D22.4, D27.3 | W3, W4, W7, W9 |
-| Mappa del flusso applicativo in un editor o visualizzatore | Nessuna | D29.1, D29.2, D29.3, D29.4 | W10 |
+| Mappa del flusso applicativo in un editor o visualizzatore | Nessuna | D29.1, D29.2, D29.3 (D29.4 parcheggiata) | W10 |
 | Metagrafo unico, a più prospettive e più livelli di dettaglio, dove tecnico e funzionale si incrociano | Nessuna attività. Nel prodotto ci sono già cinque nature, apertura sul posto e filtro per natura | D31.1, D31.2, D31.3, D31.4 | W10 |
 | Valutazione e intake delle repo per esplorazione UI, device testing e computer use | Nessuna: l'intake è scritto nel repository, in `docs/plans/esplorazione-ui-guidata-dall-ai/intake.md` | D12.4, D12.5, D22.5, D27.4 | W9 |
 | Creazione della documentazione finale | D26.1, D26.2 | D26.5 | W11 |
@@ -4750,13 +4750,13 @@ Dopo il prodotto minimo ci sono 50 attività in sei wave. 27 vengono dal foglio 
 
 Le 23 attività nuove hanno un lavoro e un criterio di completamento scritti da me a partire dai documenti del repository che cito in ogni scheda. Sono proposte: confermale o cambiale prima che la wave si apra.
 
-**Ordine delle wave.** W8, W9, W10 e W11 dipendono quasi solo dal prodotto minimo. Fanno eccezione D22.4 e D22.5, che aspettano D22.3 e D22.2 di W7, D31.2, che aspetta D20.3 di W7, e D30.3, che aspetta D17.3 di W6. L'ordine fra le quattro è una mia proposta: puoi scambiarle.
+**Ordine delle wave.** W8, W9, W10 e W11 dipendono quasi solo dal prodotto minimo. Fanno eccezione D22.4 e D22.5, che aspettano D22.3 e D22.2 di W7, D31.2, che aspetta D20.4 di W7, e D30.3, che aspetta D17.3 di W6. L'ordine fra le quattro è una mia proposta: puoi scambiarle.
 
-**Revisione del 24 dicembre.** Le dipendenze restano sulle attività, e nel registro ogni wave da W6 a W11 viene dopo W5. W6 e W7 non dipendono l’una dall’altra: nessuna attività di W7 aspetta W6. Sei delle nove attività di W7 sono chiuse, e D22.4, D22.5 e D31.2 la aspettano; W6 la aspetta solo D30.3. In tutte e due il lavoro senza costo può procedere, e le corse a pagamento partono solo su tua richiesta. W11 non dipende né da W9 né da W10: puoi scegliere l’ordine W8, W9, W11, W10. Due fatti misurati spostano due dipendenze. Il 22 dicembre l’analisi ordinaria non ha avviato né Robot Shop né Linkding: D29.2 ha bisogno di un avvio ordinario delle due app, che oggi nessuna attività possiede. D20.3 è chiusa su riferimenti poi rivisti: se accetti D20.4, D31.2 parte meglio da quella misura. Ogni wave qui sotto ha il suo paragrafo di revisione, con i fatti cambiati, il cancello che propongo e le scelte tue prima che parta. I cancelli proposti restano proposte: nel registro quelli da W6 a W11 non sono ancora scritti. Il blocco di W10 viene da una review separata dello stesso giorno.
+**Revisione del 24 dicembre.** Le dipendenze restano sulle attività, e nel registro ogni wave da W6 a W11 viene dopo W5. W6 e W7 non dipendono l’una dall’altra: nessuna attività di W7 aspetta W6. Sei delle dieci attività di W7 sono chiuse, e D22.4, D22.5 e D31.2 la aspettano; W6 la aspetta solo D30.3. In tutte e due il lavoro senza costo può procedere, e le corse a pagamento partono solo su tua richiesta. W11 non dipende né da W9 né da W10: puoi scegliere l’ordine W8, W9, W11, W10. Due fatti misurati spostano due dipendenze. Il 22 dicembre l’analisi ordinaria non ha avviato né Robot Shop né Linkding: D29.2 usa quindi un avvio guidato e lo dichiara. D20.3 è chiusa su riferimenti poi rivisti: D31.2 aspetta la misura rifatta di D20.4. Le due scelte sono tue, del 25 dicembre. Ogni wave qui sotto ha il suo paragrafo di revisione, con i fatti cambiati, il cancello che propongo e le scelte tue prima che parta. I cancelli proposti restano proposte: nel registro quelli da W6 a W11 non sono ancora scritti. Il blocco di W10 viene da una review separata dello stesso giorno.
 
-**Quattro scelte tue che queste wave aprono.**
+**Quattro scelte tue che queste wave aprono.** La prima è decisa.
 
-1. Mappa del flusso (D29.1): una tela dentro l'App di Daodan, fatta con i componenti di Sigrid, oppure un file per un editor esterno. E se la tela è solo da guardare o anche da modificare. Il 24 dicembre hai chiesto una lente dello stesso grafo, per capire il flusso e non per progettarlo, e la [roadmap](../../roadmap.md) tiene la vista nell'App con i componenti di Sigrid. L'alternativa di un file per un editor esterno resta scritta qui finché non la chiudi tu; resta aperto anche se la tela è da modificare.
+1. Mappa del flusso (D29.1): una tela dentro l'App di Daodan, fatta con i componenti di Sigrid, oppure un file per un editor esterno. E se la tela è solo da guardare o anche da modificare. Il 24 dicembre hai chiesto una lente dello stesso grafo, per capire il flusso e non per progettarlo, e la [roadmap](../../roadmap.md) tiene la vista nell'App con i componenti di Sigrid. Il 25 dicembre hai scelto: la mappa si guarda soltanto. L'alternativa del file per un editor esterno si chiude con questa scelta ([la mia lettura](#w10--metagrafo-e-mappa-del-flusso)).
 2. Analisi white-hat (D30.1): quale strumento provare per primo. Propongo Decepticon: nella 2.2.2 nessuno dei servizi che avvia di norma usa il socket di Docker. ARTEX, di norma, crea i suoi container da quel socket. In Daodan il codice del progetto gira solo in Kiri. D30.1 deve dire, per ciascuno dei due, se può starci.
 3. Prima piattaforma nativa (D27.1): Android o Windows.
 4. Metagrafo (D31.1): quali livelli di dettaglio e quali incroci fra tecnico e funzionale servono per primi.
@@ -4966,8 +4966,8 @@ Per D20.3 resta da confrontare il contesto ricevuto dal modello con i flussi ver
 | 66 | D19.1 Piano per modulo sui risultati salvati | `daodan-piano-ia` | misura | Nessuna | D19.2 |
 | 67 | D19.2 Piano nativo, piano IA e correzioni a confronto | `daodan-piano-ia` | misura | D19.1, D07.3, D07.2 | D19.3 |
 | 68 | D19.3 Decidere se estendere la prova del piano IA | `daodan-piano-ia` | decisione | D19.2 | Nessuna |
-| 69 | D20.3 Mappa generata contro due riferimenti indipendenti | `daodan-mappa-ia` | misura | D20.2, D08.2 | D20.4, D31.2 |
-| 69a | D20.4 Rifare le due mappe con una regola di decisione (proposta) | `daodan-mappa-ia` | misura | D20.3 | Nessuna. Serve a DR-D11 |
+| 69 | D20.3 Mappa generata contro due riferimenti indipendenti | `daodan-mappa-ia` | misura | D20.2, D08.2 | D20.4 |
+| 69a | D20.4 Rifare le due mappe con una regola di decisione (nuova) | `daodan-mappa-ia` | misura | D20.3 | D31.2. Serve anche a DR-D11 |
 | 70 | D21.1 Quali errori arrivano al modello | `daodan-verifica-stack-ia` | misura | Nessuna | D21.2 |
 | 71 | D21.2 Varianti di revisione dello stack | `daodan-verifica-stack-ia` | misura | D21.1 | Nessuna |
 | 72 | D22.1 Condizioni di un gesto autorizzato | `daodan-guida-ui-ia` | misura | Nessuna | D22.2 |
@@ -5123,7 +5123,7 @@ si applicano separatamente. Il campione resta di cinque progetti.
 | Funzione | Misura: costruisce casi e numeri, non tocca il prodotto |
 | Etichette | `daodan-mappa-ia`, `w7`, `misura`, `dopo-mvp`, `modal` |
 | Viene dopo | D08.2 Ingressi e chiamate uniti con la provenienza: serve «collegamenti con provenienza verificabile»; D20.2 Recuperare una risposta non valida: serve «gestione dei rifiuti verificata» |
-| Sblocca | D31.2 |
+| Sblocca | D20.4 |
 | Corsa a pagamento | Sì: l'attività è una corsa su Modal, parte solo su tua richiesta |
 | Stato al 20 dicembre | Da fare. |
 | Esito | Fatta il 22 dicembre 2026. [Una corsa per progetto](../../../benchmarks/blind-discovery/README.md#two-references-on-one-day) ha trovato 11 nodi su 47 su Bank of Anthos, 0 su 55 su Linkding e 0 flussi su 26 su entrambi. Daodan ora chiede le parti anche senza flussi provati. La [correzione del punteggio](../../../benchmarks/blind-discovery/README.md#what-the-corrections-change) porta la mappa salvata di Bank of Anthos a 12 nodi su 47. |
@@ -5154,7 +5154,7 @@ del sistema preservando il [criterio delle schede evento](../../adr/2026-12-23-k
 - [x] Per ogni prova registrare nodi e flussi trovati, precisione, effetti raggiunti, arresti e costo
 - [x] Confrontare Bank of Anthos con i precedenti 0 su 47 e 0 su 26
 
-**Revisione del 24 dicembre.** I punteggi del 22 dicembre sono contro i riferimenti di quel giorno. Il 23 dicembre i due riferimenti sono stati rivisti: Bank of Anthos ha ora 63 nodi e 41 flussi, Linkding 28 flussi. La prossima misura parte quindi da una base nuova, ed è la proposta [D20.4](#69a--d204--rifare-le-due-mappe-con-una-regola-di-decisione).
+**Revisione del 24 dicembre.** I punteggi del 22 dicembre sono contro i riferimenti di quel giorno. Il 23 dicembre i due riferimenti sono stati rivisti: Bank of Anthos ha ora 63 nodi e 41 flussi, Linkding 28 flussi. La prossima misura parte quindi da una base nuova, ed è [D20.4](#69a--d204--rifare-le-due-mappe-con-una-regola-di-decisione), accettata il 25 dicembre.
 
 **Scheda originale del foglio Jira.** Titolo: Confrontare la mappa generata con due riferimenti indipendenti. Bloccata da: D20.2, D08.2. Sblocca: Nessuna.
 
@@ -5165,15 +5165,15 @@ del sistema preservando il [criterio delle schede evento](../../adr/2026-12-23-k
 
 | Campo | Valore |
 | --- | --- |
-| Numero | 69a. Proposta dalla revisione del 24 dicembre: resta fuori dal conteggio di 110 finché non la accetti |
+| Numero | 69a. Nata dalla revisione del 24 dicembre e accettata il 25 dicembre: è dopo il prodotto minimo |
 | Wave | W7 · Funzioni con il modello |
 | Area | 20 Mappa automatica con IA |
 | Funzione | Misura: produce numeri e non cambia il prodotto |
 | Etichette | `daodan-mappa-ia`, `w7`, `misura`, `modal` |
 | Viene dopo | D20.3 Mappa generata contro due riferimenti indipendenti |
-| Sblocca | Nessuna. Serve a DR-D11 e alla partenza di D31.2 |
+| Sblocca | D31.2. Serve anche a DR-D11 |
 | Corsa a pagamento | Su richiesta: quattro mappe, due modelli per due progetti. Il costo con Sonnet non è misurato |
-| Stato | Proposta il 24 dicembre 2026 |
+| Stato | Da fare. Accettata il 25 dicembre 2026; la corsa parte solo quando la chiedi |
 | Origine | Rilievo R-0009 del registro, nato dalla revisione del 24 dicembre. Una scheda nata da un rilievo non ha un prompt |
 
 **Obiettivo.** Rifare la misura di D20.3 con una regola scritta prima, un punteggio dei flussi che funziona e i riferimenti di oggi, così che la mappa del sistema abbia un numero su cui decidere.
@@ -5184,12 +5184,12 @@ del sistema preservando il [criterio delle schede evento](../../adr/2026-12-23-k
 
 **Lavoro.**
 
-1. Scrivi la regola di decisione prima di ogni corsa: quale numero fa restare la mappa nel profilo, quale la riporta su richiesta.
+1. Scrivi la regola di decisione prima di ogni corsa: quale numero fa restare la mappa nel profilo, quale la riporta su richiesta. Scrivi lì anche il commit dei due riferimenti e usalo per tutte e quattro le mappe: D29.1 completerà il caso Linkding. Se lo fa dopo la corsa, il punteggio si ricalcola sulle mappe salvate, senza una corsa nuova.
 2. Correggi il punteggio dei flussi finché il riferimento contro sé stesso dà il punteggio pieno.
 3. Rifai le due mappe con il modello Janura e con Sonnet, con la stessa cattura per ogni coppia.
 4. Conta gli archi corretti e sbagliati creati dalle regole di link del modello: è il numero che serve a DR-D11.
 
-**Fuori perimetro.** Come contare i flussi che non raggiungono un archivio: è una decisione tua nuova, e l’attività la aspetta solo per quel criterio. L’[ADR del 23 dicembre](../../adr/2026-12-23-keep-store-reads-beside-the-directed-flow.md) tiene fermo il criterio delle schede evento. Il collegamento con D31.2 è una scelta tua, scritta nel [blocco di W10](#w10--metagrafo-e-mappa-del-flusso).
+**Fuori perimetro.** Come contare i flussi che non raggiungono un archivio: è una decisione tua nuova, e l’attività la aspetta solo per quel criterio. L’[ADR del 23 dicembre](../../adr/2026-12-23-keep-store-reads-beside-the-directed-flow.md) tiene fermo il criterio delle schede evento. D31.2 aspetta questa misura per tua scelta del 25 dicembre, scritta nel [blocco di W10](#w10--metagrafo-e-mappa-del-flusso).
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
@@ -6175,43 +6175,43 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 
 W10 fa della mappa un solo grafo da esplorare: più prospettive, più livelli di dettaglio, tecnico e funzionale sullo stesso disegno. La mappa del flusso applicativo, con schermate e gesti, è una delle sue prospettive.
 
-**Cancello di uscita.** Su due progetti reali il grafo mostra le cinque nature e si apre dal più sintetico al più dettagliato. Da un flusso funzionale si arriva ai simboli e da un simbolo si risale ai flussi. La mappa del flusso di due app reali coincide con il riferimento disegnato a mano.
+**Cancello di uscita.** Su due progetti reali il grafo mostra le cinque nature e si apre dal più sintetico al più dettagliato. Da un flusso funzionale si arriva ai simboli e da un simbolo si risale ai flussi. La mappa del flusso di Robot Shop e Linkding coincide con le schermate e le frecce fra schermate del loro caso in `examples/`; gli stati osservati si giudicano a parte, con la regola di D29.1.
 
 Il modello ha già molto (`docs/concepts/map-model.md`): cinque nature (`persone`, `logico`, `dati`, `codice`, `fisico`), nodi che si aprono sul posto nei loro sottonodi, corrispondenze fra nature, un filtro che evidenzia o nasconde, flussi con un nome e sette tipi fra cui `funzionale`. Manca l'unione: il grafo dell'App costruisce solo `persone`, `codice` e `fisico`, i tipi di flusso non filtrano il grafo e le schede stanno in un elenco. Le schermate sono già nodi `schermata` sul grafo dell'App. Li scrive l'envelope, cioè la mappa di un'analisi che `daodan/core/visual.py` costruisce: dalle rotte statiche del passo 6, dalle pagine che il passo 7 esplora, dai flussi dell'interfaccia e dai simboli di tipo `schermata`. Una pressione che porta a un'altra schermata è già una freccia `attiva`. Mancano gli stati di una schermata, i ruoli dentro un flusso, il legame con le funzionalità e, in generale, quello dalla pressione al codice, che la tua richiesta del 24 dicembre chiede. Archify, che hai indicato, disegna i flussi operativi con corsie, fasi e percorso principale scritti da un agente, senza eseguire nulla: è un riferimento per la forma, non per la prova.
 
-**Revisione del 24 dicembre.** Nessuna attività di W10 è partita. Una review indipendente ha letto le otto schede contro codice e ADR: il rapporto è in [fonti/review-w10-2026-12-24.md](fonti/review-w10-2026-12-24.md), con 35 voci da C1 a C35. Un secondo lettore ha ricontrollato su codice e documenti i rilievi Blocker e Major di quattro stadi su cinque: 79 verdetti, 58 confermati e 21 in parte, nessuno smentito. I dieci Major dello stadio di comprensione e i Nit non sono verificati. Lo stesso giorno hai scelto di applicare solo fatti e criteri: le frasi inesatte sono corrette nell'introduzione e nelle schede di D29.1 e D29.3, e cinque criteri sono aggiunti a D31.1 e D29.1. D31.3 e D31.4 non cambiano. Ordine delle attività, immagine della schermata e D29.4 restano proposte. Sei fatti cambiano la wave.
+**Revisione del 24 dicembre.** Nessuna attività di W10 è partita. Una review indipendente ha letto le otto schede contro codice e ADR: il rapporto è in [fonti/review-w10-2026-12-24.md](fonti/review-w10-2026-12-24.md), con 35 voci da C1 a C35. Un secondo lettore ha ricontrollato su codice e documenti i rilievi Blocker e Major di quattro stadi su cinque: 79 verdetti, 58 confermati e 21 in parte, nessuno smentito. I dieci Major dello stadio di comprensione e i Nit non sono verificati. Lo stesso giorno hai scelto di applicare solo fatti e criteri: le frasi inesatte sono corrette nell'introduzione e nelle schede di D29.1 e D29.3, e cinque criteri sono aggiunti a D31.1 e D29.1. D31.3 e D31.4 non cambiano. Ordine delle attività, immagine della schermata e D29.4 li hai decisi il 25 dicembre, insieme alle altre scelte elencate più sotto. Sei fatti cambiano la wave.
 
 1. **Le schermate sono già sul grafo dell'App.** Dove il grafo ha nodi dell'interfaccia la natura `persone` si vede di norma, un'applicazione si apre nelle sue schermate e ogni schermata elenca i suoi flussi (`daodan/core/app_view.py`). La pressione che porta a un'altra schermata è una freccia `attiva` con nome, ruolo ed evento del controllo (`daodan/core/visual.py`). La mappa del flusso aggiunge a questo, non parte da zero.
-2. **I livelli `logico` e `dati` aspettano la mappa del sistema, dove stanno anche i flussi con un nome.** Con un profilo IA scelto per l'analisi la scrive il passo 8 nelle passate complete, da App, CLI e MCP ([ADR del 23 dicembre](../../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)); senza profilo nessun modello viene chiamato. La può portare anche il file `codebase-system-map.json` del progetto. Il grafo dell'App oggi non ne mostra i nodi (`SUPPORTED_LEVELS` in `daodan/core/app_view.py`). L'envelope ha già nodi di quelle due nature: un modulo di tipo `feature` è una `funzionalità`, uno `store` è `dati`, un servizio esterno è `logico` e `fisico` (`daodan/core/node_model.py`). D20.3 ha misurato la mappa generata contro due riferimenti poi rivisti, e [D20.4](#69a--d204--rifare-le-due-mappe-con-una-regola-di-decisione) propone di rifarla: il cancello non può dare per certo che le cinque nature abbiano dati.
+2. **I livelli `logico` e `dati` aspettano la mappa del sistema, dove stanno anche i flussi con un nome.** Con un profilo IA scelto per l'analisi la scrive il passo 8 nelle passate complete, da App, CLI e MCP ([ADR del 23 dicembre](../../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)); senza profilo nessun modello viene chiamato. La può portare anche il file `codebase-system-map.json` del progetto. Il grafo dell'App oggi non ne mostra i nodi (`SUPPORTED_LEVELS` in `daodan/core/app_view.py`). L'envelope ha già nodi di quelle due nature: un modulo di tipo `feature` è una `funzionalità`, uno `store` è `dati`, un servizio esterno è `logico` e `fisico` (`daodan/core/node_model.py`). D20.3 ha misurato la mappa generata contro due riferimenti poi rivisti, e [D20.4](#69a--d204--rifare-le-due-mappe-con-una-regola-di-decisione), accettata il 25 dicembre, la rifà: il cancello non può dare per certo che le cinque nature abbiano dati.
 3. **Dal flusso ai simboli le viste sono due.** Un flusso della mappa del sistema, visto alla natura `codice`, si ferma ai file dei suoi membri (`daodan/core/system_levels.py`). Nel grafo dell'App un file si apre già nei suoi simboli. «Da un flusso funzionale si arriva ai simboli» chiede di unirle.
-4. **La prova di W4 è guidata.** In D11.3 e D08.3 il driver dà avvii, utente e gesti, e le rotte vengono dai due grafi di riferimento ([web-flows.md](../../../benchmarks/minimum-product/web-flows.md)). Il 22 dicembre l'analisi ordinaria non ha avviato né il negozio di Robot Shop né il servizio dei segnalibri di Linkding ([web-starts.md](../../../benchmarks/minimum-product/web-starts.md)). D29.2 ha bisogno di un avvio ordinario delle due app, che oggi nessuna attività possiede; la sua scheda propone un ripiego.
-5. **L'esploratore non salva immagini.** `explore.cjs` non cattura immagini delle schermate e il file `.daodan` non ne conserva. La [proposta dell'esplorazione guidata](../esplorazione-ui-guidata-dall-ai.md) le tiene fuori dal file e ricorda che le maschere lavorano sul testo e non proteggono i pixel. L'immagine che D29.2 e D29.3 chiedono è un dato nuovo, con formato, tetto, posto nel file e controllo dei segreti da scrivere.
+4. **La prova di W4 è guidata.** In D11.3 e D08.3 il driver dà avvii, utente e gesti, e le rotte vengono dai due grafi di riferimento ([web-flows.md](../../../benchmarks/minimum-product/web-flows.md)). Il 22 dicembre l'analisi ordinaria non ha avviato né il negozio di Robot Shop né il servizio dei segnalibri di Linkding ([web-starts.md](../../../benchmarks/minimum-product/web-starts.md)). D29.2 usa quindi un avvio guidato, per tua scelta del 25 dicembre, e la mappa lo dichiara. L'avvio ordinario delle due app non ha ancora un'attività.
+5. **L'esploratore non salva immagini.** `explore.cjs` non cattura immagini delle schermate e il file `.daodan` non ne conserva. La [proposta dell'esplorazione guidata](../esplorazione-ui-guidata-dall-ai.md) le tiene fuori dal file, con una sola eccezione dal 25 dicembre: la foto delle schermate nella mappa del flusso. Ricorda anche che le maschere lavorano sul testo e non proteggono i pixel. L'immagine che D29.2 e D29.3 chiedono è un dato nuovo: formato, peso massimo, posto nel file e controllo dei segreti li scrive D29.2.
 6. **L'esplorazione copre tre superfici, ciascuna entro i suoi tetti.** Sono `web`, `webview` e `desktop`; le altre sono rinviate con una lacuna. Per il contenuto web i tetti sono 25 pagine, 300 pressioni più altre 100 sui controlli che una pressione rivela, 900 secondi e profondità 3 (`docs/architecture/steps/07-run-and-observe.md` e `LIMITS` in `daodan/core/dynamic/explore.cjs`). Sul desktop sono 40 pressioni o 240 secondi, il driver preme solo le app Python sotto il registratore e ciò che una pressione rivela resta per una visita successiva (`docs/architecture/services/desktop-windows.md`).
 
 **Cancello che propongo.** I progetti del cancello hanno un nome, scritto nel documento di D31.1; per la mappa del flusso il criterio di D29.2 nomina già Robot Shop e Linkding. Il grafo si apre dal più sintetico al più dettagliato, come nel cancello scritto sopra. Le nature che mostra vengono da un'analisi di Daodan su quei progetti e non da un file di riferimento; una natura senza dati è una lacuna con la causa. Il confronto con il riferimento conta a parte ciò che è giusto, ciò che manca e ciò che è in più. La regola la scrive D31.1 prima della misura e chiede almeno questo: nessuna falsa certezza su ciò che è dichiarato certo, e la parte non esplorata è una lacuna, non un errore. Da un flusso funzionale si arriva ai simboli e da un simbolo si risale ai flussi, con la prova di ogni passo oppure il segno «da provare».
 
-**Scelte tue prima che la wave parta.** Ognuna è scritta nella sua scheda e diventa una riga DR-D quando la wave si apre.
+**Scelte tue, decise il 25 dicembre.** Ognuna è scritta anche nella sua scheda. Quando la wave si apre diventano righe DR-D già decise. Nessuna corsa a pagamento parte per queste scelte: ognuna aspetta una tua richiesta.
 
-1. Sola lettura o modifica (D29.1): da questa scelta dipende D29.4. Nella stessa scheda, chiudere o tenere aperta l'alternativa di un file per un editor esterno.
-2. L'immagine della schermata (D29.2): toglierla da D29.2 e D29.3 e farne una scelta di D29.1, oppure tenerla con formato, tetto, posto nel file e un criterio sui segreti.
-3. L'ordine (D29.1, D29.3): far partire D29.1 senza aspettare D31.1, e limitare al legame con le funzionalità l'attesa di D29.3 su D31.2.
-4. I riferimenti (D31.1, D29.1): togliere i due disegni a mano di D31.1 e, per D29.1, riusare i casi Robot Shop e Linkding di `examples/` invece di disegnarne di nuovi.
-5. La misura del nodo di stato, cioè di un nodo per ogni stato osservato di una schermata, come un menu aperto (D29.1, D29.2): farla in D29.2, su Modal e su tua richiesta, con la regola scritta prima in D29.1.
-6. Le due app di D29.2: aspettare un avvio ordinario, oppure usare la visita guidata di W4 dichiarata come tale.
-7. Il punto di partenza di D31.2: la misura di D20.3 oppure, se accetti D20.4, quella rifatta.
+1. **La mappa si guarda soltanto** (D29.1). Mostra ciò che Daodan ha osservato. D29.4 esce dalla wave ed è parcheggiata. Leggo questa scelta anche come la chiusura dell'alternativa di un file per un editor esterno: se la vuoi tenere, la riapri tu.
+2. **Con la foto di ogni schermata, da subito** (D29.2, D29.3). D29.2 scrive formato, peso massimo e posto nel file, e prova che nessun segreto finisce in un'immagine. D29.3 mostra la foto.
+3. **Prima la mappa, poi i legami** (D29.3, D31.2). L'ordine è D31.1, D29.1, D29.2, D29.3. D29.3 non aspetta più D31.2, e il legame fra schermate e funzionalità arriva con D31.2: la scheda può partire dopo D31.1 e D20.4, il legame si fa dopo D29.3. I numeri delle attività non cambiano.
+4. **Il confronto usa i casi che ci sono** (D31.1, D29.1). D29.1 completa Robot Shop e Linkding in `examples/`. Nessun disegno a mano nuovo, neanche in D31.1. Ho adeguato a questa scelta il testo del cancello di uscita, che prima nominava un riferimento disegnato a mano: se lo vuoi diverso, lo cambi tu.
+5. **Il nodo di stato si misura insieme alla mappa** (D29.1, D29.2). È un nodo per ogni stato osservato di una schermata, come un menu aperto. D29.1 scrive prima la regola, D29.2 misura nella corsa che ha già. Se la misura non la supera, il nodo di stato esce da D29.2.
+6. **Avvio guidato, poi Daodan esplora da solo** (D29.2). Avvio e accesso delle due app li prepara un copione, sul modello di quello di W4. Le schermate le trova Daodan, e la mappa dichiara che l'avvio era guidato.
+7. **La mappa dell'IA si rimisura prima di D31.2.** [D20.4](#69a--d204--rifare-le-due-mappe-con-una-regola-di-decisione) è accettata in W7 e D31.2 la aspetta.
 
-**Che cosa aspetta l'apertura della wave.** Le sei schede di estensione (D29.2, D31.2, D31.3, D31.4, D29.3 e D29.4) non hanno ancora file da cambiare, test e livello di prova per criterio (voce C4 del rapporto). I loro criteri non hanno soglie, e quelli di D31.2 e D31.3 dicono «due progetti reali» senza nominarli (C12). All'apertura si scrivono anche il lessico di «livello», «natura» e «lente» (C13), il contratto del filtro di D31.3 (C19), il posto della scheda di D31.4 (C20), limiti e rischi (C23) e ciò che resta fuori (C24). Entrano nei prompt, che il piano scrive quando la wave si apre. Questo elenco non copre tutte le 35 voci: di ciascuna il rapporto dice che cosa chiedeva.
+**Che cosa aspetta l'apertura della wave.** Le cinque schede di estensione (D29.2, D31.2, D31.3, D31.4 e D29.3) non hanno ancora file da cambiare, test e livello di prova per criterio (voce C4 del rapporto). I loro criteri non hanno soglie, e quelli di D31.2 e D31.3 dicono «due progetti reali» senza nominarli (C12). All'apertura si scrivono anche il lessico di «livello», «natura» e «lente» (C13), il contratto del filtro di D31.3 (C19), il posto della scheda di D31.4 (C20), limiti e rischi (C23) e ciò che resta fuori (C24). Entrano nei prompt, che il piano scrive quando la wave si apre. Questo elenco non copre tutte le 35 voci: di ciascuna il rapporto dice che cosa chiedeva.
 
 | N. | Attività | Etichetta | Funzione | Viene dopo | Sblocca |
 | --- | --- | --- | --- | --- | --- |
 | 98 | D31.1 Modello del metagrafo: prospettive, livelli e incroci (nuova) | `daodan-metagrafo` | decisione | D08.3, D20.2 | D29.1, D31.2 |
 | 99 | D29.1 Modello della mappa del flusso applicativo (nuova) | `daodan-mappa-flusso` | decisione | D31.1, D11.3, D12.2 | D29.2 |
 | 100 | D29.2 Mappa costruita dalle esplorazioni (nuova) | `daodan-mappa-flusso` | estensione | D29.1, D08.3 | D29.3 |
-| 101 | D31.2 Livelli logico e dati nello stesso grafo (nuova) | `daodan-metagrafo` | estensione | D31.1, D20.3 | D31.3, D31.4, D29.3 |
+| 101 | D31.2 Livelli logico e dati nello stesso grafo (nuova) | `daodan-metagrafo` | estensione | D31.1, D20.4 | D31.3, D31.4 |
 | 102 | D31.3 Filtro per tipo di flusso, incrocio tecnico e funzionale (nuova) | `daodan-metagrafo` | estensione | D31.2 | Nessuna |
 | 103 | D31.4 Schede sui nodi, sintetiche e dettagliate (nuova) | `daodan-metagrafo` | estensione | D31.2, D14.2 | Nessuna |
-| 104 | D29.3 Mappa del flusso aperta in una tela nell'App (nuova) | `daodan-mappa-flusso` | estensione | D29.2, D31.2, D13.2 | D29.4 |
-| 105 | D29.4 Mappa del flusso modificabile e annotata (nuova) | `daodan-mappa-flusso` | estensione | D29.3, D14.2 | Nessuna |
+| 104 | D29.3 Mappa del flusso aperta in una tela nell'App (nuova) | `daodan-mappa-flusso` | estensione | D29.2, D13.2 | D29.4 (parcheggiata) |
+| 105 | D29.4 Mappa del flusso modificabile e annotata (nuova, parcheggiata) | `daodan-mappa-flusso` | estensione | D29.3, D14.2 | Nessuna |
 
 #### 98 · D31.1 · Scrivere il modello del metagrafo a prospettive e livelli
 
@@ -6236,11 +6236,13 @@ Il modello ha già molto (`docs/concepts/map-model.md`): cinque nature (`persone
 - `daodan/core/system_map.py`
 - `daodan/core/system_levels.py`
 
-**Lavoro proposto.** Scrivere in un documento di disegno che cosa manca perché la mappa sia un solo grafo da esplorare. Il modello ha già cinque nature, apertura sul posto, corrispondenze e filtro per natura, ma il grafo dell'App costruisce solo `persone`, `codice` e `fisico`: `logico` e `dati` stanno nella mappa del sistema, i tipi di flusso non filtrano il grafo e le schede stanno in un elenco. Definire i livelli di dettaglio dal più sintetico al più dettagliato, come un flusso funzionale si legge sui nodi tecnici che attraversa e che cosa si vede a ogni livello. Disegnare a mano due progetti reali come riferimento.
+**Lavoro proposto.** Scrivere in un documento di disegno che cosa manca perché la mappa sia un solo grafo da esplorare. Il modello ha già cinque nature, apertura sul posto, corrispondenze e filtro per natura, ma il grafo dell'App costruisce solo `persone`, `codice` e `fisico`: `logico` e `dati` stanno nella mappa del sistema, i tipi di flusso non filtrano il grafo e le schede stanno in un elenco. Definire i livelli di dettaglio dal più sintetico al più dettagliato, come un flusso funzionale si legge sui nodi tecnici che attraversa e che cosa si vede a ogni livello.
 
 **Da dove viene.** Tua richiesta del 20 dicembre. Il modello attuale è in `docs/concepts/map-model.md`; il limite dei livelli è in `daodan/core/app_view.py` (`SUPPORTED_LEVELS`).
 
-**Revisione del 24 dicembre.** Tre criteri sono aggiunti qui sotto (rilievo R-0010 del registro). Il primo chiede al documento di dire da dove vengono le cinque nature. Oggi le entità e i flussi con un nome stanno nella mappa del sistema, e il grafo dell'App non ne mostra i nodi né costruisce i livelli `logico` e `dati`; nodi di quelle due nature ci sono già anche nell'envelope. Il secondo chiede di decidere come i nodi della mappa del sistema entrano nel grafo. Tre fatti di oggi ne fanno una scelta: una schermata può stare sia nell'envelope sia nella mappa del sistema; un nodo ha un solo genitore; un file sta già nel suo modulo e può realizzare anche nodi della mappa del sistema. D31.2 oggi dà questa decisione per presa. Il terzo chiede di nominare i progetti del cancello e di scrivere, prima della misura, la regola con cui il cancello si giudica. Proposta, scelta tua: togliere i due disegni a mano di questa scheda e, con loro, il criterio «I due riferimenti disegnati a mano sono nel repository». Nessun criterio di D31.2, D31.3 e D31.4 li usa, e il «riferimento disegnato a mano» del cancello è quello della mappa del flusso, cioè di D29.1.
+**Revisione del 24 dicembre.** Tre criteri sono aggiunti qui sotto (rilievo R-0010 del registro). Il primo chiede al documento di dire da dove vengono le cinque nature. Oggi le entità e i flussi con un nome stanno nella mappa del sistema, e il grafo dell'App non ne mostra i nodi né costruisce i livelli `logico` e `dati`; nodi di quelle due nature ci sono già anche nell'envelope. Il secondo chiede di decidere come i nodi della mappa del sistema entrano nel grafo. Tre fatti di oggi ne fanno una scelta: una schermata può stare sia nell'envelope sia nella mappa del sistema; un nodo ha un solo genitore; un file sta già nel suo modulo e può realizzare anche nodi della mappa del sistema. D31.2 oggi dà questa decisione per presa. Il terzo chiede di nominare i progetti del cancello e di scrivere, prima della misura, la regola con cui il cancello si giudica.
+
+**Scelta del 25 dicembre.** Il confronto usa i casi che ci sono già. Escono da questa scheda i due disegni a mano e il criterio che li chiedeva: nessun criterio di D31.2, D31.3 e D31.4 li usava. Il riferimento della mappa del flusso lo prepara D29.1 nei casi di `examples/`.
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
 
@@ -6248,7 +6250,6 @@ Il modello ha già molto (`docs/concepts/map-model.md`): cinque nature (`persone
 
 - [ ] Il documento dice, per ogni natura e ogni livello, quali nodi si vedono, in che cosa si aprono e quali frecce restano
 - [ ] Dice come si incrociano un flusso funzionale e i nodi tecnici
-- [ ] I due riferimenti disegnati a mano sono nel repository
 - [ ] Ogni scelta aperta è scritta come domanda per te
 - [ ] Dice da dove vengono le cinque nature e che cosa mostra il grafo quando la mappa del sistema manca
 - [ ] Decide come un nodo della mappa del sistema entra nel grafo quando un file che lo realizza ha già un genitore e può realizzare anche altri nodi, e come envelope e mappa del sistema condividono l'identità di un nodo
@@ -6278,7 +6279,7 @@ Il modello ha già molto (`docs/concepts/map-model.md`): cinque nature (`persone
 - `docs/adr/2026-12-09-model-ui-navigation-as-attiva-edges-between-existing-species.md`
 - `daodan/core/visual.py`
 
-**Lavoro proposto.** Dentro il modello del metagrafo di D31.1, come prospettiva `persone` e non come grafo separato, definire schermate, gesti e transizioni a partire da ciò che esiste già: i nodi `schermata` e le frecce `attiva` dell'envelope, e le pressioni con i loro effetti, che il passo 7 conserva in `observed-controls.json`. Decidere il formato del file e se la tela è di sola lettura o anche di modifica. Disegnare a mano due app reali con quel modello, come riferimento. Valutare come forma del flusso le corsie per attore, le fasi e il percorso principale del tipo «Workflow» di Archify (Apache-2.0): lì li scrive un agente e nessuno li osserva, in Daodan verrebbero dalle esplorazioni.
+**Lavoro proposto.** Dentro il modello del metagrafo di D31.1, come prospettiva `persone` e non come grafo separato, definire schermate, gesti e transizioni a partire da ciò che esiste già: i nodi `schermata` e le frecce `attiva` dell'envelope, e le pressioni con i loro effetti, che il passo 7 conserva in `observed-controls.json`. La mappa si guarda soltanto e sta nel file `.daodan` dell'analisi: decidere che cosa il file conserva in più. Completare i casi Robot Shop e Linkding di `examples/` con le schermate e le frecce fra schermate che il sorgente dichiara, come riferimento. Scrivere la regola con cui D29.2 giudica il nodo di stato. Valutare come forma del flusso le corsie per attore, le fasi e il percorso principale del tipo «Workflow» di Archify (Apache-2.0): lì li scrive un agente e nessuno li osserva, in Daodan verrebbero dalle esplorazioni.
 
 **Una lente del grafo globale, richiesta del proprietario del 24 dicembre.** Il flusso di stati e azioni dell'app sta nello stesso grafo di moduli, servizi e dati, con nodi propri, riconoscibili e collegati a ciò che li realizza: funzionalità (la parte astratta), moduli e sorgente. La lente mostra ingressi, nodi intermedi e arrivi.
 
@@ -6286,30 +6287,33 @@ Proposta del 24 dicembre, da verificare qui:
 
 - Una schermata si apre nei suoi stati osservati (menu o dialogo aperto) come un modulo si apre nei suoi file, così la vista d'insieme resta leggibile. Oggi nella mappa una pressione entra almeno per queste vie: come freccia `attiva`, se porta a un'altra schermata; come `triggers` dalla schermata al suo gestore, se il gestore è osservato; come ingresso «controllo dell'interfaccia» di un flusso, se l'esplorazione ha individuato la funzione del progetto che il clic chiama; sulla freccia di rotta, che conserva il controllo, se la sua richiesta incontra una rotta dichiarata. Una pressione senza effetto resta in `observed-controls.json`. Lì resta anche il fatto che una pressione rivela altri controlli: nella mappa ne arriva solo `opened_by`.
 - Ingresso, intermedio e arrivo sono ruoli dentro un flusso, non tipi di nodo: la stessa schermata può chiudere un flusso e aprirne un altro. Un nodo senza uscite osservate è un arrivo solo con una prova. Altrimenti è un punto non ancora esplorato.
-- Le azioni restano frecce, come dice l'[ADR](../../adr/2026-12-09-model-ui-navigation-as-attiva-edges-between-existing-species.md). Il nodo per lo stato è nuovo e chiede di aggiornare l'ADR. L'ADR dà una regola di misura solo per i tipi di freccia, in `benchmarks/ui-flows-auth` con almeno 4 progetti esplorati: per il nodo di stato la regola va scritta prima della misura. Quella misura gira su Modal e questa scheda è senza corsa.
-- Il grafo dell'App costruisce già le nature di moduli e sorgente, ma il legame dalla pressione al codice manca. Nell'envelope dalla schermata al codice oggi c'è solo `triggers`, verso i suoi gestori e senza il nome del controllo; nella mappa del sistema una `schermata` elenca in `members` i file e i simboli che la realizzano. Le funzionalità della mappa del sistema sono di natura `logico` e arrivano nel grafo con D31.2, che precede la tela.
+- Le azioni restano frecce, come dice l'[ADR](../../adr/2026-12-09-model-ui-navigation-as-attiva-edges-between-existing-species.md). Il nodo per lo stato è nuovo e chiede di aggiornare l'ADR. L'ADR dà una regola di misura solo per i tipi di freccia, in `benchmarks/ui-flows-auth` con almeno 4 progetti esplorati: per il nodo di stato la regola va scritta prima della misura. Quella misura gira su Modal e questa scheda è senza corsa: la fa D29.2.
+- Il grafo dell'App costruisce già le nature di moduli e sorgente, ma il legame dalla pressione al codice manca. Nell'envelope dalla schermata al codice oggi c'è solo `triggers`, verso i suoi gestori e senza il nome del controllo; nella mappa del sistema una `schermata` elenca in `members` i file e i simboli che la realizzano. Le funzionalità della mappa del sistema sono di natura `logico` e arrivano nel grafo con D31.2, che la tela non aspetta; il loro legame con le schermate si aggiunge dopo la tela.
 - Restano da decidere quando due stati sono lo stesso e come collegare in generale l'azione al codice. D08.3 l'ha provato su due flussi web con visite guidate: avvii e gesti li dava il driver, e le rotte venivano dai due grafi di riferimento ([web-flows.md](../../../benchmarks/minimum-product/web-flows.md)). Nella quinta misura dell'ADR, l'11 dicembre su quattro progetti esplorati senza guida, nessuna pressione era legata al suo gestore.
 - Vie da confrontare prima di aggiungere un nodo. Per lo stato due esistono già e una è nuova: `opened_by`, che oggi sta sulla freccia `attiva`, sull'ingresso osservato e sul controllo della freccia di rotta; una `schermata` dentro una `schermata`, che la mappa del sistema non vieta e l'envelope oggi non scrive; una specie nuova. L'elenco delle specie di nodo è chiuso a 24 (`docs/concepts/map-model.md`) e l'ADR ha respinto una specie per i controlli. Per i ruoli: `entries` ed `effects` dei flussi della mappa del sistema e il tipo di flusso `ui_ux`.
 
 **Da dove viene.** Tue richieste del 20 e del 24 dicembre. I nodi `schermata` li scrive l'envelope (`daodan/core/visual.py`, `_collect_screens`): dalle rotte statiche del passo 6, dalle pagine che il passo 7 esplora (`docs/architecture/steps/07-run-and-observe.md`), dai flussi dell'interfaccia e dai simboli di tipo `schermata`. Di Archify `docs/comparison.md` nomina i diagrammi di architettura, i walkthrough e la deriva dei diagrammi. Corsie, fasi, percorso principale e licenza non sono lì: vengono dalla lettura del repository di Archify al suo commit `93151de4` ([sezione 14](#14-che-cosa-ho-verificato-e-che-cosa-no)).
 
-**Revisione del 24 dicembre.** La review ha corretto qui sopra le frasi sullo stato di oggi e ha aggiunto le vie da confrontare, tre file da avere davanti e due criteri (rilievo R-0011 del registro). «Tipo FigCraft», «il formato del file» e «dove sta il file» vengono dalla richiesta del 20 dicembre: il 24 hai chiesto una lente dello stesso grafo, per capire il flusso e non per progettarlo. Le tre frasi restano scritte come sono finché non dici tu se toglierle. Resta tua la scelta fra sola lettura e modifica.
+**Revisione del 24 dicembre.** La review ha corretto qui sopra le frasi sullo stato di oggi e ha aggiunto le vie da confrontare, tre file da avere davanti e due criteri (rilievo R-0011 del registro). «Tipo FigCraft», «il formato del file» e «dove sta il file» venivano dalla richiesta del 20 dicembre: il 24 hai chiesto una lente dello stesso grafo, per capire il flusso e non per progettarlo.
 
-Quattro proposte, scelte tue:
+**Scelte del 25 dicembre.**
 
-- Partire senza aspettare D31.1, perché `persone` e `codice` sono già nel grafo dell'App. Contro: il lavoro proposto mette questa attività dentro il modello di D31.1, e D31.1 decide come envelope e mappa del sistema condividono l'identità di una schermata.
-- Riusare i casi Robot Shop e Linkding di `examples/` invece di due disegni nuovi. Hanno 8 nodi `schermata` ciascuno e 43 e 28 flussi con ingressi ed effetti. Contro: coprono poco le transizioni, con 8 frecce `attiva` fra due schermate in Robot Shop e nessuna in Linkding. Li estende l'agente `reference-intake`, che legge il sorgente e non esegue il progetto: non può scrivere uno stato osservato.
-- Scrivere qui la regola di misura del nodo di stato e far fare la misura a D29.2, che ha già una corsa a pagamento «solo su tua richiesta». Contro: questa attività chiude senza quella misura.
-- Riscrivere, dopo questa decisione, lavoro proposto e criteri di D29.2, D29.3 e D29.4, che oggi non nominano gli stati né il legame con le funzionalità. Quando si riscrivono, la specifica dice anche che cosa si apre da un file `.daodan` senza sorgenti. Il testo del cancello resta una tua scelta.
+- **La mappa si guarda soltanto.** Le due frasi sul file per un editor sono uscite dal lavoro e dal criterio. «Tipo FigCraft» resta solo nella riga che riporta la tua richiesta. Nome e descrizione di un nodo si cambiano già oggi a mano, e questo non cambia.
+- **Questa attività aspetta D31.1**, che resta la prima della wave: decide come envelope e mappa del sistema condividono l'identità di una schermata.
+- **Il riferimento sono i casi Robot Shop e Linkding di `examples/`.** Hanno 8 nodi `schermata` ciascuno e 43 e 28 flussi con ingressi ed effetti, ma poche transizioni: 8 frecce `attiva` fra due schermate in Robot Shop e nessuna in Linkding. Li completa l'agente `reference-intake`, che legge il sorgente e non esegue il progetto. Il limite resta: uno stato osservato non lo può scrivere, quindi questi casi non bastano a giudicare il nodo di stato.
+- **Il nodo di stato ha qui la sua regola, scritta prima della corsa di D29.2.** La regola dice su quali progetti si misura e quale esito fa uscire il nodo. Per i tipi di freccia l'ADR chiede almeno 4 progetti esplorati e D29.2 ne apre due: la regola dice se bastano, e perché. Se non bastano, prima della corsa è una domanda per te: aggiungere progetti, oppure lasciare il nodo di stato fuori da D29.2.
 
-**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+Resta una proposta: alla chiusura di questa scheda riscrivere lavoro e criteri di D29.2 e D29.3 con ciò che la specifica decide su stati e ruoli, e dire che cosa si apre da un file `.daodan` senza sorgenti.
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra: le scelte del 25 dicembre sono decise, il resto è una mia proposta da confermare.
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Una specifica dice che cosa è una schermata, quando due schermate sono la stessa, che cosa porta una freccia e dove sta il file
-- [ ] I due riferimenti disegnati a mano sono nel repository
-- [ ] Ogni punto dell'elenco «Proposta del 24 dicembre» e la scelta fra sola lettura e modifica sono decisi oppure scritti come domanda per te
+- [ ] Una specifica dice che cosa è una schermata, quando due schermate sono la stessa, che cosa porta una freccia e che cosa il file `.daodan` conserva in più
+- [ ] I casi Robot Shop e Linkding di `examples/` hanno le schermate e le frecce fra schermate che il sorgente dichiara, ognuna con la sua riga del sorgente
+- [ ] Ogni punto dell'elenco «Proposta del 24 dicembre» è deciso oppure scritto come domanda per te
 - [ ] Per stati e ruoli la specifica confronta le vie che esistono già e dice quale prova fa di un nodo un arrivo
+- [ ] La regola che giudica il nodo di stato è scritta prima della corsa di D29.2, con i progetti su cui si misura e l'esito che lo fa uscire
 
 #### 100 · D29.2 · Costruire la mappa del flusso dalle esplorazioni
 
@@ -6327,26 +6331,30 @@ Quattro proposte, scelte tue:
 | Stato al 20 dicembre | Da fare. |
 | Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
 
-**Lavoro proposto.** Per ogni schermata osservata salvare immagine, controlli e ingresso. Per ogni gesto salvare la freccia verso la schermata raggiunta, con le funzioni eseguite.
+**Lavoro proposto.** Un copione prepara avvio e accesso di Robot Shop e Linkding, poi l'esploratore trova da solo le schermate. Per ogni schermata osservata salvare immagine, controlli e ingresso. Per ogni gesto salvare la freccia verso la schermata raggiunta, con le funzioni eseguite. Nella stessa corsa misurare il nodo di stato con la regola di D29.1.
 
 **Da dove viene.** Tua richiesta del 20 dicembre.
 
 **Revisione del 24 dicembre.** Una parte di questo lavoro esiste già: il nodo `schermata` e la freccia `attiva` verso la schermata raggiunta, con nome, ruolo ed evento del controllo e, dove c'è, `opened_by`. Sono nuovi l'immagine, i controlli salvati nel file, l'ingresso come dato della schermata e le funzioni eseguite scritte sulla freccia. Ciò che una pressione esegue il passo 7 lo conserva già in `observed-controls.json`, e dalla schermata al codice oggi c'è solo `triggers`, verso il gestore riconosciuto. Nella quinta misura dell'[ADR](../../adr/2026-12-09-model-ui-navigation-as-attiva-edges-between-existing-species.md), l'11 dicembre su quattro progetti esplorati, nessuna pressione era legata al suo gestore. Lo stesso ADR tiene fuori dal file una pressione senza effetto e ha respinto una specie per i controlli.
 
-Con l'analisi ordinaria del 22 dicembre non sono partiti né il negozio di Robot Shop né il servizio dei segnalibri di Linkding, di cui è stato esplorato solo il sito della documentazione ([web-starts.md](../../../benchmarks/minimum-product/web-starts.md)). Serve un avvio ordinario, che oggi nessuna attività possiede.
+Con l'analisi ordinaria del 22 dicembre non sono partiti né il negozio di Robot Shop né il servizio dei segnalibri di Linkding, di cui è stato esplorato solo il sito della documentazione ([web-starts.md](../../../benchmarks/minimum-product/web-starts.md)). Un avvio ordinario non ha ancora un'attività.
 
-Tre proposte, scelte tue:
+**Scelte del 25 dicembre.**
 
-- Finché l'avvio ordinario manca, usare la visita guidata di W4 e dichiararla come tale. Contro: lì avvii, utente e gesti li dà il driver, e la scoperta delle rotte resta fuori ([web-flows.md](../../../benchmarks/minimum-product/web-flows.md)).
-- Togliere l'immagine da questa scheda e da D29.3 e farne una scelta di D29.1, che oggi non la nomina. L'esploratore non cattura immagini e il file `.daodan` non ne conserva. Se resta, riceve formato, tetto, posto nel file e un criterio «nessun segreto in un'immagine», e la scheda dice se cambia lo schema del file: in quel caso la versione del formato sale e i `.daodan` scritti prima sono rifiutati ([ADR](../../adr/2026-12-12-change-the-daodan-format-in-place-without-migrations-and-raise-its-version-at-each-change.md)).
-- Fare qui la misura del nodo di stato, su Modal e su tua richiesta, con la regola che D29.1 scrive prima.
+- **Avvio guidato, poi esplorazione da sola.** Avvio e accesso li prepara un copione, sul modello di quello di W4. Per Robot Shop quello di W4 non basta: avvia solo catalogo, utenti e carrello, con un carrello anonimo. Per passare da «Shipping information» a «Review your order» serve anche la spedizione, la cui immagine base il 22 dicembre non si è risolta: il copione la aggiunge, oppure ciò che manca è una lacuna con la causa. In W4 il driver dava anche i gesti, e le rotte venivano dai casi di riferimento ([web-flows.md](../../../benchmarks/minimum-product/web-flows.md)): qui schermate e gesti li trova Daodan. La mappa dichiara che l'avvio era guidato, e il risultato non dice nulla sull'avvio ordinario. Su queste due app l'esplorazione dopo un avvio guidato non risulta ancora provata.
+- **Con la foto di ogni schermata.** L'esploratore oggi non cattura immagini, il file `.daodan` non ne conserva e le maschere lavorano sul testo, non sui pixel. Prima del codice la scheda scrive in un ADR formato, peso massimo, posto nel file e come si evita un segreto in un'immagine. Se cambia lo schema del file, la versione del formato sale e i `.daodan` scritti prima sono rifiutati ([ADR](../../adr/2026-12-12-change-the-daodan-format-in-place-without-migrations-and-raise-its-version-at-each-change.md)).
+- **Il nodo di stato si misura qui**, su Modal e su tua richiesta, con la regola che D29.1 scrive prima. Se non la supera, esce da questa scheda e la mappa resta con le sole schermate.
 
-**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra: le scelte del 25 dicembre sono decise, il resto è una mia proposta da confermare.
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
 - [ ] Su Robot Shop e Linkding la mappa generata è confrontata con il riferimento di D29.1: schermate e frecce giuste, mancanti e in più sono contate
 - [ ] Una schermata non raggiunta è una lacuna con la causa
+- [ ] Ogni schermata osservata ha la sua foto nel file, entro il peso massimo scritto prima; una foto che manca è una lacuna con la causa
+- [ ] Nessun segreto finisce in un'immagine, con un test
+- [ ] La mappa dichiara che avvio e accesso erano guidati; schermate e gesti li ha trovati l'esploratore
+- [ ] Il nodo di stato è misurato con la regola di D29.1 e resta solo se la supera
 
 #### 101 · D31.2 · Portare i livelli logico e dati nel grafo dell'App
 
@@ -6358,8 +6366,8 @@ Tre proposte, scelte tue:
 | Funzione | Estensione: aggiunge una capacità nuova |
 | Risponde alla tua richiesta | metagrafo unico a più prospettive e più livelli di dettaglio |
 | Etichette | `daodan-metagrafo`, `w10`, `estensione`, `dopo-mvp`, `nuova` |
-| Viene dopo | D20.3 Mappa generata contro due riferimenti indipendenti; D31.1 Modello del metagrafo: prospettive, livelli e incroci |
-| Sblocca | D31.3, D31.4, D29.3 |
+| Viene dopo | D20.4 Rifare le due mappe con una regola di decisione; D31.1 Modello del metagrafo: prospettive, livelli e incroci |
+| Sblocca | D31.3, D31.4 |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
 | Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
@@ -6369,19 +6377,22 @@ Tre proposte, scelte tue:
 - `docs/concepts/map-model.md`
 - `daodan/core/system_levels.py`
 
-**Lavoro proposto.** Far costruire al servizio della mappa anche le nature `logico` e `dati`, con i nodi della mappa del sistema (funzionalità, servizi, entità) nello stesso grafo dei moduli. Un nodo logico si apre in ciò che lo realizza, con le corrispondenze che il modello ha già. Vista e filtro restano calcolati in un solo punto, sul servizio.
+**Lavoro proposto.** Far costruire al servizio della mappa anche le nature `logico` e `dati`, con i nodi della mappa del sistema (funzionalità, servizi, entità) nello stesso grafo dei moduli. Un nodo logico si apre in ciò che lo realizza, con le corrispondenze che il modello ha già. Collegare le schermate della mappa del flusso alle funzionalità. Vista e filtro restano calcolati in un solo punto, sul servizio.
 
 **Da dove viene.** `docs/concepts/map-model.md` («Natures», «Depth», «Correspondences») e `daodan/core/system_levels.py`.
 
-**Revisione del 24 dicembre.** Il lavoro proposto qui sopra dà per presa la decisione che un criterio nuovo di D31.1 chiede: come un nodo della mappa del sistema entra nel grafo. Proposta, scelta tua: se accetti [D20.4](#69a--d204--rifare-le-due-mappe-con-una-regola-di-decisione), partire da quella misura invece che da D20.3, chiusa su riferimenti poi rivisti.
+**Revisione del 24 dicembre.** Il lavoro proposto qui sopra dà per presa la decisione che un criterio nuovo di D31.1 chiede: come un nodo della mappa del sistema entra nel grafo.
 
-**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+**Scelte del 25 dicembre.** Questa attività aspetta [D20.4](#69a--d204--rifare-le-due-mappe-con-una-regola-di-decisione), che rifà la misura di D20.3 sui riferimenti di oggi. La mappa del flusso non la aspetta più: D29.3 può aprire la tela prima, e il legame fra una schermata e le sue funzionalità si aggiunge qui, dopo D29.3. Il resto della scheda può partire prima; la scheda si chiude solo con quel legame.
+
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra: le scelte del 25 dicembre sono decise, il resto è una mia proposta da confermare.
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
 - [ ] Su due progetti reali il grafo mostra le cinque nature, e un nodo logico si apre nei file e nei simboli che lo realizzano
 - [ ] Con le sole nature di oggi la vista è identica a prima
 - [ ] Un nodo senza prova resta dichiarato, oppure è una lacuna con la causa
+- [ ] Da una schermata si arriva alle funzionalità collegate e da una funzionalità alle sue schermate; un legame che manca è una lacuna con la causa
 
 #### 102 · D31.3 · Filtrare il grafo per tipo di flusso e incrociare tecnico e funzionale
 
@@ -6459,8 +6470,8 @@ Tre proposte, scelte tue:
 | Funzione | Estensione: aggiunge una capacità nuova |
 | Risponde alla tua richiesta | mappa del flusso in un editor o visualizzatore tipo FigCraft |
 | Etichette | `daodan-mappa-flusso`, `w10`, `estensione`, `dopo-mvp`, `nuova` |
-| Viene dopo | D13.2 Recupero quando il grafo supera il limite; D29.2 Mappa costruita dalle esplorazioni; D31.2 Livelli logico e dati nello stesso grafo |
-| Sblocca | D29.4 |
+| Viene dopo | D13.2 Recupero quando il grafo supera il limite; D29.2 Mappa costruita dalle esplorazioni |
+| Sblocca | D29.4 (parcheggiata) |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
 | Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
@@ -6469,7 +6480,7 @@ Tre proposte, scelte tue:
 
 - `AGENTS.md`
 
-**Lavoro proposto.** Mostrare le schermate come riquadri e i gesti come frecce sulla stessa tela del metagrafo, con gli stessi livelli e lo stesso filtro e con i soli componenti di Sigrid. Da una freccia si apre la prova del passo.
+**Lavoro proposto.** Mostrare le schermate come riquadri e i gesti come frecce sulla stessa tela del metagrafo, con gli stessi livelli e lo stesso filtro e con i soli componenti di Sigrid. La mappa si guarda soltanto: ogni riquadro mostra la foto della schermata e da una freccia si apre la prova del passo.
 
 **Antidraw, valutato il 24 dicembre.** È un riferimento per l'esperienza della tela, non la base della vista. Ho letto nel sorgente la sua tela e il suo formato, senza eseguirlo; la review dello stesso giorno non l'ha ricontrollato. [Antidraw](https://github.com/AntidrawHQ/antidraw) (MIT, 0.0.27-alpha, solo macOS) è un'app Electron: ogni riquadro è un componente React del suo spazio di lavoro. Il suo [`canvas.json`](https://github.com/AntidrawHQ/antidraw/blob/v0.0.27-alpha/packages/shell/src/renderer/canvas/canvas-file.ts) versione 1 conserva nomi dei componenti, posizioni e misure, senza frecce né prove. Qui servono invece schermate osservate nelle app che Daodan esplora e leggibili da un file `.daodan`. Oggi l'esplorazione copre le superfici `web`, `webview` e `desktop`. La base proposta resta `GraphCanvas` di Sigrid, già usata dall'App. In Sigrid 0.0.73 un suo nodo mostra solo un'immagine di 16 px. Sigrid ha già la scheda `details` del nodo scelto, che accetta contenuto dell'app, e la primitiva `Picture`: un nodo con l'anteprima della schermata si aggiunge a Sigrid, in forma generica, solo se queste parti non bastano. Sigrid Canvas, ispirata ad Antidraw, è una pagina dello showcase: il pacchetto non la esporta come componente; di Canvas distribuisce il comando `sigrid-canvas-mcp` e la guida `docs/design-canvas.md`. Il proprietario ha confermato lo stesso giorno che la vista serve a capire il flusso di un'app, non a progettarlo: un'esportazione verso Antidraw resta fuori.
 
@@ -6477,17 +6488,18 @@ Tre proposte, scelte tue:
 
 **Revisione del 24 dicembre.** La review ha corretto il paragrafo su Antidraw qui sopra: come è stato valutato, quali superfici Daodan esplora e che cosa Sigrid ha già. Punto di partenza: le schermate sono già nodi sul grafo dell'App e una freccia si può già selezionare. Questa attività aggiunge ciò che D29.1 decide su stati, ruoli e legami, e la prova del passo. Oggi il file `.daodan` conserva, per ogni freccia `attiva`, nome, ruolo ed evento del controllo e, dove c'è, `opened_by`. Non ha una prova collegata: il record completo di una pressione resta in `observed-controls.json`, e nessuna scheda dice che cosa si apre da un file senza sorgenti. Un nodo con l'anteprima, se serve, chiede una modifica in Sigrid, la sua release e il pin in Daodan prima del lavoro nel viewer, e questa catena non è in «Viene dopo».
 
-Due proposte, scelte tue:
+**Scelte del 25 dicembre.**
 
-- L'anteprima segue la scelta sull'immagine scritta in D29.2.
-- L'attesa su D31.2 vale solo per il legame con le funzionalità, e il resto della tela parte prima. Contro: il lavoro proposto chiede la stessa tela del metagrafo, con gli stessi livelli e lo stesso filtro; che solo quel legame chieda D31.2 è una deduzione della review, non un fatto verificato.
+- **La tela mostra la foto di ogni schermata nel suo riquadro**, quella che D29.2 salva nel file, perché si riconosca a colpo d'occhio. In Sigrid 0.0.73 un nodo mostra solo un'immagine di 16 px e la scheda `details` si vede per il nodo scelto. Se all'apertura è ancora così, il nodo con l'anteprima si aggiunge prima a Sigrid, in forma generica.
+- **La tela non aspetta D31.2.** Si apre con le nature che il grafo dell'App ha già, e i legami con le funzionalità arrivano con D31.2. Il lavoro proposto chiede la stessa tela del metagrafo, con gli stessi livelli e lo stesso filtro. Che solo quei legami chiedano D31.2 è una deduzione della review: si verifica all'apertura di questa scheda.
 
-**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra: le scelte del 25 dicembre sono decise, il resto è una mia proposta da confermare.
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
 - [ ] La tela si apre da un file `.daodan` senza i sorgenti
 - [ ] Da ogni freccia si arriva alla prova e si torna alla stessa posizione
+- [ ] La tela mostra la foto di ogni schermata, o la causa se manca, e dichiara quando l'avvio era guidato
 - [ ] Ciò che manca a Sigrid è aggiunto a Sigrid, generico
 
 #### 105 · D29.4 · Modificare e annotare la mappa del flusso
@@ -6504,15 +6516,18 @@ Due proposte, scelte tue:
 | Sblocca | Nessuna |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
+| Esito | Parcheggiata il 25 dicembre 2026: hai scelto una mappa solo da guardare. |
 | Nel foglio Jira | No: attività nuova, aggiunta il 20 dicembre su tua richiesta |
 
 **Lavoro proposto.** Rinominare schermate, unire doppioni, aggiungere note e flussi con un nome. Conservare le modifiche dopo una nuova analisi.
 
 **Da dove viene.** Tua richiesta del 20 dicembre.
 
-**Revisione del 24 dicembre.** Dipende dalla scelta fra sola lettura e modifica, che è ancora tua: il 24 dicembre hai detto che la vista serve a capire il flusso. Proposta: questa attività parte solo se scegli la modifica. Una parte esiste già: nome e descrizione di un nodo si cambiano a mano e restano nel file `.daodan` dopo una nuova analisi, con il conflitto visibile (D14.2, chiusa il 22 dicembre). «Unire doppioni» dipende dalla regola d'identità che D29.1 deve scrivere. Oggi la chiave di una schermata, dentro la sua applicazione, è il percorso della sua pagina, senza query né frammento, quando viene da una rotta o da una pagina esplorata, ed è il suo file quando viene da un flusso dell'interfaccia o da un simbolo. Le due forme non si confrontano fra loro.
+**Revisione del 24 dicembre.** Una parte esiste già: nome e descrizione di un nodo si cambiano a mano e restano nel file `.daodan` dopo una nuova analisi, con il conflitto visibile (D14.2, chiusa il 22 dicembre). «Unire doppioni» dipende dalla regola d'identità che D29.1 deve scrivere. Oggi la chiave di una schermata, dentro la sua applicazione, è il percorso della sua pagina, senza query né frammento, quando viene da una rotta o da una pagina esplorata, ed è il suo file quando viene da un flusso dell'interfaccia o da un simbolo. Le due forme non si confrontano fra loro.
 
-**Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
+**Scelta del 25 dicembre.** La mappa si guarda soltanto: questa attività esce dalla wave e resta scritta qui. Si riapre solo se chiedi di modificare la mappa.
+
+**Prompt.** Nessuno, finché l'attività è parcheggiata.
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
@@ -6776,6 +6791,6 @@ Non verificato:
 - Niente è stato compilato, provato o lanciato su Modal per questa revisione.
 - La classificazione dei 17 obiettivi aperti del pilota è una lettura dei record salvati: D07.9 la verifica riga per riga.
 - I costi sono ordini di grandezza presi da corse passate, non preventivi.
-- I criteri proposti nelle schede dopo il prodotto minimo non sono nel registro: entrano quando la wave si apre e li confermi. Fanno eccezione i cinque criteri che la review di W10 ha aggiunto a D31.1 e D29.1 con la tua scelta del 24 dicembre: il registro li porta dal giro 116 (R-0010, R-0011).
+- I criteri proposti nelle schede dopo il prodotto minimo non sono nel registro: entrano quando la wave si apre e li confermi. Fanno eccezione i cinque criteri che la review di W10 ha aggiunto a D31.1 e D29.1 con la tua scelta del 24 dicembre, nel registro dal giro 116 (R-0010, R-0011), e quelli che le tue scelte del 25 dicembre cambiano in D31.1, D29.1, D29.2, D31.2 e D29.3, nel registro dal giro 120.
 - La PR 221 è in `develop` dal 24 dicembre (merge `f872e6d9`). Stato dell’ADR, prove e voci non misurate sono letti dal repository: le corse su Kiri non le ho ripetute.
 - W10 non è stata rivista qui: l'ha rivista una review separata dello stesso giorno. Il suo rapporto, in [fonti/review-w10-2026-12-24.md](fonti/review-w10-2026-12-24.md), dice che cosa ha verificato e che cosa no. Fra ciò che non ha ricontrollato c'è quello che la scheda di D29.3 dice di Antidraw.

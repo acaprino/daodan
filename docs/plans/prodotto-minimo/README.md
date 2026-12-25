@@ -3,7 +3,7 @@
 [Roadmap](../../roadmap.md) · [Backlog differito](../../backlog.md)
 
 **Riprendi da [ciclo/registro.json](ciclo/registro.json).** Il registro tiene traccia dell’avanzamento delle
-110 attività, delle 7 sotto-attività e delle 23 decisioni della deep review. Dal giro 113 contiene anche le quattro attività proposte e le sette decisioni aperte della revisione del 24 dicembre. Per ogni avanzamento, anche fuori dal ciclo, aggiorna
+110 attività, delle 7 sotto-attività e delle 23 decisioni della deep review. Dal giro 113 contiene anche le quattro attività e le sette decisioni nate dalla revisione del 24 dicembre: oggi le attività sono tutte accettate e le decisioni tutte prese. Per ogni avanzamento, anche fuori dal ciclo, aggiorna
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
@@ -17,11 +17,11 @@ La [sezione 1.5 del piano](piano.md#15-revisione-del-24-dicembre-2026) dice che 
 e aggiorna le attività dopo il prodotto minimo. Le scelte che cambiano un cancello, il perimetro o l’ordine sono
 [decisioni tue](piano.md#2-decisioni-tue), da DR-D24 a DR-D30.
 **DR-D24–DR-D30 sono tutte decise il 24 dicembre:** il cancello di W3 si giudica su esiti, cause classificate e conservazione, e D07.9 è nel prodotto minimo ed è la prima attività libera di partire (DR-D24); D28.3 parte dopo D07.9 e prima della corsa di candidatura, senza aspettare il cancello di W3 (DR-D29); una sola corsa di candidatura D28.6 misura la candidata sui riferimenti di oggi e ripete l’isolamento sul gateway trasparente, congelando `develop` alle sole correzioni chieste dalla corsa (DR-D25, DR-D28); le funzioni del 23–24 dicembre restano nella release dichiarate senza misura con la prova D16.4 sui canali protetti (DR-D27); la release dichiara numero assoluto e limite per promessa con la promessa 4 come prova guidata (DR-D26); il driver automatico della finestra Windows torna nel flusso di release (DR-D30).
-Delle quattro attività nate dalla revisione, D07.9, D16.4 e D28.6 sono accettate nel prodotto minimo; D20.4 (rifare le due mappe con una regola scritta prima) resta proposta in W7.
+Delle quattro attività nate dalla revisione, D07.9, D16.4 e D28.6 sono accettate nel prodotto minimo; D20.4 (rifare le due mappe con una regola scritta prima) è accettata in W7 dal 25 dicembre.
 Il registro porta le nuove attività dal giro 113, le risposte al giro 117 e le chiusure di D07.9, D16.4 e D28.3 al giro 118.
 Lo stesso giorno una [review di W10](fonti/review-w10-2026-12-24.md) ha letto le otto schede del metagrafo e della mappa del flusso.
 Ha corretto le frasi inesatte nell'introduzione della wave e nelle schede di D29.1 e D29.3 e aggiunto cinque criteri a D31.1 e D29.1 (giro 116).
-Ordine, immagine della schermata e D29.4 restano proposte nel [blocco di W10](piano.md#w10--metagrafo-e-mappa-del-flusso).
+Il 25 dicembre hai deciso le sette scelte della wave, scritte nel [blocco di W10](piano.md#w10--metagrafo-e-mappa-del-flusso) (giro 120): la mappa del flusso si guarda soltanto, con la foto di ogni schermata, e D29.4 è parcheggiata.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
 [D03.2b](../../../benchmarks/stack-coverage/ownership.md) confronta quattro modelli Kiri e corregge due difetti nella [PR #145](https://github.com/acaprino/daodan/pull/145).

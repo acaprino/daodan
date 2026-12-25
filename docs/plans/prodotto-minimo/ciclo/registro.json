@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "nota": "Questo registro tiene traccia dell’avanzamento del piano. Il 20 dicembre 2026 le 117 attività e le 23 decisioni sono state confrontate con develop (86f28abe0) e con le schede di Ethel prima della loro rimozione. Il ruolo aggiornatore registra ogni giro secondo README.md. Il 24 dicembre la revisione dopo W0–W4 (giro 113) ha aggiunto quattro attività proposte e sette decisioni aperte: le attività sono 121 e le decisioni 30. Lo stesso giorno la review di W10 (giro 116) ha aggiunto cinque criteri a D31.1 e D29.1, senza attività nuove né decisioni nuove.",
+ "nota": "Questo registro tiene traccia dell’avanzamento del piano. Il 20 dicembre 2026 le 117 attività e le 23 decisioni sono state confrontate con develop (86f28abe0) e con le schede di Ethel prima della loro rimozione. Il ruolo aggiornatore registra ogni giro secondo README.md. Il 24 dicembre la revisione dopo W0–W4 (giro 113) ha aggiunto quattro attività proposte e sette decisioni aperte: le attività sono 121 e le decisioni 30. Lo stesso giorno la review di W10 (giro 116) ha aggiunto cinque criteri a D31.1 e D29.1, senza attività nuove né decisioni nuove. Il 25 dicembre il proprietario ha deciso le sette scelte di W10 (giro 120): D20.4 è accettata, D29.4 è parcheggiata e cambiano criteri e dipendenze di D31.1, D29.1, D29.2, D31.2 e D29.3.",
  "base": {
   "ramo": "develop",
   "commit": "4bb14d02",
@@ -5106,7 +5106,7 @@
    "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": "24 dicembre 2026. Nasce dal rilievo R-0009 nella revisione dopo W0–W4. Proposta da confermare. Serve a DR-D11. Come contare i flussi che non raggiungono un archivio è una decisione nuova del proprietario, che l'attività aspetta solo per quel criterio.",
+   "nota": "25 dicembre 2026. Accettata dal proprietario: D31.2 la aspetta. Nasce dal rilievo R-0009 e serve anche a DR-D11. La corsa parte solo su sua richiesta. Come contare i flussi che non raggiungono un archivio è una decisione nuova del proprietario, che l'attività aspetta solo per quel criterio.",
    "criteri": [
     {
      "testo": "La regola di decisione è scritta nel README del benchmark prima della prima corsa",
@@ -5130,7 +5130,15 @@
     }
    ],
    "prove": [],
-   "madre": "D20.3"
+   "madre": "D20.3",
+   "storia": [
+    {
+     "giro": 120,
+     "data": "2026-12-25",
+     "stato": "da-fare",
+     "riga": "25 dicembre 2026. Accettata dal proprietario: D31.2 la aspetta. Nasce dal rilievo R-0009 e serve anche a DR-D11. La corsa parte solo su sua richiesta. Come contare i flussi che non raggiungono un archivio è una decisione nuova del proprietario, che l'attività aspetta solo per quel criterio."
+    }
+   ]
   },
   {
    "codice": "D21.1",
@@ -6078,7 +6086,7 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": "24 dicembre 2026. Review di W10: tre criteri aggiunti (R-0010), vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
+   "nota": "25 dicembre 2026. Scelta del proprietario: nessun disegno a mano, esce il criterio che lo chiedeva. I tre criteri della review di W10 (R-0010) restano.",
    "criteri": [
     {
      "testo": "Il documento dice, per ogni natura e ogni livello, quali nodi si vedono, in che cosa si aprono e quali frecce restano",
@@ -6087,11 +6095,6 @@
     },
     {
      "testo": "Dice come si incrociano un flusso funzionale e i nodi tecnici",
-     "stato": "aperto",
-     "prova": null
-    },
-    {
-     "testo": "I due riferimenti disegnati a mano sono nel repository",
      "stato": "aperto",
      "prova": null
     },
@@ -6117,7 +6120,15 @@
     }
    ],
    "prove": [],
-   "madre": null
+   "madre": null,
+   "storia": [
+    {
+     "giro": 120,
+     "data": "2026-12-25",
+     "stato": "da-fare",
+     "riga": "25 dicembre 2026. Scelta del proprietario: nessun disegno a mano, esce il criterio che lo chiedeva. I tre criteri della review di W10 (R-0010) restano."
+    }
+   ]
   },
   {
    "codice": "D29.1",
@@ -6136,20 +6147,20 @@
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": "24 dicembre 2026. Review di W10: due criteri aggiunti (R-0011), vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
+   "nota": "25 dicembre 2026. Scelte del proprietario: mappa solo da guardare, riferimento nei casi Robot Shop e Linkding di examples/, regola del nodo di stato scritta qui prima della corsa di D29.2. I due criteri della review di W10 (R-0011) restano, uno senza la scelta fra sola lettura e modifica.",
    "criteri": [
     {
-     "testo": "Una specifica dice che cosa è una schermata, quando due schermate sono la stessa, che cosa porta una freccia e dove sta il file",
+     "testo": "Una specifica dice che cosa è una schermata, quando due schermate sono la stessa, che cosa porta una freccia e che cosa il file `.daodan` conserva in più",
      "stato": "aperto",
      "prova": null
     },
     {
-     "testo": "I due riferimenti disegnati a mano sono nel repository",
+     "testo": "I casi Robot Shop e Linkding di `examples/` hanno le schermate e le frecce fra schermate che il sorgente dichiara, ognuna con la sua riga del sorgente",
      "stato": "aperto",
      "prova": null
     },
     {
-     "testo": "Ogni punto dell'elenco «Proposta del 24 dicembre» e la scelta fra sola lettura e modifica sono decisi oppure scritti come domanda per te",
+     "testo": "Ogni punto dell'elenco «Proposta del 24 dicembre» è deciso oppure scritto come domanda per te",
      "stato": "aperto",
      "prova": null
     },
@@ -6157,10 +6168,23 @@
      "testo": "Per stati e ruoli la specifica confronta le vie che esistono già e dice quale prova fa di un nodo un arrivo",
      "stato": "aperto",
      "prova": null
+    },
+    {
+     "testo": "La regola che giudica il nodo di stato è scritta prima della corsa di D29.2, con i progetti su cui si misura e l'esito che lo fa uscire",
+     "stato": "aperto",
+     "prova": null
     }
    ],
    "prove": [],
-   "madre": null
+   "madre": null,
+   "storia": [
+    {
+     "giro": 120,
+     "data": "2026-12-25",
+     "stato": "da-fare",
+     "riga": "25 dicembre 2026. Scelte del proprietario: mappa solo da guardare, riferimento nei casi Robot Shop e Linkding di examples/, regola del nodo di stato scritta qui prima della corsa di D29.2. I due criteri della review di W10 (R-0011) restano, uno senza la scelta fra sola lettura e modifica."
+    }
+   ]
   },
   {
    "codice": "D29.2",
@@ -6178,7 +6202,7 @@
    "corsa": "su-richiesta",
    "stato": "da-fare",
    "attende": null,
-   "nota": "24 dicembre 2026. Review di W10: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
+   "nota": "25 dicembre 2026. Scelte del proprietario: foto di ogni schermata, avvio e accesso guidati e poi esplorazione da sola, misura del nodo di stato nella stessa corsa. La corsa parte solo su sua richiesta.",
    "criteri": [
     {
      "testo": "Su Robot Shop e Linkding la mappa generata è confrontata con il riferimento di D29.1: schermate e frecce giuste, mancanti e in più sono contate",
@@ -6189,10 +6213,38 @@
      "testo": "Una schermata non raggiunta è una lacuna con la causa",
      "stato": "aperto",
      "prova": null
+    },
+    {
+     "testo": "Ogni schermata osservata ha la sua foto nel file, entro il peso massimo scritto prima; una foto che manca è una lacuna con la causa",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Nessun segreto finisce in un'immagine, con un test",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "La mappa dichiara che avvio e accesso erano guidati; schermate e gesti li ha trovati l'esploratore",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
+     "testo": "Il nodo di stato è misurato con la regola di D29.1 e resta solo se la supera",
+     "stato": "aperto",
+     "prova": null
     }
    ],
    "prove": [],
-   "madre": null
+   "madre": null,
+   "storia": [
+    {
+     "giro": 120,
+     "data": "2026-12-25",
+     "stato": "da-fare",
+     "riga": "25 dicembre 2026. Scelte del proprietario: foto di ogni schermata, avvio e accesso guidati e poi esplorazione da sola, misura del nodo di stato nella stessa corsa. La corsa parte solo su sua richiesta."
+    }
+   ]
   },
   {
    "codice": "D31.2",
@@ -6204,13 +6256,13 @@
    "mvp": false,
    "dopo": [
     "D31.1",
-    "D20.3"
+    "D20.4"
    ],
    "decisioni": [],
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": "24 dicembre 2026. Review di W10: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
+   "nota": "25 dicembre 2026. Scelte del proprietario: aspetta D20.4 al posto di D20.3 e porta il legame fra schermate e funzionalità. Quel legame si fa dopo D29.3: solo quel criterio la aspetta.",
    "criteri": [
     {
      "testo": "Su due progetti reali il grafo mostra le cinque nature, e un nodo logico si apre nei file e nei simboli che lo realizzano",
@@ -6226,10 +6278,23 @@
      "testo": "Un nodo senza prova resta dichiarato, oppure è una lacuna con la causa",
      "stato": "aperto",
      "prova": null
+    },
+    {
+     "testo": "Da una schermata si arriva alle funzionalità collegate e da una funzionalità alle sue schermate; un legame che manca è una lacuna con la causa",
+     "stato": "aperto",
+     "prova": null
     }
    ],
    "prove": [],
-   "madre": null
+   "madre": null,
+   "storia": [
+    {
+     "giro": 120,
+     "data": "2026-12-25",
+     "stato": "da-fare",
+     "riga": "25 dicembre 2026. Scelte del proprietario: aspetta D20.4 al posto di D20.3 e porta il legame fra schermate e funzionalità. Quel legame si fa dopo D29.3: solo quel criterio la aspetta."
+    }
+   ]
   },
   {
    "codice": "D31.3",
@@ -6314,14 +6379,13 @@
    "mvp": false,
    "dopo": [
     "D29.2",
-    "D31.2",
     "D13.2"
    ],
    "decisioni": [],
    "corsa": "no",
    "stato": "da-fare",
    "attende": null,
-   "nota": "24 dicembre 2026. Review di W10: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
+   "nota": "25 dicembre 2026. Scelte del proprietario: non aspetta più D31.2 e mostra la foto di ogni schermata.",
    "criteri": [
     {
      "testo": "La tela si apre da un file `.daodan` senza i sorgenti",
@@ -6334,13 +6398,26 @@
      "prova": null
     },
     {
+     "testo": "La tela mostra la foto di ogni schermata, o la causa se manca, e dichiara quando l'avvio era guidato",
+     "stato": "aperto",
+     "prova": null
+    },
+    {
      "testo": "Ciò che manca a Sigrid è aggiunto a Sigrid, generico",
      "stato": "aperto",
      "prova": null
     }
    ],
    "prove": [],
-   "madre": null
+   "madre": null,
+   "storia": [
+    {
+     "giro": 120,
+     "data": "2026-12-25",
+     "stato": "da-fare",
+     "riga": "25 dicembre 2026. Scelte del proprietario: non aspetta più D31.2 e mostra la foto di ogni schermata."
+    }
+   ]
   },
   {
    "codice": "D29.4",
@@ -6356,9 +6433,9 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "parcheggiata",
    "attende": null,
-   "nota": "24 dicembre 2026. Review di W10: vedi il paragrafo «Revisione del 24 dicembre» della scheda.",
+   "nota": "25 dicembre 2026. Parcheggiata: il proprietario ha scelto una mappa solo da guardare. Si riapre se chiede di modificarla.",
    "criteri": [
     {
      "testo": "Dopo una nuova analisi le modifiche valide restano e quelle su schermate scomparse sono segnalate",
@@ -6372,7 +6449,15 @@
     }
    ],
    "prove": [],
-   "madre": null
+   "madre": null,
+   "storia": [
+    {
+     "giro": 120,
+     "data": "2026-12-25",
+     "stato": "parcheggiata",
+     "riga": "25 dicembre 2026. Parcheggiata: il proprietario ha scelto una mappa solo da guardare. Si riapre se chiede di modificarla."
+    }
+   ]
   },
   {
    "codice": "D26.1",
@@ -8542,6 +8627,17 @@
    "chiuse": [],
    "riparazione": false,
    "nota": "Corsa unica di candidatura D28.6 eseguita su Modal sul commit fermo fa44b825f (Verify 51672056225 verde, 17 corse Modal, 20.344,93 s di VM Kiri e 325,99 min di Kiri): compilata la scheda completa, rigiudicati W2, W3 e W4 su fa44b825f (aperti per i rilievi R-0017..R-0023 da correggere sotto DR-D28 prima di D28.5), misurati i test non-Kiri (24,72 s) e censiti tutti i 92 marcatori D28.2 e i 115 test della deep review del 24 dicembre."
+  },
+  {
+   "n": 120,
+   "data": "2026-12-25",
+   "testa": "85127b4c05150702ecb354dd68e0bc7cb7b3b3da",
+   "eseguite": [],
+   "chiuse": [
+    "D29.4"
+   ],
+   "riparazione": false,
+   "nota": "Le sette scelte del proprietario su W10, prese il 25 dicembre sulle schede di decisione: mappa solo da guardare (D29.4 parcheggiata), foto di ogni schermata, prima la mappa e poi i legami (D29.3 non aspetta D31.2), confronto con i casi di examples/, nodo di stato misurato in D29.2, avvio guidato e poi esplorazione da sola, D20.4 accettata e attesa da D31.2. Nessuna corsa e nessun codice."
   }
  ]
 }
