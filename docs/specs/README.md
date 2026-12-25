@@ -33,7 +33,9 @@ did not establish an improvement under the stated decision rule.
 
 ## Proposed
 
-Each proposal distinguishes current behaviour from work still under evaluation.
+Each proposal distinguishes current behaviour from work still under evaluation. A proposal says what Daodan
+would do. Its implementation plan, where there is one, is the page of the same name in [`docs/plans/`](../plans/),
+and its state is one row of the [roadmap](../roadmap.md#stato-generale-dei-filoni).
 
 | Proposal | Proposes |
 |---|---|
@@ -41,7 +43,8 @@ Each proposal distinguishes current behaviour from work still under evaluation.
 | [Reviewing by property](proposed/review-by-property.md) | Give each review job the relations the map joins by a key as properties to verify, with a verdict for each and a count beside the files; built only if the benchmark's causes ask for it |
 | [Investigating uncertain paths](proposed/uncertain-paths.md) | Give an LLM a bounded subgraph with the alternatives and their evidence, using 0–1 BFS |
 | [Access and credentials](proposed/access-and-credentials.md) | Recognizing access barriers from protocol signals, passing them the project's way first, then with test credentials a person gives |
-| [ZAP passive scan](proposed/zap-passive-scan.md) | A passive proxy inside Kiri. Live capture remains disabled. The [project file](project-file.md#technical_records) defines the saved evidence Daodan can read today |
+| [ZAP passive scan](proposed/zap-passive-scan.md) | A passive proxy inside Kiri. Live capture remains disabled. The [project file](project-file.md#technical_records) defines the saved evidence Daodan can read today. [Implementation plan](../plans/zap-passive-scan.md) |
+| [Live stream of the exploration](proposed/stream-live-esplorazione.md) | Show in the App the continuous video of the explored app's screen while the exploration works. The video never leaves the computer, is not sent to a model and is not kept |
 
 ---
 

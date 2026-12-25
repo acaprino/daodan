@@ -56,7 +56,8 @@ argument that names a tracked `.env` variable receives its value.
 
 - [Isolation gaps and limits](../architecture/services/container-and-egress.md#isolation-gaps-and-limits)
 - `benchmarks/project-image/` README and `results/buildkit-rootless.json` (removed from the tree; in git history),
-  summarised in [`docs/plans/refactoring.md`](../plans/refactoring.md), the BuildKit measurement of 30 November 2026
+  summarised in `docs/plans/refactoring.md` (removed from the tree; `git show d83d58e78:docs/plans/refactoring.md`),
+  the BuildKit measurement of 30 November 2026
 - [`tests/test_codebase_map_container.py`](../../tests/test_codebase_map_container.py)
 
 ## Related

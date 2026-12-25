@@ -38,7 +38,7 @@ A lockfile is not `generated` unless `.gitattributes` says so.
 
 - [Step 01 · `list_files`](../architecture/steps/01-list-files.md), «Mechanics»
 - `benchmarks/project-model/test_excluded_without_enry.py` (removed from the tree; in git history), summarised in
-  [`docs/plans/refactoring.md`](../plans/refactoring.md): the measurement of `excluded` without go-enry and
+  `docs/plans/refactoring.md` (removed from the tree; `git show d83d58e78:docs/plans/refactoring.md`): the measurement of `excluded` without go-enry and
   «Decisioni del proprietario (27 novembre 2026)»
 - [`tests/test_codebase_map_file_formats.py`](../../tests/test_codebase_map_file_formats.py)
 

@@ -161,15 +161,9 @@ needed to bring guided exploration into ordinary analyses.
 
 ## Roadmap
 
-**For LLM investigations.** [Investigating uncertain paths](specs/proposed/uncertain-paths.md)
-uses the shop to show how an LLM could explore both candidate handlers when a trace stops. The extractor is
-`flows.investigate`, and `codebase_map_trace` returns it with `uncertain=true`.
-
-The [product brief](product-brief.md) lists what Daodan promises, to whom and on what evidence.
-The [roadmap](roadmap.md) includes the [dependency coverage plan](plans/copertura-dipendenze.md).
-Proposals cover [review by property](specs/proposed/review-by-property.md),
-[access and credentials](specs/proposed/access-and-credentials.md) and
-[ZAP passive scanning](specs/proposed/zap-passive-scan.md). Daodan can display saved ZAP evidence.
-Live capture is confined to isolated tests. See the [implementation plan](plans/zap-passive-scan.md).
+The [roadmap](roadmap.md) is the one place that gives the state of each stream of work, with its specification,
+plan and decision. The [product brief](product-brief.md) lists what Daodan promises, to whom and on what evidence.
+[Proposals](specs/README.md#proposed) describe behaviour that is not in the product yet, and the
+[backlog](backlog.md) holds what is deferred or retired.
 
 [↑ Back to the reading guide](#reading-guide)

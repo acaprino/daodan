@@ -1,6 +1,6 @@
 # Daodan: backlog differito, approcci ritirati e storico
 
-**Documento non normativo.** Nulla in questo file può essere citato come requisito da `docs/specs/architettura.md`, dall'orchestratore, dai contratti degli step o dalla UI. Ogni voce differita rientra nel piano attivo ([`docs/plans/refactoring.md`](plans/refactoring.md)) solo quando un caso concreto e misurato ne giustifica la riapertura.
+**Documento non normativo.** Nulla in questo file può essere citato come requisito dalle [specifiche](specs/README.md), dall'orchestratore, dai contratti degli step o dalla UI. Ogni voce differita rientra nella [roadmap](roadmap.md) solo quando un caso concreto e misurato ne giustifica la riapertura.
 
 ---
 
@@ -33,7 +33,7 @@
 ### 3. App standalone, UI completa ed esploratore (ex ondata 10)
 - **Collegare un file `.daodan` ai sorgenti (riga 57).** Usare `source_snapshots.repository_uri` per proporre una cartella locale, un percorso relativo, una condivisione di rete o un repository Git (GitHub, GitLab e altri). Prima di accedere alla destinazione chiedere il consenso della persona. Definire la base dei percorsi relativi anche per i file caricati dal browser. Verificare che i sorgenti corrispondano alla versione analizzata prima di consentire l’esecuzione nel container. La conferma dei comandi resta indipendente.
 - Server applicativo, coordinatore della coda, adattatori motori con prova di capacità, annullamento e ripresa.
-- **Motori AI via Vago + Mukade CLI (deciso il 9 dicembre 2026):** contratto in [`docs/specs/2026-12-09-motori-vago-mukade.md`](specs/2026-12-09-motori-vago-mukade.md). Sostituire `ClaudeCode`/`Codex`/`OpenAICompatible` in `daodan/core/engines.py` con **Vago CLI** (`vago list --json`) per elencare le harness locali e **Mukade CLI** (`mukade models --json`, `mukade ask --json`) per modelli ed esecuzione verso harness locali e servizi API OpenAI-like (con `--mcp` isolato e `--schema`). Risposta a fine turno in v1; nella release desktop solo binari CLI (`tools/vago.exe`, `tools/mukade.exe`, nessuna UI) dalle release GitHub di produzione.
+- **Motori AI via Vago + Mukade CLI (deciso il 9 dicembre 2026):** decisione in [Call every model through Mukade CLI and discover harnesses with Vago CLI](adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md). Sostituire `ClaudeCode`/`Codex`/`OpenAICompatible` in `daodan/core/engines.py` con **Vago CLI** (`vago list --json`) per elencare le harness locali e **Mukade CLI** (`mukade models --json`, `mukade ask --json`) per modelli ed esecuzione verso harness locali e servizi API OpenAI-like (con `--mcp` isolato e `--schema`). Risposta a fine turno in v1; nella release desktop solo binari CLI (`tools/vago.exe`, `tools/mukade.exe`, nessuna UI) dalle release GitHub di produzione.
 - **Streaming live delle risposte AI in UI (oltre v1, 9 dicembre 2026):** aggiungere `--stream` (NDJSON) a `mukade ask` e una card o pannello sidebar nell'App per mostrare testo e chiamate tool in tempo reale.
 - Accesso GitHub: GitHub App, device flow, token nel portachiavi.
 - Servizio locale portabile HTTP con token; verifica licenza Kiri per ridistribuzione e portachiavi Linux headless.
@@ -42,12 +42,45 @@
 
 ### 4. Superfici differite (ex ondata 11)
 *Decise come parte della visione il 25 novembre; finché non implementate emettono `ui_execution_deferred:<superficie>`.*
-- **Desktop Linux** (PyQt, PySide, Tkinter, GTK, Kivy, Flet, Avalonia, Uno, JavaFX): esecuzione sotto `Xvfb`/Wayland headless con registratori esistenti + pilota su AT-SPI o introspezione toolkit (prima valutare strumenti pronti; fino ad allora `ui_driver_not_implemented`).
+
+Il passo 7 distingue una piattaforma differita (`ui_execution_deferred:<surface>`) da una finestra aperta senza
+controlli utilizzabili (`window_not_explored`). Gli scenari Android e Windows qui sotto sono ipotesi. La scelta di
+un ambiente isolato per gli eseguibili Windows resta [aperta](plans/esplorazione-ui-guidata-dall-ai.md#decisioni-per-alfio).
+Regole comuni: nulla dell'host; tutto è scaricato nel magazzino di Daodan ed eseguito nel container dietro il
+firewall, dopo un consenso esplicito per peso, licenze e spazio disco; dove manca ciò che serve (`/dev/kvm`, il
+consenso) resta la lacuna dichiarata, con la causa.
+
+- **Desktop Linux** (`surface: "desktop"`): non è più differito. Daodan avvia la finestra su uno schermo privato in
+  Kiri. Il lettore Tk usa le API del toolkit. AT-SPI può leggere i controlli pubblicati da GTK e Qt. Il giro
+  ordinario usa la prima lettura e, con il recorder Python, misura le pressioni richieste. La rilettura dopo ogni
+  gesto e il clic guidato da un'immagine sono stati provati su
+  [finestre sintetiche](../benchmarks/ui-vision/agent.md#live-results). Una finestra i cui controlli nessun
+  lettore riesce a usare resta `window_not_explored`: vedi i
+  [lettori desktop](architecture/services/desktop-windows.md#readers).
 - **GUI Python** (Tkinter, PyQt, PySide, Kivy, Flet): osservazione dinamica con un caso reale per toolkit.
-- **Android** (Android SDK, React Native, Expo, Flutter, MAUI): emulatore headless via `sdkmanager` (richiede `/dev/kvm` e consenso ~4 GB/licenza), `assembleDebug` -> `aapt2 dump badging` -> `adb install`/`am start` -> UI Automator (valutare Appium/Maestro) -> `am profile` (strumento per RN/Flutter da scegliere).
-- **Windows:** gradino leggero Wine + `Xvfb` (~500 MB) per WinForms/WPF; gradino completo VM Windows QEMU/KVM (richiede `/dev/kvm`, 4 GB RAM, 25–32 GB disco, consenso ISO valutazione) per WinUI 3/UWP.
+- **Android** (`surface: "android"`: Android SDK, React Native, Expo, Flutter, MAUI):
+  - Priorità ai target `web` o `desktop` Linux quando il modulo multipiattaforma (Flutter, Expo, Compose) li
+    dichiara già, a costo zero emulatori.
+  - Per i moduli solo Android: su approvazione esplicita dell'utente (termini dell'Android SDK e circa 4 GB di
+    download), riuso di `cmdline-tools` e `sdkmanager` per scaricare `emulator` e una system image senza finestra
+    (`-no-window -no-audio`) dentro il container di Daodan; poi `assembleDebug` -> `aapt2 dump badging` ->
+    `adb install`/`am start` -> UI Automator (valutare Appium/Maestro) -> `am profile` (strumento per RN/Flutter
+    da scegliere). Richiede `/dev/kvm` esposto dal motore (Linux nativo, WSL 2 con virtualizzazione annidata
+    attiva o VM Sandbox di Modal); dove manca resta la lacuna `kvm_unavailable`.
+- **Windows nativo** (`surface: "windows"`: WinForms, WPF, WinUI 3, UWP):
+  - **Gradino leggero** (Wine + `Xvfb`, circa 500 MB, nessun KVM, su consenso): WinForms e WPF compatibili con
+    il registratore .NET di Daodan; la misura dice quali partono e quali no.
+  - **Gradino completo** per WinUI 3 (Windows App SDK), UWP e il WPF che Wine non regge: nessun compatibility
+    layer su Linux (Wine 10, Proton) implementa `DirectComposition`/DWM completi e l'`AppContainer` WinRT, quindi
+    l'esecuzione userebbe una VM Windows 11 di valutazione in container tramite QEMU/KVM (`dockur/windows`, MIT,
+    che non ridistribuisce Windows e scarica la ISO di valutazione ufficiale dopo il consenso). Richiede
+    `/dev/kvm`, circa 4 GB di RAM e 25–32 GB di disco; senza `/dev/kvm` o senza consenso resta la lacuna
+    dichiarata (`kvm_unavailable` / `approval_required`). La misura dice tempi e peso; se entrare nel prodotto lo
+    decide il proprietario dopo la misura.
 - **[misura]** Disponibilità `/dev/kvm` su Linux nativo, WSL 2 nested, Modal Sandbox.
-- **macOS e iOS:** fuori perimetro (nessun simulatore in container Linux; vincolo licenza Apple).
+- **macOS e iOS:** fuori perimetro (nessun simulatore in container Linux; vincolo licenza Apple). Il
+  [catalogo](reference/stack-catalog.md#interfaces) può indicare iOS come destinazione di una tecnologia anche
+  in assenza di un simulatore.
 
 ### 5. Scelte aperte non bloccanti
 - Chi prepara il modello degli embedding (ex scelta 10).
@@ -132,6 +165,22 @@ Voci residue ancora aperte:
 
 ---
 
+## Domande del piano di refactoring rimaste senza una decisione del proprietario
+
+Scritte fra il 27 e il 28 novembre 2026 in `docs/plans/refactoring.md`, tolto dal repository (vedi lo storico qui
+sotto). Le sigle `T…` sono i passi di quel piano. Non sono state riverificate sul codice di oggi: prima di
+riaprirne una, controlla che il comportamento descritto sia ancora quello.
+
+- **`T2.D.3`, rotte e schermate:** [deciso, su delega] i simboli di rotte e schermate perdono il tipo (e l'icona) che oggi ricevono dai flussi: il tipo resta solo a chi ha una voce di catalogo, e il ruolo lo dice il flusso. Va bene?
+- **`T1.E`, gli ingressi come risultato del loro passo:** le azioni del piano non dicono quante righe hanno scritto (solo `recognize` porta il numero delle tecnologie): `find_entry_points` mostra le sue sorgenti e le righe stanno nei «Percorsi» di `assemble_graph`, che chiedono i legami. Proposta: le azioni `model` ed `entries` portano il numero di ciò che hanno scritto (unità, righe) nel `target`, come `recognize`. Va bene?
+- **`T1.E`, testi del server sullo schermo:** cause, rimedi e dettagli delle lacune arrivano in inglese e a volte nominano «pre-map». Proposta: si mostrano come dati, senza tradurli; le parole interne escono solo da quelle dell'app. Va bene?
+- **`T1.E`, consensi prima della selezione:** il piano chiede un manifesto, quindi la politica (rete, container) si vede solo a contesto scelto, quando l'analisi è già partita con `list_files` e `read_code`, che non eseguono nulla. Proposta: va bene così; mostrarla prima chiede un piano senza run nel server. Va bene?
+- **`T3.B.28`, un comando qualsiasi della CI:** nessun lettore della CI dà una voce `tests` con un runner che nessun osservatore dichiara (`renovate._declared` prende un passo solo se avvia un runner noto), quindi per la CI `T3.B.28` non cambia nulla. Riconoscere «il passo dei test» fra gli script di un workflow sarebbe indovinare: si lascia così (la persona dà il comando nell'App), o c'è un segno ufficiale da leggere? Aperta.
+- **`T3.B.28`, il posto di un comando qualsiasi:** [deciso, su delega] tiene il suo runner, quindi con `preselected` lo script e la convenzione della stessa cartella girano entrambi. L'alternativa (lo script al posto della convenzione) toglie corse ma presume che lo script lanci gli stessi test.
+- **`T3.B.8`, comandi nell'App:** (1) «Togli il comando» non ha Undo: una proposta tolta non torna `proposto`; serve una conferma prima di togliere? (2) «Imposta il comando» sopra una proposta la fa diventare della persona senza `proposed_by`: va bene, o deve passare da «Conferma»?
+
 ## Storico documenti rimossi
 
 Le 19 spec e i 13 piani precedenti sono stati rimossi dal repository il 25 novembre 2026 e restano consultabili nella storia di git al commit `614c940` (`git show 614c940:docs/specs/<nome>.md`). Anche la spec monolitica `docs/specs/2026-11-25-refactoring-completo.md` da cui derivano i tre file attuali resta nella storia di git.
+
+Il piano di refactoring a tranche (`docs/plans/refactoring.md`: T0–T3 verificati, 18 tranche su 19) e la fotografia `docs/plans/prodotto-minimo/stato-2026-12-20.md` sono stati rimossi il 25 dicembre 2026 e restano nella storia di git al commit `d83d58e78` (`git show d83d58e78:docs/plans/refactoring.md`). Della tranche rimasta, `T4.A`, il desktop Linux è in uso e Android e Windows stanno in «Superfici differite» qui sopra. Con lo stesso commit si rilegge la «Sequenza per le interfacce e l'avvio dei programmi» del 19 novembre 2026, tolta da `docs/roadmap.md`: le fasi 1 e 2 sono in uso e descritte nel [passo 4](architecture/steps/04-find-modules.md) e nel [passo 7](architecture/steps/07-run-and-observe.md), la fase 3 è in «Superfici differite».

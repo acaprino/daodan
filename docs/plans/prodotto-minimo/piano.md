@@ -5860,7 +5860,7 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 1. **Le famiglie di finestre non lette sono viste quasi tutte su un solo progetto.** Dear PyGui ha un caso, con 0 controlli. Kivy ha un caso, katrain, che non parte più. PyQt5 non ha un caso di partenza nel corpus. Le finestre Rust con winit sono due, Alacritty e Neovide, con 0 elementi letti. Per la regola contro l’overfitting un lettore entra solo per una famiglia vista su due progetti.
 2. **Il driver desktop preme solo le app Python.** Le altre finestre sono lette, non premute. Di Tauri legge la prima finestra. Il limite è di 40 pressioni per app.
 3. **La stessa app cambia da una corsa all’altra.** CTk Theme Builder ha dato 6 pressioni e poi 2 sullo stesso commit: una misura di W9 vale su tre corse, non su una.
-4. **Restano fuori dalla wave** la guida con il modello nell’analisi ordinaria, le piattaforme native oltre la prova minima e lo stream dal vivo dell’esplorazione (`docs/plans/stream-live-esplorazione.md`), che è una proposta senza attività.
+4. **Restano fuori dalla wave** la guida con il modello nell’analisi ordinaria, le piattaforme native oltre la prova minima e lo stream dal vivo dell’esplorazione (`docs/specs/proposed/stream-live-esplorazione.md`), che è una proposta senza attività.
 
 **Cancello che propongo.** Ogni famiglia di finestre vista su almeno due progetti, nel corpus desktop o nel pilota, ha controlli letti e almeno una pressione con chiamate, oppure la lacuna `window_not_explored` con la causa e lo strumento ufficiale valutato. Le famiglie viste su un solo progetto restano lacune contate, senza lettore. Le misure da M1 a M5 hanno ciascuna regola, progetti, numeri ed esito. La piattaforma nativa scelta in D27.1 ha la prova minima, oppure il rinvio con la causa misurata. Ogni progetto dell’intake ha un esito misurato: adottato, in riserva o scartato con il motivo.
 
@@ -6064,7 +6064,7 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 | Stato al 20 dicembre | Da fare. |
 | Nel foglio Jira | Sì: livello 1, priorità Low |
 
-**Revisione del 24 dicembre.** Scelta tua. Propongo di tenere le quattro attività e di aggiungere a questa tre sonde su `/dev/kvm`: Linux nativo e WSL 2, senza costo, e Modal, su richiesta. Poi Wine con Xvfb contro una VM, con un ADR sull’isolamento prima di D27.2, e il conteggio dei progetti del corpus per piattaforma. T4.A.4, T4.A.6 e T4.A.7 di `docs/plans/refactoring.md` descrivono lo stesso lavoro: la scheda li cita e non li ripete.
+**Revisione del 24 dicembre.** Scelta tua. Propongo di tenere le quattro attività e di aggiungere a questa tre sonde su `/dev/kvm`: Linux nativo e WSL 2, senza costo, e Modal, su richiesta. Poi Wine con Xvfb contro una VM, con un ADR sull’isolamento prima di D27.2, e il conteggio dei progetti del corpus per piattaforma. Le voci «Android» e «Windows nativo» di `docs/backlog.md` («Superfici differite») descrivono lo stesso lavoro: la scheda le cita e non le ripete.
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
 
@@ -6158,11 +6158,11 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 **File da avere davanti** (esistono su `develop`):
 
 - `docs/roadmap.md`
-- `docs/plans/refactoring.md`
+- `docs/backlog.md`
 
 **Lavoro proposto.** Avviare l'app di riferimento nell'ambiente isolato, compiere il gesto e collegarlo alla chiamata e all'effetto.
 
-**Da dove viene.** `docs/roadmap.md` (Fase 3) e `docs/plans/refactoring.md` (T4.A.4).
+**Da dove viene.** `docs/backlog.md` («Superfici differite»).
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale il lavoro proposto qui sopra, che è una mia proposta da confermare.
 
@@ -6709,7 +6709,7 @@ Nel repository la guida è una proposta con specifica e piano (`docs/specs/propo
 
 Hai nominato Android tra le tecnologie «in essere». Oggi Daodan legge il codice Kotlin e Java (copertura dichiarata 80%), ma l’esecuzione di un’app Android è allo 0% in `docs/technology-support.md`: non c’è un emulatore dentro Kiri. Per questo Android entra nel prodotto minimo solo come lettura statica (moduli, chiamate, ingressi, dipendenze) e l’esecuzione sta in D27.1, D27.4, D27.2 e D27.3, in W9.
 
-Il passo esiste già nel piano del repository: T4.A.4 in `docs/plans/refactoring.md`, un emulatore senza finestra dentro il container. Chiede `/dev/kvm` esposto dal motore e il tuo consenso per i termini dell’SDK e circa 4 GB di download. Dove `/dev/kvm` manca resta la lacuna `kvm_unavailable`.
+Il passo è descritto in `docs/backlog.md` («Superfici differite»): un emulatore senza finestra dentro il container. Chiede `/dev/kvm` esposto dal motore e il tuo consenso per i termini dell’SDK e circa 4 GB di download. Dove `/dev/kvm` manca resta la lacuna `kvm_unavailable`.
 
 **Revisione del 24 dicembre.** Non propongo più di portare l’esecuzione Android dentro il prodotto minimo: W3 è aperta, la disponibilità di `/dev/kvm` su Modal, in WSL 2 e su Linux nativo non è mai stata misurata (`docs/backlog.md` la elenca fra le misure da fare) e la stima di due o tre settimane non ha una misura sotto. Si può anticipare solo la sonda: le due prove senza costo su Linux nativo e WSL 2, e quella su Modal su tua richiesta. Con quei tre esiti D27.1 sceglie su un numero.
 
