@@ -193,7 +193,8 @@ if (process.argv[2] !== 'start') {{
 }}
 """, encoding="utf-8")
         for action in ("build", "test", "start"):
-            record[action + "s"].append({"root": root, "runner": "npm", "mode": action, "port": 3811,
+            record[action + "s"].append({"root": root, "runner": "npm", "mode": action,
+                                         **({"port": 3811} if action == "start" else {}),
                                          "argv": ["npm", "run", action], "needs_build": action == "start",
                                          "declared_in": f"{root}/package.json#scripts.{action}"})
         # An approved start does not authorize its checks. Select the suite whose marker the start requires.

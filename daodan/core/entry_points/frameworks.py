@@ -27,7 +27,7 @@ def _alias_target(spec: object) -> tuple[str, str | None] | None:
         at = rest.find("@", slash + 1)
         pkg, ver = (rest[:at], rest[at + 1:]) if at > 0 else (rest, "")
         scope, _, name = pkg[1:].partition("/")
-        if not scope or not name or "/" in name or any(ch.isspace() or ch in ":@" for ch in pkg):
+        if not scope or not name or "/" in name or any(ch.isspace() or ch in ":@" for ch in pkg[1:]):
             return None
     else:
         at = rest.find("@")

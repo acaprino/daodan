@@ -361,3 +361,54 @@ def test_d079_pilot_records_retain_rust_uv_and_observer_tool_versions():
     assisted = pilot["project"]("demo", "rev1", {**row, "discovery": {"state": "failed"}, "planner_fallback": "failed"}, assisted=True)
     assert "argv" not in str(assisted)
     assert assisted["other_tests"][0]["runs"][0]["python"] == "3.14.6"
+
+
+def test_find_modules_fresh_reuses_partial_host_review_and_reruns_on_engine_failure(tmp_path, monkeypatch):
+    """R-0021 (F8): a partial host review (`box_hosts_unanswered`) must keep `FindModules` fresh, while a missing
+    review after enabling `DAODAN_TASK_HOSTS` or an engine failure (`box_engine_failed`) invalidates it."""
+    from types import SimpleNamespace
+    from daodan.core import delegated_tasks, modules, pipeline, premap, snapshot, technologies, ui_context
+    from daodan.core.delegated_tasks import hosts, runnable, stack_review
+    from daodan.core.stack_recognition import publish_record
+
+    project = tmp_path / "proj"
+    project.mkdir()
+    (project / "a.py").write_text("x = 1\n", encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest)
+    graph = modules.sync_with_premap(manifest, record)
+    graph_path = modules.graph_name(manifest)
+    tech = {"inputs_digest": "tech-digest-1", "technologies": []}
+
+    monkeypatch.setattr(premap, "current", lambda _m, runner=None: record)
+    monkeypatch.setattr(modules, "graph_state", lambda _m, record=None: {"state": "fresh", "graph": str(graph_path)})
+    monkeypatch.setattr(technologies, "fresh", lambda _m, facts=None: tech)
+    monkeypatch.setattr(stack_review, "state", lambda _m, records=None: "fresh")
+    monkeypatch.setattr(runnable, "state", lambda _m, graph=None, premap_record=None: "fresh")
+    monkeypatch.setattr(runnable, "recorded", lambda _m: {"state": "ran"})
+    monkeypatch.setattr(ui_context, "state", lambda _m, graph=None, tech_record=None: "fresh")
+
+    ctx = SimpleNamespace(manifest=manifest, runner=None)
+    setting = '{"engine":"remote","endpoint":"analysis"}'
+    monkeypatch.setenv("DAODAN_TASK_HOSTS", setting)
+    assert pipeline.FindModules.fresh(ctx) is None
+
+    digest = delegated_tasks.digest(hosts.TASK, tech["inputs_digest"], setting)
+    base_review = {"schema": delegated_tasks.SCHEMA, "box": hosts.NAME, "version": hosts.TASK.version,
+                   "digest": digest, "output": {"proposals": []}}
+    publish_record(hosts.path(manifest), {
+        **base_review, "state": "ran",
+        "gaps": [{"kind": "box_hosts_unanswered", "detail": "1 sites have no review"}],
+    })
+    summary = pipeline.FindModules.fresh(ctx)
+    assert summary is not None and summary["hosts_ready"] is True
+
+    publish_record(hosts.path(manifest), {**base_review, "state": "stub", "gaps": []})
+    assert pipeline.FindModules.fresh(ctx) is None
+
+    publish_record(hosts.path(manifest), {
+        **base_review, "state": "ran",
+        "gaps": [{"kind": "box_engine_failed", "detail": "endpoint timeout"}],
+    })
+    assert pipeline.FindModules.fresh(ctx) is None

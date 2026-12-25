@@ -423,7 +423,7 @@ class _Resolver:
 def _can_reuse_previous_semantics(previous: SnapshotStore | None, reused_files: set[str] | None) -> bool:
     if (
         previous is None
-        or not reused_files
+        or reused_files is None
         or getattr(previous, "format", None) != "sqlite"
         or getattr(previous, "connection", None) is None
     ):

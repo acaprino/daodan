@@ -31,13 +31,16 @@ def flag_choice(record: dict, kind: str, entry: dict) -> dict:
             "declared_in": path, "argv": entry.get("argv"), "by": "flag", **({"ci_steps": steps} if steps else {})}
 
 
+LOCK_READ_BYTES = 32 * 2**20
+
+
 def source_reader(project: Path):
     """Keep observer reads inside the pinned checkout, including lookups of optional lockfiles."""
     from daodan.core import confinement
 
     def read(rel: str) -> str | None:
         try:
-            found = confinement.read_source(project, project / rel, 2**20)
+            found = confinement.read_source(project, project / rel, LOCK_READ_BYTES)
             return found[1].decode("utf-8", errors="replace") if found else None
         except (OSError, ValueError):
             return None

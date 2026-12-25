@@ -1647,8 +1647,8 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
     py_marker = base.failure_marker("uv", "svc")
     py_bin = python.python_interpreter("svc", "uv", "/work")
     assert all(custom_log in l and "/tmp/daodan-restore.log" not in l for l in own["lines"] if "uv " in l)
-    assert any(f"uv pip install -q --python {py_bin} --no-deps -e /work/svc" in l and f"touch {py_marker}" in l for l in own["lines"])
-    # the extras the start names (the one installing its toolkit), after the project, with their dependencies and failure marker
+    assert not any(f"uv pip install -q --python {py_bin} --no-deps -e /work/svc" in l for l in own["lines"])
+    # the extras the start names (the one installing its toolkit), with their dependencies and failure marker
     assert own["lines"][-1].startswith(f"uv pip install -q --python {py_bin} -e '/work/svc[gui,web]' ")
     assert f"touch {py_marker}" in own["lines"][-1] and f"--overrides {base.WITHOUT}" in own["lines"][-1]
     # unverified Poetry start still exposes releases.astral.sh, sets UV_ENV on extras, and deduplicates pycairo+pygobject APT packages
@@ -1666,7 +1666,9 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
     assert any(l.startswith("UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1 uv pip install -q ") and "-e '/work/po[gui]'" in l
                for l in po_own["lines"])
     po_setup = next(line for line in po_own["setup"] if "pycairo+pygobject@ubuntu" in line)
-    assert po_setup.count("libcairo2-dev") == 1 and po_setup.count("pkg-config") == 1 and po_setup.count("python3-dev") == 1
+    install_cmd, verify_loop = po_setup.split(" && for pkg in ", 1)
+    for pkg in ("libcairo2-dev", "pkg-config", "python3-dev"):
+        assert install_cmd.count(pkg) == 1 and verify_loop.count(pkg) == 1
     # the system packages of a source build the environment's manifests declare (PyGObject's guide), from APT as root
     # before the restores; a distribution another folder declares brings none
     built = next(line for line in own["setup"] if "pygobject@ubuntu" in line)

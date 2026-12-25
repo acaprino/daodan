@@ -607,7 +607,8 @@ def test_the_mcp_command_imports_nothing_from_the_folder_it_is_started_in(tmp_pa
     assert launch["args"][0] == ("-I" if sys.flags.isolated else "-P")
     assert launch["args"][1:] == ["-m", "daodan.core.mcp_server", "--project", (tmp_path / "checkout").as_posix()]
     app = object.__new__(launcher.App)
-    app._lock, app.context = threading.Lock(), {"path": str(tmp_path / "checkout" / "tree")}
+    app._lock, app._wake, app._version = threading.Lock(), threading.Condition(), 0
+    app.context = {"path": str(tmp_path / "checkout" / "tree")}
     assert app.mcp() == launch and launcher._mcp_launch(None) is None
     # This fixture runs from source. Both children need the same package root as an installed app.
     monkeypatch.setenv("PYTHONPATH", str(HERE.parent))

@@ -19,7 +19,7 @@ from unittest import mock
 
 import pytest
 
-from daodan.core import commands, dynamic
+from daodan.core import commands, dynamic, egress
 from daodan.core.dynamic import app, recipe
 from daodan.core.dynamic import python as python_observer
 from daodan.core.pipeline import plan as planning
@@ -308,7 +308,8 @@ def run(tmp_path_factory):
     planned = app.plan(record, explore=True, verify=True, picked=starts, choices=choices, project=project,
                        checks=dynamic.picked(suites, choices))
     out = base / "runs"
-    seen = app.observe(project, planned, out)
+    with egress.analysis(str(project), allow_all_hosts=True):
+        seen = app.observe(project, planned, out)
     logs = {str(path.relative_to(out)): path.read_text(encoding="utf-8", errors="replace")[-3000:]
             for path in sorted(out.rglob("*")) if path.is_file()
             and (path.suffix == ".log" or path.name == "findings-selection-signal")}

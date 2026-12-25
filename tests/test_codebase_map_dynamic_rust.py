@@ -685,7 +685,7 @@ class ObserveTest(unittest.TestCase):
         return [json.loads(row) for row in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
 
     def created(self) -> list[list[str]]:
-        return [call for call in self.calls() if call[0] == "create"]
+        return [call for call in self.calls() if call[0] == "create" and not any(w.endswith(":/dns") for w in call)]
 
     def script(self, phase: str) -> str:
         return (self.state / "scripts" / f"{phase}.sh").read_text(encoding="utf-8")

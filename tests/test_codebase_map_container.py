@@ -309,7 +309,7 @@ class FakeEngineTest(unittest.TestCase):
     def created(self) -> list[list[str]]:
         """The containers created, but the one that only receives the run's resolver file and never starts
         (`container.name_resolver`): `test_every_container_that_asks_the_outside_mounts_the_runs_resolver` reads it."""
-        return [call for call in self.calls() if call[0] == "create" and call[-1] != "true"]
+        return [call for call in self.calls() if call[0] == "create" and not any(w.endswith(":/dns") for w in call)]
 
     def ran(self) -> list[list[str]]:
         """The containers of the run's own phases: not Daodan's proxy, nor its reader of the .env files."""
@@ -334,7 +334,7 @@ class FakeEngineTest(unittest.TestCase):
 
     def writers(self) -> list[str]:
         """The containers that only received a resolver file (`container.name_resolver`)."""
-        return [call[2] for call in self.calls() if call[0] == "create" and call[-1] == "true"]
+        return [call[2] for call in self.calls() if call[0] == "create" and any(w.endswith(":/dns") for w in call)]
 
     def run_operation(self, command, **options):
         options.setdefault("image", "fake/runtime:1")
@@ -1314,16 +1314,18 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual((entries[0]["engine"], entries[0]["pid"]), ("fake", 0))
 
     def test_a_reused_pid_does_not_inherit_the_previous_runs_resources(self):
+        from daodan.core import engine_pass
+
         entry = self.registry / "old.json"
         name = "daodan-state-aaaaaaaaaaaa"
-        with mock.patch.object(container.engine_pass, "_process_started", return_value="previous:42"):
+        with mock.patch.object(engine_pass, "_process_started", return_value="previous:42"):
             container.record_volumes(entry, self.engine.name, os.getpid(), [name])
             container.sweep(self.engine)
             self.assertTrue(entry.exists())
-        with mock.patch.object(container.engine_pass, "_process_started", return_value=None):
+        with mock.patch.object(engine_pass, "_process_started", return_value=None):
             container.sweep(self.engine)
             self.assertTrue(entry.exists())
-        with mock.patch.object(container.engine_pass, "_process_started", return_value="current:42"), \
+        with mock.patch.object(engine_pass, "_process_started", return_value="current:42"), \
                 mock.patch.object(container, "_removed", return_value=False) as remove:
             container.sweep(self.engine)
             remove.assert_called_once_with(self.engine, "volume", name)

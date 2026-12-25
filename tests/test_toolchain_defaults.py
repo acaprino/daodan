@@ -467,3 +467,55 @@ def test_corpus_uncovered_tests_skips_when_deadline_is_exhausted(tmp_path):
         rows = observer_suites.uncovered_tests(tmp_path, {}, [], tmp_path / "out", deadline=time.monotonic() + 30)
     assert observe_mock.call_count == 0
     assert rows and rows[0]["state"] == "skipped" and "budget" in rows[0]["cause"]
+
+
+def test_premap_jvm_tools_default_to_bundled_temurin_17_unless_project_declares_java():
+    from daodan.core.premap import clojure
+
+    legacy_java = [
+        {"tool": "java", "version": "1.8", "declared_in": "pom.xml#properties.java.version"},
+        {"tool": "java", "version": "8", "declared_in": ".github/workflows/build.yml"},
+    ]
+    for tool in ("ant", "clojure", "maven", "gradle", "sbt"):
+        setup, files, *_ = container_runner.plan(tool, [{"tool": tool}])
+        script = setup["argv"][2]
+        assert container_runner.JDK in files and preparation.UNPACK_JDK in script
+        assert "latest java" not in script
+        if tool == "clojure":
+            assert clojure.DOWNLOAD in files and clojure.SETUP in script
+        legacy_setup, legacy_files, _, legacy_gaps, _ = container_runner.plan(tool, [{"tool": tool}], legacy_java)
+        legacy_script = legacy_setup["argv"][2]
+        assert not legacy_gaps
+        assert container_runner.JDK in legacy_files and preparation.UNPACK_JDK in legacy_script
+        assert "install java@" not in legacy_script and "latest java" not in legacy_script
+        declared_setup, declared_files, *_ = container_runner.plan(
+            tool, [{"tool": tool}], [{"tool": "java", "version": "21", "declared_in": ".java-version"}])
+        declared_script = declared_setup["argv"][2]
+        assert container_runner.JDK not in declared_files and "install java@21" in declared_script
+        assert "latest java" not in declared_script
+
+
+def test_corpus_source_reader_reads_lockfiles_larger_than_one_megabyte(tmp_path):
+    import sys
+    from pathlib import Path
+    from daodan.core.dynamic import python as py_observer
+
+    bench = str(Path(__file__).resolve().parents[1] / "benchmarks" / "module-runtime")
+    if bench not in sys.path:
+        sys.path.insert(0, bench)
+    import observer_suites
+
+    large_lock = 'version = 1\nrequires-python = ">=3.11"\n' + ('# ' + 'x' * 78 + '\n') * 16000
+    assert len(large_lock.encode("utf-8")) > 2**20
+    (tmp_path / "pyproject.toml").write_text('[project]\nname = "demo"\nversion = "1"\nrequires-python = ">=3.11"\n',
+                                             encoding="utf-8")
+    (tmp_path / "uv.lock").write_text(large_lock, encoding="utf-8")
+    read = observer_suites.source_reader(tmp_path)
+    assert read("uv.lock") is not None
+    planned = py_observer.plan(
+        {"tests": [{"root": ".", "runner": "pytest", "declared_in": "pyproject.toml", "args": []}],
+         "toolchains": [{"tool": "python", "version": ">=3.11", "declared_in": "pyproject.toml"}]},
+        ["pyproject.toml", "uv.lock"],
+        read,
+    )
+    assert [item["version"] for item in planned["runs"][0]["toolchains"]] == [">=3.11"]

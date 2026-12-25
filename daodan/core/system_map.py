@@ -520,8 +520,7 @@ def _declared(arrow: dict, first: dict, second: dict, headers: dict) -> dict:
 
 
 def _reachable(starts, adjacent: dict) -> set:
-    reached = graph_algorithms.reachable(starts, adjacent.__getitem__)
-    return reached
+    return graph_algorithms.reachable(starts, lambda node: adjacent.get(node, ()))
 
 
 def _only_read_inputs(record: dict, arrows: list[dict], outside: set[str]) -> bool:

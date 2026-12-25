@@ -72,7 +72,7 @@ def probed(command, out_dir, sources=""):
     run."""
     if docker_build.SOURCES_MARK not in " ".join(command):
         return None
-    _, read_status = container.PHASE_REPORT.get() or (None, None)
+    _, read_status, *_ = container.PHASE_REPORT.get() or (None, None)
     if read_status:
         read_status(sources)
     Path(out_dir).mkdir(parents=True, exist_ok=True)

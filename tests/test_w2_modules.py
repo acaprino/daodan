@@ -411,7 +411,8 @@ def test_requirements_unit_survives_nested_python_sources_but_not_nested_project
     })
     facts = premap.write(manifest, (premap.module_graph, premap.requirements))
     graph = modules.sync_with_premap(manifest, facts)
-    py_roots = sorted(m["members"][0]["path"] for m in graph["modules"] if m["kind"] == "python-project")
+    py_roots = sorted(m["members"][0]["path"] for m in graph["modules"]
+                      if m["kind"] in ("python-package", "python-project"))
     assert py_roots == ["api", "parent/child"]
 
 
