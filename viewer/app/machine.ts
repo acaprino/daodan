@@ -7,9 +7,9 @@ const STATE: Record<Machine['state'], { said: string; tone: BadgeTone | undefine
   on: { said: 'Accesa', tone: 'success' }, off: { said: 'Spenta', tone: undefined }, starting: { said: 'In accensione', tone: 'info' },
   stopping: { said: 'In spegnimento', tone: 'info' }, no_answer: { said: 'Non risponde', tone: 'warning' }, unavailable: { said: 'Non disponibile', tone: 'warning' },
 };
-// Its state in a word, and in a line who uses it.
-export function machineState(machine: Machine): { said: string; tone: BadgeTone | undefined; line: string } {
-  const { state, busy, analysis } = machine;
+// Its state in a word, and in a line who uses it. What the person has just asked of it (`turning`) is said before the machine is read again.
+export function machineState(machine: Machine, turning: '' | 'start' | 'stop' = ''): { said: string; tone: BadgeTone | undefined; line: string } {
+  const { busy, analysis } = machine, state = turning === 'start' ? 'starting' : turning === 'stop' ? 'stopping' : machine.state;
   return { ...STATE[state], line: state === 'on' || state === 'no_answer'
     ? analysis ? 'Se la spegni si ferma anche l’analisi in corso' : busy ? 'La usa un’altra operazione di Daodan: se la spegni si interrompe' : 'Nessuna analisi la usa'
     : state === 'off' ? 'Si accende da sola quando un’analisi ne ha bisogno' : '' };

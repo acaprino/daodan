@@ -18,6 +18,7 @@ test('the machine says how it is and who uses it, and one button does what it is
   assert.deepEqual(power({ state: 'on', busy: true, analysis: false }), [false, false]);
   assert.deepEqual(power({ state: 'off', busy: true, analysis: true }), [true, true]);
   assert.deepEqual([power({ state: 'starting' }), power({ state: 'unavailable' }), machinePower(null).off !== ''], [[true, true], [true, true], true]);
+  assert.deepEqual([machineState({ state: 'off' }, 'start').said, machineState({ state: 'on', busy: true }, 'stop')], ['In accensione', { said: 'In spegnimento', tone: 'info', line: '' }]);
   assert.deepEqual(power({ state: 'no_answer', busy: false }), [false, false]);  // one that does not answer can be turned off
 });
 
