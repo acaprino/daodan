@@ -112,6 +112,7 @@ export type Snapshot = Readonly<{
   unsentStarts: Unsent;  // what the server said of the starts with those two, not sent yet
   memoryDraft: string | null;  // what the person typed as the memory of the project's containers, null while nothing (`memoryField`)
   machine: Machine | null; machineError: string; machineTurning: '' | 'start' | 'stop';  // the Linux machine, as last read; what the person asked of it
+  machineReads: number;  // how many times it was read: who starts to follow it tells a new reading from the one left there
   machineLog: { name: string; found: MachineLog | null; error: string } | null;  // what the container in the details prints, null with none there
   vaultView: VaultView | null;  // what the window of the vault shows, null while it is closed
   vaultBusy: boolean; vaultError: string;  // whether the server is being asked from it, and why it refused

@@ -90,6 +90,7 @@ reasons live here.
 | 2026-12-24 | [Ask in the conversation for what a start needs, and give the answer to no model](2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md) | Accepted |
 | 2026-12-24 | [Keep what a person gives in one file their password opens](2026-12-24-keep-what-a-person-gives-in-one-file-their-password-opens.md) | Accepted |
 | 2026-12-25 | [Let a person turn Daodan's Linux machine on and off by hand](2026-12-25-let-a-person-turn-the-linux-machine-on-and-off-by-hand.md) | Accepted |
+| 2026-12-25 | [Say how a long step goes with the figures of its container](2026-12-25-say-how-a-long-step-goes-with-the-figures-of-its-container.md) | Accepted |
 
 ### Pipeline and tools
 

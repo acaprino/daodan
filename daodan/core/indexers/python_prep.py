@@ -285,11 +285,6 @@ def prepare(
                 req_file = venv / "daodan-requirements.txt"
                 req_file.write_text("\n".join(requirements) + "\n", encoding="utf-8")
 
-                def _said(done: int) -> None:
-                    """How many of the requirements were taken up, for the page (`module_runtime.libraries_mark`):
-                    uv's own lines are read only once it ends."""
-                    print(f"DAODAN-LIBRARIES {done} {len(requirements)}", flush=True)
-
                 def _install(*args: str, timeout: int = 1800) -> bool:
                     _inert(venv)
                     try:
@@ -306,10 +301,8 @@ def prepare(
                         failed.append({"requirement": args[0], "cause": " ".join(done.stderr.split())[-400:]})
                     return done.returncode == 0
 
-                _said(0)
                 if not _install("-r", str(req_file)):
-                    for number, req in enumerate(requirements, 1):
-                        _said(number)
+                    for req in requirements:
                         _install(req, timeout=600)
                 _inert(venv)
             packages = _packages(venv)

@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 from daodan.core import app, container, engine_pass, machine, mcp_service
-from daodan.core.indexers import jvm, python_prep
+from daodan.core.indexers import jvm
 from daodan.core.pipeline import events
 
 BOX, PROXY = "daodan-0123456789ab", "daodan-proxy-0123456789ab"
@@ -86,6 +86,37 @@ def test_a_reading_says_what_each_container_is_for_and_uses(wsl):
                    "since": "2026-12-25T14:29:08+00:00", "readable": True, "cpu": 99.99, "memory": 0.19,
                    "memory_used": "504KiB / 256MiB", "network": "1.2GB / 3MB", "disk": "2.5MB / 0B"}
     assert (proxy["role"], proxy["readable"], proxy["since"], "cpu" in proxy) == ("proxy", False, None, False)
+
+
+def test_a_reading_says_for_how_long_nothing_moved_in_the_containers_that_run(wsl, monkeypatch):
+    """Whatever tool works in them: only the CPU, the network and the disk of the container are read."""
+    clock = [1000.0]
+    monkeypatch.setattr(machine.time, "monotonic", lambda: clock[0])
+    held()
+
+    def used(cpu="0.00%", network="1.2GB / 3MB", disk="2.5MB / 0B"):
+        wsl.answer = wsl.reading(LISTED, [{**USED[0], "CPUPerc": cpu, "NetIO": network, "BlockIO": disk}])
+
+    def after(seconds):
+        clock[0] += seconds
+        return one.read()["quiet"]
+    one = machine.Machine()
+    assert one.read()["quiet"] == 0  # the first reading: nothing is known of before
+    used()
+    assert (after(10), after(30)) == (0, 30)  # still since the first reading that found it so
+    used(network="1.3GB / 3MB")
+    assert after(5) == 0  # it downloads
+    assert after(40) == 40
+    used(disk="2.5MB / 4kB")
+    assert after(5) == 0  # it writes
+    used(cpu="1.50%", disk="2.5MB / 4kB")
+    assert after(50) == 0  # it computes
+    used(disk="2.5MB / 4kB")
+    assert (after(20), after(machine.APART + 1)) == (0, 0)  # nobody read it meanwhile: what happened is not known
+    wsl.answer = wsl.reading(LISTED, [])  # no figures of it: never said to be still
+    assert (after(10), after(10)) == (0, 0)
+    wsl.answer = wsl.reading([LISTED[1]], [])  # none runs
+    assert (after(10), after(10)) == (0, 0)
 
 
 def test_reading_a_machine_that_is_off_starts_nothing(wsl):
@@ -399,16 +430,16 @@ def test_the_phases_of_an_analyzer_reach_the_state_without_moving_its_count(tmp_
     with engine_pass._phases_said(spec, manifest):
         said = container.phase_listener()
         said("prepare", None)
-        said("prepare", b"password=invented\nDAODAN-LIBRARIES 0 27\nDAODAN-LIBR")
-        said("prepare", b"ARIES 5 27\nDAODAN-LIBRARIES 28 27\nDAODAN-LIBRARIES x 27\nDAODAN-LIBRARIES 1\n")
+        said("prepare", b"password=invented\nDownloading torch (846 MiB)\n")
+        said("execute", None)
     assert container.phase_listener() is None
     recorded, _ = events.read(manifest.with_name(events.JOURNAL))
     assert "invented" not in json.dumps(recorded)
     assert [event["data"].get("within") for event in recorded] == [
-        None, {"phase": "prepare"}, {"phase": "libraries", "done": 0, "total": 27}, {"phase": "libraries", "done": 5, "total": 27}]
+        None, {"phase": "prepare"}, {"phase": "execute"}]
     told = mcp_service.MapService._progress(recorded)
     assert (told["done"], told["total"], told["analyzer"]) == (0, 2, "scip-python")
-    assert told["within"] == {"at": recorded[-1]["at"], "phase": "libraries", "done": 5, "total": 27}
+    assert told["within"] == {"at": recorded[-1]["at"], "phase": "execute"}
     bus.progress(engine_pass.STEP, 1, 2, analyzer="scip-go")  # the next analyzer: what the last one did is over
     assert "within" not in mcp_service.MapService._progress(events.read(manifest.with_name(events.JOURNAL))[0])
 
@@ -427,17 +458,56 @@ def test_a_jvm_build_keeps_the_listener_of_who_asked_for_it(tmp_path, monkeypatc
     assert heard == [listener]
 
 
-@pytest.mark.parametrize("together", [True, False])
-def test_the_preparation_counts_the_libraries_it_takes_up(tmp_path, monkeypatch, capfd, together):
-    """All at once, or, where that fails, one at a time: the count is printed before each one is asked for."""
-    def run(argv, **options):
-        if argv[1] == "venv":
-            Path(argv[3]).mkdir(parents=True)
-        return subprocess.CompletedProcess(argv, 1 if "-r" in argv and not together else 0, "", "no wheel")
-    monkeypatch.setattr(python_prep, "_declared_requirements", lambda *args, **options: ["a==1", "b==2"])
-    monkeypatch.setattr(python_prep.subprocess, "run", run)
-    monkeypatch.setattr(python_prep, "_inert", lambda venv: None)
-    monkeypatch.setattr(python_prep, "_packages", lambda venv: [])
-    python_prep.prepare(tmp_path, [], "uv", tmp_path / "venv", tmp_path / "env.json", tmp_path / "meta.json")
-    marks = [line for line in capfd.readouterr().out.splitlines() if line.startswith("DAODAN-LIBRARIES")]
-    assert marks == ["DAODAN-LIBRARIES 0 2", *([] if together else ["DAODAN-LIBRARIES 1 2", "DAODAN-LIBRARIES 2 2"])]
+# -- the figures of a real container (`modal run tests/modal_engine_pytest.py --smoke CONTAINER`) ----------------------
+
+FETCH = '''import json, os, tempfile, urllib.request
+for name in ("scipy", "pandas", "numpy", "pyarrow"):
+    with urllib.request.urlopen(f"https://pypi.org/pypi/{name}/json", timeout=60) as listed:
+        files = json.load(listed)["urls"]
+    url = next(one["url"] for one in files if "manylinux" in one["filename"] and "x86_64" in one["filename"])
+    with urllib.request.urlopen(url, timeout=300) as source, tempfile.NamedTemporaryFile() as kept:
+        while chunk := source.read(2**20):
+            kept.write(chunk)
+        kept.flush()
+        os.fsync(kept.fileno())
+    print("fetched", name, flush=True)
+'''
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_CONTAINER_SMOKE") != "1", reason="set DAODAN_CONTAINER_SMOKE=1 to run a real container")
+def test_the_figures_of_a_real_container_move_while_it_downloads_and_stop_while_it_sleeps(tmp_path):
+    """What the page reads of the engine, on Daodan's own Kiri: the received bytes of the container that downloads grow
+    behind Daodan's proxy, and while it only sleeps nothing is seen to move. The readings are printed for the record."""
+    import time
+    from daodan.core import preparation
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "fetch.py").write_text(FETCH, encoding="utf-8")
+    one, readings, over = machine.Machine(), [], threading.Event()
+    form = ("--format", "{{json .}}")
+
+    def read(engine):
+        while not over.wait(2):
+            with contextlib.suppress(OSError, subprocess.TimeoutExpired):
+                listed = container.cli(engine, "ps", "-a", "--no-trunc", *form, timeout=30).stdout.decode("utf-8", "replace")
+                used = container.cli(engine, "stats", "--no-stream", *form, timeout=30).stdout.decode("utf-8", "replace")
+                boxes = [box for box in machine._containers(listed, used) if box["state"] == "running"]
+                readings.append((one._quiet(boxes), [(box["role"], box.get("cpu"), box.get("network"), box.get("disk"))
+                                                     for box in boxes]))
+                print("READING", time.strftime("%H:%M:%S"), *readings[-1], flush=True)
+
+    with container.lease() as engine:
+        reader = threading.Thread(target=read, args=(engine,))
+        reader.start()
+        try:
+            seen = container.run_in_container(project, ["sleep", "40"], prepare=["/usr/bin/python3", "fetch.py"],
+                                              engine=engine, keep_engine=True, image=preparation.IMAGE,
+                                              out_dir=tmp_path / "out", registries=("pypi.org", "files.pythonhosted.org"),
+                                              timeout=120, prepare_timeout=600)
+        finally:
+            over.set()
+            reader.join(60)
+    assert seen.get("exit_code") == 0, seen
+    received = {row[2].split(" / ")[0] for _, boxes in readings for row in boxes if row[0] == "phase" and row[2]}
+    assert len(received) > 2, readings  # the figure of the download moved
+    assert max(quiet for quiet, _ in readings) >= 10, readings  # and the sleep was seen as one

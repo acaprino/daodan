@@ -2,7 +2,7 @@
 // the modules, the graph as it is built, the foot of the window, and the events of the journal, which are its chronicle.
 import { engineLabel } from './engine.ts';
 import { STEPS } from '../pipeline/data.ts';
-import { EVENT_LABEL, number, plural } from '../src/words.ts';
+import { EVENT_LABEL, plural } from '../src/words.ts';
 import { complete, isOpenedFile, pass } from './snapshot.ts';
 import type { Snapshot } from './snapshot.ts';
 import type { Links, Mapped, Memory, ModulePhase, RunEvent, Within } from './server.ts';
@@ -84,16 +84,12 @@ export function phaseWords(d: ModulePhase): string | undefined {
   return parts[0] ? [d.root, ...parts].filter(Boolean).join(' · ') : undefined;
 }
 
-// The phases of an analyzer's container (`engine_pass._phases_said`), in words: what is installed is the project's libraries, what runs
-// is the analyzer. `percent`: how far the phase is, null where it counts nothing yet; the library being installed is not done.
-const ANALYZER: Record<string, string> = {
-  libraries: 'Installazione delle librerie del progetto', prepare: 'Preparazione degli strumenti e delle dipendenze', execute: 'Ricerca delle chiamate nel codice',
-};
-export function withinWords({ phase, at, done = 0, total = 0 }: Within): { title: string; percent: number | null; count: string; since: string } {
-  const counted = done > 0 && total > 0, from = at ? new Date(at) : null;
+// The phases of an analyzer's container (`engine_pass._phases_said`), in words.
+const ANALYZER: Record<string, string> = { prepare: 'Preparazione degli strumenti e delle dipendenze', execute: 'Ricerca delle chiamate nel codice' };
+export function withinWords({ phase, at }: Within): { title: string; since: string } {
+  const from = at ? new Date(at) : null;
   return {
-    title: ANALYZER[phase] ?? PHASE[phase] ?? 'Lavoro nel container', percent: counted ? Math.round(100 * (done - 1) / total) : null,
-    count: counted ? `${number(done)} di ${number(total)}` : total > 0 ? plural(total, 'libreria', 'librerie') : '',
+    title: ANALYZER[phase] ?? PHASE[phase] ?? 'Lavoro nel container',
     since: from && !Number.isNaN(from.getTime()) ? `Iniziata alle ${from.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}` : '',
   };
 }

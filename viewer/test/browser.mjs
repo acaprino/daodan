@@ -528,6 +528,9 @@ try {
     await says(activity, 'Nessun evento ancora.');  // the step's own events
     await forward('Continua').waitFor();
     // A run under way: the progress of a step, the cause of one that failed, the percent, the events to read and copy.
+    mode.machine = { state: 'on', quiet: 200, analysis: true, containers: [  // what its container does: the machine is read while the step runs
+      { name: 'daodan-0123456789ab', role: 'phase', phase: 'prepare', state: 'running', image: 'python:3.13', since: null, readable: true,
+        cpu: 0, memory_used: '3.3GiB / 8GiB', network: '1.2GB / 3MB', disk: '2.5GB / 1.1GB' }] };
     await serve({ run: { pass: { state: 'running' }, progress: { step: 'link_calls', analyzer: 'pyright', done: 1, total: 4 }, plan } });
     await send([
       { kind: 'step.started', step: 'recognize_stack', message: '', at }, { kind: 'step.finished', step: 'recognize_stack', message: '', at },
@@ -537,6 +540,10 @@ try {
     const doing = run.getByRole('progressbar', { name: 'Azione in corso', exact: true });  // and the step, which action
     assert.equal(await doing.getAttribute('aria-valuetext'), '25%');
     await run.getByText('Chiamate: go', { exact: true }).first().waitFor();
+    const work = run.getByRole('list', { name: 'Container al lavoro', exact: true });
+    assert.match(await work.innerText(), /Preparazione di strumenti e dipendenze[\s\S]*CPU 0%[\s\S]*Scaricati 1\.2GB[\s\S]*Scritti su disco 1\.1GB/);
+    await says(run, 'Nessuna attività da 3 min: CPU, rete e disco sono fermi.');  // a long step told from a stuck one
+    mode.machine = null;
     assert.match(await actions.innerText(), /Chiamate: python[\s\S]*no container engine answers · Rimedio: run the analysis on Windows with WSL 2[\s\S]*Non possibile/);
     await says(run, /1 azione non conclusa: il risultato è parziale\.$/);  // what the step cannot do, a fact of it: a note's title follows its tone's word
     await forward('Continua').and(page.locator(':enabled')).waitFor();  // a step goes on to the next one, under way or not

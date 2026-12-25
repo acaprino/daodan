@@ -24,14 +24,12 @@ test('execution shows the current Kiri phase and leaves out events from an earli
   assert.equal(modulePhase(run('running', [old, current, { kind: 'progress' }], { plan })), 'Installazione delle dipendenze in Kiri');
 });
 
-test('the phase of an analyzer’s container says how many libraries it is at, and counts the one being installed as not done', () => {
+test('the phase of an analyzer’s container is said in words, with when it began', () => {
   const at = '2026-12-25T14:17:00Z', since = `Iniziata alle ${new Date(at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`;
-  const title = 'Installazione delle librerie del progetto';
-  assert.deepEqual(withinWords({ phase: 'libraries', at, done: 0, total: 27 }), { title, percent: null, count: '27 librerie', since });  // all at once
-  assert.deepEqual(withinWords({ phase: 'libraries', at, done: 27, total: 27 }), { title, percent: 96, count: '27 di 27', since });  // one at a time
-  assert.deepEqual(withinWords({ phase: 'execute' }), { title: 'Ricerca delle chiamate nel codice', percent: null, count: '', since: '' });
+  assert.deepEqual(withinWords({ phase: 'prepare', at }), { title: 'Preparazione degli strumenti e delle dipendenze', since });
+  assert.deepEqual(withinWords({ phase: 'execute' }), { title: 'Ricerca delle chiamate nel codice', since: '' });
   assert.equal(withinWords({ phase: 'node-restore', at: 'never' }).title, 'Installazione delle dipendenze Node in Kiri');
-  assert.deepEqual([withinWords({ phase: 'new' }).title, withinWords({ phase: 'new', at: 'never' }).since], ['Lavoro nel container', '']);
+  assert.deepEqual(withinWords({ phase: 'new', at: 'never' }), { title: 'Lavoro nel container', since: '' });
 });
 
 test('a step that ran out of the container’s memory is said as it ends and stays said for that run, each once', () => {

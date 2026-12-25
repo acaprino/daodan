@@ -110,7 +110,7 @@ test('an action says what it does, where it runs, and an action waiting names it
   assert.deepEqual(actionsOf(of(PLAN), 'recognize_stack').map(row => row.detail), ['stack-analyser · 4 tecnologie']);
   assert.deepEqual(currentAction(of(PLAN, { progress: { step: 'link_calls', done: 1, total: 3 } }))?.action.id, 'link_calls:scip-go');
   assert.deepEqual(currentAction(of(PLAN, { progress: { step: 'find_modules', done: 1, total: 3 } }))?.total, 0);
-  const within = { phase: 'libraries', done: 5, total: 27 };  // of the step under way alone
+  const within = { phase: 'prepare', at: '2026-12-25T14:17:00Z' };  // of the step under way alone
   assert.deepEqual(currentAction(of(PLAN, { progress: { step: 'link_calls', done: 0, total: 1, within } }))?.within, within);
   assert.equal(currentAction(of(PLAN, { progress: { step: 'find_modules', done: 0, total: 1, within } }))?.within, undefined);
 });

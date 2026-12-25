@@ -68,7 +68,7 @@ export function createModel(host: Host) {
     changes: null, changesError: '', changesLoading: false, changeBase: '', changeFile: '', changeReviewed: [], events: [],
     engineDraft: null, engineSaid: '', engineSaidAt: 0, engineTone: '', engineBusy: [], analysisProfile: '', harnesses: null, models: null, question: '', asked: [],
     hostsReplying: null, dialogue: NO_DIALOGUE, dialogueBusy: '', project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', recordKind: 'card', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
-    commandPicks: {}, envDrafts: {}, unsentStarts: {}, memoryDraft: null, machine: null, machineError: '', machineTurning: '', machineLog: null, vaultView: null, vaultBusy: false, vaultError: '',
+    commandPicks: {}, envDrafts: {}, unsentStarts: {}, memoryDraft: null, machine: null, machineError: '', machineReads: 0, machineTurning: '', machineLog: null, vaultView: null, vaultBusy: false, vaultError: '',
   };
   const listeners = new Set<() => void>();
   // What no screen draws: which run and groups the last answers are of, the question whose answer is awaited, the check and the
@@ -1063,12 +1063,13 @@ export function createModel(host: Host) {
 
   // -- the Linux machine ---------------------------------------------------------------------------------------------------
 
-  let machineAsked = 0, machineWatched = 0;  // an answer from before the person turned it on or off is dropped; one watch at a time
+  // An answer from before the person turned it on or off is dropped. One loop of questions, for as long as somebody watches.
+  let machineAsked = 0, machineWatchers = 0, machineLoop = 0, machineTimer: ReturnType<typeof setTimeout> | undefined;
   async function loadMachine(): Promise<void> {
     const mine = ++machineAsked;
     try {
       const machine = await get<Machine>('/api/app/machine');
-      if (mine === machineAsked) set({ machine, machineError: '' });
+      if (mine === machineAsked) set({ machine, machineError: '', machineReads: now.machineReads + 1 });
     } catch (error) { if (mine === machineAsked) set({ machineError: causeOf(error) }); }
   }
   async function loadMachineLog(): Promise<void> {
@@ -1080,17 +1081,25 @@ export function createModel(host: Host) {
     try { said({ found: await get<MachineLog>(`/api/app/machine/log?${new URLSearchParams({ name })}`), error: '' }); }
     catch (error) { said({ error: causeOf(error) }); }
   }
-  // Read again and again until the answer is called: while the page is in view, one question at a time.
+  // Read again and again until the answer is called, one question at a time: while its page is in view, or a step that runs is.
   function watchMachine(): () => void {
-    const mine = ++machineWatched;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const turn = async () => {
-      await loadMachine();
-      if (mine === machineWatched) await loadMachineLog();
-      if (mine === machineWatched) timer = setTimeout(turn, MACHINE_MS);
+    let left = false;
+    if (++machineWatchers === 1) {
+      const mine = ++machineLoop;
+      const turn = async () => {
+        await loadMachine();
+        if (mine === machineLoop) await loadMachineLog();
+        if (mine === machineLoop) machineTimer = setTimeout(turn, MACHINE_MS);
+      };
+      void turn();
+    }
+    return () => {
+      if (left) return;
+      left = true;
+      if (--machineWatchers) return;
+      machineLoop += 1;
+      clearTimeout(machineTimer);
     };
-    void turn();
-    return () => { clearTimeout(timer); if (mine === machineWatched) machineWatched += 1; };
   }
   // Off, it takes with it the analysis that works in it.
   async function turnMachine(on: boolean): Promise<void> {

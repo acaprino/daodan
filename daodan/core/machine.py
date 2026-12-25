@@ -26,6 +26,8 @@ from daodan.core.engine_tools import _meminfo
 
 ANSWER = 20  # seconds a reading waits
 FRESH = 3  # seconds a reading is good for whoever asks next
+IDLE_CPU = 1  # percent of a core: under it a container is taken as doing nothing with the CPU
+APART = 60  # seconds between two readings: past them what happened in between is not known
 MARK = "@@daodan-part"  # between the parts of a reading
 CLI = f"{container.DOCKER} -H {container.SOCKET}"
 NO_ENGINE = "@@daodan-no-engine"  # in the place of the containers: the distribution runs, Kiri's daemon does not
@@ -139,11 +141,14 @@ class Machine:
         self._turns = 0  # how many starts and stops ended: a reading begun before one is not kept
         self._turning: str | None = None  # `starting` or `stopping`, while a person's request is carried out
         self._by_hand = False
+        # What `_quiet` saw last: the figures, since when they are so, when they were read, whether nothing moved.
+        self._still: tuple[tuple, float, float, bool] | None = None
         self._empty = False  # the distribution runs with no engine: it goes off by itself if nothing is run in it
 
     def read(self) -> dict:
         """`state` (`on`, `off`, `starting`, `stopping`, `no_answer`, or `unavailable` with its cause and remedy), `busy`
-        (an operation holds it), its memory, its disk and its containers with what each uses now."""
+        (an operation holds it), its memory, its disk, its containers with what each uses now, and for how long none of
+        them moved (`_quiet`)."""
         if turning := self._turning:
             return {"state": turning, "containers": []}
         with self._lock:
@@ -187,7 +192,23 @@ class Machine:
             found["memory"] = {"total": memory["MemTotal"], "used": memory["MemTotal"] - memory["MemAvailable"]}
         except (KeyError, ValueError, IndexError):
             pass  # the containers are read all the same
-        return {"state": "on", **found, "containers": _containers(parts[1], parts[2])}
+        boxes = _containers(parts[1], parts[2])
+        return {"state": "on", **found, "containers": boxes, "quiet": self._quiet(boxes)}
+
+    def _quiet(self, boxes: list[dict]) -> int:
+        """The seconds in which no running container was seen using the CPU, the network or the disk, counted from
+        the first reading that found them so: what tells a long step from a stuck one, whatever tool works in it. A
+        container `docker stats` gave no figures for counts as moving.
+        shortcut: its figures have three digits, so under 10 MB past the first GB look still. Read the kernel's
+        counters if a slow download is ever said to be still."""
+        now, working = time.monotonic(), [box for box in boxes if box["state"] == "running"]
+        trace = tuple((box["name"], box.get("network"), box.get("disk")) for box in working)
+        moving = not working or any((cpu := box.get("cpu")) is None or cpu >= IDLE_CPU for box in working)
+        last = self._still
+        goes_on = last is not None and not moving and last[3] and last[0] == trace and now - last[2] <= APART
+        since = last[1] if goes_on else now
+        self._still = (trace, since, now, not moving)
+        return round(now - since)
 
     def log(self, name: str) -> dict:
         """The last lines `name` printed: `shown` with its `text`, or why not: `private` (its run holds values that only
