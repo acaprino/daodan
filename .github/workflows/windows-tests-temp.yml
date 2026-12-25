@@ -3,11 +3,12 @@ name: Windows tests of the branch
 on:
   push:
     branches: [claude/project-thread-7kos9g]
+    paths: ['daodan/**', 'tests/**', '.github/workflows/windows-tests-temp.yml']
 permissions:
   contents: read
 concurrency:
   group: windows-tests-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   tests:
     runs-on: windows-latest
@@ -15,24 +16,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: ['6492e5f82f', head]
-        group: [app, graph]
-        exclude: []
+        tests: [test_machine.py, test_codebase_map_honest_state.py]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 20
-      - if: matrix.ref != 'head'
-        shell: bash
-        run: git checkout -q ${{ matrix.ref }}
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.13'
       - run: pip install -q pytest pytest-timeout pytest-xdist "keyring>=25" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt
-      - shell: bash
-        run: |
-          app="tests/test_codebase_map_app.py tests/test_app_dialogue.py"
-          graph="tests/test_codebase_map_resolve_edges.py tests/test_w3_high_fixes.py tests/test_w3_critical_fixes.py tests/test_codebase_map_graph_consistency.py tests/test_codebase_map_honest_state.py"
-          if [ -f tests/test_machine.py ]; then graph="$graph tests/test_machine.py"; fi
-          python -m pytest $${{ matrix.group }} -q -n 4 --dist worksteal --timeout 300 -p no:cacheprovider --tb short -rfE
+      - run: python -m pytest tests/${{ matrix.tests }} -q -n 4 --dist worksteal --timeout 300 -p no:cacheprovider --tb short -rfEs --durations 10

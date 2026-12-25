@@ -133,8 +133,10 @@ class Machine:
     """The machine for one App: its last reading, shared by whoever asks, and whether this App turned it on."""
 
     def __init__(self):
-        self._lock = threading.Lock()  # one reading, one start or one stop at a time
+        self._lock = threading.Lock()  # one reading at a time
+        self._turn = threading.Lock()  # one start or stop at a time; neither waits for a reading that gets no answer
         self._last: tuple[float, dict] | None = None
+        self._turns = 0  # how many starts and stops ended: a reading begun before one is not kept
         self._turning: str | None = None  # `starting` or `stopping`, while a person's request is carried out
         self._by_hand = False
         self._empty = False  # the distribution runs with no engine: it goes off by itself if nothing is run in it
@@ -145,9 +147,14 @@ class Machine:
         if turning := self._turning:
             return {"state": turning, "containers": []}
         with self._lock:
-            if self._last is None or time.monotonic() - self._last[0] > FRESH:
-                self._last = (time.monotonic(), self._read())
-            return self._last[1]
+            last, turns = self._last, self._turns
+            if last is None or time.monotonic() - last[0] > FRESH:
+                last = (time.monotonic(), self._read())
+                if turning := self._turning:  # asked while it was read
+                    return {"state": turning, "containers": []}
+                if turns == self._turns:
+                    self._last = last
+            return last[1]
 
     def _read(self) -> dict:
         if gap := container.unavailable():
@@ -223,16 +230,17 @@ class Machine:
     @contextlib.contextmanager
     def _turned(self, state: str):
         """One request of a person at a time; whoever reads meanwhile is told `state`."""
-        with self._lock:
+        with self._turn:
             self._turning = state
             try:
                 yield
             finally:
+                self._turns += 1
                 self._turning = self._last = None
 
     def stop(self, only_free: bool = False) -> None:
         """Turn the machine off with whatever works in it: the person's word (25 December 2026), so an operation that
-        holds it loses its containers. `only_free`: nothing is done while one does."""
+        holds it loses its containers. `only_free`: nothing is done while one does. A Gap when WSL leaves it on."""
         with self._turned("stopping"):
             home = container.engine_home()
             if os.name != "nt" or not home.is_dir():
@@ -242,7 +250,11 @@ class Machine:
                 return
             try:
                 self._by_hand = False
-                container.wsl("--terminate", container.DISTRO)
+                ended = container.wsl("--terminate", container.DISTRO)
+                if ended.returncode and _on():
+                    said = (ended.stdout + ended.stderr).decode("utf-8", "replace").strip()
+                    raise container.Gap(f"WSL did not turn {container.DISTRO} off: {said or ended.returncode}",
+                                        f"wsl --terminate {container.DISTRO}")
                 # As after an analysis: the user's own `wsl` never opens Daodan's distribution (`ensure_distro`).
                 if lock is not None and container.registered_distros()[0] == container.DISTRO:
                     container.remove_distro()
