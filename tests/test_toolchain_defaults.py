@@ -519,3 +519,17 @@ def test_corpus_source_reader_reads_lockfiles_larger_than_one_megabyte(tmp_path)
         read,
     )
     assert [item["version"] for item in planned["runs"][0]["toolchains"]] == [">=3.11"]
+
+
+def test_pinned_gradle_wrapper_keeps_bundled_temurin_17_instead_of_java_latest():
+    wrapper = [{"tool": "gradle", "version": "7.3", "declared_in": "gradle/wrapper/gradle-wrapper.properties#distributionUrl"}]
+    assert jvm.default_java([]) == "latest"
+    assert jvm.default_java(wrapper) == "bundled"
+    assert "latest java" not in "\n".join(jvm.jdks(None, wrapper)["lines"])
+    # A sibling Maven build must not inherit a Gradle wrapper constraint.
+    assert jvm.for_tool(wrapper, "maven") == []
+    assert jvm.default_java(jvm.for_tool(wrapper, "maven")) == "latest"
+    # An explicit Java > 17 declaration still takes precedence via wanted_jdk.
+    java21 = [*wrapper, {"tool": "java", "version": "21", "declared_in": ".java-version"}]
+    assert jvm.wanted_jdk(java21)["version"] == "21"
+    assert "install java@21" in "\n".join(jvm.jdks(jvm.wanted_jdk(java21), java21)["lines"])

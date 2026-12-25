@@ -576,7 +576,10 @@ def daemon_jdk(item: dict) -> bool:
 
 
 def for_tool(stated, tool: str | None) -> list[dict]:
-    return [item for item in stated or () if tool in (None, "gradle") or not daemon_jdk(item)]
+    return [
+        item for item in stated or ()
+        if tool in (None, "gradle") or (not daemon_jdk(item) and item.get("tool") != "gradle")
+    ]
 
 
 def wanted_jdk(stated) -> dict | None:
@@ -617,8 +620,17 @@ def build_jdk(run: dict, stated) -> dict | None:
 
 
 def default_java(stated) -> str:
-    """The bundled JDK can satisfy a declared compiler level. Only a missing request follows latest."""
-    return "bundled" if any(item.get("tool") == "java" and item.get("version") for item in stated) else "latest"
+    """The bundled JDK satisfies a declared compiler level or a pinned Gradle release (whose official
+    compatibility matrix bounds its maximum JVM; a plugin needing > 17 retries via `gradle.asked_jdk`).
+    Only an unconstrained JVM build follows latest."""
+    return (
+        "bundled"
+        if any(
+            item.get("tool") in ("java", "gradle") and str(item.get("version") or "").strip()
+            for item in stated or ()
+        )
+        else "latest"
+    )
 
 
 def jdks(jdk: dict | None, stated_toolchains, builders=()) -> dict:

@@ -458,6 +458,12 @@ Cards: [JVM family](build-tools/families/jvm.md) · [Maven](build-tools/maven.md
   failed with `DependencyResolutionException` on sibling `-SNAPSHOT` modules (`mall`, 4 modules) when
   `APP_COMPILE["maven"]` only ran `mvn -B test-compile`. App preparation now runs `mvn -B -DskipTests install` so
   sibling reactor JARs land in `$HOME/.m2` before the module starts.
+- **Pinned Gradle wrappers under `java@latest` (`R-0017`).** Running `mise latest java` (JDK 27, class file major
+  version `71`) on Gradle wrappers without an explicit `java` toolchain broke `actual` (Gradle `9.5.0`) in Step 4 and
+  `klaxon` (Gradle `7.3`) in Step 5 (`restore_failed`), because Gradle `< 9.8.0` does not support running on JDK 27.
+  `container_runner.plan` now uses `wanted_jdk` for JVM pre-map tools and `preparation.jvm.default_java` keeps bundled
+  Temurin JDK 17 whenever a `gradle` version is pinned (`for_tool` excludes `gradle` pins from Maven; plugins needing
+  JDK `> 17` still retry upward via `gradle.asked_jdk` / `_newer`).
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 
