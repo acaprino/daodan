@@ -1,0 +1,827 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "katrain",
+  "modules": [
+    {
+      "name": "KaTrain",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "tool": "uv",
+      "lockfile": "uv.lock",
+      "languages": [
+        "python"
+      ],
+      "technologies": [
+        "python",
+        "kivy",
+        "uv",
+        "hatchling",
+        "pytest",
+        "ruff",
+        "pre-commit",
+        "cmake",
+        "github.actions",
+        "pyinstaller",
+        "pysgf",
+        "ffpyplayer",
+        "pygame",
+        "screeninfo",
+        "urllib3",
+        "websocket-client",
+        "certifi",
+        "chardet",
+        "docutils",
+        "polib",
+        "gettext",
+        "appimage"
+      ],
+      "runnable": true,
+      "description": "Kivy desktop Go/Baduk/Weiqi analysis and teaching application communicating with local KataGo subprocesses or remote WebSocket KataGo servers.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": ">=3.11,<3.14",
+          "declared_in": "pyproject.toml:10"
+        },
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".python_version:1"
+        },
+        {
+          "tool": "python",
+          "version": "3.11",
+          "declared_in": ".github/actions/setup-python-uv/action.yml:7"
+        },
+        {
+          "tool": "uv",
+          "version": "0.11.17",
+          "declared_in": ".github/actions/setup-python-uv/action.yml:24"
+        },
+        {
+          "tool": "kivy",
+          "version": ">=2.3.1",
+          "declared_in": "pyproject.toml:27"
+        },
+        {
+          "tool": "pyinstaller",
+          "version": ">=6.14.1",
+          "declared_in": "pyproject.toml:42"
+        },
+        {
+          "tool": "ruff",
+          "version": "0.15.8",
+          "declared_in": ".pre-commit-config.yaml:4"
+        }
+      ],
+      "start": {
+        "command": "uv run katrain",
+        "declared_in": "INSTALL.md:100"
+      },
+      "test": {
+        "command": "uv run pytest tests",
+        "declared_in": ".github/workflows/test_and_build.yaml:56",
+        "runner": "pytest",
+        "source": "ci"
+      }
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "KataGo engine",
+      "type": "applicazione",
+      "declared_in": [
+        "katrain/core/engine.py:83",
+        "katrain/KataGo/analysis_config.cfg:1",
+        "katrain/KataGo/contribute_config.cfg:2"
+      ],
+      "used_by": [
+        "katrain/core/engine.py:176",
+        "katrain/core/contribute_engine.py:158"
+      ]
+    },
+    {
+      "name": "Remote KataGo server",
+      "type": "servizio o API",
+      "declared_in": [
+        "katrain/config.json:6",
+        "katrain/core/remote_engine.py:99"
+      ],
+      "used_by": [
+        "katrain/core/remote_engine.py:99",
+        "katrain/core/remote_engine.py:367",
+        "katrain/core/remote_engine.py:385"
+      ]
+    },
+    {
+      "name": "KataGo distributed training server",
+      "type": "servizio o API",
+      "declared_in": [
+        "katrain/gui/popups.py:482",
+        "katrain/gui/popups.py:483",
+        "katrain/KataGo/contribute_config.cfg:2"
+      ],
+      "used_by": [
+        "katrain/gui/popups.py:668",
+        "katrain/gui/widgets/progress_loader.py:86",
+        "katrain/__main__.py:964"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "katrain/gui/popups.py:486",
+        "katrain/gui/popups.py:503",
+        ".github/workflows/test_and_build.yaml:139",
+        ".github/workflows/test_and_build.yaml:213"
+      ],
+      "used_by": [
+        "katrain/gui/widgets/progress_loader.py:86",
+        ".github/workflows/test_and_build.yaml:139",
+        ".github/workflows/test_and_build.yaml:213",
+        ".github/workflows/test_and_build.yaml:296",
+        ".github/workflows/stale.yml:13"
+      ]
+    },
+    {
+      "name": "PyPI",
+      "registry": "pypi",
+      "type": "servizio o API",
+      "declared_in": [
+        "uv.lock:8",
+        ".github/workflows/test_and_build.yaml:278"
+      ],
+      "used_by": [
+        ".github/actions/setup-python-uv/action.yml:30",
+        ".github/workflows/test_and_build.yaml:278"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/test_and_build.yaml:3",
+        ".github/workflows/stale.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/test_and_build.yaml:24",
+        ".github/workflows/stale.yml:7"
+      ]
+    },
+    {
+      "name": "System clipboard",
+      "type": "servizio o API",
+      "declared_in": [
+        "katrain/__main__.py:67"
+      ],
+      "used_by": [
+        "katrain/__main__.py:658",
+        "katrain/__main__.py:816"
+      ]
+    },
+    {
+      "name": "Default web browser",
+      "type": "applicazione",
+      "declared_in": [
+        "katrain/__main__.py:60"
+      ],
+      "used_by": [
+        "katrain/__main__.py:968"
+      ]
+    },
+    {
+      "name": "SGF URL host",
+      "type": "servizio o API",
+      "declared_in": [
+        "katrain/__main__.py:663"
+      ],
+      "used_by": [
+        "katrain/__main__.py:667"
+      ]
+    },
+    {
+      "name": "Homebrew",
+      "type": "altro",
+      "declared_in": [
+        ".github/workflows/test_and_build.yaml:133"
+      ],
+      "used_by": [
+        ".github/workflows/test_and_build.yaml:133",
+        ".github/workflows/test_and_build.yaml:134"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "KaTrain",
+        "at": "pyproject.toml:37",
+        "name": "Installed katrain console script",
+        "symbol": "katrain/__main__.py::run_app",
+        "how": "katrain or uv run katrain (pyproject.toml:37, INSTALL.md:100)"
+      },
+      {
+        "module": "KaTrain",
+        "at": "katrain/__main__.py:1020",
+        "name": "Python module entry point",
+        "symbol": "katrain/__main__.py::run_app",
+        "how": "python -m katrain or PyInstaller spec/KaTrain.spec:84"
+      },
+      {
+        "module": "KaTrain",
+        "at": "katrain.py:4",
+        "name": "Legacy root wrapper script",
+        "symbol": "katrain/__main__.py::run_app",
+        "how": "python katrain.py (backward-compatibility launcher)"
+      },
+      {
+        "module": "KaTrain",
+        "at": "i18n.py:10",
+        "name": "i18n catalog checker and .mo compiler",
+        "how": "uv run python i18n.py [-todo] (.github/workflows/test_and_build.yaml:59, :271)"
+      },
+      {
+        "module": "KaTrain",
+        "at": "spec/build_appimage.sh:11",
+        "name": "Linux AppImage packager",
+        "how": "spec/build_appimage.sh <version> [appimagetool] (.github/workflows/test_and_build.yaml:218)"
+      }
+    ],
+    "test": [
+      {
+        "module": "KaTrain",
+        "at": "tests/test_board.py:24",
+        "name": "Go board rules and capture/ko/suicide tests"
+      },
+      {
+        "module": "KaTrain",
+        "at": "tests/test_engine_state.py:48",
+        "name": "Engine locking, error handling and discarded query tests"
+      },
+      {
+        "module": "KaTrain",
+        "at": "tests/test_remote_engine.py:84",
+        "name": "Remote WebSocket KataGo reconnect and failover tests"
+      },
+      {
+        "module": "KaTrain",
+        "at": "tests/test_ai.py:13",
+        "name": "AI strategy ordering, rank estimation and local engine integration tests"
+      },
+      {
+        "module": "KaTrain",
+        "at": "tests/test_parser.py:19",
+        "name": "pysgf GameNode subclass and GIB regression tests"
+      },
+      {
+        "module": "KaTrain",
+        "at": "tests/test_player_info.py:5",
+        "name": "PlayerInfo on_kv_post AST check"
+      },
+      {
+        "module": "KaTrain",
+        "at": "tests/test_theme.py:4",
+        "name": "Move number stone contrast check"
+      },
+      {
+        "module": "KaTrain",
+        "at": "tests/test_version.py:11",
+        "name": "Version consistency between constants.py and pyproject.toml"
+      }
+    ],
+    "command": [
+      {
+        "module": "KaTrain",
+        "what": "Optional positional *config.json path passed as sys.argv[1] overrides ~/.katrain/config.json",
+        "handler": "katrain/core/base_katrain.py",
+        "at": "katrain/core/base_katrain.py:94"
+      },
+      {
+        "module": "KaTrain",
+        "what": "Optional positional .sgf/.ngf/.gib file argument opens that game on startup",
+        "handler": "katrain/__main__.py",
+        "at": "katrain/__main__.py:206"
+      }
+    ],
+    "screen": [
+      {
+        "module": "KaTrain",
+        "title": "Main Go board and controls screen",
+        "template": "katrain/gui.kv",
+        "at": "katrain/__main__.py:125"
+      },
+      {
+        "module": "KaTrain",
+        "title": "General & Engine Settings popup",
+        "template": "katrain/popups.kv",
+        "at": "katrain/gui/popups.py:793"
+      },
+      {
+        "module": "KaTrain",
+        "title": "New Game / Edit Game / Setup Position popup",
+        "template": "katrain/popups.kv",
+        "at": "katrain/gui/popups.py:258"
+      },
+      {
+        "module": "KaTrain",
+        "title": "AI Settings popup",
+        "template": "katrain/popups.kv",
+        "at": "katrain/gui/popups.py:383"
+      },
+      {
+        "module": "KaTrain",
+        "title": "Teaching/Analysis Settings popup",
+        "template": "katrain/popups.kv",
+        "at": "katrain/gui/popups.py:336"
+      },
+      {
+        "module": "KaTrain",
+        "title": "Timer Settings popup",
+        "template": "katrain/popups.kv",
+        "at": "katrain/gui/popups.py:247"
+      },
+      {
+        "module": "KaTrain",
+        "title": "Distributed Training (Contribute) popup",
+        "template": "katrain/popups.kv",
+        "at": "katrain/gui/popups.py:829"
+      },
+      {
+        "module": "KaTrain",
+        "title": "Engine Recovery popup",
+        "template": "katrain/popups.kv",
+        "at": "katrain/gui/popups.py:445"
+      },
+      {
+        "module": "KaTrain",
+        "title": "Load SGF and Save SGF popups",
+        "template": "katrain/popups.kv",
+        "at": "katrain/gui/popups.py:847"
+      },
+      {
+        "module": "KaTrain",
+        "title": "Game Report, Re-Analyze Game and Tsumego Frame popups",
+        "template": "katrain/popups.kv",
+        "at": "katrain/gui/popups.py:918"
+      }
+    ],
+    "workflow": [
+      {
+        "module": "KaTrain",
+        "name": "Test, Build, and Release",
+        "trigger": "pull_request, workflow_dispatch",
+        "at": ".github/workflows/test_and_build.yaml:3"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "KaTrain",
+        "name": "Close stale issues and PRs",
+        "schedule": "30 1 * * *",
+        "at": ".github/workflows/stale.yml:4"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "katrain/core/engine.py:176",
+      "to": "KataGo engine",
+      "kind": "subprocess",
+      "what": "Spawns local KataGo analysis engine (or user custom altcommand) and communicates via JSON lines over stdin/stdout/stderr.",
+      "at": "katrain/core/engine.py:176"
+    },
+    {
+      "caller": "katrain/core/contribute_engine.py:158",
+      "to": "KataGo engine",
+      "kind": "subprocess",
+      "what": "Spawns KataGo contribute subprocess with katagotraining.org credentials and streams JSON self-play moves.",
+      "at": "katrain/core/contribute_engine.py:158"
+    },
+    {
+      "caller": "katrain/core/remote_engine.py:99",
+      "to": "Remote KataGo server",
+      "kind": "WebSocket",
+      "what": "Opens ws:// or wss:// connection (with certifi CA certs) to a remote KataGo Analysis Engine and exchanges newline-delimited JSON queries/responses.",
+      "at": "katrain/core/remote_engine.py:99"
+    },
+    {
+      "caller": "katrain/gui/popups.py:668",
+      "to": "KataGo distributed training server",
+      "kind": "HTTPS",
+      "method": "GET",
+      "path": "/api/networks/newest_training/",
+      "what": "Queries katagotraining.org for latest and strongest distributed network metadata JSON.",
+      "at": "katrain/gui/popups.py:668"
+    },
+    {
+      "caller": "katrain/gui/widgets/progress_loader.py:86",
+      "to": "KataGo distributed training server",
+      "kind": "HTTPS",
+      "method": "GET",
+      "path": "/uploaded/networks/models/",
+      "what": "Downloads distributed training neural network model files into ~/.katrain via Kivy UrlRequest.",
+      "at": "katrain/gui/widgets/progress_loader.py:86"
+    },
+    {
+      "caller": "katrain/gui/widgets/progress_loader.py:86",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "method": "GET",
+      "path": "/lightvector/KataGo/releases/download/",
+      "what": "Downloads KataGo neural network models and v1.18.1 platform binary ZIP archives into ~/.katrain.",
+      "at": "katrain/gui/widgets/progress_loader.py:86"
+    },
+    {
+      "caller": "katrain/__main__.py:658",
+      "to": "System clipboard",
+      "kind": "desktop API",
+      "what": "Reads SGF text or an SGF URL from the system clipboard on Ctrl-V.",
+      "at": "katrain/__main__.py:658"
+    },
+    {
+      "caller": "katrain/__main__.py:816",
+      "to": "System clipboard",
+      "kind": "desktop API",
+      "what": "Copies the serialized SGF of the current game tree to the system clipboard on Ctrl-C.",
+      "at": "katrain/__main__.py:816"
+    },
+    {
+      "caller": "katrain/__main__.py:667",
+      "to": "SGF URL host",
+      "kind": "HTTPS",
+      "method": "GET",
+      "what": "Downloads SGF text from an http:// or https:// URL pasted from the clipboard.",
+      "at": "katrain/__main__.py:667"
+    },
+    {
+      "caller": "katrain/__main__.py:968",
+      "to": "Default web browser",
+      "kind": "desktop API",
+      "what": "Opens KaTrain manual, support, ENGINE.md or katagotraining.org signup page in the user's browser.",
+      "at": "katrain/__main__.py:968"
+    },
+    {
+      "caller": ".github/workflows/test_and_build.yaml:133",
+      "to": "Homebrew",
+      "kind": "subprocess",
+      "what": "Installs libzip, ninja, protobuf, abseil and SDL2 libraries on macOS CI runners.",
+      "at": ".github/workflows/test_and_build.yaml:133"
+    },
+    {
+      "caller": ".github/workflows/test_and_build.yaml:139",
+      "to": "GitHub",
+      "kind": "git",
+      "what": "Shallow-clones lightvector/KataGo stable branch on macOS CI to compile katago-osx.",
+      "at": ".github/workflows/test_and_build.yaml:139"
+    },
+    {
+      "caller": ".github/workflows/test_and_build.yaml:213",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "method": "GET",
+      "path": "/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage",
+      "what": "Downloads appimagetool 1.9.1 on Ubuntu CI and verifies its SHA-256 digest.",
+      "at": ".github/workflows/test_and_build.yaml:213"
+    },
+    {
+      "caller": ".github/workflows/test_and_build.yaml:278",
+      "to": "PyPI",
+      "kind": "HTTPS",
+      "what": "Publishes built sdist and wheel to PyPI via uv publish using UV_PUBLISH_TOKEN.",
+      "at": ".github/workflows/test_and_build.yaml:278"
+    },
+    {
+      "caller": ".github/workflows/test_and_build.yaml:296",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Creates a draft GitHub release and uploads Windows, macOS and Linux artifacts via softprops/action-gh-release@v3.",
+      "at": ".github/workflows/test_and_build.yaml:296"
+    },
+    {
+      "caller": ".github/workflows/stale.yml:13",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Labels and closes inactive issues and pull requests via actions/stale@v8.",
+      "at": ".github/workflows/stale.yml:13"
+    }
+  ],
+  "stores": {
+    "Configuration store": {
+      "kind": "json file",
+      "declared_in": [
+        "katrain/core/base_katrain.py:65",
+        "katrain/config.json:1"
+      ],
+      "reads": [
+        "katrain/core/base_katrain.py:119",
+        "katrain/core/base_katrain.py:144"
+      ],
+      "writes": [
+        "katrain/core/base_katrain.py:114",
+        "katrain/core/base_katrain.py:129",
+        "katrain/core/base_katrain.py:130",
+        "katrain/core/base_katrain.py:154",
+        "katrain/core/base_katrain.py:156"
+      ]
+    },
+    "SGF game files": {
+      "kind": "local files",
+      "declared_in": [
+        "katrain/config.json:24",
+        "katrain/config.json:28",
+        "katrain/config.json:29"
+      ],
+      "reads": [
+        "katrain/__main__.py:589",
+        "tests/test_parser.py:30"
+      ],
+      "writes": [
+        "katrain/core/game.py:430",
+        "katrain/core/contribute_engine.py:108"
+      ]
+    },
+    "Models and binaries storage": {
+      "kind": "local files",
+      "declared_in": [
+        "katrain/config.json:7",
+        "katrain/config.json:9",
+        "katrain/config.json:17"
+      ],
+      "reads": [
+        "katrain/core/engine.py:148",
+        "katrain/core/contribute_engine.py:60",
+        "katrain/gui/popups.py:562",
+        "katrain/gui/popups.py:622"
+      ],
+      "writes": [
+        "katrain/core/contribute_engine.py:60",
+        "katrain/gui/popups.py:649",
+        "katrain/gui/popups.py:731",
+        "katrain/gui/popups.py:737",
+        "katrain/gui/popups.py:743"
+      ]
+    },
+    "Theme and media assets": {
+      "kind": "local files",
+      "declared_in": [
+        "katrain/gui/theme.py:21",
+        "katrain/__main__.py:900"
+      ],
+      "reads": [
+        "katrain/__main__.py:908",
+        "katrain/gui/sound.py:26",
+        "katrain/gui/sound.py:54",
+        "katrain/gui/widgets/drawing.py:31"
+      ],
+      "writes": []
+    },
+    "Translation catalogs": {
+      "kind": "gettext catalogs",
+      "declared_in": [
+        "katrain/core/lang.py:55",
+        "i18n.py:10"
+      ],
+      "reads": [
+        "katrain/core/lang.py:56",
+        "i18n.py:30"
+      ],
+      "writes": [
+        "i18n.py:105",
+        "i18n.py:107"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "KCFG_KIVY_LOG_LEVEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "katrain/__main__.py:7"
+      ],
+      "reads": [
+        "katrain/__main__.py:7"
+      ]
+    },
+    {
+      "key": "KIVY_AUDIO",
+      "kind": "environment variable",
+      "declared_in": [
+        "katrain/__main__.py:11"
+      ],
+      "reads": [
+        "katrain/__main__.py:11"
+      ]
+    },
+    {
+      "key": "KIVY_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "katrain/__main__.py:12"
+      ],
+      "reads": [
+        "katrain/__main__.py:12"
+      ]
+    },
+    {
+      "key": "SSL_CERT_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "katrain/__main__.py:49"
+      ],
+      "reads": [
+        "katrain/__main__.py:49"
+      ]
+    },
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "katrain/core/engine.py:98"
+      ],
+      "reads": [
+        "katrain/core/engine.py:98"
+      ]
+    },
+    {
+      "key": "CI",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/test_ai.py:16"
+      ],
+      "reads": [
+        "tests/test_ai.py:16"
+      ]
+    },
+    {
+      "key": "GITHUB_ACTIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        "spec/KaTrain.spec:178"
+      ],
+      "reads": [
+        "spec/KaTrain.spec:178"
+      ]
+    },
+    {
+      "key": "KATRAIN_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/get-version/action.yml:17",
+        "spec/KaTrain.spec:219"
+      ],
+      "reads": [
+        "spec/KaTrain.spec:219",
+        ".github/workflows/test_and_build.yaml:103",
+        ".github/workflows/test_and_build.yaml:218"
+      ]
+    },
+    {
+      "key": "KIVY_HEADLESS",
+      "kind": "environment variable",
+      "declared_in": [
+        "spec/KaTrain.spec:8",
+        ".github/workflows/test_and_build.yaml:153",
+        ".github/workflows/test_and_build.yaml:206"
+      ],
+      "reads": []
+    },
+    {
+      "key": "KIVY_NO_WINDOW",
+      "kind": "environment variable",
+      "declared_in": [
+        "spec/KaTrain.spec:9",
+        ".github/workflows/test_and_build.yaml:154",
+        ".github/workflows/test_and_build.yaml:207"
+      ],
+      "reads": []
+    },
+    {
+      "key": "KIVY_GL_BACKEND",
+      "kind": "environment variable",
+      "declared_in": [
+        "spec/KaTrain.spec:10",
+        ".github/workflows/test_and_build.yaml:155",
+        ".github/workflows/test_and_build.yaml:208"
+      ],
+      "reads": []
+    },
+    {
+      "key": "ARCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "spec/build_appimage.sh:13"
+      ],
+      "reads": [
+        "spec/build_appimage.sh:13",
+        "spec/build_appimage.sh:16",
+        "spec/build_appimage.sh:82"
+      ]
+    },
+    {
+      "key": "LD_LIBRARY_PATH_ORIG",
+      "kind": "environment variable",
+      "declared_in": [
+        "spec/build_appimage.sh:43"
+      ],
+      "reads": [
+        "spec/build_appimage.sh:43",
+        "spec/build_appimage.sh:44"
+      ]
+    },
+    {
+      "key": "LD_LIBRARY_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "spec/build_appimage.sh:44",
+        ".github/workflows/test_and_build.yaml:235"
+      ],
+      "reads": []
+    },
+    {
+      "key": "APPIMAGE_EXTRACT_AND_RUN",
+      "kind": "environment variable",
+      "declared_in": [
+        "spec/build_appimage.sh:82"
+      ],
+      "reads": []
+    },
+    {
+      "key": "HOMEBREW_NO_AUTO_UPDATE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test_and_build.yaml:133"
+      ],
+      "reads": []
+    },
+    {
+      "key": "UV_PUBLISH_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test_and_build.yaml:275"
+      ],
+      "reads": []
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/get-version/action.yml:17"
+      ],
+      "reads": [
+        ".github/actions/get-version/action.yml:17"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/get-version/action.yml:16"
+      ],
+      "reads": [
+        ".github/actions/get-version/action.yml:16"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test_and_build.yaml:237"
+      ],
+      "reads": [
+        ".github/workflows/test_and_build.yaml:243"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No HTTP server routes are served.",
+      "why": "KaTrain is a local Kivy desktop GUI application; it only acts as a client over subprocess pipes, WebSocket and outbound HTTP/HTTPS.",
+      "class": "no_http_routes"
+    },
+    {
+      "what": "Optional yappi CPU profiler is imported dynamically on F10/F11 when debug_level >= 2.",
+      "why": "katrain/__main__.py:829 and :837 import yappi, which is not listed in pyproject.toml dependencies or dev dependency-groups.",
+      "class": "undeclared_dependency"
+    },
+    {
+      "what": "Root test_katrain.spec is an unused PyInstaller spec.",
+      "why": "test_katrain.spec builds a console binary without data files and is referenced by neither CI workflows nor documentation.",
+      "class": "dead_code"
+    },
+    {
+      "what": "CloudFront model URL in MODEL_DESC is descriptive only and not downloaded automatically.",
+      "why": "katrain/gui/popups.py:494 lists d3dndmfyhecmj0.cloudfront.net inside MODEL_DESC (lookup table for filenames), whereas _download_models (line 679) iterates only MODELS and dist_models.",
+      "class": "dead_code"
+    }
+  ]
+}

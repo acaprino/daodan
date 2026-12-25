@@ -1,0 +1,603 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "suncal",
+  "commit": "1c3bb6846ccf9eb62ef3337230da72b551716fa5",
+  "made": "2026-12-25",
+  "commands": [
+    {
+      "unit": "suncal",
+      "kind": "prepares",
+      "argv": [
+        "pip",
+        "install",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "doc/Manual/manual.md:718",
+      "has": "pip install .",
+      "from_docs": true,
+      "what": "Installs the suncal Python package and its CLI/GUI entry points from the local source tree (without the optional gui extra PyQt6 unless [gui] is added).",
+      "note": "setup.cfg:43-44 places pyqt6 in [options.extras_require] gui, so installing with pip install . alone omits PyQt6; installing the GUI requires pip install .[gui] or the conda environment in environment.yaml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "suncal",
+      "kind": "prepares",
+      "argv": [
+        "pip",
+        "install",
+        "suncal"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "README.md:30",
+      "has": "pip install suncal",
+      "also_in": [
+        "doc/Manual/manual.md:714"
+      ],
+      "from_docs": true,
+      "what": "Installs the published suncal package from PyPI.",
+      "note": "setup.cfg:43-44 places pyqt6 in the optional gui extra, so installing the GUI from PyPI requires pyqt6 (suncal[gui]).",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "suncal",
+      "kind": "prepares",
+      "argv": [
+        "pip",
+        "install",
+        ".[gui]"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "root": ".",
+      "rests_on": [
+        "pyproject.toml:2",
+        "setup.cfg:43",
+        "setup.cfg:44",
+        "doc/Manual/manual.md:718"
+      ],
+      "why": "doc/Manual/manual.md:718 documents pip install . while setup.cfg:43-44 isolates pyqt6 in the optional gui extra, which is needed to start suncalui, python -m suncal.gui, and test/test_config.py.",
+      "what": "Installs suncal from the checkout together with its optional gui extra (pyqt6).",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "suncal",
+      "kind": "starts",
+      "argv": [
+        "python",
+        "-m",
+        "suncal.gui"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "README.md:67",
+      "has": "`python -m suncal.gui`",
+      "from_docs": true,
+      "surface": "desktop",
+      "interface": "Desktop GUI",
+      "interactive": true,
+      "port": null,
+      "evidence": [
+        "suncal/gui/__main__.py:38",
+        "suncal/gui/__main__.py:87"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            ".[gui]"
+          ]
+        }
+      ],
+      "what": "Starts the PyQt6 desktop GUI with the splash screen, Fusion style, Matplotlib/Markdown warm-up, and optional YAML project file argument.",
+      "note": "Requires PyQt6 (optional gui extra in setup.cfg:44) and a desktop display.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "suncal",
+      "kind": "starts",
+      "argv": [
+        "suncalui"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "README.md:63",
+      "has": "`suncalui`",
+      "also_in": [
+        "setup.cfg:54",
+        "doc/Manual/manual.md:733"
+      ],
+      "configured_in": "setup.cfg:54",
+      "from_docs": true,
+      "surface": "desktop",
+      "interface": "Desktop GUI",
+      "interactive": true,
+      "port": null,
+      "evidence": [
+        "suncal/gui/gui_main.py:754"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            ".[gui]"
+          ]
+        }
+      ],
+      "what": "Starts the installed PyQt6 GUI entry point (suncal.gui.gui_main:main).",
+      "note": "Skips the splash screen, Fusion style, warm-up, and CLI filename loading provided by python -m suncal.gui.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "suncal",
+      "kind": "starts",
+      "argv": [
+        "suncal"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "setup.cfg:48",
+      "has": "suncal = suncal.__main__:main_unc",
+      "also_in": [
+        "doc/Manual/manual.md:734"
+      ],
+      "configured_in": "setup.cfg:48",
+      "interface": "Command-line interface",
+      "port": null,
+      "evidence": [
+        "suncal/__main__.py:77"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "doc/Manual/manual.md:718"
+        }
+      ],
+      "what": "Runs uncertainty propagation from command-line measurement equations, variables, and uncertainty components.",
+      "note": "README.md:52 shows `suncal file`, but setup.cfg:48 maps `suncal` to main_unc (expression arguments) while `suncalf` maps to main_setup (YAML file).",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "suncal",
+      "kind": "starts",
+      "argv": [
+        "suncalf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "setup.cfg:49",
+      "has": "suncalf = suncal.__main__:main_setup",
+      "also_in": [
+        "doc/Manual/manual.md:735",
+        "suncal/__main__.py:412"
+      ],
+      "configured_in": "setup.cfg:49",
+      "interface": "Command-line interface",
+      "port": null,
+      "evidence": [
+        "suncal/__main__.py:33"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "doc/Manual/manual.md:718"
+        }
+      ],
+      "what": "Runs all calculations in a Suncal YAML project setup file and writes a report to stdout or a file; also invoked by python -m suncal.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "suncal",
+      "kind": "starts",
+      "argv": [
+        "suncalrev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "setup.cfg:50",
+      "has": "suncalrev = suncal.__main__:main_reverse",
+      "also_in": [
+        "doc/Manual/manual.md:736"
+      ],
+      "configured_in": "setup.cfg:50",
+      "interface": "Command-line interface",
+      "port": null,
+      "evidence": [
+        "suncal/__main__.py:173"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "doc/Manual/manual.md:718"
+        }
+      ],
+      "what": "Computes reverse uncertainty propagation from command-line arguments.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "suncal",
+      "kind": "starts",
+      "argv": [
+        "suncalrisk"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "setup.cfg:51",
+      "has": "suncalrisk = suncal.__main__:main_risk",
+      "also_in": [
+        "doc/Manual/manual.md:737",
+        "doc/Manual/manual.md:810"
+      ],
+      "configured_in": "setup.cfg:51",
+      "interface": "Command-line interface",
+      "port": null,
+      "evidence": [
+        "suncal/__main__.py:259"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "doc/Manual/manual.md:718"
+        }
+      ],
+      "what": "Computes decision risk (process risk, PFA, PFR) from command-line specification limits and distribution parameters.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "suncal",
+      "kind": "starts",
+      "argv": [
+        "suncalfit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "setup.cfg:52",
+      "has": "suncalfit = suncal.__main__:main_curvefit",
+      "also_in": [
+        "doc/Manual/manual.md:738",
+        "doc/Manual/manual.md:825"
+      ],
+      "configured_in": "setup.cfg:52",
+      "interface": "Command-line interface",
+      "port": null,
+      "evidence": [
+        "suncal/__main__.py:346"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": "doc/Manual/manual.md:718"
+        }
+      ],
+      "what": "Computes curve fit uncertainty (line, polynomial, or exponential) from command-line x/y data.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "suncal",
+      "kind": "tests",
+      "argv": [
+        "py.test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "test/readme.md:5",
+      "has": "`py.test`",
+      "from_docs": true,
+      "runner": "pytest",
+      "scope": "unit",
+      "needs": {
+        "tools": [
+          {
+            "name": "pytest",
+            "at": "test/readme.md:5"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            ".[gui]"
+          ]
+        }
+      ],
+      "what": "Runs the pytest suite under test/ covering CLI entry points, uncertainty engines, project YAML serialization, reports, and QSettings.",
+      "note": "test/test_config.py imports suncal.gui.gui_settings (which requires PyQt6 and resets the user's real QSettings INI file), test/test_mqa.py:43 uses a Windows backslash path, and test/test_report.py:116 runs optional Pandoc/pdfLaTeX assertions when those tools are on PATH.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "suncal",
+      "kind": "tests",
+      "argv": [
+        "py.test",
+        "--cov=suncal",
+        "--cov-report",
+        "html"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "test/readme.md:9",
+      "has": "`py.test --cov=suncal --cov-report html`",
+      "from_docs": true,
+      "runner": "pytest",
+      "scope": "unit",
+      "needs": {
+        "tools": [
+          {
+            "name": "pytest",
+            "at": "test/readme.md:9"
+          },
+          {
+            "name": "pytest-cov",
+            "at": "test/readme.md:9"
+          }
+        ]
+      },
+      "what": "Runs the pytest suite and generates an HTML coverage report for suncal in htmlcov/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "suncal",
+      "kind": "prepares",
+      "argv": [
+        "python",
+        "suncal/gui/gen_licenses.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "buildexe.bat:2",
+      "has": "python suncal/gui/gen_licenses.py",
+      "also_in": [
+        "buildapp.sh:13"
+      ],
+      "inside": "buildexe.bat",
+      "needs": {
+        "tools": [
+          {
+            "name": "pip-licenses",
+            "at": "suncal/gui/gen_licenses.py:43"
+          }
+        ]
+      },
+      "what": "Collects third-party package license texts with pip-licenses and regenerates suncal/gui/licenses.py before packaging the desktop executable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "suncal",
+      "kind": "builds",
+      "argv": [
+        "python",
+        "-m",
+        "nuitka",
+        "suncal\\gui"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "buildexe.bat:5",
+      "has": "python -m nuitka suncal\\gui",
+      "also_in": [
+        "suncal/gui/__main__.py:5"
+      ],
+      "inside": "buildexe.bat",
+      "platform": "windows",
+      "configured_in": "suncal/gui/__main__.py:7",
+      "needs": {
+        "tools": [
+          {
+            "name": "nuitka",
+            "at": "environment.yaml:18"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "suncal/gui/gen_licenses.py"
+          ],
+          "declared_in": "buildexe.bat:2"
+        }
+      ],
+      "what": "Builds the standalone Windows onefile executable Suncal.exe using Nuitka options declared in suncal/gui/__main__.py.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "suncal",
+      "kind": "builds",
+      "argv": [
+        "pyinstaller",
+        "uncertmac.spec"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": ".",
+      "declared_in": "buildapp.sh:17",
+      "has": "pyinstaller uncertmac.spec",
+      "inside": "buildapp.sh",
+      "platform": "macos",
+      "configured_in": "uncertmac.spec:7",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "./suncal/gui/gen_licenses.py"
+          ],
+          "declared_in": "buildapp.sh:13"
+        }
+      ],
+      "what": "Legacy macOS PyInstaller packaging step targeting uncertmac.spec (followed by zipping dist/Suncal.app with examples and PDF manual).",
+      "note": "uncertmac.spec:7 references suncal/startui.py, which does not exist at this commit, and specifies legacy Matplotlib backend Qt5Agg.",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "suncal",
+      "kind": "builds",
+      "argv": [
+        "pandoc",
+        "manual.md",
+        "-N",
+        "--toc",
+        "--include-in-header",
+        "header.tex",
+        "--filter",
+        "pandoc-fignos",
+        "--variable",
+        "subparagraph",
+        "--variable",
+        "geometry=margin=1in",
+        "--variable",
+        "fontfamily=sans",
+        "--citeproc",
+        "--bibliography=biblio.bib",
+        "--csl=biblio.csl",
+        "-o",
+        "../SUNCALmanual.pdf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "root": "doc/Manual",
+      "declared_in": "doc/Manual/buildman.sh:6",
+      "has": "pandoc manual.md -N --toc --include-in-header header.tex --filter pandoc-fignos",
+      "inside": "doc/Manual/buildman.sh",
+      "needs": {
+        "tools": [
+          {
+            "name": "pandoc",
+            "at": "doc/Manual/buildman.sh:6"
+          },
+          {
+            "name": "pandoc-fignos",
+            "at": "doc/Manual/buildman.sh:6"
+          }
+        ]
+      },
+      "what": "Compiles doc/Manual/manual.md to doc/SUNCALmanual.pdf with Pandoc and copies it to suncal/gui/SUNCALmanual.pdf (line 11).",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "PATH",
+      "secret": false,
+      "required": false,
+      "units": [
+        "suncal"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "suncal/common/report.py:23",
+        "suncal/common/report.py:24"
+      ],
+      "default_in": null,
+      "documented_in": "doc/Manual/manual.md:685",
+      "what": "Searched via shutil.which for optional external pdflatex and pandoc executables used when exporting ODT, DOCX, LaTeX, or PDF reports; on POSIX suncal/common/report.py:30-33 also falls back to /usr/local/bin/pandoc and /Library/TeX/texbin/pdflatex.",
+      "feature": "Pandoc/pdfLaTeX report export"
+    },
+    {
+      "name": "APPDATA",
+      "secret": false,
+      "required": false,
+      "units": [
+        "suncal"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": null,
+      "default_in": null,
+      "documented_in": "suncal/gui/gui_settings.py:5",
+      "what": "Read by Qt QSettings (UserScope IniFormat) on Windows to locate SandiaPSL/SandiaUncertCalc.ini; not read directly by Python code.",
+      "feature": "GUI preferences persistence"
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": "suncal",
+      "what": "Suncal has no user authentication or login screen",
+      "why": "Local scientific desktop GUI and CLI suite with no accounts, tokens, or network logins."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "suncal",
+      "what": "No automated PyQt6 widget or GUI interaction tests",
+      "why": "test/ tests calculation engines, CLI commands, reports, and QSettings (test/test_config.py), but never instantiates MainGUI or any calculation page widget."
+    },
+    {
+      "class": "no_debug",
+      "unit": "suncal",
+      "what": "No declared debugger launch configuration",
+      "why": "No IDE launch profile is tracked; suncal/gui/gui_common.py:10-16 installs a Qt-safe sys.breakpointhook for pdb, and seven individual GUI page modules have standalone __main__ blocks, but no debug command is declared."
+    },
+    {
+      "class": "other_kind",
+      "unit": "suncal",
+      "what": "Linter configurations (.flake8, .pylintrc) exist with no declared check command",
+      "why": ".flake8 and .pylintrc configure flake8 and pylint (with legacy PyQt5 extension whitelist), but no workflow, Makefile, or script declares a lint invocation."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "suncal",
+      "what": "Optional external executables (pandoc, pdflatex, Inno Setup, Conda) and display server",
+      "why": "Exporting ODT/DOCX/LaTeX/PDF reports requires external pandoc and pdflatex (suncal/common/report.py:23-24); packaging requires Conda, Nuitka/PyInstaller, and Inno Setup (installer.iss); running the GUI requires a desktop display."
+    },
+    {
+      "class": "not_established",
+      "unit": "suncal",
+      "what": "Exact command to invoke Inno Setup (installer.iss) and whether buildapp.sh or the full pytest suite pass at this commit",
+      "why": "installer.iss:5 comments that MyAppVersion is set via command line in buildexe.bat, yet buildexe.bat no longer invokes iscc; buildapp.sh references absent environment_osx.yml and suncal/startui.py; no code or test was run during intake."
+    }
+  ]
+}

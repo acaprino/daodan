@@ -1,0 +1,1427 @@
+{
+  "case": "tap-adql-sandbox",
+  "root": "tap-adql-sandbox-f5e16ddc-git",
+  "scope": "sistema",
+  "commit": "f5e16ddc4a1908ae5d303fac7a822fab1e73315a",
+  "made": "2026-12-25",
+  "nodes": [
+    {
+      "name": "TAP ADQL Sandbox",
+      "type": "altro",
+      "members": [
+        "."
+      ],
+      "what": "Dear PyGui desktop application for running ADQL queries against IVOA TAP astronomical databases via PyVO and looking up astronomical object identifiers in SIMBAD via astroquery.",
+      "proof": [
+        {
+          "at": "setup.cfg:2",
+          "has": "name = tap-adql-sandbox"
+        },
+        {
+          "at": "setup.cfg:6",
+          "has": "description = A sandbox application for executing ADQL queries via TAP interface"
+        }
+      ]
+    },
+    {
+      "name": "Desktop application",
+      "type": "applicazione",
+      "inside": "TAP ADQL Sandbox",
+      "on": [
+        "Desktop computer"
+      ],
+      "members": [
+        "src/tap_adql_sandbox/__init__.py",
+        "src/tap_adql_sandbox/__main__.py",
+        "src/tap_adql_sandbox/config.py",
+        "src/tap_adql_sandbox/examples.py",
+        "src/tap_adql_sandbox/mirrors.py",
+        "src/tap_adql_sandbox/scaling.py",
+        "src/tap_adql_sandbox/simbad.py",
+        "src/tap_adql_sandbox/theme.py",
+        "src/tap_adql_sandbox/useragent.py",
+        "src/tap_adql_sandbox/version.py",
+        "src/tap_adql_sandbox/fonts",
+        "src/tap_adql_sandbox/icons"
+      ],
+      "what": "The tap-adql-sandbox Python package launched via console_scripts or python -m tap_adql_sandbox: CLI argument parsing, Dear PyGui viewport and 30 FPS render loop, ADQL query execution, SIMBAD lookup, themes, scaling, and bundled fonts and icons.",
+      "proof": [
+        {
+          "at": "setup.cfg:45",
+          "has": "tap-adql-sandbox = tap_adql_sandbox.__main__:main"
+        },
+        {
+          "at": "src/tap_adql_sandbox/__main__.py:375",
+          "has": "def main() -> None:"
+        }
+      ]
+    },
+    {
+      "name": "CLI launcher and render loop",
+      "type": "funzionalità",
+      "inside": "Desktop application",
+      "members": [
+        "src/tap_adql_sandbox/__main__.py::main",
+        "src/tap_adql_sandbox/__main__.py::runRenderLoop",
+        "src/tap_adql_sandbox/__init__.py",
+        "src/tap_adql_sandbox/config.py",
+        "src/tap_adql_sandbox/version.py"
+      ],
+      "what": "Parses --version, --debug, --no-enum-column, --tbl-flt-prcs and --ui-scale, configures stdout logging and runtime config, creates the Dear PyGui viewport, binds themes and handlers, pre-fills the startup PADC example, and runs the 30 FPS render loop.",
+      "proof": [
+        {
+          "at": "src/tap_adql_sandbox/__main__.py:419",
+          "has": "cliArgs = argParser.parse_args()"
+        },
+        {
+          "at": "src/tap_adql_sandbox/__main__.py:351",
+          "has": "def runRenderLoop() -> None:"
+        }
+      ]
+    },
+    {
+      "name": "Main query window",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": [
+        "Desktop computer"
+      ],
+      "members": [
+        "src/tap_adql_sandbox/__main__.py::executeQuery",
+        "src/tap_adql_sandbox/__main__.py::keyPressCallback",
+        "src/tap_adql_sandbox/__main__.py::preFillExample",
+        "src/tap_adql_sandbox/__main__.py::showLoading",
+        "src/tap_adql_sandbox/__main__.py::cellClicked",
+        "src/tap_adql_sandbox/__main__.py::getFirewallBlockHint",
+        "src/tap_adql_sandbox/examples.py"
+      ],
+      "what": "Primary Dear PyGui window with menu bar (File, Tools, optional Dev, Help/Examples), TAP service URL and multiline ADQL query inputs, Execute button and Cmd/Ctrl+R shortcut, loading indicator, error display (with Cloudflare 403 Ray ID hint), and clipped results table whose cells copy on right-click.",
+      "proof": [
+        {
+          "at": "src/tap_adql_sandbox/__main__.py:473",
+          "has": "with dpg.window(tag=mainWindowID):"
+        },
+        {
+          "at": "src/tap_adql_sandbox/__main__.py:136",
+          "has": "def executeQuery() -> None:"
+        }
+      ]
+    },
+    {
+      "name": "Save file dialog",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": [
+        "Desktop computer"
+      ],
+      "members": [
+        "src/tap_adql_sandbox/__main__.py::saveResultsToPickle"
+      ],
+      "what": "Modal Dear PyGui file dialog (.pkl filter) enabled after a successful TAP query; serializes lastQueryResults DataFrame to a pickle file.",
+      "proof": [
+        {
+          "at": "src/tap_adql_sandbox/__main__.py:636",
+          "has": "with dpg.file_dialog("
+        },
+        {
+          "at": "src/tap_adql_sandbox/__main__.py:304",
+          "has": "def saveResultsToPickle(sender, app_data, user_data) -> None:"
+        }
+      ]
+    },
+    {
+      "name": "SIMBAD IDs window",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": [
+        "Desktop computer"
+      ],
+      "members": [
+        "src/tap_adql_sandbox/simbad.py"
+      ],
+      "what": "Tool window opened from Tools -> Lookup IDs in Simbad that looks up all SIMBAD identifiers for an astronomical object name via astroquery.simbad.Simbad with mirror fallback and renders a right-click-copyable ID table.",
+      "proof": [
+        {
+          "at": "src/tap_adql_sandbox/simbad.py:199",
+          "has": "def simbadWindow():"
+        },
+        {
+          "at": "src/tap_adql_sandbox/simbad.py:38",
+          "has": "def getSimbadIDs() -> None:"
+        }
+      ]
+    },
+    {
+      "name": "Donation window",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": [
+        "Desktop computer"
+      ],
+      "members": [
+        "src/tap_adql_sandbox/__main__.py::walletAddressClicked",
+        "src/tap_adql_sandbox/__main__.py::add_hyperlink"
+      ],
+      "what": "Modal Help -> Donation dialog with links to GitHub Sponsors and the signed donation notice plus left-click-copyable XLM and BTC wallet address buttons.",
+      "proof": [
+        {
+          "at": "src/tap_adql_sandbox/__main__.py:670",
+          "has": "with dpg.window("
+        },
+        {
+          "at": "src/tap_adql_sandbox/__main__.py:335",
+          "has": "def walletAddressClicked("
+        }
+      ]
+    },
+    {
+      "name": "About window",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": [
+        "Desktop computer"
+      ],
+      "members": [
+        "src/tap_adql_sandbox/__main__.py::showDPGabout"
+      ],
+      "what": "Modal Help -> About dialog displaying description, version, license label, repository hyperlink, copyright, and a button opening Dear PyGui's built-in About dialog.",
+      "proof": [
+        {
+          "at": "src/tap_adql_sandbox/__main__.py:732",
+          "has": "with dpg.window("
+        },
+        {
+          "at": "src/tap_adql_sandbox/__main__.py:370",
+          "has": "def showDPGabout() -> None:"
+        }
+      ]
+    },
+    {
+      "name": "HTTP session and mirror fallback",
+      "type": "funzionalità",
+      "inside": "Desktop application",
+      "members": [
+        "src/tap_adql_sandbox/mirrors.py",
+        "src/tap_adql_sandbox/useragent.py"
+      ],
+      "what": "Configures the IVOA-style User-Agent (tap-adql-sandbox/<version> + PyVO tokens), mounts ConnectTimeoutAdapter (5 s connect timeout on primary server when mirrors exist, unlimited read timeout), and retries unavailable errors across ordered mirror lists.",
+      "proof": [
+        {
+          "at": "src/tap_adql_sandbox/mirrors.py:71",
+          "has": "def tryMirrors[T](servers: list[str], attempt: Callable[[str], T]) -> T:"
+        },
+        {
+          "at": "src/tap_adql_sandbox/useragent.py:15",
+          "has": "pyvoHttp.setup_user_agent(primary_component=f\"tap-adql-sandbox/{__version__}\")"
+        }
+      ]
+    },
+    {
+      "name": "UI scaling and theme",
+      "type": "funzionalità",
+      "inside": "Desktop application",
+      "members": [
+        "src/tap_adql_sandbox/scaling.py",
+        "src/tap_adql_sandbox/theme.py",
+        "src/tap_adql_sandbox/fonts",
+        "src/tap_adql_sandbox/icons"
+      ],
+      "what": "Detects X11 display content scale on GNU/Linux by calling GLFW symbols in Dear PyGui's shared library via ctypes, scales pixel sizes through scaled(), and builds Dear PyGui themes and JetBrains Mono Thin/Bold font registries.",
+      "proof": [
+        {
+          "at": "src/tap_adql_sandbox/scaling.py:18",
+          "has": "def getContentScale() -> float:"
+        },
+        {
+          "at": "src/tap_adql_sandbox/theme.py:49",
+          "has": "def getGlobalTheme():"
+        }
+      ]
+    },
+    {
+      "name": "Last query results state",
+      "type": "entità",
+      "inside": "Desktop application",
+      "members": [
+        "store:memory/lastQueryResults",
+        "src/tap_adql_sandbox/__main__.py::lastQueryResults"
+      ],
+      "what": "In-memory pandas.DataFrame module global cleared before each TAP query, populated from PyVO results, rendered into resultsTable, and exported by saveResultsToPickle.",
+      "proof": [
+        {
+          "at": "src/tap_adql_sandbox/__main__.py:63",
+          "has": "lastQueryResults: pandas.DataFrame = pandas.DataFrame()"
+        },
+        {
+          "at": "src/tap_adql_sandbox/__main__.py:207",
+          "has": "lastQueryResults = results.to_table().to_pandas()"
+        }
+      ]
+    },
+    {
+      "name": "Dear PyGui layout file",
+      "type": "filesystem",
+      "inside": "Desktop application",
+      "members": [
+        "store:files/settings.ini",
+        "src/tap_adql_sandbox/__init__.py::settingsFile"
+      ],
+      "what": "settings.ini in the package directory (applicationPath / settings.ini), loaded via dpg.configure_app(init_file=settingsFile) on startup and written via dpg.save_init_file(settingsFile) on exit.",
+      "proof": [
+        {
+          "at": "src/tap_adql_sandbox/__init__.py:4",
+          "has": "settingsFile = str(applicationPath / \"settings.ini\")"
+        },
+        {
+          "at": "src/tap_adql_sandbox/__main__.py:463",
+          "has": "dpg.set_exit_callback(callback=lambda: dpg.save_init_file(settingsFile))"
+        }
+      ]
+    },
+    {
+      "name": "Build and package configuration",
+      "type": "altro",
+      "inside": "TAP ADQL Sandbox",
+      "members": [
+        "pyproject.toml",
+        "setup.cfg",
+        "setup.py",
+        "MANIFEST.in"
+      ],
+      "what": "Setuptools packaging metadata (setup.cfg, pyproject.toml, setup.py, MANIFEST.in) and static analysis configuration for ruff and ty.",
+      "proof": [
+        {
+          "at": "pyproject.toml:5",
+          "has": "build-backend = \"setuptools.build_meta\""
+        },
+        {
+          "at": "setup.cfg:32",
+          "has": "install_requires ="
+        }
+      ]
+    },
+    {
+      "name": "Astronomer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "README.md:64",
+        "src/tap_adql_sandbox/__main__.py:473"
+      ],
+      "what": "Desktop user running ADQL queries against TAP databases, looking up SIMBAD object IDs, copying results, or exporting them to pickle files.",
+      "proof": [
+        {
+          "at": "README.md:64",
+          "has": "$ tap-adql-sandbox"
+        }
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "README.md:57",
+        "CLAUDE.md:13"
+      ],
+      "what": "Maintainer running ruff check, ty check, building distributions with python -m build or uv build, and uploading releases to PyPI locally.",
+      "proof": [
+        {
+          "at": "CLAUDE.md:13",
+          "has": "Lint: `ruff check`, run from the repo root."
+        },
+        {
+          "at": "README.md:57",
+          "has": "$ python -m build"
+        }
+      ]
+    },
+    {
+      "name": "Desktop computer",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "setup.cfg:17",
+        "README.md:81"
+      ],
+      "what": "User's macOS (ARM64), Windows (x64), or GNU/Linux (x64/ARM64) desktop machine with a graphical display.",
+      "proof": [
+        {
+          "at": "README.md:81",
+          "has": "Tested on all the major desktop operating systems"
+        }
+      ]
+    },
+    {
+      "name": "IVOA TAP services",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "Remote astronomical databases exposing IVOA TAP /sync endpoints for ADQL queries (presets: PADC, NASA Exoplanet Archive, ESA Gaia Archive, SIMBAD CDS plus CfA Harvard and IDIA mirrors, or any user-entered TAP URL).",
+      "mode": "HTTP/HTTPS POST via PyVO TAPService.search()",
+      "evidence": [
+        "src/tap_adql_sandbox/__main__.py:172",
+        "src/tap_adql_sandbox/examples.py:5",
+        "src/tap_adql_sandbox/examples.py:83",
+        "src/tap_adql_sandbox/examples.py:145",
+        "src/tap_adql_sandbox/examples.py:179"
+      ],
+      "what": "External IVOA TAP astronomical databases queried over HTTP/HTTPS with ADQL statements.",
+      "proof": [
+        {
+          "at": "src/tap_adql_sandbox/__main__.py:172",
+          "has": "lambda url: pyvo.dal.TAPService("
+        },
+        {
+          "at": "src/tap_adql_sandbox/examples.py:5",
+          "has": "\"url\": \"http://voparis-tap-planeto.obspm.fr/tap\","
+        }
+      ]
+    },
+    {
+      "name": "SIMBAD",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "Astronomical object identifier database queried via astroquery.simbad.Simbad.query_objectids across CDS and configured mirrors.",
+      "mode": "HTTPS via astroquery Simbad._session (PyVO TAP)",
+      "evidence": [
+        "src/tap_adql_sandbox/simbad.py:10",
+        "src/tap_adql_sandbox/simbad.py:35"
+      ],
+      "what": "SIMBAD astronomical database servers (simbad.cds.unistra.fr and mirrors known to astroquery.simbad.conf.servers_list).",
+      "proof": [
+        {
+          "at": "src/tap_adql_sandbox/simbad.py:35",
+          "has": "return Simbad.query_objectids(objectID)"
+        }
+      ]
+    },
+    {
+      "name": "System clipboard",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Operating-system clipboard receiving copied result table cells and donation wallet addresses.",
+      "mode": "Dear PyGui dpg.set_clipboard_text()",
+      "evidence": [
+        "src/tap_adql_sandbox/__main__.py:327",
+        "src/tap_adql_sandbox/__main__.py:341"
+      ],
+      "what": "Desktop clipboard accessed through Dear PyGui.",
+      "proof": [
+        {
+          "at": "src/tap_adql_sandbox/__main__.py:327",
+          "has": "dpg.set_clipboard_text(cellValue)"
+        }
+      ]
+    },
+    {
+      "name": "Default web browser",
+      "type": "applicazione",
+      "position": "external",
+      "family": "provider",
+      "role": "User's default web browser opened for repository, GitHub Sponsors, and signed donation URLs.",
+      "mode": "Python stdlib webbrowser.open()",
+      "evidence": [
+        "src/tap_adql_sandbox/__main__.py:70"
+      ],
+      "what": "Operating-system default web browser launched from hyperlinks in the About and Donation windows.",
+      "proof": [
+        {
+          "at": "src/tap_adql_sandbox/__main__.py:70",
+          "has": "callback=lambda: webbrowser.open(address)"
+        }
+      ]
+    },
+    {
+      "name": "Linux X11 display server",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "X11 display server providing primary monitor content scale (Xft.dpi / 96) on GNU/Linux.",
+      "mode": "ctypes calls into Dear PyGui's bundled GLFW library",
+      "evidence": [
+        "src/tap_adql_sandbox/scaling.py:44",
+        "src/tap_adql_sandbox/scaling.py:70"
+      ],
+      "what": "X11 RESOURCE_MANAGER / monitor content scale queried through GLFW on Linux.",
+      "proof": [
+        {
+          "at": "src/tap_adql_sandbox/scaling.py:70",
+          "has": "glfw.glfwGetMonitorContentScale("
+        }
+      ]
+    },
+    {
+      "name": "User-chosen pickle file",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": [
+        "src/tap_adql_sandbox/__main__.py:314"
+      ],
+      "what": "User-selected .pkl file path written by pandas.DataFrame.to_pickle().",
+      "proof": [
+        {
+          "at": "src/tap_adql_sandbox/__main__.py:314",
+          "has": "lastQueryResults.to_pickle(pickleFile)"
+        }
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "pypi",
+      "family": "provider",
+      "role": "Python package index used to install tap-adql-sandbox and its dependencies and to publish releases.",
+      "mode": "pip / uv install and local twine upload",
+      "evidence": [
+        "README.md:43",
+        "CLAUDE.md:17"
+      ],
+      "what": "Python Package Index hosting tap-adql-sandbox and its wheel dependencies.",
+      "proof": [
+        {
+          "at": "README.md:43",
+          "has": "$ pip install tap-adql-sandbox"
+        }
+      ]
+    },
+    {
+      "name": "Build artefacts folder",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": [
+        "README.md:57",
+        "CLAUDE.md:16"
+      ],
+      "what": "Gitignored dist/ directory (or custom --out-dir) holding built .whl and .tar.gz distributions.",
+      "proof": [
+        {
+          "at": "README.md:58",
+          "has": "$ pip install ./dist/tap_adql_sandbox-VERSION-py3-none-any.whl"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Start the desktop application",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Astronomer",
+        "CLI launcher and render loop",
+        "UI scaling and theme",
+        "Linux X11 display server",
+        "Dear PyGui layout file",
+        "Main query window",
+        "SIMBAD IDs window"
+      ],
+      "entries": [
+        {
+          "node": "CLI launcher and render loop",
+          "kind": "comando",
+          "what": "tap-adql-sandbox [--debug] [--no-enum-column] [--tbl-flt-prcs FMT] [--ui-scale FACTOR]"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Main query window",
+          "what": "viewport shown with prefilled PADC URL and query, running at up to 30 FPS"
+        },
+        {
+          "node": "Dear PyGui layout file",
+          "what": "window layout saved to settings.ini on exit"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "launch",
+          "from": "Astronomer",
+          "to": "CLI launcher and render loop",
+          "data": "CLI flags parsed into runtime config and logging setup",
+          "kind": "attiva",
+          "cite": "src/tap_adql_sandbox/__main__.py:419",
+          "has": "cliArgs = argParser.parse_args()",
+          "next": [
+            {
+              "to": "detect_scale",
+              "when": "--ui-scale is not provided",
+              "cite": "src/tap_adql_sandbox/__main__.py:451",
+              "has": "if cliArgs.ui_scale is not None"
+            },
+            {
+              "to": "load_layout",
+              "else": true,
+              "cite": "src/tap_adql_sandbox/__main__.py:459",
+              "has": "dpg.configure_app(init_file=settingsFile)"
+            }
+          ]
+        },
+        {
+          "id": "detect_scale",
+          "from": "CLI launcher and render loop",
+          "to": "UI scaling and theme",
+          "data": "request display content scale before creating UI",
+          "kind": "chiama",
+          "cite": "src/tap_adql_sandbox/__main__.py:453",
+          "has": "else getContentScale()",
+          "next": [
+            {
+              "to": "query_x11",
+              "when": "running on GNU/Linux",
+              "cite": "src/tap_adql_sandbox/scaling.py:40",
+              "has": "if not sys.platform.startswith(\"linux\"):"
+            },
+            {
+              "to": "load_layout",
+              "else": true,
+              "cite": "src/tap_adql_sandbox/scaling.py:41",
+              "has": "return 1.0"
+            }
+          ]
+        },
+        {
+          "id": "query_x11",
+          "from": "UI scaling and theme",
+          "to": "Linux X11 display server",
+          "data": "read primary monitor content scale via bundled GLFW",
+          "kind": "usa",
+          "cite": "src/tap_adql_sandbox/scaling.py:70",
+          "has": "glfw.glfwGetMonitorContentScale(",
+          "next": [
+            {
+              "to": "load_layout",
+              "cite": "src/tap_adql_sandbox/__main__.py:459",
+              "has": "dpg.configure_app(init_file=settingsFile)"
+            }
+          ]
+        },
+        {
+          "id": "load_layout",
+          "from": "Dear PyGui layout file",
+          "to": "CLI launcher and render loop",
+          "data": "persisted Dear PyGui window layout from settings.ini",
+          "kind": "legge",
+          "cite": "src/tap_adql_sandbox/__main__.py:459",
+          "has": "dpg.configure_app(init_file=settingsFile)",
+          "next": [
+            {
+              "to": "build_simbad",
+              "cite": "src/tap_adql_sandbox/__main__.py:468",
+              "has": "simbadWindow()"
+            }
+          ]
+        },
+        {
+          "id": "build_simbad",
+          "from": "CLI launcher and render loop",
+          "to": "SIMBAD IDs window",
+          "data": "construct hidden SIMBAD IDs tool window",
+          "kind": "chiama",
+          "cite": "src/tap_adql_sandbox/__main__.py:468",
+          "has": "simbadWindow()",
+          "next": [
+            {
+              "to": "apply_theme",
+              "cite": "src/tap_adql_sandbox/__main__.py:775",
+              "has": "dpg.bind_font(getGlobalFont())"
+            }
+          ]
+        },
+        {
+          "id": "apply_theme",
+          "from": "CLI launcher and render loop",
+          "to": "UI scaling and theme",
+          "data": "bind scaled JetBrains Mono font and global/item themes",
+          "kind": "chiama",
+          "cite": "src/tap_adql_sandbox/__main__.py:776",
+          "has": "dpg.bind_theme(getGlobalTheme())",
+          "next": [
+            {
+              "to": "prefill_startup",
+              "cite": "src/tap_adql_sandbox/__main__.py:810",
+              "has": "dpg.set_value("
+            }
+          ]
+        },
+        {
+          "id": "prefill_startup",
+          "from": "CLI launcher and render loop",
+          "to": "Main query window",
+          "data": "prefill PADC TAP URL and example 5 query and show viewport",
+          "kind": "scrive",
+          "cite": "src/tap_adql_sandbox/__main__.py:812",
+          "has": "tapServices[\"padc\"][\"url\"]",
+          "next": [
+            {
+              "to": "save_layout",
+              "cite": "src/tap_adql_sandbox/__main__.py:463",
+              "has": "dpg.set_exit_callback(callback=lambda: dpg.save_init_file(settingsFile))"
+            }
+          ]
+        },
+        {
+          "id": "save_layout",
+          "from": "CLI launcher and render loop",
+          "to": "Dear PyGui layout file",
+          "data": "save Dear PyGui window layout to settings.ini on exit",
+          "kind": "scrive",
+          "cite": "src/tap_adql_sandbox/__main__.py:463",
+          "has": "dpg.set_exit_callback(callback=lambda: dpg.save_init_file(settingsFile))",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Execute an ADQL query against a TAP service",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Astronomer",
+        "Main query window",
+        "HTTP session and mirror fallback",
+        "IVOA TAP services",
+        "Last query results state"
+      ],
+      "entries": [
+        {
+          "node": "Main query window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Execute query button, File -> Execute query, or Cmd/Ctrl + R in the query editor"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Last query results state",
+          "what": "DataFrame updated with query results"
+        },
+        {
+          "node": "Main query window",
+          "what": "resultsTable rendered and File -> Save results to pickle enabled (or error shown)"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "trigger",
+          "from": "Astronomer",
+          "to": "Main query window",
+          "data": "TAP service URL and ADQL query text",
+          "kind": "attiva",
+          "cite": "src/tap_adql_sandbox/__main__.py:602",
+          "has": "dpg.add_button(",
+          "next": [
+            {
+              "to": "dispatch_mirrors",
+              "when": "service URL and query text are non-empty",
+              "cite": "src/tap_adql_sandbox/__main__.py:170",
+              "has": "results = tryMirrors("
+            }
+          ]
+        },
+        {
+          "id": "dispatch_mirrors",
+          "from": "Main query window",
+          "to": "HTTP session and mirror fallback",
+          "data": "ordered [serviceURL] + known mirrors with PyVO search attempt",
+          "kind": "chiama",
+          "cite": "src/tap_adql_sandbox/__main__.py:170",
+          "has": "results = tryMirrors(",
+          "next": [
+            {
+              "to": "tap_post",
+              "cite": "src/tap_adql_sandbox/mirrors.py:85",
+              "has": "result: T = attempt(server)"
+            }
+          ]
+        },
+        {
+          "id": "tap_post",
+          "from": "HTTP session and mirror fallback",
+          "to": "IVOA TAP services",
+          "data": "HTTP/HTTPS TAP sync ADQL query with IVOA User-Agent and 5 s primary connect timeout",
+          "kind": "invia",
+          "cite": "src/tap_adql_sandbox/__main__.py:172",
+          "has": "lambda url: pyvo.dal.TAPService(",
+          "next": [
+            {
+              "to": "tap_response",
+              "cite": "src/tap_adql_sandbox/mirrors.py:98",
+              "has": "return result"
+            }
+          ]
+        },
+        {
+          "id": "tap_response",
+          "from": "IVOA TAP services",
+          "to": "Main query window",
+          "data": "VOTable DALResults returned from primary or fallback mirror",
+          "kind": "riceve",
+          "cite": "src/tap_adql_sandbox/__main__.py:170",
+          "has": "results = tryMirrors(",
+          "next": [
+            {
+              "to": "store_df",
+              "cite": "src/tap_adql_sandbox/__main__.py:207",
+              "has": "lastQueryResults = results.to_table().to_pandas()"
+            }
+          ]
+        },
+        {
+          "id": "store_df",
+          "from": "Main query window",
+          "to": "Last query results state",
+          "data": "pandas DataFrame converted from PyVO results table",
+          "kind": "scrive",
+          "cite": "src/tap_adql_sandbox/__main__.py:207",
+          "has": "lastQueryResults = results.to_table().to_pandas()",
+          "next": [
+            {
+              "to": "read_df",
+              "when": "column count including optional # column does not exceed 511",
+              "cite": "src/tap_adql_sandbox/__main__.py:215",
+              "has": "if columnsCount + int(addEnumerationColumn) > config.dpgColumnsMax:"
+            }
+          ]
+        },
+        {
+          "id": "read_df",
+          "from": "Last query results state",
+          "to": "Main query window",
+          "data": "DataFrame columns and rows rendered into resultsTable",
+          "kind": "legge",
+          "cite": "src/tap_adql_sandbox/__main__.py:262",
+          "has": "for index, row in lastQueryResults.iterrows():",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Load an example ADQL query",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Astronomer",
+        "Main query window"
+      ],
+      "entries": [
+        {
+          "node": "Main query window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Help -> Examples -> <service> -> <example>"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Main query window",
+          "what": "service URL and ADQL query input fields populated"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "pick_example",
+          "from": "Astronomer",
+          "to": "Main query window",
+          "data": "selected preset service URL and example query",
+          "kind": "attiva",
+          "cite": "src/tap_adql_sandbox/__main__.py:558",
+          "has": "dpg.add_menu_item(",
+          "next": [
+            {
+              "to": "fill_inputs",
+              "cite": "src/tap_adql_sandbox/__main__.py:300",
+              "has": "dpg.set_value(serviceUrlID, user_data[0])"
+            }
+          ]
+        },
+        {
+          "id": "fill_inputs",
+          "from": "Main query window",
+          "to": "Main query window",
+          "data": "write preset URL and ADQL text into service-url and query-text widgets",
+          "kind": "trasforma",
+          "cite": "src/tap_adql_sandbox/__main__.py:300",
+          "has": "dpg.set_value(serviceUrlID, user_data[0])",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Save query results to a pickle file",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Astronomer",
+        "Main query window",
+        "Save file dialog",
+        "Last query results state",
+        "User-chosen pickle file"
+      ],
+      "entries": [
+        {
+          "node": "Main query window",
+          "kind": "controllo dell'interfaccia",
+          "what": "File -> Save results to pickle..."
+        }
+      ],
+      "effects": [
+        {
+          "node": "User-chosen pickle file",
+          "what": "DataFrame written to chosen .pkl file"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "open_save",
+          "from": "Astronomer",
+          "to": "Main query window",
+          "data": "File -> Save results to pickle menu action",
+          "kind": "attiva",
+          "cite": "src/tap_adql_sandbox/__main__.py:488",
+          "has": "dpg.add_menu_item(",
+          "next": [
+            {
+              "to": "show_dialog",
+              "cite": "src/tap_adql_sandbox/__main__.py:492",
+              "has": "callback=lambda: dpg.show_item(\"dialogSaveFile\")"
+            }
+          ]
+        },
+        {
+          "id": "show_dialog",
+          "from": "Main query window",
+          "to": "Save file dialog",
+          "data": "open modal .pkl file selection dialog",
+          "kind": "attiva",
+          "cite": "src/tap_adql_sandbox/__main__.py:492",
+          "has": "callback=lambda: dpg.show_item(\"dialogSaveFile\")",
+          "next": [
+            {
+              "to": "read_results",
+              "when": "target directory exists",
+              "cite": "src/tap_adql_sandbox/__main__.py:309",
+              "has": "if not pickleFileDir.is_dir():"
+            }
+          ]
+        },
+        {
+          "id": "read_results",
+          "from": "Last query results state",
+          "to": "Save file dialog",
+          "data": "lastQueryResults DataFrame",
+          "kind": "legge",
+          "cite": "src/tap_adql_sandbox/__main__.py:314",
+          "has": "lastQueryResults.to_pickle(pickleFile)",
+          "next": [
+            {
+              "to": "write_pickle",
+              "cite": "src/tap_adql_sandbox/__main__.py:314",
+              "has": "lastQueryResults.to_pickle(pickleFile)"
+            }
+          ]
+        },
+        {
+          "id": "write_pickle",
+          "from": "Save file dialog",
+          "to": "User-chosen pickle file",
+          "data": "serialized pandas pickle file",
+          "kind": "scrive",
+          "cite": "src/tap_adql_sandbox/__main__.py:314",
+          "has": "lastQueryResults.to_pickle(pickleFile)",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Look up object IDs in SIMBAD",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Astronomer",
+        "Main query window",
+        "SIMBAD IDs window",
+        "HTTP session and mirror fallback",
+        "SIMBAD"
+      ],
+      "entries": [
+        {
+          "node": "Main query window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Tools -> Lookup IDs in Simbad, then Lookup button"
+        }
+      ],
+      "effects": [
+        {
+          "node": "SIMBAD IDs window",
+          "what": "resultsTableSimbadIDs populated with all SIMBAD identifiers for the object"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "open_simbad",
+          "from": "Astronomer",
+          "to": "Main query window",
+          "data": "Tools -> Lookup IDs in Simbad",
+          "kind": "attiva",
+          "cite": "src/tap_adql_sandbox/__main__.py:514",
+          "has": "dpg.add_menu_item(",
+          "next": [
+            {
+              "to": "show_simbad",
+              "cite": "src/tap_adql_sandbox/simbad.py:196",
+              "has": "dpg.show_item(\"window_simbadIDs\")"
+            }
+          ]
+        },
+        {
+          "id": "show_simbad",
+          "from": "Main query window",
+          "to": "SIMBAD IDs window",
+          "data": "display SIMBAD lookup window",
+          "kind": "attiva",
+          "cite": "src/tap_adql_sandbox/simbad.py:196",
+          "has": "dpg.show_item(\"window_simbadIDs\")",
+          "next": [
+            {
+              "to": "submit_id",
+              "cite": "src/tap_adql_sandbox/simbad.py:213",
+              "has": "dpg.add_button("
+            }
+          ]
+        },
+        {
+          "id": "submit_id",
+          "from": "Astronomer",
+          "to": "SIMBAD IDs window",
+          "data": "object identifier and Lookup button click",
+          "kind": "attiva",
+          "cite": "src/tap_adql_sandbox/simbad.py:216",
+          "has": "callback=getSimbadIDs",
+          "next": [
+            {
+              "to": "simbad_mirrors",
+              "when": "object ID input is non-empty",
+              "cite": "src/tap_adql_sandbox/simbad.py:65",
+              "has": "oids = tryMirrors("
+            }
+          ]
+        },
+        {
+          "id": "simbad_mirrors",
+          "from": "SIMBAD IDs window",
+          "to": "HTTP session and mirror fallback",
+          "data": "astroquery server list [simbadConf.server, ...mirrors] and querySimbadIDs attempt",
+          "kind": "chiama",
+          "cite": "src/tap_adql_sandbox/simbad.py:65",
+          "has": "oids = tryMirrors(",
+          "next": [
+            {
+              "to": "simbad_query",
+              "cite": "src/tap_adql_sandbox/simbad.py:35",
+              "has": "return Simbad.query_objectids(objectID)"
+            }
+          ]
+        },
+        {
+          "id": "simbad_query",
+          "from": "HTTP session and mirror fallback",
+          "to": "SIMBAD",
+          "data": "astroquery Simbad.query_objectids over HTTPS with IVOA User-Agent and 5 s primary connect timeout",
+          "kind": "invia",
+          "cite": "src/tap_adql_sandbox/simbad.py:35",
+          "has": "return Simbad.query_objectids(objectID)",
+          "next": [
+            {
+              "to": "simbad_reply",
+              "cite": "src/tap_adql_sandbox/simbad.py:65",
+              "has": "oids = tryMirrors("
+            }
+          ]
+        },
+        {
+          "id": "simbad_reply",
+          "from": "SIMBAD",
+          "to": "SIMBAD IDs window",
+          "data": "Astropy table of matching object identifiers (ID or id column)",
+          "kind": "riceve",
+          "cite": "src/tap_adql_sandbox/simbad.py:65",
+          "has": "oids = tryMirrors(",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Copy a result cell or donation address",
+      "area": "funzioni principali",
+      "types": [
+        "ui_ux"
+      ],
+      "nodes": [
+        "Astronomer",
+        "Main query window",
+        "SIMBAD IDs window",
+        "Donation window",
+        "System clipboard"
+      ],
+      "entries": [
+        {
+          "node": "Main query window",
+          "kind": "controllo dell'interfaccia",
+          "what": "right-click on any resultsTable or resultsTableSimbadIDs cell, or left-click on a wallet address button in Donation window"
+        }
+      ],
+      "effects": [
+        {
+          "node": "System clipboard",
+          "what": "selected cell text or wallet address copied to system clipboard"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "right_click_main",
+          "from": "Astronomer",
+          "to": "Main query window",
+          "data": "right-click on a query results cell",
+          "kind": "attiva",
+          "cite": "src/tap_adql_sandbox/__main__.py:786",
+          "has": "dpg.add_item_clicked_handler(callback=cellClicked)",
+          "next": [
+            {
+              "to": "copy_cell",
+              "when": "mouse button is right click (app_data[0] == 1)",
+              "cite": "src/tap_adql_sandbox/__main__.py:324",
+              "has": "if app_data[0] == 1:"
+            }
+          ]
+        },
+        {
+          "id": "right_click_simbad",
+          "from": "Astronomer",
+          "to": "SIMBAD IDs window",
+          "data": "right-click on a SIMBAD ID cell sharing cell-handler",
+          "kind": "attiva",
+          "cite": "src/tap_adql_sandbox/simbad.py:162",
+          "has": "dpg.bind_item_handler_registry(",
+          "next": [
+            {
+              "to": "simbad_to_main",
+              "cite": "src/tap_adql_sandbox/simbad.py:164",
+              "has": "\"cell-handler\""
+            }
+          ]
+        },
+        {
+          "id": "simbad_to_main",
+          "from": "SIMBAD IDs window",
+          "to": "Main query window",
+          "data": "invoke shared cell-handler callback cellClicked",
+          "kind": "chiama",
+          "cite": "src/tap_adql_sandbox/__main__.py:320",
+          "has": "def cellClicked(sender, app_data) -> None:",
+          "next": [
+            {
+              "to": "copy_cell",
+              "when": "mouse button is right click (app_data[0] == 1)",
+              "cite": "src/tap_adql_sandbox/__main__.py:324",
+              "has": "if app_data[0] == 1:"
+            }
+          ]
+        },
+        {
+          "id": "copy_cell",
+          "from": "Main query window",
+          "to": "System clipboard",
+          "data": "table cell value copied and temporarily replaced with [copied]",
+          "kind": "scrive",
+          "cite": "src/tap_adql_sandbox/__main__.py:327",
+          "has": "dpg.set_clipboard_text(cellValue)",
+          "next": []
+        },
+        {
+          "id": "click_wallet",
+          "from": "Astronomer",
+          "to": "Donation window",
+          "data": "left-click on XLM or BTC wallet button",
+          "kind": "attiva",
+          "cite": "src/tap_adql_sandbox/__main__.py:706",
+          "has": "callback=walletAddressClicked",
+          "next": [
+            {
+              "to": "copy_wallet",
+              "cite": "src/tap_adql_sandbox/__main__.py:341",
+              "has": "dpg.set_clipboard_text(address)"
+            }
+          ]
+        },
+        {
+          "id": "copy_wallet",
+          "from": "Donation window",
+          "to": "System clipboard",
+          "data": "wallet address copied and button temporarily shows [copied]",
+          "kind": "scrive",
+          "cite": "src/tap_adql_sandbox/__main__.py:341",
+          "has": "dpg.set_clipboard_text(address)",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Open project and donation links",
+      "area": "funzioni principali",
+      "types": [
+        "ui_ux"
+      ],
+      "nodes": [
+        "Astronomer",
+        "Main query window",
+        "About window",
+        "Donation window",
+        "Default web browser"
+      ],
+      "entries": [
+        {
+          "node": "Main query window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Help -> About or Help -> Donation"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Default web browser",
+          "what": "repository, GitHub Sponsors, or signed donation URL opened"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "open_about",
+          "from": "Astronomer",
+          "to": "Main query window",
+          "data": "Help -> About or Help -> Donation menu choice",
+          "kind": "attiva",
+          "cite": "src/tap_adql_sandbox/__main__.py:573",
+          "has": "dpg.add_menu_item(",
+          "next": [
+            {
+              "to": "show_about",
+              "when": "Help -> About is selected",
+              "cite": "src/tap_adql_sandbox/__main__.py:575",
+              "has": "callback=lambda: dpg.show_item(\"aboutWindow\")"
+            },
+            {
+              "to": "show_donation",
+              "when": "Help -> Donation is selected",
+              "cite": "src/tap_adql_sandbox/__main__.py:571",
+              "has": "callback=lambda: dpg.show_item(\"donationWindow\")"
+            }
+          ]
+        },
+        {
+          "id": "show_about",
+          "from": "Main query window",
+          "to": "About window",
+          "data": "display modal About dialog",
+          "kind": "attiva",
+          "cite": "src/tap_adql_sandbox/__main__.py:575",
+          "has": "callback=lambda: dpg.show_item(\"aboutWindow\")",
+          "next": [
+            {
+              "to": "browser_from_about",
+              "cite": "src/tap_adql_sandbox/__main__.py:752",
+              "has": "add_hyperlink(repositoryURL, repositoryURL)"
+            }
+          ]
+        },
+        {
+          "id": "show_donation",
+          "from": "Main query window",
+          "to": "Donation window",
+          "data": "display modal Donation dialog",
+          "kind": "attiva",
+          "cite": "src/tap_adql_sandbox/__main__.py:571",
+          "has": "callback=lambda: dpg.show_item(\"donationWindow\")",
+          "next": [
+            {
+              "to": "browser_from_donation",
+              "cite": "src/tap_adql_sandbox/__main__.py:684",
+              "has": "add_hyperlink(\"GitHub Sponsors\", sponsorsURL)"
+            }
+          ]
+        },
+        {
+          "id": "browser_from_about",
+          "from": "About window",
+          "to": "Default web browser",
+          "data": "open repositoryURL via webbrowser.open",
+          "kind": "attiva",
+          "cite": "src/tap_adql_sandbox/__main__.py:70",
+          "has": "callback=lambda: webbrowser.open(address)",
+          "next": []
+        },
+        {
+          "id": "browser_from_donation",
+          "from": "Donation window",
+          "to": "Default web browser",
+          "data": "open sponsorsURL or donationSignedURL via webbrowser.open",
+          "kind": "attiva",
+          "cite": "src/tap_adql_sandbox/__main__.py:70",
+          "has": "callback=lambda: webbrowser.open(address)",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Build and install the package",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Build and package configuration",
+        "Build artefacts folder",
+        "PyPI"
+      ],
+      "entries": [
+        {
+          "node": "Build and package configuration",
+          "kind": "comando",
+          "what": "python -m build, uv build, pip install ./, or local twine upload"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Build artefacts folder",
+          "what": "wheel and source distribution created"
+        },
+        {
+          "node": "PyPI",
+          "what": "dependencies fetched on install or distributions published locally"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "run_build",
+          "from": "Developer",
+          "to": "Build and package configuration",
+          "data": "python -m build or uv build using setuptools backend",
+          "kind": "attiva",
+          "cite": "README.md:57",
+          "has": "$ python -m build",
+          "next": [
+            {
+              "to": "write_dist",
+              "cite": "pyproject.toml:5",
+              "has": "build-backend = \"setuptools.build_meta\""
+            }
+          ]
+        },
+        {
+          "id": "write_dist",
+          "from": "Build and package configuration",
+          "to": "Build artefacts folder",
+          "data": "tap_adql_sandbox wheel and sdist with grafted fonts and icons",
+          "kind": "scrive",
+          "cite": "README.md:58",
+          "has": "$ pip install ./dist/tap_adql_sandbox-VERSION-py3-none-any.whl",
+          "next": [
+            {
+              "to": "publish_pypi",
+              "cite": "CLAUDE.md:17",
+              "has": "the user builds the release locally and uploads it with twine"
+            }
+          ]
+        },
+        {
+          "id": "publish_pypi",
+          "from": "Build artefacts folder",
+          "to": "PyPI",
+          "data": "sdist and wheel uploaded manually with twine",
+          "kind": "trasferisce",
+          "cite": "CLAUDE.md:17",
+          "has": "the user builds the release locally and uploads it with twine",
+          "next": []
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "pyproject.toml",
+      "kind": "python-project"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "README.md, changelog.md, LICENSE, CLAUDE.md, .claude/notes/, misc/, .github/FUNDING.yml, .gitignore and tap-adql-sandbox.sublime-project are not owned by a runtime node",
+      "why": "Documentation, developer/AI notes, media screenshots/video, sponsorship metadata and editor project files."
+    },
+    {
+      "what": "No automated test suite exists",
+      "why": "CLAUDE.md:7 explicitly states there are no tests, and no test files exist in the commit tree."
+    },
+    {
+      "what": "No CI or release workflow exists",
+      "why": ".github/ contains only FUNDING.yml; lint (ruff check), type check (ty check), builds and twine uploads are run manually."
+    },
+    {
+      "what": "Transitive Astropy network requests at startup are outside project code",
+      "why": "README.md:114 notes that Astropy (pulled in via PyVO) may contact remote IERS hosts such as obspm.fr and ietf.org using urllib; the repository makes no direct Astropy calls for those downloads."
+    },
+    {
+      "what": "Arbitrary TAP service URLs cannot be statically enumerated",
+      "why": "Although examples.py bundles four TAP services (PADC, NASA, Gaia, SIMBAD plus two SIMBAD mirrors), the user can type any HTTP/HTTPS TAP endpoint into the service-url input box."
+    }
+  ]
+}

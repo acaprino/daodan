@@ -1,0 +1,1278 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "gaphor",
+  "commit": "73a61ff50d37201d329e1dbb96b18d2a621bde20",
+  "made": "2026-12-25",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["poetry", "install", "--no-interaction"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/install/action.yml:25",
+      "has": "poetry install --no-interaction",
+      "also_in": ["docs/linux.md:81", "docs/macos.md:27", "docs/windows.md:127", ".devcontainer/devcontainer.json:49"],
+      "needs": {
+        "tools": [
+          {"name": "poetry", "at": "pyproject.toml:122"},
+          {"name": "python", "at": "pyproject.toml:34"}
+        ]
+      },
+      "what": "Installs Gaphor and its locked runtime, dev, lint and automation dependencies into the Poetry virtualenv (requires native GTK 4, Cairo, GObject Introspection, GtkSourceView 5, libadwaita >=1.8 and Graphviz system packages).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": [
+        "dnf", "install", "-y", "gcc", "git", "pipx", "graphviz", "pkg-config", "python-launcher",
+        "upx", "mutter", "dbus-x11", "gtksourceview5", "libadwaita", "cairo-gobject-devel",
+        "python3.15-devel"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/full-build.yml:105",
+      "has": "dnf install -y gcc git pipx graphviz pkg-config python-launcher upx",
+      "also_in": ["docs/linux.md:65"],
+      "what": "Installs native Linux/Fedora build and GUI test dependencies (GCC, Graphviz, pkg-config, mutter headless Wayland compositor, D-Bus, GtkSourceView 5, libadwaita, Cairo and Python headers).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": [
+        "sudo", "apt-get", "install", "-y", "python3-dev", "python3-gi", "python3-gi-cairo",
+        "gir1.2-gtk-4.0", "libgirepository-2.0-dev", "libcairo2-dev", "libgtksourceview-5-dev", "graphviz"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/linux.md:57",
+      "has": "sudo apt-get install -y python3-dev python3-gi python3-gi-cairo \\",
+      "also_in": [".devcontainer/Dockerfile:5"],
+      "what": "Installs native Ubuntu/Debian development packages for PyGObject, pycairo, GTK 4, GtkSourceView 5 and Graphviz (libadwaita-1-dev is also required per .devcontainer/Dockerfile:7).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": [
+        "brew", "install", "--quiet", "gtksourceview5", "libadwaita",
+        "adwaita-icon-theme", "gobject-introspection", "graphviz", "create-dmg"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/full-build.yml:230",
+      "has": "brew install --quiet gtksourceview5 libadwaita adwaita-icon-theme gobject-introspection graphviz create-dmg",
+      "also_in": ["docs/macos.md:16"],
+      "needs": {
+        "env": [
+          {"name": "HOMEBREW_NO_INSTALL_CLEANUP", "at": ".github/workflows/full-build.yml:227"},
+          {"name": "HOMEBREW_NO_AUTO_UPDATE", "at": ".github/workflows/full-build.yml:228"}
+        ]
+      },
+      "what": "Installs native macOS GTK/Adwaita/GtkSourceView/Graphviz dependencies via Homebrew.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["poetry", "run", "gaphor", "install-schemas"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/install/action.yml:34",
+      "has": "run: poetry run gaphor install-schemas",
+      "also_in": ["org.gaphor.Gaphor.json:74", "gaphor/settings.py:74"],
+      "before": [
+        {"root": ".", "argv": ["poetry", "install", "--no-interaction"], "declared_in": ".github/actions/install/action.yml:25"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "glib-compile-schemas", "at": "gaphor/ui/installschemas/__init__.py:33"}
+        ]
+      },
+      "what": "Copies org.gaphor.Gaphor.gschema.xml into the GLib user schemas directory and compiles it with glib-compile-schemas.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["poetry", "run", "poe", "gettext-mo-all"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/install/action.yml:38",
+      "has": "run: poetry run poe gettext-mo-all",
+      "configured_in": "pyproject.toml:217",
+      "before": [
+        {"root": ".", "argv": ["poetry", "install", "--no-interaction"], "declared_in": ".github/actions/install/action.yml:25"}
+      ],
+      "what": "Compiles all po/*.po translation catalogs into gaphor/locale/*/LC_MESSAGES/gaphor.mo (used on non-release builds).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["poetry", "run", "poe", "gettext-mo-release"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/install/action.yml:42",
+      "has": "run: poetry run poe gettext-mo-release",
+      "configured_in": "pyproject.toml:218",
+      "before": [
+        {"root": ".", "argv": ["poetry", "install", "--no-interaction"], "declared_in": ".github/actions/install/action.yml:25"}
+      ],
+      "what": "Compiles only the mature locales listed in po/release_mature_locales.json into .mo files for official releases.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["poetry", "install", "--only", "main,packaging", "--no-interaction"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/macos_dmg/action.yml:34",
+      "has": "run: poetry install --only main,packaging --no-interaction",
+      "also_in": [".github/actions/windows_executables/action.yml:17", "docs/macos.md:76", "docs/windows.md:240"],
+      "what": "Installs the runtime and optional packaging dependencies (PyInstaller, pyinstaller-versionfile, semver, dmgbuild) for building native installers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["poetry", "run", "pip", "install", "--force-reinstall", "C:\\gtk\\wheels\\PyGObject*.whl"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/install/action.yml:30",
+      "has": "poetry run pip install --force-reinstall (Resolve-Path C:\\gtk\\wheels\\PyGObject*.whl)",
+      "also_in": [".github/actions/windows_executables/action.yml:22", "docs/windows.md:133"],
+      "needs": {
+        "env": [
+          {"name": "INCLUDE", "at": ".github/workflows/full-build.yml:301"},
+          {"name": "LIB", "at": ".github/workflows/full-build.yml:302"},
+          {"name": "PKG_CONFIG", "at": ".github/workflows/full-build.yml:332"}
+        ]
+      },
+      "what": "Reinstalls pre-built Windows gvsbuild PyGObject and pycairo wheels inside the Poetry virtualenv.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "gaphor",
+      "interface": "Desktop application",
+      "surface": "desktop",
+      "root": ".",
+      "argv": ["poetry", "run", "gaphor"],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/linux.md:86",
+      "has": "poetry run gaphor",
+      "also_in": ["docs/macos.md:32", "docs/windows.md:140"],
+      "configured_in": "pyproject.toml:52",
+      "before": [
+        {"root": ".", "argv": ["poetry", "install", "--no-interaction"], "declared_in": ".github/actions/install/action.yml:25"},
+        {"root": ".", "argv": ["poetry", "run", "gaphor", "install-schemas"], "declared_in": ".github/actions/install/action.yml:34"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "poetry", "at": "pyproject.toml:122"},
+          {"name": "graphviz", "at": "gaphor/plugins/autolayout/pydot.py:32"}
+        ]
+      },
+      "what": "Starts the Gaphor GTK 4 desktop application from the Poetry checkout environment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "targets": ["gaphor"],
+      "interface": "Desktop application",
+      "surface": "desktop",
+      "root": ".",
+      "argv": ["gaphor"],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:52",
+      "has": "gaphor = \"gaphor.main:main\"",
+      "also_in": ["data/org.gaphor.Gaphor.desktop:12", "org.gaphor.Gaphor.json:12"],
+      "what": "Starts the installed Gaphor desktop application via the PEP 621 console script / desktop entry / Flatpak command.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "gaphor",
+      "interface": "Desktop application",
+      "surface": "desktop",
+      "root": ".",
+      "argv": ["/usr/bin/gaphor", "--gapplication-service"],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "data/org.gaphor.Gaphor.service:3",
+      "has": "Exec=/usr/bin/gaphor --gapplication-service",
+      "what": "D-Bus activation entry point for org.gaphor.Gaphor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "gaphor",
+      "interface": "Desktop application",
+      "surface": "desktop",
+      "root": ".",
+      "argv": ["flatpak", "run", "org.gaphor.Gaphor"],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "RELEASE_CHECKLIST.md:15",
+      "has": "flatpak run org.gaphor.Gaphor",
+      "what": "Starts the installed Flatpak release build of Gaphor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "gaphor",
+      "interface": "CLI dispatcher",
+      "root": ".",
+      "argv": ["gaphor", "export", "model.gaphor"],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/exporting.md:24",
+      "has": "$ gaphor export model.gaphor",
+      "configured_in": "pyproject.toml:114",
+      "what": "Headless CLI subcommand exporting diagrams from a .gaphor model to PDF, SVG, PNG or EPS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "gaphor",
+      "interface": "CLI dispatcher",
+      "root": ".",
+      "argv": ["gaphor", "html-report", "model.gaphor", "-o", "report-output"],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/exporting.md:70",
+      "has": "$ gaphor html-report model.gaphor -o report-output",
+      "configured_in": "pyproject.toml:115",
+      "what": "Headless CLI subcommand generating a static interactive HTML report from a .gaphor model.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["mutter", "--wayland", "--no-x11", "--headless", "--", "poetry", "run", "pytest", "--cov"],
+      "runner": "pytest",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/full-build.yml:134",
+      "has": "mutter --wayland --no-x11 --headless -- poetry run pytest --cov",
+      "configured_in": "pyproject.toml:224",
+      "before": [
+        {"root": ".", "argv": ["poetry", "install", "--no-interaction"], "declared_in": ".github/actions/install/action.yml:25"},
+        {"root": ".", "argv": ["poetry", "run", "gaphor", "install-schemas"], "declared_in": ".github/actions/install/action.yml:34"},
+        {"root": ".", "argv": ["poetry", "run", "poe", "gettext-mo-all"], "declared_in": ".github/actions/install/action.yml:38"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "mutter", "at": ".github/workflows/full-build.yml:100"},
+          {"name": "dbus-launch", "at": ".github/workflows/full-build.yml:133"},
+          {"name": "graphviz", "at": ".github/workflows/full-build.yml:99"}
+        ],
+        "env": [
+          {"name": "XDG_RUNTIME_DIR", "at": ".github/workflows/full-build.yml:131"}
+        ]
+      },
+      "what": "Runs the full pytest suite (unit, architecture, doctest, UI and plugin tests across gaphor/, tests/ and docs/) with coverage inside a headless Wayland compositor and D-Bus session on Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["poetry", "run", "pytest"],
+      "runner": "pytest",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/full-build.yml:249",
+      "has": "run: poetry run pytest",
+      "also_in": [".github/workflows/full-build.yml:358", "CONTRIBUTING.md:81"],
+      "configured_in": "pyproject.toml:224",
+      "before": [
+        {"root": ".", "argv": ["poetry", "install", "--no-interaction"], "declared_in": ".github/actions/install/action.yml:25"},
+        {"root": ".", "argv": ["poetry", "run", "gaphor", "install-schemas"], "declared_in": ".github/actions/install/action.yml:34"}
+      ],
+      "what": "Runs the pytest test suite directly on macOS, Windows or a local graphical session.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["poetry", "run", "gaphor", "self-test"],
+      "runner": "gaphor self-test",
+      "scope": "ui",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/full-build.yml:247",
+      "has": "run: poetry run gaphor self-test",
+      "also_in": ["org.gaphor.Gaphor.json:84", ".github/workflows/full-build.yml:285", ".github/workflows/full-build.yml:383"],
+      "configured_in": "pyproject.toml:112",
+      "what": "Runs Gaphor's built-in smoke self-test checking library versions, GSettings schemas, UML template window creation and Graphviz auto-layout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": [
+        "mutter", "--wayland", "--no-x11", "--headless", "--",
+        "poetry", "run", "pytest", "-m", "hypothesis", "--hypothesis-profile=ci", "tests/test_model_consistency.py"
+      ],
+      "runner": "pytest",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/hypothesis-test.yml:54",
+      "has": "mutter --wayland --no-x11 --headless -- poetry run pytest -m hypothesis --hypothesis-profile=ci tests/test_model_consistency.py",
+      "needs": {
+        "env": [
+          {"name": "XDG_RUNTIME_DIR", "at": ".github/workflows/hypothesis-test.yml:51"}
+        ]
+      },
+      "what": "Runs stateful Hypothesis property-based model consistency tests weekly with 1000 examples.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["poetry", "build"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/full-build.yml:144",
+      "has": "run: poetry build",
+      "also_in": [".github/actions/macos_dmg/action.yml:37", ".github/actions/windows_executables/action.yml:38", "docs/windows.md:243"],
+      "what": "Builds the Python source distribution (tar.gz) and pure-Python wheel (py3-none-any.whl) in dist/ using poetry-core.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["poetry", "run", "poe", "package"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/macos_dmg/action.yml:41",
+      "has": "run: poetry run poe package",
+      "also_in": [".github/actions/macos_dmg/action.yml:69", ".github/actions/windows_executables/action.yml:39", "docs/macos.md:77", "docs/windows.md:244"],
+      "configured_in": "pyproject.toml:213",
+      "before": [
+        {"root": ".", "argv": ["poetry", "install", "--only", "main,packaging", "--no-interaction"], "declared_in": ".github/actions/macos_dmg/action.yml:34"}
+      ],
+      "what": "Runs `pyinstaller -y _packaging/gaphor.spec` to bundle Gaphor into dist/gaphor (Windows) or dist/Gaphor.app (macOS).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["poetry", "run", "poe", "win-installer"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/windows_executables/action.yml:40",
+      "has": "poetry run poe win-installer",
+      "also_in": ["docs/windows.md:245"],
+      "configured_in": "pyproject.toml:214",
+      "before": [
+        {"root": ".", "argv": ["poetry", "run", "poe", "package"], "declared_in": ".github/actions/windows_executables/action.yml:39"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "makensis", "at": "scripts/build_win_installer.py:36"},
+          {"name": "7z", "at": "scripts/build_win_installer.py:121"}
+        ]
+      },
+      "what": "Creates the Windows NSIS installer executable and 7-Zip SFX portable executable via scripts/build_win_installer.py.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["poetry", "run", "dmgbuild", "--settings", "_packaging/dmgbuild-settings.py", "--detach-retries", "30", "Gaphor ${VERSION}-${ARCH}", "dist/Gaphor-${VERSION}-${ARCH}.dmg"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/macos_dmg/action.yml:105",
+      "has": "poetry run dmgbuild --settings _packaging/dmgbuild-settings.py --detach-retries 30 \\",
+      "what": "Packages dist/Gaphor.app into a macOS .dmg disk image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "flatpak/flatpak-github-actions/flatpak-builder@79327416609af08178ad73b352877e51450790b3",
+        "job": "linux-flatpak-devel",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/full-build.yml:183",
+      "has": "uses: flatpak/flatpak-github-actions/flatpak-builder@",
+      "configured_in": "org.gaphor.Gaphor.json:2",
+      "what": "Builds the Devel Flatpak bundle from org.gaphor.Gaphor.json inside ghcr.io/flathub-infra/flatpak-github-actions:gnome-50 and runs `gaphor self-test`.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "gaphor",
+      "root": "docs",
+      "argv": ["sphinx-build", "-W", "-b", "html", ".", "_build/html"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:209",
+      "has": "docs = { \"cwd\" = \"docs\", \"shell\" = \"sphinx-build -W -b html . _build/html\" }",
+      "what": "Builds the Sphinx HTML documentation with warnings treated as errors (`poe docs`).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "gaphor",
+      "root": "_packaging/macos",
+      "argv": ["make"],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "_packaging/macos/Makefile:18",
+      "has": "all: gaphor.icns",
+      "what": "Generates the macOS gaphor.iconset PNGs with rsvg-convert and builds gaphor.icns with iconutil.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "gaphor",
+      "interface": "Desktop application",
+      "surface": "desktop",
+      "root": ".",
+      "argv": ["python", "-m", "gaphor.ui.uipreview", "<ui file>"],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "gaphor/ui/uipreview.py:4",
+      "has": "python -m  gaphor.ui.uipreview <ui file>",
+      "what": "Opens a live-reloading GTK 4 preview window for a single GtkBuilder .ui file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["pipx", "run", "--pip-args=--constraint=.github/github-requirements.txt", "zizmor", "--config", ".github/zizmor.yml", ".github/workflows/"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/full-build.yml:56",
+      "has": "zizmor --config .github/zizmor.yml .github/workflows/",
+      "what": "Audits GitHub Actions workflow security with zizmor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["pre-commit", "run", "--all-files"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:208",
+      "has": "lint = \"pre-commit run --all-files\"",
+      "also_in": [".github/workflows/full-build.yml:58"],
+      "configured_in": ".pre-commit-config.yaml:1",
+      "what": "Runs mypy, pre-commit-hooks, shellcheck, ruff-check and ruff-format across all tracked files (`poe lint`).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["python", "-m", "reuse", "lint"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/full-build.yml:60",
+      "has": "python -m reuse lint",
+      "configured_in": "REUSE.toml:1",
+      "what": "Verifies REUSE SPDX copyright and license compliance across the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["python", "scripts/check_babel.py"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/full-build.yml:62",
+      "has": "python scripts/check_babel.py",
+      "what": "Validates po/*.po translation placeholders and checks for old %-syntax or HTML entities.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["poetry", "check"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/full-build.yml:67",
+      "has": "poetry check",
+      "what": "Verifies pyproject.toml and poetry.lock consistency.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934",
+        "job": "analyze"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:71",
+      "has": "uses: github/codeql-action/analyze@",
+      "what": "Runs CodeQL static security analysis on Python and GitHub Actions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5",
+        "job": "analysis"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/scorecard.yml:55",
+      "has": "uses: ossf/scorecard-action@",
+      "what": "Evaluates repository supply-chain security with OpenSSF Scorecard.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec",
+        "job": "dependency-review"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dependency-review.yml:37",
+      "has": "uses: actions/dependency-review-action@",
+      "what": "Reviews dependency changes in pull requests for known vulnerabilities.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "checks",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "crazy-max/ghaction-virustotal@936d8c5c00afe97d3d9a1af26d017cfdf26800a2",
+        "job": "scan-for-viruses"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/full-build.yml:405",
+      "has": "uses: crazy-max/ghaction-virustotal@",
+      "needs": {
+        "env": [
+          {"name": "VIRUSTOTAL_API_KEY", "at": ".github/workflows/full-build.yml:407"}
+        ]
+      },
+      "what": "Scans the built Windows installer executable with VirusTotal.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086",
+        "job": "publish-to-pypi"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/full-build.yml:438",
+      "has": "uses: pypa/gh-action-pypi-publish@",
+      "what": "Publishes dist/gaphor-*.tar.gz and .whl to PyPI via OIDC trusted publishing on GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["gh", "release", "upload", "${VERSION}", "dist/Gaphor-${VERSION}-${ARCH}.dmg"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/macos_dmg/action.yml:137",
+      "has": "run: gh release upload ${VERSION} \"dist/Gaphor-${VERSION}-${ARCH}.dmg\"",
+      "also_in": [".github/actions/windows_executables/action.yml:75"],
+      "needs": {
+        "env": [
+          {"name": "GH_TOKEN", "at": ".github/actions/macos_dmg/action.yml:134"}
+        ]
+      },
+      "what": "Uploads the signed macOS DMG and Windows installer/portable executables as GitHub Release assets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": [".\\wingetcreate.exe", "update", "Gaphor.Gaphor", "--version", "$env:VERSION", "--urls", "${installerUrl}|x64", "--submit", "--token", "$env:WINGET_PAT"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/full-build.yml:459",
+      "has": ".\\wingetcreate.exe update Gaphor.Gaphor --version $env:VERSION --urls \"${installerUrl}|x64\" --submit --token $env:WINGET_PAT",
+      "needs": {
+        "env": [
+          {"name": "WINGET_PAT", "at": ".github/workflows/full-build.yml:455"}
+        ]
+      },
+      "what": "Submits the new Windows installer manifest to WinGet on GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697",
+        "job": "trigger-website-version-update"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/full-build.yml:484",
+      "has": "uses: peter-evans/repository-dispatch@",
+      "also_in": [".github/workflows/full-build.yml:505"],
+      "needs": {
+        "env": [
+          {"name": "GAPHOR_UPDATER_APP_ID", "at": ".github/workflows/full-build.yml:477"},
+          {"name": "GAPHOR_UPDATER_APP_PRIVATE_KEY", "at": ".github/workflows/full-build.yml:478"},
+          {"name": "FLATHUB_DISPATCH_TOKEN", "at": ".github/workflows/full-build.yml:507"}
+        ]
+      },
+      "what": "Triggers version-update repository dispatches to gaphor/gaphor.github.io and flathub/org.gaphor.Gaphor after PyPI release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["poetry", "run", "poe", "coremodel"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:174",
+      "has": "coremodel.script = \"\"\"gaphor.codegen.coder:main(",
+      "also_in": ["pyproject.toml:179", "pyproject.toml:185", "pyproject.toml:193", "pyproject.toml:201"],
+      "what": "Regenerates committed metamodel Python modules (coremodel, uml, sysml, raaml, c4model) from models/*.gaphor and *.override.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["poetry", "run", "poe", "clean"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:211",
+      "has": "clean = { \"shell\" = \"rm -rf dist build docs/_build\" }",
+      "what": "Deletes build, dist and docs/_build output directories.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["poetry", "run", "poe", "appdata"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:212",
+      "has": "appdata = { \"script\" = \"scripts.update_appdata\" }",
+      "also_in": ["RELEASE_CHECKLIST.md:9"],
+      "what": "Updates data/org.gaphor.Gaphor.appdata.xml release notes from CHANGELOG.md for the current Poetry version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["poetry", "run", "poe", "translations"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:222",
+      "has": "translations = [ \"gettext-pot\", \"gettext-po\", \"gettext-mo-all\", \"gettext-docs-pot\", \"gettext-docs-po\" ]",
+      "also_in": ["pyproject.toml:215", "pyproject.toml:216", "pyproject.toml:220", "pyproject.toml:221"],
+      "what": "Extracts POT catalogs and updates/compiles app and documentation gettext translations.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["poetry", "run", "poe", "release-mature-locales-update"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-mature-locales-updater.yml:53",
+      "has": "run: poetry run poe release-mature-locales-update",
+      "configured_in": "pyproject.toml:219",
+      "what": "Fetches Weblate translation completion stats and regenerates po/release_mature_locales.json.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "maintains",
+      "unit": "gaphor",
+      "root": ".",
+      "argv": ["poetry", "run", "coverage", "lcov"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/full-build.yml:135",
+      "has": "poetry run coverage lcov",
+      "what": "Exports pytest coverage data as coverage.lcov for upload to Qlty.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "GAPHOR_PLUGIN_PATH",
+      "secret": false,
+      "required": false,
+      "feature": "custom user plugin directory",
+      "units": ["gaphor"],
+      "used_for": ["starts", "tests"],
+      "read_in": "gaphor/plugins/__init__.py:33",
+      "default_in": "gaphor/plugins/__init__.py:35",
+      "set_in": [{"where": "test", "at": "tests/test_plugins.py:25", "how": "variable"}],
+      "documented_in": ["docs/plugins.md:25"],
+      "what": "Overrides the user plugin search directory (default: ~/.local/gaphor/plugins-2)."
+    },
+    {
+      "name": "GAPHOR_FEATURE_FLAG",
+      "secret": false,
+      "required": false,
+      "feature": "disabling native macOS menubar (`nomenubar`)",
+      "units": ["gaphor"],
+      "used_for": ["starts"],
+      "read_in": "gaphor/ui/__init__.py:174",
+      "default_in": "gaphor/ui/__init__.py:174",
+      "set_in": [],
+      "what": "Comma-separated feature flags checked on macOS; including `nomenubar` disables the native menubar."
+    },
+    {
+      "name": "LANG",
+      "secret": false,
+      "required": false,
+      "feature": "UI translation language selection",
+      "units": ["gaphor"],
+      "used_for": ["starts"],
+      "read_in": "gaphor/i18n.py:65",
+      "default_in": null,
+      "set_in": [],
+      "what": "Locale identifier used to choose the gettext translation catalog (falls back to OS language on macOS/Windows)."
+    },
+    {
+      "name": "CODESIGN_IDENTITY",
+      "secret": false,
+      "required": false,
+      "feature": "macOS PyInstaller code signing",
+      "units": ["gaphor"],
+      "used_for": ["builds", "release"],
+      "read_in": "_packaging/gaphor.spec:115",
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/actions/macos_dmg/action.yml:68", "how": "literal"}],
+      "what": "Apple Developer ID signing identity passed to PyInstaller EXE when signing macOS builds."
+    },
+    {
+      "name": "LD_LIBRARY_PATH",
+      "secret": false,
+      "required": false,
+      "feature": "PyInstaller pydot subprocess environment",
+      "units": ["gaphor"],
+      "used_for": ["starts"],
+      "read_in": "_packaging/pydot_patch.py:50",
+      "default_in": "_packaging/pydot_patch.py:50",
+      "set_in": [{"where": "code", "at": "_packaging/pydot_patch.py:50", "how": "reference"}],
+      "what": "Forwarded by the PyInstaller pydot runtime hook when spawning Graphviz dot."
+    },
+    {
+      "name": "SYSTEMROOT",
+      "secret": false,
+      "required": false,
+      "feature": "Windows PyInstaller pydot subprocess environment",
+      "units": ["gaphor"],
+      "used_for": ["starts"],
+      "read_in": "_packaging/pydot_patch.py:51",
+      "default_in": "_packaging/pydot_patch.py:51",
+      "set_in": [{"where": "code", "at": "_packaging/pydot_patch.py:51", "how": "reference"}],
+      "what": "Forwarded on Windows by the PyInstaller pydot runtime hook when spawning Graphviz dot."
+    },
+    {
+      "name": "VGBINDIR",
+      "secret": false,
+      "required": false,
+      "feature": "Graphviz plugin path inside PyInstaller bundles",
+      "units": ["gaphor"],
+      "used_for": ["starts"],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [{"where": "code", "at": "_packaging/pydot_patch.py:52", "how": "variable"}],
+      "what": "Read by Graphviz `dot` to locate bundled layout plugins under sys._MEIPASS/graphviz."
+    },
+    {
+      "name": "READTHEDOCS_CANONICAL_URL",
+      "secret": false,
+      "required": false,
+      "feature": "Sphinx canonical URL on Read the Docs",
+      "units": ["gaphor"],
+      "used_for": ["builds"],
+      "read_in": "docs/conf.py:235",
+      "default_in": "docs/conf.py:235",
+      "set_in": [],
+      "what": "Set by Read the Docs to populate Sphinx html_baseurl."
+    },
+    {
+      "name": "PYDEVD_DISABLE_FILE_VALIDATION",
+      "secret": false,
+      "required": false,
+      "feature": "suppressing pydevd warnings during myst-nb Sphinx builds",
+      "units": ["gaphor"],
+      "used_for": ["builds"],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [{"where": "config", "at": "docs/conf.py:56", "how": "literal"}],
+      "what": "Read by pydevd/Jupyter when myst-nb executes notebook cells during Sphinx builds."
+    },
+    {
+      "name": "XDG_RUNTIME_DIR",
+      "secret": false,
+      "required": false,
+      "feature": "headless Wayland/mutter test runs on Linux",
+      "units": ["gaphor"],
+      "used_for": ["tests"],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/full-build.yml:131", "how": "literal"},
+        {"where": "ci", "at": ".github/workflows/hypothesis-test.yml:51", "how": "literal"}
+      ],
+      "what": "Read by mutter/Wayland and GLib in Linux headless CI test jobs."
+    },
+    {
+      "name": "GDK_BACKEND",
+      "secret": false,
+      "required": false,
+      "feature": "forcing Wayland backend when debugging under VS Code",
+      "units": ["gaphor"],
+      "used_for": ["debug", "starts"],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [{"where": "docs", "at": "docs/linux.md:109", "how": "literal"}],
+      "documented_in": ["docs/linux.md:116"],
+      "what": "Read by GDK 4; documented as `wayland` for VS Code launch.json."
+    },
+    {
+      "name": "GSK_RENDERER",
+      "secret": false,
+      "required": false,
+      "feature": "OpenGL renderer workaround for invisible UI on Windows 10",
+      "units": ["gaphor"],
+      "used_for": ["starts"],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [{"where": "docs", "at": "docs/troubleshooting.md:37", "how": "literal"}],
+      "documented_in": ["docs/troubleshooting.md:26"],
+      "what": "Read by GTK 4 GSK; documented as `gl` to work around invisible UI on older Intel/NVIDIA Windows 10 GPUs."
+    },
+    {
+      "name": "FLATPAK_DEST",
+      "secret": false,
+      "required": false,
+      "feature": "Flatpak build install prefix",
+      "units": ["gaphor"],
+      "used_for": ["builds", "prepares"],
+      "read_in": "org.gaphor.Gaphor.json:34",
+      "default_in": null,
+      "set_in": [],
+      "what": "Provided by flatpak-builder and expanded in org.gaphor.Gaphor.json build-commands."
+    },
+    {
+      "name": "INCLUDE",
+      "secret": false,
+      "required": false,
+      "feature": "Windows native build include paths for gvsbuild GTK/Cairo/GLib",
+      "units": ["gaphor"],
+      "used_for": ["prepares", "builds"],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/full-build.yml:301", "how": "literal"},
+        {"where": "docs", "at": "docs/windows.md:116", "how": "literal"}
+      ],
+      "what": "Read by MSVC/C compilers when building native Python extensions against gvsbuild headers on Windows."
+    },
+    {
+      "name": "LIB",
+      "secret": false,
+      "required": false,
+      "feature": "Windows native build library path for gvsbuild",
+      "units": ["gaphor"],
+      "used_for": ["prepares", "builds"],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/full-build.yml:302", "how": "literal"},
+        {"where": "docs", "at": "docs/windows.md:115", "how": "literal"}
+      ],
+      "what": "Read by Windows linkers to locate gvsbuild import libraries in C:\\gtk\\lib."
+    },
+    {
+      "name": "PKG_CONFIG",
+      "secret": false,
+      "required": false,
+      "feature": "Windows pkgconf binary path",
+      "units": ["gaphor"],
+      "used_for": ["prepares", "builds"],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/full-build.yml:332", "how": "literal"}],
+      "what": "Read by meson/PyGObject/pycairo build scripts on Windows to invoke C:\\gtk\\bin\\pkgconf.exe."
+    },
+    {
+      "name": "PKG_CONFIG_PATH",
+      "secret": false,
+      "required": false,
+      "feature": "macOS libffi pkg-config lookup",
+      "units": ["gaphor"],
+      "used_for": ["prepares"],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [{"where": "docs", "at": "docs/macos.md:40", "how": "variable"}],
+      "what": "Read by pkg-config on macOS when building PyGObject against Homebrew libffi."
+    },
+    {
+      "name": "XDG_DATA_HOME",
+      "secret": false,
+      "required": false,
+      "feature": "Windows GSettings schema directory",
+      "units": ["gaphor"],
+      "used_for": ["prepares", "starts", "tests"],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/full-build.yml:333", "how": "variable"},
+        {"where": "docs", "at": "docs/windows.md:118", "how": "variable"}
+      ],
+      "what": "Read by GLib on Windows so GSettings finds compiled schemas under $HOME/.local/share."
+    },
+    {
+      "name": "GI_TYPELIB_PATH",
+      "secret": false,
+      "required": false,
+      "feature": "Windows GObject Introspection typelib lookup",
+      "units": ["gaphor"],
+      "used_for": ["starts", "tests"],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [{"where": "docs", "at": "docs/windows.md:117", "how": "literal"}],
+      "what": "Read by libgirepository on Windows to locate GTK/Adwaita .typelib files in C:\\gtk\\lib\\girepository-1.0."
+    },
+    {
+      "name": "DYLD_LIBRARY_PATH",
+      "secret": false,
+      "required": false,
+      "feature": "macOS Homebrew dynamic library discovery",
+      "units": ["gaphor"],
+      "used_for": ["tests", "builds"],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/full-build.yml:239", "how": "variable"}],
+      "what": "Read by macOS dyld so GI/PyGObject finds Homebrew GTK/Adwaita shared libraries in CI."
+    },
+    {
+      "name": "HOMEBREW_NO_INSTALL_CLEANUP",
+      "secret": false,
+      "required": false,
+      "feature": "faster macOS CI brew install",
+      "units": ["gaphor"],
+      "used_for": ["prepares"],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/full-build.yml:227", "how": "literal"}],
+      "what": "Read by Homebrew to skip cleanup during macOS CI dependency installation."
+    },
+    {
+      "name": "HOMEBREW_NO_AUTO_UPDATE",
+      "secret": false,
+      "required": false,
+      "feature": "faster macOS CI brew install",
+      "units": ["gaphor"],
+      "used_for": ["prepares"],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/full-build.yml:228", "how": "literal"}],
+      "what": "Read by Homebrew to disable auto-update during macOS CI dependency installation."
+    },
+    {
+      "name": "GDK_PIXBUF_MODULEDIR",
+      "secret": false,
+      "required": false,
+      "feature": "macOS CI SVG loader workaround",
+      "units": ["gaphor"],
+      "used_for": ["prepares"],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/full-build.yml:237", "how": "variable"}],
+      "what": "Read by gdk-pixbuf-query-loaders in the macOS CI workaround step."
+    },
+    {
+      "name": "DEBIAN_FRONTEND",
+      "secret": false,
+      "required": false,
+      "feature": "non-interactive Debian package installation in devcontainer",
+      "units": ["gaphor"],
+      "used_for": ["prepares"],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [{"where": "dockerfile", "at": ".devcontainer/Dockerfile:4", "how": "literal"}],
+      "what": "Read by debconf/apt-get when building .devcontainer/Dockerfile."
+    },
+    {
+      "name": "QLTY_COVERAGE_TOKEN",
+      "secret": true,
+      "required": false,
+      "feature": "CI coverage upload to Qlty",
+      "units": ["gaphor"],
+      "used_for": ["tests"],
+      "read_in": ".github/workflows/full-build.yml:140",
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/full-build.yml:140", "how": "secret"}],
+      "what": "GitHub Actions secret passed to qltysh/qlty-action/coverage."
+    },
+    {
+      "name": "BASE64_ENCODED_P12",
+      "secret": true,
+      "required": false,
+      "feature": "macOS code signing on mainline builds",
+      "units": ["gaphor"],
+      "used_for": ["release", "builds"],
+      "read_in": ".github/actions/macos_dmg/action.yml:48",
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/full-build.yml:257", "how": "secret"}],
+      "what": "Base64-encoded Apple Developer ID PKCS#12 certificate imported into a temporary macOS keychain."
+    },
+    {
+      "name": "CERTPASSWORD_P12",
+      "secret": true,
+      "required": false,
+      "feature": "macOS code signing on mainline builds",
+      "units": ["gaphor"],
+      "used_for": ["release", "builds"],
+      "read_in": ".github/actions/macos_dmg/action.yml:49",
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/full-build.yml:258", "how": "secret"}],
+      "what": "Password decrypting the Apple Developer ID PKCS#12 signing certificate."
+    },
+    {
+      "name": "APPLE_NOTARY_USER",
+      "secret": true,
+      "required": false,
+      "feature": "macOS notarization on mainline builds",
+      "units": ["gaphor"],
+      "used_for": ["release", "builds"],
+      "read_in": ".github/actions/macos_dmg/action.yml:74",
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/full-build.yml:259", "how": "secret"}],
+      "what": "Apple ID username passed to xcrun notarytool store-credentials."
+    },
+    {
+      "name": "APPLE_APP_SPECIFIC_PASSWORD",
+      "secret": true,
+      "required": false,
+      "feature": "macOS notarization on mainline builds",
+      "units": ["gaphor"],
+      "used_for": ["release", "builds"],
+      "read_in": ".github/actions/macos_dmg/action.yml:76",
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/full-build.yml:260", "how": "secret"}],
+      "what": "Apple app-specific password passed to xcrun notarytool store-credentials."
+    },
+    {
+      "name": "APPLE_TEAM_ID",
+      "secret": true,
+      "required": false,
+      "feature": "macOS notarization on mainline builds",
+      "units": ["gaphor"],
+      "used_for": ["release", "builds"],
+      "read_in": ".github/actions/macos_dmg/action.yml:75",
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/full-build.yml:261", "how": "secret"}],
+      "what": "Apple Developer Team ID passed to xcrun notarytool store-credentials."
+    },
+    {
+      "name": "SIGNPATH_API_TOKEN",
+      "secret": true,
+      "required": false,
+      "feature": "Windows Authenticode signing via SignPath",
+      "units": ["gaphor"],
+      "used_for": ["release", "builds"],
+      "read_in": ".github/actions/windows_executables/action.yml:53",
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/full-build.yml:364", "how": "secret"}],
+      "what": "API token authenticating Windows signing requests to SignPath."
+    },
+    {
+      "name": "VIRUSTOTAL_API_KEY",
+      "secret": true,
+      "required": false,
+      "feature": "VirusTotal malware scan of Windows installer",
+      "units": ["gaphor"],
+      "used_for": ["checks", "release"],
+      "read_in": ".github/workflows/full-build.yml:407",
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/full-build.yml:407", "how": "secret"}],
+      "what": "VirusTotal API key used by crazy-max/ghaction-virustotal."
+    },
+    {
+      "name": "WINGET_PAT",
+      "secret": true,
+      "required": false,
+      "feature": "WinGet package release submission",
+      "units": ["gaphor"],
+      "used_for": ["release"],
+      "read_in": ".github/workflows/full-build.yml:459",
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/full-build.yml:455", "how": "secret"}],
+      "what": "GitHub personal access token passed to wingetcreate.exe --submit."
+    },
+    {
+      "name": "GAPHOR_UPDATER_APP_ID",
+      "secret": true,
+      "required": false,
+      "feature": "automated updater PRs and website dispatch",
+      "units": ["gaphor"],
+      "used_for": ["release", "maintains"],
+      "read_in": ".github/workflows/full-build.yml:477",
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/full-build.yml:477", "how": "secret"},
+        {"where": "ci", "at": ".github/workflows/gvsbuild-updater.yml:85", "how": "secret"},
+        {"where": "ci", "at": ".github/workflows/pre-commit-updater.yml:56", "how": "secret"},
+        {"where": "ci", "at": ".github/workflows/release-mature-locales-updater.yml:58", "how": "secret"}
+      ],
+      "what": "GitHub App client/app ID used by actions/create-github-app-token."
+    },
+    {
+      "name": "GAPHOR_UPDATER_APP_PRIVATE_KEY",
+      "secret": true,
+      "required": false,
+      "feature": "automated updater PRs and website dispatch",
+      "units": ["gaphor"],
+      "used_for": ["release", "maintains"],
+      "read_in": ".github/workflows/full-build.yml:478",
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/full-build.yml:478", "how": "secret"},
+        {"where": "ci", "at": ".github/workflows/gvsbuild-updater.yml:86", "how": "secret"},
+        {"where": "ci", "at": ".github/workflows/pre-commit-updater.yml:57", "how": "secret"},
+        {"where": "ci", "at": ".github/workflows/release-mature-locales-updater.yml:59", "how": "secret"}
+      ],
+      "what": "GitHub App private key used by actions/create-github-app-token."
+    },
+    {
+      "name": "FLATHUB_DISPATCH_TOKEN",
+      "secret": true,
+      "required": false,
+      "feature": "Flathub version-update dispatch on release",
+      "units": ["gaphor"],
+      "used_for": ["release"],
+      "read_in": ".github/workflows/full-build.yml:507",
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/full-build.yml:507", "how": "secret"}],
+      "what": "GitHub token sending repository_dispatch to flathub/org.gaphor.Gaphor."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "required": false,
+      "feature": "GitHub CLI release downloads and asset uploads in CI",
+      "units": ["gaphor"],
+      "used_for": ["prepares", "release"],
+      "read_in": null,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/full-build.yml:323", "how": "reference"},
+        {"where": "ci", "at": ".github/actions/macos_dmg/action.yml:134", "how": "reference"},
+        {"where": "ci", "at": ".github/actions/windows_executables/action.yml:73", "how": "reference"}
+      ],
+      "what": "Read by GitHub CLI (`gh`) to download wingtk/gvsbuild and upload release assets; populated from github.token."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": "gaphor",
+      "what": "Gaphor is a local desktop modeling application with no user login or remote account authentication.",
+      "why": "All modeling, storage and export run locally; credentials exist only as GitHub Actions release/CI secrets."
+    },
+    {
+      "class": "not_established",
+      "unit": "gaphor",
+      "what": "Native GTK 4 / libadwaita >=1.8 / GtkSourceView 5 / PyGObject compilation and headless mutter Wayland execution were not run.",
+      "why": "References are authored strictly by static source inspection without executing project code."
+    },
+    {
+      "class": "other_kind",
+      "unit": "gaphor",
+      "what": "docs/macos.md:75 documents `poetry run python po/build-babel.py`, which does not exist at this commit.",
+      "why": "The Babel compilation script was moved to scripts/build_babel.py and exposed as `poe gettext-mo-all` / `poe gettext-mo-release`."
+    }
+  ]
+}

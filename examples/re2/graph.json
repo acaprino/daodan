@@ -1,0 +1,950 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "re2",
+  "modules": [
+    {
+      "name": "re2",
+      "root": ".",
+      "tool": "bazel",
+      "manifest": "MODULE.bazel",
+      "lockfile": null,
+      "build_tools": [
+        {
+          "tool": "bazel",
+          "manifest": "MODULE.bazel",
+          "targets": [
+            "re2",
+            "testing",
+            "small_tests",
+            "charclass_test",
+            "compile_test",
+            "filtered_re2_test",
+            "mimics_pcre_test",
+            "parse_test",
+            "possible_match_test",
+            "re2_arg_test",
+            "re2_test",
+            "regexp_test",
+            "required_prefix_test",
+            "search_test",
+            "set_test",
+            "simplify_test",
+            "string_generator_test",
+            "dfa_test",
+            "exhaustive1_test",
+            "exhaustive2_test",
+            "exhaustive3_test",
+            "exhaustive_test",
+            "random_test",
+            "regexp_benchmark"
+          ],
+          "declared_in": [
+            "MODULE.bazel:7",
+            "BUILD.bazel:15",
+            "BUILD.bazel:98",
+            "BUILD.bazel:414",
+            "BUILD.bazel:444",
+            "WORKSPACE.bazel:7",
+            "WORKSPACE.bzlmod:7",
+            ".bazelrc:11"
+          ]
+        },
+        {
+          "tool": "cmake",
+          "manifest": "CMakeLists.txt",
+          "targets": [
+            "re2",
+            "re2::re2",
+            "testing",
+            "charclass_test",
+            "compile_test",
+            "filtered_re2_test",
+            "mimics_pcre_test",
+            "parse_test",
+            "possible_match_test",
+            "re2_test",
+            "re2_arg_test",
+            "regexp_test",
+            "required_prefix_test",
+            "search_test",
+            "set_test",
+            "simplify_test",
+            "string_generator_test",
+            "dfa_test",
+            "exhaustive1_test",
+            "exhaustive2_test",
+            "exhaustive3_test",
+            "exhaustive_test",
+            "random_test",
+            "regexp_benchmark"
+          ],
+          "declared_in": [
+            "CMakeLists.txt:8",
+            "CMakeLists.txt:145",
+            "CMakeLists.txt:152",
+            "CMakeLists.txt:188",
+            "CMakeLists.txt:231",
+            "CMakeLists.txt:243",
+            "re2Config.cmake.in:26",
+            "re2.pc.in:4"
+          ]
+        },
+        {
+          "tool": "make",
+          "manifest": "Makefile",
+          "targets": [
+            "all",
+            "obj/libre2.a",
+            "obj/so/libre2.so",
+            "test",
+            "debug-test",
+            "static-test",
+            "shared-test",
+            "debug-bigtest",
+            "static-bigtest",
+            "shared-bigtest",
+            "benchmark",
+            "fuzz",
+            "install",
+            "static-install",
+            "shared-install",
+            "testinstall",
+            "static-testinstall",
+            "shared-testinstall"
+          ],
+          "declared_in": [
+            "Makefile:120",
+            "Makefile:237",
+            "Makefile:247",
+            "Makefile:272",
+            "Makefile:299",
+            "Makefile:326",
+            "Makefile:329",
+            "Makefile:361"
+          ]
+        }
+      ],
+      "targets": [
+        "re2",
+        "re2::re2",
+        "testing",
+        "small_tests",
+        "regexp_benchmark",
+        "obj/libre2.a",
+        "obj/so/libre2.so",
+        "obj/test/re2_fuzzer"
+      ],
+      "languages": [
+        "cpp",
+        "starlark",
+        "cmake",
+        "makefile",
+        "shell",
+        "python",
+        "perl"
+      ],
+      "toolchains": [
+        {
+          "tool": "c++",
+          "version": "17",
+          "declared_in": "CMakeLists.txt:13"
+        },
+        {
+          "tool": "bazel",
+          "version": "7.x, 8.x (BCR presubmit); bazelisk 1.x (CI)",
+          "declared_in": ".bcr/presubmit.yml:8"
+        },
+        {
+          "tool": "cmake",
+          "version": "3.22",
+          "declared_in": "CMakeLists.txt:6"
+        },
+        {
+          "tool": "make",
+          "version": null,
+          "declared_in": "Makefile:120"
+        },
+        {
+          "tool": "pkg-config",
+          "version": null,
+          "declared_in": "Makefile:23"
+        },
+        {
+          "tool": "clang",
+          "version": "20, 21, 22, 23 (Linux CI); AppleClang C++17/C++20 (macOS CI)",
+          "declared_in": ".github/workflows/ci.yml:40"
+        },
+        {
+          "tool": "gcc",
+          "version": "13, 14, 15, 16 (Linux CI)",
+          "declared_in": ".github/workflows/ci.yml:75"
+        },
+        {
+          "tool": "msvc",
+          "version": ">= 1920 (Visual Studio 2019)",
+          "declared_in": "CMakeLists.txt:48"
+        },
+        {
+          "tool": "vcpkg",
+          "version": null,
+          "declared_in": ".github/workflows/ci-cmake.yml:22"
+        },
+        {
+          "tool": "homebrew",
+          "version": null,
+          "declared_in": ".github/workflows/ci-cmake.yml:41"
+        },
+        {
+          "tool": "perl",
+          "version": null,
+          "declared_in": "re2/make_perl_groups.pl:1"
+        },
+        {
+          "tool": "python",
+          "version": "3",
+          "declared_in": "re2/make_unicode_casefold.py:1"
+        }
+      ],
+      "technologies": [
+        "cplusplus",
+        "bazel",
+        "cmake",
+        "make",
+        "python",
+        "perl",
+        "bash",
+        "github.actions",
+        "github",
+        "sigstore",
+        "abseil-cpp",
+        "googletest",
+        "google-benchmark",
+        "pkg-config",
+        "icu",
+        "pcre",
+        "libfuzzer",
+        "ctest",
+        "vcpkg",
+        "homebrew",
+        "clang",
+        "gcc",
+        "msvc"
+      ],
+      "test": {
+        "command": "bazel test --extra_toolchains=//python/toolchains:all --compilation_mode=dbg -- //:small_tests //python:all",
+        "declared_in": ".github/bazel.sh:16",
+        "runner": "bazel",
+        "source": "ci",
+        "also": [
+          "make test",
+          "ctest -C Release --output-on-failure -E 'dfa|exhaustive|random'",
+          "bazelisk test :all"
+        ]
+      },
+      "runnable": false,
+      "description": "Core C++17 linear-time regular expression library (RE2, RE2::Set, FilteredRE2) with parser, simplifier, bytecode compiler, DFA/NFA/OnePass/BitState engines, Unicode table generators, 20 GoogleTest suites, Google Benchmark suite, and libFuzzer harness, built via Bazel Bzlmod, CMake, and GNU Make.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "google-re2",
+      "root": "python",
+      "tool": "setuptools",
+      "manifest": "python/setup.py",
+      "lockfile": null,
+      "build_tools": [
+        {
+          "tool": "setuptools",
+          "manifest": "python/setup.py",
+          "targets": [
+            "google-re2",
+            "re2._re2"
+          ],
+          "declared_in": [
+            "python/setup.py:100",
+            "python/setup.py:130",
+            "python/setup.py:131"
+          ]
+        },
+        {
+          "tool": "bazel",
+          "manifest": "python/BUILD.bazel",
+          "targets": [
+            "_re2",
+            "re2",
+            "re2_test"
+          ],
+          "declared_in": [
+            "python/BUILD.bazel:10",
+            "python/BUILD.bazel:19",
+            "python/BUILD.bazel:27",
+            "python/toolchains/generate.py:12"
+          ]
+        }
+      ],
+      "targets": [
+        "google-re2",
+        "_re2",
+        "re2",
+        "re2_test"
+      ],
+      "languages": [
+        "python",
+        "cpp",
+        "starlark"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "~=3.11 (CI matrix 3.11..3.15)",
+          "declared_in": "python/setup.py:150"
+        },
+        {
+          "tool": "setuptools",
+          "version": null,
+          "declared_in": "python/setup.py:7"
+        },
+        {
+          "tool": "bazel",
+          "version": "7.x, 8.x",
+          "declared_in": "python/BUILD.bazel:7"
+        },
+        {
+          "tool": "pip",
+          "version": null,
+          "declared_in": ".github/workflows/python.yml:57"
+        },
+        {
+          "tool": "mypy",
+          "version": null,
+          "declared_in": ".github/workflows/ci-bazel.yml:29"
+        }
+      ],
+      "technologies": [
+        "python",
+        "cplusplus",
+        "setuptools",
+        "pip",
+        "bazel",
+        "mypy",
+        "docker",
+        "pypi",
+        "quay",
+        "github.actions",
+        "pybind11",
+        "absl-py",
+        "wheel",
+        "auditwheel",
+        "delocate",
+        "delvewheel"
+      ],
+      "test": {
+        "command": "bazel test --extra_toolchains=//python/toolchains:all --compilation_mode=dbg -- //:small_tests //python:all",
+        "declared_in": ".github/bazel.sh:16",
+        "runner": "absltest",
+        "source": "ci",
+        "also": [
+          "python re2_test.py"
+        ]
+      },
+      "runnable": false,
+      "description": "Official Python 3.11+ bindings published on PyPI as google-re2, pairing a pybind11 C++ extension (python/_re2.cc) with a drop-in re-compatible wrapper (python/re2.py) and Bazel/setuptools wheel packaging across Linux manylinux_2_28, macOS, and Windows.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "re2-dev",
+      "root": "app",
+      "tool": "npm",
+      "manifest": "app/package.json",
+      "lockfile": null,
+      "build_tools": [
+        {
+          "tool": "npm",
+          "manifest": "app/package.json",
+          "targets": [
+            "app/deploy/app"
+          ],
+          "declared_in": [
+            "app/package.json:1",
+            "app/rollup.config.js:10",
+            "app/tsconfig.json:1",
+            "app/build.sh:19"
+          ]
+        },
+        {
+          "tool": "bazel",
+          "manifest": "app/BUILD.bazel",
+          "targets": [
+            "_re2.js"
+          ],
+          "declared_in": [
+            "app/BUILD.bazel:7",
+            "app/build.sh:9"
+          ]
+        }
+      ],
+      "targets": [
+        "_re2.js",
+        "app/deploy/app"
+      ],
+      "languages": [
+        "typescript",
+        "cpp",
+        "javascript",
+        "html",
+        "starlark",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "emscripten",
+          "version": "7.0.3 (emscripten/emsdk container)",
+          "declared_in": ".github/workflows/pages.yml:10"
+        },
+        {
+          "tool": "bazel",
+          "version": "bazelisk 1.x",
+          "declared_in": ".github/workflows/pages.yml:23"
+        },
+        {
+          "tool": "nodejs",
+          "version": null,
+          "declared_in": "app/build.sh:19"
+        },
+        {
+          "tool": "npm",
+          "version": null,
+          "declared_in": "app/build.sh:19"
+        },
+        {
+          "tool": "typescript",
+          "version": "*",
+          "declared_in": "app/package.json:12"
+        },
+        {
+          "tool": "rollup",
+          "version": "~2",
+          "declared_in": "app/package.json:10"
+        }
+      ],
+      "technologies": [
+        "litjs",
+        "typescript",
+        "javascript",
+        "cplusplus",
+        "emscripten",
+        "bazel",
+        "npm",
+        "nodejs",
+        "rollup",
+        "bash",
+        "docker",
+        "github.pages",
+        "github.actions"
+      ],
+      "runnable": true,
+      "description": "Browser-based RE2 developer inspector web app (<re2-dev> Lit web component in TypeScript, bundled with Rollup) that loads an Emscripten Embind WebAssembly build of RE2 (_re2.js) to display parsed prefixes, capture counts, one-pass/bitstate flags, bytecode, and bytemaps, deployed to GitHub Pages.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "re2",
+      "to": "google-re2",
+      "kind": "workspace-member",
+      "declared_in": "MODULE.bazel:7",
+      "via": "Bazel Bzlmod root module encompassing the //python package (python/BUILD.bazel)"
+    },
+    {
+      "from": "re2",
+      "to": "re2-dev",
+      "kind": "workspace-member",
+      "declared_in": "MODULE.bazel:7",
+      "via": "Bazel Bzlmod root module encompassing the //app package (app/BUILD.bazel)"
+    },
+    {
+      "from": "google-re2",
+      "to": "re2",
+      "kind": "dependency",
+      "declared_in": "python/BUILD.bazel:14",
+      "via": "pybind_extension _re2 depends on //:re2 in Bazel and links -lre2 in python/setup.py:104"
+    },
+    {
+      "from": "re2-dev",
+      "to": "re2",
+      "kind": "dependency",
+      "declared_in": "app/BUILD.bazel:21",
+      "via": "Emscripten cc_binary _re2.js links //:re2 and //:testing (exposing internal re2/prog.h and re2/regexp.h)"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "README.md:47",
+        ".bcr/metadata.template.json:2",
+        ".bcr/source.template.json:4",
+        ".github/workflows/release.yml:29",
+        "app/build.sh:26"
+      ],
+      "used_by": [
+        ".github/workflows/release.yml:29",
+        ".github/workflows/release.yml:44",
+        ".github/workflows/release-bazel.yml:25",
+        "app/build.sh:26"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:1",
+        ".github/workflows/ci-cmake.yml:1",
+        ".github/workflows/ci-bazel.yml:1",
+        ".github/workflows/pages.yml:1",
+        ".github/workflows/python.yml:1",
+        ".github/workflows/release.yml:1",
+        ".github/workflows/release-bazel.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml:1",
+        ".github/workflows/ci-cmake.yml:1",
+        ".github/workflows/ci-bazel.yml:1",
+        ".github/workflows/pages.yml:1",
+        ".github/workflows/python.yml:1",
+        ".github/workflows/release.yml:1",
+        ".github/workflows/release-bazel.yml:1"
+      ]
+    },
+    {
+      "registry": "github.pages",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/pages.yml:26",
+        ".github/workflows/pages.yml:37",
+        ".github/workflows/pages.yml:41"
+      ],
+      "used_by": [
+        ".github/workflows/pages.yml:26",
+        ".github/workflows/pages.yml:41"
+      ]
+    },
+    {
+      "registry": "pypi",
+      "type": "servizio o API",
+      "declared_in": [
+        "README.md:228",
+        ".github/workflows/python.yml:258"
+      ],
+      "used_by": [
+        ".github/workflows/python.yml:258",
+        ".github/workflows/ci-bazel.yml:28"
+      ]
+    },
+    {
+      "registry": "quay",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/python.yml:34",
+        ".github/workflows/python.yml:37"
+      ],
+      "used_by": [
+        ".github/workflows/python.yml:34",
+        ".github/workflows/python.yml:37"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/pages.yml:10"
+      ],
+      "used_by": [
+        ".github/workflows/pages.yml:10"
+      ]
+    },
+    {
+      "registry": "sigstore",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/release.yml:39"
+      ],
+      "used_by": [
+        ".github/workflows/release.yml:39"
+      ]
+    },
+    {
+      "name": "Bazel Central Registry",
+      "type": "servizio o API",
+      "declared_in": [
+        "MODULE.bazel:13",
+        ".bcr/metadata.template.json:1",
+        ".bcr/presubmit.yml:1",
+        ".github/workflows/release-bazel.yml:21"
+      ],
+      "used_by": [
+        "MODULE.bazel:13",
+        ".github/workflows/release-bazel.yml:21"
+      ]
+    },
+    {
+      "name": "Unicode Consortium UCD",
+      "type": "servizio o API",
+      "declared_in": [
+        "re2/unicode.py:16"
+      ],
+      "used_by": [
+        "re2/unicode.py:137",
+        "re2/make_unicode_casefold.py:121",
+        "re2/make_unicode_groups.py:98"
+      ]
+    },
+    {
+      "name": "npm Registry",
+      "type": "servizio o API",
+      "declared_in": [
+        "app/package.json:2",
+        "app/build.sh:19"
+      ],
+      "used_by": [
+        "app/build.sh:19"
+      ]
+    },
+    {
+      "name": "LLVM APT repository",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:58"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml:58"
+      ]
+    }
+  ],
+  "entry_points": {
+    "public_api": [
+      {
+        "module": "re2",
+        "symbol": "re2/re2.h::RE2",
+        "at": "re2/re2.h:239",
+        "how": "primary thread-safe compiled regular expression class (FullMatch, PartialMatch, Consume, FindAndConsume, Replace, GlobalReplace, Extract, QuoteMeta, Match, PossibleMatchRange, Options, Arg)"
+      },
+      {
+        "module": "re2",
+        "symbol": "re2/re2.h::LazyRE2",
+        "at": "re2/re2.h:986",
+        "how": "thread-safe lazily initialized static RE2 wrapper backed by absl::call_once"
+      },
+      {
+        "module": "re2",
+        "symbol": "re2/re2.h::DFAStateCacheReset",
+        "at": "re2/re2.h:1048",
+        "how": "observability hook API (SetDFAStateCacheResetHook, SetDFASearchFailureHook, thread_local hooks::context)"
+      },
+      {
+        "module": "re2",
+        "symbol": "re2/set.h::Set",
+        "at": "re2/set.h:25",
+        "how": "RE2::Set simultaneous multi-pattern DFA matcher (Add, Size, Compile, Match)"
+      },
+      {
+        "module": "re2",
+        "symbol": "re2/filtered_re2.h::FilteredRE2",
+        "at": "re2/filtered_re2.h:35",
+        "how": "AND-OR prefilter wrapper over multiple RE2 objects (Add, Compile, FirstMatch, AllMatches, AllPotentials, SlowFirstMatch, GetRE2)"
+      },
+      {
+        "module": "re2",
+        "symbol": "re2/stringpiece.h::StringPiece",
+        "at": "re2/stringpiece.h:14",
+        "how": "compatibility alias re2::StringPiece = absl::string_view"
+      },
+      {
+        "module": "google-re2",
+        "symbol": "python/re2.py::compile",
+        "at": "python/re2.py:62",
+        "how": "drop-in Python re-compatible API (compile, search, match, fullmatch, finditer, findall, split, sub, subn, escape, purge, Options, error)"
+      },
+      {
+        "module": "google-re2",
+        "symbol": "python/re2.py::Set",
+        "at": "python/re2.py:500",
+        "how": "Pythonic wrapper around RE2::Set (SearchSet, MatchSet, FullMatchSet, Add, Compile, Match)"
+      },
+      {
+        "module": "google-re2",
+        "symbol": "python/re2.py::Filter",
+        "at": "python/re2.py:544",
+        "how": "Pythonic wrapper around FilteredRE2 (Add, Compile, Match, re)"
+      },
+      {
+        "module": "google-re2",
+        "symbol": "python/_re2.cc::PYBIND11_MODULE",
+        "at": "python/_re2.cc:256",
+        "how": "pybind11 native extension module _re2 exposing RE2, Options, Anchor, Encoding, Set, Filter, CharLenToBytes, BytesToCharLen, and Error"
+      },
+      {
+        "module": "re2-dev",
+        "symbol": "app/_re2.cc::GetInfo",
+        "at": "app/_re2.cc:29",
+        "how": "Emscripten Embind getInfo(pattern) function exported via EMSCRIPTEN_BINDINGS(_re2) at app/_re2.cc:77"
+      }
+    ],
+    "ui": [
+      {
+        "module": "re2-dev",
+        "symbol": "app/app.ts::RE2Dev",
+        "at": "app/app.ts:18",
+        "how": "Lit custom element <re2-dev> mounted into document.body after loadModule() resolves (app/app.ts:12-15), inspecting pattern prefixes, captures, bytecode, and bytemap"
+      }
+    ],
+    "main": [
+      {
+        "module": "re2",
+        "symbol": "testinstall.cc::main",
+        "at": "testinstall.cc:9",
+        "how": "smoke-test executable verifying installed libre2 static/shared libraries and pkg-config metadata via make testinstall"
+      },
+      {
+        "module": "re2",
+        "symbol": "re2/fuzzing/re2_fuzzer.cc::LLVMFuzzerTestOneInput",
+        "at": "re2/fuzzing/re2_fuzzer.cc:243",
+        "how": "libFuzzer entry point exercising RE2 matching, replacement, PossibleMatchRange, RE2::Set, and FilteredRE2 (built via make fuzz)"
+      },
+      {
+        "module": "re2",
+        "symbol": "re2/testing/regexp_benchmark.cc::Test",
+        "at": "re2/testing/regexp_benchmark.cc:35",
+        "how": "Google Benchmark suite (linked with benchmark_main in BUILD.bazel:427, CMakeLists.txt:251, Makefile:270)"
+      },
+      {
+        "module": "re2",
+        "symbol": "re2/make_unicode_casefold.py::main",
+        "at": "re2/make_unicode_casefold.py:115",
+        "how": "Unicode 15.1.0 case-folding table codegen script producing re2/unicode_casefold.cc"
+      },
+      {
+        "module": "re2",
+        "symbol": "re2/make_unicode_groups.py::main",
+        "at": "re2/make_unicode_groups.py:98",
+        "how": "Unicode 15.1.0 script/category table codegen script producing re2/unicode_groups.cc"
+      },
+      {
+        "module": "re2",
+        "symbol": "re2/make_perl_groups.pl",
+        "at": "re2/make_perl_groups.pl:1",
+        "how": "Perl script generating POSIX/Perl character class ranges into re2/perl_groups.cc"
+      },
+      {
+        "module": "re2",
+        "symbol": "benchlog/benchplot.py",
+        "at": "benchlog/benchplot.py:1",
+        "how": "CLI plotting script parsing RE2 benchmark logs and piping commands to gnuplot"
+      },
+      {
+        "module": "re2",
+        "symbol": "benchlog/mktable",
+        "at": "benchlog/mktable:1",
+        "how": "Perl script generating HTML tables and jgraph/Ghostscript charts from benchlog.* files"
+      },
+      {
+        "module": "google-re2",
+        "symbol": "python/toolchains/generate.py::generate",
+        "at": "python/toolchains/generate.py:12",
+        "how": "toolchain generator copying local Python headers/libs and emitting python/toolchains/BUILD.bazel for Bazel"
+      },
+      {
+        "module": "google-re2",
+        "symbol": "python/re2_test.py",
+        "at": "python/re2_test.py:494",
+        "how": "absltest unit test runner exercising python/re2.py and _re2 extension"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "to": "Unicode Consortium UCD",
+      "caller": "re2/unicode.py:137",
+      "kind": "http",
+      "how": "urllib.request.urlopen fetching CaseFolding.txt, Scripts.txt, and UnicodeData.txt from https://www.unicode.org/Public/15.1.0/ucd when regenerating Unicode tables"
+    },
+    {
+      "to": "npm Registry",
+      "caller": "app/build.sh:19",
+      "kind": "http",
+      "how": "npm install downloading lit, typescript, rollup, and Rollup plugins in temporary build directory"
+    },
+    {
+      "to": "github",
+      "caller": ".github/workflows/release.yml:29",
+      "kind": "http",
+      "how": "gh release view/create/download/upload managing release tags, source tarballs/zips, and Sigstore bundles"
+    },
+    {
+      "to": "sigstore",
+      "caller": ".github/workflows/release.yml:39",
+      "kind": "http",
+      "how": "sigstore/gh-action-sigstore-python keyless OIDC signing of release .tar.gz and .zip archives"
+    },
+    {
+      "to": "Bazel Central Registry",
+      "caller": ".github/workflows/release-bazel.yml:21",
+      "kind": "http",
+      "how": "bazel-contrib/publish-to-bcr pushing release metadata to re2-machine/bazel-central-registry fork and opening BCR PR"
+    },
+    {
+      "to": "pypi",
+      "caller": ".github/workflows/python.yml:258",
+      "kind": "http",
+      "how": "pypa/gh-action-pypi-publish trusted OIDC upload of google-re2 wheels and sdist"
+    },
+    {
+      "to": "github.pages",
+      "caller": ".github/workflows/pages.yml:41",
+      "kind": "http",
+      "how": "actions/deploy-pages publishing app/deploy static site artifact"
+    },
+    {
+      "to": "LLVM APT repository",
+      "caller": ".github/workflows/ci.yml:58",
+      "kind": "http",
+      "how": "wget https://apt.llvm.org/llvm.sh installing newer Clang versions on ubuntu-latest CI jobs"
+    }
+  ],
+  "stores": {
+    "memory/python-re2-lru-cache": {
+      "kind": "in-memory cache",
+      "declared_in": "python/re2.py:137",
+      "reads": [
+        "python/re2.py:70",
+        "python/re2.py:164"
+      ],
+      "writes": [
+        "python/re2.py:137",
+        "python/re2.py:124"
+      ],
+      "what": "functools.lru_cache(typed=True) on _Regexp._make (default maxsize=128) caching compiled _Regexp instances up to ~1 GiB total budget, cleared by re2.purge()"
+    },
+    "memory/re2-dfa-cache": {
+      "kind": "in-memory cache",
+      "declared_in": "re2/prog.h:471",
+      "reads": [
+        "re2/dfa.cc:1844"
+      ],
+      "writes": [
+        "re2/dfa.cc:1191",
+        "re2/re2.cc:264"
+      ],
+      "what": "Per-RE2 bounded DFA state caches (forward first-match, forward longest-match, reverse longest-match) partitioned from Options::max_mem (default 8 MiB) and flushed when budget is exhausted"
+    },
+    "memory/re2-hooks": {
+      "kind": "process-global state",
+      "declared_in": "re2/re2.cc:1348",
+      "reads": [
+        "re2/dfa.cc:1191",
+        "re2/dfa.cc:1893"
+      ],
+      "writes": [
+        "re2/re2.cc:1348",
+        "re2/re2.cc:739"
+      ],
+      "what": "Atomic global callback pointers (DFAStateCacheReset, DFASearchFailure) plus thread_local hooks::context pointing to the active RE2 during Match()"
+    },
+    "browser/location-hash": {
+      "kind": "browser URL fragment",
+      "declared_in": "app/app.ts:24",
+      "reads": [
+        "app/app.ts:24"
+      ],
+      "writes": [
+        "app/app.ts:33"
+      ],
+      "what": "URL-encoded regular expression pattern persisted in window.location.hash so <re2-dev> links share and restore inspector state"
+    },
+    "files/generated-tables": {
+      "kind": "checked-in generated sources",
+      "declared_in": "Makefile:277",
+      "reads": [
+        "re2/parse.cc:33",
+        "re2/parse.cc:34",
+        "re2/parse.cc:1676"
+      ],
+      "writes": [
+        "Makefile:279",
+        "Makefile:283"
+      ],
+      "what": "Generated C++ character class and Unicode 15.1.0 case-folding tables (re2/perl_groups.cc, re2/unicode_casefold.cc, re2/unicode_groups.cc) committed in-tree and optionally regenerated under REBUILD_TABLES=1"
+    }
+  },
+  "config": {
+    "bazel": [
+      "MODULE.bazel",
+      "BUILD.bazel",
+      "WORKSPACE.bazel",
+      "WORKSPACE.bzlmod",
+      ".bazelrc",
+      "python/BUILD.bazel",
+      "app/BUILD.bazel"
+    ],
+    "cmake": [
+      "CMakeLists.txt",
+      "re2Config.cmake.in",
+      "re2.pc.in"
+    ],
+    "make": [
+      "Makefile",
+      "libre2.symbols",
+      "libre2.symbols.darwin"
+    ],
+    "python": [
+      "python/setup.py",
+      "python/toolchains/generate.py"
+    ],
+    "web": [
+      "app/package.json",
+      "app/tsconfig.json",
+      "app/rollup.config.js"
+    ],
+    "bcr": [
+      ".bcr/metadata.template.json",
+      ".bcr/presubmit.yml",
+      ".bcr/source.template.json"
+    ],
+    "ci": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/ci-cmake.yml",
+      ".github/workflows/ci-bazel.yml",
+      ".github/workflows/pages.yml",
+      ".github/workflows/python.yml",
+      ".github/workflows/release.yml",
+      ".github/workflows/release-bazel.yml"
+    ]
+  },
+  "gaps": [
+    {
+      "what": "No Bazel lockfile (MODULE.bazel.lock) or npm lockfile (app/package-lock.json) is committed in the repository",
+      "why": "Transitive versions of Bazel rules/deps beyond direct MODULE.bazel pins and exact versions of app/ wildcard npm packages ('lit': '*', 'rollup': '~2', 'typescript': '*') are resolved only at fetch/install time and cannot be read statically."
+    },
+    {
+      "what": "python/toolchains/BUILD.bazel is generated dynamically at build time",
+      "why": "python/toolchains/generate.py writes python/toolchains/BUILD.bazel and copies host Python headers/libs into python/toolchains/ before Bazel builds with --extra_toolchains=//python/toolchains:all; those files do not exist in the commit."
+    },
+    {
+      "what": "Optional ICU (RE2_USE_ICU) and PCRE (USEPCRE) integrations and libFuzzer compilation are disabled by default",
+      "why": "RE2_USE_ICU and USEPCRE default to OFF in CMakeLists.txt:16,19 and are commented out in Makefile:32,44; re2_fuzzer.cc is only built by make fuzz with user-supplied libFuzzer flags."
+    },
+    {
+      "what": "No runtime tests or local dev server exist for app/ (re2-dev)",
+      "why": "app/package.json declares no scripts and app/ contains no test files; app/build.sh builds a static GitHub Pages bundle under app/deploy/app/ using Emscripten, tsc, and Rollup."
+    }
+  ]
+}

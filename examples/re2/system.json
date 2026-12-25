@@ -1,0 +1,1727 @@
+{
+  "case": "re2",
+  "root": "re2-f8d59480-git",
+  "scope": "sistema",
+  "commit": "f8d59480c652c6ced3de7de5a54f43769c6feb1a",
+  "made": "2026-12-25",
+  "nodes": [
+    {
+      "name": "RE2",
+      "type": "altro",
+      "members": [
+        "."
+      ],
+      "what": "Google's linear-time C++17 regular expression library built via Bazel Bzlmod, CMake, and GNU Make, together with its official pybind11 Python wrapper (google-re2), Emscripten/WebAssembly Lit developer web app (re2-dev), Unicode table generators, tests, benchmarks, fuzzer, and CI/release workflows.",
+      "proof": [
+        {
+          "at": "README.md:1",
+          "has": "# RE2, a regular expression library"
+        },
+        {
+          "at": "MODULE.bazel:8",
+          "has": "name = \"re2\","
+        },
+        {
+          "at": "CMakeLists.txt:8",
+          "has": "project(RE2 CXX)"
+        }
+      ]
+    },
+    {
+      "name": "RE2 core library",
+      "type": "funzionalità",
+      "inside": "RE2",
+      "members": [
+        "re2",
+        "util",
+        "store:memory/re2-dfa-cache",
+        "store:memory/re2-hooks",
+        "store:files/generated-tables"
+      ],
+      "what": "Thread-safe C++17 regular expression engine exposing RE2, RE2::Set, FilteredRE2, LazyRE2, and observability hooks, backed by a non-backtracking parser, simplifier, bytecode compiler, and four execution engines (DFA, OnePass, BitState, NFA).",
+      "proof": [
+        {
+          "at": "BUILD.bazel:15",
+          "has": "cc_library("
+        },
+        {
+          "at": "re2/re2.h:239",
+          "has": "class RE2 {"
+        },
+        {
+          "at": "CMakeLists.txt:145",
+          "has": "add_library(re2 ${RE2_SOURCES})"
+        }
+      ]
+    },
+    {
+      "name": "RE2 public API facade",
+      "type": "funzionalità",
+      "inside": "RE2 core library",
+      "members": [
+        "re2/re2.h",
+        "re2/re2.cc",
+        "re2/stringpiece.h",
+        "store:memory/re2-hooks"
+      ],
+      "what": "Primary RE2 class (FullMatch, PartialMatch, Consume, FindAndConsume, Replace, GlobalReplace, Extract, QuoteMeta, Match, PossibleMatchRange, Options, Arg), LazyRE2, and atomic DFA hooks.",
+      "proof": [
+        {
+          "at": "re2/re2.cc:210",
+          "has": "void RE2::Init(absl::string_view pattern, const Options& options) {"
+        },
+        {
+          "at": "re2/re2.cc:658",
+          "has": "bool RE2::Match(absl::string_view text,"
+        },
+        {
+          "at": "re2/re2.cc:1348",
+          "has": "DEFINE_HOOK(DFAStateCacheReset, dfa_state_cache_reset)"
+        }
+      ]
+    },
+    {
+      "name": "Parser and AST simplifier",
+      "type": "funzionalità",
+      "inside": "RE2 core library",
+      "members": [
+        "re2/parse.cc",
+        "re2/regexp.h",
+        "re2/regexp.cc",
+        "re2/simplify.cc",
+        "re2/tostring.cc",
+        "re2/mimics_pcre.cc",
+        "re2/walker-inl.h",
+        "util/rune.cc",
+        "util/utf.h",
+        "util/strutil.h",
+        "util/strutil.cc"
+      ],
+      "what": "Parses Perl or POSIX regular expressions into reference-counted Regexp AST nodes, extracts required prefixes, simplifies counted repetitions and character classes, and formats ASTs back to strings.",
+      "proof": [
+        {
+          "at": "re2/parse.cc:2265",
+          "has": "Regexp* Regexp::Parse(absl::string_view s, ParseFlags global_flags,"
+        },
+        {
+          "at": "re2/simplify.cc:180",
+          "has": "Regexp* Regexp::Simplify() {"
+        },
+        {
+          "at": "re2/regexp.cc:696",
+          "has": "bool Regexp::RequiredPrefix(std::string* prefix, bool* foldcase,"
+        }
+      ]
+    },
+    {
+      "name": "Unicode and Perl character tables",
+      "type": "funzionalità",
+      "inside": "RE2 core library",
+      "members": [
+        "re2/perl_groups.cc",
+        "re2/unicode_casefold.h",
+        "re2/unicode_casefold.cc",
+        "re2/unicode_groups.h",
+        "re2/unicode_groups.cc",
+        "store:files/generated-tables"
+      ],
+      "what": "Checked-in C++ lookup tables for POSIX/Perl character classes and Unicode 15.1.0 case-folding, scripts, and categories consulted during parsing (optionally extended by ICU when RE2_USE_ICU is defined).",
+      "proof": [
+        {
+          "at": "re2/parse.cc:334",
+          "has": "const CaseFold* f = LookupCaseFold(unicode_casefold, num_unicode_casefold, r);"
+        },
+        {
+          "at": "re2/parse.cc:1676",
+          "has": "return LookupGroup(name, perl_groups, num_perl_groups);"
+        },
+        {
+          "at": "re2/parse.cc:1690",
+          "has": "return LookupGroup(name, unicode_groups, num_unicode_groups);"
+        }
+      ]
+    },
+    {
+      "name": "Bytecode compiler",
+      "type": "funzionalità",
+      "inside": "RE2 core library",
+      "members": [
+        "re2/compile.cc",
+        "re2/prog.h",
+        "re2/prog.cc",
+        "re2/bitmap256.h",
+        "re2/bitmap256.cc",
+        "re2/pod_array.h",
+        "re2/sparse_array.h",
+        "re2/sparse_set.h"
+      ],
+      "what": "Compiles simplified Regexp ASTs into forward, reverse, or multi-pattern Prog instruction arrays, flattens instruction lists, computes byte-equivalence classes (bytemap), configures prefix acceleration, and partitions the DFA memory budget.",
+      "proof": [
+        {
+          "at": "re2/compile.cc:1206",
+          "has": "Prog* Regexp::CompileToProg(int64_t max_mem) {"
+        },
+        {
+          "at": "re2/compile.cc:1261",
+          "has": "Prog* Prog::CompileSet(Regexp* re, RE2::Anchor anchor, int64_t max_mem) {"
+        },
+        {
+          "at": "re2/prog.cc:452",
+          "has": "void Prog::ComputeByteMap() {"
+        }
+      ]
+    },
+    {
+      "name": "Automata execution engines",
+      "type": "funzionalità",
+      "inside": "RE2 core library",
+      "members": [
+        "re2/dfa.cc",
+        "re2/onepass.cc",
+        "re2/bitstate.cc",
+        "re2/nfa.cc",
+        "store:memory/re2-dfa-cache"
+      ],
+      "what": "Linear-time matching engines: lazy-cached forward/reverse DFA (SearchDFA) with bounded memory cache, plus OnePass, BitState, and Thompson NFA fallback engines for submatch extraction and memory-bounded execution.",
+      "proof": [
+        {
+          "at": "re2/dfa.cc:1844",
+          "has": "bool Prog::SearchDFA(absl::string_view text, absl::string_view context,"
+        },
+        {
+          "at": "re2/onepass.cc:216",
+          "has": "bool Prog::SearchOnePass(absl::string_view text, absl::string_view context,"
+        },
+        {
+          "at": "re2/bitstate.cc:363",
+          "has": "bool Prog::SearchBitState(absl::string_view text, absl::string_view context,"
+        },
+        {
+          "at": "re2/nfa.cc:632",
+          "has": "bool Prog::SearchNFA(absl::string_view text, absl::string_view context,"
+        }
+      ]
+    },
+    {
+      "name": "Multi-pattern matching and prefiltering",
+      "type": "funzionalità",
+      "inside": "RE2 core library",
+      "members": [
+        "re2/set.h",
+        "re2/set.cc",
+        "re2/filtered_re2.h",
+        "re2/filtered_re2.cc",
+        "re2/prefilter.h",
+        "re2/prefilter.cc",
+        "re2/prefilter_tree.h",
+        "re2/prefilter_tree.cc"
+      ],
+      "what": "RE2::Set simultaneous DFA matcher over combined alternations and FilteredRE2 AND-OR literal-atom prefilter tree reducing candidate RE2 evaluations.",
+      "proof": [
+        {
+          "at": "re2/set.cc:103",
+          "has": "bool RE2::Set::Compile() {"
+        },
+        {
+          "at": "re2/filtered_re2.cc:70",
+          "has": "void FilteredRE2::Compile(std::vector<std::string>* atoms) {"
+        },
+        {
+          "at": "re2/prefilter_tree.cc:52",
+          "has": "void PrefilterTree::Compile(std::vector<std::string>* atom_vec) {"
+        }
+      ]
+    },
+    {
+      "name": "Python bindings (google-re2)",
+      "type": "funzionalità",
+      "inside": "RE2",
+      "members": [
+        "python",
+        "store:memory/python-re2-lru-cache"
+      ],
+      "what": "Official Python 3.11+ bindings published on PyPI as google-re2: drop-in re wrapper (python/re2.py) with an LRU compile cache over a pybind11 C++ extension (python/_re2.cc), absltest suite, Bazel/setuptools wheel builder, and local Python toolchain generator.",
+      "proof": [
+        {
+          "at": "python/setup.py:131",
+          "has": "name='google-re2',"
+        },
+        {
+          "at": "python/_re2.cc:256",
+          "has": "PYBIND11_MODULE(_re2, module) {"
+        },
+        {
+          "at": "python/re2.py:62",
+          "has": "def compile(pattern, options=None):"
+        }
+      ]
+    },
+    {
+      "name": "Python re wrapper",
+      "type": "funzionalità",
+      "inside": "Python bindings (google-re2)",
+      "members": [
+        "python/re2.py",
+        "store:memory/python-re2-lru-cache"
+      ],
+      "what": "Pure-Python API layer translating Python str/bytes, UTF-8 character/byte spans, _Regexp LRU cache (maxsize=128), _Match expansion, Set, and Filter onto the _re2 extension.",
+      "proof": [
+        {
+          "at": "python/re2.py:137",
+          "has": "@functools.lru_cache(typed=True)"
+        },
+        {
+          "at": "python/re2.py:185",
+          "has": "spans = self._regexp.Match(anchor, encoded_text, encoded_pos,"
+        },
+        {
+          "at": "python/re2.py:500",
+          "has": "class Set(object):"
+        },
+        {
+          "at": "python/re2.py:544",
+          "has": "class Filter(object):"
+        }
+      ]
+    },
+    {
+      "name": "pybind11 C++ extension (_re2)",
+      "type": "funzionalità",
+      "inside": "Python bindings (google-re2)",
+      "members": [
+        "python/_re2.cc",
+        "python/BUILD.bazel"
+      ],
+      "what": "C++ pybind11 shim exposing RE2, Options, Anchor, Encoding, Set, Filter, CharLenToBytes, and BytesToCharLen while releasing the Python GIL during Match calls.",
+      "proof": [
+        {
+          "at": "python/_re2.cc:131",
+          "has": "py::gil_scoped_release release_gil;"
+        },
+        {
+          "at": "python/_re2.cc:132",
+          "has": "if (!self.Match(text, pos, endpos, anchor, groups.data(), groups.size())) {"
+        },
+        {
+          "at": "python/BUILD.bazel:10",
+          "has": "pybind_extension("
+        }
+      ]
+    },
+    {
+      "name": "Python packaging and tests",
+      "type": "altro",
+      "inside": "Python bindings (google-re2)",
+      "members": [
+        "python/setup.py",
+        "python/re2_test.py",
+        "python/toolchains",
+        "python/README",
+        "python/LICENSE"
+      ],
+      "what": "setuptools packaging script (switching to Bazel inside GITHUB_ACTIONS), local Bazel Python toolchain generator (python/toolchains/generate.py), and absltest test suite (python/re2_test.py).",
+      "proof": [
+        {
+          "at": "python/setup.py:48",
+          "has": "if 'GITHUB_ACTIONS' not in os.environ:"
+        },
+        {
+          "at": "python/toolchains/generate.py:23",
+          "has": "with open(f'{mydir}/BUILD.bazel', 'x') as file:"
+        },
+        {
+          "at": "python/re2_test.py:495",
+          "has": "absltest.main()"
+        }
+      ]
+    },
+    {
+      "name": "RE2 Dev web app",
+      "type": "applicazione",
+      "inside": "RE2",
+      "members": [
+        "app",
+        "store:browser/location-hash"
+      ],
+      "what": "Browser-based RE2 regular expression inspector (<re2-dev> Lit web component) compiled to a static bundle with TypeScript, Rollup, and an Emscripten Embind WebAssembly module (_re2.js), hosted on GitHub Pages.",
+      "proof": [
+        {
+          "at": "app/index.html:5",
+          "has": "<script type=\"module\" src=\"app.js\"></script>"
+        },
+        {
+          "at": "app/app.ts:18",
+          "has": "export class RE2Dev extends LitElement {"
+        },
+        {
+          "at": "app/BUILD.bazel:7",
+          "has": "cc_binary("
+        }
+      ]
+    },
+    {
+      "name": "Lit inspector UI",
+      "type": "schermata",
+      "inside": "RE2 Dev web app",
+      "members": [
+        "app/index.html",
+        "app/app.ts",
+        "app/_re2.d.ts",
+        "app/package.json",
+        "app/rollup.config.js",
+        "app/tsconfig.json",
+        "store:browser/location-hash"
+      ],
+      "what": "TypeScript Lit custom element reading and updating window.location.hash, invoking _re2.getInfo(pattern), and rendering prefix, captures, is_one_pass, can_bit_state, bytecode, and bytemap diagnostics.",
+      "proof": [
+        {
+          "at": "app/app.ts:12",
+          "has": "loadModule().then((module: MainModule) => {"
+        },
+        {
+          "at": "app/app.ts:31",
+          "has": "this._info = this._pattern ? _re2.getInfo(this._pattern) : null;"
+        },
+        {
+          "at": "app/app.ts:33",
+          "has": "window.location.hash = '#' + encodeURIComponent(this._pattern);"
+        }
+      ]
+    },
+    {
+      "name": "Emscripten Wasm bridge",
+      "type": "funzionalità",
+      "inside": "RE2 Dev web app",
+      "members": [
+        "app/_re2.cc",
+        "app/BUILD.bazel",
+        "app/build.sh"
+      ],
+      "what": "Emscripten Embind wrapper compiling RE2 into single-file ES6 module _re2.js via Bazel (linking //:re2 and //:testing) and exporting getInfo(pattern) for browser inspection.",
+      "proof": [
+        {
+          "at": "app/_re2.cc:35",
+          "has": "re2::Regexp* regexp = re2::Regexp::Parse("
+        },
+        {
+          "at": "app/_re2.cc:53",
+          "has": "std::unique_ptr<re2::Prog> prog(suffix->CompileToProg(options.max_mem()));"
+        },
+        {
+          "at": "app/_re2.cc:91",
+          "has": "emscripten::function(\"getInfo\", &GetInfo);"
+        }
+      ]
+    },
+    {
+      "name": "C++ test, benchmark, and fuzz suite",
+      "type": "altro",
+      "inside": "RE2",
+      "members": [
+        "re2/testing",
+        "re2/fuzzing",
+        "util/pcre.h",
+        "util/pcre.cc",
+        "util/malloc_counter.h",
+        "runtests",
+        "testinstall.cc"
+      ],
+      "what": "20 GoogleTest suites (14 small, 6 large/exhaustive/random), Google Benchmark suite (regexp_benchmark.cc), optional PCRE differential oracle (util/pcre.cc), libFuzzer harness (re2_fuzzer.cc), shell test runner (runtests), and install smoke test (testinstall.cc).",
+      "proof": [
+        {
+          "at": "BUILD.bazel:444",
+          "has": "test_suite("
+        },
+        {
+          "at": "re2/fuzzing/re2_fuzzer.cc:243",
+          "has": "extern \"C\" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {"
+        },
+        {
+          "at": "testinstall.cc:9",
+          "has": "int main() {"
+        }
+      ]
+    },
+    {
+      "name": "Build, codegen, and tooling definitions",
+      "type": "altro",
+      "inside": "RE2",
+      "members": [
+        "MODULE.bazel",
+        "BUILD.bazel",
+        "WORKSPACE.bazel",
+        "WORKSPACE.bzlmod",
+        ".bazelrc",
+        "CMakeLists.txt",
+        "re2Config.cmake.in",
+        "re2.pc.in",
+        "Makefile",
+        "libre2.symbols",
+        "libre2.symbols.darwin",
+        "re2/make_perl_groups.pl",
+        "re2/make_unicode_casefold.py",
+        "re2/make_unicode_groups.py",
+        "re2/unicode.py",
+        "benchlog",
+        "doc",
+        "lib",
+        ".bcr"
+      ],
+      "what": "Three parallel C++ build systems (Bazel Bzlmod, CMake, GNU Make), linker symbol maps, Unicode/Perl table generators, syntax doc generators, benchmark plotting utilities, Gerrit Change-Id git hook, and BCR publishing templates.",
+      "proof": [
+        {
+          "at": "MODULE.bazel:7",
+          "has": "module("
+        },
+        {
+          "at": "Makefile:120",
+          "has": "all: obj/libre2.a obj/so/libre2.$(SOEXT)"
+        },
+        {
+          "at": "re2/unicode.py:16",
+          "has": "_UNICODE_DIR = \"https://www.unicode.org/Public/15.1.0/ucd\""
+        }
+      ]
+    },
+    {
+      "name": "CI and release automation",
+      "type": "altro",
+      "inside": "RE2",
+      "members": [
+        ".github"
+      ],
+      "on": [
+        "Github Actions"
+      ],
+      "what": "Seven GitHub Actions workflows and helper scripts (.github/bazel.sh, .github/cmake.sh) running Make, CMake, and Bazel CI matrices, building cross-platform Python wheels for PyPI, deploying the Wasm app to GitHub Pages, signing GitHub Releases with Sigstore, and publishing to BCR.",
+      "proof": [
+        {
+          "at": ".github/workflows/ci-bazel.yml:1",
+          "has": "name: CI (Bazel)"
+        },
+        {
+          "at": ".github/workflows/python.yml:1",
+          "has": "name: Python"
+        },
+        {
+          "at": ".github/workflows/release.yml:1",
+          "has": "name: Release"
+        }
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "README.md:158",
+        "README.md:179",
+        "README.md:216",
+        "app/app.ts:47"
+      ],
+      "what": "C++ or Python developer who builds/tests RE2, installs google-re2, regenerates Unicode tables, or opens the browser <re2-dev> inspector to diagnose regular expression bytecode and prefixes.",
+      "proof": [
+        {
+          "at": "README.md:216",
+          "has": "bazelisk build :all"
+        },
+        {
+          "at": "app/app.ts:47",
+          "has": "<input type=\"text\" size=\"48\" @change=${this._onChange} .value=${this._pattern}>"
+        }
+      ]
+    },
+    {
+      "name": "Calling C++ program",
+      "type": "applicazione",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "C++17 host program linking libre2 to compile and match regular expressions, pattern sets, or filtered pattern collections",
+      "mode": "C++ static/shared library linking via Bazel (@re2//:re2), CMake (re2::re2), or pkg-config (-lre2)",
+      "evidence": [
+        "README.md:62",
+        "README.md:207",
+        "testinstall.cc:6"
+      ],
+      "what": "Downstream C++17 application calling RE2::FullMatch, RE2::PartialMatch, RE2::Match, RE2::Set, or FilteredRE2.",
+      "proof": [
+        {
+          "at": "README.md:207",
+          "has": "target_link_libraries(… re2::re2)"
+        },
+        {
+          "at": "testinstall.cc:19",
+          "has": "if (RE2::FullMatch(\"axbyc\", \"a.*b.*c\") &&"
+        }
+      ]
+    },
+    {
+      "name": "Calling Python program",
+      "type": "applicazione",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "Python 3.11+ host application importing re2 as a drop-in linear-time replacement for stdlib re",
+      "mode": "Python module import of google-re2 (import re2) invoking pybind11 extension _re2",
+      "evidence": [
+        "README.md:227",
+        "python/re2.py:4",
+        "python/re2_test.py:12"
+      ],
+      "what": "Downstream Python application calling re2.compile, re2.search, re2.match, re2.Set, or re2.Filter.",
+      "proof": [
+        {
+          "at": "python/re2.py:4",
+          "has": "A drop-in replacement for the re module."
+        },
+        {
+          "at": "python/re2_test.py:12",
+          "has": "import re2"
+        }
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "hosts google/re2 source, releases, release tarballs/zips, security advisories, and the re2-machine BCR fork",
+      "mode": "GitHub CLI (gh release) in release.yml and HTTPS repository links",
+      "evidence": [
+        ".github/workflows/release.yml:29",
+        ".github/workflows/release.yml:44",
+        ".bcr/source.template.json:4"
+      ],
+      "what": "Source repository host and GitHub Releases distribution service for RE2 tags and signed source archives.",
+      "proof": [
+        {
+          "at": ".github/workflows/release.yml:29",
+          "has": "gh release create \"${TAG_NAME}\""
+        },
+        {
+          "at": ".github/workflows/release.yml:44",
+          "has": "gh release upload \"${TAG_NAME}\""
+        }
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI/CD execution platform running Make, CMake, Bazel, Python wheel, Pages, and release workflows",
+      "mode": "YAML workflow definitions under .github/workflows/",
+      "evidence": [
+        ".github/workflows/ci.yml:1",
+        ".github/workflows/ci-cmake.yml:1",
+        ".github/workflows/ci-bazel.yml:1",
+        ".github/workflows/python.yml:1"
+      ],
+      "what": "Executes Linux, macOS, and Windows CI matrices, wheel builds, GitHub Pages builds, and release pipelines.",
+      "proof": [
+        {
+          "at": ".github/workflows/ci.yml:1",
+          "has": "name: CI"
+        },
+        {
+          "at": ".github/workflows/ci-cmake.yml:1",
+          "has": "name: CI (CMake)"
+        }
+      ]
+    },
+    {
+      "name": "Github Pages",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.pages",
+      "family": "provider",
+      "role": "static hosting service serving the compiled RE2 Dev WebAssembly inspector app",
+      "mode": "actions/upload-pages-artifact and actions/deploy-pages in .github/workflows/pages.yml",
+      "evidence": [
+        ".github/workflows/pages.yml:26",
+        ".github/workflows/pages.yml:37",
+        ".github/workflows/pages.yml:41"
+      ],
+      "what": "Hosts app/deploy static files (root redirect and /app/ Lit + Emscripten Wasm bundle).",
+      "proof": [
+        {
+          "at": ".github/workflows/pages.yml:37",
+          "has": "environment: github-pages"
+        },
+        {
+          "at": ".github/workflows/pages.yml:41",
+          "has": "uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5"
+        }
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "pypi",
+      "family": "provider",
+      "role": "Python package registry distributing google-re2 wheels and sdist and serving build/test Python packages",
+      "mode": "OIDC trusted publishing via pypa/gh-action-pypi-publish and pip install",
+      "evidence": [
+        "README.md:228",
+        ".github/workflows/python.yml:258"
+      ],
+      "what": "Distributes published google-re2 wheels and source distributions and supplies pip build/test dependencies.",
+      "proof": [
+        {
+          "at": ".github/workflows/python.yml:258",
+          "has": "uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3"
+        },
+        {
+          "at": "README.md:228",
+          "has": "published on PyPI as `google-re2`"
+        }
+      ]
+    },
+    {
+      "name": "Quay",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "quay",
+      "family": "provider",
+      "role": "container registry serving pinned pypa/manylinux_2_28_x86_64 and aarch64 wheel build images",
+      "mode": "GitHub Actions container image pull by sha256 digest",
+      "evidence": [
+        ".github/workflows/python.yml:34",
+        ".github/workflows/python.yml:37"
+      ],
+      "what": "Serves pinned manylinux_2_28 Linux container images for building portable google-re2 Python wheels.",
+      "proof": [
+        {
+          "at": ".github/workflows/python.yml:34",
+          "has": "image: quay.io/pypa/manylinux_2_28_x86_64@sha256:"
+        },
+        {
+          "at": ".github/workflows/python.yml:37",
+          "has": "image: quay.io/pypa/manylinux_2_28_aarch64@sha256:"
+        }
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "container registry serving the pinned emscripten/emsdk 7.0.3 image for Wasm web app builds",
+      "mode": "GitHub Actions container image pull by sha256 digest",
+      "evidence": [
+        ".github/workflows/pages.yml:10"
+      ],
+      "what": "Supplies emscripten/emsdk container image used by pages.yml to compile app/_re2.cc to WebAssembly.",
+      "proof": [
+        {
+          "at": ".github/workflows/pages.yml:10",
+          "has": "image: emscripten/emsdk@sha256:"
+        }
+      ]
+    },
+    {
+      "name": "Sigstore",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "sigstore",
+      "family": "provider",
+      "role": "keyless OIDC artifact signing service signing GitHub release tar.gz and zip archives",
+      "mode": "sigstore/gh-action-sigstore-python in .github/workflows/release.yml",
+      "evidence": [
+        ".github/workflows/release.yml:39"
+      ],
+      "what": "Produces .sigstore bundles for release source archives uploaded to GitHub Releases.",
+      "proof": [
+        {
+          "at": ".github/workflows/release.yml:39",
+          "has": "uses: sigstore/gh-action-sigstore-python@790bc6befb9d733738f18d8f895854b453640ec9 # v3.5.0"
+        }
+      ]
+    },
+    {
+      "name": "Bazel Central Registry",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Bzlmod module registry resolving abseil-cpp, rules_cc, rules_python, pybind11_bazel, googletest, google_benchmark, and receiving published re2 releases",
+      "mode": "Bazel Bzlmod dependency resolution and bazel-contrib/publish-to-bcr pull requests",
+      "evidence": [
+        "MODULE.bazel:13",
+        ".bcr/presubmit.yml:1",
+        ".github/workflows/release-bazel.yml:21"
+      ],
+      "what": "Resolves Bzlmod dependencies declared in MODULE.bazel and publishes new RE2 versions via .github/workflows/release-bazel.yml.",
+      "proof": [
+        {
+          "at": "MODULE.bazel:16",
+          "has": "bazel_dep(name = \"abseil-cpp\", version = \"20250814.1\")"
+        },
+        {
+          "at": ".github/workflows/release-bazel.yml:21",
+          "has": "uses: bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml@"
+        }
+      ]
+    },
+    {
+      "name": "Unicode Consortium UCD",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "serves Unicode 15.1.0 UCD data tables (CaseFolding.txt, Scripts.txt, UnicodeData.txt) for regenerating C++ Unicode tables",
+      "mode": "HTTPS GET via urllib.request.urlopen in re2/unicode.py",
+      "evidence": [
+        "re2/unicode.py:16",
+        "re2/unicode.py:137"
+      ],
+      "what": "Official Unicode Character Database archive fetched only when regenerating checked-in Unicode tables under REBUILD_TABLES=1.",
+      "proof": [
+        {
+          "at": "re2/unicode.py:16",
+          "has": "_UNICODE_DIR = \"https://www.unicode.org/Public/15.1.0/ucd\""
+        },
+        {
+          "at": "re2/unicode.py:137",
+          "has": "fil = urllib.request.urlopen(filename)"
+        }
+      ]
+    },
+    {
+      "name": "npm Registry",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "serves lit, typescript, rollup, and Rollup plugins during app/build.sh",
+      "mode": "HTTPS package download via npm install in app/build.sh",
+      "evidence": [
+        "app/package.json:3",
+        "app/build.sh:19"
+      ],
+      "what": "Provides JavaScript/TypeScript dependencies for bundling the RE2 Dev web app.",
+      "proof": [
+        {
+          "at": "app/package.json:3",
+          "has": "\"lit\": \"*\""
+        },
+        {
+          "at": "app/build.sh:19",
+          "has": "npm install"
+        }
+      ]
+    },
+    {
+      "name": "LLVM APT repository",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "provides apt.llvm.org/llvm.sh installer script for newer Clang toolchains on Ubuntu CI runners",
+      "mode": "HTTPS download via wget in .github/workflows/ci.yml",
+      "evidence": [
+        ".github/workflows/ci.yml:58"
+      ],
+      "what": "Installs Clang versions not preinstalled on the ubuntu-latest GitHub Actions runner.",
+      "proof": [
+        {
+          "at": ".github/workflows/ci.yml:58",
+          "has": "wget https://apt.llvm.org/llvm.sh"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Compile and match a regular expression in C++",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Calling C++ program",
+        "RE2 public API facade",
+        "Parser and AST simplifier",
+        "Unicode and Perl character tables",
+        "Bytecode compiler",
+        "Automata execution engines"
+      ],
+      "entries": [
+        {
+          "node": "Calling C++ program",
+          "kind": "comando",
+          "what": "Constructs an RE2(pattern, options) object and invokes RE2::Match / FullMatch / PartialMatch on input text"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calling C++ program",
+          "what": "Receives boolean match result and extracted submatch views or parsed arguments in linear time"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "init",
+          "from": "Calling C++ program",
+          "to": "RE2 public API facade",
+          "data": "pattern string and RE2::Options",
+          "kind": "chiama",
+          "cite": "re2/re2.cc:210",
+          "has": "void RE2::Init(absl::string_view pattern, const Options& options) {",
+          "next": [
+            {
+              "to": "parse",
+              "cite": "re2/re2.cc:236",
+              "has": "entire_regexp_ = Regexp::Parse("
+            }
+          ]
+        },
+        {
+          "id": "parse",
+          "from": "RE2 public API facade",
+          "to": "Parser and AST simplifier",
+          "data": "pattern and ParseFlags",
+          "kind": "chiama",
+          "cite": "re2/re2.cc:236",
+          "has": "entire_regexp_ = Regexp::Parse(",
+          "next": [
+            {
+              "to": "lookup-tables",
+              "cite": "re2/parse.cc:1676",
+              "has": "return LookupGroup(name, perl_groups, num_perl_groups);"
+            },
+            {
+              "to": "compile-prog",
+              "when": "pattern parses without syntax errors (entire_regexp_ != NULL)",
+              "cite": "re2/re2.cc:264",
+              "has": "prog_ = suffix_regexp_->CompileToProg(options_.max_mem()*2/3);"
+            }
+          ]
+        },
+        {
+          "id": "lookup-tables",
+          "from": "Unicode and Perl character tables",
+          "to": "Parser and AST simplifier",
+          "data": "Perl/POSIX character classes, Unicode scripts/categories, and case-fold ranges",
+          "kind": "legge",
+          "cite": "re2/parse.cc:1690",
+          "has": "return LookupGroup(name, unicode_groups, num_unicode_groups);",
+          "next": [
+            {
+              "to": "compile-prog",
+              "cite": "re2/re2.cc:264",
+              "has": "prog_ = suffix_regexp_->CompileToProg(options_.max_mem()*2/3);"
+            }
+          ]
+        },
+        {
+          "id": "compile-prog",
+          "from": "RE2 public API facade",
+          "to": "Bytecode compiler",
+          "data": "suffix Regexp AST and forward memory budget (2/3 of max_mem)",
+          "kind": "chiama",
+          "cite": "re2/re2.cc:264",
+          "has": "prog_ = suffix_regexp_->CompileToProg(options_.max_mem()*2/3);",
+          "next": [
+            {
+              "to": "simplify",
+              "cite": "re2/compile.cc:1122",
+              "has": "Regexp* sre = re->Simplify();"
+            }
+          ]
+        },
+        {
+          "id": "simplify",
+          "from": "Bytecode compiler",
+          "to": "Parser and AST simplifier",
+          "data": "Regexp AST simplified into primitive operators",
+          "kind": "chiama",
+          "cite": "re2/compile.cc:1122",
+          "has": "Regexp* sre = re->Simplify();",
+          "next": [
+            {
+              "to": "match-call",
+              "cite": "re2/re2.cc:658",
+              "has": "bool RE2::Match(absl::string_view text,"
+            }
+          ]
+        },
+        {
+          "id": "match-call",
+          "from": "Calling C++ program",
+          "to": "RE2 public API facade",
+          "data": "input text, anchor mode, and submatch output slots",
+          "kind": "chiama",
+          "cite": "re2/re2.cc:658",
+          "has": "bool RE2::Match(absl::string_view text,",
+          "next": [
+            {
+              "to": "run-dfa",
+              "when": "DFA not skipped for tiny anchored OnePass/BitState submatch case",
+              "cite": "re2/re2.cc:779",
+              "has": "if (!prog_->SearchDFA(subtext, text, anchor, kind,"
+            },
+            {
+              "to": "run-submatch",
+              "when": "DFA skipped on small anchored text or submatch extraction / NFA fallback needed",
+              "cite": "re2/re2.cc:885",
+              "has": "if (can_one_pass && anchor != Prog::kUnanchored) {"
+            }
+          ]
+        },
+        {
+          "id": "run-dfa",
+          "from": "RE2 public API facade",
+          "to": "Automata execution engines",
+          "data": "compiled Prog and input slice for forward/reverse SearchDFA",
+          "kind": "chiama",
+          "cite": "re2/re2.cc:779",
+          "has": "if (!prog_->SearchDFA(subtext, text, anchor, kind,",
+          "next": [
+            {
+              "to": "run-submatch",
+              "when": "DFA ran out of memory or ncap > 1 requires submatch boundaries",
+              "cite": "re2/re2.cc:866",
+              "has": "if (!skipped_test && ncap <= 1) {"
+            },
+            {
+              "to": "return-match",
+              "else": true,
+              "cite": "re2/re2.cc:866",
+              "has": "if (!skipped_test && ncap <= 1) {"
+            }
+          ]
+        },
+        {
+          "id": "run-submatch",
+          "from": "RE2 public API facade",
+          "to": "Automata execution engines",
+          "data": "matched span or full slice dispatched to SearchOnePass, SearchBitState, or SearchNFA",
+          "kind": "chiama",
+          "cite": "re2/re2.cc:886",
+          "has": "if (!prog_->SearchOnePass(subtext1, text, anchor, kind, submatch, ncap)) {",
+          "next": [
+            {
+              "to": "return-match",
+              "cite": "re2/re2.cc:915",
+              "has": "return true;"
+            }
+          ]
+        },
+        {
+          "id": "return-match",
+          "from": "RE2 public API facade",
+          "to": "Calling C++ program",
+          "data": "boolean match outcome and populated submatch string_views",
+          "kind": "trasferisce",
+          "cite": "re2/re2.cc:915",
+          "has": "return true;",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Match regular expressions from Python via google-re2",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Calling Python program",
+        "Python re wrapper",
+        "pybind11 C++ extension (_re2)",
+        "RE2 core library"
+      ],
+      "entries": [
+        {
+          "node": "Calling Python program",
+          "kind": "comando",
+          "what": "Calls re2.compile / search / match / fullmatch / finditer / Set / Filter on str or bytes"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calling Python program",
+          "what": "Receives cached _Regexp and decoded _Match objects or matched pattern indices"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "py-call",
+          "from": "Calling Python program",
+          "to": "Python re wrapper",
+          "data": "pattern, input text (str or bytes), and optional Options",
+          "kind": "chiama",
+          "cite": "python/re2.py:62",
+          "has": "def compile(pattern, options=None):",
+          "next": [
+            {
+              "to": "py-init",
+              "when": "pattern and options miss the 128-entry _Regexp._make LRU cache",
+              "cite": "python/re2.py:151",
+              "has": "self._regexp = _re2.RE2(encoded_pattern, options)"
+            },
+            {
+              "to": "py-match",
+              "else": true,
+              "cite": "python/re2.py:185",
+              "has": "spans = self._regexp.Match(anchor, encoded_text, encoded_pos,"
+            }
+          ]
+        },
+        {
+          "id": "py-init",
+          "from": "Python re wrapper",
+          "to": "pybind11 C++ extension (_re2)",
+          "data": "UTF-8 encoded pattern buffer and RE2::Options",
+          "kind": "chiama",
+          "cite": "python/re2.py:151",
+          "has": "self._regexp = _re2.RE2(encoded_pattern, options)",
+          "next": [
+            {
+              "to": "cpp-construct",
+              "cite": "python/_re2.cc:83",
+              "has": "return std::make_unique<RE2>(pattern, options);"
+            }
+          ]
+        },
+        {
+          "id": "cpp-construct",
+          "from": "pybind11 C++ extension (_re2)",
+          "to": "RE2 core library",
+          "data": "pattern absl::string_view and RE2::Options",
+          "kind": "chiama",
+          "cite": "python/_re2.cc:83",
+          "has": "return std::make_unique<RE2>(pattern, options);",
+          "next": [
+            {
+              "to": "py-match",
+              "cite": "python/re2.py:185",
+              "has": "spans = self._regexp.Match(anchor, encoded_text, encoded_pos,"
+            }
+          ]
+        },
+        {
+          "id": "py-match",
+          "from": "Python re wrapper",
+          "to": "pybind11 C++ extension (_re2)",
+          "data": "anchor, UTF-8/bytes buffer, and byte offsets (pos, endpos)",
+          "kind": "chiama",
+          "cite": "python/re2.py:185",
+          "has": "spans = self._regexp.Match(anchor, encoded_text, encoded_pos,",
+          "next": [
+            {
+              "to": "cpp-match",
+              "cite": "python/_re2.cc:132",
+              "has": "if (!self.Match(text, pos, endpos, anchor, groups.data(), groups.size())) {"
+            }
+          ]
+        },
+        {
+          "id": "cpp-match",
+          "from": "pybind11 C++ extension (_re2)",
+          "to": "RE2 core library",
+          "data": "input slice and anchor executed with Python GIL released",
+          "kind": "chiama",
+          "cite": "python/_re2.cc:132",
+          "has": "if (!self.Match(text, pos, endpos, anchor, groups.data(), groups.size())) {",
+          "next": [
+            {
+              "to": "py-return",
+              "cite": "python/re2.py:212",
+              "has": "yield _Match(self, text, pos, endpos, decoded_spans)"
+            }
+          ]
+        },
+        {
+          "id": "py-return",
+          "from": "Python re wrapper",
+          "to": "Calling Python program",
+          "data": "_Match with decoded character or byte capture spans",
+          "kind": "trasferisce",
+          "cite": "python/re2.py:212",
+          "has": "yield _Match(self, text, pos, endpos, decoded_spans)",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Inspect regular expression bytecode in the RE2 Dev web app",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Developer",
+        "Lit inspector UI",
+        "Emscripten Wasm bridge",
+        "Parser and AST simplifier",
+        "Bytecode compiler"
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "Enters a regular expression in the <re2-dev> input field or opens a URL with a #pattern hash"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Developer",
+          "what": "Views required prefix, accelerated prefix, capture count, one-pass/bitstate flags, bytecode dump, and bytemap"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "ui-input",
+          "from": "Developer",
+          "to": "Lit inspector UI",
+          "data": "regular expression pattern via <input @change> or window.location.hash",
+          "kind": "invia",
+          "cite": "app/app.ts:29",
+          "has": "private _onChange = (e: Event) => {",
+          "next": [
+            {
+              "to": "wasm-call",
+              "when": "pattern is non-empty",
+              "cite": "app/app.ts:31",
+              "has": "this._info = this._pattern ? _re2.getInfo(this._pattern) : null;"
+            }
+          ]
+        },
+        {
+          "id": "wasm-call",
+          "from": "Lit inspector UI",
+          "to": "Emscripten Wasm bridge",
+          "data": "pattern string passed to Embind _re2.getInfo",
+          "kind": "chiama",
+          "cite": "app/app.ts:31",
+          "has": "this._info = this._pattern ? _re2.getInfo(this._pattern) : null;",
+          "next": [
+            {
+              "to": "wasm-parse",
+              "cite": "app/_re2.cc:35",
+              "has": "re2::Regexp* regexp = re2::Regexp::Parse("
+            }
+          ]
+        },
+        {
+          "id": "wasm-parse",
+          "from": "Emscripten Wasm bridge",
+          "to": "Parser and AST simplifier",
+          "data": "pattern parsed into Regexp AST and split into required prefix plus suffix",
+          "kind": "chiama",
+          "cite": "app/_re2.cc:35",
+          "has": "re2::Regexp* regexp = re2::Regexp::Parse(",
+          "next": [
+            {
+              "to": "wasm-compile",
+              "when": "Regexp::Parse succeeds (regexp != nullptr)",
+              "cite": "app/_re2.cc:53",
+              "has": "std::unique_ptr<re2::Prog> prog(suffix->CompileToProg(options.max_mem()));"
+            },
+            {
+              "to": "wasm-return",
+              "else": true,
+              "cite": "app/_re2.cc:38",
+              "has": "if (regexp == nullptr) {"
+            }
+          ]
+        },
+        {
+          "id": "wasm-compile",
+          "from": "Emscripten Wasm bridge",
+          "to": "Bytecode compiler",
+          "data": "suffix Regexp compiled to Prog to dump bytecode, bytemap, IsOnePass, and CanBitState",
+          "kind": "chiama",
+          "cite": "app/_re2.cc:53",
+          "has": "std::unique_ptr<re2::Prog> prog(suffix->CompileToProg(options.max_mem()));",
+          "next": [
+            {
+              "to": "wasm-return",
+              "cite": "app/_re2.cc:74",
+              "has": "return info;"
+            }
+          ]
+        },
+        {
+          "id": "wasm-return",
+          "from": "Emscripten Wasm bridge",
+          "to": "Lit inspector UI",
+          "data": "Info value object with pattern diagnostics or parse/compile error",
+          "kind": "trasferisce",
+          "cite": "app/_re2.cc:74",
+          "has": "return info;",
+          "next": [
+            {
+              "to": "ui-render",
+              "cite": "app/app.ts:43",
+              "has": "override render() {"
+            }
+          ]
+        },
+        {
+          "id": "ui-render",
+          "from": "Lit inspector UI",
+          "to": "Developer",
+          "data": "rendered HTML diagnostic view and updated URL hash",
+          "kind": "invia",
+          "cite": "app/app.ts:43",
+          "has": "override render() {",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Filter and match multiple patterns with FilteredRE2 and RE2::Set",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Calling C++ program",
+        "Multi-pattern matching and prefiltering",
+        "RE2 public API facade",
+        "Bytecode compiler",
+        "Automata execution engines"
+      ],
+      "entries": [
+        {
+          "node": "Calling C++ program",
+          "kind": "comando",
+          "what": "Adds multiple patterns to RE2::Set or FilteredRE2, compiles them, and matches candidate text"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calling C++ program",
+          "what": "Receives indices of all matching patterns without backtracking"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "filter-add",
+          "from": "Calling C++ program",
+          "to": "Multi-pattern matching and prefiltering",
+          "data": "multiple regular expressions and RE2::Options",
+          "kind": "chiama",
+          "cite": "re2/filtered_re2.cc:51",
+          "has": "RE2::ErrorCode FilteredRE2::Add(absl::string_view pattern,",
+          "next": [
+            {
+              "to": "filter-re2",
+              "cite": "re2/filtered_re2.cc:53",
+              "has": "RE2* re = new RE2(pattern, options);"
+            }
+          ]
+        },
+        {
+          "id": "filter-re2",
+          "from": "Multi-pattern matching and prefiltering",
+          "to": "RE2 public API facade",
+          "data": "compiled RE2 instances and PartialMatch verification on filtered candidates",
+          "kind": "chiama",
+          "cite": "re2/filtered_re2.cc:119",
+          "has": "if (RE2::PartialMatch(text, *re2_vec_[regexps[i]]))",
+          "next": [
+            {
+              "to": "set-compile",
+              "cite": "re2/set.cc:128",
+              "has": "prog_.reset(Prog::CompileSet(re, anchor_, options_.max_mem()));"
+            }
+          ]
+        },
+        {
+          "id": "set-compile",
+          "from": "Multi-pattern matching and prefiltering",
+          "to": "Bytecode compiler",
+          "data": "alternation of set patterns compiled into a kManyMatch Prog",
+          "kind": "chiama",
+          "cite": "re2/set.cc:128",
+          "has": "prog_.reset(Prog::CompileSet(re, anchor_, options_.max_mem()));",
+          "next": [
+            {
+              "to": "set-dfa",
+              "cite": "re2/set.cc:154",
+              "has": "bool ret = prog_->SearchDFA(text, text, Prog::kAnchored, Prog::kManyMatch,"
+            }
+          ]
+        },
+        {
+          "id": "set-dfa",
+          "from": "Multi-pattern matching and prefiltering",
+          "to": "Automata execution engines",
+          "data": "text scanned with SearchDFA in Prog::kManyMatch mode",
+          "kind": "chiama",
+          "cite": "re2/set.cc:154",
+          "has": "bool ret = prog_->SearchDFA(text, text, Prog::kAnchored, Prog::kManyMatch,",
+          "next": [
+            {
+              "to": "set-return",
+              "cite": "re2/set.cc:178",
+              "has": "v->assign(matches->begin(), matches->end());"
+            }
+          ]
+        },
+        {
+          "id": "set-return",
+          "from": "Multi-pattern matching and prefiltering",
+          "to": "Calling C++ program",
+          "data": "vector of matching pattern indices",
+          "kind": "trasferisce",
+          "cite": "re2/set.cc:178",
+          "has": "v->assign(matches->begin(), matches->end());",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Build, test, and publish RE2 releases and packages",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "CI and release automation",
+        "Build, codegen, and tooling definitions",
+        "Python packaging and tests",
+        "Emscripten Wasm bridge",
+        "GitHub",
+        "Sigstore",
+        "Bazel Central Registry",
+        "PyPI",
+        "Github Pages"
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "evento del repository",
+          "what": "Pushes a yyyy-mm-dd release tag or dispatches python.yml / pages.yml / release-bazel.yml workflows"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "Publishes signed source tarballs/zips on GitHub Releases"
+        },
+        {
+          "node": "Bazel Central Registry",
+          "what": "Opens a BCR pull request for the new re2 Bzlmod release"
+        },
+        {
+          "node": "PyPI",
+          "what": "Publishes cross-platform google-re2 wheels and sdist"
+        },
+        {
+          "node": "Github Pages",
+          "what": "Deploys the compiled RE2 Dev Wasm web app"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "trigger-release",
+          "from": "Developer",
+          "to": "CI and release automation",
+          "data": "release tag push or workflow_dispatch inputs",
+          "kind": "attiva",
+          "cite": ".github/workflows/release.yml:3",
+          "has": "tags: ['2[0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'] # yyyy-mm-dd",
+          "next": [
+            {
+              "to": "gh-release-create",
+              "when": "release.yml runs on tag push or manual dispatch",
+              "cite": ".github/workflows/release.yml:29",
+              "has": "gh release create \"${TAG_NAME}\""
+            },
+            {
+              "to": "build-wheels",
+              "when": "python.yml is manually dispatched with a build number",
+              "cite": ".github/workflows/python.yml:3",
+              "has": "workflow_dispatch:"
+            },
+            {
+              "to": "build-pages",
+              "when": "pages.yml is manually dispatched",
+              "cite": ".github/workflows/pages.yml:3",
+              "has": "workflow_dispatch:"
+            }
+          ]
+        },
+        {
+          "id": "gh-release-create",
+          "from": "CI and release automation",
+          "to": "GitHub",
+          "data": "release tag and downloaded source tar.gz / zip archives",
+          "kind": "chiama",
+          "cite": ".github/workflows/release.yml:29",
+          "has": "gh release create \"${TAG_NAME}\"",
+          "next": [
+            {
+              "to": "sigstore-sign",
+              "cite": ".github/workflows/release.yml:39",
+              "has": "uses: sigstore/gh-action-sigstore-python@790bc6befb9d733738f18d8f895854b453640ec9 # v3.5.0"
+            }
+          ]
+        },
+        {
+          "id": "sigstore-sign",
+          "from": "CI and release automation",
+          "to": "Sigstore",
+          "data": "source tar.gz and zip archives signed via keyless OIDC",
+          "kind": "chiama",
+          "cite": ".github/workflows/release.yml:39",
+          "has": "uses: sigstore/gh-action-sigstore-python@790bc6befb9d733738f18d8f895854b453640ec9 # v3.5.0",
+          "next": [
+            {
+              "to": "gh-release-upload",
+              "cite": ".github/workflows/release.yml:44",
+              "has": "gh release upload \"${TAG_NAME}\""
+            }
+          ]
+        },
+        {
+          "id": "gh-release-upload",
+          "from": "CI and release automation",
+          "to": "GitHub",
+          "data": "archives and .sigstore signature bundles uploaded to GitHub Release",
+          "kind": "invia",
+          "cite": ".github/workflows/release.yml:44",
+          "has": "gh release upload \"${TAG_NAME}\"",
+          "next": [
+            {
+              "to": "read-bcr",
+              "cite": ".github/workflows/release.yml:50",
+              "has": "uses: ./.github/workflows/release-bazel.yml"
+            }
+          ]
+        },
+        {
+          "id": "read-bcr",
+          "from": "Build, codegen, and tooling definitions",
+          "to": "CI and release automation",
+          "data": "BCR metadata, presubmit, and source templates under .bcr/",
+          "kind": "legge",
+          "cite": ".bcr/source.template.json:4",
+          "has": "\"url\": \"https://github.com/{OWNER}/{REPO}/releases/download/{TAG}/{REPO}-{TAG}.zip\"",
+          "next": [
+            {
+              "to": "publish-bcr",
+              "cite": ".github/workflows/release-bazel.yml:21",
+              "has": "uses: bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml@"
+            }
+          ]
+        },
+        {
+          "id": "publish-bcr",
+          "from": "CI and release automation",
+          "to": "Bazel Central Registry",
+          "data": "release tag metadata pushed via publish-to-bcr workflow",
+          "kind": "invia",
+          "cite": ".github/workflows/release-bazel.yml:21",
+          "has": "uses: bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml@",
+          "next": []
+        },
+        {
+          "id": "build-wheels",
+          "from": "CI and release automation",
+          "to": "Python packaging and tests",
+          "data": "generate local Python Bazel toolchain, build and repair wheels, and run re2_test.py",
+          "kind": "chiama",
+          "cite": ".github/workflows/python.yml:65",
+          "has": "\"${PYTHON}\" -m build --wheel",
+          "next": [
+            {
+              "to": "publish-pypi",
+              "when": "inputs.build >= 1",
+              "cite": ".github/workflows/python.yml:257",
+              "has": "- if: inputs.build >= 1"
+            }
+          ]
+        },
+        {
+          "id": "publish-pypi",
+          "from": "CI and release automation",
+          "to": "PyPI",
+          "data": "repacked google-re2 wheels and sdist published via OIDC",
+          "kind": "invia",
+          "cite": ".github/workflows/python.yml:258",
+          "has": "uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3",
+          "next": []
+        },
+        {
+          "id": "build-pages",
+          "from": "CI and release automation",
+          "to": "Emscripten Wasm bridge",
+          "data": "invokes app/build.sh inside emscripten/emsdk container to compile _re2.js and bundle app/deploy",
+          "kind": "chiama",
+          "cite": ".github/workflows/pages.yml:24",
+          "has": "- run: app/build.sh",
+          "next": [
+            {
+              "to": "deploy-pages",
+              "cite": ".github/workflows/pages.yml:41",
+              "has": "uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5"
+            }
+          ]
+        },
+        {
+          "id": "deploy-pages",
+          "from": "CI and release automation",
+          "to": "Github Pages",
+          "data": "uploaded app/deploy artifact deployed to github-pages environment",
+          "kind": "invia",
+          "cite": ".github/workflows/pages.yml:41",
+          "has": "uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5",
+          "next": []
+        }
+      ]
+    },
+    {
+      "name": "Regenerate checked-in Unicode and Perl character class tables",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "dati"
+      ],
+      "nodes": [
+        "Developer",
+        "Build, codegen, and tooling definitions",
+        "Unicode Consortium UCD",
+        "Unicode and Perl character tables"
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "comando",
+          "what": "Runs make with REBUILD_TABLES=1 to regenerate perl_groups.cc, unicode_casefold.cc, and unicode_groups.cc"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Unicode and Perl character tables",
+          "what": "Rewrites re2/perl_groups.cc, re2/unicode_casefold.cc, and re2/unicode_groups.cc in the source tree"
+        }
+      ],
+      "arrows": [
+        {
+          "id": "rebuild-cmd",
+          "from": "Developer",
+          "to": "Build, codegen, and tooling definitions",
+          "data": "make REBUILD_TABLES=1 targeting re2/perl_groups.cc and re2/unicode_*.cc",
+          "kind": "chiama",
+          "cite": "Makefile:276",
+          "has": "ifdef REBUILD_TABLES",
+          "next": [
+            {
+              "to": "fetch-ucd",
+              "cite": "re2/unicode.py:137",
+              "has": "fil = urllib.request.urlopen(filename)"
+            },
+            {
+              "to": "write-tables",
+              "cite": "Makefile:279",
+              "has": "perl $< > $@"
+            }
+          ]
+        },
+        {
+          "id": "fetch-ucd",
+          "from": "Build, codegen, and tooling definitions",
+          "to": "Unicode Consortium UCD",
+          "data": "HTTPS GET for Unicode 15.1.0 CaseFolding.txt, Scripts.txt, and UnicodeData.txt",
+          "kind": "chiama",
+          "cite": "re2/unicode.py:137",
+          "has": "fil = urllib.request.urlopen(filename)",
+          "next": [
+            {
+              "to": "write-tables",
+              "cite": "Makefile:283",
+              "has": "python3 $< > $@"
+            }
+          ]
+        },
+        {
+          "id": "write-tables",
+          "from": "Build, codegen, and tooling definitions",
+          "to": "Unicode and Perl character tables",
+          "data": "generated C++ URange16/URange32/CaseFold lookup table source files",
+          "kind": "scrive",
+          "cite": "Makefile:283",
+          "has": "python3 $< > $@",
+          "next": []
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "MODULE.bazel"
+    },
+    {
+      "path": ".",
+      "manifest": "CMakeLists.txt"
+    },
+    {
+      "path": ".",
+      "manifest": "Makefile"
+    },
+    {
+      "path": "python",
+      "manifest": "python/setup.py"
+    },
+    {
+      "path": "app",
+      "manifest": "app/package.json"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No runtime server or automated test suite is declared for the RE2 Dev web app (app/)",
+      "why": "app/build.sh produces static assets under app/deploy/app/ for GitHub Pages and app/package.json has no start, dev, or test scripts."
+    },
+    {
+      "what": "Optional ICU (RE2_USE_ICU) and PCRE (USEPCRE) code paths are compile-time conditionals disabled by default",
+      "why": "Both macros default to OFF in CMakeLists.txt and are commented out in Makefile; runtime behaviour with ICU or PCRE is only exercised when enabled explicitly."
+    }
+  ]
+}

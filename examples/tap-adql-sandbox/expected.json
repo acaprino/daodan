@@ -1,0 +1,234 @@
+{
+  "languages": [
+    {
+      "path": "src/tap_adql_sandbox/__main__.py",
+      "language": "Python"
+    },
+    {
+      "path": "src/tap_adql_sandbox/simbad.py",
+      "language": "Python"
+    },
+    {
+      "path": "src/tap_adql_sandbox/mirrors.py",
+      "language": "Python"
+    },
+    {
+      "path": "setup.py",
+      "language": "Python"
+    },
+    {
+      "path": "pyproject.toml",
+      "language": "TOML"
+    },
+    {
+      "path": "setup.cfg",
+      "language": "INI"
+    },
+    {
+      "path": ".github/FUNDING.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "tap-adql-sandbox.sublime-project",
+      "language": "JSON"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "changelog.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "CLAUDE.md",
+      "why": "documentation"
+    },
+    {
+      "path": ".claude/",
+      "why": "documentation"
+    },
+    {
+      "path": "misc/",
+      "why": "binary"
+    },
+    {
+      "path": "src/tap_adql_sandbox/fonts/",
+      "why": "binary"
+    },
+    {
+      "path": "src/tap_adql_sandbox/icons/",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "tap-adql-sandbox",
+      "kind": "python-project",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "source_roots": [
+        "src/tap_adql_sandbox"
+      ],
+      "depends_on": [],
+      "config": {
+        "packages": [
+          "tap_adql_sandbox"
+        ],
+        "entry_files": [
+          "src/tap_adql_sandbox/__main__.py"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "python",
+      "version": ">=3.12",
+      "declared_in": "setup.cfg#options.python_requires"
+    },
+    {
+      "tool": "setuptools",
+      "version": ">=77",
+      "declared_in": "pyproject.toml#build-system.requires"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "tap-adql-sandbox",
+      "name": "dearpygui",
+      "declared": ">=2.3",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "setup.cfg#options.install_requires"
+    },
+    {
+      "unit": "tap-adql-sandbox",
+      "name": "pyvo",
+      "declared": "*",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "setup.cfg#options.install_requires"
+    },
+    {
+      "unit": "tap-adql-sandbox",
+      "name": "astroquery",
+      "declared": "*",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "setup.cfg#options.install_requires"
+    },
+    {
+      "unit": "tap-adql-sandbox",
+      "name": "requests",
+      "declared": "*",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "setup.cfg#options.install_requires"
+    },
+    {
+      "unit": "tap-adql-sandbox",
+      "name": "pandas",
+      "declared": "*",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "setup.cfg#options.install_requires"
+    },
+    {
+      "unit": "tap-adql-sandbox",
+      "name": "tabulate",
+      "declared": "*",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "setup.cfg#options.install_requires"
+    },
+    {
+      "unit": "tap-adql-sandbox",
+      "name": "setuptools",
+      "declared": ">=77",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "pyproject.toml#build-system.requires"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Dear PyGui",
+      "unit": "tap-adql-sandbox",
+      "evidence": "src/tap_adql_sandbox/__main__.py#L14"
+    },
+    {
+      "name": "setuptools",
+      "unit": "tap-adql-sandbox",
+      "evidence": "pyproject.toml#L5"
+    }
+  ],
+  "services": [
+    {
+      "name": "IVOA TAP services",
+      "kind": "HTTP/HTTPS",
+      "evidence": "src/tap_adql_sandbox/__main__.py#L172"
+    },
+    {
+      "name": "SIMBAD",
+      "kind": "HTTPS",
+      "evidence": "src/tap_adql_sandbox/simbad.py#L35"
+    },
+    {
+      "name": "System clipboard",
+      "kind": "desktop API",
+      "evidence": "src/tap_adql_sandbox/__main__.py#L327"
+    },
+    {
+      "name": "Default web browser",
+      "kind": "desktop API",
+      "evidence": "src/tap_adql_sandbox/__main__.py#L70"
+    },
+    {
+      "name": "Linux X11 display server",
+      "kind": "desktop API",
+      "evidence": "src/tap_adql_sandbox/scaling.py#L44"
+    },
+    {
+      "name": "PyPI",
+      "kind": "registry",
+      "evidence": "README.md#L43"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": "Desktop Dear PyGui application needing a local graphical display (or Xvfb with Mesa on Linux) and network access only when executing queries against public IVOA TAP or SIMBAD astronomy endpoints."
+  },
+  "traps": [
+    "pyproject.toml declares only [build-system] (setuptools>=77) and [tool.ruff]/[tool.ty], with no [project] table; package name, version (via attr: tap_adql_sandbox.version.__version__), src-layout discovery, python_requires (>=3.12), install_requires, and the tap-adql-sandbox console_scripts entry point all live in setup.cfg.",
+    "setup.py only calls setup(include_package_data=True) so MANIFEST.in grafts src/tap_adql_sandbox/fonts and src/tap_adql_sandbox/icons into built distributions.",
+    "There is no dependency lockfile, no test suite, and no CI workflow (.github/ contains only FUNDING.yml).",
+    "setup.cfg declares license_expression = GPL-3.0-or-later (PEP 639), whereas LICENSE is the plain GPLv3 text and the About window displays 'License: GPLv3' (src/tap_adql_sandbox/__main__.py:749).",
+    "On GNU/Linux, scaling.py loads GLFW symbols directly from dearpygui._dearpygui.__file__ via ctypes.CDLL to query Xft.dpi / 96 before Dear PyGui initializes GLFW itself.",
+    "simbad.py mutates astroquery's private Simbad._session at import time to install the application User-Agent and the ConnectTimeoutAdapter used by tryMirrors().",
+    "The bundled PADC, NASA Exoplanet Archive, Gaia and SIMBAD URLs in examples.py are presets and mirror lists, but the user can enter any arbitrary TAP base URL in the service URL input field.",
+    "PyVO and astroquery also pull in transitive Astropy, which README.md:114 notes may contact remote IERS hosts (such as obspm.fr and ietf.org) at startup outside the application's own HTTP sessions.",
+    "Dear PyGui writes window layout to settings.ini inside the installed package directory (src/tap_adql_sandbox/settings.ini in an editable checkout) on exit via save_init_file."
+  ],
+  "cases": [
+    "src-layout-setup-cfg",
+    "no-lockfile",
+    "no-tests",
+    "no-ci",
+    "build-only-dependency",
+    "documentation-tree",
+    "binary-file",
+    "dot-folder-facts"
+  ]
+}

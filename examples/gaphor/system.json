@@ -1,0 +1,1107 @@
+{
+  "case": "gaphor",
+  "root": "gaphor-73a61ff5-git",
+  "scope": "sistema",
+  "commit": "73a61ff50d37201d329e1dbb96b18d2a621bde20",
+  "made": "2026-12-25",
+  "nodes": [
+    {
+      "name": "Gaphor",
+      "type": "altro",
+      "members": [
+        "gaphor",
+        "data",
+        "models",
+        "po",
+        "scripts",
+        "_packaging",
+        "docs",
+        "examples",
+        "tests",
+        "test-models",
+        "test-plugin",
+        ".github",
+        ".devcontainer",
+        "pyproject.toml",
+        "poetry.lock",
+        "org.gaphor.Gaphor.json",
+        ".pre-commit-config.yaml",
+        ".readthedocs.yaml",
+        ".coveragerc",
+        "REUSE.toml",
+        "gaphor.doap"
+      ],
+      "what": "Python desktop modeling application for UML, SysML, RAAML and C4 models built on GTK 4, libadwaita, GtkSourceView 5, Cairo and Gaphas, with a service/plugin architecture via Python entry points, XML model storage with Git merge-conflict resolution and crash recovery, diagram/HTML export, code generation, and multi-platform packaging.",
+      "proof": [
+        {"at": "pyproject.toml:2", "has": "name = \"gaphor\""},
+        {"at": "data/org.gaphor.Gaphor.desktop:2", "has": "Name=Gaphor"}
+      ]
+    },
+    {
+      "name": "CLI dispatcher",
+      "type": "funzionalità",
+      "inside": "Gaphor",
+      "on": ["Desktop computer"],
+      "members": [
+        "gaphor/__main__.py",
+        "gaphor/main.py",
+        "gaphor/plugins/__init__.py",
+        "gaphor/entrypoint.py",
+        "gaphor/windowsshim.py",
+        "gaphor/i18n.py",
+        "gaphor/babel.py",
+        "gaphor/ui/installschemas/__init__.py"
+      ],
+      "what": "Entry point `gaphor` that configures logging and locale, mounts user plugins from GAPHOR_PLUGIN_PATH or ~/.local/gaphor/plugins-2, discovers gaphor.argparsers subcommands (gui, self-test, exec, export, html-report, install-schemas), and dispatches to the chosen command or optional cProfile profiler.",
+      "proof": [
+        {"at": "gaphor/main.py:12", "has": "def main(argv=None) -> int:"},
+        {"at": "gaphor/main.py:22", "has": "commands: dict[str, argparse.ArgumentParser] = initialize(\"gaphor.argparsers\")"}
+      ]
+    },
+    {
+      "name": "Desktop application",
+      "type": "applicazione",
+      "inside": "Gaphor",
+      "on": ["Desktop computer"],
+      "members": [
+        "gaphor/application.py",
+        "gaphor/abc.py",
+        "gaphor/action.py",
+        "gaphor/asyncio.py",
+        "gaphor/event.py",
+        "gaphor/transaction.py",
+        "gaphor/ui/__init__.py",
+        "gaphor/ui/abc.py",
+        "gaphor/ui/actiongroup.py",
+        "gaphor/ui/appfilemanager.py",
+        "gaphor/ui/clipboard.py",
+        "gaphor/ui/csscompletion.py",
+        "gaphor/ui/diagramalign.py",
+        "gaphor/ui/diagrampage.py",
+        "gaphor/ui/diagrampage.ui",
+        "gaphor/ui/diagrams.py",
+        "gaphor/ui/diagrams.ui",
+        "gaphor/ui/diagramview.py",
+        "gaphor/ui/elementeditor.py",
+        "gaphor/ui/elementeditor.ui",
+        "gaphor/ui/errordialog.py",
+        "gaphor/ui/event.py",
+        "gaphor/ui/filedialog.py",
+        "gaphor/ui/filemanager.py",
+        "gaphor/ui/greeter.py",
+        "gaphor/ui/greeter.ui",
+        "gaphor/ui/help",
+        "gaphor/ui/icons",
+        "gaphor/ui/language-specs",
+        "gaphor/ui/mainwindow.py",
+        "gaphor/ui/mainwindow.ui",
+        "gaphor/ui/menubar.ui",
+        "gaphor/ui/menufragment.py",
+        "gaphor/ui/modelbrowser.py",
+        "gaphor/ui/modelchanged.py",
+        "gaphor/ui/modelchanged.ui",
+        "gaphor/ui/modelmerge",
+        "gaphor/ui/notification.py",
+        "gaphor/ui/recentfiles.py",
+        "gaphor/ui/selftest.py",
+        "gaphor/ui/statuswindow.py",
+        "gaphor/ui/styling.py",
+        "gaphor/ui/styling.css",
+        "gaphor/ui/styling-macos.css",
+        "gaphor/ui/styling-windows.css",
+        "gaphor/ui/textfield.py",
+        "gaphor/ui/toolbox.py",
+        "gaphor/ui/treesearch.py",
+        "gaphor/ui/uipreview.py",
+        "gaphor/ui/undoactions.py",
+        "data/org.gaphor.Gaphor.desktop",
+        "data/org.gaphor.Gaphor.service",
+        "data/org.gaphor.Gaphor.xml",
+        "data/org.gaphor.Gaphor.appdata.xml"
+      ],
+      "what": "Adw.Application (org.gaphor.Gaphor) hosting multiple modeling sessions, each with its own MainWindow, ModelBrowser, Toolbox, Diagrams, ElementEditor, ModelMerge, FileManager, UndoActions and plugin UI components.",
+      "proof": [
+        {"at": "gaphor/ui/__init__.py:178", "has": "class UIApplication(Adw.Application):"},
+        {"at": "gaphor/application.py:46", "has": "class Application(Service, ActionProvider):"}
+      ]
+    },
+    {
+      "name": "Greeter window",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": [
+        "gaphor/ui/greeter.py",
+        "gaphor/ui/greeter.ui",
+        "gaphor/templates"
+      ],
+      "what": "Startup AdwApplicationWindow listing recent Gaphor models from Gtk.RecentManager, blank/UML/SysML/RAAML/C4 templates and built-in example models.",
+      "proof": [
+        {"at": "gaphor/ui/greeter.ui:36", "has": "<object class=\"AdwApplicationWindow\" id=\"greeter\">"},
+        {"at": "gaphor/ui/greeter.py:101", "has": "class Greeter(Service, ActionProvider):"}
+      ]
+    },
+    {
+      "name": "Main modeling window",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": [
+        "gaphor/ui/mainwindow.py",
+        "gaphor/ui/mainwindow.ui",
+        "gaphor/ui/menubar.ui",
+        "gaphor/ui/modelbrowser.py",
+        "gaphor/ui/toolbox.py",
+        "gaphor/ui/diagrams.py",
+        "gaphor/ui/diagrams.ui",
+        "gaphor/ui/diagrampage.py",
+        "gaphor/ui/diagrampage.ui",
+        "gaphor/ui/diagramview.py",
+        "gaphor/ui/diagramalign.py",
+        "gaphor/ui/elementeditor.py",
+        "gaphor/ui/elementeditor.ui",
+        "gaphor/ui/modelchanged.py",
+        "gaphor/ui/modelchanged.ui",
+        "gaphor/ui/clipboard.py",
+        "gaphor/ui/filemanager.py",
+        "gaphor/ui/appfilemanager.py",
+        "gaphor/ui/recentfiles.py",
+        "gaphor/ui/undoactions.py",
+        "gaphor/ui/notification.py",
+        "gaphor/ui/statuswindow.py",
+        "gaphor/ui/errordialog.py",
+        "gaphor/ui/filedialog.py",
+        "gaphor/ui/menufragment.py",
+        "gaphor/diagram/styleeditor.py",
+        "gaphor/diagram/styleeditor.ui"
+      ],
+      "what": "Primary AdwApplicationWindow for one open model: model browser tree, modeling-language selector, diagram toolbox, tabbed Gaphas diagram canvas, property/CSS style editor sidebar, external file-change banner and merge editor tab.",
+      "proof": [
+        {"at": "gaphor/ui/mainwindow.ui:14", "has": "<object class=\"AdwApplicationWindow\" id=\"main-window\">"},
+        {"at": "gaphor/ui/mainwindow.py:53", "has": "class MainWindow(Service, ActionProvider):"}
+      ]
+    },
+    {
+      "name": "Preferences and help dialogs",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": [
+        "gaphor/ui/help/__init__.py",
+        "gaphor/ui/help/preferences.ui",
+        "gaphor/ui/help/about.ui",
+        "gaphor/ui/help/shortcuts.ui",
+        "gaphor/ui/help/debuginfo.py"
+      ],
+      "what": "Preferences dialog (theme variant, English locale override, auto-reset tool, remove unused elements), Keyboard Shortcuts dialog, About dialog with debug info and F1 online documentation launcher.",
+      "proof": [
+        {"at": "gaphor/ui/help/preferences.ui:5", "has": "<object class=\"AdwPreferencesDialog\" id=\"preferences\">"},
+        {"at": "gaphor/ui/help/__init__.py:24", "has": "class HelpService(Service, ActionProvider):"}
+      ]
+    },
+    {
+      "name": "Model merge editor",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": [
+        "gaphor/ui/modelmerge/editor.py",
+        "gaphor/ui/modelmerge/organize.py",
+        "gaphor/ui/modelmerge/change.ui",
+        "gaphor/core/changeset"
+      ],
+      "what": "Three-way model diff and conflict resolution panel inside the editor sidebar that compares ancestor, current and incoming .gaphor versions extracted from Git and lets the user apply pending changes.",
+      "proof": [
+        {"at": "gaphor/ui/elementeditor.ui:284", "has": "<object class=\"AdwViewStackPage\" id=\"modelmerge-page\">"},
+        {"at": "gaphor/ui/modelmerge/editor.py:18", "has": "class ModelMerge:"}
+      ]
+    },
+    {
+      "name": "Self-test runner",
+      "type": "funzionalità",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": [
+        "gaphor/ui/selftest.py"
+      ],
+      "what": "Built-in launch service invoked by `gaphor self-test` that logs GTK/Adwaita/GtkSourceView/Cairo/Pango versions, checks GSettings schemas, opens a UML template session and runs auto-layout before exiting.",
+      "proof": [
+        {"at": "gaphor/ui/selftest.py:59", "has": "class SelfTest(Service):"},
+        {"at": "gaphor/ui/selftest.py:70", "has": "def init(self, gtk_app):"}
+      ]
+    },
+    {
+      "name": "Modeling engine and languages",
+      "type": "funzionalità",
+      "inside": "Gaphor",
+      "members": [
+        "gaphor/core",
+        "gaphor/diagram",
+        "gaphor/services",
+        "gaphor/UML",
+        "gaphor/SysML",
+        "gaphor/RAAML",
+        "gaphor/C4Model",
+        "gaphor/diagram.css"
+      ],
+      "what": "In-memory ElementFactory, EventManager, ComponentRegistry, UndoManager, Properties, CSS diagram styling compiler, Gaphas diagram presentations/tools and the pluggable Core, General, UML, SysML, RAAML and C4Model modeling languages.",
+      "proof": [
+        {"at": "gaphor/core/modeling/elementfactory.py:52", "has": "class ElementFactory(Service):"},
+        {"at": "gaphor/services/modelinglanguage.py:15", "has": "class ModelingLanguageService(Service, ActionProvider, ModelingLanguage):"}
+      ]
+    },
+    {
+      "name": "Model storage and recovery",
+      "type": "funzionalità",
+      "inside": "Gaphor",
+      "members": [
+        "gaphor/storage"
+      ],
+      "what": "Incremental XML reader/writer (.gaphor format v4) with schema upgrade steps, Git index conflict splitter via Dulwich and per-session transaction recovery log replayed after crashes.",
+      "proof": [
+        {"at": "gaphor/storage/load.py:204", "has": "def load_generator("},
+        {"at": "gaphor/storage/save.py:31", "has": "def save_generator("},
+        {"at": "gaphor/storage/recovery.py:78", "has": "class Recovery(Service):"}
+      ]
+    },
+    {
+      "name": "Built-in plugins and extensions",
+      "type": "funzionalità",
+      "inside": "Gaphor",
+      "members": [
+        "gaphor/plugins/autolayout",
+        "gaphor/plugins/console",
+        "gaphor/plugins/diagramexport",
+        "gaphor/plugins/htmlreport",
+        "gaphor/extensions"
+      ],
+      "what": "Standard plugins registered via entry points plus library extensions: Graphviz auto-layout (pydot), interactive Python console, SVG/PNG/PDF/EPS diagram export (GUI and CLI), interactive HTML report generator (GUI and CLI), Sphinx `.. diagram::` directive and IPython/Jupyter display helpers.",
+      "proof": [
+        {"at": "gaphor/plugins/autolayout/pydot.py:36", "has": "class AutoLayoutService(Service, ActionProvider):"},
+        {"at": "gaphor/plugins/diagramexport/export.py:22", "has": "class DiagramExport(Service, ActionProvider):"},
+        {"at": "gaphor/plugins/htmlreport/report.py:12", "has": "class HtmlReportExport(Service, ActionProvider):"},
+        {"at": "gaphor/plugins/console/consolewindow.py:15", "has": "class ConsoleWindow(UIComponent, ActionProvider):"},
+        {"at": "gaphor/extensions/sphinx.py:25", "has": "def setup(app: sphinx.application.Sphinx) -> dict[str, object]:"}
+      ]
+    },
+    {
+      "name": "Settings and local data stores",
+      "type": "database",
+      "inside": "Gaphor",
+      "on": ["Desktop computer"],
+      "members": [
+        "gaphor/settings.py",
+        "gaphor/ui/installschemas/org.gaphor.Gaphor.gschema.xml",
+        "store:gsettings/org.gaphor.Gaphor",
+        "store:files/gaphor-models",
+        "store:files/session-properties",
+        "store:files/recovery-logs",
+        "store:files/user-plugins",
+        "store:files/console-init",
+        "store:files/exported-artifacts"
+      ],
+      "what": "Local persistence across GSettings (org.gaphor.Gaphor preferences), .gaphor XML model files, per-model cached UI properties, crash-recovery event logs, user plugin directories, console.py init script and exported diagram/HTML artifacts.",
+      "proof": [
+        {"at": "gaphor/ui/installschemas/org.gaphor.Gaphor.gschema.xml:8", "has": "<schema id=\"org.gaphor.Gaphor\" path=\"/org/gaphor/gaphor/\">"},
+        {"at": "gaphor/settings.py:62", "has": "Gio.Settings.new(APPLICATION_ID)"}
+      ]
+    },
+    {
+      "name": "GSettings preferences",
+      "type": "entità",
+      "inside": "Settings and local data stores",
+      "on": ["Settings and local data stores"],
+      "members": ["store:gsettings/org.gaphor.Gaphor"],
+      "what": "GSettings schema org.gaphor.Gaphor storing style-variant, use-english, reset-tool-after-create and remove-unused-elements.",
+      "proof": [
+        {"at": "gaphor/ui/installschemas/org.gaphor.Gaphor.gschema.xml:9", "has": "<key name=\"style-variant\" enum=\"org.gaphor.Gaphor.StyleVariant\">"},
+        {"at": "gaphor/settings.py:51", "has": "_required_keys = ["}
+      ]
+    },
+    {
+      "name": "Model files",
+      "type": "entità",
+      "inside": "Settings and local data stores",
+      "on": ["Settings and local data stores"],
+      "members": ["store:files/gaphor-models"],
+      "what": "User .gaphor XML files (MIME application/x-gaphor, format version 4) read, monitored for external modifications and saved by FileManager and CLI exporters.",
+      "proof": [
+        {"at": "gaphor/storage/save.py:14", "has": "FILE_FORMAT_VERSION = \"4\""},
+        {"at": "data/org.gaphor.Gaphor.xml:5", "has": "<glob pattern=\"*.gaphor\" weight=\"5\"/>"}
+      ]
+    },
+    {
+      "name": "Session cache and recovery logs",
+      "type": "entità",
+      "inside": "Settings and local data stores",
+      "on": ["Settings and local data stores"],
+      "members": ["store:files/session-properties", "store:files/recovery-logs"],
+      "what": "Per-model UI state files (blake2b hash under user cache dir) and *.recovery transaction event logs under user cache dir/sessions.",
+      "proof": [
+        {"at": "gaphor/services/properties.py:21", "has": "return settings.get_cache_dir() / settings.file_hash(filename)"},
+        {"at": "gaphor/storage/recovery.py:45", "has": "d = settings.get_cache_dir() / \"sessions\""}
+      ]
+    },
+    {
+      "name": "Exported diagrams and reports",
+      "type": "entità",
+      "inside": "Settings and local data stores",
+      "on": ["Settings and local data stores"],
+      "members": ["store:files/exported-artifacts"],
+      "what": "Rendered SVG, PNG, PDF, EPS diagram files and self-contained HTML report bundles (index.html + diagrams/*.svg) written to disk.",
+      "proof": [
+        {"at": "gaphor/diagram/export.py:132", "has": "def save_svg(filename, diagram):"},
+        {"at": "gaphor/plugins/htmlreport/generator.py:55", "has": "(output_dir / \"index.html\").write_text(html, encoding=\"utf-8\")"}
+      ]
+    },
+    {
+      "name": "User plugins and console script",
+      "type": "entità",
+      "inside": "Settings and local data stores",
+      "on": ["Settings and local data stores"],
+      "members": ["store:files/user-plugins", "store:files/console-init"],
+      "what": "Pure-Python plugins loaded from GAPHOR_PLUGIN_PATH or ~/.local/gaphor/plugins-2 and the optional user startup script config_dir/console.py.",
+      "proof": [
+        {"at": "gaphor/plugins/__init__.py:35", "has": "return pathlib.Path.home() / \".local\" / \"gaphor\" / f\"plugins-{PLUGIN_VERSION}\""},
+        {"at": "gaphor/plugins/console/consolewindow.py:28", "has": "console_py = settings.get_config_dir() / \"console.py\""}
+      ]
+    },
+    {
+      "name": "Metamodel code generator and translations",
+      "type": "altro",
+      "inside": "Gaphor",
+      "members": [
+        "gaphor/codegen",
+        "models",
+        "po",
+        "scripts/build_babel.py",
+        "scripts/check_babel.py",
+        "scripts/update_appdata.py"
+      ],
+      "what": "Code generator that turns models/*.gaphor and *.override into Python metamodel modules (coremodel.py, uml.py, sysml.py, raaml.py, c4model.py), plus Babel/Weblate translation and AppStream changelog tooling.",
+      "proof": [
+        {"at": "gaphor/codegen/coder.py:74", "has": "def main("},
+        {"at": "scripts/build_babel.py:52", "has": "def compile_mo_all():"}
+      ]
+    },
+    {
+      "name": "Packaging and CI",
+      "type": "altro",
+      "inside": "Gaphor",
+      "members": [
+        "_packaging",
+        "org.gaphor.Gaphor.json",
+        "scripts/build_win_installer.py",
+        ".github",
+        ".devcontainer",
+        ".readthedocs.yaml",
+        ".pre-commit-config.yaml",
+        "pyproject.toml",
+        "poetry.lock",
+        "test-plugin"
+      ],
+      "what": "Poetry 2 packaging, PyInstaller spec and runtime hooks, macOS DMG and code signing/notarization, Windows NSIS/7-Zip installers and SignPath signing, Flatpak manifest, Read the Docs Sphinx config and GitHub Actions workflows.",
+      "proof": [
+        {"at": ".github/workflows/full-build.yml:1", "has": "name: Full Build"},
+        {"at": "_packaging/gaphor.spec:38", "has": "a = Analysis("},
+        {"at": "org.gaphor.Gaphor.json:2", "has": "\"app-id\": \"org.gaphor.Gaphor.Devel\","}
+      ]
+    },
+    {
+      "name": "Modeler",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["gaphor/ui/greeter.ui:36", "gaphor/ui/mainwindow.ui:14", "gaphor/main.py:12"],
+      "what": "Engineer or architect creating, editing, merging and exporting UML, SysML, RAAML and C4 models via the desktop UI or CLI.",
+      "proof": [
+        {"at": "gaphor/ui/mainwindow.ui:14", "has": "<object class=\"AdwApplicationWindow\" id=\"main-window\">"}
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [".github/workflows/full-build.yml:6", "CONTRIBUTING.md:81"],
+      "what": "Contributor or maintainer running tests, regenerating metamodels/translations, building packages and publishing releases.",
+      "proof": [
+        {"at": ".github/workflows/full-build.yml:7", "has": "push:"}
+      ]
+    },
+    {
+      "name": "Desktop computer",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["data/org.gaphor.Gaphor.desktop:1", "org.gaphor.Gaphor.json:24", "_packaging/gaphor.spec:123"],
+      "what": "Linux (Wayland/X11, GNOME/Flatpak), macOS or Windows workstation providing GTK 4 display, file dialogs, clipboard, recent-files list and desktop URI launchers.",
+      "proof": [
+        {"at": "data/org.gaphor.Gaphor.desktop:1", "has": "[Desktop Entry]"},
+        {"at": "org.gaphor.Gaphor.json:24", "has": "\"--socket=wayland\","}
+      ]
+    },
+    {
+      "name": "Graphviz dot",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "graph layout engine used by the Auto Layout plugin",
+      "mode": "subprocess invocation of the `dot` executable via pydot (or bundled dot in PyInstaller)",
+      "evidence": ["gaphor/plugins/autolayout/pydot.py:32", "gaphor/plugins/autolayout/pydot.py:99", "_packaging/pydot_patch.py:57"],
+      "what": "External Graphviz `dot` binary invoked by pydot to compute diagram node and edge layout coordinates.",
+      "proof": [
+        {"at": "gaphor/plugins/autolayout/pydot.py:99", "has": "rendered_string = graph.create(prog=DOT, format=\"dot\", encoding=\"utf-8\").decode("}
+      ]
+    },
+    {
+      "name": "System clipboard",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "copies diagram selections as internal CopyBuffer plus SVG and PNG images",
+      "mode": "Gdk.Display.get_default().get_clipboard() content provider API",
+      "evidence": ["gaphor/ui/clipboard.py:35", "gaphor/ui/clipboard.py:72", "gaphor/ui/clipboard.py:91"],
+      "what": "Operating system clipboard accessed through GDK 4 to store and retrieve diagram items and rendered SVG/PNG bytes.",
+      "proof": [
+        {"at": "gaphor/ui/clipboard.py:72", "has": "self.clipboard.set_content("}
+      ]
+    },
+    {
+      "name": "Default desktop programs",
+      "type": "applicazione",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "opens online documentation URLs and exported diagram files/folders",
+      "mode": "Gio.AppInfo.launch_default_for_uri",
+      "evidence": ["gaphor/ui/help/__init__.py:49", "gaphor/plugins/diagramexport/export.py:221"],
+      "what": "User's default web browser or file viewer launched via GIO when clicking Help documentation or the Open action on an export notification.",
+      "proof": [
+        {"at": "gaphor/ui/help/__init__.py:49", "has": "Gio.AppInfo.launch_default_for_uri(\"https://docs.gaphor.org\")"},
+        {"at": "gaphor/plugins/diagramexport/export.py:221", "has": "Gio.AppInfo.launch_default_for_uri(uri)"}
+      ]
+    },
+    {
+      "name": "glib-compile-schemas",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "compiles org.gaphor.Gaphor.gschema.xml into gschemas.compiled",
+      "mode": "subprocess invocation from `gaphor install-schemas`",
+      "evidence": ["gaphor/ui/installschemas/__init__.py:48"],
+      "what": "GLib schema compiler executable invoked by `gaphor install-schemas` after copying the XML schema into the user or Flatpak schemas directory.",
+      "proof": [
+        {"at": "gaphor/ui/installschemas/__init__.py:48", "has": "subprocess.run([args.glib_compile_schemas, str(schemas_dir)], check=True)"}
+      ]
+    },
+    {
+      "name": "Local Git repository",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": ["gaphor/storage/mergeconflict.py:20", "gaphor/storage/mergeconflict.py:25"],
+      "what": "Git repository index enclosing a conflicted .gaphor model file, inspected through Dulwich to extract ancestor, current (ours) and incoming (theirs) blobs.",
+      "proof": [
+        {"at": "gaphor/storage/mergeconflict.py:20", "has": "repo = Repo.discover(filename)"}
+      ]
+    },
+    {
+      "name": "Hosted Weblate",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "translation platform whose REST API supplies mature locale percentages",
+      "mode": "HTTPS GET to hosted.weblate.org/api/components/gaphor/gaphor/translations/",
+      "evidence": ["scripts/build_babel.py:15", "scripts/build_babel.py:67", ".github/workflows/release-mature-locales-updater.yml:1"],
+      "what": "Weblate translation service queried by scripts/build_babel.py to refresh po/release_mature_locales.json.",
+      "proof": [
+        {"at": "scripts/build_babel.py:15", "has": "\"https://hosted.weblate.org/api/components/gaphor/gaphor/translations/\""}
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI/CD orchestration for lint, Linux/macOS/Windows builds, Flatpak, Hypothesis, CodeQL, Scorecard and releases",
+      "mode": "workflow YAML files under .github/workflows/",
+      "evidence": [".github/workflows/full-build.yml:1", ".github/workflows/hypothesis-test.yml:1"],
+      "what": "Runs linting, multi-platform test suites, PyInstaller/DMG/NSIS/Flatpak builds, security scans and release publications.",
+      "proof": [
+        {"at": ".github/workflows/full-build.yml:1", "has": "name: Full Build"}
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "source host, release asset store, gvsbuild download host, PR automation and cross-repo dispatches",
+      "mode": "HTTPS git, GitHub CLI `gh release download`/`upload`, GitHub App tokens and repository-dispatch",
+      "evidence": [".github/workflows/full-build.yml:328", ".github/workflows/full-build.yml:484", ".github/actions/macos_dmg/action.yml:137"],
+      "what": "Hosts gaphor/gaphor, wingtk/gvsbuild release zips, release artifacts, gaphor.github.io and flathub/org.gaphor.Gaphor dispatch targets.",
+      "proof": [
+        {"at": ".github/workflows/full-build.yml:328", "has": "gh release download --repo wingtk/gvsbuild"},
+        {"at": ".github/workflows/full-build.yml:484", "has": "uses: peter-evans/repository-dispatch@"}
+      ]
+    },
+    {
+      "name": "GitHub CodeQL",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.codeql",
+      "family": "provider",
+      "role": "static security analysis and SARIF upload for Python and GitHub Actions",
+      "mode": "github/codeql-action in CI",
+      "evidence": [".github/workflows/codeql-analysis.yml:67", ".github/workflows/scorecard.yml:70"],
+      "what": "Runs CodeQL static analysis on Python and Actions and ingests Scorecard SARIF reports.",
+      "proof": [
+        {"at": ".github/workflows/codeql-analysis.yml:67", "has": "uses: github/codeql-action/init@"}
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "pypi",
+      "family": "provider",
+      "role": "Python package index for dependency installation and trusted release publication",
+      "mode": "Poetry/pip downloads and pypa/gh-action-pypi-publish OIDC trusted publishing",
+      "evidence": [".github/workflows/full-build.yml:438", "org.gaphor.Gaphor.json:49"],
+      "what": "Provides Python packages to Poetry, pip and Flatpak builds, and receives sdist/wheel uploads on GitHub release.",
+      "proof": [
+        {"at": ".github/workflows/full-build.yml:438", "has": "uses: pypa/gh-action-pypi-publish@"}
+      ]
+    },
+    {
+      "name": "Qlty",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "code coverage reporting",
+      "mode": "qltysh/qlty-action/coverage upload of coverage.lcov",
+      "evidence": [".github/workflows/full-build.yml:138"],
+      "what": "Receives LCOV coverage reports from the Linux wheel CI job.",
+      "proof": [
+        {"at": ".github/workflows/full-build.yml:138", "has": "uses: qltysh/qlty-action/coverage@"}
+      ]
+    },
+    {
+      "name": "VirusTotal",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "virustotal",
+      "family": "provider",
+      "role": "malware scan of the Windows installer",
+      "mode": "crazy-max/ghaction-virustotal API upload",
+      "evidence": [".github/workflows/full-build.yml:405"],
+      "what": "Scans the built Windows installer executable and updates the GitHub release body.",
+      "proof": [
+        {"at": ".github/workflows/full-build.yml:405", "has": "uses: crazy-max/ghaction-virustotal@"}
+      ]
+    },
+    {
+      "name": "SignPath",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Windows Authenticode signing of installer and portable executables",
+      "mode": "signpath/github-action-submit-signing-request API",
+      "evidence": [".github/actions/windows_executables/action.yml:51"],
+      "what": "Signs Windows release and test executables built by the Windows CI job.",
+      "proof": [
+        {"at": ".github/actions/windows_executables/action.yml:51", "has": "uses: signpath/github-action-submit-signing-request@"}
+      ]
+    },
+    {
+      "name": "Apple notarization service",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "apple",
+      "family": "provider",
+      "role": "macOS app bundle and DMG notarization and ticket stapling",
+      "mode": "xcrun notarytool submit and xcrun stapler staple",
+      "evidence": [".github/actions/macos_dmg/action.yml:78", ".github/actions/macos_dmg/action.yml:91"],
+      "what": "Notarizes Gaphor.app and the release DMG on mainline macOS builds.",
+      "proof": [
+        {"at": ".github/actions/macos_dmg/action.yml:91", "has": "xcrun notarytool submit \"notarization.zip\""}
+      ]
+    },
+    {
+      "name": "Read The Docs",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "readthedocs",
+      "family": "provider",
+      "role": "builds and hosts Sphinx documentation at docs.gaphor.org",
+      "mode": ".readthedocs.yaml v2 build specification",
+      "evidence": [".readthedocs.yaml:1", "docs/conf.py:235"],
+      "what": "Builds HTML, htmlzip and epub Sphinx docs with PyGObject/Pango/Graphviz apt packages.",
+      "proof": [
+        {"at": ".readthedocs.yaml:25", "has": "configuration: docs/conf.py"}
+      ]
+    },
+    {
+      "name": "Flathub",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "Linux Flatpak distribution triggered on release",
+      "mode": "repository_dispatch event to flathub/org.gaphor.Gaphor",
+      "evidence": [".github/workflows/full-build.yml:508", "docs/linux.md:127"],
+      "what": "Receives a version-update dispatch after PyPI publication to update the Flathub Flatpak.",
+      "proof": [
+        {"at": ".github/workflows/full-build.yml:508", "has": "repository: flathub/org.gaphor.Gaphor"}
+      ]
+    },
+    {
+      "name": "WinGet repository",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "Windows package manager manifest submission on release",
+      "mode": "wingetcreate.exe update --submit with WINGET_PAT",
+      "evidence": [".github/workflows/full-build.yml:459"],
+      "what": "Receives updated Gaphor.Gaphor installer manifests on GitHub release.",
+      "proof": [
+        {"at": ".github/workflows/full-build.yml:459", "has": ".\\wingetcreate.exe update Gaphor.Gaphor"}
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "supplies fedora:43 and fedora:39 CI runner container images",
+      "mode": "container image pull by GitHub Actions",
+      "evidence": [".github/workflows/full-build.yml:83", ".github/workflows/hypothesis-test.yml:17"],
+      "what": "Container image registry serving the unqualified fedora:43 and fedora:39 images.",
+      "proof": [
+        {"at": ".github/workflows/full-build.yml:83", "has": "container: fedora:43"}
+      ]
+    },
+    {
+      "name": "GitHub Container Registry (GHCR)",
+      "type": "altro",
+      "position": "external",
+      "family": "provider",
+      "role": "supplies the GNOME Flatpak builder container image",
+      "mode": "container image pull from ghcr.io",
+      "evidence": [".github/workflows/full-build.yml:160"],
+      "what": "Hosts ghcr.io/flathub-infra/flatpak-github-actions:gnome-50 used by the Devel Flatpak CI job.",
+      "proof": [
+        {"at": ".github/workflows/full-build.yml:160", "has": "image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50"}
+      ]
+    },
+    {
+      "name": "Microsoft Artifact Registry (MCR)",
+      "type": "altro",
+      "position": "external",
+      "family": "provider",
+      "role": "supplies the VS Code devcontainer base Debian image",
+      "mode": "Docker FROM pull from mcr.microsoft.com",
+      "evidence": [".devcontainer/Dockerfile:1"],
+      "what": "Hosts mcr.microsoft.com/vscode/devcontainers/base:debian used by .devcontainer/Dockerfile.",
+      "proof": [
+        {"at": ".devcontainer/Dockerfile:1", "has": "FROM mcr.microsoft.com/vscode/devcontainers/base:debian"}
+      ]
+    },
+    {
+      "name": "OpenSSF Scorecard",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "supply-chain security posture assessment",
+      "mode": "ossf/scorecard-action in CI",
+      "evidence": [".github/workflows/scorecard.yml:55"],
+      "what": "Evaluates repository security practices and publishes results alongside SARIF upload.",
+      "proof": [
+        {"at": ".github/workflows/scorecard.yml:55", "has": "uses: ossf/scorecard-action@"}
+      ]
+    },
+    {
+      "name": "Utterances",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "GitHub-backed comments widget on rendered documentation pages",
+      "mode": "client-side script loaded from https://utteranc.es/client.js",
+      "evidence": ["docs/_static/js/utterances.js:4"],
+      "what": "Injected into Sphinx HTML pages to attach comments stored in gaphor/gaphor-utterances.",
+      "proof": [
+        {"at": "docs/_static/js/utterances.js:4", "has": "script.src = \"https://utteranc.es/client.js\";"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Application startup and template session",
+      "area": "funzioni principali",
+      "types": ["funzionale", "operativo"],
+      "nodes": [
+        "Modeler",
+        "CLI dispatcher",
+        "User plugins and console script",
+        "GSettings preferences",
+        "Desktop application",
+        "Session cache and recovery logs",
+        "Greeter window",
+        "Main modeling window",
+        "Modeling engine and languages",
+        "Model storage and recovery"
+      ],
+      "entries": [
+        {"node": "CLI dispatcher", "kind": "comando", "what": "launching `gaphor` with no subcommand (defaults to `gui`)"}
+      ],
+      "effects": [
+        {"node": "Main modeling window", "kind": "shown value", "what": "an open modeling session loaded from a chosen template or recovered crash log"}
+      ],
+      "arrows": [
+        {"id": "launch", "from": "Modeler", "to": "CLI dispatcher", "data": "gaphor invocation", "kind": "attiva", "cite": "gaphor/main.py:12", "has": "def main(argv=None) -> int:", "next": [
+          {"to": "read-locale-pref", "cite": "gaphor/main.py:16", "has": "i18n_config()"},
+          {"to": "mount-plugins", "cite": "gaphor/main.py:21", "has": "with enable_plugins(default_plugin_path()):"}
+        ]},
+        {"id": "read-locale-pref", "from": "GSettings preferences", "to": "CLI dispatcher", "data": "use-english preference", "kind": "legge", "cite": "gaphor/main.py:184", "has": "if settings.use_english:", "next": []},
+        {"id": "mount-plugins", "from": "User plugins and console script", "to": "CLI dispatcher", "data": "user plugin distributions on sys.meta_path", "kind": "legge", "cite": "gaphor/plugins/__init__.py:41", "has": "sys.meta_path.append(path_finder)", "next": [
+          {"to": "start-gui", "cite": "gaphor/main.py:120", "has": "return gaphor.ui.run(run_argv, recover=True)"}
+        ]},
+        {"id": "start-gui", "from": "CLI dispatcher", "to": "Desktop application", "data": "GTK argv and recovery flag", "kind": "chiama", "cite": "gaphor/main.py:120", "has": "return gaphor.ui.run(run_argv, recover=True)", "next": [
+          {"to": "check-recovery", "cite": "gaphor/ui/__init__.py:104", "has": "recover_sessions(application)"},
+          {"to": "open-greeter", "when": "no files passed and no recovered sessions open", "cite": "gaphor/ui/__init__.py:112", "has": "if not application.sessions:"}
+        ]},
+        {"id": "check-recovery", "from": "Session cache and recovery logs", "to": "Desktop application", "data": "existing *.recovery session headers", "kind": "legge", "cite": "gaphor/storage/recovery.py:55", "has": "for session_file in sessions_dir().glob(\"*.recovery\"):", "next": []},
+        {"id": "open-greeter", "from": "Desktop application", "to": "Greeter window", "data": "activate greeter window", "kind": "chiama", "cite": "gaphor/ui/__init__.py:113", "has": "application.get_service(launch_service).open()", "next": [
+          {"to": "pick-template", "cite": "gaphor/ui/greeter.py:191", "has": "row.connect(\"activated\", self._on_template_activated)"}
+        ]},
+        {"id": "pick-template", "from": "Modeler", "to": "Greeter window", "data": "selected template (Generic, UML, SysML, RAAML, C4)", "kind": "attiva", "cite": "gaphor/ui/greeter.py:207", "has": "def _on_template_activated(self, child):", "next": [
+          {"to": "spawn-session", "cite": "gaphor/ui/greeter.py:210", "has": "session = self.application.new_session(template=filename)"}
+        ]},
+        {"id": "spawn-session", "from": "Greeter window", "to": "Desktop application", "data": "template file path", "kind": "chiama", "cite": "gaphor/ui/greeter.py:210", "has": "session = self.application.new_session(template=filename)", "next": [
+          {"to": "open-main-window", "cite": "gaphor/ui/__init__.py:76", "has": "main_window.open(gtk_app)"},
+          {"to": "load-template", "cite": "gaphor/ui/filemanager.py:338", "has": "self.load_template(event.template)"}
+        ]},
+        {"id": "open-main-window", "from": "Desktop application", "to": "Main modeling window", "data": "SessionCreated opens main window", "kind": "attiva", "cite": "gaphor/ui/__init__.py:76", "has": "main_window.open(gtk_app)", "next": []},
+        {"id": "load-template", "from": "Main modeling window", "to": "Model storage and recovery", "data": "translated template stream", "kind": "chiama", "cite": "gaphor/ui/filemanager.py:98", "has": "storage.load(translated_model, self.element_factory, self.modeling_language)", "next": [
+          {"to": "populate-factory", "cite": "gaphor/storage/load.py:235", "has": "for percentage in load_elements_generator("}
+        ]},
+        {"id": "populate-factory", "from": "Model storage and recovery", "to": "Modeling engine and languages", "data": "parsed model elements and diagrams", "kind": "scrive", "cite": "gaphor/storage/load.py:234", "has": "element_factory.flush()", "next": []}
+      ]
+    },
+    {
+      "name": "Model editing, save and crash recovery",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "Modeler",
+        "Main modeling window",
+        "Modeling engine and languages",
+        "Model storage and recovery",
+        "Session cache and recovery logs",
+        "Model files"
+      ],
+      "entries": [
+        {"node": "Main modeling window", "kind": "controllo dell'interfaccia", "what": "placing or editing an element on a diagram or triggering file-save (<Primary>s)"}
+      ],
+      "effects": [
+        {"node": "Model files", "kind": "persisted state", "what": "serialized .gaphor XML model written to disk"},
+        {"node": "Session cache and recovery logs", "kind": "persisted state", "what": "transaction journal written on commit and cleared on save"}
+      ],
+      "arrows": [
+        {"id": "place-item", "from": "Modeler", "to": "Main modeling window", "data": "toolbox drag onto diagram canvas", "kind": "attiva", "cite": "gaphor/diagram/tools/placement.py:36", "has": "def on_drag_begin(gesture, start_x, start_y, placement_state: PlacementState):", "next": [
+          {"to": "create-element", "cite": "gaphor/diagram/tools/placement.py:40", "has": "item = create_item("}
+        ]},
+        {"id": "create-element", "from": "Main modeling window", "to": "Modeling engine and languages", "data": "new element and presentation inside a Transaction", "kind": "chiama", "cite": "gaphor/core/modeling/elementfactory.py:79", "has": "def create(self, type: type[T]) -> T:", "next": [
+          {"to": "record-recovery", "cite": "gaphor/storage/recovery.py:110", "has": "def on_transaction_commit(self, event: TransactionCommit):"}
+        ]},
+        {"id": "record-recovery", "from": "Modeling engine and languages", "to": "Model storage and recovery", "data": "TransactionCommit with recorded element events", "kind": "attiva", "cite": "gaphor/storage/recovery.py:110", "has": "def on_transaction_commit(self, event: TransactionCommit):", "next": [
+          {"to": "write-recovery-log", "cite": "gaphor/storage/recovery.py:116", "has": "self.event_log.write(self.recorder.events)"}
+        ]},
+        {"id": "write-recovery-log", "from": "Model storage and recovery", "to": "Session cache and recovery logs", "data": "serialized recovery event lines", "kind": "scrive", "cite": "gaphor/storage/recovery.py:225", "has": "f.write(repr(event))", "next": [
+          {"to": "save-action", "cite": "gaphor/ui/filemanager.py:305", "has": "@action(name=\"file-save\", shortcut=\"<Primary>s\")"}
+        ]},
+        {"id": "save-action", "from": "Modeler", "to": "Main modeling window", "data": "Save command", "kind": "attiva", "cite": "gaphor/ui/filemanager.py:306", "has": "async def action_save(self):", "next": [
+          {"to": "invoke-save", "cite": "gaphor/ui/filemanager.py:280", "has": "for percentage in storage.save_generator(out, self.element_factory):"}
+        ]},
+        {"id": "invoke-save", "from": "Main modeling window", "to": "Model storage and recovery", "data": "ElementFactory and output file stream", "kind": "chiama", "cite": "gaphor/ui/filemanager.py:280", "has": "for percentage in storage.save_generator(out, self.element_factory):", "next": [
+          {"to": "write-gaphor-xml", "cite": "gaphor/storage/save.py:42", "has": "with writer.element_ns("},
+          {"to": "clear-recovery-log", "cite": "gaphor/storage/recovery.py:165", "has": "self.event_log.clear()"}
+        ]},
+        {"id": "write-gaphor-xml", "from": "Model storage and recovery", "to": "Model files", "data": "version 4 Gaphor XML document", "kind": "scrive", "cite": "gaphor/storage/save.py:59", "has": "e.save(save_func)", "next": []},
+        {"id": "clear-recovery-log", "from": "Model storage and recovery", "to": "Session cache and recovery logs", "data": "remove recovery journal after save", "kind": "scrive", "cite": "gaphor/storage/recovery.py:195", "has": "self._log_name.unlink(missing_ok=True)", "next": []}
+      ]
+    },
+    {
+      "name": "Git merge conflict resolution",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "Modeler",
+        "Main modeling window",
+        "Model files",
+        "Model storage and recovery",
+        "Local Git repository",
+        "Model merge editor",
+        "Modeling engine and languages"
+      ],
+      "entries": [
+        {"node": "Main modeling window", "kind": "controllo dell'interfaccia", "what": "opening a .gaphor file that contains Git conflict markers"}
+      ],
+      "effects": [
+        {"node": "Modeling engine and languages", "kind": "state change", "what": "chosen incoming/current changes applied to the loaded ElementFactory"}
+      ],
+      "arrows": [
+        {"id": "open-conflicted", "from": "Modeler", "to": "Main modeling window", "data": "conflicted .gaphor file path", "kind": "attiva", "cite": "gaphor/ui/appfilemanager.py:29", "has": "@action(name=\"app.file-open\", shortcut=\"<Primary>o\")", "next": [
+          {"to": "read-conflicted", "cite": "gaphor/ui/filemanager.py:189", "has": "with filename.open(encoding=\"utf-8\", errors=\"replace\") as file_obj:"}
+        ]},
+        {"id": "read-conflicted", "from": "Model files", "to": "Model storage and recovery", "data": "XML text containing Git conflict markers", "kind": "legge", "cite": "gaphor/ui/filemanager.py:190", "has": "for percentage in storage.load_generator(", "next": [
+          {"to": "split-git-blobs", "when": "parser raises MergeConflictDetected", "cite": "gaphor/ui/filemanager.py:197", "has": "except MergeConflictDetected:"}
+        ]},
+        {"id": "split-git-blobs", "from": "Model storage and recovery", "to": "Local Git repository", "data": "discover repo and read index conflict stages", "kind": "legge", "cite": "gaphor/storage/mergeconflict.py:20", "has": "repo = Repo.discover(filename)", "next": [
+          {"to": "run-compare", "when": "user picks Open Merge Editor", "cite": "gaphor/ui/filemanager.py:235", "has": "elif answer == \"manual\":"}
+        ]},
+        {"id": "run-compare", "from": "Main modeling window", "to": "Model merge editor", "data": "ancestor, current and incoming ElementFactories compared into PendingChange elements", "kind": "chiama", "cite": "gaphor/ui/filemanager.py:172", "has": "compare(", "next": [
+          {"to": "apply-change", "cite": "gaphor/ui/modelmerge/editor.py:124", "has": "apply.connect(\"notify::active\", on_active)"}
+        ]},
+        {"id": "apply-change", "from": "Model merge editor", "to": "Modeling engine and languages", "data": "apply selected PendingChange in a Transaction", "kind": "scrive", "cite": "gaphor/ui/modelmerge/editor.py:78", "has": "apply_change(element, self.element_factory, self.modeling_language)", "next": []}
+      ]
+    },
+    {
+      "name": "Diagram auto-layout with Graphviz",
+      "area": "funzioni principali",
+      "types": ["funzionale", "tecnico"],
+      "nodes": [
+        "Modeler",
+        "Main modeling window",
+        "Built-in plugins and extensions",
+        "Graphviz dot",
+        "Modeling engine and languages"
+      ],
+      "entries": [
+        {"node": "Main modeling window", "kind": "controllo dell'interfaccia", "what": "Tools -> Auto Layout (<Primary><Shift>L) or Auto Layout (orthogonal) (<Primary><Shift>K)"}
+      ],
+      "effects": [
+        {"node": "Modeling engine and languages", "kind": "state change", "what": "diagram presentation matrices and line handles repositioned inside a Transaction"}
+      ],
+      "arrows": [
+        {"id": "trigger-layout", "from": "Modeler", "to": "Main modeling window", "data": "auto-layout action", "kind": "attiva", "cite": "gaphor/plugins/autolayout/pydot.py:49", "has": "name=\"auto-layout\"", "next": [
+          {"to": "call-autolayout", "cite": "gaphor/plugins/autolayout/pydot.py:54", "has": "self.layout(current_diagram)"}
+        ]},
+        {"id": "call-autolayout", "from": "Main modeling window", "to": "Built-in plugins and extensions", "data": "current Diagram", "kind": "chiama", "cite": "gaphor/plugins/autolayout/pydot.py:69", "has": "auto_layout.layout(diagram, splines)", "next": [
+          {"to": "invoke-dot", "cite": "gaphor/plugins/autolayout/pydot.py:99", "has": "rendered_string = graph.create(prog=DOT, format=\"dot\", encoding=\"utf-8\").decode("}
+        ]},
+        {"id": "invoke-dot", "from": "Built-in plugins and extensions", "to": "Graphviz dot", "data": "pydot digraph of diagram items and edges", "kind": "chiama", "cite": "gaphor/plugins/autolayout/pydot.py:99", "has": "rendered_string = graph.create(prog=DOT, format=\"dot\", encoding=\"utf-8\").decode(", "next": [
+          {"to": "return-layout", "cite": "gaphor/plugins/autolayout/pydot.py:101", "has": "rendered_graphs = pydot.graph_from_dot_data(rendered_string)"}
+        ]},
+        {"id": "return-layout", "from": "Graphviz dot", "to": "Built-in plugins and extensions", "data": "positioned DOT graph with bounding boxes and edge splines", "kind": "trasferisce", "cite": "gaphor/plugins/autolayout/pydot.py:101", "has": "rendered_graphs = pydot.graph_from_dot_data(rendered_string)", "next": [
+          {"to": "apply-coords", "cite": "gaphor/plugins/autolayout/pydot.py:91", "has": "self.apply_layout(diagram, rendered_graph)"}
+        ]},
+        {"id": "apply-coords", "from": "Built-in plugins and extensions", "to": "Modeling engine and languages", "data": "updated item matrices and line handles", "kind": "scrive", "cite": "gaphor/plugins/autolayout/pydot.py:173", "has": "presentation.matrix.set(", "next": []}
+      ]
+    },
+    {
+      "name": "Diagram and HTML report export",
+      "area": "funzioni principali",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "Modeler",
+        "CLI dispatcher",
+        "Main modeling window",
+        "Model files",
+        "Model storage and recovery",
+        "Built-in plugins and extensions",
+        "Exported diagrams and reports",
+        "Default desktop programs"
+      ],
+      "entries": [
+        {"node": "Main modeling window", "kind": "controllo dell'interfaccia", "what": "Export menu actions (SVG, PNG, PDF, EPS, HTML Report)"},
+        {"node": "CLI dispatcher", "kind": "comando", "what": "`gaphor export` or `gaphor html-report`"}
+      ],
+      "effects": [
+        {"node": "Exported diagrams and reports", "kind": "persisted state", "what": "SVG/PNG/PDF/EPS files or static HTML report written to the chosen directory"}
+      ],
+      "arrows": [
+        {"id": "cli-export", "from": "Modeler", "to": "CLI dispatcher", "data": "export or html-report subcommand and model path", "kind": "attiva", "cite": "gaphor/plugins/diagramexport/exportcli.py:42", "has": "parser.set_defaults(command=export_command)", "next": [
+          {"to": "cli-load-model", "cite": "gaphor/plugins/diagramexport/exportcli.py:63", "has": "storage.load(file_obj, factory, modeling_language)"}
+        ]},
+        {"id": "cli-load-model", "from": "Model files", "to": "Model storage and recovery", "data": ".gaphor file contents", "kind": "legge", "cite": "gaphor/plugins/diagramexport/exportcli.py:63", "has": "storage.load(file_obj, factory, modeling_language)", "next": [
+          {"to": "run-export", "cite": "gaphor/plugins/diagramexport/exportcli.py:81", "has": "export_all(factory, args.dir, out_fn, args.format, name_re, args.underscores)"}
+        ]},
+        {"id": "gui-export", "from": "Modeler", "to": "Main modeling window", "data": "Export diagram or Export HTML Report menu choice", "kind": "attiva", "cite": "gaphor/plugins/diagramexport/export.py:81", "has": "name=\"file-export-svg\"", "next": [
+          {"to": "run-export", "cite": "gaphor/plugins/diagramexport/export.py:66", "has": "handler(new_filename, diagram)"},
+          {"to": "write-html-report", "when": "HTML report export chosen", "cite": "gaphor/plugins/htmlreport/report.py:40", "has": "generate_report(self.factory, folder)"}
+        ]},
+        {"id": "run-export", "from": "Main modeling window", "to": "Built-in plugins and extensions", "data": "diagram and target format", "kind": "chiama", "cite": "gaphor/plugins/diagramexport/export.py:66", "has": "handler(new_filename, diagram)", "next": [
+          {"to": "write-image", "cite": "gaphor/diagram/export.py:133", "has": "render(diagram, lambda w, h: cairo.SVGSurface(filename, w, h))"}
+        ]},
+        {"id": "write-image", "from": "Built-in plugins and extensions", "to": "Exported diagrams and reports", "data": "Cairo-rendered SVG, PNG, PDF or EPS file", "kind": "scrive", "cite": "gaphor/diagram/export.py:98", "has": "ctx.painter.paint(ctx.items, cr)", "next": [
+          {"to": "open-exported", "when": "user clicks Open on the GUI export notification", "cite": "gaphor/plugins/diagramexport/export.py:221", "has": "Gio.AppInfo.launch_default_for_uri(uri)"}
+        ]},
+        {"id": "write-html-report", "from": "Built-in plugins and extensions", "to": "Exported diagrams and reports", "data": "interactive index.html and overlay SVGs", "kind": "scrive", "cite": "gaphor/plugins/htmlreport/generator.py:55", "has": "(output_dir / \"index.html\").write_text(html, encoding=\"utf-8\")", "next": []},
+        {"id": "open-exported", "from": "Built-in plugins and extensions", "to": "Default desktop programs", "data": "file:// URI of exported diagram or folder", "kind": "chiama", "cite": "gaphor/plugins/diagramexport/export.py:221", "has": "Gio.AppInfo.launch_default_for_uri(uri)", "next": []}
+      ]
+    },
+    {
+      "name": "Diagram clipboard copy and paste",
+      "area": "funzioni principali",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "Modeler",
+        "Main modeling window",
+        "System clipboard",
+        "Modeling engine and languages"
+      ],
+      "entries": [
+        {"node": "Main modeling window", "kind": "controllo dell'interfaccia", "what": "copy, cut or paste signal on a DiagramView"}
+      ],
+      "effects": [
+        {"node": "System clipboard", "kind": "state change", "what": "CopyBuffer object plus rendered image/svg and image/png payloads placed on clipboard"},
+        {"node": "Modeling engine and languages", "kind": "state change", "what": "pasted items added to the diagram in a Transaction"}
+      ],
+      "arrows": [
+        {"id": "copy-signal", "from": "Modeler", "to": "Main modeling window", "data": "copy-clipboard or paste-clipboard shortcut", "kind": "attiva", "cite": "gaphor/ui/diagrampage.py:86", "has": "view.connect(\"copy-clipboard\", self.clipboard.copy)", "next": [
+          {"to": "write-clipboard", "when": "copy or cut", "cite": "gaphor/ui/clipboard.py:72", "has": "self.clipboard.set_content("},
+          {"to": "read-clipboard", "when": "paste", "cite": "gaphor/ui/clipboard.py:91", "has": "copy_buffer = await self.clipboard.read_value_async("}
+        ]},
+        {"id": "write-clipboard", "from": "Main modeling window", "to": "System clipboard", "data": "CopyBuffer, image/svg and image/png bytes", "kind": "scrive", "cite": "gaphor/ui/clipboard.py:72", "has": "self.clipboard.set_content(", "next": []},
+        {"id": "read-clipboard", "from": "System clipboard", "to": "Main modeling window", "data": "serialized CopyBuffer payload", "kind": "legge", "cite": "gaphor/ui/clipboard.py:91", "has": "copy_buffer = await self.clipboard.read_value_async(", "next": [
+          {"to": "paste-model", "cite": "gaphor/ui/clipboard.py:100", "has": "new_items = paster(copy_buffer.buffer, diagram)"}
+        ]},
+        {"id": "paste-model", "from": "Main modeling window", "to": "Modeling engine and languages", "data": "duplicated or linked items created in Transaction", "kind": "scrive", "cite": "gaphor/ui/clipboard.py:100", "has": "new_items = paster(copy_buffer.buffer, diagram)", "next": []}
+      ]
+    },
+    {
+      "name": "Application preferences and schema installation",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "operativo"],
+      "nodes": [
+        "Modeler",
+        "CLI dispatcher",
+        "glib-compile-schemas",
+        "Preferences and help dialogs",
+        "GSettings preferences",
+        "Desktop application",
+        "Default desktop programs"
+      ],
+      "entries": [
+        {"node": "CLI dispatcher", "kind": "comando", "what": "`gaphor install-schemas`"},
+        {"node": "Preferences and help dialogs", "kind": "controllo dell'interfaccia", "what": "changing Preferences controls or pressing F1 for documentation"}
+      ],
+      "effects": [
+        {"node": "GSettings preferences", "kind": "persisted state", "what": "compiled schema installed and updated preference keys persisted"}
+      ],
+      "arrows": [
+        {"id": "cli-install-schemas", "from": "Modeler", "to": "CLI dispatcher", "data": "install-schemas subcommand", "kind": "attiva", "cite": "gaphor/ui/installschemas/__init__.py:36", "has": "parser.set_defaults(command=install_schemas_command)", "next": [
+          {"to": "compile-schemas", "cite": "gaphor/ui/installschemas/__init__.py:48", "has": "subprocess.run([args.glib_compile_schemas, str(schemas_dir)], check=True)"}
+        ]},
+        {"id": "compile-schemas", "from": "CLI dispatcher", "to": "glib-compile-schemas", "data": "org.gaphor.Gaphor.gschema.xml copied to schemas_dir", "kind": "chiama", "cite": "gaphor/ui/installschemas/__init__.py:48", "has": "subprocess.run([args.glib_compile_schemas, str(schemas_dir)], check=True)", "next": []},
+        {"id": "change-pref", "from": "Modeler", "to": "Preferences and help dialogs", "data": "theme variant, language or editor toggles, or F1 Help", "kind": "attiva", "cite": "gaphor/ui/help/__init__.py:82", "has": "@action(name=\"app.preferences\", shortcut=\"<Primary>comma\")", "next": [
+          {"to": "save-pref", "when": "a preference control is toggled", "cite": "gaphor/ui/help/__init__.py:104", "has": "style_variant.connect(\"notify::selected-item\", self._on_style_variant_selected)"},
+          {"to": "launch-docs", "when": "F1 documentation action is invoked", "cite": "gaphor/ui/help/__init__.py:49", "has": "Gio.AppInfo.launch_default_for_uri(\"https://docs.gaphor.org\")"}
+        ]},
+        {"id": "save-pref", "from": "Preferences and help dialogs", "to": "GSettings preferences", "data": "updated org.gaphor.Gaphor preference key", "kind": "scrive", "cite": "gaphor/settings.py:88", "has": "self._gio_settings.set_enum(\"style-variant\", style_variant.value)", "next": [
+          {"to": "apply-theme", "when": "style-variant changed", "cite": "gaphor/ui/__init__.py:136", "has": "settings.style_variant_changed(update_color_scheme)"}
+        ]},
+        {"id": "apply-theme", "from": "GSettings preferences", "to": "Desktop application", "data": "changed::style-variant signal updates Adw.StyleManager", "kind": "attiva", "cite": "gaphor/ui/__init__.py:124", "has": "gtk_app.get_style_manager().set_color_scheme(", "next": []},
+        {"id": "launch-docs", "from": "Preferences and help dialogs", "to": "Default desktop programs", "data": "https://docs.gaphor.org URI", "kind": "chiama", "cite": "gaphor/ui/help/__init__.py:49", "has": "Gio.AppInfo.launch_default_for_uri(\"https://docs.gaphor.org\")", "next": []}
+      ]
+    },
+    {
+      "name": "CI build, test, packaging and release",
+      "area": "esercizio",
+      "types": ["devops", "operativo"],
+      "nodes": [
+        "Developer",
+        "GitHub",
+        "Github Actions",
+        "Packaging and CI",
+        "Self-test runner",
+        "Docker Hub",
+        "GitHub Container Registry (GHCR)",
+        "PyPI",
+        "Qlty",
+        "SignPath",
+        "Apple notarization service",
+        "VirusTotal",
+        "WinGet repository",
+        "Flathub",
+        "GitHub CodeQL",
+        "OpenSSF Scorecard",
+        "Hosted Weblate",
+        "Read The Docs"
+      ],
+      "entries": [
+        {"node": "Github Actions", "kind": "evento del repository", "what": "push/PR to main, GitHub release published, weekly schedule or workflow_dispatch"}
+      ],
+      "effects": [
+        {"node": "PyPI", "kind": "published artifact", "what": "sdist and wheel published on release"},
+        {"node": "GitHub", "kind": "published artifact", "what": "signed macOS DMG and Windows installers uploaded to the GitHub release"}
+      ],
+      "arrows": [
+        {"id": "push-or-release", "from": "Developer", "to": "GitHub", "data": "commit, PR or published release tag", "kind": "invia", "cite": ".github/workflows/full-build.yml:6", "has": "on:", "next": [
+          {"to": "trigger-actions", "cite": ".github/workflows/full-build.yml:1", "has": "name: Full Build"},
+          {"to": "trigger-rtd", "cite": ".readthedocs.yaml:1", "has": "version: 2"}
+        ]},
+        {"id": "trigger-rtd", "from": "GitHub", "to": "Read The Docs", "data": "repository webhook triggers Sphinx docs build", "kind": "attiva", "cite": ".readthedocs.yaml:25", "has": "configuration: docs/conf.py", "next": []},
+        {"id": "trigger-actions", "from": "GitHub", "to": "Github Actions", "data": "workflow trigger", "kind": "attiva", "cite": ".github/workflows/full-build.yml:28", "has": "jobs:", "next": [
+          {"to": "run-pipelines", "cite": ".github/workflows/full-build.yml:29", "has": "lint:"}
+        ]},
+        {"id": "run-pipelines", "from": "Github Actions", "to": "Packaging and CI", "data": "lint, Linux/macOS/Windows tests, Flatpak, CodeQL, Scorecard and Weblate sync", "kind": "chiama", "cite": ".github/workflows/full-build.yml:80", "has": "linux-wheel:", "next": [
+          {"to": "pull-fedora", "cite": ".github/workflows/full-build.yml:83", "has": "container: fedora:43"},
+          {"to": "pull-flatpak-img", "cite": ".github/workflows/full-build.yml:160", "has": "image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50"},
+          {"to": "run-selftest", "cite": ".github/workflows/full-build.yml:247", "has": "run: poetry run gaphor self-test"},
+          {"to": "upload-coverage", "cite": ".github/workflows/full-build.yml:138", "has": "uses: qltysh/qlty-action/coverage@"},
+          {"to": "sign-windows", "when": "mainline_build is true", "cite": ".github/actions/windows_executables/action.yml:51", "has": "uses: signpath/github-action-submit-signing-request@"},
+          {"to": "notarize-macos", "when": "sign_app is true", "cite": ".github/actions/macos_dmg/action.yml:91", "has": "xcrun notarytool submit \"notarization.zip\""},
+          {"to": "scan-vt", "when": "push to main or release", "cite": ".github/workflows/full-build.yml:405", "has": "uses: crazy-max/ghaction-virustotal@"},
+          {"to": "publish-pypi", "when": "github.event_name == 'release'", "cite": ".github/workflows/full-build.yml:438", "has": "uses: pypa/gh-action-pypi-publish@"},
+          {"to": "run-codeql", "cite": ".github/workflows/codeql-analysis.yml:71", "has": "uses: github/codeql-action/analyze@"},
+          {"to": "run-scorecard", "cite": ".github/workflows/scorecard.yml:55", "has": "uses: ossf/scorecard-action@"},
+          {"to": "sync-weblate", "cite": ".github/workflows/release-mature-locales-updater.yml:53", "has": "run: poetry run poe release-mature-locales-update"}
+        ]},
+        {"id": "pull-fedora", "from": "Packaging and CI", "to": "Docker Hub", "data": "pull fedora:43 and fedora:39 images", "kind": "legge", "cite": ".github/workflows/full-build.yml:83", "has": "container: fedora:43", "next": []},
+        {"id": "pull-flatpak-img", "from": "Packaging and CI", "to": "GitHub Container Registry (GHCR)", "data": "pull flatpak-github-actions:gnome-50 image", "kind": "legge", "cite": ".github/workflows/full-build.yml:160", "has": "image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50", "next": []},
+        {"id": "run-selftest", "from": "Packaging and CI", "to": "Self-test runner", "data": "gaphor self-test verification on macOS, Windows installer and Flatpak", "kind": "chiama", "cite": "org.gaphor.Gaphor.json:84", "has": "\"gaphor self-test\"", "next": []},
+        {"id": "upload-coverage", "from": "Packaging and CI", "to": "Qlty", "data": "coverage.lcov report", "kind": "invia", "cite": ".github/workflows/full-build.yml:138", "has": "uses: qltysh/qlty-action/coverage@", "next": []},
+        {"id": "sign-windows", "from": "Packaging and CI", "to": "SignPath", "data": "unsigned installer and portable executables", "kind": "invia", "cite": ".github/actions/windows_executables/action.yml:51", "has": "uses: signpath/github-action-submit-signing-request@", "next": []},
+        {"id": "notarize-macos", "from": "Packaging and CI", "to": "Apple notarization service", "data": "signed Gaphor.app and DMG archives", "kind": "invia", "cite": ".github/actions/macos_dmg/action.yml:91", "has": "xcrun notarytool submit \"notarization.zip\"", "next": []},
+        {"id": "scan-vt", "from": "Packaging and CI", "to": "VirusTotal", "data": "Windows installer executable", "kind": "invia", "cite": ".github/workflows/full-build.yml:405", "has": "uses: crazy-max/ghaction-virustotal@", "next": []},
+        {"id": "publish-pypi", "from": "Packaging and CI", "to": "PyPI", "data": "gaphor sdist and wheel via OIDC", "kind": "invia", "cite": ".github/workflows/full-build.yml:438", "has": "uses: pypa/gh-action-pypi-publish@", "next": [
+          {"to": "submit-winget", "cite": ".github/workflows/full-build.yml:459", "has": ".\\wingetcreate.exe update Gaphor.Gaphor"},
+          {"to": "dispatch-flathub", "cite": ".github/workflows/full-build.yml:508", "has": "repository: flathub/org.gaphor.Gaphor"}
+        ]},
+        {"id": "submit-winget", "from": "Packaging and CI", "to": "WinGet repository", "data": "updated Gaphor.Gaphor installer manifest PR", "kind": "invia", "cite": ".github/workflows/full-build.yml:459", "has": ".\\wingetcreate.exe update Gaphor.Gaphor", "next": []},
+        {"id": "dispatch-flathub", "from": "Packaging and CI", "to": "Flathub", "data": "version-update repository_dispatch payload", "kind": "invia", "cite": ".github/workflows/full-build.yml:508", "has": "repository: flathub/org.gaphor.Gaphor", "next": []},
+        {"id": "run-codeql", "from": "Packaging and CI", "to": "GitHub CodeQL", "data": "Python and Actions security analysis results", "kind": "invia", "cite": ".github/workflows/codeql-analysis.yml:71", "has": "uses: github/codeql-action/analyze@", "next": []},
+        {"id": "run-scorecard", "from": "Packaging and CI", "to": "OpenSSF Scorecard", "data": "supply-chain security evaluation", "kind": "chiama", "cite": ".github/workflows/scorecard.yml:55", "has": "uses: ossf/scorecard-action@", "next": []},
+        {"id": "sync-weblate", "from": "Packaging and CI", "to": "Hosted Weblate", "data": "fetch translation maturity percentages", "kind": "legge", "cite": "scripts/build_babel.py:67", "has": "with urllib.request.urlopen(req, timeout=30) as resp:", "next": []}
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": false},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": false},
+    {"name": "comunicazioni", "present": false},
+    {"name": "amministrazione", "present": false},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "pyproject.toml"},
+    {"path": "test-plugin", "manifest": "test-plugin/pyproject.toml"}
+  ],
+  "gaps": [
+    {
+      "what": "Runtime UI layout and signal wiring of the 26 GtkBuilder .ui files and dynamically registered UML/SysML/RAAML/C4 property pages",
+      "why": "Gaphor loads .ui files at runtime through translated_ui_string() and registers property pages via singledispatch/entry points; static reading maps the top-level windows, dialogs and core flows without enumerating every property-page widget."
+    },
+    {
+      "what": "Exact contents of the committed binary gaphor-devel.flatpak (41 MB) and binary icon/image assets",
+      "why": "Binary files are not read as source text."
+    },
+    {
+      "what": "Third-party user plugins loaded at runtime from GAPHOR_PLUGIN_PATH or ~/.local/gaphor/plugins-2",
+      "why": "External plugins live outside this repository; only the built-in entry points and the test-plugin fixture are present."
+    }
+  ]
+}

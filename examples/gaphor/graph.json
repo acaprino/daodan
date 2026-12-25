@@ -1,0 +1,971 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "gaphor",
+  "modules": [
+    {
+      "name": "gaphor",
+      "root": ".",
+      "tool": "poetry",
+      "manifest": "pyproject.toml",
+      "lockfile": "poetry.lock",
+      "languages": [
+        "python",
+        "xml",
+        "css",
+        "html",
+        "javascript",
+        "toml",
+        "json",
+        "yaml",
+        "shell",
+        "dockerfile",
+        "makefile",
+        "nsis"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": ">=3.13,<3.16",
+          "declared_in": "pyproject.toml:34"
+        },
+        {
+          "tool": "python",
+          "version": "3.15",
+          "declared_in": ".github/workflows/full-build.yml:24"
+        },
+        {
+          "tool": "python",
+          "version": "3.14",
+          "declared_in": ".readthedocs.yaml:8"
+        },
+        {
+          "tool": "poetry",
+          "version": ">=2.0",
+          "declared_in": "pyproject.toml:122"
+        },
+        {
+          "tool": "poetry",
+          "version": "==2.5.2",
+          "declared_in": ".github/github-requirements.txt:1"
+        },
+        {
+          "tool": "org.gnome.Platform",
+          "version": "51",
+          "declared_in": "org.gaphor.Gaphor.json:4"
+        },
+        {
+          "tool": "gvsbuild",
+          "version": "2026.8.0",
+          "declared_in": ".github/workflows/full-build.yml:303"
+        }
+      ],
+      "build_tools": [
+        {
+          "tool": "poetry",
+          "manifest": "pyproject.toml"
+        },
+        {
+          "tool": "poethepoet",
+          "manifest": "pyproject.toml"
+        },
+        {
+          "tool": "pyinstaller",
+          "manifest": "_packaging/gaphor.spec"
+        },
+        {
+          "tool": "flatpak-builder",
+          "manifest": "org.gaphor.Gaphor.json"
+        },
+        {
+          "tool": "make",
+          "manifest": "_packaging/macos/Makefile"
+        },
+        {
+          "tool": "nsis",
+          "manifest": "_packaging/windows/win_installer.nsi"
+        },
+        {
+          "tool": "docker",
+          "manifest": ".devcontainer/Dockerfile"
+        }
+      ],
+      "technologies": [
+        "python",
+        "poetry",
+        "gtk",
+        "pygobject",
+        "pycairo",
+        "libadwaita",
+        "gtksourceview-5",
+        "gaphas",
+        "pango",
+        "glib",
+        "gsettings",
+        "graphviz",
+        "pydot",
+        "pillow",
+        "babel-python",
+        "gettext",
+        "tinycss2",
+        "jedi",
+        "defusedxml",
+        "dulwich",
+        "generic",
+        "pyobjc-framework-cocoa",
+        "poethepoet",
+        "pytest",
+        "pytest-cov",
+        "pytest-asyncio",
+        "pytest-archon",
+        "pytest-randomly",
+        "xdoctest",
+        "hypothesis",
+        "ruff",
+        "mypy",
+        "pre-commit",
+        "sphinx",
+        "myst-nb",
+        "jupyter",
+        "pyinstaller",
+        "flatpak",
+        "nsis",
+        "dmgbuild",
+        "docker",
+        "pip",
+        "zizmor",
+        "reuse",
+        "github.actions"
+      ],
+      "runnable": true,
+      "description": "Gaphor desktop modeling application (GTK 4 / PyGObject / libadwaita) and CLI supporting UML, SysML, RAAML and C4 models, diagram and HTML report export, auto-layout, plugin entry points, and cross-platform packaging.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
+    },
+    {
+      "name": "gaphor-test-plugin",
+      "root": "test-plugin",
+      "tool": "setuptools",
+      "manifest": "test-plugin/pyproject.toml",
+      "lockfile": null,
+      "languages": [
+        "python",
+        "toml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "python",
+        "setuptools"
+      ],
+      "runnable": false,
+      "description": "Standalone setuptools test fixture package registering a dummy gaphor.services entry point (`test_plugin`) installed by tests/test_plugins.py to verify dynamic plugin loading.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "gaphor-test-plugin",
+      "to": "gaphor",
+      "kind": "dependency",
+      "at": "test-plugin/gaphor_test_plugin.py:3",
+      "what": "TestService subclasses gaphor.abc.Service and registers under the gaphor.services entry-point group."
+    },
+    {
+      "from": "gaphor",
+      "to": "gaphor-test-plugin",
+      "kind": "tests",
+      "at": "tests/test_plugins.py:34",
+      "what": "tests/test_plugins.py installs test-plugin into tmp_path with pip and asserts it is loaded via enable_plugins()."
+    }
+  ],
+  "externals": [
+    {
+      "name": "Graphviz dot",
+      "type": "servizio o API",
+      "declared_in": [
+        "gaphor/plugins/autolayout/pydot.py:32",
+        "_packaging/hook-pydot.py:25"
+      ],
+      "used_by": [
+        "gaphor/plugins/autolayout/pydot.py::AutoLayout.render",
+        "_packaging/pydot_patch.py::call_graphviz"
+      ]
+    },
+    {
+      "name": "System clipboard",
+      "type": "servizio o API",
+      "declared_in": [
+        "gaphor/ui/clipboard.py:35"
+      ],
+      "used_by": [
+        "gaphor/ui/clipboard.py::Clipboard._copy",
+        "gaphor/ui/clipboard.py::Clipboard._paste"
+      ]
+    },
+    {
+      "name": "Default desktop programs",
+      "type": "applicazione",
+      "declared_in": [
+        "gaphor/ui/help/__init__.py:49",
+        "gaphor/plugins/diagramexport/export.py:221"
+      ],
+      "used_by": [
+        "gaphor/ui/help/__init__.py::HelpService.documentation",
+        "gaphor/plugins/diagramexport/export.py::DiagramExport.open_exported"
+      ]
+    },
+    {
+      "name": "glib-compile-schemas",
+      "type": "servizio o API",
+      "declared_in": [
+        "gaphor/ui/installschemas/__init__.py:33"
+      ],
+      "used_by": [
+        "gaphor/ui/installschemas/__init__.py::install_schemas_command"
+      ]
+    },
+    {
+      "name": "Local Git repository",
+      "type": "filesystem",
+      "declared_in": [
+        "gaphor/storage/mergeconflict.py:20"
+      ],
+      "used_by": [
+        "gaphor/storage/mergeconflict.py::split_ours_and_theirs"
+      ]
+    },
+    {
+      "name": "Hosted Weblate",
+      "type": "servizio o API",
+      "declared_in": [
+        "scripts/build_babel.py:15"
+      ],
+      "used_by": [
+        "scripts/build_babel.py::_fetch_mature_locales"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/full-build.yml:1",
+        ".github/workflows/hypothesis-test.yml:1",
+        ".github/workflows/codeql-analysis.yml:1",
+        ".github/workflows/scorecard.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/full-build.yml",
+        ".github/workflows/hypothesis-test.yml",
+        ".github/workflows/codeql-analysis.yml",
+        ".github/workflows/scorecard.yml"
+      ]
+    },
+    {
+      "registry": "github",
+      "name": "GitHub",
+      "type": "servizio o API",
+      "declared_in": [
+        "pyproject.toml:56",
+        ".github/workflows/full-build.yml:328",
+        ".github/workflows/full-build.yml:484"
+      ],
+      "used_by": [
+        ".github/workflows/full-build.yml",
+        ".github/actions/macos_dmg/action.yml",
+        ".github/actions/windows_executables/action.yml",
+        ".github/workflows/gvsbuild-updater.yml",
+        ".github/workflows/pre-commit-updater.yml",
+        ".github/workflows/release-mature-locales-updater.yml"
+      ]
+    },
+    {
+      "registry": "github.codeql",
+      "name": "GitHub CodeQL",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/codeql-analysis.yml:67",
+        ".github/workflows/scorecard.yml:70"
+      ],
+      "used_by": [
+        ".github/workflows/codeql-analysis.yml",
+        ".github/workflows/scorecard.yml"
+      ]
+    },
+    {
+      "registry": "pypi",
+      "name": "PyPI",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/full-build.yml:438",
+        "org.gaphor.Gaphor.json:49"
+      ],
+      "used_by": [
+        ".github/workflows/full-build.yml",
+        "org.gaphor.Gaphor.json",
+        ".readthedocs.yaml"
+      ]
+    },
+    {
+      "name": "Qlty",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/full-build.yml:138"
+      ],
+      "used_by": [
+        ".github/workflows/full-build.yml"
+      ]
+    },
+    {
+      "registry": "virustotal",
+      "name": "VirusTotal",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/full-build.yml:405"
+      ],
+      "used_by": [
+        ".github/workflows/full-build.yml"
+      ]
+    },
+    {
+      "name": "SignPath",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/actions/windows_executables/action.yml:51"
+      ],
+      "used_by": [
+        ".github/actions/windows_executables/action.yml"
+      ]
+    },
+    {
+      "registry": "apple",
+      "name": "Apple notarization service",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/actions/macos_dmg/action.yml:78",
+        ".github/actions/macos_dmg/action.yml:91"
+      ],
+      "used_by": [
+        ".github/actions/macos_dmg/action.yml"
+      ]
+    },
+    {
+      "registry": "readthedocs",
+      "name": "Read The Docs",
+      "type": "servizio o API",
+      "declared_in": [
+        ".readthedocs.yaml:1",
+        "docs/conf.py:235"
+      ],
+      "used_by": [
+        ".readthedocs.yaml",
+        "docs/conf.py"
+      ]
+    },
+    {
+      "name": "Flathub",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/full-build.yml:508"
+      ],
+      "used_by": [
+        ".github/workflows/full-build.yml"
+      ]
+    },
+    {
+      "name": "WinGet repository",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/full-build.yml:459"
+      ],
+      "used_by": [
+        ".github/workflows/full-build.yml"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "name": "Docker Hub",
+      "type": "altro",
+      "declared_in": [
+        ".github/workflows/full-build.yml:83",
+        ".github/workflows/hypothesis-test.yml:17"
+      ],
+      "used_by": [
+        ".github/workflows/full-build.yml",
+        ".github/workflows/hypothesis-test.yml"
+      ]
+    },
+    {
+      "name": "GitHub Container Registry (GHCR)",
+      "type": "altro",
+      "declared_in": [
+        ".github/workflows/full-build.yml:160"
+      ],
+      "used_by": [
+        ".github/workflows/full-build.yml"
+      ]
+    },
+    {
+      "name": "Microsoft Artifact Registry (MCR)",
+      "type": "altro",
+      "declared_in": [
+        ".devcontainer/Dockerfile:1"
+      ],
+      "used_by": [
+        ".devcontainer/Dockerfile"
+      ]
+    },
+    {
+      "name": "OpenSSF Scorecard",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/scorecard.yml:55"
+      ],
+      "used_by": [
+        ".github/workflows/scorecard.yml"
+      ]
+    },
+    {
+      "name": "Utterances",
+      "type": "servizio o API",
+      "declared_in": [
+        "docs/_static/js/utterances.js:4"
+      ],
+      "used_by": [
+        "docs/_static/js/utterances.js"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [],
+    "main": [
+      {
+        "module": "gaphor",
+        "symbol": "gaphor/main.py::main",
+        "at": "gaphor/main.py:12",
+        "how": "console script `gaphor` declared in pyproject.toml:52 and called by gaphor/__main__.py:6"
+      },
+      {
+        "module": "gaphor",
+        "symbol": "gaphor/ui/__init__.py::run",
+        "at": "gaphor/ui/__init__.py:56",
+        "how": "starts the Adw.Application (org.gaphor.Gaphor) on GLibEventLoopPolicy; also runnable via `python -m gaphor.ui`"
+      },
+      {
+        "module": "gaphor",
+        "symbol": "gaphor/codegen/coder.py::main",
+        "at": "gaphor/codegen/coder.py:74",
+        "how": "metamodel code generator invoked by poe tasks (coremodel, uml, sysml, raaml, c4model) or `python -m gaphor.codegen.coder`"
+      },
+      {
+        "module": "gaphor",
+        "symbol": "gaphor/ui/uipreview.py::app_open",
+        "at": "gaphor/ui/uipreview.py:88",
+        "how": "standalone GTK 4 .ui live previewer (`python -m gaphor.ui.uipreview <ui file>`)"
+      }
+    ],
+    "command": [
+      {
+        "module": "gaphor",
+        "what": "gaphor [gui] [--greeter] [--gapplication-service] [model ...]",
+        "handler": "gaphor/main.py::gui_parser",
+        "at": "gaphor/main.py:101"
+      },
+      {
+        "module": "gaphor",
+        "what": "gaphor self-test",
+        "handler": "gaphor/main.py::self_test_parser",
+        "at": "gaphor/main.py:130"
+      },
+      {
+        "module": "gaphor",
+        "what": "gaphor exec <script>",
+        "handler": "gaphor/main.py::exec_parser",
+        "at": "gaphor/main.py:148"
+      },
+      {
+        "module": "gaphor",
+        "what": "gaphor export [-f pdf|svg|png|eps] [-o dir] [-r regex] [-u] <model ...>",
+        "handler": "gaphor/plugins/diagramexport/exportcli.py::export_command",
+        "at": "gaphor/plugins/diagramexport/exportcli.py:13"
+      },
+      {
+        "module": "gaphor",
+        "what": "gaphor html-report [-o dir] <model ...>",
+        "handler": "gaphor/plugins/htmlreport/reportcli.py::html_report_command",
+        "at": "gaphor/plugins/htmlreport/reportcli.py:13"
+      },
+      {
+        "module": "gaphor",
+        "what": "gaphor install-schemas [--schemas-dir path] [--glib-compile-schemas path]",
+        "handler": "gaphor/ui/installschemas/__init__.py::install_schemas_command",
+        "at": "gaphor/ui/installschemas/__init__.py:18"
+      }
+    ],
+    "screen": [
+      {
+        "module": "gaphor",
+        "title": "Greeter window",
+        "template": "gaphor/ui/greeter.ui",
+        "at": "gaphor/ui/greeter.ui:36"
+      },
+      {
+        "module": "gaphor",
+        "title": "Main modeling window",
+        "template": "gaphor/ui/mainwindow.ui",
+        "at": "gaphor/ui/mainwindow.ui:14"
+      },
+      {
+        "module": "gaphor",
+        "title": "Preferences",
+        "template": "gaphor/ui/help/preferences.ui",
+        "at": "gaphor/ui/help/preferences.ui:5"
+      },
+      {
+        "module": "gaphor",
+        "title": "About Gaphor",
+        "template": "gaphor/ui/help/about.ui",
+        "at": "gaphor/ui/help/about.ui:5"
+      },
+      {
+        "module": "gaphor",
+        "title": "Keyboard Shortcuts",
+        "template": "gaphor/ui/help/shortcuts.ui",
+        "at": "gaphor/ui/help/shortcuts.ui:3"
+      },
+      {
+        "module": "gaphor",
+        "title": "Style Editor",
+        "template": "gaphor/diagram/styleeditor.ui",
+        "at": "gaphor/diagram/styleeditor.ui:4"
+      },
+      {
+        "module": "gaphor",
+        "title": "Model Merge Editor",
+        "template": "gaphor/ui/elementeditor.ui",
+        "at": "gaphor/ui/elementeditor.ui:284"
+      },
+      {
+        "module": "gaphor",
+        "title": "Gaphor Console",
+        "template": "gaphor/plugins/console/consolewindow.py",
+        "at": "gaphor/plugins/console/consolewindow.py:52"
+      }
+    ],
+    "action": [
+      {
+        "module": "gaphor",
+        "label": "app.quit",
+        "in": "gaphor/application.py",
+        "at": "gaphor/application.py:166",
+        "handler": "gaphor/application.py::Application.quit"
+      },
+      {
+        "module": "gaphor",
+        "label": "app.new-window",
+        "in": "gaphor/ui/greeter.py",
+        "at": "gaphor/ui/greeter.py:160",
+        "handler": "gaphor/ui/greeter.py::Greeter.new_model"
+      },
+      {
+        "module": "gaphor",
+        "label": "app.file-open",
+        "in": "gaphor/ui/appfilemanager.py",
+        "at": "gaphor/ui/appfilemanager.py:29",
+        "handler": "gaphor/ui/appfilemanager.py::AppFileManager.action_open"
+      },
+      {
+        "module": "gaphor",
+        "label": "app.preferences",
+        "in": "gaphor/ui/help/__init__.py",
+        "at": "gaphor/ui/help/__init__.py:82",
+        "handler": "gaphor/ui/help/__init__.py::HelpService.preferences"
+      },
+      {
+        "module": "gaphor",
+        "label": "app.about",
+        "in": "gaphor/ui/help/__init__.py",
+        "at": "gaphor/ui/help/__init__.py:37",
+        "handler": "gaphor/ui/help/__init__.py::HelpService.about"
+      },
+      {
+        "module": "gaphor",
+        "label": "app.documentation",
+        "in": "gaphor/ui/help/__init__.py",
+        "at": "gaphor/ui/help/__init__.py:47",
+        "handler": "gaphor/ui/help/__init__.py::HelpService.documentation"
+      },
+      {
+        "module": "gaphor",
+        "label": "app.shortcuts",
+        "in": "gaphor/ui/help/__init__.py",
+        "at": "gaphor/ui/help/__init__.py:51",
+        "handler": "gaphor/ui/help/__init__.py::HelpService.shortcuts"
+      },
+      {
+        "module": "gaphor",
+        "label": "win.file-save",
+        "in": "gaphor/ui/filemanager.py",
+        "at": "gaphor/ui/filemanager.py:305",
+        "handler": "gaphor/ui/filemanager.py::FileManager.action_save"
+      },
+      {
+        "module": "gaphor",
+        "label": "win.file-save-as",
+        "in": "gaphor/ui/filemanager.py",
+        "at": "gaphor/ui/filemanager.py:318",
+        "handler": "gaphor/ui/filemanager.py::FileManager.action_save_as"
+      },
+      {
+        "module": "gaphor",
+        "label": "win.file-reload",
+        "in": "gaphor/ui/filemanager.py",
+        "at": "gaphor/ui/filemanager.py:126",
+        "handler": "gaphor/ui/filemanager.py::FileManager.reload"
+      },
+      {
+        "module": "gaphor",
+        "label": "win.select-modeling-language",
+        "in": "gaphor/services/modelinglanguage.py",
+        "at": "gaphor/services/modelinglanguage.py:97",
+        "handler": "gaphor/services/modelinglanguage.py::ModelingLanguageService.select_modeling_language"
+      },
+      {
+        "module": "gaphor",
+        "label": "win.create-diagram",
+        "in": "gaphor/ui/modelbrowser.py",
+        "at": "gaphor/ui/modelbrowser.py:193",
+        "handler": "gaphor/ui/modelbrowser.py::ModelBrowser.tree_view_create_diagram"
+      },
+      {
+        "module": "gaphor",
+        "label": "win.create-element",
+        "in": "gaphor/ui/modelbrowser.py",
+        "at": "gaphor/ui/modelbrowser.py:222",
+        "handler": "gaphor/ui/modelbrowser.py::ModelBrowser.tree_view_create_element"
+      },
+      {
+        "module": "gaphor",
+        "label": "win.auto-layout",
+        "in": "gaphor/plugins/autolayout/pydot.py",
+        "at": "gaphor/plugins/autolayout/pydot.py:49",
+        "handler": "gaphor/plugins/autolayout/pydot.py::AutoLayoutService.layout_current_diagram"
+      },
+      {
+        "module": "gaphor",
+        "label": "win.auto-layout-ortho",
+        "in": "gaphor/plugins/autolayout/pydot.py",
+        "at": "gaphor/plugins/autolayout/pydot.py:56",
+        "handler": "gaphor/plugins/autolayout/pydot.py::AutoLayoutService.layout_current_diagram_orthogonal"
+      },
+      {
+        "module": "gaphor",
+        "label": "win.file-export-svg",
+        "in": "gaphor/plugins/diagramexport/export.py",
+        "at": "gaphor/plugins/diagramexport/export.py:81",
+        "handler": "gaphor/plugins/diagramexport/export.py::DiagramExport.save_svg_action"
+      },
+      {
+        "module": "gaphor",
+        "label": "win.file-export-png",
+        "in": "gaphor/plugins/diagramexport/export.py",
+        "at": "gaphor/plugins/diagramexport/export.py:92",
+        "handler": "gaphor/plugins/diagramexport/export.py::DiagramExport.save_png_action"
+      },
+      {
+        "module": "gaphor",
+        "label": "win.file-export-pdf",
+        "in": "gaphor/plugins/diagramexport/export.py",
+        "at": "gaphor/plugins/diagramexport/export.py:103",
+        "handler": "gaphor/plugins/diagramexport/export.py::DiagramExport.save_pdf_action"
+      },
+      {
+        "module": "gaphor",
+        "label": "win.file-export-eps",
+        "in": "gaphor/plugins/diagramexport/export.py",
+        "at": "gaphor/plugins/diagramexport/export.py:118",
+        "handler": "gaphor/plugins/diagramexport/export.py::DiagramExport.save_eps_action"
+      },
+      {
+        "module": "gaphor",
+        "label": "win.export-html-report",
+        "in": "gaphor/plugins/htmlreport/report.py",
+        "at": "gaphor/plugins/htmlreport/report.py:26",
+        "handler": "gaphor/plugins/htmlreport/report.py::HtmlReportExport.export_html_report_action"
+      },
+      {
+        "module": "gaphor",
+        "label": "win.console-window-open",
+        "in": "gaphor/plugins/console/consolewindow.py",
+        "at": "gaphor/plugins/console/consolewindow.py:36",
+        "handler": "gaphor/plugins/console/consolewindow.py::ConsoleWindow.open_console"
+      },
+      {
+        "module": "gaphor",
+        "label": "text.undo",
+        "in": "gaphor/ui/undoactions.py",
+        "at": "gaphor/ui/undoactions.py:29",
+        "handler": "gaphor/ui/undoactions.py::UndoActions.undo_transaction"
+      },
+      {
+        "module": "gaphor",
+        "label": "text.redo",
+        "in": "gaphor/ui/undoactions.py",
+        "at": "gaphor/ui/undoactions.py:33",
+        "handler": "gaphor/ui/undoactions.py::UndoActions.redo_transaction"
+      }
+    ],
+    "ipc": [
+      {
+        "module": "gaphor",
+        "what": "D-Bus activation of org.gaphor.Gaphor (`/usr/bin/gaphor --gapplication-service`)",
+        "handler": "gaphor/ui/__init__.py::UIApplication",
+        "at": "data/org.gaphor.Gaphor.service:3"
+      }
+    ],
+    "event": [
+      {
+        "module": "gaphor",
+        "what": "SessionCreated handled by MainWindow, FileManager, RecentFiles, Properties, Recovery and Greeter",
+        "handler": "gaphor/ui/__init__.py::run",
+        "at": "gaphor/ui/__init__.py:68"
+      },
+      {
+        "module": "gaphor",
+        "what": "TransactionCommit recorded by Recovery into the session recovery log",
+        "handler": "gaphor/storage/recovery.py::Recovery.on_transaction_commit",
+        "at": "gaphor/storage/recovery.py:114"
+      },
+      {
+        "module": "gaphor",
+        "what": "ModelSaved updates window title, recent files, cached properties and clears the recovery log",
+        "handler": "gaphor/storage/recovery.py::Recovery.on_model_saved",
+        "at": "gaphor/storage/recovery.py:163"
+      },
+      {
+        "module": "gaphor",
+        "what": "Gio.FileMonitor changed signal triggers the external modification banner when file digest differs",
+        "handler": "gaphor/ui/modelchanged.py::ModelChanged._on_file_changed",
+        "at": "gaphor/ui/modelchanged.py:72"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "gaphor/plugins/autolayout/pydot.py:99",
+      "to": "Graphviz dot",
+      "what": "invokes Graphviz `dot` via pydot to compute diagram layout coordinates"
+    },
+    {
+      "caller": "_packaging/pydot_patch.py:57",
+      "to": "Graphviz dot",
+      "what": "subprocess.Popen wrapper locating bundled `dot` and setting VGBINDIR in PyInstaller builds"
+    },
+    {
+      "caller": "gaphor/ui/clipboard.py:72",
+      "to": "System clipboard",
+      "what": "publishes CopyBuffer, image/svg and image/png content providers on the GDK clipboard"
+    },
+    {
+      "caller": "gaphor/ui/clipboard.py:91",
+      "to": "System clipboard",
+      "what": "reads CopyBuffer asynchronously from the GDK clipboard on paste"
+    },
+    {
+      "caller": "gaphor/ui/help/__init__.py:49",
+      "to": "Default desktop programs",
+      "what": "launches default browser for https://docs.gaphor.org"
+    },
+    {
+      "caller": "gaphor/plugins/diagramexport/export.py:221",
+      "to": "Default desktop programs",
+      "what": "opens exported diagram file or folder URI with the desktop default handler"
+    },
+    {
+      "caller": "gaphor/ui/installschemas/__init__.py:48",
+      "to": "glib-compile-schemas",
+      "what": "compiles org.gaphor.Gaphor.gschema.xml in the target GLib schemas directory"
+    },
+    {
+      "caller": "gaphor/storage/mergeconflict.py:20",
+      "to": "Local Git repository",
+      "what": "opens enclosing Git repo and index via Dulwich to split ancestor/ours/theirs model blobs"
+    },
+    {
+      "caller": "scripts/build_babel.py:67",
+      "to": "Hosted Weblate",
+      "what": "fetches translation completion percentages from Hosted Weblate REST API"
+    },
+    {
+      "caller": ".github/workflows/full-build.yml:138",
+      "to": "Qlty",
+      "what": "uploads coverage.lcov from the Linux CI run"
+    },
+    {
+      "caller": ".github/workflows/full-build.yml:328",
+      "to": "GitHub",
+      "what": "downloads wingtk/gvsbuild GTK4 Windows release archive via gh CLI"
+    },
+    {
+      "caller": ".github/actions/windows_executables/action.yml:51",
+      "to": "SignPath",
+      "what": "submits Windows installer and portable executables for Authenticode code signing"
+    },
+    {
+      "caller": ".github/actions/macos_dmg/action.yml:91",
+      "to": "Apple notarization service",
+      "what": "submits zipped Gaphor.app and DMG to xcrun notarytool"
+    },
+    {
+      "caller": ".github/workflows/full-build.yml:405",
+      "to": "VirusTotal",
+      "what": "submits the Windows installer for virus scanning and updates the release body"
+    },
+    {
+      "caller": ".github/workflows/full-build.yml:438",
+      "to": "PyPI",
+      "what": "publishes sdist and wheel via OIDC trusted publishing on GitHub release"
+    },
+    {
+      "caller": ".github/workflows/full-build.yml:459",
+      "to": "WinGet repository",
+      "what": "submits updated Gaphor.Gaphor installer manifest with wingetcreate.exe"
+    },
+    {
+      "caller": ".github/workflows/full-build.yml:508",
+      "to": "Flathub",
+      "what": "sends repository_dispatch version-update event to flathub/org.gaphor.Gaphor"
+    },
+    {
+      "caller": ".github/workflows/codeql-analysis.yml:71",
+      "to": "GitHub CodeQL",
+      "what": "uploads Python and Actions CodeQL analysis results"
+    },
+    {
+      "caller": ".github/workflows/scorecard.yml:55",
+      "to": "OpenSSF Scorecard",
+      "what": "runs Scorecard supply-chain security checks"
+    },
+    {
+      "caller": "docs/_static/js/utterances.js:4",
+      "to": "Utterances",
+      "what": "loads https://utteranc.es/client.js on Sphinx documentation pages"
+    }
+  ],
+  "stores": {
+    "gsettings/org.gaphor.Gaphor": {
+      "kind": "gsettings",
+      "declared_in": "gaphor/ui/installschemas/org.gaphor.Gaphor.gschema.xml:8",
+      "reads": [
+        "gaphor/settings.py:62",
+        "gaphor/settings.py:80",
+        "gaphor/settings.py:107",
+        "gaphor/settings.py:118",
+        "gaphor/settings.py:129"
+      ],
+      "writes": [
+        "gaphor/settings.py:88",
+        "gaphor/settings.py:140",
+        "gaphor/ui/installschemas/__init__.py:47"
+      ]
+    },
+    "files/gaphor-models": {
+      "kind": "filesystem",
+      "declared_in": "data/org.gaphor.Gaphor.xml:5",
+      "reads": [
+        "gaphor/ui/filemanager.py:182",
+        "gaphor/plugins/diagramexport/exportcli.py:62",
+        "gaphor/plugins/htmlreport/reportcli.py:45",
+        "gaphor/extensions/sphinx.py:139",
+        "gaphor/codegen/coder.py:124"
+      ],
+      "writes": [
+        "gaphor/ui/filemanager.py:279"
+      ]
+    },
+    "files/session-properties": {
+      "kind": "filesystem",
+      "declared_in": "gaphor/services/properties.py:21",
+      "reads": [
+        "gaphor/services/properties.py:100"
+      ],
+      "writes": [
+        "gaphor/services/properties.py:113"
+      ]
+    },
+    "files/recovery-logs": {
+      "kind": "filesystem",
+      "declared_in": "gaphor/storage/recovery.py:45",
+      "reads": [
+        "gaphor/storage/recovery.py:56",
+        "gaphor/storage/recovery.py:234"
+      ],
+      "writes": [
+        "gaphor/storage/recovery.py:201",
+        "gaphor/storage/recovery.py:194"
+      ]
+    },
+    "files/user-plugins": {
+      "kind": "filesystem",
+      "declared_in": "gaphor/plugins/__init__.py:35",
+      "reads": [
+        "gaphor/plugins/__init__.py:41"
+      ],
+      "writes": []
+    },
+    "files/console-init": {
+      "kind": "filesystem",
+      "declared_in": "gaphor/plugins/console/consolewindow.py:28",
+      "reads": [
+        "gaphor/plugins/console/consolewindow.py:30"
+      ],
+      "writes": []
+    },
+    "files/exported-artifacts": {
+      "kind": "filesystem",
+      "declared_in": "gaphor/diagram/export.py:132",
+      "reads": [],
+      "writes": [
+        "gaphor/diagram/export.py:133",
+        "gaphor/diagram/export.py:141",
+        "gaphor/diagram/export.py:150",
+        "gaphor/diagram/export.py:155",
+        "gaphor/plugins/htmlreport/generator.py:55"
+      ]
+    }
+  },
+  "config": [
+    {"path": "pyproject.toml", "what": "PEP 621 project metadata, Poetry 2 groups/build-constraints, script and entry-point declarations, poe tasks, pytest, mypy and ruff config"},
+    {"path": "poetry.lock", "what": "Locked versions and hashes of 128 Python packages"},
+    {"path": "test-plugin/pyproject.toml", "what": "Standalone setuptools manifest for the gaphor-test-plugin test fixture"},
+    {"path": "org.gaphor.Gaphor.json", "what": "Flatpak Builder manifest for org.gaphor.Gaphor.Devel (GNOME Platform 51)"},
+    {"path": "_packaging/gaphor.spec", "what": "PyInstaller bundle specification for Windows and macOS executables"},
+    {"path": "_packaging/dmgbuild-settings.py", "what": "macOS DMG layout configuration"},
+    {"path": "_packaging/windows/win_installer.nsi", "what": "NSIS Windows installer script"},
+    {"path": ".readthedocs.yaml", "what": "Read the Docs v2 Sphinx build config"},
+    {"path": "docs/conf.py", "what": "Sphinx documentation configuration with gaphor.extensions.sphinx and myst_nb"},
+    {"path": ".pre-commit-config.yaml", "what": "Pre-commit hooks (mypy, pre-commit-hooks, shellcheck, ruff)"},
+    {"path": ".coveragerc", "what": "Coverage.py configuration"},
+    {"path": ".devcontainer/devcontainer.json", "what": "VS Code Dev Container / Codespaces config with desktop-lite VNC/noVNC"},
+    {"path": ".devcontainer/Dockerfile", "what": "Debian Dev Container image installing GTK 4, Cairo, GtkSourceView 5, libadwaita and Graphviz"},
+    {"path": ".github/github-requirements.txt", "what": "Pinned CI helper tool constraints (poetry, poetry-plugin-export, reuse, Babel, lastversion, zizmor, pre-commit)"},
+    {"path": "po/babel.ini", "what": "Babel extraction mapping for Python, Glade .ui and Gaphor template files"},
+    {"path": "po/release_mature_locales.json", "what": "List of 16 mature locales (>=72% translated on Weblate) compiled for releases"},
+    {"path": "REUSE.toml", "what": "REUSE SPDX licensing annotations"}
+  ],
+  "gaps": [
+    {
+      "what": "Dynamic service and module wiring across five gaphor.* entry-point groups plus third-party user plugins",
+      "why": "Entry points are discovered via importlib.metadata.entry_points at runtime and injected by constructor parameter name (gaphor/entrypoint.py:55)."
+    },
+    {
+      "what": "Native GTK 4, libadwaita (>=1.8), GtkSourceView 5, Pango and Graphviz system libraries are outside pyproject.toml/poetry.lock",
+      "why": "They are declared via gi.require_version in Python source and installed via OS package managers (dnf/apt/brew/gvsbuild/Flatpak)."
+    }
+  ]
+}
