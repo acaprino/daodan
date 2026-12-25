@@ -1864,6 +1864,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     DOCKER_RUNTIMES.get(declared_image(name), DEV_CONTAINERS.get(name)) if manager in IMAGE_MANAGERS
                     else _package_tool(manager, name, dep))
                 if tool:
+                    if isinstance(current, str) and "${{" in current:
+                        continue  # computed CI expression: `_setup_tools` already records `model_partial`
                     item = {"tool": tool, "declared_in": path}
                     if current is not None:
                         item["version"] = _image_version(current, name) if manager in IMAGE_MANAGERS else current

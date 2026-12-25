@@ -85,12 +85,16 @@ def folder_of(rel: str) -> str:
 
 
 def imaged(item: dict) -> bool:
-    """Whether `item` comes from a container image file (`Dockerfile`, Compose, devcontainer)."""
+    """Whether `item` comes from a container image file (`Dockerfile*`, `Containerfile*`, Compose, devcontainer)."""
     from daodan.core.premap import compose
 
     file = str(item.get("declared_in") or "").partition("#")[0]
-    return detection.linguist_name(PurePosixPath(file)) == ["Dockerfile"] or posixpath.basename(file) in (
-        *compose.COMPOSE_FILES, "devcontainer.json", ".devcontainer.json")
+    name = posixpath.basename(file)
+    return (
+        detection.linguist_name(PurePosixPath(file)) == ["Dockerfile"]
+        or name.lower().startswith(("dockerfile", "containerfile"))
+        or name in (*compose.COMPOSE_FILES, "devcontainer.json", ".devcontainer.json")
+    )
 
 
 def nearest_toolchains(stated, root: str, tools) -> list[dict]:

@@ -505,13 +505,18 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   (`ardalis-cleanarchitecture`, `ilspy`, `beszel`, `lazydocker`, `bubbletea-lib`) until `go` and `dotnet` joined
   `RESOLVERS` (`node.newest` over `mise ls-remote`, `SEMVER_TOOLS` in `versions.py`), with `go.mod` minimums composing
   as `>=version`.
-- **Container-file toolchain leaks and version self-conflicts.** `go.toolchains` and `dotnet.toolchains` previously
-  pulled every entry in the repo (including `vendor/` and sibling `Dockerfile`s), `nearest_toolchains` did not demote
-  Compose/devcontainer files (`base.imaged`, letting `docker-compose.yml` `node 8.16.1` override `.nvmrc` in
-  `simplenote-electron`), and `_requests` flagged pins already satisfied after a `go.mod` minimum (`go 1.27.4` vs
-  `1.27.4` in `pocket-id`, `1.25` vs `1.25.0` in `apache-answer`, `1.23` vs `1.23.6` in `lazydocker`, `java 8` vs `1.8`
-  in `robot-shop`). Now `nearest_toolchains` scopes Go/.NET/Node per folder honoring `root` and `.github/workflows/`,
-  prefers native files over container files, and `_compatible_pin` drops satisfied second pins.
+- **Container-file toolchain leaks, CI expressions and version self-conflicts.** `go.toolchains` and
+  `dotnet.toolchains` previously pulled every entry in the repo (including `vendor/` and sibling `Dockerfile`s),
+  `nearest_toolchains` did not demote Compose/devcontainer/non-standard `dockerfile_*` files (`base.imaged`, letting
+  `docker-compose.yml` `node 8.16.1` override `.nvmrc` in `simplenote-electron` or `internal/dockerfile_agent` leak
+  `alpine`/`bookworm` in `beszel`), Renovate's `github-actions` `uses-with` emitted unexpanded `${{ ... }}` expressions
+  (poisoning Python `3.12` in `healthchecks` and appearing in 6 other repos), and `_requests` flagged pins already
+  satisfied after a `go.mod` minimum (`go 1.27.4` vs `1.27.4` in `pocket-id`, `1.25` vs `1.25.0` in `apache-answer`,
+  `1.23` vs `1.23.6` in `lazydocker`, `java 8` vs `1.8` in `robot-shop`). Now `renovate.py` skips `${{ ... }}`
+  expressions (already recorded as `model_partial` by `_setup_tools`), `preparation._requests` rejects any cached
+  `${{ ... }}` expression cleanly without poisoning sibling pins, `base.imaged` covers `Dockerfile*`/`Containerfile*`,
+  `nearest_toolchains` scopes Go/.NET/Node per folder honoring `root` and `.github/workflows/`, and `_compatible_pin`
+  drops satisfied second pins.
 - **Alacritty** loads `libXcursor.so.1` dynamically at startup, and **Callgrind** slows server integration tests enough
   to time out (`lldap` — observer limit, not a project defect).
 - **Still open** for these tools: the

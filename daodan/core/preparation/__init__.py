@@ -375,6 +375,7 @@ def _requests(stated, bundled: dict[str, str] | None = None, required=()) -> tup
         ranged = kind == "range" or (minimum and not exact)  # a minimum is a version (`go.mod`), never a name
         why = (
             "no installer for this tool" if tool not in PROJECT_HOSTS else
+            "a CI expression that Daodan cannot evaluate" if "${{" in version else
             "an image's tag, which names no release" if not ranged and not exact and _imaged(item) else
             f"a range, and no resolver of {tool}'s ranges is wired" if ranged and tool not in RESOLVERS else
             f"mise has no JDK of the vendor {vendor}" if vendor and not (row and row["mise"]) else None

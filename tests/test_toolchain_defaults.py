@@ -533,3 +533,53 @@ def test_pinned_gradle_wrapper_keeps_bundled_temurin_17_instead_of_java_latest()
     java21 = [*wrapper, {"tool": "java", "version": "21", "declared_in": ".java-version"}]
     assert jvm.wanted_jdk(java21)["version"] == "21"
     assert "install java@21" in "\n".join(jvm.jdks(jvm.wanted_jdk(java21), java21)["lines"])
+
+
+def test_ci_expression_toolchains_and_docker_variant_tags_are_filtered_cleanly(tmp_path):
+    import json
+    from types import SimpleNamespace
+    from daodan.core.premap import renovate
+    from daodan.core.preparation import base
+
+    # Renovate github-actions uses-with must not emit unexpanded `${{ ... }}` expressions into toolchains.
+    report = {"repositories": {"local": {"packageFiles": {"github-actions": [
+        {"packageFile": ".github/workflows/tests.yml", "deps": [
+            {"depName": "python", "packageName": "python", "currentValue": "${{ matrix.python-version }}",
+             "depType": "uses-with"},
+            {"depName": "python", "packageName": "python", "currentValue": "3.12", "depType": "uses-with"},
+        ]},
+    ]}}}}
+    ctx = SimpleNamespace(
+        root=tmp_path,
+        inventory=SimpleNamespace(files=[".github/workflows/tests.yml"], text=lambda _rel: ""),
+    )
+    out = renovate.read(ctx, [{"tool": "renovate", "argv": ["renovate"]}],
+                        [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""}])
+    assert out["facts"]["toolchains"] == [
+        {"tool": "python", "version": "3.12", "declared_in": ".github/workflows/tests.yml"},
+    ]
+
+    # Defense-in-depth in preparation._requests: a cached `${{ ... }}` expression must not poison `3.12`.
+    plan = preparation.toolchains([
+        {"tool": "python", "version": "${{ matrix.python-version }}", "declared_in": ".github/workflows/tests.yml"},
+        {"tool": "python", "version": "3.12", "declared_in": ".github/workflows/ci.yml#jobs.test.steps.1"},
+    ], required=("python",))
+    script = "\n".join(plan["lines"])
+    assert "install python@3.12 " in script and "${{" not in script
+    assert len(plan["gaps"]) == 1 and "CI expression" in plan["gaps"][0]["detail"]
+
+    # Docker variant tags (including non-standard Dockerfile* filenames like `internal/dockerfile_agent`)
+    # must be recognized as container image files and rejected without attempting installation.
+    variants = [
+        {"tool": "node", "version": "lts-alpine", "declared_in": "docker-compose.yml"},
+        {"tool": "go", "version": "bullseye", "declared_in": ".devcontainer/Dockerfile"},
+        {"tool": "go", "version": "alpine", "declared_in": "internal/dockerfile_agent"},
+        {"tool": "go", "version": "bookworm", "declared_in": "internal/dockerfile_agent_nvidia"},
+    ]
+    assert all(base.imaged(item) for item in variants)
+    rejected = preparation.toolchains(variants)
+    assert not rejected["lines"]
+    assert [(gap["tool"], gap["version"]) for gap in rejected["gaps"]] == [
+        ("node", "lts-alpine"), ("go", "bullseye"), ("go", "alpine"), ("go", "bookworm"),
+    ]
+    assert all("image's tag" in gap["detail"] for gap in rejected["gaps"])
