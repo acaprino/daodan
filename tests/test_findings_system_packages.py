@@ -166,7 +166,7 @@ def test_a_failed_ci_package_does_not_cancel_the_tests(monkeypatch):
     """Fail APT inside the real wrapper. A nonzero exit from the entire preparation is a different failure."""
     from daodan.core import container, preparation
     monkeypatch.setattr(system_packages, "UPDATE", "true")
-    monkeypatch.setattr(system_packages, "install", lambda names: "false")
+    monkeypatch.setattr(system_packages, "install", lambda names, recommends=True: "false")
     with fake_engine() as (_kit, case):
         (case.state / "run-apt-wrapper").write_text("", encoding="utf-8")
         step = {"declared_in": "w.yml#jobs.t.steps.1", "cwd": ".", "packages": ["libgl1-mesa-glx"]}

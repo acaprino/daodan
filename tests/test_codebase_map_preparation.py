@@ -1647,8 +1647,8 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
     py_marker = base.failure_marker("uv", "svc")
     py_bin = python.python_interpreter("svc", "uv", "/work")
     assert all(custom_log in l and "/tmp/daodan-restore.log" not in l for l in own["lines"] if "uv " in l)
-    assert any(f"uv pip install -q --python {py_bin} --no-deps -e /work/svc" in l and f"touch {py_marker}" in l for l in own["lines"])
-    # the extras the start names (the one installing its toolkit), after the project, with their dependencies and failure marker
+    assert not any(f"uv pip install -q --python {py_bin} --no-deps -e /work/svc" in l for l in own["lines"])
+    # the extras the start names (the one installing its toolkit), with their dependencies and failure marker
     assert own["lines"][-1].startswith(f"uv pip install -q --python {py_bin} -e '/work/svc[gui,web]' ")
     assert f"touch {py_marker}" in own["lines"][-1] and f"--overrides {base.WITHOUT}" in own["lines"][-1]
     # unverified Poetry start still exposes releases.astral.sh, sets UV_ENV on extras, and deduplicates pycairo+pygobject APT packages

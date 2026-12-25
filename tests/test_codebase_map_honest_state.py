@@ -16,6 +16,7 @@ from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
+from daodan.core import container  # noqa: E402
 from daodan.core import pipeline  # noqa: E402
 from daodan.core import premap  # noqa: E402
 from daodan.core import resolve_edges  # noqa: E402
@@ -60,7 +61,8 @@ def _go_pass(index, languages=("go",), **fields):
         if command[1:2] != ["--engine"]:
             return real(command, **options)
         # Its build runs only in a container: the stage is handed the engine the pass found.
-        with contextlib.redirect_stdout(io.StringIO()), mock.patch("daodan.core.container.find_engine", return_value="the engine"):
+        with contextlib.redirect_stdout(io.StringIO()), mock.patch(
+                "daodan.core.container.find_engine", return_value=container.Engine("the engine", ())):
             resolve_edges.main(command)
         return subprocess.CompletedProcess(command, 0)
 
@@ -260,7 +262,7 @@ def test_a_declared_host_nobody_decided_stops_the_stage_before_its_build_and_aft
         built.append(options)
         return _contract()
     with mock.patch("daodan.core.preparation.declared", return_value=declared), \
-            mock.patch("daodan.core.container.find_engine", return_value="the engine"), \
+            mock.patch("daodan.core.container.find_engine", return_value=container.Engine("the engine", ())), \
             answered(premap.go, [go_module(".", "example.com/fx")]):  # a module to build: the request comes first
         project_dir, manifest = _project(tmp_path)
         key = str(project_dir.resolve())
@@ -298,7 +300,7 @@ def test_a_snapshot_of_a_folder_below_the_root_asks_and_is_answered_under_the_ro
         built.append(project_dir)
         return _contract()
     with mock.patch("daodan.core.preparation.declared", return_value=declared), \
-            mock.patch("daodan.core.container.find_engine", return_value="the engine"), \
+            mock.patch("daodan.core.container.find_engine", return_value=container.Engine("the engine", ())), \
             answered(premap.go, [go_module("sub", "example.com/fx")]):  # the store's paths start at the root
         pipeline.run(manifest, stop="find_modules", fast_scan=True)
         _run(manifest, index, fields={"needs_container": True})

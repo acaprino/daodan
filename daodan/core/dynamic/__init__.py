@@ -100,7 +100,7 @@ from functools import cache
 from itertools import groupby
 from pathlib import Path
 
-from daodan.core import script_discovery
+from daodan.core import confinement, script_discovery
 from daodan.core.analysis_services import ControlObserver, Observer, check_apps, check_stages, checked_plan, observer_registry
 
 STEP = "run_and_observe"
@@ -1828,10 +1828,13 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                 continue
             bus.progress(STEP, number, len(waiting), analyzer=entry, phase="plan", message=f"{entry}: the plan")
             seen = {language: graphs[language].get("coverage") or {} for language in wanted}
+            from daodan.core import confinement
+
             def read(rel: str) -> str:
                 try:
-                    return (snapshot.root / rel).read_text(encoding="utf-8", errors="replace")
-                except OSError:
+                    found = confinement.read_source(snapshot.root, snapshot.root / rel, 32 * 2**20)
+                    return found[1].decode("utf-8", errors="replace") if found else ""
+                except (OSError, ValueError):
                     return ""
 
             plans: dict = {}  # one plan per `tests` list: the alternatives' and the run's share it
@@ -2094,8 +2097,12 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                         choices=choices, checks=picked(suites, choices), work=work, graphs=graphs)
         if explored.pop("revised", False):
             updated_record = script_discovery.proposed(manifest, commands.merged(premap.current(manifest), project))
-            read_file = lambda rel: (snapshot.paths[snapshot.rel[rel]].read_text(  # noqa: E731
-                encoding="utf-8", errors="replace") if rel in snapshot.rel else "")
+            def read_file(rel: str) -> str:
+                try:
+                    found = confinement.read_source(snapshot.root, snapshot.root / rel, 32 * 2**20)
+                    return found[1].decode("utf-8", errors="replace") if found else ""
+                except (OSError, ValueError):
+                    return ""
             refreshed = {name: (offered(by_entry[node["adapter"]], updated_record, files, read_file)
                                 if (node := next((n for n in waiting if by_entry[n["adapter"]].NAME == name), None))
                                 else group)

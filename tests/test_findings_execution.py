@@ -119,7 +119,8 @@ def run(tmp_path_factory):
     }
     planned = app.plan(record, explore=True, verify=True, seeds=("/ok",), project=project)
     out = base / "runs"
-    seen = app.observe(project, planned, out)
+    with egress.analysis(str(project), allow_all_hosts=True):
+        seen = app.observe(project, planned, out)
     back = out / Path(app.OUT).name
     numbers = {one["root"]: index for index, one in enumerate(planned["apps"])}
     logs = {}

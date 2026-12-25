@@ -658,14 +658,20 @@ def test_the_jvm_build_tools_run_on_the_common_base_with_the_jdk_and_the_jvm_s_h
     images = [c["image"] for c in calls]
     assert images[:3] == [preparation.IMAGE] * 3 and images[3] == container_runner.IMAGE
     for call, tool in zip(calls[:3], ("maven", "gradle", "sbt")):
-        assert f"{preparation.IN}/mise" in call["inputs"]()
+        assert f"{preparation.IN}/mise" in call["inputs"]() and preparation.JDK_IN in call["inputs"]()
         setup = call["commands"][0]["argv"][-1]
-        assert "latest java" in setup and f"latest {tool}" in setup
+        assert preparation.UNPACK_JDK in setup and "latest java" not in setup and f"latest {tool}" in setup
         for given in call["commands"][1:]:  # the JVM takes its home from the account, not HOME: each command is given
             script = given["argv"][2]       # it; the execution's container keeps the state volume, not the link
             assert script == f'{preparation.JAVA_USER_HOME}; exec "$@"' and "-Duser.home=$HOME" in script
             assert given["argv"][-2:] == [tool, "x"]
     assert calls[3]["commands"][1]["argv"] == ["dotnet", "x"]
+    calls.clear()
+    with mock.patch.object(container, "run_commands", fake):
+        container_runner.runner(manifest)([command("maven", "prepare")],
+                                          [{"tool": "java", "version": "21", "declared_in": ".java-version"}])
+    assert preparation.JDK_IN not in calls[0]["inputs"]()
+    assert "install java@21" in calls[0]["commands"][0]["argv"][-1]
 
 
 def test_jvm_installer_uses_daodans_checksum_verified_mise(tmp_path, monkeypatch):
@@ -678,7 +684,7 @@ def test_jvm_installer_uses_daodans_checksum_verified_mise(tmp_path, monkeypatch
     with mock.patch.object(container, "run_commands", fake):
         container_runner.runner(manifest)([command("maven", "prepare")])
     calls[0]["inputs"]()
-    assert asked == [preparation.MISE]
+    assert asked == [container_runner.JDK, preparation.MISE]
 
 
 def test_a_gradle_build_that_asks_for_a_newer_jvm_runs_again_on_the_jdk_the_project_states_or_gradle_names(
@@ -704,7 +710,8 @@ def test_a_gradle_build_that_asks_for_a_newer_jvm_runs_again_on_the_jdk_the_proj
             [answer] = container_runner.runner(manifest)([command("gradle", "prepare")], stated)
         assert len(calls) == 2, stated
         initial = calls[0]["commands"][0]["argv"][2]
-        assert (f"install java@{stated[0]['version']}" in initial) if stated else ("latest java" in initial)
+        assert (f"install java@{stated[0]['version']}" in initial) if stated else (
+            preparation.UNPACK_JDK in initial and "latest java" not in initial)
         assert f"install {installed}" in calls[1]["commands"][0]["argv"][2]
         assert "JAVA_HOME" in calls[1]["commands"][1]["argv"][2]
         assert answer["returncode"] == 0

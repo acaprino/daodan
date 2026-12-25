@@ -272,7 +272,10 @@ class FindModules(Step[Context]):
         tech = technologies.fresh(manifest, facts=record)
         if not tech or stack_review.state(manifest, records=(tech, record, synced)) != "fresh":
             return None
-        if delegated_tasks.raw_setting(hosts.NAME) is not None and hosts.state(manifest, record=tech) != "fresh":
+        review = hosts.recorded(manifest, tech)
+        if delegated_tasks.raw_setting(hosts.NAME) is not None and (
+                not review or review["state"] != "ran"
+                or any(g.get("kind") == "box_engine_failed" for g in review.get("gaps") or ())):
             return None
         if runnable.state(manifest, graph=synced, premap_record=record) != "fresh":
             return None
@@ -280,8 +283,7 @@ class FindModules(Step[Context]):
             return None
         if context.runner is not None:
             premap.ask_again(record)
-        # In offline/stub mode hosts stays optional; when a non-stub engine is configured, freshness was verified above.
-        review = hosts.recorded(manifest, tech)
+        # In offline/stub mode hosts stays optional; a partial review reuses the build model unless its engine failed.
         run_rec = runnable.recorded(manifest)
         return {**FindModules.summary(manifest, {**graph, "action": "none"}, synced, record, tech),
                 "hosts_ready": bool(review and review["state"] != "failed"),

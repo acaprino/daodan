@@ -464,7 +464,7 @@ class ObserveTest(unittest.TestCase):
     def created(self) -> list[list[str]]:
         path = self.state / "calls.jsonl"
         calls = [json.loads(row) for row in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
-        return [call for call in calls if call[0] == "create"]
+        return [call for call in calls if call[0] == "create" and not any(w.endswith(":/dns") for w in call)]
 
     def test_the_tests_run_recorded_in_the_container_and_a_project_that_does_not_build_is_said(self):
         egress.respond("nuget.corp.example", str(self.project), "once")  # approved for this analysis: it opens only then

@@ -436,14 +436,15 @@ def test_documents_that_a_seed_command_of_the_corpus_is_dropped(tmp_path):
 
 
 def test_documents_that_the_normcap_reference_expects_no_system_package():
-    """The normcap reference expects `uv sync` and `pip install normcap` as `prepares`, and no system package (its
-    tesseract is only in a note)."""
+    """The normcap reference expects `uv sync` and `pip install normcap` as `prepares`, and no system package install
+    (CI's `tesseract --version` only checks the binary, and README keeps tesseract in a note)."""
     # Open decision D9: which installations the task asks for decides what its references expect.
     path = Path(box.__file__).resolve().parents[3] / "examples" / "normcap" / "commands.json"
     expected = box.label(json.loads(path.read_text(encoding="utf-8")))["commands"]
     installs = [command["argv"] for command in expected if command["kind"] == "prepares"]
     assert ["uv", "sync"] in installs and ["pip", "install", "normcap"] in installs
-    assert not any("tesseract" in word for argv in installs for word in argv)
+    assert not any(system_packages.requested(argv) for argv in installs)
+    assert [argv for argv in installs if "tesseract" in " ".join(argv)] == [["tesseract", "--version"]]
 
 
 def test_a_proposed_test_command_runs_as_proposed():

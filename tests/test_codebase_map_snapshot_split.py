@@ -523,14 +523,15 @@ class SnapshotSplitTests(unittest.TestCase):
         root.mkdir()
         (root / "app.py").write_text("def f():\n    return 1\n", encoding="utf-8")
         snap = self.base / "git_head.sqlite"
+        snap2 = self.base / "git_head_2.sqlite"
         git_meta = {"commit": "deadbeef1234", "branch": "main", "dirty": False}
         with mock.patch.object(file_inventory, "git_info", return_value=git_meta), \
                 mock.patch.object(snapshot, "git_info", return_value=git_meta):
             snapshot.read_project(root, snap)
             (root / "app.py").write_text("def f():\n    return 2\n", encoding="utf-8")
             with snapshot_store.open_snapshot(snap) as previous:
-                snapshot.read_project(root, snap, previous=previous)
-        with snapshot_store.open_snapshot(snap) as store:
+                snapshot.read_project(root, snap2, previous=previous)
+        with snapshot_store.open_snapshot(snap2) as store:
             changesets = semantic_store.query_meta_code(store)["changesets"]
         self.assertEqual(len(changesets), 1)
         self.assertEqual(changesets[0]["git_head"], "deadbeef1234")

@@ -82,7 +82,7 @@ def test_without_an_interpreter_for_the_python_its_project_states_a_file_stays_a
         tmp_path, monkeypatch):
     project = _written(tmp_path / "project", {".python-version": "3.14\n", "app/deps.py": DEPS})
 
-    def refused(root, names, python=None):
+    def refused(python=None):
         raise subprocess.SubprocessError("uv could not provide Python 3.14: error: No download found for request")
 
     monkeypatch.setattr(engine_tools, "python_environment", refused)

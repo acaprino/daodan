@@ -18,7 +18,7 @@ from observer_suites import flag_choice as _flag_choice, uncovered_tests as _unc
 REPO = Path(__file__).resolve().parents[2]
 DRIVER = "/repo/benchmarks/module-runtime/modal_corpus.py"
 MARKER = "DAODAN_CATALOG_VM"
-LIMIT = 1800
+LIMIT = 3600
 
 
 def automatic_approvals() -> bool:

@@ -47,6 +47,7 @@ SECONDS = 1800  # what the commands of one run have together, in its execution
 STATE, IN, T = preparation.STATE, preparation.IN, preparation.T
 PATH, ENV = preparation.PATH, preparation.ENV
 NODE, GO = preparation.NODE, preparation.GO
+JDK = (*preparation.TEMURIN, preparation.JDK_IN.rsplit("/", 1)[1])
 UNPACK = {
     "node": preparation.NEEDS["node"]["setup"][0],
     "go": preparation.NEEDS["go"]["setup"][0],
@@ -221,15 +222,17 @@ def plan(tool: str, commands: list[dict], stated: list[dict] = (), restores=(), 
     required = set(spec.get("runs_on", ()))
     if tool in preparation.MISE_HOSTS:
         required.add(tool)
-    if spec.get("java"):
-        required.add("java")
     if tool in ("meson", "cmake"):
         required.add("ninja")
     if "bun" in managers:
         required.add("bun")
     asked = {*needs, *(n for c in commands for n in c.get("needs", ()))}
     required.update(asked & (preparation.cmake.PROJECT_MANAGERS | {"arm-none-eabi"}))
-    requests = [item for item in stated if item.get("tool") in required]
+    requests = [
+        item for item in stated
+        if item.get("tool") in required
+        or (spec.get("java") and item.get("tool") == "java" and str(item.get("version") or "").strip())
+    ]
     chains = preparation.toolchains(requests, required=required, bundled=bundled)
     supplied = preparation.mised_tools(requests, required=required)
     asked.difference_update(supplied)
@@ -239,7 +242,9 @@ def plan(tool: str, commands: list[dict], stated: list[dict] = (), restores=(), 
     tools = None if asked & set(preparation.IMAGE_NEEDS) else {"lines": needs["lines"], "caps": needs["caps"]}
     # Keep Go's archive only when the project declared a minimum that the bundled Go satisfies.
     replaced = tool == "go" and "go" in supplied
-    lines = [f"mkdir -p {T}/bin {ENV['HOME']}", *([] if replaced else spec["setup"]), *chains["lines"],
+    bundled_jdk = bool(spec.get("java")) and "java" not in supplied
+    lines = [f"mkdir -p {T}/bin {ENV['HOME']}", *([] if replaced else spec["setup"]),
+             *((preparation.UNPACK_JDK,) if bundled_jdk else ()), *chains["lines"],
              *(needs["lines"] if tools is None else ()), *restores]
     if managers & {"yarn", "pnpm"}:
         lines.append(preparation.COREPACK_INSTALL)
@@ -247,7 +252,7 @@ def plan(tool: str, commands: list[dict], stated: list[dict] = (), restores=(), 
     # Tool archives carry upstream uid/gid values. Kiri needs only the files and modes in its state volume.
     first = {"tool": tool, "argv": ["sh", "-c", " && ".join(f"( {line} )" for line in lines)], "cwd": ".",
              "env": {**ENV, "TAR_OPTIONS": "--no-same-owner"}, "phase": phase}
-    files = [*([] if replaced else spec["files"]), *chains["files"], *needs["files"]]
+    files = [*([] if replaced else spec["files"]), *((JDK,) if bundled_jdk else ()), *chains["files"], *needs["files"]]
     if tool == "renovate" and any(c.get("env", {}).get("DAODAN_WORKFLOW") for c in commands):
         files.extend([renovate.EXPRESSIONS, (None, None, "workflow_linux.mjs")])
     return (first, files,
