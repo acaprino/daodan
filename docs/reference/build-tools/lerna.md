@@ -69,6 +69,12 @@ Calls recorded in nodes:
 npx --no lerna run <script>
 ```
 
+## Progress
+
+[`none`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+Lerna draws a bar for people. `--ndjson` formats the list of packages, not the progress.
+
 ## Code
 
 - [`daodan/core/premap/lerna.py`](../../../daodan/core/premap/lerna.py) (`lerna@daodan/premap/v2`).

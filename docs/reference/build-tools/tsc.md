@@ -68,6 +68,13 @@ npx --no -- svelte-kit --version
 npx --no -- svelte-kit sync
 ```
 
+## Progress
+
+[`none`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+`tsc` says nothing for each file, and the lines of
+[`tsc -b --verbose`](https://www.typescriptlang.org/docs/handbook/project-references.html) are messages for people.
+
 ## Code
 
 - `daodan/core/premap/tsc.py`: `commands`, `read`, `BASES`, `tsconfig_extends` (the index's `_extending`), `CLI`.

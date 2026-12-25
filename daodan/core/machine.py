@@ -14,6 +14,7 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import threading
@@ -27,6 +28,9 @@ from daodan.core.engine_tools import _meminfo
 ANSWER = 20  # seconds a reading waits
 FRESH = 3  # seconds a reading is good for whoever asks next
 IDLE_CPU = 1  # percent of a core: under it a container is taken as doing nothing with the CPU
+# Bytes received and sent in a minute: under them nothing is downloaded. A hung download still keeps its connections
+# alive: npm sends a probe a second on each (15 at most), 120 kB a minute, up to twice that in Daodan's proxy.
+IDLE_BYTES = 300_000
 APART = 60  # seconds between two readings: past them what happened in between is not known
 MARK = "@@daodan-part"  # between the parts of a reading
 CLI = f"{container.DOCKER} -H {container.SOCKET}"
@@ -79,6 +83,12 @@ def _percent(text) -> float | None:
 def _figure(text) -> str | None:
     """A figure of `docker stats`; it writes `--` for one it has not, as for a container that is starting or ending."""
     return None if not text or str(text).startswith("--") else str(text)
+
+
+def _bytes(text) -> float:
+    """The bytes of a figure of `docker stats` (`1.2GB / 3MB`), both sides together. It has no form with plain numbers."""
+    return sum(float(number) * 1000 ** " kMGT".index(unit or " ")
+               for number, unit in re.findall(r"([\d.]+)([kMGT]?)B", text or ""))
 
 
 def _instant(text) -> str | None:
@@ -147,8 +157,9 @@ class Machine:
         self._turns = 0  # how many starts and stops ended: a reading begun before one is not kept
         self._turning: str | None = None  # `starting` or `stopping`, while a person's request is carried out
         self._by_hand = False
-        # What `_quiet` saw last: the figures, since when they are so, when they were read, whether nothing moved.
-        self._still: tuple[tuple, float, float, bool] | None = None
+        # While no container moves (`_quiet`): what each wrote, its network's bytes and when they were taken (`at`), since
+        # when none moves and when that was last read.
+        self._still: dict | None = None
         self._empty = False  # the distribution runs with no engine: it goes off by itself if nothing is run in it
 
     def read(self) -> dict:
@@ -205,16 +216,22 @@ class Machine:
         """The seconds in which no running container was seen using the CPU, the network or the disk, counted from
         the first reading that found them so: what tells a long step from a stuck one, whatever tool works in it. A
         container `docker stats` gave no figures for counts as moving.
-        shortcut: its figures have three digits, so under 10 MB past the first GB look still. Read the kernel's
-        counters if a slow download is ever said to be still."""
+        shortcut: its figures have three digits, so under 1 MB past the first 100 MB look still, and under 10 MB past
+        the first GB. Read the kernel's counters if a slow download is ever said to be still."""
         now, working = time.monotonic(), [box for box in boxes if box["state"] == "running"]
-        trace = tuple((box["name"], box.get("network"), box.get("disk")) for box in working)
-        moving = not working or any((cpu := box.get("cpu")) is None or cpu >= IDLE_CPU for box in working)
+        if not working or any((cpu := box.get("cpu")) is None or cpu >= IDLE_CPU for box in working):
+            self._still = None
+            return 0
+        disk = {box["name"]: box.get("disk") for box in working}
+        network = {box["name"]: _bytes(box.get("network")) for box in working}
         last = self._still
-        goes_on = last is not None and not moving and last[3] and last[0] == trace and now - last[2] <= APART
-        since = last[1] if goes_on else now
-        self._still = (trace, since, now, not moving)
-        return round(now - since)
+        if (last is None or now - last["read"] > APART or disk != last["disk"]
+                or any(abs(network[name] - last["network"][name]) >= IDLE_BYTES for name in network)):
+            last = {"disk": disk, "network": network, "at": now, "since": now}
+        elif now - last["at"] >= 60:
+            last = {**last, "network": network, "at": now}  # the next minute is counted from here
+        self._still = {**last, "read": now}
+        return round(now - last["since"])
 
     def log(self, name: str) -> dict:
         """The last lines `name` printed: `shown` with its `text`, or why not: `private` (its run holds values that only

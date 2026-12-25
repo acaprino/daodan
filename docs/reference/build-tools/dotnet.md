@@ -118,6 +118,21 @@ pre-map that declares its own `dotnet test` command runs in place of the convent
     the time limit.
   - Step 7, starts: the gap is `memory_limit_reached`, with the limit and the remedy.
 
+## Progress
+
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
+
+- **Tests.** Only with Microsoft.Testing.Platform. Its
+  [protocol](https://github.com/microsoft/testfx/blob/main/docs/mstest-runner-protocol/001-protocol-intro.md) lists the
+  tests on request, then gives each one as it ends. The unit is `tests`, and Daodan would start the test program itself
+  in place of `dotnet test`. Data-driven tests can make the total grow. With VSTest it is `events`: a
+  [logger](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-test-vstest) hears each test end, and
+  `--list-tests` writes its list for people.
+- **Build.** An MSBuild [logger](https://learn.microsoft.com/en-us/visualstudio/msbuild/build-loggers) hears each project
+  and target start and end, with no total.
+- **Restore.** Nothing: NuGet waits for a progress interface in MSBuild
+  ([NuGet/Home#4346](https://github.com/NuGet/Home/issues/4346)).
+
 ## Code
 
 - [`daodan/core/premap/project_files.py`](../../../daodan/core/premap/project_files.py): the static reader.

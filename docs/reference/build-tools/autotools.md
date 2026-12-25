@@ -70,6 +70,14 @@ make -C <b> -j2 all                                                             
 <b>/<program>
 ```
 
+## Progress
+
+[`events`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+Only for `make check` of an Automake project: the parallel test harness writes one
+[`.trs` file](https://www.gnu.org/software/automake/manual/html_node/Log-files-generation-and-test-results-recording.html)
+as each test script ends, with no total. `autoreconf`, `configure` and `make` say nothing to a program.
+
 ## Code
 
 - [`daodan/core/premap/autotools.py`](../../../daodan/core/premap/autotools.py): the orphan check (`run`) and the container

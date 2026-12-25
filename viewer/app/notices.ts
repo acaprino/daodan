@@ -2,7 +2,7 @@
 // the modules, the graph as it is built, the foot of the window, and the events of the journal, which are its chronicle.
 import { engineLabel } from './engine.ts';
 import { STEPS } from '../pipeline/data.ts';
-import { EVENT_LABEL, plural } from '../src/words.ts';
+import { EVENT_LABEL, number, plural } from '../src/words.ts';
 import { complete, isOpenedFile, pass } from './snapshot.ts';
 import type { Snapshot } from './snapshot.ts';
 import type { Links, Mapped, Memory, ModulePhase, RunEvent, Within } from './server.ts';
@@ -84,14 +84,29 @@ export function phaseWords(d: ModulePhase): string | undefined {
   return parts[0] ? [d.root, ...parts].filter(Boolean).join(' · ') : undefined;
 }
 
-// The phases of an analyzer's container (`engine_pass._phases_said`), in words.
+// The phases of the container of an analyzer, or of the tests that a recorder observes (`Bus.within`), in words, the folder first.
 const ANALYZER: Record<string, string> = { prepare: 'Preparazione degli strumenti e delle dipendenze', execute: 'Ricerca delle chiamate nel codice' };
-export function withinWords({ phase, at }: Within): { title: string; since: string } {
+export function withinWords({ phase, at, root }: Within, step: string): { title: string; since: string } {
   const from = at ? new Date(at) : null;
+  const words = step === 'run_and_observe' && phase === 'execute' ? TEST.running : ANALYZER[phase] ?? PHASE[phase] ?? 'Lavoro nel container';
   return {
-    title: ANALYZER[phase] ?? PHASE[phase] ?? 'Lavoro nel container',
+    title: root && root !== '.' ? `${root} · ${words}` : words,
     since: from && !Number.isNaN(from.getTime()) ? `Iniziata alle ${from.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}` : '',
   };
+}
+
+// How far the tool of a phase says it is: how much of the whole, with its percentage, or how much so far where it does not know the
+// whole. Null where it says nothing. 100% is all of it: 1839 tests of 1840 are 99%.
+const UNIT: Record<string, readonly [one: string, many: string]> = {
+  tests: ['test', 'test'], files: ['file', 'file'], tasks: ['task', 'task'], steps: ['passo di build', 'passi di build'], modules: ['modulo', 'moduli'],
+  targets: ['target', 'target'], packages: ['pacchetto', 'pacchetti'], bytes: ['MB', 'MB'],
+};
+export function toolCount({ unit = '', done, total }: Within): { percent: number | null; said: string } | null {
+  if (done === undefined) return null;
+  const percent = total ? Math.floor(100 * done / total) : null;
+  if (unit === 'percent') return { percent, said: `${percent}%` };
+  const [one, many] = UNIT[unit] ?? ['', ''], size = (n: number) => (unit === 'bytes' ? Math.round(n / 1e6) : n);
+  return { percent, said: total ? `${number(size(done))} di ${plural(size(total), one, many)}, ${percent}%` : `${plural(size(done), one, many)} finora` };
 }
 
 const isModulePhase = (e: RunEvent) => e.step === 'run_and_observe' && e.analyzer === 'app' && !!e.data?.phase;

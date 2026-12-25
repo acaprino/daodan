@@ -62,6 +62,14 @@ pnpm exec electron .
 pnpm run tauri dev --no-watch
 ```
 
+## Progress
+
+[`undocumented`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+[`--reporter=ndjson`](https://pnpm.io/cli/install) writes JSON lines with packages resolved, fetched and added, and the
+bytes of large archives. The page documents the option and not the fields, and the moment the number of packages is known
+changed in pnpm 12.
+
 ## Code
 
 - `daodan/core/build_units.py`: `_pnpm_workspace`.

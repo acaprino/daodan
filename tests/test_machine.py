@@ -122,6 +122,35 @@ def test_a_reading_says_for_how_long_nothing_moved_in_the_containers_that_run(ws
     assert (after(10), after(10)) == (0, 0)
 
 
+def test_the_bytes_that_keep_a_connection_alive_do_not_hide_a_container_that_stands_still(monkeypatch):
+    """A network is never silent. A container that only slept received 70 bytes now and then (Daodan's own Kiri on Modal,
+    25 December 2026), and a hung `npm install` sends a probe a second on each of its connections."""
+    clock = [1000.0]
+    monkeypatch.setattr(machine.time, "monotonic", lambda: clock[0])
+
+    def figure(count):  # as `docker stats` writes it: three digits
+        power = next(power for power in range(4) if count < 1000 ** (power + 1))
+        return f"{count / 1000 ** power:.3g}{['', 'k', 'M', 'G'][power]}B"
+
+    def quiet(received, seconds=600, every=3):
+        """What each reading says while the container has received `received(seconds passed)` bytes."""
+        found, one, start = [], machine.Machine(), clock[0]
+        while (passed := clock[0] - start) <= seconds:
+            found.append(one._quiet([{"name": BOX, "state": "running", "cpu": 0.0, "disk": "69.6kB / 0B",
+                                      "network": f"{figure(received(passed))} / 0B"}]))
+            clock[0] += every
+        clock[0] += machine.APART + 1
+        return found
+    asleep = [(0, 266), (2, 516), (5, 586), (12, 656), (28, 726)]
+    for before in (0, 137_490, 5_234_950):  # the last ones: 70 bytes more change the last digit
+        assert quiet(lambda passed: before + max(count for at, count in asleep if at <= passed)) == list(range(0, 601, 3))
+    for connections in (1, 5, 15):  # a hung npm: a probe of 66 bytes and its answer, a second
+        assert quiet(lambda passed: 30_000 + 132 * connections * passed)[-1] == 600
+        assert quiet(lambda passed: 30_000 + 132 * connections * passed, every=50)[-1] == 600
+    assert max(quiet(lambda passed: 10_000 * passed)) < 60  # a slow download is not said to be still
+    assert quiet(lambda passed: 5_200 + 400_000 * (passed >= 540))[180:182] == [0, 3]  # nor one that starts again
+
+
 def test_reading_a_machine_that_is_off_starts_nothing(wsl):
     wsl.running = ["kiri", "Ubuntu"]  # the user's own, `kiri` among them
     assert machine.Machine().read()["state"] == "off"
@@ -496,7 +525,7 @@ def test_the_figures_of_a_real_container_move_while_it_downloads_and_stop_while_
                 listed = container.cli(engine, "ps", "-a", "--no-trunc", *form, timeout=30).stdout.decode("utf-8", "replace")
                 used = container.cli(engine, "stats", "--no-stream", *form, timeout=30).stdout.decode("utf-8", "replace")
                 boxes = [box for box in machine._containers(listed, used) if box["state"] == "running"]
-                figures = [(box["name"], box["role"], *map(box.get, ("cpu", "network", "disk"))) for box in boxes]
+                figures = [(box["name"], box["role"], *map(box.get, ("cpu", "network", "disk", "memory_used"))) for box in boxes]
                 readings.append((one._quiet(boxes), figures))
                 print("READING", time.strftime("%H:%M:%S"), *readings[-1], flush=True)
 
@@ -513,7 +542,7 @@ def test_the_figures_of_a_real_container_move_while_it_downloads_and_stop_while_
             reader.join(60)
     assert seen.get("exit_code") == 0, seen
     received: dict[str, set] = {}
-    for name, _role, _cpu, network, _disk in (row for _, boxes in readings for row in boxes if row[1] == "phase"):
+    for name, _role, _cpu, network, *_ in (row for _, boxes in readings for row in boxes if row[1] == "phase"):
         received.setdefault(name, set()).add((network or "").split(" / ")[0])
     assert max(map(len, received.values()), default=0) > 3, readings  # the figure of the one that downloads moved
-    assert max(quiet for quiet, _ in readings) >= 10, readings  # and the sleep was seen as one
+    assert max(quiet for quiet, _ in readings) >= 30, readings  # and the sleep of 40 seconds was seen as one

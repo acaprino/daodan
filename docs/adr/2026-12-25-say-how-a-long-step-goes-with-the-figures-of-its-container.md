@@ -24,22 +24,25 @@ The step under way shows what its containers do, read from the engine and not fr
 
 - Count the libraries `python_prep.py` installs with a line of its own in the log: it moved only when `uv` installed
   them one at a time, and said nothing of a single large download. It served one tool. Rejected by the owner.
-- Read each tool's progress lines: one reader per tool and per version, and private values in the lines.
+- Read on the host the progress lines each tool prints for people: one reader per tool and per version, and private
+  values in the lines.
 
 ## Consequences
 
 - A long download and a stuck one are told apart on every step that runs in a container.
 - The figures have the precision of `docker stats`, and exist where the machine's page does: on Windows.
-- A tool's own count of how far it is stays out until a tool gives one in an official, machine-readable output, tried
-  in the container.
+- A tool's own count is a matter of
+  [its integration](2026-12-25-make-every-integration-check-and-return-the-tools-progress.md), and never of these figures.
 
 ## Evidence
 
 - [`tests/test_machine.py`](../../tests/test_machine.py): `test_a_reading_says_for_how_long_nothing_moved_in_the_containers_that_run`,
-  and on a real engine `test_the_figures_of_a_real_container_move_while_it_downloads_and_stop_while_it_sleeps`
+  `test_the_bytes_that_keep_a_connection_alive_do_not_hide_a_container_that_stands_still`, and on a real engine
+  `test_the_figures_of_a_real_container_move_while_it_downloads_and_stop_while_it_sleeps`
   (`modal run tests/modal_engine_pytest.py --smoke CONTAINER --args "tests/test_machine.py -k real_container -q -s"`).
 - `viewer/test/app-machine.test.ts`, `viewer/test/app-model.test.ts`, `viewer/test/browser.mjs`.
 
 ## Related
 
+- [Make every integration check and return the tool's progress](2026-12-25-make-every-integration-check-and-return-the-tools-progress.md)
 - [Let a person turn Daodan's Linux machine on and off by hand](2026-12-25-let-a-person-turn-the-linux-machine-on-and-off-by-hand.md)

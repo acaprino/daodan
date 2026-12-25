@@ -51,6 +51,13 @@ poetry install --no-root --no-interaction
 The editable install of the project and the pytest that Daodan brings go through `uv pip install --python` on that
 interpreter, as in the [family](families/python.md#restore-restores).
 
+## Progress
+
+[`none`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+`poetry install` prints a line for people for each operation. In the
+[command line](https://python-poetry.org/docs/cli/), `--format json` exists only on commands that read.
+
 ## Code
 
 - [`daodan/core/premap/poetry.py`](../../../daodan/core/premap/poetry.py): the step 4 source `poetry`.

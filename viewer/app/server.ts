@@ -13,8 +13,9 @@ export type Job = { state: string; step?: string | null; detail?: string };
 // The bytes free and needed of an analyzer that did not start for want of memory.
 export type Memory = { free: number; needed: number };
 export type Pass = { state?: string | null; reason?: string | null; memory?: Memory | null };
-// `within`: the phase the action under way has opened since that count.
-export type Within = { at?: string; phase: string };
+// `within`: the phase the action under way has opened since that count, its folder, and how far the tool of that phase says it is
+// (`tool_progress.mark`): `done` of `total`, or `done` alone where the tool does not know the whole.
+export type Within = { at?: string; phase: string; root?: string; unit?: string; done?: number; total?: number };
 export type RunProgress = { step?: string; analyzer?: string; message?: string; done: number; total: number; within?: Within };
 // Daodan's Linux machine (`daodan/core/machine.py`), read while its page is in view, and a container in it with what it uses now.
 export type MachineBox = {

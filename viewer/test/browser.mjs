@@ -542,8 +542,22 @@ try {
     await run.getByText('Chiamate: go', { exact: true }).first().waitFor();
     const work = run.getByRole('list', { name: 'Container al lavoro', exact: true });
     assert.match(await work.innerText(), /Preparazione di strumenti e dipendenze[\s\S]*CPU 0%[\s\S]*Scaricati 1\.2GB[\s\S]*Scritti su disco 1\.1GB/);
-    await says(run, 'Nessuna attività da 3 min: CPU, rete e disco sono fermi.');  // a long step told from a stuck one
+    await says(run, 'Fermo da 3 min');  // a long step told from a stuck one
+    await says(run, 'CPU, rete e disco sono fermi.');
+    mode.machine = { ...mode.machine, quiet: 0 };
+    await says(run, 'Sta lavorando');
     mode.machine = null;
+    // What the tool in the container counts takes the bar, as finely as it gives it: of the whole, with the percentage, or so far.
+    const far = async (within, value, now) => {
+      await serve({ run: { pass: { state: 'running' }, progress: { step: 'link_calls', analyzer: 'pyright', done: 1, total: 4, within }, plan } });
+      await run.locator(`[role="progressbar"][aria-valuetext="${value}"]`).waitFor();
+      assert.deepEqual([await doing.count(), await doing.getAttribute('aria-valuenow')], [1, now]);
+      if (within) await says(run, 'web · Ricerca delle chiamate nel codice');
+    };
+    await far({ phase: 'execute', root: 'web', unit: 'tests', done: 612, total: 1840 }, '612 di 1840 test, 33%', '33');
+    await says(run, '612 di 1840 test, 33%');
+    await far({ phase: 'execute', root: 'web', unit: 'targets', done: 142 }, '142 target finora', null);
+    await far(undefined, '25%', '25');
     assert.match(await actions.innerText(), /Chiamate: python[\s\S]*no container engine answers · Rimedio: run the analysis on Windows with WSL 2[\s\S]*Non possibile/);
     await says(run, /1 azione non conclusa: il risultato è parziale\.$/);  // what the step cannot do, a fact of it: a note's title follows its tone's word
     await forward('Continua').and(page.locator(':enabled')).waitFor();  // a step goes on to the next one, under way or not

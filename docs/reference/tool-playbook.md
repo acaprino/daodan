@@ -27,6 +27,7 @@ lessons and links them:
 | What the planner is told about a technology | the [planner cards](planner-cards.md) |
 | Why a rule was decided, and what was rejected | the [decision records](../adr/README.md#build-tools) |
 | How Verify and the Modal runs are set up | [development](../development.md#modal-tests-that-need-the-real-tools) |
+| How far a tool tells a program it is, and how to return it | the `Progress` section of its [card](build-tools/README.md) and the [contract](../architecture/analysis-playbook.md#report-the-progress-of-a-tool) |
 | What is still open for a tool, and the tests still to write | the [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs) and the [cycle's findings](../../benchmarks/minimum-product/findings.md) |
 | What the five pilot projects pass today, and the tests known to be red | [`pilot.md`](../../benchmarks/minimum-product/pilot.md) and the [findings](../../benchmarks/minimum-product/findings.md#tests-known-to-be-red) |
 
@@ -779,6 +780,9 @@ Keep this list handy so rejected detours are never rebuilt:
    - *Environment & process lifecycle:* any new cache/strictness/process-group behavior (`CI=true`, `UV_FROZEN`, `process_group`)?
    - *Backward compatibility:* does the new default break older constrained runtimes (`npm 12` on Node 18, JDK 27 on Maven/Gradle, Python 3.15 wheels)?
    - *New network hosts:* does it contact a new registry or metadata endpoint?
+
+   Then check its [progress](../architecture/analysis-playbook.md#report-the-progress-of-a-tool): has a form appeared,
+   changed or been documented?
 3. **Move the pin** with its SHA-256 in every place the card names. If behavior splits across releases, add a
    [`VERSION_RULES`](../upstream-gaps.md#version-rules-how-they-are-maintained) row with a range — never a project check.
 4. **Re-record fixtures** inside a container whenever command words or tool output changed (`tsc`, `gradle`, `maven`,

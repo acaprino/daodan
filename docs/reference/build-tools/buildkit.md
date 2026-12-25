@@ -88,6 +88,14 @@ runs with Daodan's unprivileged flags.
   addresses, so a `RUN` and a base-image pull ask the run's proxy. `<daemon>` is the daemon's address: the run's
   resolver answers no name of one label.
 
+## Progress
+
+[`undocumented`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+[`--progress=rawjson`](https://docs.docker.com/reference/cli/docker/buildx/build/) is meant for programs and carries the
+steps completed and the bytes of each layer. No page describes its fields, which are only in BuildKit's source, and the
+number of steps can grow while the build is solved. Daodan builds with `--progress=plain` and reads its output at the end.
+
 ## Code
 
 - [`daodan/core/premap/dockerfile.py`](../../../daodan/core/premap/dockerfile.py) and

@@ -5,7 +5,7 @@ import type { BadgeTone, IconName } from '@acaprino/sigrid/primitives';
 import { STEPS } from '../pipeline/data.ts';
 import { gapDescription, number, plural } from '../src/words.ts';
 import { isPreparing, preparation } from './repository.ts';
-import { MEMORY_REMEDY, memoryWords, passAlert, passWord } from './notices.ts';
+import { MEMORY_REMEDY, memoryWords, modulePhase, passAlert, passWord, toolCount, withinWords } from './notices.ts';
 import type { CommandKind, Plan, PlanAction, PlanStep, Policy, Within } from './server.ts';
 import { complete, ctx, isOpenedFile, pass, slug } from './snapshot.ts';
 import type { Snapshot } from './snapshot.ts';
@@ -183,9 +183,20 @@ export const actionsOf = (s: Run, step: string): ActionRow[] => (planOf(s)?.acti
 export function currentAction(s: Run): { action: ActionRow; done: number; total: number; within?: Within } | null {
   const running = planOf(s)?.actions.find(action => action.state === 'running');
   if (!running) return null;
-  const progress = s.server?.run?.progress;
-  if (!progress || progress.step !== running.step || !progress.total) return { action: actionRow(running), done: 0, total: 0 };
-  return { action: actionRow(running), done: progress.done, total: progress.total, ...(progress.within ? { within: progress.within } : {}) };
+  const progress = s.server?.run?.progress, own = progress?.step === running.step ? progress : null;
+  return { action: actionRow(running), done: own?.total ? own.done : 0, total: own?.total ?? 0, ...(own?.within && { within: own.within }) };
+}
+// What a step under way does now, and how far it is at the finest level there is: what its tool counts in the container (`said`), else
+// how many of its actions are done, else no number. Whether the container works or stands still is said beside it, whatever the level
+// (`machineWork`). A phase of the modules' run is said in place of the action, of which there is one for each app.
+export type UnderWay = { title: string; percent: number | null; said?: string; phase?: { title: string; since: string } };
+export function underWay(s: Run & Pick<Snapshot, 'events'>, step: string): UnderWay | null {
+  const now = currentAction(s), action = now?.action.step === step ? now : null, within = action?.within;
+  const started = step === 'run_and_observe' && planSteps(s).some(row => row.id === step && row.status === 'running') ? modulePhase(s) : undefined;
+  const title = started || action?.action.title;
+  if (!title) return null;
+  return { title, ...((within && toolCount(within)) ?? { percent: !started && action?.total ? Math.round(100 * action.done / action.total) : null }),
+    ...(within && !started && { phase: withinWords(within, step) }) };
 }
 
 // What the run says it does not know: the plan's gaps, why a step or an action failed or cannot be done, the pass of the graph of the

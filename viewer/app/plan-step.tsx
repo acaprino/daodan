@@ -1,20 +1,19 @@
 // A step of the plan on the screen: how it goes, and its page. Which page is of which step is a table by id; the order and the presence
 // of the steps are the plan's. What was done in it is behind «Attività» (`step-tools.tsx`).
 import type { ComponentType, ReactNode } from 'react';
-import { Badge, Column, Progress, Text } from '@acaprino/sigrid/primitives';
+import { Badge, Text } from '@acaprino/sigrid/primitives';
 import { Note } from '@acaprino/sigrid/components';
 import type { Advice } from './advice.ts';
 import { CallsResult } from './calls-screen.tsx';
 import { DependencySecurity } from './dependency-security.tsx';
 import { CommandsResult } from './command-list.tsx';
 import { EntriesResult } from './entries-screen.tsx';
-import { modulePhase, withinWords } from './notices.ts';
-import { currentAction, planSteps } from './plan.ts';
-import type { StepRow } from './plan.ts';
+import { planSteps } from './plan.ts';
 import { FilesResult, ModulesResult, ReadingResult, TechnologiesResult } from './premap-screen.tsx';
 import { Step } from './step.tsx';
-import { ContainerWork, StepActivity, useAdvice } from './step-tools.tsx';
+import { ContainerWork, NowDoing, StepActivity, useAdvice } from './step-tools.tsx';
 import { GraphTools, SynthesisResult } from './synthesis-screen.tsx';
+import type { Stage } from './storage.ts';
 import { useModel } from './use-model.ts';
 
 // The page of a step: whether it fills the room it has, to its edges, and what its header has of its own.
@@ -28,24 +27,11 @@ const PAGE: Record<string, StepPage | undefined> = {
 
 // How the step goes, on a page that has room for it: the action under way, and why it failed or could not do something. A page that
 // fills has them in its drawer alone, but for a failure and for what its containers do: a step stuck in a download is seen without looking for it.
-function Going({ row, advice, fill }: { row: StepRow; advice: readonly Advice[]; fill: boolean }) {
-  const s = useModel();
-  const now = currentAction(s);
-  const phase = row.id === 'run_and_observe' && row.status === 'running' ? modulePhase(s) : undefined;
-  const action = now?.action.step === row.id ? now : null;
-  const within = !phase && action?.within ? withinWords(action.within) : null;  // what the action does in its container now
+function Going({ stage, advice, fill }: { stage: Stage; advice: readonly Advice[]; fill: boolean }) {
   return <>
     {advice.filter(one => one.tone === 'error').map(({ title, text }) => <Note key={title} tone="error" title={title}><Text pre data-selectable="">{text}</Text></Note>)}
-    {!fill && (phase || action) && <Column>
-      <Text variant="strong" role={phase ? 'status' : undefined}>{phase || action?.action.title}</Text>
-      <Progress aria-label="Azione in corso" value={!phase && action?.total ? Math.round(100 * action.done / action.total) : null}
-        showValue={!phase && Boolean(action?.total)} />
-    </Column>}
-    {!fill && within && <Column gap="xs">
-      <Text role="status">{within.title}</Text>
-      {within.since && <Text variant="note">{within.since}</Text>}
-    </Column>}
-    <ContainerWork stage={row.id} />
+    {!fill && <NowDoing stage={stage} announce />}
+    <ContainerWork stage={stage} />
     {!fill && advice.filter(one => one.tone === 'warning').map(({ title, text, items }) => <Note key={title} tone="warning" announce={false} title={title} items={items}>{text}</Note>)}
   </>;
 }
@@ -59,7 +45,7 @@ export function PlanStepScreen({ path }: { path: ReactNode }) {
   // Keyed by the step: each one opens as it starts, not as the one seen before was left.
   return <Step key={id} stage={id} line={row.what} badge={<Badge variant="secondary" tone={row.tone}>{row.said}</Badge>} advice={advice} fill={page?.fill} bare={bare}
     Tools={page?.Tools} path={path}>
-    {!bare && <Going row={row} advice={advice} fill={page?.fill ?? false} />}
+    {!bare && <Going stage={id} advice={advice} fill={page?.fill ?? false} />}
     {page ? <page.Page /> : <StepActivity stage={id} />}
   </Step>;
 }

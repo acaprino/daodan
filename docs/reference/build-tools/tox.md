@@ -76,6 +76,15 @@ export TOX_WORK_DIR=/daodan/state/tox-work/<sha256 of the folder>
 The variables added to `pass_env` are Python's worker caps (`WORKERS`), which a module that runs tox gets as a Python
 module does: tox hands a command only the variables its `pass_env` names. `TOX_OVERRIDE` is the default of `-x`.
 
+## Progress
+
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
+
+The [hooks](https://tox.wiki/en/stable/plugin/howto.html) of a plugin hear each environment install, run and end, and
+[`EnvSelector.iter()`](https://tox.wiki/en/stable/plugin/api.html) gives the environments of the run. The unit is `tasks`.
+A command that names one environment with `-e` goes from 0 to 1, and the tests inside it have the total of
+[pytest](../languages.md#progress-of-the-tools-without-a-card).
+
 ## Code
 
 - [`daodan/core/premap/tox.py`](../../../daodan/core/premap/tox.py): the step 4 source `tox`.

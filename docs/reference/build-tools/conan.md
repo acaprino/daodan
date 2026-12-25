@@ -59,6 +59,16 @@ conan install . $([ -f conan.lock ] && echo --lockfile=conan.lock) -pr:h "$2" -p
   --output-folder="/daodan/state/prep/$1/conan" --build=missing -c tools.cmake.cmaketoolchain:user_presets=""
 ```
 
+## Progress
+
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
+
+[Hooks](https://docs.conan.io/2/reference/extensions/hooks.html) in Conan's home are called for each package and each
+build from source. The packages to handle come from
+[`conan graph build-order`](https://docs.conan.io/2/reference/commands/graph/build_order.html) with the same options. The
+unit is `packages`. The hooks fire after the downloads, which Conan does all together and first: the count stays at 0
+until they end.
+
 ## Code
 
 - [`daodan/core/preparation/cmake.py`](../../../daodan/core/preparation/cmake.py) chooses the manager in `managed_restores`.

@@ -200,6 +200,39 @@ A toolchain is carried into the container only where a command needs it (`NEEDS`
 [Container isolation and egress](../architecture/services/container-and-egress.md#the-engine); the build tools in
 [Build tools](build-tools/README.md).
 
+### Progress of the tools without a card
+
+Whether each tool tells a program how far it is, in the
+[five states](../architecture/analysis-playbook.md#report-the-progress-of-a-tool) of every integration. The build tools
+have theirs [on their cards](build-tools/README.md#capability-matrix). None is returned yet. Checked on the official
+documentation on 25 December 2026, and not tried in the container.
+
+| Tool | State | What it gives, and the limit |
+|---|---|---|
+| pytest | `total` | The [hooks](https://docs.pytest.org/en/stable/reference/reference.html) `pytest_report_collectionfinish` (the tests to run) and `pytest_runtest_logfinish` (each end), in a plugin named by `PYTEST_PLUGINS`. Nothing during the collection. Under pytest-xdist the total comes from a hook of xdist |
+| unittest | `total` | [`countTestCases()`](https://docs.python.org/3/library/unittest.html) of the suite and `stopTest()` of the result. `python -m unittest` has no option for the runner, so Daodan would start `unittest.main` itself |
+| Django | `total` | The same two, in a test runner given with [`--testrunner`](https://docs.djangoproject.com/en/6.1/ref/django-admin/#cmdoption-test-testrunner) that inherits from the project's. Nothing while the test databases are created |
+| JUnit Platform | `total` | A [`TestExecutionListener`](https://docs.junit.org/current/api/org.junit.platform.launcher/org/junit/platform/launcher/TestExecutionListener.html) has the plan and each end, one plan for each test process. Dynamic tests make the total grow. TestNG, and JUnit 4 without the Platform, were not checked |
+| Playwright | `total` | The [reporter](https://playwright.dev/docs/api/class-reporter)'s `onBegin` and `onTestEnd`, added with `--add-reporter` from 1.63. Before, `--reporter` replaces the project's. `onTestEnd` comes at each attempt: the reader counts a test tried again once, by its id |
+| Vitest | `total` | The [reporter](https://vitest.dev/api/advanced/reporters)'s `onTestRunStart` and `onTestModuleEnd`, from Vitest 3. The unit is `files`: the tests of a file are known only when it loads |
+| Jest | `total` | A [reporter](https://jestjs.io/docs/configuration) has `numTotalTestSuites` and a call as each suite ends. The unit is `files` |
+| Mocha | `total` | A reporter named in `MOCHA_OPTIONS` (10.5) or with `--reporter`: [`runner.grepTotal(suite)`](https://legacy.mochajs.org/api/runner) at the start and each `EVENT_TEST_END`. With [`--parallel`](https://mochajs.org/features/parallel-mode/) it is `events`: Mocha does not know the total |
+| Node's test runner | `events` | [`test:enqueue` and `test:complete`](https://nodejs.org/docs/latest-v24.x/api/test.html) to a reporter. The plan comes after the tests |
+| webpack | `percent` | The handler of [`ProgressPlugin`](https://webpack.js.org/plugins/progress-plugin/), which must be in the configuration. The page warns that the percentage can be inaccurate |
+| Vite | `events` | The plugin hook [`moduleParsed`](https://rolldown.rs/reference/Interface.Plugin) for each module, with no total. It must be in the configuration |
+| APT | `percent` | [`APT::Status-Fd`](https://salsa.debian.org/apt-team/apt/-/raw/main/doc/progress-reporting.md), from 0 to 100 twice: the downloads, then the installation |
+| dpkg | `events` | [`--status-fd`](https://manpages.ubuntu.com/manpages/noble/en/man1/dpkg.1.html), a line as each package changes state |
+| apk, for the container engine | `undocumented` | [`--progress-fd`](https://man.archlinux.org/man/extra/apk-tools/apk.8.en) is documented, the form of its lines is not |
+| Image download | `events` | The [Engine API](https://docs.docker.com/reference/api/engine/version/v1.52.yaml) gives the bytes of each layer as its download starts. The size of every layer from the start is only in Kiri's source, and `docker pull`, which Daodan runs, gives neither |
+| Git | `events` | [Trace2](https://git-scm.com/docs/api-trace2) says when a phase starts and ends. The counts come at its end |
+| The `scip-*` indexers and rust-analyzer | `none` | At most a bar or lines for people. scip-java starts the project's [Gradle](build-tools/gradle.md#progress) or [Maven](build-tools/maven.md#progress) |
+| OWASP Noir, Corepack, `playwright install` | `none` | Text for people |
+
+A reporter for Playwright, Vitest or Jest, and for Mocha before 10.5, reaches the runner as an argument after the
+package's script. It goes at the end of the script, so in a chain only the last command gets it. Nx
+[passes on](https://nx.dev/docs/kb/pass-args-to-commands) the options it does not know, and Turborepo what follows a
+[`--`](https://turborepo.dev/docs/reference/run) of its own.
+
 ## Cross-language bridges
 
 A link between two languages is made in step 8 from two ends read in step 2. The link types and the join are owned
