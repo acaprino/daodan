@@ -230,7 +230,8 @@ def test_a_dialog_and_a_regular_window_are_distinguished_by_the_window_manager(t
     record = {"starts": [python_start(root, ["python3", "main.py"], f"{root}/main.py#L3", surface="desktop")
                          for root in ("ordinary", "prompt")]}
     plan = app.plan(record, verify=True, project=project)
-    result = app.observe(project, plan, tmp_path / "runs")
+    with egress.analysis(str(project), allow_all_hosts=True):
+        result = app.observe(project, plan, tmp_path / "runs")
     assert len(result["apps"]) == 2 and all(row["state"] == "ready" for row in result["apps"]), result
     windows = {row["root"]: row["window"] for row in result["apps"]}
     assert windows["prompt"].get("dialog") and not windows["ordinary"].get("dialog"), windows

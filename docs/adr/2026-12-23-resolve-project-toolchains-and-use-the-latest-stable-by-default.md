@@ -110,6 +110,17 @@ native declarations and ignores the older Compose image tag.
 keeps the `npm 10` shipped with it instead of installing `npm@latest`. Separately, its legacy `ui/` folder has
 a Yarn 1 lockfile (`# yarn lockfile v1`) without `packageManager`: Daodan runs `corepack install -g yarn@1` in
 an isolated `COREPACK_HOME` and restores with `--frozen-lockfile`, leaving the lockfile untouched.
+- For JVM builds, keep Daodan's bundled Temurin JDK 17 when a project pins a Gradle version (for example in
+  `gradle/wrapper/gradle-wrapper.properties`) without declaring a `java` version (`preparation.jvm.default_java`),
+  and let `gradle.asked_jdk` / `_newer` upgrade if a build plugin requests a newer JDK (`21`, `25`). Each Gradle
+  release has a bounded maximum JVM in Gradle's official compatibility matrix (for example Gradle `7.3` stops at
+  Java 17 and Gradle `9.5` at Java 26), so unbounded `java@latest` (JDK 27, class file major `71`) breaks pinned
+  Gradle builds before dependency resolution (`actual`, `klaxon`). Unconstrained JVM builds without a `java` or
+  `gradle` version still follow `java@latest` (`for_tool` keeps Gradle pins scoped away from Maven).
+
+**Example.** The shop's `billing` service pins Gradle 7.3 in `gradle-wrapper.properties` and states no Java
+version. Daodan runs Gradle 7.3 on its bundled Temurin JDK 17 instead of installing `java@latest` (JDK 27),
+and upgrades only if Gradle reports that a plugin requires a newer JVM.
 - In a folder uv restores, uv still picks the interpreter from what it reads: the version file of the project's folder
   and the range in `uv.lock`, which uv writes for the whole workspace. The preparation installs a release of those
   (`daodan/core/dynamic/python.py`, `_uv_reads`). uv takes the first Python on the path the range admits, and the
