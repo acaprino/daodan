@@ -61,6 +61,15 @@ bun x electron .
 bun run tauri dev --no-watch
 ```
 
+## Progress
+
+[`events`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+- **Tests.** `bun test` tells a debugger, through the
+  [`TestReporter`](https://bun.com/docs/test/reporters) messages of its inspector, when it finds a test, starts it and
+  ends it. The page promises no total before the tests run.
+- **Install.** [`bun install`](https://bun.com/docs/pm/cli/install) draws a bar for people and has no JSON output.
+
 ## Code
 
 - `daodan/core/preparation/node.py`: `BUN`, `BUN_INSTALL`, `RESTORES["bun"]`, `MISE_RUNNERS`, `unprepared`.

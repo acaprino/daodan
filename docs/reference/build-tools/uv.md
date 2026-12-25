@@ -82,6 +82,14 @@ Step 2, on the host, with `--no-config --cache-dir <Daodan's shared cache>/uv`:
 uv venv <shared cache>/python/<digest> --python <stated version>
 ```
 
+## Progress
+
+[`none`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+uv says nothing to a program while it downloads or installs: its
+[command line](https://docs.astral.sh/uv/reference/cli/) has only `--no-progress`. `uv sync --dry-run --output-format json`
+lists the changes before, in a form uv calls experimental, and never how many are done.
+
 ## Code
 
 - [`daodan/core/premap/uv.py`](../../../daodan/core/premap/uv.py): the step 4 source `uv`.

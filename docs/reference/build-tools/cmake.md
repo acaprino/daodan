@@ -78,6 +78,18 @@ cmake --build /daodan/state/build/cmake-<key>                                   
 /daodan/state/build/cmake-<key>/<artifact>
 ```
 
+## Progress
+
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
+
+- **Tests.** Only from CMake 4.3, and the builds use `3.28.3` unless the project asks for more:
+  [`cmake-instrumentation`](https://cmake.org/cmake/help/latest/manual/cmake-instrumentation.7.html) writes a file as
+  each test ends, and `ctest --show-only=json-v1`, taken again after the build, has the total. The unit is `tests`.
+- **Build.** Only with the Ninja generator, which has the total of [Ninja](meson.md#progress). The builds Daodan writes
+  name no preset and [carry no Ninja](families/c-cpp.md#ninja), so CMake takes Makefiles, its default on Linux, and
+  `make` gives nothing.
+- **Configure.** Nothing while it runs.
+
 ## Code
 
 - [`daodan/core/premap/cmake.py`](../../../daodan/core/premap/cmake.py): the file API model, presets, the choice of

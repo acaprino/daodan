@@ -67,6 +67,18 @@ meson compile -C /daodan/state/build/meson-<key>                                
 /daodan/state/build/meson-<key>/<artifact>
 ```
 
+## Progress
+
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
+
+- **Build.** `meson compile` starts Ninja, which writes the line the caller sets in
+  [`NINJA_STATUS`](https://ninja-build.org/manual.html): `%f` is the steps finished and `%t` the total. The unit is
+  `steps`. The format must begin with `[`: the observer leaves out those lines when it looks for the cause of a failure.
+- **Tests.** `meson test` writes a line of
+  [`testlog.json`](https://mesonbuild.com/Unit-tests.html) as each test ends (`testlog-valgrind.json` under Daodan's
+  wrapper). The total is in `meson introspect --tests`, which step 4 already runs.
+- **Setup.** `meson setup` says nothing to a program.
+
 ## Code
 
 - [`daodan/core/premap/meson.py`](../../../daodan/core/premap/meson.py): the model source.

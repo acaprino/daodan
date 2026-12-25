@@ -68,6 +68,14 @@ yarn exec electron .
 yarn run tauri dev --no-watch
 ```
 
+## Progress
+
+[`undocumented`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+- **Berry.** [`yarn install --json`](https://yarnpkg.com/cli/install) writes its messages for people as JSON lines, the
+  start and the end of each phase among them. No page describes the fields, and Yarn leaves out its own count of packages.
+- **Classic.** `--json` writes the packages fetched of the total, in fields no page describes.
+
 ## Code
 
 - `daodan/core/premap/renovate.py`: `YARN_PARSERS`, `YARN_READ`, `YARN_LOCKS`, `_yarn_locks`, `_yarn_refused`.

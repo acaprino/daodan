@@ -29,6 +29,14 @@ Step 4, from the root of the copy, once per folder; folders with `overlays` in t
 kustomize build <folder>
 ```
 
+## Progress
+
+[`none`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+`kustomize build` writes its result at the end and has no option that reports progress. Its page lists no options: this
+comes from the
+[source of `5.8.3`](https://raw.githubusercontent.com/kubernetes-sigs/kustomize/kustomize/v5.8.3/kustomize/commands/build/build.go).
+
 ## Code
 
 - [`daodan/core/premap/profiles.py`](../../../daodan/core/premap/profiles.py): `KUSTOMIZE`, `KUSTOMIZE_NAMES`,

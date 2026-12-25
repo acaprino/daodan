@@ -138,8 +138,8 @@ su disco 398MB», which change at each reading. If the download hangs, after a m
 
 Limits:
 
-- There is no percentage: the container does not know how much is left. Where a tool states it, a
-  [proposal](../../specs/proposed/avanzamento-degli-strumenti.md) would show it.
+- There is no percentage: the container does not know how much is left. Where a tool
+  states it, [its integration](../analysis-playbook.md#report-the-progress-of-a-tool) returns it; no one does yet.
 - A download under 300 kB a minute counts as still if the CPU is idle too. `docker stats` gives three digits, so past
   100 MB the same holds under 1 MB a minute, and past 1 GB under 10 MB.
 - A process that spins without doing anything useful uses the CPU, and is not said to be still.

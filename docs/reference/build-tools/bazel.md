@@ -97,6 +97,16 @@ bazel --output_user_root=/daodan/state/home/.cache/bazel-root --batch <build|run
     memory limit in GB and that a killed process writes no trace.
   - Step 7, runner commands: the gap is `memory_limit_reached`, with the limit and the remedy.
 
+## Progress
+
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
+
+`--build_event_json_file=<path>` writes the
+[Build Event Protocol](https://bazel.build/remote/bep), which Bazel publishes for programs: the targets requested,
+then each one, with the tests in it, as they complete. The unit is `targets`. One large binary is one target and goes
+from 0 to 1.
+`fetch`, `query` and `aquery` give events without a total, and `mod graph` writes no event file.
+
 ## Code
 
 - [`daodan/core/premap/bazel.py`](../../../daodan/core/premap/bazel.py): the model source (`COMMAND_NODES = True`).

@@ -103,6 +103,18 @@ go run .                                       # the start; `go run ./<dir>` for
     the time limit. The recorder writes each call as it happens, so what ran until then is observed.
   - Step 7, starts: the gap is `memory_limit_reached`, with the limit and the remedy.
 
+## Progress
+
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
+
+The tests only. [`go test -json`](https://pkg.go.dev/cmd/test2json) has an event as each package and each test starts and
+ends, and the number of packages comes from `go list -e -json ./...`, which step 4 already runs. The unit is `packages`.
+The observer reads the plain output of `go test`, so a reader has to give it back from the `Output` fields. A command the
+project declares can select other packages than the list.
+
+`go build -v -json` says only when a package starts, and `go mod download -json` writes nothing until all the
+downloads have ended.
+
 ## Code
 
 - Fast scans defer module names, workspace membership, local replacements and direct requirements to Go.

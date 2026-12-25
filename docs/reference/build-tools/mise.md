@@ -109,6 +109,13 @@ export MISE_DATA_DIR=/daodan/state/tools/mise MISE_TRUSTED_CONFIG_PATHS=/work MI
 mise run <task>
 ```
 
+## Progress
+
+[`none`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+[`terminal_progress`](https://mise.jdx.dev/configuration/settings.html) sends the percentage of an install to a terminal
+mise knows by name. Daodan's runs have no terminal, and `mise install` has no other form for programs.
+
 ## Code
 
 - [`daodan/core/premap/task_commands.py`](../../../daodan/core/premap/task_commands.py): the `mise` source and the

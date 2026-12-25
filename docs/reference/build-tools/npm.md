@@ -88,6 +88,13 @@ Daodan also installs its own pinned tools with npm, never the project's (`contai
 npm install -g --prefix /daodan/state/tools/npm --ignore-scripts --no-audit --no-fund --loglevel=error <package>@<version>
 ```
 
+## Progress
+
+[`undocumented`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+Inside its own process npm counts the packages unpacked, for a script loaded in it. npm does not document those counts for
+its users, and their total is 100 more than the packages. What `npm ci` prints is for people.
+
 ## Code
 
 - `daodan/core/premap/npm.py`: the `npm query` model and its script nodes.

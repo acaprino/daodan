@@ -89,6 +89,12 @@ the copy.
     --no-consistency --no-env-resolution
   ```
 
+## Progress
+
+[`none`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+Daodan runs only `config`, which prints a model at once.
+
 ## Code
 
 - [`daodan/core/premap/compose.py`](../../../daodan/core/premap/compose.py): the `compose` source.

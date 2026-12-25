@@ -89,6 +89,16 @@ mvn [-f <reactor>] -pl <groupId:artifactId> compile exec:java
 `mvn -B -DskipTests install` so `shop-common`'s JAR reaches `$HOME/.m2/repository`, and `mvn -f .. -pl com.shop:shop-web spring-boot:run`
 resolves it locally offline instead of querying Maven Central.
 
+## Progress
+
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
+
+A core extension with an
+[`EventSpy`](https://maven.apache.org/ref/current/maven-core/apidocs/org/apache/maven/eventspy/EventSpy.html) knows the
+modules of the build and hears each one end. The unit is `modules`, so a project with one module goes from 0 to 1.
+Downloads have the bytes of one file at a time and no total. Tests on the JUnit Platform have
+[a listener of their own](../languages.md#progress-of-the-tools-without-a-card).
+
 ## Code
 
 - `daodan/core/premap/maven.py`, `daodan/core/premap/jvm_files.py`

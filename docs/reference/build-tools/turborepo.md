@@ -80,6 +80,13 @@ NODE_OPTIONS="--require /daodan/state/in/javascript_record.js" sh -c 'exec npx -
 
 A recorded test of runner `turbo` is the package's script: `npm run <script>`.
 
+## Progress
+
+[`events`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+[`--json`](https://turborepo.dev/docs/reference/run) (Turborepo 2.9, experimental) says which task writes a line, and never
+that one has finished. The tasks to run are in `--dry=json`, which step 4 already reads.
+
 ## Code
 
 - [`daodan/core/premap/turbo.py`](../../../daodan/core/premap/turbo.py) (`turbo@daodan/premap/v6`).

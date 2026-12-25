@@ -71,6 +71,13 @@ Step 7, a recorded test:
 NODE_OPTIONS="--require /daodan/state/in/javascript_record.js" sh -c 'CI=true exec npx --no nx run <project>:test'
 ```
 
+## Progress
+
+[`none`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+Nx writes a percentage of the finished tasks only from its own terminal interface, and Daodan's runs have no terminal.
+None of the [output styles](https://nx.dev/docs/reference/nx-commands) is for programs.
+
 ## Code
 
 - [`daodan/core/premap/nx.py`](../../../daodan/core/premap/nx.py) (`nx@daodan/premap/v5`) and

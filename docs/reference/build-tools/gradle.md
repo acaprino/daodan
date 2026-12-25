@@ -89,6 +89,19 @@ gradle <path>:bootRun
 gradle <path>:run
 ```
 
+## Progress
+
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
+
+An init script knows the tasks of the build (`gradle.taskGraph.whenReady`) and hears each one end
+([`BuildEventsListenerRegistry`](https://docs.gradle.org/current/javadoc/org/gradle/build/event/BuildEventsListenerRegistry.html),
+Gradle 6.1). The unit is `tasks`. It does not cover:
+
+- the restore, whose time goes in downloads: Gradle's Tooling API gives the bytes of one file at a time;
+- a build that takes its tasks from the configuration cache, where the total can be missing;
+- the tests inside one `test` task. On the JUnit Platform they have
+  [a listener of their own](../languages.md#progress-of-the-tools-without-a-card).
+
 ## Code
 
 - `daodan/core/premap/gradle.py`, `gradle_model.gradle`, `gradle_syntax.py`, `jvm_files.py`

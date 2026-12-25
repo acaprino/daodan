@@ -41,6 +41,13 @@ leaves what the profile builds: its artifacts still enter `image_builds`
 ([what a start takes](families/kubernetes-profiles.md#what-a-start-takes-from-the-manifests)). An artifact whose
 context lies outside the container's checkout (`/work`) is left out.
 
+## Progress
+
+[`none`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+The [event API](https://skaffold.dev/docs/design/api/) is for `skaffold dev` and `skaffold debug`: its page lists `render`,
+which Daodan runs, as not applicable. `diagnose` only prints the configuration.
+
 ## Code
 
 - [`daodan/core/premap/profiles.py`](../../../daodan/core/premap/profiles.py): `SKAFFOLD`, `_skaffold_commands`,

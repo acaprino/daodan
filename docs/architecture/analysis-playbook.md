@@ -102,6 +102,62 @@ Before you add or change an integration, read the [tool playbook](../reference/t
 recognized and started, what went wrong, and the reference tests to run. A problem that cost a wrong run is added there
 in the same change.
 
+### Report the progress of a tool
+
+Every integration of a build tool, toolchain, package manager, test runner or analyzer checks whether the tool tells a
+program how far it is, and returns it where it does
+([ADR](../adr/2026-12-25-make-every-integration-check-and-return-the-tools-progress.md)). On Windows the step also shows
+the [figures of its container](services/container-and-egress.md#how-a-long-step-goes), whatever the tool says.
+
+**Example.** The shop's `api` has 1,840 tests under pytest, which tells a plugin how many tests it collected and when
+each one ends. Once it has a reader, the integration returns `DAODAN-PROGRESS 0 tests 612 1840` and the page says
+«Test: 612 di 1.840». The same `api` installs its packages with uv, which tells a program nothing. Its card says `none`
+and the page keeps «Scaricati 412MB».
+
+1. **Check.** For each command that can last (restore, build, tests, index), read the official documentation of the
+   version the integration runs. Write the state in the `Progress` section of the tool's
+   [card](../reference/build-tools/README.md#how-to-read-a-card), or in the list of the
+   [tools without a card](../reference/languages.md#progress-of-the-tools-without-a-card), with the source and the limit.
+
+   | State | What the tool gives a program | Returned |
+   | --- | --- | :---: |
+   | `total` | How much is done and the total, of a whole the page can name: a suite, a module, a build | yes |
+   | `percent` | Only the percentage of such a whole | yes |
+   | `events` | Documented signs of activity, with no total of the whole | no |
+   | `undocumented` | Numbers in a form no official page describes | no |
+   | `none` | Nothing, or text written for people | no |
+
+   A card takes the best state among the tool's commands, as Daodan can run them: in a container, with no terminal. The
+   total may come from a second official command over the same selection, such as `meson introspect --tests`. A total
+   that starts again at each file is not the total of a whole.
+2. **Return.** A reader in the container, beside the tool, writes one line on the standard output of the phase:
+
+   ```text
+   DAODAN-PROGRESS <run> <unit> <done> <total>
+   ```
+
+   | Field | Value |
+   | --- | --- |
+   | `run` | The number of the suite or module, the first one in Daodan's own marks of that phase (`DAODAN-DYNAMIC <n>`, `DAODAN-MODULE <n>`). `0` where the phase has none. The suites of a module run one at a time, and the last `DAODAN-MODULE` line says which |
+   | `unit` | `tests`, `files`, `tasks`, `steps`, `modules`, `targets`, `packages`, `bytes` or `percent` |
+   | `done`, `total` | Whole numbers, with `0 <= done <= total` and `total > 0`. The total may grow. For `percent` it is `100` |
+
+   - Turn it on with the option, variable or plugin the tool documents. It leaves the tool's exit code and the output
+     that other readers use as they are, and the tool goes on when the reader fails.
+   - Write at most one line a second, and always the last one.
+   - Only numbers and the unit leave the container. Names, paths, addresses and output stay in it.
+   - Do not estimate. No count of Daodan's in the place of the tool's, no time left, no reading of a bar.
+3. **Show.** The project's code can write the line too, so the host drops one that breaks the form, keeps the last value
+   and updates the page at most once a second. The page shows the count under the action in progress, with the word of its
+   unit. Neither knows the tool.
+4. **Prove.** A test gives the reader the recorded output of the tool, whole and cut. The run on a real engine, when the
+   owner asks for one, keeps its log.
+5. **Keep.** [Check the state again](../reference/tool-playbook.md#when-a-tool-releases-a-new-version) at each release.
+
+**Today** the states are written and the line is not read: `module_runtime.Progress` accepts only the marks Daodan had
+before, and no integration returns it. [What is missing](../specs/proposed/avanzamento-degli-strumenti.md) comes with the
+first reader. Until then a card with `total` or `percent` says «not returned yet».
+
 ### Give the planner guidance for a technology
 
 A planner card is a short text on how a technology is built, tested or started. The experimental
@@ -144,8 +200,9 @@ Use the [`planner-cards` agent](../../.claude/agents/planner-cards.md) to add, r
    incomplete coverage. Keep the distinction between static evidence and an observed invocation.
 5. **Verify**. Supply a fixture with known definitions and calls, a recorded native response, missing-tool
    and changed-input cases, and a mixed-language plan. Document CPU and memory accounting, limits and failure
-   diagnostics in each launcher. Check the [dependency inventory](../plans/copertura-dipendenze.md),
-   [upstream gaps](../upstream-gaps.md) and [repository rules](../../AGENTS.md) for new tools or ecosystems.
+   diagnostics in each launcher, and [the tool's progress](#report-the-progress-of-a-tool). Check the
+   [dependency inventory](../plans/copertura-dipendenze.md), [upstream gaps](../upstream-gaps.md) and
+   [repository rules](../../AGENTS.md) for new tools or ecosystems.
 
 For a concrete example compare [Python](../../daodan/core/indexers/python.py),
 [TypeScript](../../daodan/core/indexers/typescript.py) and [stylesheets](../../daodan/core/indexers/css.py).

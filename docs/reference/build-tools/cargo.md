@@ -114,6 +114,20 @@ Cargo knows no program's arguments. The `<word>` is the subcommand that the proj
   - Step 7, builds and starts: the kernel's kill count of the container rises during the step, and the gap is
     `memory_limit_reached`, with the limit and the remedy (give the project's containers more memory, or free some).
 
+## Progress
+
+[`events`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+[`--message-format=json`](https://doc.rust-lang.org/cargo/reference/external-tools.html), which Daodan already passes
+where it reads the build, has one message for each compiled unit and no total. Two other forms are not used:
+
+- [`term.progress`](https://doc.rust-lang.org/cargo/reference/config.html) with `term-integration`, `when=always` and a
+  `width` (Cargo 1.87) writes a percentage of the units to the error output, without a terminal too. The manual does not
+  describe the bytes: it would be `undocumented`.
+- The JSON output of the test programs needs `-Z unstable-options`, which a stable toolchain refuses.
+
+`cargo fetch` says nothing to a program for the crates of a registry.
+
 ## Code
 
 - The dependency tables as written (version spelling, table as `group`, `target`, `alias`, `inherited` and line) come

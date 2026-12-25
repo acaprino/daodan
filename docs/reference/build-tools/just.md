@@ -43,6 +43,13 @@ In steps 4 and 7, [mise](mise.md) prepares the release in Kiri before the comman
 
 Step 7: the node's call, `just <recipe>`.
 
+## Progress
+
+[`none`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+[`--timestamp`](https://just.systems/man/en/timestamps.html) and `--time` add text for people. A recipe is as far as the
+tool it starts.
+
 ## Code
 
 - [`daodan/core/premap/task_commands.py`](../../../daodan/core/premap/task_commands.py): the `just` source and the

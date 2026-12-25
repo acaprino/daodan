@@ -42,6 +42,13 @@ All in step 4, from the root of the copy.
     && helm template daodan /tmp/daodan-helm/<chart_dir> [-f <values_file>]
   ```
 
+## Progress
+
+[`none`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+
+[`helm template`](https://helm.sh/docs/helm/helm_template/) writes its result at the end, and
+[`helm dependency build`](https://helm.sh/docs/helm/helm_dependency_build/) prints messages for people.
+
 ## Code
 
 - [`daodan/core/premap/profiles.py`](../../../daodan/core/premap/profiles.py): `HELM`, `_helm_commands`,
