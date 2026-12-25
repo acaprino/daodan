@@ -68,7 +68,7 @@ export function createModel(host: Host) {
     changes: null, changesError: '', changesLoading: false, changeBase: '', changeFile: '', changeReviewed: [], events: [],
     engineDraft: null, engineSaid: '', engineSaidAt: 0, engineTone: '', engineBusy: [], analysisProfile: '', harnesses: null, models: null, question: '', asked: [],
     hostsReplying: null, dialogue: NO_DIALOGUE, dialogueBusy: '', project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', recordKind: 'card', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
-    commandPicks: {}, envDrafts: {}, unsentStarts: {}, memoryDraft: null, machine: null, machineError: '', machineReads: 0, machineTurning: '', machineLog: null, vaultView: null, vaultBusy: false, vaultError: '',
+    commandPicks: {}, envDrafts: {}, unsentStarts: {}, memoryDraft: null, machine: null, machineError: '', machineFresh: false, machineTurning: '', machineLog: null, vaultView: null, vaultBusy: false, vaultError: '',
   };
   const listeners = new Set<() => void>();
   // What no screen draws: which run and groups the last answers are of, the question whose answer is awaited, the check and the
@@ -1069,8 +1069,8 @@ export function createModel(host: Host) {
     const mine = ++machineAsked;
     try {
       const machine = await get<Machine>('/api/app/machine');
-      if (mine === machineAsked) set({ machine, machineError: '', machineReads: now.machineReads + 1 });
-    } catch (error) { if (mine === machineAsked) set({ machineError: causeOf(error) }); }
+      if (mine === machineAsked) set({ machine, machineError: '', machineFresh: machineWatchers > 0 });
+    } catch (error) { if (mine === machineAsked) set({ machineError: causeOf(error), machineFresh: false }); }
   }
   async function loadMachineLog(): Promise<void> {
     const name = now.machineLog?.name;
@@ -1099,6 +1099,7 @@ export function createModel(host: Host) {
       if (--machineWatchers) return;
       machineLoop += 1;
       clearTimeout(machineTimer);
+      set({ machineFresh: false });
     };
   }
   // Off, it takes with it the analysis that works in it.

@@ -16,8 +16,8 @@ The step under way shows what its containers do, read from the engine and not fr
 
 - **One measure for every tool.** CPU, memory, bytes received and bytes written of each running container, and for how
   long none of them moved (`machine.Machine.read`, `_quiet`). No reader of a tool's output is written for this.
-- **The phase by name.** A container's phase and the time it began are a `progress` event with `within`
-  (`engine_pass._phases_said`).
+- **The phase by name.** The phase of an analyzer's container (step 5) and the time it began are a `progress` event with
+  `within` (`engine_pass._phases_said`).
 - **No percentage** where nothing gives a total.
 
 ## Alternatives considered

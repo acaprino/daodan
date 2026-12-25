@@ -27,7 +27,7 @@ const PAGE: Record<string, StepPage | undefined> = {
 };
 
 // How the step goes, on a page that has room for it: the action under way, and why it failed or could not do something. A page that
-// fills has them in its drawer alone, but for a failure.
+// fills has them in its drawer alone, but for a failure and for what its containers do: a step stuck in a download is seen without looking for it.
 function Going({ row, advice, fill }: { row: StepRow; advice: readonly Advice[]; fill: boolean }) {
   const s = useModel();
   const now = currentAction(s);
@@ -45,7 +45,7 @@ function Going({ row, advice, fill }: { row: StepRow; advice: readonly Advice[];
       <Text role="status">{within.title}</Text>
       {within.since && <Text variant="note">{within.since}</Text>}
     </Column>}
-    {!fill && <ContainerWork stage={row.id} />}
+    <ContainerWork stage={row.id} />
     {!fill && advice.filter(one => one.tone === 'warning').map(({ title, text, items }) => <Note key={title} tone="warning" announce={false} title={title} items={items}>{text}</Note>)}
   </>;
 }

@@ -123,15 +123,16 @@ A step that downloads or compiles for minutes must not look stuck, whatever tool
   (`engine_pass._phases_said`): its name and when it began. No line the container prints reaches the page.
 - **The figures.** While the step runs on the screen the App reads the machine (`Machine.read`) and shows, for each
   container that runs, its CPU, its memory, the bytes it received and the bytes it wrote, as `docker stats` gives them.
-  The proxy and the services' network are left out: they only pass on what the others do.
+  They are on the step's page and in its «Attività». The proxy and the services' network are left out: they only pass
+  on what the others do. Nothing is shown while no operation holds the machine, or when a reading fails.
 - **Still or not** (`Machine._quiet`). `quiet` is the seconds in which no running container used at least 1% of a core
   and no figure of network or disk changed, counted from the first reading that found them so. After 60 seconds the
   page says so. Two readings more than 60 seconds apart say nothing of the time between them.
 
 **Example.** The shop's `api` needs a library of 800 MB. Step 5 says «Preparazione degli strumenti e delle
-dipendenze», «Iniziata alle 16:20», and under it «CPU 12% · Scaricati 412MB · Scritti su disco 398MB», which grow at
-each reading. If the download hangs, after a minute the page adds «Nessuna attività da 1 min: CPU, rete e disco sono
-fermi.»
+dipendenze», «Iniziata alle 16:20», and under it «CPU 12%», «Memoria 504MiB di 8GiB», «Scaricati 412MB» and «Scritti
+su disco 398MB», which change at each reading. If the download hangs, after a minute the page adds «Nessuna attività da
+1 min: CPU, rete e disco sono fermi.»
 
 Limits:
 
@@ -140,6 +141,7 @@ Limits:
   minute counts as still only if the CPU is idle too.
 - A process that spins without doing anything useful uses the CPU, and is not said to be still.
 - The figures come from the machine's page, so they exist on Windows only.
+- They are of every container that runs in the machine: those of an analysis started outside the App appear too.
 
 ### One run (`run_once`)
 

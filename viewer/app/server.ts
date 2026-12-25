@@ -19,7 +19,7 @@ export type RunProgress = { step?: string; analyzer?: string; message?: string; 
 // Daodan's Linux machine (`daodan/core/machine.py`), read while its page is in view, and a container in it with what it uses now.
 export type MachineBox = {
   name: string; role: string; phase: string | null; state: string; image: string; since: string | null; readable: boolean;
-  cpu?: number | null; memory?: number | null; memory_used?: string; network?: string; disk?: string;
+  cpu?: number | null; memory?: number | null; memory_used?: string | null; network?: string | null; disk?: string | null;
 };
 export type Machine = {
   state: 'on' | 'off' | 'starting' | 'stopping' | 'no_answer' | 'unavailable'; cause?: string; remedy?: string;

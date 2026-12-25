@@ -528,7 +528,7 @@ try {
     await says(activity, 'Nessun evento ancora.');  // the step's own events
     await forward('Continua').waitFor();
     // A run under way: the progress of a step, the cause of one that failed, the percent, the events to read and copy.
-    mode.machine = { state: 'on', quiet: 200, analysis: true, containers: [  // what its container does: the machine is read while the step runs
+    mode.machine = { state: 'on', busy: true, quiet: 200, analysis: true, containers: [  // what its container does: the machine is read while the step runs
       { name: 'daodan-0123456789ab', role: 'phase', phase: 'prepare', state: 'running', image: 'python:3.13', since: null, readable: true,
         cpu: 0, memory_used: '3.3GiB / 8GiB', network: '1.2GB / 3MB', disk: '2.5GB / 1.1GB' }] };
     await serve({ run: { pass: { state: 'running' }, progress: { step: 'link_calls', analyzer: 'pyright', done: 1, total: 4 }, plan } });

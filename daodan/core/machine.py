@@ -76,6 +76,11 @@ def _percent(text) -> float | None:
         return None
 
 
+def _figure(text) -> str | None:
+    """A figure of `docker stats`; it writes `--` for one it has not, as for a container that is starting or ending."""
+    return None if not text or str(text).startswith("--") else str(text)
+
+
 def _instant(text) -> str | None:
     """`docker ps`'s `CreatedAt` (`2026-12-25 14:10:08 +0000 UTC`) as an ISO instant."""
     try:
@@ -116,7 +121,8 @@ def _containers(listed: str, used: str) -> list[dict]:
                      "image": str(row.get("Image") or "").partition("@")[0], "since": _instant(row.get("CreatedAt")),
                      "readable": said.get("private") is False,
                      **({"cpu": _percent(now.get("CPUPerc")), "memory": _percent(now.get("MemPerc")),
-                         "memory_used": now.get("MemUsage"), "network": now.get("NetIO"), "disk": now.get("BlockIO")}
+                         "memory_used": _figure(now.get("MemUsage")), "network": _figure(now.get("NetIO")),
+                         "disk": _figure(now.get("BlockIO"))}
                         if now else {})})
     return rows
 

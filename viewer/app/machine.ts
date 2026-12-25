@@ -43,7 +43,7 @@ const ROLE: Record<string, string> = {
 const RUNS: Record<string, string> = { running: 'In corso', exited: 'Terminato', created: 'In avvio', dead: 'Terminato' };
 export type BoxRow = MachineBox & { title: string; said: string; running: boolean; uses: string[] };
 const percent = (value: number) => `${value.toLocaleString('it-IT', { maximumFractionDigits: 1 })}%`;
-const pair = (value: string | undefined, first: string, second: string) => {
+const pair = (value: string | null | undefined, first: string, second: string) => {
   const [one, two] = (value ?? '').split(' / ');
   return one && two ? `${one} ${first}, ${two} ${second}` : '';
 };
@@ -68,20 +68,20 @@ export const boxFacts = (box: BoxRow): { name: string; value: string; code?: boo
 ].filter(fact => fact.value !== '');
 
 // What the containers that run do now, for the step under way: the figures of the container itself, the same whatever tool works in it.
-// `still`: said once nothing has moved for a minute. The filter of the network and the services' network only pass on what the others do.
+// `still`: said once nothing has moved for a minute. The filter of the network and the services' network only pass on what the others do,
+// and the containers that run while no operation holds the machine (`busy`) were left by one that was interrupted: no step works in them.
 const PASSES_ON: readonly string[] = ['proxy', 'pod'];
 const STILL = 60;
 const lasted = (seconds: number) => (seconds < 3600 ? `${Math.floor(seconds / 60)} min` : `${Math.floor(seconds / 3600)} h ${Math.floor(seconds % 3600 / 60)} min`);
 export type Work = { rows: { name: string; title: string; facts: string[] }[]; still: string };
 export function machineWork(machine: Machine | null): Work | null {
-  if (machine?.state !== 'on') return null;
+  if (machine?.state !== 'on' || !machine.busy) return null;
   const rows = machineBoxes(machine).filter(box => box.running && !PASSES_ON.includes(box.role)).map(box => {
     const [received] = (box.network ?? '').split(' / '), written = (box.disk ?? '').split(' / ')[1];
     return { name: box.name, title: box.title, facts: [...box.uses, received && `Scaricati ${received}`, written && `Scritti su disco ${written}`].filter(Boolean) as string[] };
   });
-  if (!rows.length) return null;
   const quiet = machine.quiet ?? 0;
-  return { rows, still: quiet >= STILL ? `Nessuna attività da ${lasted(quiet)}: CPU, rete e disco sono fermi.` : '' };
+  return rows.length ? { rows, still: quiet >= STILL ? `Nessuna attività da ${lasted(quiet)}: CPU, rete e disco sono fermi.` : '' } : null;
 }
 
 // Why a container's lines are not shown; empty when they are.

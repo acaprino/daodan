@@ -113,8 +113,11 @@ def test_a_reading_says_for_how_long_nothing_moved_in_the_containers_that_run(ws
     assert after(50) == 0  # it computes
     used(disk="2.5MB / 4kB")
     assert (after(20), after(machine.APART + 1)) == (0, 0)  # nobody read it meanwhile: what happened is not known
-    wsl.answer = wsl.reading(LISTED, [])  # no figures of it: never said to be still
-    assert (after(10), after(10)) == (0, 0)
+    for figures in ([], [{"Name": BOX, "CPUPerc": "--", "MemPerc": "--", "MemUsage": "-- / --", "NetIO": "--", "BlockIO": "--"}]):
+        wsl.answer = wsl.reading(LISTED, figures)  # no figures of it, or `docker stats`'s dashes: never said to be still
+        assert (after(10), after(10)) == (0, 0)
+        shown = next(box for box in one.read()["containers"] if box["name"] == BOX)
+        assert not any(shown.get(key) for key in ("cpu", "memory_used", "network", "disk"))
     wsl.answer = wsl.reading([LISTED[1]], [])  # none runs
     assert (after(10), after(10)) == (0, 0)
 
@@ -460,7 +463,7 @@ def test_a_jvm_build_keeps_the_listener_of_who_asked_for_it(tmp_path, monkeypatc
 
 # -- the figures of a real container (`modal run tests/modal_engine_pytest.py --smoke CONTAINER`) ----------------------
 
-FETCH = '''import json, os, tempfile, urllib.request
+FETCH = '''import json, os, tempfile, time, urllib.request
 for name in ("scipy", "pandas", "numpy", "pyarrow"):
     with urllib.request.urlopen(f"https://pypi.org/pypi/{name}/json", timeout=60) as listed:
         files = json.load(listed)["urls"]
@@ -468,6 +471,7 @@ for name in ("scipy", "pandas", "numpy", "pyarrow"):
     with urllib.request.urlopen(url, timeout=300) as source, tempfile.NamedTemporaryFile() as kept:
         while chunk := source.read(2**20):
             kept.write(chunk)
+            time.sleep(0.2)  # about 25 seconds in all: several readings on any network
         kept.flush()
         os.fsync(kept.fileno())
     print("fetched", name, flush=True)
@@ -492,8 +496,8 @@ def test_the_figures_of_a_real_container_move_while_it_downloads_and_stop_while_
                 listed = container.cli(engine, "ps", "-a", "--no-trunc", *form, timeout=30).stdout.decode("utf-8", "replace")
                 used = container.cli(engine, "stats", "--no-stream", *form, timeout=30).stdout.decode("utf-8", "replace")
                 boxes = [box for box in machine._containers(listed, used) if box["state"] == "running"]
-                readings.append((one._quiet(boxes), [(box["role"], box.get("cpu"), box.get("network"), box.get("disk"))
-                                                     for box in boxes]))
+                figures = [(box["name"], box["role"], *map(box.get, ("cpu", "network", "disk"))) for box in boxes]
+                readings.append((one._quiet(boxes), figures))
                 print("READING", time.strftime("%H:%M:%S"), *readings[-1], flush=True)
 
     with container.lease() as engine:
@@ -508,6 +512,8 @@ def test_the_figures_of_a_real_container_move_while_it_downloads_and_stop_while_
             over.set()
             reader.join(60)
     assert seen.get("exit_code") == 0, seen
-    received = {row[2].split(" / ")[0] for _, boxes in readings for row in boxes if row[0] == "phase" and row[2]}
-    assert len(received) > 2, readings  # the figure of the download moved
+    received: dict[str, set] = {}
+    for name, _role, _cpu, network, _disk in (row for _, boxes in readings for row in boxes if row[1] == "phase"):
+        received.setdefault(name, set()).add((network or "").split(" / ")[0])
+    assert max(map(len, received.values()), default=0) > 3, readings  # the figure of the one that downloads moved
     assert max(quiet for quiet, _ in readings) >= 10, readings  # and the sleep was seen as one

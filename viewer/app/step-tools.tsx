@@ -1,5 +1,5 @@
 // What the header of every step has: what was done in the step, in the details, and the whole analysis again.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { ComponentType } from 'react';
 import { useFocusKept } from '@acaprino/sigrid/shell';
 import { Badge, Button, Column, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Icon, Progress, Section, Text } from '@acaprino/sigrid/primitives';
@@ -48,17 +48,12 @@ function ActionControl({ row }: { row: ActionRow }) {
 }
 
 // What the containers of the step under way do now: what each uses, how much it has downloaded and written, and whether anything
-// still moves. The machine is read only while that step runs on the screen; a reading left from before is not shown.
+// still moves. The machine is read only while that step runs on the screen; a reading that is not of now is not shown.
 export function ContainerWork({ stage }: { stage: Stage }) {
   const running = useModelSlice(s => s.kept.screen === 'analysis' && planSteps(s).some(row => row.id === stage && row.status === 'running'));
-  const machine = useModelSlice(s => s.machine), reads = useModelSlice(s => s.machineReads);
-  const [from, setFrom] = useState<number | null>(null);
-  useEffect(() => {
-    if (!running) return undefined;
-    setFrom(model.snapshot().machineReads);
-    return model.watchMachine();
-  }, [running]);
-  const work = running && from !== null && reads > from ? machineWork(machine) : null;
+  const machine = useModelSlice(s => (s.machineFresh ? s.machine : null));
+  useEffect(() => (running ? model.watchMachine() : undefined), [running]);
+  const work = running ? machineWork(machine) : null;
   if (!work) return null;
   return <Column gap="xs">
     <ItemList aria-label="Container al lavoro">{work.rows.map(row =>
