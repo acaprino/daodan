@@ -100,6 +100,10 @@ What it cannot do: analyze a local folder or a private repository, or have more 
 at a time. When a fresh analysis ends and an engine is configured, the App also asks the engine for the link rules and
 the system map; Daodan checks them against the snapshot before it stores them.
 
+On Windows, **Macchine** shows [Daodan's Linux machine](../architecture/services/container-and-egress.md#the-machine-by-hand):
+whether it is on, the memory and disk it takes, its containers with their last lines, and the button that turns it on
+or off. Turning it off also stops the analysis that is using it.
+
 ### Read the code, its changes and its problems
 
 Three places of the App read the project, each with its list beside the code:

@@ -17,6 +17,7 @@ detail behind the [safety model](../../overview/safety-model.md); environment-fi
 | Module | Role |
 |---|---|
 | [`daodan/core/container.py`](../../../daodan/core/container.py) | The run (`run_in_container`, `run_once`, `run_commands`, `build_image`), the copy (`copy_perimeter`), phases, the proxy and pod containers, the run registry, and Kiri in WSL 2 on Windows |
+| [`daodan/core/machine.py`](../../../daodan/core/machine.py) | The Linux machine as the App shows it on Windows: state, consumption, lines, on and off [by hand](#the-machine-by-hand) |
 | [`daodan/core/kiri_linux.py`](../../../daodan/core/kiri_linux.py) | Kiri on Linux as root: host checks, engine root, namespaces, entry checks |
 | [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py) | The launcher of the commands of steps 4 and 6 (`runner`, `TOOLS`, `IMAGE`) |
 | [`daodan/core/preparation/`](../../../daodan/core/preparation/), `node_preparation.py`, `docker_build.py` | Toolchains and dependency restores, the Node restore shared by one analysis, a Dockerfile's build stage replayed as a preparation |
@@ -74,6 +75,7 @@ downloaded. The engine is reached only through its Docker-compatible command lin
   WSL 2 distribution `daodan-kiri`, with automount and Windows interop off (`WSL_CONF`). The daemon runs in a network
   namespace of its own that `pasta` joins to the outside (`DAEMON`), so it changes nothing of the namespace all WSL
   distributions share. `engine.lock` allows one operation at a time; stopping the engine terminates the distribution.
+  A person can also keep it on [by hand](#the-machine-by-hand).
 - **Linux as root** (`kiri_linux.start`). The daemon runs in private mount, PID, cgroup, UTS, IPC and network
   namespaces, after `pivot_root` into an engine root made of the Alpine base, Kiri's binaries and `pasta`, with a
   `daemon` cgroup leaf and a copy of `/etc/resolv.conf`. Each entry through `nsenter` first verifies the launcher's PID
@@ -83,6 +85,34 @@ downloaded. The engine is reached only through its Docker-compatible command lin
 
 `lease` and `SandboxSession` stop an engine they acquired when they exit. `node_preparation.analysis` keeps one engine
 and the two Node seed volumes for a whole analysis.
+
+### The machine by hand
+
+On Windows the App's place «Macchine» shows the distribution and turns it on and off
+([`daodan/core/machine.py`](../../../daodan/core/machine.py),
+[ADR](../../adr/2026-12-25-let-a-person-turn-the-linux-machine-on-and-off-by-hand.md)).
+
+- **On** (`Machine.start`, `own_engine(kept=True)`). The daemon runs and `engine.lock` is free. The next operation
+  takes the lock, terminates the distribution and starts it for itself.
+- **Off** (`App.machine_stop`, `Machine.stop`). The selected analysis is stopped, then the distribution is terminated,
+  whoever holds the lock. Closing the App turns off only a machine turned on by hand that no operation holds.
+- **Read** (`Machine.read`). `wsl --list --running` first, which starts nothing; then one command for the memory, the
+  containers and what each uses. The callers share a reading for 3 seconds. A machine that does not answer within 20
+  seconds is the state `no_answer`, and «Spegni» does not wait for it.
+- **A container's lines** (`Machine.log`). `hold_phase` writes in the run's registry entry each phase and whether its
+  output is private. Lines are read only for a phase that is not, of a run still alive, and shown after
+  `_checked_output`.
+
+**Example.** The person presses «Avvia» and the page says «Accesa», with no container. They analyse the shop: the page
+now lists «Preparazione di strumenti e dipendenze» with its CPU and memory, and its last lines. They press «Spegni»:
+the analysis stops, its step says that the person turned the machine off, and «Rianalizza» starts it again.
+
+Limits:
+
+- An analysis that is not the selected one, or one started outside the App, loses its containers while its process
+  goes on. It can turn the machine on again.
+- A bare `password=…` in the lines is not masked: the common detector has no rule for it.
+- Outside Windows the page says that the machine is not available.
 
 ### One run (`run_once`)
 
