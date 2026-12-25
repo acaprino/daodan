@@ -25,6 +25,15 @@ default-off for models, and an unconfigured model must not become a silent empty
 - **Starts are proposals.** Validated start commands enter the starts as `proposto`, not preselected, and never replace
   a person's own start for the same root (`ui_context.merge_proposed_starts`, [Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)).
 
+- **An empty model answer decides nothing (`DR-D23`, 25 December 2026).** When `ui.json` has `state: "ran"` and zero
+  valid targets, `dynamic.app.ui_targets_by_root` returns `None`: no folder is classified `no_ui`, starts stay planned
+  as declared, and `dynamic.app.plan` emits an explicit `ui_no_targets` gap. Measuring the detector's accuracy remains
+  W7 work.
+
+**Example.** Ada configures a model for her shop and the detector returns `state: "ran"` with an empty target list.
+Daodan does not drop the shop's web start or mark its folders `no_ui`; it plans the start as declared and shows a
+`ui_no_targets` gap explaining that the model found no UI target.
+
 ## Alternatives considered
 
 None recorded.
@@ -33,9 +42,9 @@ None recorded.
 
 - Out of the box no UI target is detected. The dynamic step, the plan and the map read a stub, and the gap says why.
 - When the dedicated model is published, a pinned `GGUF_ASSET` turns detection on with no change to the contract.
-- Known gaps ([AI touchpoints](../architecture/services/ai-touchpoints.md), «UI detection model»): an answer
-  with no valid target and no `ui_model_error` is `ran` with empty targets, and `dynamic.app.plan` drops the starts it
-  reads as `no_ui` with no gap.
+- When a configured model returns `state: "ran"` with zero valid targets (`DR-D23`), `dynamic.app.plan` no longer
+  suppresses starts as `no_ui`: it keeps declared starts and records a `ui_no_targets` gap. Only when the model names
+  at least one valid target in the project are the remaining unstated folders treated as `no_ui`.
 
 ## Evidence
 

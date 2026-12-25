@@ -6723,8 +6723,8 @@
    "rilievi": "F17",
    "wave": "W7",
    "blocca": [],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Tenere l’ADR del 12 dicembre (confirmed marcato dedotto / regola proposta da IA) e rivalutare dopo la misura D20.4, senza modifiche al codice. (scelta del proprietario, 25 dicembre 2026)"
   },
   {
    "sigla": "DR-D12",
@@ -6743,8 +6743,8 @@
    "rilievi": "F10, F16",
    "wave": "W7",
    "blocca": [],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Confermare lo stato attuale su develop: hosts e runnable restano nel passo 4 quando un profilo IA è configurato, con hosts dichiarato non misurato fino a W7. (scelta del proprietario, 25 dicembre 2026)"
   },
   {
    "sigla": "DR-D14",
@@ -6808,8 +6808,8 @@
    "rilievi": "F18",
    "wave": "W3",
    "blocca": [],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Vale D28.6 per il prodotto minimo; la corsa completa module-runtime con explore=True resta rinviata a dopo la release, solo su richiesta del proprietario. (scelta del proprietario, 25 dicembre 2026)"
   },
   {
    "sigla": "DR-D20",
@@ -6849,8 +6849,8 @@
    "rilievi": "F10",
    "wave": "W7",
    "blocca": [],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Una risposta del modello senza bersagli validi non decide no_ui e lascia la lacuna esplicita ui_no_targets (daodan/core/dynamic/app.py, ADR 2026-12-11); la misura della rilevazione resta lavoro di W7. (scelta del proprietario, 25 dicembre 2026)"
   },
   {
    "sigla": "DR-D24",
@@ -8637,6 +8637,15 @@
    "chiuse": [],
    "riparazione": false,
    "nota": "Chiusura del lotto correttivo DR-D28 (PR #236 0be3b798f + PR #237 b01b7dc80) e rilanci mirati --only su Modal (actual x3 ap-USwujhjMlwymCuMqP4rXZf, javapoet edited/observed, klaxon edited ap-vhO4NgP8r3eoEzRAzI7uen e observed ap-a0QJEUizYT7a2KBPDjKdbL, pilot base-1 lldap e paperless-ngx ap-pNwRSOIL6PHkAJuvcoPvup, Kiri DOTENV ap-i7w9buzwWVmXgFi8kFG8sA e MODULE_RUNTIME ap-T0ehSWu9yLjf3bi0Hm0xJO + ap-mHoH9M49f92HP3PCP0odQe): chiusi tutti i sette rilievi R-0017..R-0023, passati i cancelli W2, W3 e W4; resta aperta solo D28.5 (release del prodotto minimo)."
+  },
+  {
+   "n": 122,
+   "data": "2026-12-25",
+   "testa": "5d2bee9c8e9c9116d65b73380d9e028a89578aa9",
+   "eseguite": [],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": "Chiuse le ultime quattro decisioni aperte (DR-D11, DR-D13, DR-D19, DR-D23) e confermata la porta 80 chiusa definitivamente sul gateway trasparente (salvo archivi APT). Applicata DR-D23 in daodan/core/dynamic/app.py (risposta ui.json vuota non decide no_ui ed emette lacuna ui_no_targets) con test e ADR aggiornati. Verificati su Kiri 0.3.2 su Modal: pod joiner su gateway trasparente (ap-Fnq0oTpjY0xPWVSOgB4VLV, 1 passed in 11,55 s), dialogo + cassaforte cifrata su Kiri (ap-TCY0uCSUeiDD8WYO3WqrRd, 1 passed in 52,22 s) e avvio reale lldap con segreti dietro gateway trasparente (ap-oBlP7bIR0BaGwmoAnuXrnz, ready HTTP 200 porta 17170 in 90 s)."
   }
  ]
 }

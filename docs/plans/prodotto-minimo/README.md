@@ -7,10 +7,10 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**24 dicembre 2026 · giro 119.** Sono chiuse 62 attività principali su 63 del prodotto minimo (59 su 60 originali più D07.9, D16.4 e D28.6; le sette sotto-attività di D03.2 si contano a parte).
+**25 dicembre 2026 · giro 122.** Sono chiuse 62 attività principali su 63 del prodotto minimo (59 su 60 originali più D07.9, D16.4 e D28.6; le sette sotto-attività di D03.2 si contano a parte), **tutti i cancelli W0–W4 sono passati** e **tutte e 30 le decisioni (DR-D1–DR-D30) sono decise**.
 [W0 è chiusa](../../../benchmarks/minimum-product/w0.md) con quattro verifiche sulla 0.0.7, che è il commit `791769c78` del 21 dicembre e contiene i giri 1–11; il driver automatico di riapertura nella finestra Windows (`viewer/test/window-recovery.mjs`) è rimesso in `.github/workflows/release.yml` (DR-D30).
-D07.9 ([tabella dei 21 obiettivi e profilo della candidata](../../../benchmarks/minimum-product/pilot.md#d079--classification-of-the-21-pilot-targets-and-candidate-run-profile)), D16.4 ([valori della conversazione nei canali protetti](../../../benchmarks/minimum-product/README.md#d164--values-given-in-the-conversation-across-the-protected-channels)), D28.3 ([inventario rifatto e 9 rimozioni atomiche](../../../benchmarks/minimum-product/findings.md#d283--refreshed-simplification-inventory-at-bd184b6bb-24-december-2026)) e D28.6 ([misura unica della candidata `fa44b825f`](../../../benchmarks/minimum-product/README.md#d286--single-candidate-measurement-at-fa44b825f-24-december-2026), `20.344,93 s` di VM Kiri e `325,99 min` di Kiri) sono chiuse.
-Resta solo D28.5 (rilascio del prodotto minimo) in W5, fermata dai cancelli di W2, W3 e W4 rigiudicati su `fa44b825f` finché un lotto mirato `DR-D28` non chiude i rilievi `R-0017`–`R-0023` emersi dalla corsa.
+D07.9 ([tabella dei 21 obiettivi e profilo della candidata](../../../benchmarks/minimum-product/pilot.md#d079--classification-of-the-21-pilot-targets-and-candidate-run-profile)), D16.4 ([valori della conversazione nei canali protetti](../../../benchmarks/minimum-product/README.md#d164--values-given-in-the-conversation-across-the-protected-channels)), D28.3 ([inventario rifatto e 9 rimozioni atomiche](../../../benchmarks/minimum-product/findings.md#d283--refreshed-simplification-inventory-at-bd184b6bb-24-december-2026)) e D28.6 ([misura unica della candidata `fa44b825f`](../../../benchmarks/minimum-product/README.md#d286--single-candidate-measurement-at-fa44b825f-24-december-2026), `20.344,93 s` di VM Kiri e `325,99 min` di Kiri) sono chiuse; il lotto correttivo `DR-D28` (PR [#236](https://github.com/acaprino/daodan/pull/236) e [#237](https://github.com/acaprino/daodan/pull/237)) e i rilanci mirati su Modal (PR [#238](https://github.com/acaprino/daodan/pull/238), giro 121) hanno chiuso tutti i rilievi `R-0017`–`R-0023` e passato i cancelli di W2, W3 e W4.
+Il 25 dicembre (giro 122) sono chiuse anche le ultime quattro decisioni aperte (`DR-D11`, `DR-D13`, `DR-D19`, `DR-D23`, con `DR-D23` applicata in `daodan/core/dynamic/app.py`) e la chiusura definitiva della porta 80 sul gateway trasparente. Resta aperta solo **D28.5** (rilascio del prodotto minimo) in W5.
 
 **Revisione del 24 dicembre.** Ogni esito di W0–W4 è stato riletto contro codice, test e misure, senza nuove corse.
 La [sezione 1.5 del piano](piano.md#15-revisione-del-24-dicembre-2026) dice che cosa regge, propone la strada fino al rilascio
@@ -231,7 +231,7 @@ Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo s
 
 ## Limiti
 
-- Restano al proprietario l'ordine delle wave e quattro decisioni aperte della deep review (DR-D11, DR-D13, DR-D19 e DR-D23). Le sette decisioni della revisione del 24 dicembre (da DR-D24 a DR-D30) sono decise lo stesso giorno; quattordici sono state prese su sua delega il 21 e 22 dicembre.
+- Resta al proprietario l'ordine delle wave; tutte e 30 le decisioni (DR-D1–DR-D30) sono decise al 25 dicembre 2026 (quattordici prese su sua delega il 21–22 dicembre, sette il 24 dicembre e le ultime quattro il 25 dicembre).
 - Le 23 attività aggiunte il 20 dicembre (sicurezza, esploratori UI e intake degli strumenti, metagrafo e mappa del
   flusso, guida finale, analisi white-hat) hanno lavoro e criteri proposti, senza una specifica. D04.7 e D04.8 sono proposte nate dalla misura del
   passo 4 in `benchmarks/module-discovery/`.

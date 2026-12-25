@@ -958,6 +958,27 @@ def test_plan_retries_only_the_timed_out_example(tmp_path, shared, monkeypatch):
     assert calls == ["OK=demo", "LATE=123", "LATE=123"]
 
 
+def test_plan_does_not_mark_no_ui_when_ui_record_ran_with_zero_targets():
+    """DR-D23: an empty `ran` `ui.json` never marks folders `no_ui` in `app.plan` or `plan._alternatives`,
+    and `app.plan` records an explicit `ui_no_targets` gap."""
+    from daodan.core.dynamic import app
+
+    planning = _planning()
+    start = {"kind": "starts", "root": "web", "mode": "start", "runner": "npm", "source": "project",
+             "argv": ["npm", "run", "start"], "declared_in": "web/package.json#scripts.start",
+             "port": 3000, "needs_build": False}
+    ran_empty = {"schema": "daodan/ui/v1", "state": "ran", "targets": [], "gaps": []}
+
+    planned = app.plan({"starts": [start]}, explore=True, ui_record=ran_empty)
+    assert "no_ui" not in planned
+    assert [one["root"] for one in planned["apps"]] == ["web"]
+    assert any(g["kind"] == app.UI_NO_TARGETS_GAP for g in planned["gaps"])
+
+    [shown] = planning._alternatives([start], [], None, ui_record=ran_empty)
+    assert shown["surface"] == "web"
+
+
+
 def test_plan_lists_command_variables_with_all_sources_hides_secrets_and_never_preselects_other_folders(tmp_path, shared, monkeypatch):
     """`T3.B.35`: `plan._found` attaches per-slot `variables` showing CI, `.env.example`, hidden tracked `.env`
     (`compose_env.placeholder`, value None) and user custom values (`has_value: True`, value None — never leaked in the plan);

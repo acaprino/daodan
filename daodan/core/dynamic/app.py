@@ -14,10 +14,11 @@ CPU and memory: every build and start of a run, a Python window under the record
 (`python_record.py`) sizes no pool and needs no parameter, it keeps only the calls it sees. A start killed for
 memory is the gap `memory_limit_reached` (`runner.memory_gap`), with the limit, in place of its own.
 
-When `ui.json` has `state == "ran"`, folders without a UI target (and without an explicit user-stated
-surface) are classified `no_ui`: browser exploration skips them and Playwright/Chromium is never
-installed or carried in when no planned process needs browser exploration. While `ui.json` is in
-`state == "stub"` or missing, existing behavior is preserved unchanged.
+When `ui.json` has `state == "ran"` with at least one valid UI target, folders without a UI target (and without an
+explicit user-stated surface) are classified `no_ui`: browser exploration skips them and Playwright/Chromium is never
+installed or carried in when no planned process needs browser exploration. While `ui.json` is in `state == "stub"`,
+missing, or `state == "ran"` with zero valid targets (`DR-D23`), no folder is classified `no_ui` (and an empty `ran`
+answer records a `ui_no_targets` gap).
 """
 from __future__ import annotations
 
@@ -130,6 +131,7 @@ WINDOW_FAILED = {
 }
 UNRECORDED = "call_tree_not_recorded"  # a recorder that did not answer (`explore.cjs`, `app.cjs`)
 FRONTIERS_GAP = "frontiers_not_observed"  # non-HTTP runtime frontiers are not auto-instrumented (`benchmarks/frontiers/README.md`)
+UI_NO_TARGETS_GAP = "ui_no_targets"  # `ui.json` ran with zero valid targets: decides nothing (DR-D23)
 REMEDY = (
     "where the project also starts the folder on web or webview, set that command for the folder in the app: it "
     "runs instead"
@@ -140,8 +142,18 @@ STATED_REMEDY = (
 )
 
 
+def _ui_empty(ui_record: dict | None) -> bool:
+    """Whether `ui.json` ran without reporting any valid UI target (DR-D23: decides nothing, leaves a gap)."""
+    return (
+        isinstance(ui_record, dict)
+        and ui_record.get("state") == "ran"
+        and not any(isinstance(t, dict) and t.get("surface") for t in ui_record.get("targets") or ())
+    )
+
+
 def ui_targets_by_root(ui_record: dict | None) -> dict[str, list[dict]] | None:
-    """Group `ui.json` targets by normalized root when `state == 'ran'`, else None (stub/missing)."""
+    """Group `ui.json` targets by normalized root when `state == 'ran'` with at least one valid target,
+    else None (stub, missing, or empty answer per DR-D23)."""
     if not isinstance(ui_record, dict) or ui_record.get("state") != "ran":
         return None
     grouped: dict[str, list[dict]] = {}
@@ -149,11 +161,11 @@ def ui_targets_by_root(ui_record: dict | None) -> dict[str, list[dict]] | None:
         if isinstance(target, dict) and target.get("surface"):
             root = posixpath.normpath(str(target.get("root") or "."))
             grouped.setdefault(root, []).append(target)
-    return grouped
+    return grouped or None
 
 
 def ui_roots(ui_record: dict | None) -> set[str] | None:
-    """Set of normalized UI folders when `ui.json` has `state == 'ran'`, else None."""
+    """Set of normalized UI folders when `ui.json` has `state == 'ran'` with at least one valid target, else None."""
     grouped = ui_targets_by_root(ui_record)
     return None if grouped is None else set(grouped)
 
@@ -400,9 +412,10 @@ def plan(
 ) -> dict:
     """Plan container process starts and optional browser exploration from `record`, `units`, and optional `ui_record`.
 
-    When `ui_record` has `state == 'ran'`, folders without a UI target (and without an explicit start surface)
-    are treated as `no_ui`: skipped when `explore=True` (never triggering Chromium/Playwright), or planned
-    with `explore=False, surface=None, ui_status='no_ui'` when `explore=False`.
+    When `ui_record` has `state == 'ran'` with at least one valid target, folders without a UI target (and without an
+    explicit start surface) are treated as `no_ui`: skipped when `explore=True` (never triggering Chromium/Playwright),
+    or planned with `explore=False, surface=None, ui_status='no_ui'` when `explore=False`. An empty `ran` answer
+    decides nothing and records a `ui_no_targets` gap (`DR-D23`).
     """
     from daodan.core import premap
     from daodan.core.commands import GRADES
@@ -422,6 +435,14 @@ def plan(
 
     apps: list[dict] = []
     gaps: list[dict] = []
+    if _ui_empty(ui_record):
+        gaps.append({
+            "kind": UI_NO_TARGETS_GAP,
+            "detail": (
+                "The UI detection model ran and returned no valid UI target; Daodan did not classify any folder "
+                "as no_ui and kept the planned starts as declared."
+            ),
+        })
     no_ui_roots: list[str] = []
     has_passive_request = False
     zap_supported = zap.platform()

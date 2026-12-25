@@ -403,15 +403,20 @@ def test_an_explored_screen_and_its_relations_use_the_project_file_grades(tmp_pa
 
 def test_no_ui_modules_skip_browser_exploration_and_chromium_installation(tmp_path: Path) -> None:
     record = {"starts": [_start("api", "start", port=8000)]}
-    ran_no_ui = {"schema": ui.SCHEMA, "state": "ran", "targets": [], "gaps": []}
+    ran_other_ui = {
+        "schema": ui.SCHEMA,
+        "state": "ran",
+        "targets": [{"root": "web", "surface": "web", "kind": "app", "technology": "react"}],
+        "gaps": [],
+    }
 
     # Browser explore=True skips no_ui starts completely (zero 4 GiB browser container).
-    planned_explore = app.plan(record, explore=True, ui_record=ran_no_ui)
+    planned_explore = app.plan(record, explore=True, ui_record=ran_other_ui)
     assert planned_explore["apps"] == []
     assert planned_explore["no_ui"] == ["api"]
 
     # Non-browser explore=False still plans api as a non-UI service without Playwright/Chromium.
-    planned_service = app.plan(record, explore=False, ui_record=ran_no_ui)
+    planned_service = app.plan(record, explore=False, ui_record=ran_other_ui)
     assert len(planned_service["apps"]) == 1
     assert planned_service["apps"][0]["surface"] is None
     assert planned_service["apps"][0]["ui_status"] == "no_ui"
@@ -438,6 +443,28 @@ def test_no_ui_modules_skip_browser_exploration_and_chromium_installation(tmp_pa
     assert f"{app.IN}/explore.cjs" not in inputs
     assert "PLAYWRIGHT_BROWSERS_PATH" not in played.given["env"]
     assert played.given["keep_root"] is False
+
+
+@pytest.mark.parametrize(
+    "targets",
+    [[], [{"root": "web"}]],
+    ids=["empty-targets", "no-valid-surface"],
+)
+def test_empty_ran_ui_record_decides_nothing_and_emits_gap(targets: list[dict]) -> None:
+    """DR-D23: a `ran` `ui.json` with zero valid targets never marks folders `no_ui` and records `ui_no_targets`."""
+    record = {"starts": [_start("api", "start", port=8000)]}
+    ran_empty = {"schema": ui.SCHEMA, "state": "ran", "targets": targets, "gaps": []}
+
+    assert app.ui_targets_by_root(ran_empty) is None
+    assert app.ui_roots(ran_empty) is None
+
+    for explore in (True, False):
+        planned = app.plan(record, explore=explore, ui_record=ran_empty)
+        assert "no_ui" not in planned
+        assert [a["root"] for a in planned["apps"]] == ["api"]
+        assert planned["apps"][0]["surface"] == "web"
+        assert "ui_status" not in planned["apps"][0]
+        assert any(g["kind"] == app.UI_NO_TARGETS_GAP for g in planned["gaps"])
 
 
 def test_mixed_monorepo_explores_only_app_ui_and_preserves_stub_behavior(tmp_path: Path) -> None:

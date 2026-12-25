@@ -251,3 +251,125 @@ def test_failed_node_app_hides_the_full_password_before_shortening_the_tail(tmp_
     assert failed["state"] == "exited"
     assert "phrase" not in failed["tail"]
     assert "[user:PASSWORD]" in failed["tail"]
+
+
+def test_start_dialogue_vault_secret_reaches_kiri_start_without_leaking(tmp_path: Path, monkeypatch) -> None:
+    """Real Kiri start driven by `start_dialogue` + encrypted `secrets.daodan-vault`:
+    run 1 stops naming `SHOP_JWT_SECRET`, the dialogue asks for the secret and creates the vault,
+    run 2 starts ready in Kiri with the secret from the vault; then after closing the vault, a second
+    analysis unlocks it with the password alone and starts ready in 1 Kiri run with zero plaintext leaks."""
+    import threading
+    import time
+
+    from daodan.core import commands, sealing, vault
+    from daodan.core.dynamic import app, start_dialogue, ui_dialogue
+
+    secret_val = "vault-secret-for-kiri-42"
+    vault_pass = "vault-pass-kiri-99"
+    shared = tmp_path / "shared"
+    for module in (egress, ui_dialogue, commands):
+        monkeypatch.setattr(module, "shared_cache_dir", lambda: shared)
+    monkeypatch.setenv(egress.ANSWERS, "app")
+    monkeypatch.setattr(ui_dialogue, "POLL", 0.01)
+    monkeypatch.setattr(sealing, "COST", {"n": 2**4, "r": 8, "p": 1})
+
+    project = tmp_path / "vault-app"
+    project.mkdir()
+    reversed_secret = secret_val[::-1]
+    server_code = (
+        "const secret = process.env.SHOP_JWT_SECRET;\n"
+        "if (!secret) { console.error('set SHOP_JWT_SECRET first'); process.exit(1); }\n"
+        f"if (secret.split('').reverse().join('') !== '{reversed_secret}') {{ console.error('wrong value'); process.exit(42); }}\n"
+        "console.log('token=' + secret);\n"
+        "require('node:http').createServer((req, res) => res.end('ok')).listen(3812);\n"
+    )
+    (project / "package.json").write_text(
+        json.dumps({"name": "vault-app", "scripts": {"start": "node server.cjs"}}),
+        encoding="utf-8",
+    )
+    (project / "server.cjs").write_text(server_code, encoding="utf-8")
+    subprocess.run(["git", *GIT_OPTIONS, "init", "-q"], cwd=project, check=True)
+    subprocess.run(["git", *GIT_OPTIONS, "add", "."], cwd=project, check=True)
+
+    start = {
+        "kind": "starts",
+        "root": ".",
+        "runner": "npm",
+        "mode": "start",
+        "source": "project",
+        "port": 3812,
+        "argv": ["npm", "run", "start"],
+        "needs_build": False,
+        "declared_in": "package.json#scripts.start",
+    }
+    record = {"starts": [start], "tests": [], "builds": []}
+
+    def _run_dialogue(answers: list[str], phase_name: str):
+        asked: list[tuple[str, str, str | None]] = []
+        done = False
+        pending = list(answers)
+
+        def _responder() -> None:
+            while not done:
+                for msg in ui_dialogue.messages(str(project))["messages"]:
+                    if msg["kind"] == "ask" and msg["state"] == "waiting" and msg.get("id"):
+                        asked.append((msg["ask"]["kind"], msg["text"], msg["ask"].get("password")))
+                        reply_val = pending.pop(0) if pending else None
+                        ui_dialogue.reply(str(project), msg["id"], reply_val)
+                time.sleep(0.01)
+
+        runs = 0
+
+        def _execute(picks, choices, again=False):
+            nonlocal runs
+            runs += 1
+            planned = app.plan(record, picked=picks, project=project, choices=choices, explore=False)
+            with egress.analysis(str(project), allow_all_hosts=True), egress.asking("app"):
+                observed = app.observe(project, planned, tmp_path / "runs" / f"{phase_name}-{runs}")
+            return {"kept": 0, **observed}
+
+        thread = threading.Thread(target=_responder, daemon=True)
+        thread.start()
+        try:
+            seen, last = start_dialogue.explore(
+                _execute, record, [start], None, str(project), lambda: [server_code]
+            )
+        finally:
+            done = True
+            thread.join(5)
+        return seen, last, runs, asked
+
+    vault.close()
+    try:
+        # Phase 1: run 1 stops on missing SHOP_JWT_SECRET -> dialogue asks secret + new vault password -> run 2 ready
+        seen1, last1, runs1, asked1 = _run_dialogue([secret_val, vault_pass, vault_pass], "first")
+        assert runs1 == 2, (runs1, seen1, asked1)
+        assert seen1["apps"][0]["state"] == "ready", seen1
+        assert last1["apps"][0]["state"] == "ready", last1
+        assert [(kind, pwd) for kind, _, pwd in asked1] == [("secret", None), ("secret", "new"), ("secret", "again")]
+        assert vault.state() == "open" and vault.path().is_file()
+        assert secret_val.encode() not in vault.path().read_bytes()
+
+        # Phase 2: close vault -> second analysis unlocks vault with password alone (never re-asking SHOP_JWT_SECRET)
+        vault.close()
+        assert vault.state() == "locked"
+        seen2, last2, runs2, asked2 = _run_dialogue([vault_pass], "second")
+        assert runs2 == 2, (runs2, seen2, asked2)
+        assert seen2["apps"][0]["state"] == "ready", seen2
+        assert [(kind, pwd) for kind, _, pwd in asked2] == [("secret", "open")]
+
+        # Phase 3: with the vault already open, a fresh analysis starts ready in 1 Kiri run with zero questions
+        seen3, last3, runs3, asked3 = _run_dialogue([], "third")
+        assert runs3 == 1, (runs3, seen3, asked3)
+        assert seen3["apps"][0]["state"] == "ready", seen3
+        assert asked3 == []
+
+        # Secret never leaks in results, dialogue file, or any file saved from Kiri runs.
+        assert secret_val not in json.dumps([seen1, last1, seen2, last2, seen3, last3])
+        assert secret_val not in (shared / ui_dialogue.FILE).read_text(encoding="utf-8")
+        for saved in (tmp_path / "runs").rglob("*"):
+            if saved.is_file():
+                assert secret_val.encode() not in saved.read_bytes(), saved
+    finally:
+        vault.close()
+

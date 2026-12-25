@@ -141,6 +141,11 @@ was down, Daodan says that the login's service did not answer and asks nothing.
 
 - [`tests/test_start_dialogue.py`](../../tests/test_start_dialogue.py), [`tests/test_ui_arrival.py`](../../tests/test_ui_arrival.py)
   (the login, in a real browser) and [`tests/test_app_dialogue.py`](../../tests/test_app_dialogue.py)
+- Real Kiri `0.3.2` end-to-end dialogue + encrypted vault start on 25 December 2026:
+  `tests/test_kiri_dotenv.py::test_start_dialogue_vault_secret_reaches_kiri_start_without_leaking`
+  ([`ap-TCY0uCSUeiDD8WYO3WqrRd`](https://modal.com/apps/alfio-caprino/main/ap-TCY0uCSUeiDD8WYO3WqrRd), `1 passed in 52.22 s`,
+  3 phases `ready`, zero plaintext leaks) and real `lldap` start with temporary secrets behind the transparent gateway
+  ([`ap-oBlP7bIR0BaGwmoAnuXrnz`](https://modal.com/apps/alfio-caprino/main/ap-oBlP7bIR0BaGwmoAnuXrnz), HTTP `200` on port `17170` in `90 s`)
 - LLDAP and Bank of Anthos, two programs that name the variable they miss:
   [module runtime](../../benchmarks/module-runtime/README.md), [start recipe](../../benchmarks/start-recipe/README.md)
 

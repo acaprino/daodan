@@ -72,6 +72,10 @@ window says and types the same password: the shop, analysed again there, has its
 
 - [`tests/test_vault.py`](../../tests/test_vault.py): the copy opened on another computer, the wrong password, the lost one,
   the key an analysis receives, the files in the clear
+- [`tests/test_kiri_dotenv.py`](../../tests/test_kiri_dotenv.py) (`test_start_dialogue_vault_secret_reaches_kiri_start_without_leaking`,
+  Modal Kiri `0.3.2` [`ap-TCY0uCSUeiDD8WYO3WqrRd`](https://modal.com/apps/alfio-caprino/main/ap-TCY0uCSUeiDD8WYO3WqrRd),
+  25 December 2026): dialogue creates the encrypted vault, unlocks it after close with the password alone, and delivers
+  the secret to a real Kiri container (`ready`) with zero plaintext leaks
 
 ## Related
 

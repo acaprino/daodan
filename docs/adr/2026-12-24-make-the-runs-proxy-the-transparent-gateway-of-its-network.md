@@ -146,12 +146,12 @@ program that was told nothing, a host that is asked, a host that is refused and 
   `wget` and `dirmngr` get no treatment of their own: over TLS (`https`, `hkps`) the gateway serves them like any
   client that names its host in its greeting, and over plain HTTP it refuses them. The Evidence says what has run.
 - A TLS connection to a host nobody decided reaches the person whatever program made it.
-- Plain HTTP stays closed, as it was before this decision, apart from the files of an apt archive. Certificate
-  revocation lists and OCSP answers served over plain HTTP, `gpg --recv-keys` over `hkp` at port 80 and any
-  `http://` download that is not an apt archive's file are refused. Nobody is asked during the run: the refusal is
-  read afterwards, and allowing the host does not open its port 80. In a recorded corpus, measured with the
-  explicit proxy, 31 of 234 projects had hosts refused at port 80. This decision does not change that figure: it
-  stays an open limit.
+- Plain HTTP stays permanently closed (owner's decision, 25 December 2026), apart from the files of an apt archive
+  (`dists/` and `pool/`). Certificate revocation lists and OCSP answers served over plain HTTP, `gpg --recv-keys` over
+  `hkp` at port 80 and any `http://` download that is not an apt archive's file are refused. Nobody is asked during the
+  run: the refusal is read afterwards, and allowing the host does not open its port 80. In a recorded corpus, measured
+  with the explicit proxy, 31 of 234 projects had hosts refused at port 80. Those 31 cases remain an accepted security
+  limit rather than an open exception.
 - Only TCP 443 leaves the network, and an apt archive's files at port 80. Another port, UDP (QUIC among it) and a
   literal IP address have no way out: the connection fails and nothing is asked, so no request and no gap names it.
   The explicit proxy could at least be asked for such a tunnel, and recorded the refusal.
@@ -227,11 +227,15 @@ Measured:
 - The failures of the explicit proxy with `wget` and `gpg --recv-keys`:
   [`pilot.md`](../../benchmarks/minimum-product/pilot.md#pilot-on-24-december-2026).
 
+- A run on a real Kiri `0.3.2` in a Modal VM on 25 December 2026
+  ([`ap-Fnq0oTpjY0xPWVSOgB4VLV`](https://modal.com/apps/alfio-caprino/main/ap-Fnq0oTpjY0xPWVSOgB4VLV), `1 passed in 11.55 s`):
+  `test_a_pod_joiner_resolves_its_service_and_reaches_an_allowed_host_through_the_gateway` confirmed that a container
+  joining `--network container:<pod>` mounts the read-only `resolv.conf` (`volume-subpath`, `writes refused`) pointing
+  at the gateway, resolves its pod service (`127.0.0.1`) via `/etc/hosts`, reaches `https://pypi.org/simple/` (`200`)
+  with zero proxy variables, while the project service in the same pod resolves no outside name (`service_outside unresolved`).
+
 Not measured on a real Kiri:
 
-- The mounted `resolv.conf` in a container that joins the pod
-  (`test_a_pod_joiner_resolves_its_service_and_reaches_an_allowed_host_through_the_gateway` in `RealEngineSmokeTest`,
-  written and awaiting the next Modal smoke run).
 - Yarn without the proxy settings it had, and `apt-get` from an archive in a phase of a run.
 
 Not measured anywhere: a connection reused for a second host over HTTP/2, and a program that refuses private
