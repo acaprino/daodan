@@ -20,8 +20,8 @@
 - Opening, closing or filtering must update the drawing that is there, moving the nodes that stay no more than needed
   (Dogrusoz et al., 2018). A layout from scratch at every change made them jump.
 - On 2026-11-23 the owner ruled that every app of the suite has one look: only the components of Sigrid, the suite's
-  design system, inside the Imago shell, with no component, class or stylesheet of the app's own; what is missing is
-  added to Sigrid or Imago (`AGENTS.md`, «Un solo aspetto per tutta la suite»). Sigrid offers `GraphCanvas`
+  design system, inside its desktop shell, with no component, class or stylesheet of the app's own; what is missing is
+  added to Sigrid (`AGENTS.md`, «Un solo aspetto per tutta la suite»). Sigrid offers `GraphCanvas`
   (`@acaprino/sigrid/graph`), built on React Flow.
 - The owner's choice of 12 December 2026: the map is not served read-only. The MCP server is how a harness works with
   Daodan, and the App is the full server for everything else.
@@ -70,11 +70,11 @@
   orchestrator.
 - The explorer (`viewer/src`) and the App (`viewer/app`) draw and navigate graphs with `GraphCanvas` of
   `@acaprino/sigrid/graph` (`viewer/src/explorer.tsx`, `viewer/app/graph-screen.tsx`) and Sigrid's other components,
-  inside Imago's shell (`defineApp` in `viewer/src/page.ts`, `startApp` in each page's `main.tsx`). React Flow
-  reaches the viewer only through Sigrid: `viewer/package.json` does not depend on it. The canvas creates and deletes
-  no edge (no `editable`). The pages take their styles from Sigrid alone: `systemStyles` in `viewer/vite.config.ts`
-  stops the build on any other stylesheet. What `GraphCanvas` lacks for a function is requested from Sigrid, generic
-  for every app; Daodan does not draw it.
+  inside Sigrid's desktop shell (`@acaprino/sigrid/shell`: `defineApp` in `viewer/src/page.ts`, `startApp` in each
+  page's `main.tsx`). React Flow reaches the viewer only through Sigrid: `viewer/package.json` does not depend on it.
+  The canvas creates and deletes no edge (no `editable`). The pages take their styles from Sigrid alone: `systemStyles`
+  in `viewer/vite.config.ts` stops the build on any other stylesheet. What `GraphCanvas` lacks for a function is
+  requested from Sigrid, generic for every app; Daodan does not draw it.
 - The map's graph, in the explorer and in the App's graph screen, is laid out by ELK (`elkjs`), node positions and
   edge routes, in a Web Worker (`viewer/src/layout.worker.ts`, through `viewer/src/useLayout.ts`). A layout that takes
   more than 5,000 ms ends its worker, and the page offers a recoverable state (`createLayoutClient` in
@@ -170,7 +170,7 @@
   are measured without the page.
 - A file that several modules hold is not drawn once per module: the view puts it under one, and the envelope keeps
   every membership and the `shared_member` gap.
-- Verify runs `sigrid-check` (rule `own-class`) and `imago-check` on the viewer. The React Flow version follows
+- Verify runs `sigrid-check` (rule `own-class`) on the viewer. The React Flow version follows
   Sigrid's pin.
 - The whole envelope stays at `/data/visual.json`, behind the token where there is one; the pages do not ask for it.
 - An action is reviewed by where it reaches: the snapshot, a `.daodan` file, the container or the engine. An action
@@ -201,4 +201,4 @@
 - [Write manual edits only to the `.daodan`, never to the analysed project](2026-11-28-write-manual-edits-only-to-the-daodan-file.md)
 - [Run independent checks within the selected analysis steps](2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md)
 - [Run a selected Codex in a read-only sandbox](2026-12-14-run-a-selected-codex-in-a-read-only-sandbox.md)
-- [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)
+- [Scope host decisions and waiting to one analysis](2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)

@@ -49,7 +49,7 @@ The stack recognizer returns to declarations.
 
 The [implementation plan](../plans/indirizzi-e-connessioni.md) starts with the
 [environment rules for Kiri](../specs/module-preparation-and-start.md#rules-for-an-authorised-run).
-Daodan checks every in-scope environment file with Secretlint, examples included. Kiri can already supply
+Daodan's secret check reads every in-scope environment file, examples included. Kiri can already supply
 [selected file and process inputs](../reference/configuration.md#project-settings-in-kiri) independently.
 Services receive their own declared references. Neither a model response nor a clean scan authorises a value.
 Private runs [check their output](../architecture/services/secrets-and-masking.md#how-daodan-checks-a-runs-output)
@@ -57,7 +57,7 @@ before publication. The proposed address task must also protect the source fragm
 
 For each candidate the configured model, including a remote one, may read the expression and only the
 declarations needed to explain its missing parts. Daodan substitutes references for known private values,
-then checks the text with Secretlint. If either protection fails the text is withheld and the reason recorded.
+then checks the text with the secret engine. If either protection fails the text is withheld and the reason recorded.
 The model may still see proprietary source. The task sends neither whole files nor the private mapping.
 
 ### Ownership and evidence

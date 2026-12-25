@@ -12,7 +12,8 @@ program without a display can end the process before the first interaction.
 
 ## Decision
 
-For each binary reported by `cargo metadata`, use the binary's entry file.
+For each binary reported by `cargo metadata`, use the binary's entry file
+(`_display` in `daodan/core/premap/cargo.py`).
 Require an unconditional, direct, non-optional runtime dependency on
 `winit` and an unconditional top-level import from its `event_loop`
 module. Use Cargo's dependency name and the Rust grammar's bindings,
@@ -21,7 +22,7 @@ path with the inferred desktop surface. An explicit UI assessment can
 override this hint.
 
 Reuse the isolated desktop launch and window probe. The Cargo desktop
-runtime supplies the X11, keyboard and software rendering libraries
+runtime (`DESKTOP` in `daodan/core/preparation/display.py`) supplies the X11, keyboard and software rendering libraries
 that can be opened dynamically. Include the libraries that winit loads
 when creating its X11 connection, including Xcursor and XInput2.
 The linker cannot list these as required imports of the binary.

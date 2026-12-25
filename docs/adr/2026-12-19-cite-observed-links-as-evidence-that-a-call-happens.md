@@ -9,7 +9,7 @@ A review finding needs a reachable trigger. A reviewer establishes it by reading
 tries to refute it the same way. Reading is weakest where a call is dispatched at run time: a callback, a
 handler table, an injected dependency.
 
-The map already knows more. Step 7 runs the project's tests and visits its apps under exact recorders, and
+The map already knows more. The dynamic observation runs the project's tests and visits its apps under exact recorders, and
 the join saves an end with the confidence `observed` for every call a recorded run executed, a statically
 proven one too. `edge_view` lists those ends in the call's `observations`; an observed end answers the
 reference only where neither the proven edges nor the lexical resolver do. A discovery job that carries

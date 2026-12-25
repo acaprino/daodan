@@ -23,7 +23,10 @@ selected target.
 The [semantic reader](../../daodan/core/languages/semantic.py) marks a method
 without a body as a contract: an interface's, an abstract or a native one. Methods
 with their own bodies remain definitions, including default interface methods.
-Use the grammar's body node for this distinction.
+Use the grammar's body node for this distinction. A Python function records
+whether its body is trivial (`_py_trivial`); which of those still leave a call
+open is decided in
+[Keep the destinations a call leaves open beside the links](2026-12-21-keep-the-destinations-a-call-leaves-open-beside-the-links.md).
 
 When the contract is known but the implementation is undecided, retain the
 declaration as the static target, list the supported `implementation_candidates`

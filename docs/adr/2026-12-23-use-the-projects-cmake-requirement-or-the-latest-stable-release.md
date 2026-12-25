@@ -11,8 +11,9 @@ latest stable CMake before configuration. The user can see the selected release 
 ## Decision
 
 Use the shared installer for an unconstrained CMake configuration during module discovery, indexing and
-execution. Keep the File API query and `ctest --show-only=json-v1` for discovery. A declared minimum is a
-constraint. The indexer can use its existing CMake if it meets that minimum. A higher minimum goes to mise.
+execution. Keep the File API query and `ctest --show-only=json-v1` for discovery. A declared minimum (the File API's
+`minimumCMakeVersion`, recorded as a toolchain by `daodan/core/premap/cmake.py`) is a constraint. The indexer can use
+its existing CMake if it meets that minimum. A higher minimum goes to mise.
 
 ## Alternatives considered
 

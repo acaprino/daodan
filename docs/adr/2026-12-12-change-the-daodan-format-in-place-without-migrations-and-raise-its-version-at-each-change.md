@@ -15,7 +15,7 @@ differ, which says nothing to the person who holds it.
 ## Decision
 
 - The format has one version at a time (`project_file.FORMAT_VERSION`, `PRAGMA user_version` in
-  `daodan/core/project_schema.sql`), now 2. The schema changes in place, with no migration code.
+  `daodan/core/project_schema.sql`). The schema changes in place, with no migration code.
 - Every change of the schema raises the version, so a file written before it is refused with «this file asks for
   version N of Daodan's format, this one reads M».
 - `project_file.open_project` refuses, with its cause, a file that is not Daodan's (`application_id`), has another

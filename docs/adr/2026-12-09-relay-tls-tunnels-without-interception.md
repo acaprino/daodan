@@ -19,7 +19,7 @@ The proxy does not intercept TLS: a TLS connection to an allowed host is relayed
 (`egress_proxy.relay`), whether it arrives at port 443 or through a `CONNECT :443` tunnel, and the risk of uploads to
 allowed registries is accepted. Daodan limits what could leave
 instead: no host file enters the container, tracked `.env` values become placeholders before project code starts
-([Leave no project file out for its name; mask secrets with Secretlint, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)), and hosts that take uploads beyond a package publish stay out of the canonical list ([Open only package registries and toolchain hosts without asking](2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)).
+([Leave no project file out for its name; mask secrets with Daodan's engine, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)), and hosts that take uploads beyond a package publish stay out of the canonical list ([Open only package registries and toolchain hosts without asking](2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)).
 
 ## Alternatives considered
 
@@ -42,4 +42,4 @@ instead: no host file enters the container, tracked `.env` values become placeho
 - [Make the run's proxy the transparent gateway of its network](2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md)
 - [Open only package registries and toolchain hosts without asking](2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)
 - [Accept hardening gaps inside the container perimeter, never at the host boundary](2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md)
-- [Leave no project file out for its name; mask secrets with Secretlint, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)
+- [Leave no project file out for its name; mask secrets with Daodan's engine, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)

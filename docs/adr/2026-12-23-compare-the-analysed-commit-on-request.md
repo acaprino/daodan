@@ -31,3 +31,10 @@ the previous commit is not on the computer. A comparison is useful only to a per
 - A merge commit is compared with its first parent only.
 - The mask reads the lines of the change, not the whole file: a changed line inside a long key whose first line is
   outside the change can stay readable in the person's own page.
+
+## Evidence
+
+- [`daodan/core/commit_changes.py`](../../daodan/core/commit_changes.py) (`changes`),
+  [`daodan/core/app.py`](../../daodan/core/app.py) (`/api/app/changes`)
+- [`tests/test_commit_changes.py`](../../tests/test_commit_changes.py),
+  [`viewer/test/app-model.test.ts`](../../viewer/test/app-model.test.ts)

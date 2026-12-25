@@ -102,7 +102,17 @@ variable that holds the path of the file keeps its own doubt.
 - The files of a `projected` volume all count, a service account's token included. Other kinds of volume are still not
   reported.
 
+## Evidence
+
+- [`daodan/core/dynamic/recipe.py`](../../daodan/core/dynamic/recipe.py),
+  [`daodan/core/commands.py`](../../daodan/core/commands.py) (`start_files`, `MAX_START_FILE`),
+  [`viewer/app/readiness.ts`](../../viewer/app/readiness.ts)
+- [`tests/test_start_recipe_supplied.py`](../../tests/test_start_recipe_supplied.py),
+  [`tests/test_kubernetes_start.py`](../../tests/test_kubernetes_start.py),
+  [`viewer/test/app-commands.test.ts`](../../viewer/test/app-commands.test.ts)
+- [`benchmarks/start-recipe`](../../benchmarks/start-recipe/README.md#24-december-2026-the-frontend-of-bank-of-anthos-with-the-file-a-person-supplies)
+
 ## Related
 
 - [Build a start recipe before every start](2026-12-23-build-a-start-recipe-before-every-start-and-record-its-prediction.md)
-- [Leave no project file out for its name; mask secrets and environment values](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)
+- [Leave no project file out for its name; mask secrets with Daodan's engine, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)

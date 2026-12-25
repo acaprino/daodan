@@ -27,7 +27,7 @@ to no family page: this card is complete by itself ([index of the cards](README.
 | [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (`dynamic/runner.py`, family `zig`) | The preparation fetches the packages where the folder holds a `build.zig.zon`; the execution runs the chosen `zig build <step>` offline. No observer records Zig calls | Built, started or tested steps, with their outcome |
 
 mise installs the project's whole or partial Zig version, or the latest stable Zig release if unspecified
-([Install the most specific version of each declared toolchain, with mise, in the container](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
+([Resolve project toolchains in Kiri and use the latest stable release by default](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
 
 ## Commands Daodan runs
 

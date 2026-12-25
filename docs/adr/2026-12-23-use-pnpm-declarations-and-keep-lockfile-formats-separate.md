@@ -10,7 +10,8 @@ latest stable pnpm. If that program rejects the lockfile, the user sees the rest
 
 ## Decision
 
-Use the project's Corepack declaration in this folder or a parent. Otherwise retain an exact `engines.pnpm`.
+Use the project's Corepack declaration in this folder or a parent (`corepack_manager` in
+`daodan/core/preparation/node.py`). Otherwise retain an exact `engines.pnpm` (`pnpm`, same file).
 With no declaration, install `pnpm@latest` through Corepack. Keep separate Corepack homes for module commands
 with different choices. Record installation and restore failures separately.
 

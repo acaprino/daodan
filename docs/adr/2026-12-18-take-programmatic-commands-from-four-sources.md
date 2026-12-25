@@ -33,6 +33,9 @@ declared in a `.bat`, `.cmd` or `.ps1` file (50 commands).
 
 ## Decision
 
+- **A command found without a model comes from the four sources of the owner's rule, and from no other.**
+  Documentation and environment files go to the model with what the sources found. A command the sources do not find
+  is no defect of theirs.
 - **A launch file is a command node, never a start.** A start of the pre-map runs in Kiri without a model. Nothing in
   a script's name or text says that it starts the app: of the 24 scripts of the five pilot projects, the reference
   commands cite five. The script is a node of `premap/command_nodes.py` (`READERS`), which the command discovery
@@ -83,7 +86,10 @@ with `python manage.py test`, which no source stated. The nodes leave the model'
 - The command discovery task reads the text of every `.py` file to find the block; a file without the word
   `__main__` is not parsed.
 - The instruction of the task grows by 86 characters and stays within the budget of rule M (6,814).
-- The measure with a model is still to run: the pilot costs, and starts only by hand.
+- The measure with a model ran on the pilot of 18 and 19 December 2026 and did not meet the rule. The text listed a
+  launch file with no room by its path, where an item cites a node by its id; the list was corrected after the run.
+  Whether the nodes leave the model's text or the rule is measured again is the owner's decision
+  ([result](../../benchmarks/module-runtime/README.md)).
 
 ## Evidence
 

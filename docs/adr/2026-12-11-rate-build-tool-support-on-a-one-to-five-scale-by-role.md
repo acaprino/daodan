@@ -18,8 +18,8 @@ Every card states one level, and the index of the cards counts them.
 | Level | Meaning |
 | --- | --- |
 | 5 | End to end: model at step 4, index at step 5, and at step 7 the restore, observed tests and a started app. |
-| 4 | Up to step 7, with an outside limit on the step-6 index (Ant and sbt through scip-java; `.zig` and `.clj` with no SCIP indexer). |
-| 3 | Model, plus either the restore or the step-6 index. |
+| 4 | Up to step 7, with an outside limit on the step-5 index (Ant and sbt through scip-java; `.zig` and `.clj` with no SCIP indexer). |
+| 3 | Model, plus either the restore or the step-5 index. |
 | 2 | The tool's own model in the container at step 4, or dedicated scripts only. |
 | 1 | Static reading on the host only; the tool's CLI never runs. |
 
@@ -41,7 +41,7 @@ None recorded.
 
 ## Consequences
 
-- A 5 for a support tool means its role is fully covered, not that it has a step-6 index.
+- A 5 for a support tool means its role is fully covered, not that it has a step-5 index.
 - No code holds the level. The cards and their index keep it, so a change of capability needs a change to the card.
 
 ## Evidence

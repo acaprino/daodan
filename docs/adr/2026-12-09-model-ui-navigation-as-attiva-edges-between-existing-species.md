@@ -38,7 +38,7 @@ its own. «Niente overfitting» asks for a measurement on several projects, with
   duplicated in every variant.
 - A 25th species for controls: rejected; a control does not answer «where is it?», it would flood the map with leaf
   nodes tied to a runtime label, and `step_edges` already finds the flows sharing an action by `edge_id`.
-- A ninth pipeline step `explore_ui`: rejected; it breaks the eight-step contract and forces services to restart or a
+- A pipeline step of its own, `explore_ui`: rejected; it breaks the step contract and forces services to restart or a
   live pod hand-off between steps.
 
 ## Consequences

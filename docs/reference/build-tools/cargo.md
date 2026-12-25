@@ -33,7 +33,7 @@ The execution runs with `CARGO_NET_OFFLINE=true`. For a Tauri desktop app the re
 Without a declaration mise installs the current stable Rust release. A `rust-toolchain` or `rust-toolchain.toml` that names a whole or partial version or a channel (`stable`, `beta`,
 `nightly`, `nightly-2026-08-13`) is installed by mise
 (the nearest file covering the root, `toolchain_at`)
-([Install the most specific version of each declared toolchain, with mise, in the container](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
+([Resolve project toolchains in Kiri and use the latest stable release by default](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
 A `rust-version` in `Cargo.toml` is a minimum and is never installed.
 
 ## Commands Daodan runs

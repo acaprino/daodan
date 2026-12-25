@@ -5,13 +5,16 @@
 
 ## Context
 
-Step 1 and the container copy run Git on the host, inside the analysed project. A work tree's configuration, and what
-it includes, can name programs Git runs: `core.fsmonitor` wherever Git reads the index, the hooks under
+The file inventory and the container copy run Git on the host, inside the analysed project. A work tree's configuration,
+and what it includes, can name programs Git runs: `core.fsmonitor` wherever Git reads the index, the hooks under
 `core.hooksPath` (`post-index-change` where a command writes the index), and the clean and smudge filters
 `.gitattributes` assigns to files, which `git status` runs on a changed file. On Windows, process creation and
-`shutil.which` search the working directory before `PATH`, and a server's working directory is the analysed project,
-so a bare `git`, `docker` or `uv` could start the project's own. Each would run project code on the host, which [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
-forbids. On 2026-12-09 the same rule was extended to the model engines' CLIs ([Accept hardening gaps inside the container perimeter, never at the host boundary](2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md)).
+`shutil.which` search the working directory before `PATH`, and a server's working directory is the analysed project, so
+a bare `git`, `docker` or `uv` could start the project's own. Each would run project code on the host, which [Run the
+analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md) forbids.
+On 2026-12-09 the same rule was extended to the model engines' CLIs ([Accept hardening gaps inside the container
+perimeter, never at the host
+boundary](2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md)).
 
 ## Decision
 

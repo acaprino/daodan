@@ -38,11 +38,25 @@ Only the documentation reader supplies the content identity. A changed
 script loses the recommendation, even if the command text stays the same.
 This path cannot introduce another command or preselect a step.
 
+## Alternatives considered
+
+- Inferring a command from the prose of a README: rejected; an example is not an operation the reader means to run.
+- Turning a Compose service into a shell command or a technical module to express a dependency: rejected; a service
+  keeps its own lifetime and selection.
+- Taking a model's suggestion as authorisation: rejected; it passes the same command validation and preselects
+  nothing.
+
 ## Consequences
 
 Changing the cited file at a fixed path invalidates the choice. The
 digest covers the script itself. It does not describe every input the
 script may read, so isolation remains necessary. Nonliteral examples
 and unrecognized script forms supply no runnable evidence.
-See the [selection tests](../../tests/test_documented_preparations.py)
-and [isolated preparation tests](../../tests/test_findings_requirements.py).
+
+## Evidence
+
+- [`daodan/core/premap/documented_setup.py`](../../daodan/core/premap/documented_setup.py) (the documentation reader),
+  [`daodan/core/preparation/system_packages.py`](../../daodan/core/preparation/system_packages.py) (`script_option`)
+- [Selection tests](../../tests/test_documented_preparations.py) and
+  [isolated preparation tests](../../tests/test_findings_requirements.py)
+- [Optional setup in a local script](../../benchmarks/minimum-product/w3.md#optional-setup-in-a-local-script)

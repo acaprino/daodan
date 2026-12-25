@@ -144,7 +144,7 @@ The pins are constants of `daodan/core/preparation/` (one module per technology)
 sources) and `daodan/core/container_runner.py` (`TOOLS`); each card names its own. A toolchain the project declares
 as a whole or partial version or a name is installed by mise in place of the pin, and a range of Node, Bun, Deno or
 Python as the newest release its tool's own resolver admits
-([Install the most specific version of each declared toolchain, with mise, in the container](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
+([Resolve project toolchains in Kiri and use the latest stable release by default](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
 
 ## Tools without a card
 

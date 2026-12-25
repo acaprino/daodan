@@ -66,9 +66,12 @@ ones, and not going below a node the caller names (a comment, a nested function)
 Where a walk only picks the nodes of some types, tree-sitter's own query does it: `nodes_of_types` in
 `languages/_treesitter.py`, measured in [`benchmarks/tree-walk/`](../../benchmarks/tree-walk/README.md) (the same
 nodes, in about a quarter of the time or less). It gives the nodes by position, a node before those inside it. It is
-used by `dynamic/callgrind.py` (calls and callables), `indexers/clang.py` (lambdas), `indexers/kotlin.py` (implicit
-operators), `indexers/rust.py` (`mod` items), `languages/semantic.py` (macro definitions), `entries.py` (functions)
-and `premap/command_nodes.py` (the rules, recipes, assignments and section names of a project's command files).
+used by `dynamic/callgrind.py` (calls and callables), `dynamic/rust.py` (test functions), `indexers/clang.py`
+(lambdas), `indexers/css.py` and `review_diff.py` (export statements), `indexers/go.py` (import specs),
+`indexers/kotlin.py` (implicit operators), `indexers/rust.py` (`mod` items), `languages/javascript.py` (call
+expressions), `languages/semantic.py` (macro definitions), `entries.py` (functions), `premap/shell.py` (shell
+commands), `preparation/python.py` (calls) and `manifest_syntax.py`, through which the readers of manifests and command
+files pick their nodes (`premap/command_nodes.py`: the rules, recipes, assignments and section names).
 
 Left as they are, with the reason:
 

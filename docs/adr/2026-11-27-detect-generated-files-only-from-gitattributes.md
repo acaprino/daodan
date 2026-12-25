@@ -5,13 +5,15 @@
 
 ## Context
 
-Step 1 gives each walked file the first exclusion reason that holds (`vendored`, `generated`, `documentation`, else
-`binary`), as metadata for later steps. go-enry gave it, and Daodan replaced go-enry with GitHub Linguist's own data
-([Use GitHub Linguist only as pinned static data](2026-11-27-use-github-linguist-only-as-pinned-static-data.md)). Linguist's vendored and documentation rules are data (`vendor.yml`, `documentation.yml`); its content-based
-detection of generated files (`generated.rb`) is Ruby code. No ready tool gives `generated` from content on the host
-without a container: enry's Python binding has no wheel, and the Linguist gem has native extensions. On the fixtures,
-the `generated` entries go-enry gave and Linguist's data does not were 40 lockfiles in 27 projects and 106 files of
-generated code; lockfiles marked `generated` had removed evidence from stack recognition.
+The file inventory gives each walked file the first exclusion reason that holds (`vendored`, `generated`,
+`documentation`, else `binary`), as metadata for later steps. go-enry gave it, and Daodan replaced go-enry with GitHub
+Linguist's own data ([Use GitHub Linguist only as pinned static
+data](2026-11-27-use-github-linguist-only-as-pinned-static-data.md)). Linguist's vendored and documentation rules are
+data (`vendor.yml`, `documentation.yml`); its content-based detection of generated files (`generated.rb`) is Ruby code.
+No ready tool gives `generated` from content on the host without a container: enry's Python binding has no wheel, and
+the Linguist gem has native extensions. On the fixtures, the `generated` entries go-enry gave and Linguist's data does
+not were 40 lockfiles in 27 projects and 106 files of generated code; lockfiles marked `generated` had removed evidence
+from stack recognition.
 
 ## Decision
 

@@ -7,12 +7,12 @@
 
 Many projects run their tests inside a Dockerfile stage and build that stage by name. The rule written before the
 measurement: code enters only if at least 6 of 10 sample repositories (the first public results of a code search for
-`"AS test" filename:Dockerfile` whose stage runs tests) declare the stage as a build target in a file Daodan reads,
-and never through a rule on a stage's name. Result: 7 of 10 (3 Compose `build.target`, 2 `docker/build-push-action`
-`target:`, 2 `docker build --target` in a CI step). Step 7 already built a Compose `build.target` with the start. A
-first reading proposed no code for a CI step's stage: reading a `docker build` command needs Buildx's flag set, a new
-dependency, for a build that observes no call. The owner approved Buildx's own `build` command as the reader the same
-day.
+`"AS test" filename:Dockerfile` whose stage runs tests) declare the stage as a build target in a file Daodan reads, and
+never through a rule on a stage's name. Result: 7 of 10 (3 Compose `build.target`, 2 `docker/build-push-action`
+`target:`, 2 `docker build --target` in a CI step). The dynamic observation already built a Compose `build.target` with
+the start. A first reading proposed no code for a CI step's stage: reading a `docker build` command needs Buildx's flag
+set, a new dependency, for a build that observes no call. The owner approved Buildx's own `build` command as the reader
+the same day.
 
 ## Decision
 

@@ -10,8 +10,8 @@ is based on Specfy's stack-analyser. In the design approved on 2026-11-21 langua
 so Daodan dropped from the recognizer's result every technology recognized only by
 a file extension ([spec of 2026-11-21, line 81](https://github.com/acaprino/daodan/blob/96d4dc12c/docs/specs/2026-11-21-stack-dal-fork.md#L81)).
 
-On 2026-11-27 `list_files` (pipeline step 1) took over language detection, and `recognize_stack` (step 3) became an
-input of `find_modules` (step 4), which chooses its build-tool sources from the tools the stack names. The extension
+On 2026-11-27 `list_files` took over language detection, and `recognize_stack` became an
+input of `find_modules`, which chooses its build-tool sources from the tools the stack names. The extension
 filter then kept manifests already in the inventory from being read: of 37 corpus cases with a Python build manifest
 in a module, six did not select the `python-build` reader, and two of them (`[project.scripts]` in `pyproject.toml`)
 lost a declared start.

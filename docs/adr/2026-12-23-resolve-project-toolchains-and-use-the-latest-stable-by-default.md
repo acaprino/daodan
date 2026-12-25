@@ -64,7 +64,9 @@ The preparation reports `toolchain_unavailable` for `bun@latest`. The user can r
     so.
   - Of the requests of one tool, a version is the most specific, then a name, then a range: one stated beside a more
     specific one is no second version (`preparation._requests`: `.nvmrc` `24` beside `engines` `>=20` installs `24`;
-    `.nvmrc` `lts/*` beside it installs `lts`). Two versions where one is the start of the other are one request, the
+    `.nvmrc` `lts/*` beside it installs `lts`). A range beside a version must admit it (`versions.constrain_tool`):
+    where it admits only part of the version's series, both go to the resolver; where it excludes the version, the
+    request is a `toolchain_unavailable` gap. Two versions where one is the start of the other are one request, the
     more precise (`preparation._fuzzy`: `.nvmrc` `24` beside `engines` `24.21.0` installs `24.21.0`). Two versions, or
     two names, that ask for different releases are one version per tool per run: the second is a
     `toolchain_unavailable` gap. Several ranges of a tool with nothing beside them install the newest release that
@@ -121,8 +123,8 @@ an isolated `COREPACK_HOME` and restores with `--frozen-lockfile`, leaving the l
 - The newest release of a partial version, a name or an npm range is the one the network offers on the day of the
   analysis: two analyses on different days can install different patch or minor releases.
 - The newest CPython for a specifier is the newest in the pinned uv's built-in list: a later release is chosen only
-  once uv's pin moves. A Poetry constraint (`^3.10`) is not PEP 440: uv admits nothing for it, and it is a
-  `toolchain_unavailable` gap.
+  once uv's pin moves. A Poetry constraint (`^3.10`) is translated to PEP 440 alternatives
+  (`versions.python_specs`) before uv judges it.
 - A Gradle build's Java version lives in build scripts only Gradle runs: without
   `gradle/gradle-daemon-jvm.properties` it is a `toolchain_undeclared` gap (`premap/jvm_files.py`) until Gradle's
   model configures the build in the container and states the targets it sets. A pom's Java release is read from the
@@ -154,5 +156,5 @@ an isolated `COREPACK_HOME` and restores with `--frozen-lockfile`, leaving the l
 ## Related
 
 - [Collect dependencies during module discovery and indexing](2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md)
-- [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)
+- [Scope host decisions and waiting to one analysis](2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)
 - [Restore dependencies in the preparation and run from what it restored](2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)

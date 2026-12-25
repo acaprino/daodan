@@ -6,7 +6,7 @@
 ## Context
 
 Kiri's Node preparation installs the packages of a root and then runs their lifecycle scripts in a phase of its own.
-That code runs in the container before the dependency check of step 9 gives its verdict. A release that a
+That code runs in the container before the dependency check gives its verdict. A release that a
 malicious-package record names should not get that far, so a preventive decision must precede the install it protects.
 
 The preventive check lived in `daodan/security/`: it received the path of the npm lockfile, parsed it and extracted

@@ -13,7 +13,7 @@ the full URL would also expose credentials and private queries.
 ## Decision
 
 Use one identifier per browser exploration and number the dispatches
-inside it. Keep fetch, XHR and same-origin main document HTTP requests,
+inside it (`pressJournal` in `daodan/core/dynamic/explore.cjs`). Keep fetch, XHR and same-origin main document HTTP requests,
 including form submissions. Keep the first ten in their original
 order for each dispatch and count omissions. Use the browser request
 object to match response and failure events in the same interval.

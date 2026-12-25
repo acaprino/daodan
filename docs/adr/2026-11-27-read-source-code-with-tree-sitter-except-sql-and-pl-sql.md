@@ -23,7 +23,7 @@ dependency, found 1 of the 22 objects and read none of the PL/SQL files.
   an identifier), with the reason beside it.
 - SQL and PL/SQL are the declared exception (owner's decision of 27 November 2026): `daodan/core/languages/sql.py`
   and `plsql.py` stay regex readers, each with the derogation, the evaluated tools and the measured reason in its
-  docstring. sqlglot, when installed, adds the tables and CTEs a SQL statement references.
+  docstring. sqlglot adds the tables and CTEs a SQL statement references.
 - The exception ends when a complete PL/SQL tree-sitter grammar (package body, trigger, type body) passes the same
   measurement.
 

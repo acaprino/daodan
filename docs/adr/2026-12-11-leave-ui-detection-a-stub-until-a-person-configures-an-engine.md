@@ -5,7 +5,7 @@
 
 ## Context
 
-Step 4 (`find_modules`) needs to know which user interfaces a project has (app, docs, workbench), on which surface,
+The module step (`find_modules`) needs to know which user interfaces a project has (app, docs, workbench), on which surface,
 and how each one starts. The intended model is a small dedicated LLM that is not yet trained or published. Daodan stays
 default-off for models, and an unconfigured model must not become a silent empty answer.
 
@@ -23,7 +23,7 @@ default-off for models, and an unconfigured model must not become a silent empty
   `DAODAN_ENGINE`). Each runs through Mukade ([Call every model through Mukade CLI and discover harnesses with Vago CLI](2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md)).
 - **Failure is a stub with its cause:** `ui_runtime_error` or `ui_model_error`; a step warning, not a failure.
 - **Starts are proposals.** Validated start commands enter the starts as `proposto`, not preselected, and never replace
-  a person's own start for the same root (`ui_context.merge_proposed_starts`, [Let code gather the facts, the model judge, and only a person confirm](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)).
+  a person's own start for the same root (`ui_context.merge_proposed_starts`, [Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)).
 
 ## Alternatives considered
 
@@ -48,4 +48,4 @@ None recorded.
 ## Related
 
 - [Call every model through Mukade CLI and discover harnesses with Vago CLI](2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md)
-- [Let code gather the facts, the model judge, and only a person confirm](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
+- [Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)

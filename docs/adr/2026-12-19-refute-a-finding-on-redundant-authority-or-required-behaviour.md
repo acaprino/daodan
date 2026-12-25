@@ -9,7 +9,7 @@ The adversarial verifier may return `FALSE_POSITIVE` only with a `file:line` tha
 a misread or unreachable path, a framework convention, a documented design choice, or preexisting code that a
 changeset policy excludes.
 
-The seven triage rules of `trailofbits/skills` (`vulnerability-triage-brocards`, read at `c8b8821`; the skill
+The seven triage rules of `trailofbits/skills` (`vulnerability-triage-brocards`; the skill
 credits William Woodruff's "Brocards for vulnerability triage") were compared with those grounds. Rule 3
 (the path is used in practice) is the first ground, rule 5 (documented behaviour) the third, and rule 1 (who
 can do what, to which harm) is what a finding's `trigger` and consequence already state. Rules 6 and 7 are

@@ -5,7 +5,7 @@
 
 ## Context
 
-The dependency check of step 9 compares components with a local advisory catalog. Its coverage can only be as wide
+The dependency check compares components with a local advisory catalog. Its coverage can only be as wide
 as the inventory the earlier steps record. Adding a reader, a manifest parser or a resolver inside `daodan/security/`
 would duplicate the analyzers that own those facts, run a second interpretation of the same files and drift from
 the versions Kiri actually installed. A new technology added without a look at its security coverage leaves its
@@ -19,7 +19,7 @@ The dependency check is a consumer of the inventory recorded by the earlier step
   build tool or starts the project. Declarations and locks come from steps 3–4, restored and installed releases from
   Kiri's preparation, package references from the step 5 indexes and observed use from step 7.
   [`scan.run`](../../daodan/security/scan.py) reads only the snapshot-bound records
-  (`premap.load_record`, `technologies.recorded`, `engine_pass.indexed_dependencies`).
+  (`premap.current`, `technologies.fresh`, `engine_pass.indexed_dependencies`).
 - Versions are compared only through [`daodan/core/versions.py`](../../daodan/core/versions.py), the engine shared
   with installation, preparation and discovery.
 - Introducing or extending a language, framework, package manager, build tool, runtime, SCIP indexer, dynamic
